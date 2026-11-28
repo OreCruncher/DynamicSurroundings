@@ -354,6 +354,9 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
   only the player's world's block updates, on the game's thread (#806).
 - "Suppress Potion Particles" (`player.suppressPotionParticles`) drops the client player's own potion particles
   (`MixinEntityLivingBase`, at `updatePotionEffects`' spawn): it set vanilla's ambient flag, which only thinned them (#567).
+- Rain intensity (`WeatherGenerator`, on the server) follows each dimension's own rain and thunder strength, not
+  its `WorldInfo`: other dimensions' `DerivedWorldInfo` answers with the overworld's weather, so the Betweenlands' own
+  rain was silent (no sound, splashes or ripples) while the overworld was dry, any strength while it rained (#340).
 - Animania's farm addon is optional: `AnimaniaBadge` names its classes only when it is installed (#808).
 - Fog of other mods' own (SRParasites' parasite biomes): `FogHandler` notes the fog range as `RenderFogEvent` starts
   (vanilla's) and, setting ours last, only brings a range another mod changed closer, never back (nor touches a fog

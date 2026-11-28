@@ -79,30 +79,29 @@ public class WeatherGenerator {
 	}
 
 	protected void doRain() {
-		// Track our rain intensity values
-		if (worldInfo().isRaining()) {
+		// Track our rain intensity values. By the dimension's own rain, not its WorldInfo's: every dimension but the
+		// overworld has a DerivedWorldInfo, which answers with the overworld's weather. A dimension running weather of
+		// its own (the Betweenlands' rain events) had our intensity from the overworld's: silent while the overworld
+		// was dry (its rain clamped to 0, no sound, splashes or ripples), any strength while it rained (#340).
+		final float strength = this.world.getRainStrength(1.0F);
+		if (strength > 0.0F) {
 			// If our intensity is 0 it means that we need to establish
 			// a strength.
 			if (this.data.getRainIntensity() == 0.0F) {
 				this.data.randomizeRain();
-				ModBase.log().debug("dim %d rain intensity set to %f, duration %d ticks", this.data.getId(),
-						this.data.getRainIntensity(), worldInfo().getRainTime());
+				ModBase.log().debug("dim %d rain intensity set to %f", this.data.getId(),
+						this.data.getRainIntensity());
 			}
-			this.data.setCurrentRainIntensity(this.world.getRainStrength(1.0F));
+			this.data.setCurrentRainIntensity(strength);
 		} else {
 
-			if (this.world.getRainStrength(1.0F) > 0.0F) {
-				// It's not raining and the world has strength. Means
-				// that it is on the way out so reflect the worlds strength.
-				this.data.setCurrentRainIntensity(this.world.getRainStrength(1.0F));
-			} else if (this.data.getCurrentRainIntensity() > 0) {
+			if (this.data.getCurrentRainIntensity() > 0) {
 				// We get here the world is not raining and there is no
 				// strength, but our record indicates something. Means we
 				// stopped.
 				this.data.setRainIntensity(0);
 				this.data.setCurrentRainIntensity(0);
-				ModBase.log().debug("dim %d rain has stopped, next rain %d ticks", this.data.getId(),
-						worldInfo().getRainTime());
+				ModBase.log().debug("dim %d rain has stopped", this.data.getId());
 			} else if (this.data.getRainIntensity() > 0) {
 				this.data.setRainIntensity(0);
 			}
@@ -120,7 +119,7 @@ public class WeatherGenerator {
 		final float intensity = this.data.getCurrentRainIntensity();
 
 		// If it is thundering and the intensity exceeds our threshold...
-		if (worldInfo().isThundering() && intensity >= ModOptions.rain.stormThunderThreshold) {
+		if (this.world.isThundering() && intensity >= ModOptions.rain.stormThunderThreshold) {
 			int time = this.data.getThunderTimer() - 1;
 			if (time <= 0) {
 				// If it is 0 we just counted down to this. If it were
