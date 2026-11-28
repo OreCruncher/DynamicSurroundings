@@ -26,6 +26,7 @@ package org.orecruncher.dsurround.client.handlers;
 
 import javax.annotation.Nonnull;
 
+import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.client.handlers.fog.BedrockFogRangeCalculator;
@@ -109,6 +110,23 @@ public class FogHandler extends EffectHandlerBase {
 		}
 	}
 
+	// The fog range as the event starts (vanilla's), to tell whether another mod set fog of its own before ours
+	private float fogStartBefore;
+	private float fogEndBefore;
+
+	@SubscribeEvent(priority = EventPriority.HIGHEST)
+	public void fogRenderEventBefore(final EntityViewRenderEvent.RenderFogEvent event) {
+		if (doFog()) {
+			this.fogStartBefore = GL11.glGetFloat(GL11.GL_FOG_START);
+			this.fogEndBefore = GL11.glGetFloat(GL11.GL_FOG_END);
+		}
+	}
+
+	/**
+	 * Our fog range, set last. Where another mod set fog of its own this frame (SRParasites' parasite biomes), ours
+	 * only brings it closer, never pushes it back: it replaced theirs. Where none did, ours replaces vanilla's as it
+	 * always has (the Nether's thick fog, by its configured fog).
+	 */
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public void fogRenderEvent(final EntityViewRenderEvent.RenderFogEvent event) {
 		if (doFog()) {
@@ -116,8 +134,19 @@ public class FogHandler extends EffectHandlerBase {
 			final Material material = event.getState().getMaterial();
 			if (material != Material.LAVA && material != Material.WATER) {
 				final FogResult result = this.fogRange.calculate(event);
-				GlStateManager.setFogStart(result.getStart());
-				GlStateManager.setFogEnd(result.getEnd());
+				float fogStart = result.getStart();
+				float fogEnd = result.getEnd();
+				final float currentStart = GL11.glGetFloat(GL11.GL_FOG_START);
+				final float currentEnd = GL11.glGetFloat(GL11.GL_FOG_END);
+				final boolean othersFog = currentStart != this.fogStartBefore || currentEnd != this.fogEndBefore;
+				if (!othersFog || GL11.glGetInteger(GL11.GL_FOG_MODE) == GL11.GL_LINEAR) {
+					if (othersFog) {
+						fogStart = Math.min(fogStart, currentStart);
+						fogEnd = Math.min(fogEnd, currentEnd);
+					}
+					GlStateManager.setFogStart(fogStart);
+					GlStateManager.setFogEnd(fogEnd);
+				}
 			}
 			this.nanos += System.nanoTime() - start;
 		}

@@ -333,6 +333,9 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
 - Futurepack sets blocks in a client world of its own from its own thread while loading: `WorldEventDetector` passes on
   only the player's world's block updates, on the game's thread (#806).
 - Animania's farm addon is optional: `AnimaniaBadge` names its classes only when it is installed (#808).
+- Fog of other mods' own (SRParasites' parasite biomes): `FogHandler` notes the fog range as `RenderFogEvent` starts
+  (vanilla's) and, setting ours last, only brings a range another mod changed closer, never back (nor touches a fog
+  mode it changed from linear). Where none did, ours replaces vanilla's as before. It replaced theirs every frame.
 
 ## Known noise in a dev run's log
 - FML's missing signature data and Maven library folder errors, fernflower's "Unable to simplify switch" (the mixin
