@@ -238,8 +238,9 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
   `SoundSystemConfig.streamQueueFormatsMatch` set (`SoundEngine.configureSound` sets it). Unset, the default, it let the
   stream play out, noticed (20 ms polls), opened the file again and decoded before playing: a hitch at every loop,
   which DS's small stream buffers (3 x 32 KB) left uncovered.
-- With the loop seamless, a file whose ends don't meet clicks: `ambient/outside/ocean.ogg` (26.x's, the same there)
-  jumps from -0.023 to 0 at its seam, which a short crossfade would fix.
+- With the loop seamless, a file whose ends don't meet clicks. `ambient/outside/ocean.ogg` (26.x's) did, its right
+  channel jumping 0.037 at the seam, ten times its usual step: its last second is now crossfaded (equal power) into
+  its start and cut from its end (22.0 to 21.0 s, the level unchanged), made in 26.3's branch and copied here.
 
 ## Stopped sounds
 - Vanilla's `SoundManager.stopAllSounds` (a disconnect, a world or dimension change, the config screen's sound preview)

@@ -26,7 +26,7 @@ whether LPs can be monetized on the various streaming services.
 *dsurround:ocean*
 
 <ul>
-     <li>S: <a href="https://freesound.org/people/bohitomi/sounds/240219/">ocean waves surround me.wav</a> by <a href="https://freesound.org/people/bohitomi/">bohitomi</a> | License: <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0</a></li> 
+     <li>S: <a href="https://freesound.org/people/bohitomi/sounds/240219/">ocean waves surround me.wav</a> by <a href="https://freesound.org/people/bohitomi/">bohitomi</a> | License: <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0</a> | Modified: the loop's last second crossfaded into its start, so it repeats without a click</li> 
 </ul>
 
 *dsurround:bigrockfall / dsurround:rockfall*
