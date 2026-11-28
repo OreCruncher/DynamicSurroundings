@@ -28,7 +28,6 @@ import javax.annotation.Nonnull;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockFence;
 import net.minecraft.block.BlockFenceGate;
-import net.minecraft.block.BlockLeaves;
 import net.minecraft.block.BlockPane;
 import net.minecraft.block.BlockWall;
 import net.minecraft.block.state.IBlockState;
@@ -147,15 +146,17 @@ public final class Shelter {
 
 	/**
 	 * Whether a block is a roof over what is below it: it blocks motion, spreads over at least {@link #MIN_FOOTPRINT}
-	 * of its block seen from below (not a ladder), and isn't leaves, a fence, a fence gate, a wall, or iron bars or a
-	 * pane: rain and wind get through trees, and past a fence rail or the top of a wall overhead
+	 * of its block seen from below (not a ladder), and isn't leaves or foliage (a mod's too, by what the block says),
+	 * a fence, a fence gate, a wall, or iron bars or a pane: rain and wind get through trees, and past a fence rail or
+	 * the top of a wall overhead. The inside check ({@code CeilingCoverage}) takes the same roofs, as the 26.x line's
+	 * does, so the two agree about a building
 	 */
-	static boolean isRoof(@Nonnull final IBlockAccess world, @Nonnull final BlockPos pos,
+	public static boolean isRoof(@Nonnull final IBlockAccess world, @Nonnull final BlockPos pos,
 			@Nonnull final IBlockState state) {
 		if (!blocksMotion(state))
 			return false;
 		final Block block = state.getBlock();
-		if (block instanceof BlockLeaves || block instanceof BlockFence || block instanceof BlockFenceGate
+		if (block.isLeaves(state, world, pos) || block.isFoliage(world, pos) || block instanceof BlockFence || block instanceof BlockFenceGate
 				|| block instanceof BlockWall || block instanceof BlockPane)
 			return false;
 		final AxisAlignedBB box = state.getCollisionBoundingBox(world, pos);
