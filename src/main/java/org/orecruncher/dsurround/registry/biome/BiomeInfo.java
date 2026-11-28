@@ -48,6 +48,7 @@ import org.orecruncher.lib.MyUtils;
 import org.orecruncher.lib.WeightTable;
 import org.orecruncher.lib.collections.ObjectArray;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 
 import net.minecraft.util.ResourceLocation;
@@ -258,6 +259,20 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 
 	void addSound(final SoundEffect sound) {
 		this.sounds = MyUtils.append(this.sounds, sound);
+	}
+
+	// DS's wind recordings: a biome playing one has wind of its own, whether or not a rule made it follow the wind
+	private static final Set<String> WIND_SOUNDS = ImmutableSet.of("dsurround:wind", "dsurround:desert.wind",
+			"dsurround:wind.arctic");
+
+	/**
+	 * Whether the biome has a wind sound of its own: one that follows the wind, or one of DS's wind recordings
+	 */
+	boolean hasWindOfItsOwn() {
+		for (final SoundEffect s : this.sounds)
+			if (s.followsWind() || WIND_SOUNDS.contains(s.getSoundName()))
+				return true;
+		return false;
 	}
 
 	void addSpotSound(final SoundEffect sound) {

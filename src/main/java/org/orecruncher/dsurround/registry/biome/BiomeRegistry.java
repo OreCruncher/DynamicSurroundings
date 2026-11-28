@@ -36,9 +36,12 @@ import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.dimension.IDimensionInfo;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
+import org.orecruncher.dsurround.client.sound.SoundEffect;
 import org.orecruncher.dsurround.registry.Registry;
+import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.config.BiomeConfig;
 import org.orecruncher.dsurround.registry.config.ModConfiguration;
+import org.orecruncher.dsurround.registry.config.SoundConfig;
 import org.orecruncher.lib.math.MathStuff;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
@@ -49,6 +52,7 @@ import net.minecraft.init.Biomes;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
+import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -161,6 +165,8 @@ public final class BiomeRegistry extends Registry {
 			}
 		}
 
+		addStormWind(infoList);
+
 		// Make sure the default PLAINS biome is set. OTG can do some squirrelly things
 		final ResourceLocation plainsLoc = new ResourceLocation("plains");
 		final Biome plains = ForgeRegistries.BIOMES.getValue(plainsLoc);
@@ -169,6 +175,30 @@ public final class BiomeRegistry extends Registry {
 			BiomeUtil.setBiomeData(Biomes.PLAINS, info);
 		} else {
 			ModBase.log().warn("Biome PLAINS cannot be found in Forge registry!");
+		}
+	}
+
+	/**
+	 * The storm wind, for each biome left with no wind of its own once every rule is in, as loud as the wind blows
+	 * ({@code followsWind}). It was the first rule in mcp.json, and a later rule that starts a biome's sounds over (the
+	 * jungles', the savannas', Traverse's, a pack's own) took it away: no wind in a thunderstorm there. Not in the
+	 * Nether, the End or the mod's own fake biomes (underground, the clouds...).
+	 */
+	private static void addStormWind(@Nonnull final List<BiomeInfo> infoList) {
+		final SoundConfig config = new SoundConfig();
+		config.sound = "dsurround:wind";
+		config.conditions = "weather.isStormWind";
+		config.followsWind = true;
+		if (RegistryManager.SOUND.isSoundBlocked(new ResourceLocation(config.sound)))
+			return;
+		final SoundEffect wind = new SoundEffect.Builder(config).build();
+		wind.compileConditions("the storm wind");
+		for (final BiomeInfo bi : infoList) {
+			if (bi.isFake() || bi.isBiomeType(BiomeDictionary.Type.NETHER) || bi.isBiomeType(BiomeDictionary.Type.END)
+					|| bi.hasWindOfItsOwn())
+				continue;
+			bi.addComment("Storm wind, where the biome has no wind of its own: as loud as the wind blows");
+			bi.addSound(wind);
 		}
 	}
 

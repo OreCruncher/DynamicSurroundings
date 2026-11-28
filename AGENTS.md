@@ -116,8 +116,11 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
   `mcp.json`) is scaled by the wind where the player is, gusts included (0.4 in a calm, 1 at a full storm's wind, up to
   1.3 beyond; half under cover, by `Shelter.exposure`), and not played where the air is still. `weather.isStormWind`
   (on from 70% of a full storm's steady wind, off below 55%), `weather.isWindy` (50%) and `weather.windSpeed` (the
-  percent) are condition variables; the storm wind rule gives biomes with no wind of their own (not mountains, hills,
-  wastelands, deserts, snowy open land, the Nether or the End) the wind loop while it blows.
+  percent) are condition variables. The storm wind (`BiomeRegistry.addStormWind`) gives biomes with no wind of their
+  own (no sound that follows the wind, nor one of DS's wind recordings: not mountains, hills, wastelands, deserts,
+  snowy open land; not the Nether, the End or the fake biomes) the wind loop while it blows. It is added once every
+  rule is in: as the first rule in `mcp.json`, a later rule that starts a biome's sounds over (jungles, savannas,
+  Traverse's, a pack's own) took it away.
 - Drawn by `GpuDrops` (`rain.particleWeatherOnGpu`, on): the drops uploaded to a vertex buffer once a tick, four vertices
   a drop, and `shaders/drops.vert` making each frame's quads (OpenGL 2.1: the 26.x line's texel buffers need 3.1), or
   without shaders by `DropRenderer` on the CPU, whose math the shader follows: change both. Vanilla turns particles
