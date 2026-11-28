@@ -37,7 +37,7 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
   Mixin versions; there is no coremod any more (the old `TransformLoader` only started Mixin).
 - The refmap (`mixins.dsurround.refmap.json`) is written by MixinBooter's annotation processor
   (`modUtils.enableMixins`). In dev runs MixinBooter finds the config without a manifest.
-- `run/logs/mixinbooter.log` lists each mixin applied (`APPLY mixins.dsurround.json:...`). 13 apply by the main menu;
+- `run/logs/mixinbooter.log` lists each mixin applied (`APPLY mixins.dsurround.json:...`). 14 apply by the main menu;
   `MixinGuiScreenOptionsSounds` waits for the sound options screen.
 
 ## Profiling (/dsprofile)
@@ -240,6 +240,14 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
   which DS's small stream buffers (3 x 32 KB) left uncovered.
 - With the loop seamless, a file whose ends don't meet clicks: `ambient/outside/ocean.ogg` (26.x's, the same there)
   jumps from -0.023 to 0 at its seam, which a short crossfade would fix.
+
+## Stopped sounds
+- Vanilla's `SoundManager.stopAllSounds` (a disconnect, a world or dimension change, the config screen's sound preview)
+  stops each playing sound's source and forgets it without removing it: `updateAllSounds` removes a source once it
+  stops, but only for sounds it still knows. Those sources stayed in paulscode's library for good (a streamed one with
+  its buffers). `MixinSoundManager` removes the sources it stops, as it stops them (`SoundEngine.removeSources`), and
+  nothing else: DS used to remove every source the SoundManager didn't know ("orphans"), which took other mods' own
+  too (IC2 Classic's machines, Immersive Vehicles' engines play through paulscode or OpenAL themselves).
 
 ## Biome survey (/dsdump biomes)
 - `/dsdump biomes` (`CommandDSDump`, a client command) writes every biome to

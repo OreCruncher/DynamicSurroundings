@@ -25,6 +25,7 @@
 package org.orecruncher.dsurround.client.sound;
 
 import java.nio.IntBuffer;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -68,15 +69,12 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent.Phase;
 import net.minecraftforge.fml.relauncher.Side;
-import paulscode.sound.Library;
 import paulscode.sound.SoundSystem;
 import paulscode.sound.SoundSystemConfig;
-import paulscode.sound.Source;
 
 
 import org.orecruncher.dsurround.mixins.ISoundHandlerMixin;
 import org.orecruncher.dsurround.mixins.ISoundManagerMixin;
-import org.orecruncher.dsurround.mixins.ISoundSystemMixin;
 
 @EventBusSubscriber(value = Side.CLIENT, modid = ModInfo.MOD_ID)
 public final class SoundEngine {
@@ -157,10 +155,6 @@ public final class SoundEngine {
 		return getSoundSystem.get(getSoundManager());
 	}
 
-	private Library getSoundLibrary() {
-		return ((ISoundSystemMixin)getSoundSystem()).getSoundLibrary();
-	}
-
 	private Map<String, ISound> getPlayingSounds() {
 		return ((ISoundManagerMixin)getSoundManager()).getPlayingSounds();
 	}
@@ -217,7 +211,6 @@ public final class SoundEngine {
 	public void stopAllSounds() {
 		getSoundManager().stopAllSounds();
 		flushSoundQueue();
-		clearOrphans();
 		this.queuedSounds.forEach(s -> s.setState(SoundState.DONE));
 		this.queuedSounds.clear();
 		this.standIns.clear();
@@ -278,23 +271,15 @@ public final class SoundEngine {
 		return sound.getState().isActive();
 	}
 
-	// Wipe out any orphans. Not sure exactly how this happens but it wouldn't
-	// surprise me if there is a gap in thread processing in the sound engine.
-	// SoundSystem.removeSource cleans each source up, streamed ones included.
-	private void clearOrphans() {
-		final Map<String, ISound> playingSounds = getPlayingSounds();
-		final SoundSystem sndSystem = getSoundSystem();
-		synchronized (SoundSystemConfig.THREAD_SYNC) {
-			final Map<String, Source> sounds = getSoundLibrary().getSources();
-			final List<String> remove = sounds.entrySet().stream().filter(e -> !playingSounds.containsKey(e.getKey()))
-					.map(e -> {
-						final Source src = e.getValue();
-						ModBase.log().debug("Killing orphaned sound [%s]",
-								src.filenameURL != null ? src.filenameURL.getFilename() : "UNKNOWN");
-						return e.getKey();
-					}).collect(Collectors.toList());
-			remove.forEach(sndSystem::removeSource);
-		}
+	/**
+	 * Removes the sources of sounds the SoundManager stopped all at once (MixinSoundManager): it stops them and
+	 * forgets them without removing them. Only those: sources it never knew are other mods' own. SoundSystem's
+	 * removeSource cleans each up, a streamed one included.
+	 */
+	public static void removeSources(@Nonnull final SoundManager manager, @Nonnull final Collection<String> ids) {
+		final SoundSystem sndSystem = getSoundSystem.get(manager);
+		if (sndSystem != null)
+			ids.forEach(sndSystem::removeSource);
 	}
 
 	/**
