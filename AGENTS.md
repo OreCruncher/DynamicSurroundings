@@ -358,6 +358,10 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
 - Rain intensity (`WeatherGenerator`, on the server) follows each dimension's own rain and thunder strength, not
   its `WorldInfo`: other dimensions' `DerivedWorldInfo` answers with the overworld's weather, so the Betweenlands' own
   rain was silent (no sound, splashes or ripples) while the overworld was dry, any strength while it rained (#340).
+- Village detection (`EnvironmentService`, on the server) checks once a second (player tick count a multiple of 20)
+  and sends `PacketEnvironment` only on a change, after a dimension change (the client resets on each connect) and
+  every 10 seconds; it sent every tick. RLCraft's RLTweaker finds `EnvironmentService.tickEvent` by name and calls it
+  at that same tick count ("Environment Service Delay"): keep the name and the timing.
 - Animania's farm addon is optional: `AnimaniaBadge` names its classes only when it is installed (#808).
 - Fog of other mods' own (SRParasites' parasite biomes): `FogHandler` notes the fog range as `RenderFogEvent` starts
   (vanilla's) and, setting ours last, only brings a range another mod changed closer, never back (nor touches a fog
