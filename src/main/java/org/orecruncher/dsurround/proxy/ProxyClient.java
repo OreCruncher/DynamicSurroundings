@@ -30,6 +30,7 @@ import java.util.function.Predicate;
 import org.orecruncher.dsurround.client.weather.particle.ParticleWeather;
 import org.orecruncher.dsurround.client.weather.frost.WindowFrost;
 import org.orecruncher.dsurround.client.weather.streaks.WindowRain;
+import org.orecruncher.dsurround.client.fx.particle.SteamClouds;
 import org.orecruncher.dsurround.client.weather.wind.WindService;
 
 import javax.annotation.Nonnull;
@@ -113,6 +114,7 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 		register(WindService.class);
 		register(WindowFrost.class);
 		register(WindowRain.class);
+		register(SteamClouds.class);
 		register(Weather.class);
 		register(WorldEventDetector.class);
 		register(ParticleCollections.class);

@@ -106,7 +106,7 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
 - Particles drift with it (`effects.windBlowsParticles`) as far as they are out in the weather (`Shelter.exposure`:
   sky light, and a roof under the precipitation height; leaves, fences, walls, panes and ladders aren't roofs).
   `MixinParticle` adds the drift to a marked particle's move; `MixinParticleManager` marks vanilla smoke, large smoke,
-  clouds and poofs; `IWindBlown.blow` marks ours (steam, frost breath, fire-jet flames). `ParticleDust` overrides
+  clouds and poofs; `IWindBlown.blow` marks ours (frost breath, fire-jet flames); steam (`ParticleSteamCloud`, 26.x's `SteamPuff`'s motion: it rises, sways and grows) knows its drag and takes `SceneWind.push` itself. `ParticleDust` overrides
   `move`, so it never drifts (cave dust, mostly sheltered anyway).
 - `/dsweather wind [speed 0-300 | direction <degrees|N..NW> | clear]` (`CommandDSWeather`, a client command) holds the
   wind for testing, speed as a percent of a full storm's, as 26.3's does; `/dsweather clear` or disconnecting lets it
@@ -323,6 +323,17 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
 - Each lit firefly's quad is written whole (`BufferBuilder.addVertexData`): element by element, building them was the
   fireflies' main cost on the CPU. `FireflyFlash.brightness` looks at the latest two pulses only (the same answer).
 - Bench: `scripts/bench/fireflies.json` (default, no lights, no glow, off).
+
+## Steam
+- Steam jets (water by lava or magma, `SteamJetEffect`) move as the 26.x line's steam (#737): each puff starts up to
+  0.4 from the block's center, most near it (`ParticleSteamJet`, thinned by the Particles option), and
+  `ParticleSteamCloud` follows 26.x's `SteamPuff`: it leaves the water at 0.06 a tick with no sideways speed, keeps 94%
+  of its speed a tick against a slight lift, sways on each axis on a slow cycle of its own, takes the wind's push, and
+  grows to 2.5 times its size, fading in over the first 10% of its life and out over the last 60%. Vanilla's smoke
+  texture, not 26.x's soft drawing or noise, so it still collides with blocks.
+- Drawn by `SteamClouds` at `RenderWorldLastEvent`, not with vanilla's particles: faded puffs can't write depth (each
+  hid the ones behind it in blocky patches), and without it the water, drawn after the particles, covered every puff
+  in front of it. Bench: `scripts/bench/steam.json` (a vent of nine jets, still and in wind).
 
 ## Scripts (conditions)
 - Conditions run through OreLib's `ExpressionCache` (`expression/ExpressionEngine`). Sounds and block effects keep

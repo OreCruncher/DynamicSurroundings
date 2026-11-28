@@ -33,7 +33,6 @@ import org.orecruncher.dsurround.client.sound.Sounds;
 import org.orecruncher.lib.WorldUtils;
 import org.orecruncher.lib.chunk.ClientChunkCache;
 import org.orecruncher.lib.chunk.IBlockAccessEx;
-import org.orecruncher.lib.gfx.ParticleHelper;
 
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -124,8 +123,7 @@ public class ParticleDripOverride extends ParticleDrip {
 			}
 
 			if (doSteam) {
-				ParticleHelper.addParticle(
-						new ParticleSteamCloud(this.world, this.posX, this.pos.getY() + 1, this.posZ, 0.01D));
+				SteamClouds.add(new ParticleSteamCloud(this.world, this.posX, this.pos.getY() + 1, this.posZ, true));
 			} else if (this.materialType != Material.LAVA) {
 				this.world.spawnParticle(EnumParticleTypes.WATER_SPLASH, this.posX, this.posY, this.posZ, 0.0D, 0.0D,
 						0.0D);

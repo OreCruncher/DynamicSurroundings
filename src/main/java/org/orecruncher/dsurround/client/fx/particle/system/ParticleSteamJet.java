@@ -26,15 +26,19 @@ package org.orecruncher.dsurround.client.fx.particle.system;
 
 import org.orecruncher.dsurround.client.fx.SteamJetEffect;
 import org.orecruncher.dsurround.client.fx.particle.ParticleSteamCloud;
+import org.orecruncher.dsurround.client.fx.particle.SteamClouds;
 import org.orecruncher.lib.WorldUtils;
 
-import net.minecraft.client.particle.Particle;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 @SideOnly(Side.CLIENT)
 public class ParticleSteamJet extends ParticleJet {
+
+	// How far from the block's center a puff may start, as the 26.x line's steam: anywhere within this on each side,
+	// most near the middle. All from the center, a jet was an even column (#737).
+	private static final double JITTER = 0.4D;
 
 	public ParticleSteamJet(final int strength, final World world, final double x, final double y, final double z) {
 		super(strength, world, x, y, z);
@@ -47,8 +51,13 @@ public class ParticleSteamJet extends ParticleJet {
 
 	@Override
 	protected void spawnJetParticle() {
-		final Particle particle = new ParticleSteamCloud(this.world, this.posX, this.posY, this.posZ, 0.1D);
-		addParticle(particle);
+		// The Particles option, as vanilla's: none on Minimal, about a third fewer on Decreased
+		final int setting = SETTINGS.particleSetting;
+		if (setting >= 2 || (setting == 1 && RANDOM.nextInt(3) == 0))
+			return;
+		final double x = this.posX + JITTER * (RANDOM.nextDouble() - RANDOM.nextDouble());
+		final double z = this.posZ + JITTER * (RANDOM.nextDouble() - RANDOM.nextDouble());
+		SteamClouds.add(new ParticleSteamCloud(this.world, x, this.posY, z, false));
 	}
 
 }
