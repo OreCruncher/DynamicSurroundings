@@ -11,7 +11,11 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
   Git Bash: `JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-25.0.4.101-hotspot" ./gradlew build`
 - Jar: `build/libs/dynamicsurroundings-forge-1.12.2-<version>.jar` (the `-dev` jar is not for players).
 - `runClient`: dev client (`run/`). `runObfClient`: the release jar from `run/obfuscated/mods`, beside MixinBooter, as a
-  player installs it; use it to check anything about the jar or its manifest.
+  player installs it; use it to check anything about the jar or its manifest. `-PobfMods=<folder>` adds that folder's
+  jars to its mods folder (`prepareObfModsFolder` syncs it before each run, taking out anything put there by hand).
+  Try a mod that bundles its own Mixin this way, not with `-PbiomeMods`: on the dev class path its jar came before
+  MixinBooter, its old Mixin was the one loaded, ours didn't apply, and the game crashed (`SoundCategory.DS_FOOTSTEPS`);
+  in a mods folder, sorted by name, MixinBooter's comes first and both work (SRParasites 1.10.9).
 - Tests: `./gradlew test` (JUnit 5, `src/test`), plain unit tests with no game running (`ScanJobTests` checks the
   sphere scanner's jobs visit each block once). Minecraft's classes are on the class path, but nothing is bootstrapped.
 - MCP mappings `snapshot` `20171003` (RFG adds `-1.12`): the names the code was written in. Forge is RFG's

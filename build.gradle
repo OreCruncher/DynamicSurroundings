@@ -96,10 +96,22 @@ File localOrelibJar() {
     return sibling
 }
 
-// runClient puts the OreLib jar on the class path, but runObfClient only loads its mods folder
+// runClient puts the OreLib jar on the class path, but runObfClient only loads its mods folder, which
+// prepareObfModsFolder syncs before each run (taking out anything else). -PobfMods=<folder> adds that folder's jars
+// after it, for trying other mods' release jars beside ours as a player has them (coremods and bundled Mixins sort
+// by file name there, unlike -PbiomeMods's class path)
 def copyOrelibToObfMods = tasks.register('copyOrelibToObfMods', Copy) {
-    onlyIf { localOrelibJar() != null }
-    from { localOrelibJar() }
+    mustRunAfter 'prepareObfModsFolder'
+    def obfMods = project.findProperty('obfMods')
+    onlyIf { localOrelibJar() != null || obfMods }
+    if (localOrelibJar() != null)
+        from { localOrelibJar() }
+    if (obfMods) {
+        def dir = file(obfMods)
+        if (!dir.isDirectory())
+            throw new GradleException("-PobfMods=${obfMods}: not a folder")
+        from(dir) { include '*.jar' }
+    }
     into file('run/obfuscated/mods')
 }
 tasks.matching { it.name == 'runObfClient' }.configureEach { dependsOn copyOrelibToObfMods }
