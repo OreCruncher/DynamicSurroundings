@@ -1,3 +1,36 @@
+> ### DynamicSurroundings-1.12.2-4.0.0
+**Requirements**
+* Forge 2779+
+* OreLib-1.12.2-3.6.0.2+
+* **MixinBooter 11.0+** is now required; it provides Mixin. Remove MixinBootstrap if you installed it for Dynamic Surroundings; the two can conflict.
+
+**What's New**
+* Features brought over from the 26.x line of Dynamic Surroundings:
+    * Particle weather: rain and snow as single drops and flakes, drawn on the GPU, with flakes leaving flecks where they land, on the ground and on walls (on by default; a config that already has it off keeps it off)
+    * Wind: rain, snow, smoke, steam, breath and flames drift with the wind, and wind sounds rise and fall with it
+    * Window frost on glass in the cold, and rain streaks running down windows
+    * Rain sounds like what it lands on (leaves, metal, glass, water, wood), and blends calm, medium and heavy rain as a storm builds
+    * Wet footsteps in the rain and in shallow water, and squeaky wooden floors
+    * Auroras: a much cheaper classic aurora, and a new cinematic style
+    * Fireflies that flash, wander and light their surroundings
+    * Waterfalls with splashes and sounds that follow the size of the drop
+    * Steam that rises, sways and spreads
+    * New and re-made sounds and biome sound rules (oceans, forests, arctic wind, eagles, whales and more)
+    * Block tags for effects, which mods and resource packs can extend
+    * `/dsprofile` records the game for performance reports (needs Java 8u262 or newer)
+* `/dsdump biomes` writes a survey of how every biome is classified and which sounds it gets
+
+**Fixes**
+* Sound: looping biome sounds loop without a gap; sounds no longer pile up, restart endlessly or keep playing after being stopped; other mods' sounds (IC2 Classic, Immersive Vehicles) are no longer cut off
+* Footsteps are mono, so other entities' steps come from where they are
+* Mod compatibility: Futurepack, Animania, Weather2, Ender IO, Tinkers' Construct, Quark, The Aether, The Betweenlands, SRParasites, OptiFine shader packs
+* Nether fog colors, frost breath indoors, swing sounds, the calculator command (`/math`), effects at the edge of the effect range, the Suppress Potion Particles option, and many smaller fixes
+
+**Changes**
+* The "Special Effect Range" option is split into a block effect range and an entity effect range; an existing value carries over to both
+* Fences, walls, panes and bars overhead no longer count as being inside
+* Sounds licensed for non-commercial use only have been removed or replaced
+
 > ### DynamicSurroundings-1.12.2-3.6.3
 **Requirements**
 * Forge 2855+ *(You should update to the latest if possible)*
