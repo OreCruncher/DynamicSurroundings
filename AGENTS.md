@@ -276,8 +276,8 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
 
 ## Effect ranges
 - Two, as the 26.x line: `effects.blockEffectRange` (40) for always-on block effects (the always-on sphere scanner, and
-  particle systems expire outside it) and `effects.entityEffectRange` (32) for entity effects (`FxHandler`, badges);
-  16 to 64. They were one `specialEffectRange` (24): a config that has it keeps its value for both
+  particle systems expire outside that same sphere: out of a cube, one started off to the side outlived it by up to
+  16 blocks) and `effects.entityEffectRange` (32) for entity effects (`FxHandler`, badges); 16 to 64. They were one `specialEffectRange` (24): a config that has it keeps its value for both
   (`ModOptions.migrateEffectRange`, before the options are read). The client chunk cache reaches past both, 32 at
   least (`ProxyClient.chunkCacheRange`); rain splashes, which took half the old range, land within a fixed 12.
 
