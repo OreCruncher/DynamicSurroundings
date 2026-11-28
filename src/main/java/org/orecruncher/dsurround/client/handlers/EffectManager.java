@@ -34,7 +34,6 @@ import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.lib.collections.ObjectArray;
-import org.orecruncher.lib.compat.EntityLivingBaseUtil;
 import org.orecruncher.lib.math.TimerEMA;
 
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
@@ -159,9 +158,6 @@ public class EffectManager {
 		final long start = System.nanoTime();
 
 		final EntityPlayer player = getPlayer();
-
-		if (ModOptions.player.suppressPotionParticles)
-			player.getDataManager().set(EntityLivingBaseUtil.getHideParticles(), true);
 
 		final int tick = EnvironState.getTickCounter();
 

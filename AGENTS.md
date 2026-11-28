@@ -37,7 +37,7 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
   Mixin versions; there is no coremod any more (the old `TransformLoader` only started Mixin).
 - The refmap (`mixins.dsurround.refmap.json`) is written by MixinBooter's annotation processor
   (`modUtils.enableMixins`). In dev runs MixinBooter finds the config without a manifest.
-- `run/logs/mixinbooter.log` lists each mixin applied (`APPLY mixins.dsurround.json:...`). 14 apply by the main menu;
+- `run/logs/mixinbooter.log` lists each mixin applied (`APPLY mixins.dsurround.json:...`). 15 apply by the main menu;
   `MixinGuiScreenOptionsSounds` waits for the sound options screen.
 
 ## Profiling (/dsprofile)
@@ -352,6 +352,8 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
   another each tick (#580).
 - Futurepack sets blocks in a client world of its own from its own thread while loading: `WorldEventDetector` passes on
   only the player's world's block updates, on the game's thread (#806).
+- "Suppress Potion Particles" (`player.suppressPotionParticles`) drops the client player's own potion particles
+  (`MixinEntityLivingBase`, at `updatePotionEffects`' spawn): it set vanilla's ambient flag, which only thinned them (#567).
 - Animania's farm addon is optional: `AnimaniaBadge` names its classes only when it is installed (#808).
 - Fog of other mods' own (SRParasites' parasite biomes): `FogHandler` notes the fog range as `RenderFogEvent` starts
   (vanilla's) and, setting ours last, only brings a range another mod changed closer, never back (nor touches a fog

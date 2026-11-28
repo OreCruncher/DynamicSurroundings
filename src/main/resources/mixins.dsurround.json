@@ -17,6 +17,7 @@
 		"MixinParticleManager",
 		"MixinSoundManager",
 		"MixinEntityArrow",
+		"MixinEntityLivingBase",
 		"MixinGuiScreenOptionsSounds",
 		"MixinInventoryEffectRenderer",
 		"MixinGuiConfig",
