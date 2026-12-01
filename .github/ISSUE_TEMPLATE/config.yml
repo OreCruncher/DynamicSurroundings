@@ -1,0 +1,10 @@
+blank_issues_enabled: false
+
+contact_links:
+  - name: CurseForge Project
+    url: https://www.curseforge.com/minecraft/mc-mods/dynamic-surroundings
+    about: Link to the official download page on CurseForge
+
+  - name: Dynamic Surroundings for current Minecraft
+    url: https://github.com/OreCruncher/DynamicSurroundingsFabric
+    about: The 26.x line (Fabric and NeoForge), with its own issues, discussions and documentation
