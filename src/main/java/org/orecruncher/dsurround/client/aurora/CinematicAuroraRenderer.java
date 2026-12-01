@@ -31,8 +31,8 @@ import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.ARBShaderObjects;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.vector.Matrix4f;
-import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.client.shader.Shaders;
+import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.lib.gfx.OpenGlState;
 import org.orecruncher.lib.gfx.OpenGlUtil;
 import org.orecruncher.lib.gfx.shaders.ShaderProgram;
@@ -65,8 +65,9 @@ public final class CinematicAuroraRenderer {
 
 	// Where Fast draws it, made on first use
 	private static Framebuffer reduced;
-	// Set once drawing fails: no cinematic aurora is drawn again until the game restarts (the classic one is)
-	private static boolean failed;
+	// Once drawing fails, no cinematic aurora is drawn again until the game restarts (the classic one is)
+	private static final RenderFailSafe SAFE = new RenderFailSafe(
+			"The cinematic aurora couldn't be drawn; the classic one is drawn instead");
 
 	private CinematicAuroraRenderer() {
 	}
@@ -75,7 +76,7 @@ public final class CinematicAuroraRenderer {
 	 * Whether the cinematic aurora can be drawn: its shaders built, and drawing hasn't failed since
 	 */
 	public static boolean isAvailable() {
-		return !failed && Shaders.areShadersSupported() && Shaders.AURORA_CINEMATIC != null
+		return !SAFE.isFailed() && Shaders.areShadersSupported() && Shaders.AURORA_CINEMATIC != null
 				&& Shaders.AURORA_COMPOSITE != null;
 	}
 
@@ -137,11 +138,8 @@ public final class CinematicAuroraRenderer {
 				GlStateManager.depthFunc(GL11.GL_LEQUAL);
 				march(frame, inverse);
 			}
-		} catch (final Exception e) {
-			failed = true;
-			ModBase.log().error("The cinematic aurora couldn't be drawn; the classic one is drawn instead", e);
-			if (half)
-				mc.getFramebuffer().bindFramebuffer(true);
+		} catch (final Throwable t) {
+			SAFE.failed(t, half ? () -> mc.getFramebuffer().bindFramebuffer(true) : null);
 		} finally {
 			if (fog)
 				GlStateManager.enableFog();

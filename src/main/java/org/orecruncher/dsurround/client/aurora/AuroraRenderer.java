@@ -28,8 +28,8 @@ import java.util.Random;
 import javax.annotation.Nonnull;
 
 import org.lwjgl.opengl.GL11;
-import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.client.shader.Shaders;
+import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.lib.gfx.OpenGlState;
 import org.orecruncher.lib.gfx.shaders.ShaderProgram;
 import org.orecruncher.lib.random.XorShiftRandom;
@@ -72,8 +72,9 @@ public final class AuroraRenderer {
 
 	// Made on first use, on the render thread
 	private static DynamicTexture noise;
-	// Set once drawing fails: no aurora is drawn again until the game restarts, and the failure is logged once
-	private static boolean failed;
+	// Once drawing fails, no aurora is drawn again until the game restarts
+	private static final RenderFailSafe SAFE = new RenderFailSafe(
+			"The aurora couldn't be drawn; auroras are off until the game restarts");
 
 	private AuroraRenderer() {
 	}
@@ -82,7 +83,7 @@ public final class AuroraRenderer {
 	 * Whether auroras can be drawn: the shader built, and drawing hasn't failed since
 	 */
 	public static boolean isAvailable() {
-		return !failed && Shaders.areShadersSupported() && Shaders.AURORA != null;
+		return !SAFE.isFailed() && Shaders.areShadersSupported() && Shaders.AURORA != null;
 	}
 
 	/**
@@ -130,9 +131,8 @@ public final class AuroraRenderer {
 			} finally {
 				program.unUse();
 			}
-		} catch (final Exception e) {
-			failed = true;
-			ModBase.log().error("The aurora couldn't be drawn; auroras are off until the game restarts", e);
+		} catch (final Throwable t) {
+			SAFE.failed(t);
 		} finally {
 			GlStateManager.shadeModel(shadeModel);
 			if (fog)

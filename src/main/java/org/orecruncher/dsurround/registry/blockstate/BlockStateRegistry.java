@@ -34,6 +34,7 @@ import javax.annotation.Nullable;
 
 import org.apache.commons.lang3.StringUtils;
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.RuleGuard;
 import org.orecruncher.dsurround.client.fx.BlockEffect;
 import org.orecruncher.dsurround.client.fx.BlockEffectType;
 import org.orecruncher.dsurround.client.sound.SoundEffect;
@@ -75,7 +76,9 @@ public final class BlockStateRegistry extends Registry {
 
 	@Override
 	protected void init(@Nonnull final ModConfiguration cfg) {
-		cfg.blocks.forEach(this::register);
+		// A bad entry costs only itself, not the rest of the file
+		RuleGuard.forEach(cfg.blocks, this::register,
+				(entry, t) -> ModBase.log().error("Skipping block entry " + entry.blocks, t));
 	}
 
 	@Override

@@ -35,11 +35,11 @@ import org.apache.commons.lang3.StringUtils;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.dimension.IDimensionInfo;
+import org.orecruncher.dsurround.lib.RuleGuard;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.client.sound.SoundEffect;
 import org.orecruncher.dsurround.registry.Registry;
 import org.orecruncher.dsurround.registry.RegistryManager;
-import org.orecruncher.dsurround.registry.config.BiomeConfig;
 import org.orecruncher.dsurround.registry.config.ModConfiguration;
 import org.orecruncher.dsurround.registry.config.SoundConfig;
 import org.orecruncher.lib.math.MathStuff;
@@ -143,27 +143,23 @@ public final class BiomeRegistry extends Registry {
 	@Override
 	protected void init(@Nonnull final ModConfiguration cfg) {
 
-		cfg.biomeAlias.forEach(this::registerBiomeAlias);
+		// A bad entry (a script that doesn't compile, a malformed value) costs only itself, not the whole registry
+		RuleGuard.forEach(cfg.biomeAlias, this::registerBiomeAlias,
+				(alias, t) -> ModBase.log().error("Skipping biome alias '" + alias + "'", t));
 		final List<BiomeInfo> infoList = getCombinedStream();
 		final Map<BiomeInfo, BiomeInfo> aliased = resolveAliases(infoList);
 
-		for (final BiomeConfig c : cfg.biomes) {
-			// A bad entry (a script that doesn't compile, a malformed value) costs only
-			// itself, not the whole registry
-			try {
-				final BiomeMatcher matcher = BiomeMatcher.getMatcher(c);
-				for (final BiomeInfo bi : infoList) {
-					if (matcher.match(bi))
-						bi.update(c);
-				}
-				// An aliased biome gets what the biome it is an alias of matches as well
-				for (final Map.Entry<BiomeInfo, BiomeInfo> alias : aliased.entrySet())
-					if (!matcher.match(alias.getKey()) && matcher.match(alias.getValue()))
-						alias.getKey().update(c);
-			} catch (final Throwable t) {
-				ModBase.log().error("Skipping biome entry with conditions '" + c.conditions + "'", t);
+		RuleGuard.forEach(cfg.biomes, c -> {
+			final BiomeMatcher matcher = BiomeMatcher.getMatcher(c);
+			for (final BiomeInfo bi : infoList) {
+				if (matcher.match(bi))
+					bi.update(c);
 			}
-		}
+			// An aliased biome gets what the biome it is an alias of matches as well
+			for (final Map.Entry<BiomeInfo, BiomeInfo> alias : aliased.entrySet())
+				if (!matcher.match(alias.getKey()) && matcher.match(alias.getValue()))
+					alias.getKey().update(c);
+		}, (c, t) -> ModBase.log().error("Skipping biome entry with conditions '" + c.conditions + "'", t));
 
 		addStormWind(infoList);
 

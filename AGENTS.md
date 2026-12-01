@@ -339,6 +339,17 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
   hid the ones behind it in blocky patches), and without it the water, drawn after the particles, covered every puff
   in front of it. Bench: `scripts/bench/steam.json` (a vent of nine jets, still and in wind).
 
+## Fail-safes (from the 26.x line)
+- Handlers: `EffectManager` ticks each through `HandlerGuard.tick`, so one that throws (a mod's block or entity it
+  can't make sense of) is logged once a connection and the rest still tick; it ended the game.
+- Drawing: an effect drawn with a shader or the shared `Tessellator` keeps a `lib/RenderFailSafe` and calls
+  `failed(t[, tidy])` from the catch around its drawing: logged once, the effect off until a restart, and the
+  `Tessellator`'s buffer finished if it was left building (vanilla's next draw failed "Already building!") and no
+  program left in use. The aurora (both), point lights, frost, GPU drops and steam do.
+- Config rules: applied through `lib/RuleGuard.forEach` (biome rules and aliases, blocks, footsteps, footprints,
+  ore dictionary mappings, variators), so a bad entry costs only itself, not the rest of its file.
+- All three rethrow `VirtualMachineError` (out of memory, stack overflow).
+
 ## Scripts (conditions)
 - Conditions run through OreLib's `ExpressionCache` (`expression/ExpressionEngine`). Sounds and block effects keep
   the compiled `Script` (`SoundEffect.matches`, `BlockEffect.conditionsMet`), compiled as the config loads

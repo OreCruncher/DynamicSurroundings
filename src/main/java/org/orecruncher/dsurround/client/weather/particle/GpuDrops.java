@@ -34,6 +34,7 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL20;
 import org.orecruncher.dsurround.client.shader.Shaders;
+import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.lib.gfx.shaders.ShaderProgram;
 
 import net.minecraft.client.renderer.GLAllocation;
@@ -72,13 +73,14 @@ final class GpuDrops {
 	// The program's attribute and uniform locations, looked up on first use
 	private int[] attributes;
 	private int offset, left, up, field, rainColor, fog, sampler, lightmap;
-	private boolean failed;
+	private final RenderFailSafe safe = new RenderFailSafe(
+			"Particle weather couldn't be drawn on the GPU; it is built on the CPU from now on");
 
 	/**
 	 * Whether drops can be made on the GPU: shaders, and the program compiled. Set off for good if drawing fails.
 	 */
 	boolean isAvailable() {
-		return !this.failed && Shaders.areShadersSupported() && Shaders.DROPS != null;
+		return !this.safe.isFailed() && Shaders.areShadersSupported() && Shaders.DROPS != null;
 	}
 
 	/**
@@ -199,13 +201,21 @@ final class GpuDrops {
 			OpenGlHelper.glBindBuffer(OpenGlHelper.GL_ARRAY_BUFFER, 0);
 			program.unUse();
 			return true;
-		} catch (final Exception e) {
-			this.failed = true;
-			ARBShaderObjects.glUseProgramObjectARB(0);
-			org.orecruncher.dsurround.ModBase.log()
-					.error("Particle weather couldn't be drawn on the GPU; it is built on the CPU from now on", e);
+		} catch (final Throwable t) {
+			this.safe.failed(t, this::unbindAttributes);
 			return false;
 		}
+	}
+
+	/**
+	 * After a failed draw: no attribute array of ours left on for vanilla's drawing, nor our buffer bound
+	 */
+	private void unbindAttributes() {
+		if (this.attributes != null)
+			for (final int location : this.attributes)
+				if (location >= 0)
+					GL20.glDisableVertexAttribArray(location);
+		OpenGlHelper.glBindBuffer(OpenGlHelper.GL_ARRAY_BUFFER, 0);
 	}
 
 	private void locate(final int program) {

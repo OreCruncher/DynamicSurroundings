@@ -31,6 +31,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.lwjgl.opengl.GL11;
+import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.profiling.RenderTimers;
 
@@ -64,6 +65,9 @@ public final class SteamClouds {
 	private static final ResourceLocation PARTICLE_TEXTURES = new ResourceLocation("textures/particle/particles.png");
 	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Steam"));
 	private static final List<ParticleSteamCloud> PUFFS = new ArrayList<>();
+	// Once drawing fails, no steam is kept or drawn until the game restarts
+	private static final RenderFailSafe SAFE = new RenderFailSafe(
+			"Steam couldn't be drawn; steam jets show no clouds until the game restarts");
 	@Nullable
 	private static World world;
 
@@ -75,7 +79,7 @@ public final class SteamClouds {
 	 */
 	public static void add(@Nonnull final ParticleSteamCloud puff) {
 		final World current = Minecraft.getMinecraft().world;
-		if (current == null || puff.world() != current)
+		if (current == null || puff.world() != current || SAFE.isFailed())
 			return;
 		if (current != world) {
 			PUFFS.clear();
@@ -138,12 +142,13 @@ public final class SteamClouds {
 			for (int i = 0; i < PUFFS.size(); i++)
 				PUFFS.get(i).renderParticle(buffer, camera, partialTicks, rotX, rotXZ, rotZ, rotYZ, rotXY);
 			tessellator.draw();
-
+		} catch (final Throwable t) {
+			SAFE.failed(t, PUFFS::clear);
+		} finally {
 			GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
 			GlStateManager.disableBlend();
 			GlStateManager.depthMask(true);
 			mc.entityRenderer.disableLightmap();
-		} finally {
 			RENDER_TIMER.end();
 		}
 	}

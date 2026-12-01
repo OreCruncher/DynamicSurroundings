@@ -31,10 +31,9 @@ import javax.annotation.Nonnull;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL14;
-import org.lwjgl.opengl.ARBShaderObjects;
-import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.shader.Shaders;
+import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.client.weather.particle.ParticleWeather;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.profiling.RenderTimers;
@@ -83,7 +82,8 @@ public final class PointLights {
 	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Point Lights"));
 	private static final PointLightList LIGHTS = new PointLightList();
 	private static long lastAdded;
-	private static boolean failed;
+	private static final RenderFailSafe SAFE = new RenderFailSafe(
+			"Point lights couldn't be drawn; fireflies won't light their surroundings");
 	private static int drawn;
 
 	// The copy of the scene's depth the shader reads, made each frame lights are drawn
@@ -99,7 +99,7 @@ public final class PointLights {
 	 * in use. Each kind of light also has its own option.
 	 */
 	public static boolean isAvailable() {
-		return !failed && Shaders.areShadersSupported() && Shaders.POINT_LIGHT != null
+		return !SAFE.isFailed() && Shaders.areShadersSupported() && Shaders.POINT_LIGHT != null
 				&& !ParticleWeather.shaderPackInUse();
 	}
 
@@ -192,10 +192,8 @@ public final class PointLights {
 			}
 			tessellator.draw();
 			program.unUse();
-		} catch (final Exception e) {
-			failed = true;
-			ARBShaderObjects.glUseProgramObjectARB(0);
-			ModBase.log().error("Point lights couldn't be drawn; fireflies won't light their surroundings", e);
+		} catch (final Throwable t) {
+			SAFE.failed(t);
 		} finally {
 			GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
 					GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE,

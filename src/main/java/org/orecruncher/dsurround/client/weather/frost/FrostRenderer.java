@@ -28,6 +28,7 @@ import javax.annotation.Nonnull;
 import org.lwjgl.opengl.ARBShaderObjects;
 import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.client.shader.Shaders;
+import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.lib.gfx.shaders.ShaderProgram;
 
 import net.minecraft.client.renderer.BufferBuilder;
@@ -62,14 +63,14 @@ public final class FrostRenderer {
 	// The frost's color, before light: a little blue
 	static final float RED = 0.88F, GREEN = 0.94F, BLUE = 1F;
 
-	private boolean failed;
+	private final RenderFailSafe safe = new RenderFailSafe("Window frost couldn't be drawn; it is off from now on");
 	private int fog = -1, sampler, lightmap;
 
 	/**
 	 * Whether the frost can be drawn: shaders work here, its shader compiled, and drawing it hasn't failed
 	 */
 	public boolean isAvailable() {
-		return !this.failed && Shaders.areShadersSupported() && Shaders.FROST != null;
+		return !this.safe.isFailed() && Shaders.areShadersSupported() && Shaders.FROST != null;
 	}
 
 	/**
@@ -95,10 +96,8 @@ public final class FrostRenderer {
 			tessellator.draw();
 			program.unUse();
 			return drawn;
-		} catch (final Exception e) {
-			this.failed = true;
-			ARBShaderObjects.glUseProgramObjectARB(0);
-			org.orecruncher.dsurround.ModBase.log().error("Window frost couldn't be drawn; it is off from now on", e);
+		} catch (final Throwable t) {
+			this.safe.failed(t);
 			return 0;
 		}
 	}
