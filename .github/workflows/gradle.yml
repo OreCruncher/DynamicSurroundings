@@ -1,0 +1,74 @@
+# This workflow uses actions that are not certified by GitHub.
+# They are provided by a third-party and are governed by
+# separate terms of service, privacy policy, and support
+# documentation.
+# This workflow will build a Java project with Gradle and cache/restore any dependencies to improve the workflow execution time
+# For more information see: https://help.github.com/actions/language-and-framework-guides/building-and-testing-java-with-gradle
+
+name: Java CI with Gradle
+
+on: [push, pull_request, workflow_dispatch]
+
+# Node20 being deprecated. 24 will eventually become the default, but until then
+# shut up action.
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  # The OreLib branch built when gradle.properties' orelib_file is empty (the OreLib this needs isn't on CurseForge
+  # yet): the build then uses the jar in an OreLib checkout beside this one, as it does locally
+  ORELIB_REF: OreCruncher/1.12.2-3.6.0.2
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    # Checked out side by side, as build.gradle looks for ../OreLib/build/libs
+    - uses: actions/checkout@v7
+      with:
+        path: DynamicSurroundings
+    # Gradle runs on JDK 25 (RetroFuturaGradle needs it); the mod builds on a Java 8 toolchain, which Gradle
+    # downloads (the foojay resolver in settings.gradle)
+    - name: Set up JDK 25
+      uses: actions/setup-java@v6
+      with:
+        distribution: 'temurin'
+        java-version: '25'
+    - name: Is OreLib from CurseForge?
+      id: orelib
+      working-directory: DynamicSurroundings
+      run: |
+        if grep -Eq '^orelib_file *= *[0-9]+' gradle.properties; then
+          echo "local=false" >> "$GITHUB_OUTPUT"
+        else
+          echo "local=true" >> "$GITHUB_OUTPUT"
+        fi
+    - name: Check out OreLib
+      if: steps.orelib.outputs.local == 'true'
+      uses: actions/checkout@v7
+      with:
+        repository: OreCruncher/OreLib
+        ref: ${{ env.ORELIB_REF }}
+        path: OreLib
+    - name: Change wrapper permissions
+      run: |
+        chmod +x DynamicSurroundings/gradlew
+        if [ -f OreLib/gradlew ]; then chmod +x OreLib/gradlew; fi
+    - name: Setup Gradle
+      uses: gradle/actions/wrapper-validation@v6
+    - uses: gradle/actions/setup-gradle@v6
+    - name: Build OreLib
+      if: steps.orelib.outputs.local == 'true'
+      working-directory: OreLib
+      run: ./gradlew build -x test
+    # build runs the unit tests (check -> test) and checkReleaseJar
+    - name: Build and Test
+      working-directory: DynamicSurroundings
+      run: ./gradlew build
+    - name: Upload Artifacts
+      uses: actions/upload-artifact@v7
+      with:
+        name: Dynamic Surroundings
+        path: |
+          DynamicSurroundings/build/libs/
+          !DynamicSurroundings/build/libs/*-dev.jar
