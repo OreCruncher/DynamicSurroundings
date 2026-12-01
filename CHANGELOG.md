@@ -1,6 +1,6 @@
 > ### DynamicSurroundings-1.12.2-4.0.0
 **Requirements**
-* Forge 2779+
+* Forge 2847+ *(2860, the last 1.12.2 build, is recommended: it has the Log4j security fix)*
 * OreLib-1.12.2-3.6.0.2+
 * **MixinBooter 11.0+** is now required; it provides Mixin. Remove MixinBootstrap if you installed it for Dynamic Surroundings; the two can conflict.
 
