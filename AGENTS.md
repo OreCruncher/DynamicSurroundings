@@ -36,11 +36,11 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
 - Optional mods are `compileOnly` (deobfuscated with `rfg.deobf`); OreLib, required, is on the runtime class path.
   CurseMaven ids are in `gradle.properties`.
 - OreLib (https://github.com/OreCruncher/OreLib, the author's own library; clone in `C:\repos\OreLib`, its own
-  `AGENTS.md`): DS 4.0.0 requires 3.6.0.2 (`orelib_version`), which isn't on CurseForge yet, so with `orelib_file`
-  empty the build uses the jar built in the checkout beside this one (`../OreLib/build/libs`; build it there first)
-  and fails saying so if it's missing. `-Porelib_jar=<path to an OreLib release jar>` picks another jar. Once 3.6.0.2
-  is released, set `orelib_file` to its CurseForge file id. `runObfClient` gets a local jar copied into its mods
-  folder (`copyOrelibToObfMods`).
+  `AGENTS.md`): DS 4.0.0 requires 3.6.0.2 (`orelib_version`), from CurseForge (`orelib_file` 9955022). For an OreLib
+  not released yet, empty `orelib_file`: the build then uses the jar built in the checkout beside this one
+  (`../OreLib/build/libs`; build it there first) and fails saying so if it's missing, and CI builds `ORELIB_REF`'s
+  branch beside it. `-Porelib_jar=<path to an OreLib release jar>` picks another jar. `runObfClient` gets a local jar
+  copied into its mods folder (`copyOrelibToObfMods`).
 - Quitting a client from a script: `CloseMainWindow` doesn't reach the LWJGL 2 window; stop the process you launched.
 
 ## Mixin
