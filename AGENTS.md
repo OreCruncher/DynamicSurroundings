@@ -28,6 +28,11 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
 - MCP mappings `snapshot` `20171003` (RFG adds `-1.12`): the names the code was written in. Forge is RFG's
   14.23.5.2847; `strip-latest-forge-requirements` lets dev runs load mods asking for a newer one.
 - `ModInfo.VERSION` comes from `Tags.VERSION`, generated from `mod_version` in `gradle.properties` (`injectTags`).
+- `version.json` is Forge's update file (`update_url`: `master`'s copy, raw from GitHub), compared by Forge with the
+  `promos` and turned into OreLib's chat line for the host or operators (`ModBase.playerLogin`). A release adds its
+  version under `1.12.2` and moves the promos; `VersionJsonTests` fails a build whose version isn't listed, and any
+  file Forge's Gson can't read (master's had a trailing comma after `3.6.3` from 2021 to 4.0.0: every check failed).
+  It was only ever edited on `master`, which took the 1.12.2 work as a squash (#599), so the branches don't share it.
 - Optional mods are `compileOnly` (deobfuscated with `rfg.deobf`); OreLib, required, is on the runtime class path.
   CurseMaven ids are in `gradle.properties`.
 - OreLib (https://github.com/OreCruncher/OreLib, the author's own library; clone in `C:\repos\OreLib`, its own
