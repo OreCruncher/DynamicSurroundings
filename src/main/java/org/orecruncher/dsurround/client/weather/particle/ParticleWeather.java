@@ -25,17 +25,15 @@ package org.orecruncher.dsurround.client.weather.particle;
 
 import org.orecruncher.dsurround.client.weather.streaks.WindowRain;
 import org.orecruncher.dsurround.client.weather.wind.WindService;
-import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 
-import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.event.DiagnosticEvent;
+import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.lib.random.XorShiftRandom;
 
 import net.minecraft.client.Minecraft;
@@ -103,7 +101,7 @@ public final class ParticleWeather {
 	 * Whether particle weather draws now, in place of the sheets of rain and snow: turned on, and no shader pack
 	 */
 	public static boolean isActive() {
-		return ModOptions.rain.particleWeather && !shaderPackInUse();
+		return ModOptions.rain.particleWeather && !ShaderPacks.inUse();
 	}
 
 	/**
@@ -253,44 +251,5 @@ public final class ParticleWeather {
 		GlStateManager.disableBlend();
 		GlStateManager.alphaFunc(516, 0.1F);
 		renderer.disableLightmap();
-	}
-
-	// OptiFine's shaders, looked up once: their Shaders class's shaderPackLoaded, or none
-	private static Field shaderPackLoaded;
-	private static boolean lookedForShaders;
-	// Set if reading it failed: taken as a shader pack in use from then on
-	private static boolean shadersUnknown;
-
-	/**
-	 * Whether an OptiFine shader pack is in use
-	 */
-	public static boolean shaderPackInUse() {
-		if (!lookedForShaders) {
-			lookedForShaders = true;
-			shaderPackLoaded = shadersField("net.optifine.shaders.Shaders");
-			if (shaderPackLoaded == null)
-				shaderPackLoaded = shadersField("shadersmod.client.Shaders");
-		}
-		if (shaderPackLoaded == null)
-			return shadersUnknown;
-		try {
-			return shaderPackLoaded.getBoolean(null);
-		} catch (final Exception e) {
-			ModBase.log().error("Unable to tell whether a shader pack is in use; particle weather is off", e);
-			shadersUnknown = true;
-			shaderPackLoaded = null;
-			return true;
-		}
-	}
-
-	@Nullable
-	private static Field shadersField(@Nonnull final String className) {
-		try {
-			final Field field = Class.forName(className).getDeclaredField("shaderPackLoaded");
-			field.setAccessible(true);
-			return field;
-		} catch (final Throwable t) {
-			return null;
-		}
 	}
 }

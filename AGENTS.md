@@ -375,10 +375,17 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
   compiled then too ("Skipping biome entry ...").
 
 ## Other mods
-- Weather2: DS doesn't put its weather renderer in (`RenderWeather.onWorldLoad`), so its rain, splashes and rain sounds
-  stand aside, as the server's rain already did (`AtmosphereService`); both drawing cut Weather2's rain sounds (#322).
-- OptiFine shader packs: fog processing is off (`FogHandler.doFog`), with particle weather, frost and point lights
-  (`ParticleWeather.shaderPackInUse`): the pack draws its own sky, and our fog showed as a band below it (#831).
+- Features that stand aside are in two tables (`lib/compat`, from the 26.x line), not decided at their call sites:
+  `FeatureConflict` for another mod installed (`isBlocked()`; each one off is logged at startup) and
+  `ShaderPackFeature` for an OptiFine shader pack (`ShaderPacks.inUse()`, the one check, live, as packs load and
+  unload; logged when a pack comes into use, naming what it keeps off of what is switched on). A new stand-aside
+  goes in a table. Mods DS works with rather than standing aside for (Serene Seasons, facades, Animania, Sound
+  Physics' attenuation, AmbientSounds' sound setup) stay with `ModEnvironment`.
+- Weather2 (`FeatureConflict.WEATHER_RENDERER`, `SERVER_RAIN`): DS doesn't put its weather renderer in
+  (`RenderWeather.onWorldLoad`), so its rain, splashes and rain sounds stand aside, as the server's rain does
+  (`AtmosphereService`); both drawing cut Weather2's rain sounds (#322).
+- OptiFine shader packs (`ShaderPackFeature`): fog processing, particle weather, frost and firefly lights are off:
+  the pack draws its own sky, and our fog showed as a band below it (#831).
 - A mod that puts a sound of its own in place of one of ours (`PlaySoundEvent`, Ender IO's padding) has that sound
   tracked as ours (`SoundEngine.standIns`): looked for as ours, ours was taken as done and looping effects started
   another each tick (#580).

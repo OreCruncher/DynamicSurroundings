@@ -34,9 +34,9 @@ import org.lwjgl.opengl.GL14;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.shader.Shaders;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
-import org.orecruncher.dsurround.client.weather.particle.ParticleWeather;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.profiling.RenderTimers;
+import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.lib.gfx.shaders.ShaderProgram;
 
 import net.minecraft.client.Minecraft;
@@ -100,7 +100,7 @@ public final class PointLights {
 	 */
 	public static boolean isAvailable() {
 		return !SAFE.isFailed() && Shaders.areShadersSupported() && Shaders.POINT_LIGHT != null
-				&& !ParticleWeather.shaderPackInUse();
+				&& !ShaderPacks.inUse();
 	}
 
 	/**

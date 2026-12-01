@@ -40,7 +40,6 @@ import org.orecruncher.dsurround.client.handlers.fog.HolisticFogRangeCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.MorningFogRangeCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.SeasonFogRangeCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.WeatherFogRangeCalculator;
-import org.orecruncher.dsurround.client.weather.particle.ParticleWeather;
 import org.orecruncher.dsurround.event.DiagnosticEvent;
 import org.orecruncher.dsurround.lib.OutOfBandTimerEMA;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
@@ -48,6 +47,7 @@ import org.orecruncher.dsurround.registry.RegistryDataEvent;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.effect.EffectRegistry;
 import org.orecruncher.dsurround.registry.effect.theme.ThemeInfo;
+import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.lib.Color;
 import org.orecruncher.lib.math.TimerEMA;
 
@@ -73,11 +73,10 @@ public class FogHandler extends EffectHandlerBase {
 		super("Fog Handler");
 	}
 
-	// Not under an OptiFine shader pack: it draws its own sky and fog, and ours showed as a band of fog color
-	// between its sky and the ground (#831)
+	// Not under an OptiFine shader pack (ShaderPackFeature.FOG)
 	private boolean doFog() {
 		return ModOptions.fog.enableFogProcessing && EnvironState.getDimensionInfo().hasFog()
-				&& !ParticleWeather.shaderPackInUse();
+				&& !ShaderPacks.inUse();
 	}
 
 	@Override

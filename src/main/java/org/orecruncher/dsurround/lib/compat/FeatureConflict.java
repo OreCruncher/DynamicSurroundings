@@ -1,0 +1,101 @@
+/*
+ * This file is part of Dynamic Surroundings, licensed under the MIT License (MIT).
+ *
+ * Copyright (c) OreCruncher
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ * THE SOFTWARE.
+ */
+package org.orecruncher.dsurround.lib.compat;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nonnull;
+
+import org.orecruncher.dsurround.ModBase;
+
+/**
+ * The mod's features that stand aside for other mods: each is off while any of its mods is installed. Kept in one
+ * place, as the 26.x line's {@code FeatureConflict}, so the log can say at startup what is off and why. A new feature
+ * that stands aside for a mod goes here, and its code asks {@link #isBlocked()}; mods it works with rather than
+ * standing aside for (Serene Seasons, facades, Sound Physics' attenuation) stay with {@link ModEnvironment}.
+ */
+public enum FeatureConflict {
+	/**
+	 * Weather2 has weather of its own, and ours drawn over it cut its rain sounds and hid its overcast (#322, #574)
+	 */
+	WEATHER_RENDERER("The weather renderer (rain and snow, splashes, rain sounds)", ModEnvironment.Weather2),
+	/**
+	 * With Weather2 the server leaves the rain to vanilla's, which Weather2 works from
+	 */
+	SERVER_RAIN("The server's rain intensity", ModEnvironment.Weather2);
+
+	private final String feature;
+	private final List<ModEnvironment> mods;
+
+	FeatureConflict(@Nonnull final String feature, @Nonnull final ModEnvironment... mods) {
+		this.feature = feature;
+		this.mods = Arrays.asList(mods);
+	}
+
+	/**
+	 * What is turned off, for the log
+	 */
+	@Nonnull
+	public String feature() {
+		return this.feature;
+	}
+
+	/**
+	 * The mods it stands aside for
+	 */
+	@Nonnull
+	public List<ModEnvironment> mods() {
+		return this.mods;
+	}
+
+	/**
+	 * Whether one of its mods is installed, so it is off ({@link ModEnvironment#initialize()} first)
+	 */
+	public boolean isBlocked() {
+		for (final ModEnvironment mod : this.mods)
+			if (mod.isLoaded())
+				return true;
+		return false;
+	}
+
+	/**
+	 * The mods installed that it stands aside for
+	 */
+	@Nonnull
+	public List<ModEnvironment> blockingMods() {
+		return this.mods.stream().filter(ModEnvironment::isLoaded).collect(Collectors.toList());
+	}
+
+	/**
+	 * Logs each feature that is off for a mod installed; once, as the mods are known
+	 */
+	public static void logBlocked() {
+		for (final FeatureConflict conflict : values())
+			if (conflict.isBlocked())
+				ModBase.log().info("%s is off: %s installed", conflict.feature(),
+						conflict.blockingMods().stream().map(ModEnvironment::name).collect(Collectors.joining(", ")));
+	}
+}

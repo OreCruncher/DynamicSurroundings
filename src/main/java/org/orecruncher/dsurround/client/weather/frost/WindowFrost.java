@@ -32,11 +32,11 @@ import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
 import org.orecruncher.dsurround.capabilities.season.ISeasonInfo;
 import org.orecruncher.dsurround.client.weather.Windows;
-import org.orecruncher.dsurround.client.weather.particle.ParticleWeather;
 import org.orecruncher.dsurround.event.BlockUpdateEvent;
 import org.orecruncher.dsurround.event.DiagnosticEvent;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.profiling.RenderTimers;
+import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
@@ -93,7 +93,7 @@ public final class WindowFrost {
 	 * Whether frost is drawn on windows: turned on, and it can be drawn
 	 */
 	public static boolean isActive() {
-		return ModOptions.rain.windowFrost && RENDERER.isAvailable() && !ParticleWeather.shaderPackInUse();
+		return ModOptions.rain.windowFrost && RENDERER.isAvailable() && !ShaderPacks.inUse();
 	}
 
 	@SubscribeEvent

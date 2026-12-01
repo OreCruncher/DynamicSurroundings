@@ -35,6 +35,7 @@ import org.orecruncher.dsurround.lib.compat.ModEnvironment;
 import org.orecruncher.dsurround.network.Network;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.server.services.ServiceManager;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.lib.Localization;
 
 import net.minecraft.command.ICommandManager;
@@ -85,6 +86,7 @@ public class Proxy implements IProxy {
 
 	public void init(@Nonnull final FMLInitializationEvent event) {
 		ModEnvironment.initialize();
+		FeatureConflict.logBlocked();
 		Network.initialize();
 	}
 

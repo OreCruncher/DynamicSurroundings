@@ -29,6 +29,7 @@ import javax.annotation.Nonnull;
 
 import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.ModInfo;
+import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.GameSettings;
@@ -83,7 +84,7 @@ final class ProfileEnvironment {
 		this.graphics = String.format("%s, smooth lighting %s, particles %s", options.fancyGraphics ? "fancy" : "fast",
 				options.ambientOcclusion == 0 ? "off" : options.ambientOcclusion == 1 ? "min" : "max",
 				options.particleSetting == 0 ? "all" : options.particleSetting == 1 ? "decreased" : "minimal");
-		this.shaderPack = isShaderPackInUse();
+		this.shaderPack = ShaderPacks.inUse();
 		this.renderDistance = options.renderDistanceChunks;
 		this.width = mc.displayWidth;
 		this.height = mc.displayHeight;
@@ -103,15 +104,5 @@ final class ProfileEnvironment {
 	@Nonnull
 	static ProfileEnvironment capture() {
 		return new ProfileEnvironment(Minecraft.getMinecraft());
-	}
-
-	// Whether OptiFine has a shader pack loaded (its shaders draw most of the frame then)
-	private static boolean isShaderPackInUse() {
-		try {
-			final Class<?> shaders = Class.forName("net.optifine.shaders.Shaders");
-			return shaders.getField("shaderPackLoaded").getBoolean(null);
-		} catch (final Throwable t) {
-			return false;
-		}
 	}
 }
