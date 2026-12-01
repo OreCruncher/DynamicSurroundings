@@ -73,15 +73,34 @@
       ],
       "profile": "general"
     },
-    "waterfalls": {
-      "biome": "minecraft:savanna",
+    // waterfalls.json's stage, the same scene (name, place and build): cleared and floored at the player's feet each
+    // run, a lava pool ahead and six falls beyond it. It was a row of 21 water sources in the air over the savanna,
+    // added each run: their water spread into new sources on the ground, and after a few runs the scene's place was
+    // under water, the player in it
+    "waterfall": {
+      "biome": "minecraft:mutated_plains",
       "yaw": 0,
-      "pitch": 5,
+      "pitch": -10,
       "commands": [
         "time set 6000",
         "weather clear 999999",
-        "fill ~-10 ~16 ~8 ~10 ~16 ~8 water",
-        "fill ~-6 ~-1 ~3 ~6 ~-1 ~6 lava"
+        "fill ~-24 ~ ~-4 ~24 ~19 ~16 air",
+        "fill ~-24 ~ ~17 ~24 ~19 ~38 air",
+        "fill ~-24 ~-3 ~-4 ~24 ~-2 ~38 dirt 0 replace air",
+        "fill ~-24 ~-1 ~-4 ~24 ~-1 ~38 grass",
+        "fill ~-10 ~-2 ~2 ~10 ~-2 ~6 stone",
+        "fill ~-10 ~-1 ~2 ~10 ~-1 ~6 lava"
+      ],
+      "settledCommands": [
+        "fill ~-24 ~ ~-4 ~24 ~19 ~16 air",
+        "fill ~-24 ~ ~17 ~24 ~19 ~38 air",
+        "kill @e[type=item,r=64]",
+        "setblock ~-8 ~18 ~18 flowing_water",
+        "setblock ~0 ~18 ~16 flowing_water",
+        "setblock ~8 ~18 ~18 flowing_water",
+        "setblock ~-14 ~18 ~26 flowing_water",
+        "setblock ~14 ~18 ~26 flowing_water",
+        "setblock ~0 ~18 ~30 flowing_water"
       ],
       "profile": "general"
     },
@@ -113,7 +132,7 @@
     },
     {
       "label": "waterfalls",
-      "scene": "waterfalls"
+      "scene": "waterfall"
     },
     {
       "label": "forest",

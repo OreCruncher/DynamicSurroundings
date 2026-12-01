@@ -344,8 +344,9 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
   whole: `drawVertex(corner, ...)` for the four corners, then `drawQuad(buffer)`, through `ParticleQuad` and
   `BufferBuilder.addVertexData`, the same bytes as `pos().tex().color().lightmap().endVertex()` (`ParticleQuadTests`
   compares them). Element by element, each call looked up the format's next element: the spray and splashes were
-  most of the client thread's time at a waterfall or in a storm. Bench (2026-11-30, the busy scenes' waterfalls and
-  storm forest): the spray collection 0.43 to 0.11 ms of CPU a frame, the splashes 0.14 to 0.04; frames 640 to 660
+  most of the client thread's time at a waterfall or in a storm. Bench (2026-11-30, the busy scenes' storm forest, and
+  their old waterfall scene, flooded by then, the player under water among far more spray than the stage it is now
+  gives): the spray collection 0.43 to 0.11 ms of CPU a frame, the splashes 0.14 to 0.04; frames 640 to 660
   and 1160 to 1250 fps. Vanilla's `lightmap(sky, block)` writes the block light first.
 
 ## Fail-safes (from the 26.x line)
