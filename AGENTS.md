@@ -17,7 +17,14 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
   MixinBooter, its old Mixin was the one loaded, ours didn't apply, and the game crashed (`SoundCategory.DS_FOOTSTEPS`);
   in a mods folder, sorted by name, MixinBooter's comes first and both work (SRParasites 1.10.9).
 - Tests: `./gradlew test` (JUnit 5, `src/test`), plain unit tests with no game running (`ScanJobTests` checks the
-  sphere scanner's jobs visit each block once). Minecraft's classes are on the class path, but nothing is bootstrapped.
+  sphere scanner's jobs visit each block once). Minecraft's classes are on the class path, but nothing is bootstrapped;
+  `Bootstrap.register()` in a test class's static block works where one needs the vanilla registries (biomes).
+- `ShippedConfigTests` checks the shipped configs (`dsurround/data/*.json`, the profiles) as the game reads them:
+  strict JSON, the same after `ConfigData`'s line squeeze (a `//` comment swallows the rest of a file), no key the
+  config classes lack (Gson drops those silently; `_`-prefixed keys are comments), every biome rule and
+  sound/effect condition compiling, and the sounds, effects, sound types, categories and footstep events named
+  existing; each check also has a test that it catches a planted mistake. It found `reliquia.json`'s block
+  acoustics under `footprints` (a list) instead of `footsteps`, which made the game leave the whole file out.
 - MCP mappings `snapshot` `20171003` (RFG adds `-1.12`): the names the code was written in. Forge is RFG's
   14.23.5.2847; `strip-latest-forge-requirements` lets dev runs load mods asking for a newer one.
 - `ModInfo.VERSION` comes from `Tags.VERSION`, generated from `mod_version` in `gradle.properties` (`injectTags`).
