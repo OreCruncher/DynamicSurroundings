@@ -80,14 +80,15 @@ public class MoteWaterSpray extends MoteMotionBase {
 		final float y = renderY(partialTicks);
 		final float z = renderZ(partialTicks);
 
-		drawVertex(buffer, x + (-rotationX * this.f4 - rotationXY * this.f4), y + (-rotationZ * this.f4),
+		drawVertex(0, x + (-rotationX * this.f4 - rotationXY * this.f4), y + (-rotationZ * this.f4),
 				z + (-rotationYZ * this.f4 - rotationXZ * this.f4), this.texU2, this.texV2);
-		drawVertex(buffer, x + (-rotationX * this.f4 + rotationXY * this.f4), y + (rotationZ * this.f4),
+		drawVertex(1, x + (-rotationX * this.f4 + rotationXY * this.f4), y + (rotationZ * this.f4),
 				z + (-rotationYZ * this.f4 + rotationXZ * this.f4), this.texU2, this.texV1);
-		drawVertex(buffer, x + (rotationX * this.f4 + rotationXY * this.f4), y + (rotationZ * this.f4),
+		drawVertex(2, x + (rotationX * this.f4 + rotationXY * this.f4), y + (rotationZ * this.f4),
 				z + (rotationYZ * this.f4 + rotationXZ * this.f4), this.texU1, this.texV1);
-		drawVertex(buffer, x + (rotationX * this.f4 - rotationXY * this.f4), y + (-rotationZ * this.f4),
+		drawVertex(3, x + (rotationX * this.f4 - rotationXY * this.f4), y + (-rotationZ * this.f4),
 				z + (rotationYZ * this.f4 - rotationXZ * this.f4), this.texU1, this.texV2);
+		drawQuad(buffer);
 	}
 
 

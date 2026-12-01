@@ -139,20 +139,21 @@ public abstract class MoteParticle implements IParticleMote {
 		return (float) (this.posZ - interpZ());
 	}
 
-	protected void applyColor(@Nonnull final BufferBuilder buffer) {
-		buffer.color(this.red, this.green, this.blue, this.alpha);
+	/**
+	 * Sets a corner of the mote's quad (0 to 3, in drawing order) in its color and light; {@link #drawQuad} writes the
+	 * four to the buffer
+	 */
+	protected final void drawVertex(final int corner, final double x, final double y, final double z, final double u,
+			final double v) {
+		ParticleQuad.vertex(corner, x, y, z, u, v, ParticleQuad.color(this.red, this.green, this.blue, this.alpha),
+				ParticleQuad.light(this.slX16, this.blX16));
 	}
 
-	protected void applyLightmap(@Nonnull final BufferBuilder buffer) {
-		buffer.lightmap(this.slX16, this.blX16);
-	}
-
-	protected void drawVertex(final BufferBuilder buffer, final double x, final double y, final double z,
-			final double u, final double v) {
-		buffer.pos(x, y, z).tex(u, v);
-		applyColor(buffer);
-		applyLightmap(buffer);
-		buffer.endVertex();
+	/**
+	 * Writes the quad whose corners {@link #drawVertex} set
+	 */
+	protected static void drawQuad(@Nonnull final BufferBuilder buffer) {
+		ParticleQuad.draw(buffer);
 	}
 
 	@Override

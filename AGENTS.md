@@ -324,7 +324,7 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
   cover the screen; that test halved the lights' GPU time (0.44 to 0.22 ms). 1.12.2's translucent blocks leave no
   depth, so the light falls on what is under water or behind glass. Off without shaders or under an OptiFine shader
   pack. The old Albedo light hook (commented out) is gone.
-- Each lit firefly's quad is written whole (`BufferBuilder.addVertexData`): element by element, building them was the
+- Each lit firefly's quad is written whole (`ParticleQuad`, below): element by element, building them was the
   fireflies' main cost on the CPU. `FireflyFlash.brightness` looks at the latest two pulses only (the same answer).
 - Bench: `scripts/bench/fireflies.json` (default, no lights, no glow, off).
 
@@ -338,6 +338,15 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
 - Drawn by `SteamClouds` at `RenderWorldLastEvent`, not with vanilla's particles: faded puffs can't write depth (each
   hid the ones behind it in blocky patches), and without it the water, drawn after the particles, covered every puff
   in front of it. Bench: `scripts/bench/steam.json` (a vent of nine jets, still and in wind).
+
+## Mote particles
+- Motes (`client/fx/particle/mote`: water spray and rain splashes, ripples, footprints, fireflies) write each quad
+  whole: `drawVertex(corner, ...)` for the four corners, then `drawQuad(buffer)`, through `ParticleQuad` and
+  `BufferBuilder.addVertexData`, the same bytes as `pos().tex().color().lightmap().endVertex()` (`ParticleQuadTests`
+  compares them). Element by element, each call looked up the format's next element: the spray and splashes were
+  most of the client thread's time at a waterfall or in a storm. Bench (2026-11-30, the busy scenes' waterfalls and
+  storm forest): the spray collection 0.43 to 0.11 ms of CPU a frame, the splashes 0.14 to 0.04; frames 640 to 660
+  and 1160 to 1250 fps. Vanilla's `lightmap(sky, block)` writes the block light first.
 
 ## Fail-safes (from the 26.x line)
 - Handlers: `EffectManager` ticks each through `HandlerGuard.tick`, so one that throws (a mod's block or entity it

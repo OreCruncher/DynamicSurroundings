@@ -24,8 +24,6 @@
 
 package org.orecruncher.dsurround.client.fx.particle.mote;
 
-import java.nio.ByteOrder;
-
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.client.fx.firefly.FireflyFlash;
@@ -169,39 +167,21 @@ public class MoteFireFly extends MoteMotionBase {
 				LIGHT_BLUE, PointLights.FIREFLY_STRENGTH * glow, PointLights.FIREFLY_RADIUS);
 	}
 
-	// A quad in the particle vertex format (position, texture, color, lightmap: 7 ints a vertex), written to the
-	// buffer whole: setting each element through BufferBuilder cost several times as much. Render thread only
-	private static final int[] QUAD = new int[28];
-	private static final boolean LITTLE_ENDIAN = ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN;
-
+	// Written whole (ParticleQuad): setting each element through BufferBuilder cost several times as much
 	private void quad(final BufferBuilder buffer, final float partialTicks, final float scale, final float u1,
 			final float u2, final float v1, final float v2, final float alpha, final int block, final float rotX,
 			final float rotZ, final float rotYZ, final float rotXY, final float rotXZ) {
 		final float x = renderX(partialTicks);
 		final float y = renderY(partialTicks);
 		final float z = renderZ(partialTicks);
-		final int a = (int) (alpha * 255F);
-		final int color = LITTLE_ENDIAN ? this.red | this.green << 8 | this.blue << 16 | a << 24
-				: this.red << 24 | this.green << 16 | this.blue << 8 | a;
-		// BufferBuilder.lightmap's shorts: the block light, then the sky's
-		final int light = LITTLE_ENDIAN ? (block & 0xFFFF) | this.slX16 << 16 : block << 16 | (this.slX16 & 0xFFFF);
+		final int color = ParticleQuad.color(this.red, this.green, this.blue, (int) (alpha * 255F));
+		final int light = ParticleQuad.light(this.slX16, block);
 		final float rx = rotX * scale, rz = rotZ * scale, ryz = rotYZ * scale, rxy = rotXY * scale,
 				rxz = rotXZ * scale;
-		vertex(0, x - rx - rxy, y - rz, z - ryz - rxz, u2, v2, color, light);
-		vertex(7, x - rx + rxy, y + rz, z - ryz + rxz, u2, v1, color, light);
-		vertex(14, x + rx + rxy, y + rz, z + ryz + rxz, u1, v1, color, light);
-		vertex(21, x + rx - rxy, y - rz, z + ryz - rxz, u1, v2, color, light);
-		buffer.addVertexData(QUAD);
-	}
-
-	private static void vertex(final int i, final float x, final float y, final float z, final float u,
-			final float v, final int color, final int light) {
-		QUAD[i] = Float.floatToRawIntBits(x);
-		QUAD[i + 1] = Float.floatToRawIntBits(y);
-		QUAD[i + 2] = Float.floatToRawIntBits(z);
-		QUAD[i + 3] = Float.floatToRawIntBits(u);
-		QUAD[i + 4] = Float.floatToRawIntBits(v);
-		QUAD[i + 5] = color;
-		QUAD[i + 6] = light;
+		ParticleQuad.vertex(0, x - rx - rxy, y - rz, z - ryz - rxz, u2, v2, color, light);
+		ParticleQuad.vertex(1, x - rx + rxy, y + rz, z - ryz + rxz, u2, v1, color, light);
+		ParticleQuad.vertex(2, x + rx + rxy, y + rz, z + ryz + rxz, u1, v1, color, light);
+		ParticleQuad.vertex(3, x + rx - rxy, y - rz, z + ryz - rxz, u1, v2, color, light);
+		ParticleQuad.draw(buffer);
 	}
 }
