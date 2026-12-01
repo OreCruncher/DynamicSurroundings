@@ -31,17 +31,17 @@ import java.util.stream.StreamSupport;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.RuleGuard;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.footsteps.Generator;
 import org.orecruncher.dsurround.client.footsteps.GeneratorQP;
+import org.orecruncher.dsurround.client.footsteps.facade.FacadeHelper;
 import org.orecruncher.dsurround.registry.Registry;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.acoustics.AcousticRegistry;
 import org.orecruncher.dsurround.registry.acoustics.IAcoustic;
-import org.orecruncher.dsurround.registry.acoustics.RainSplashAcoustic;
 import org.orecruncher.dsurround.registry.blockstate.BlockStateMatcher;
 import org.orecruncher.dsurround.registry.config.ModConfiguration;
-import org.orecruncher.dsurround.registry.config.ModConfiguration.ForgeEntry;
 import org.orecruncher.dsurround.registry.effect.EntityEffectInfo;
 import org.orecruncher.lib.ItemStackUtil;
 import org.orecruncher.lib.MCHelper;
@@ -107,7 +107,10 @@ public final class FootstepsRegistry extends Registry {
 
 	public IAcoustic[] SWIM;
 	public IAcoustic[] JUMP;
-	public IAcoustic[] SPLASH;
+	public IAcoustic[] WET_SURFACE;
+	public IAcoustic[] WET_MUD;
+	public IAcoustic[] WET_SLAP;
+	public IAcoustic[] FLOOR_SQUEAK;
 
 	public FootstepsRegistry() {
 		super("Footsteps Registry");
@@ -135,36 +138,37 @@ public final class FootstepsRegistry extends Registry {
 		// It's a hack - needs refactor
 		this.SWIM = null;
 		this.JUMP = null;
-		this.SPLASH = null;
+		this.WET_SURFACE = null;
+		this.WET_MUD = null;
+		this.WET_SLAP = null;
+		this.FLOOR_SQUEAK = null;
 
 		seedMap();
 	}
 
 	@Override
 	protected void init(@Nonnull final ModConfiguration cfg) {
-		for (final ForgeEntry entry : cfg.forgeMappings) {
+		// A bad entry costs only itself, not the rest of the file
+		RuleGuard.forEach(cfg.forgeMappings, entry -> {
 			for (final String name : entry.dictionaryEntries)
 				registerForgeEntries(entry.acousticProfile, name);
-		}
-
-		//@formatter:off
-		cfg.footsteps.forEach((k, v) -> registerBlocks(v, k));
-		cfg.footprints.forEach(this::registerFootprint);
-		this.variators.putAll(
-			cfg.variators.entrySet().stream()
-				.collect(
-					Collectors.toMap(Map.Entry::getKey, e -> new Variator(e.getValue()))
-				)
-		);
-		//@formatter:on
+		}, (entry, t) -> ModBase.log().error("Skipping footstep ore dictionary entry " + entry.acousticProfile, t));
+		RuleGuard.forEach(cfg.footsteps, (k, v) -> registerBlocks(v, k),
+				(k, t) -> ModBase.log().error("Skipping footstep entry " + k, t));
+		RuleGuard.forEach(cfg.footprints, this::registerFootprint,
+				(b, t) -> ModBase.log().error("Skipping footprint entry " + b, t));
+		RuleGuard.forEach(cfg.variators, (k, v) -> this.variators.put(k, new Variator(v)),
+				(k, t) -> ModBase.log().error("Skipping footstep variator " + k, t));
 	}
 
 	@Override
 	protected void postInit() {
 		this.SWIM = RegistryManager.ACOUSTICS.compileAcoustics("_SWIM");
 		this.JUMP = RegistryManager.ACOUSTICS.compileAcoustics("_JUMP");
-		this.SPLASH = new IAcoustic[] {
-				new RainSplashAcoustic(RegistryManager.ACOUSTICS.compileAcoustics("waterfine")) };
+		this.FLOOR_SQUEAK = RegistryManager.ACOUSTICS.compileAcoustics("floorsqueak");
+		this.WET_SURFACE = RegistryManager.ACOUSTICS.compileAcoustics("_WETSURFACE");
+		this.WET_MUD = RegistryManager.ACOUSTICS.compileAcoustics("_WETMUD");
+		this.WET_SLAP = RegistryManager.ACOUSTICS.compileAcoustics("_WETSLAP");
 
 		this.defaultVariator = getVariator("default");
 		this.childVariator = getVariator("child");
@@ -214,6 +218,7 @@ public final class FootstepsRegistry extends Registry {
 
 	@Override
 	protected void complete() {
+		FacadeHelper.initialize();
 		if (ModOptions.logging.enableDebugLogging) {
 			if (this.missingAcoustics.size() > 0) {
 				ModBase.log().info("          >>>> MISSING ACOUSTIC ENTRIES <<<< ");

@@ -150,6 +150,42 @@ public final class ModOptions {
 		@RestartRequired(server = true)
 		public static boolean useVanillaRainSound = false;
 
+		@Option("Rain on Surfaces")
+		@DefaultValue("true")
+		@LangKey(rain.PREFIX + ".RainSurfaces")
+		@Comment("The rain sounds like what it falls on: duller on grass and sand, ringing on metal, ticking on glass, pattering on leaves, hissing on water")
+		public static boolean enableRainSurfaces = true;
+
+		@Option("Particle Weather")
+		@DefaultValue("true")
+		@LangKey(rain.PREFIX + ".ParticleWeather")
+		@Comment("Draw rain and snow as single drops and flakes around the player rather than sheets (off under a shader pack)")
+		public static boolean particleWeather = true;
+
+		@Option("Particle Weather on the GPU")
+		@DefaultValue("true")
+		@LangKey(rain.PREFIX + ".ParticleWeatherOnGpu")
+		@Comment("Have the graphics card make particle weather's drops each frame, rather than the CPU (needs shaders)")
+		public static boolean particleWeatherOnGpu = true;
+
+		@Option("Window Frost")
+		@DefaultValue("true")
+		@LangKey(rain.PREFIX + ".WindowFrost")
+		@Comment("Frost on the outside of windows in the cold, thickest before sunrise (needs shaders; off under a shader pack)")
+		public static boolean windowFrost = true;
+
+		@Option("Window Streaks")
+		@DefaultValue("true")
+		@LangKey(rain.PREFIX + ".WindowStreaks")
+		@Comment("Rain runs down the windward side of windows near the player, and drips off their bottom edge")
+		public static boolean windowStreaks = true;
+
+		@Option("Snow on Sides")
+		@DefaultValue("true")
+		@LangKey(rain.PREFIX + ".SnowOnSides")
+		@Comment("With particle weather on, snowflakes blown against the side of a wall, leaves or a tree trunk stick there for a moment before melting, as they do on the ground")
+		public static boolean snowOnSides = true;
+
 		@Option("Style of rain water ripple")
 		@DefaultValue("3")
 		@LangKey(rain.PREFIX + ".RippleStyle")
@@ -299,12 +335,17 @@ public final class ModOptions {
 		@Comment("Enable/disable aurora processing and rendering")
 		public static boolean auroraEnable = true;
 
-		@Option("Use Shaders")
-		@DefaultValue("true")
-		@LangKey(aurora.PREFIX + ".EnableShader")
-		@Comment("Use shader when rendering aurora")
-		@RestartRequired()
-		public static boolean auroraUseShader = true;
+		@Option("Style")
+		@DefaultValue("classic")
+		@LangKey(aurora.PREFIX + ".Style")
+		@Comment("How auroras look: classic (curtains, next to no cost) or cinematic (sweeping ribbons across the sky, a pass over the screen: real GPU work)")
+		public static String auroraStyle = "classic";
+
+		@Option("Cinematic Quality")
+		@DefaultValue("fast")
+		@LangKey(aurora.PREFIX + ".CinematicQuality")
+		@Comment("How finely the cinematic aurora is drawn: fast (half the screen's size each way) or fancy (full size, about four times the GPU's work)")
+		public static String cinematicQuality = "fast";
 
 		@Option("Maximum Bands")
 		@DefaultValue("3")
@@ -333,7 +374,7 @@ public final class ModOptions {
 		@Option("Biomes Alias")
 		@DefaultValue("")
 		@LangKey(biomes.PREFIX + ".Aliases")
-		@Comment("Biomes alias list")
+		@Comment("Biomes treated as another: biome=other, each by registry id (minecraft:plains) or name; the first also gets what the other's configuration gives it")
 		public static String[] biomeAliases = {};
 
 		@Option("Dimension Blacklist")
@@ -352,12 +393,25 @@ public final class ModOptions {
 
 		protected static final String PREFIX = ModOptions.PREFIX + ".effects";
 
-		@Option("Special Effect Range")
-		@DefaultValue("24")
-		@LangKey(effects.PREFIX + ".FXRange")
+		@Option("Block Effect Range")
+		@DefaultValue("40")
+		@LangKey(effects.PREFIX + ".BlockEffectRange")
 		@RangeInt(min = 16, max = 64)
-		@Comment("Block radius/range around player for special effect application")
-		public static int specialEffectRange = 24;
+		@Comment("Radius around the player, in blocks, where always-on block effects (waterfalls, steam, fountains) are found and shown; past 32, at more cost")
+		public static int blockEffectRange = 40;
+
+		@Option("Entity Effect Range")
+		@DefaultValue("32")
+		@LangKey(effects.PREFIX + ".EntityEffectRange")
+		@RangeInt(min = 16, max = 64)
+		@Comment("Radius around the player, in blocks, within which entities have their effects (footsteps, breath, chat, badges)")
+		public static int entityEffectRange = 32;
+
+		@Option("Wind Blows Particles")
+		@DefaultValue("true")
+		@LangKey(effects.PREFIX + ".WindBlowsParticles")
+		@Comment("Smoke, steam, breath and flames drift with the wind, as far as they are out in the weather")
+		public static boolean windBlowsParticles = true;
 
 		@Option("Disable Water Suspend Particles")
 		@DefaultValue("false")
@@ -408,6 +462,18 @@ public final class ModOptions {
 		@LangKey(effects.PREFIX + ".Fireflies")
 		@Comment("Enable Firefly effect around plants")
 		public static boolean enableFireflies = true;
+
+		@Option("Enable Firefly Glow")
+		@DefaultValue("true")
+		@LangKey(effects.PREFIX + ".FireflyGlow")
+		@Comment("Enable/disable a soft glow around fireflies")
+		public static boolean enableFireflyGlow = true;
+
+		@Option("Enable Firefly Light")
+		@DefaultValue("true")
+		@LangKey(effects.PREFIX + ".FireflyLight")
+		@Comment("Enable/disable fireflies lighting the grass, leaves and ground close to them (needs shaders; not with a shader pack)")
+		public static boolean enableFireflyLight = true;
 
 		@Option("Enable Water Splash")
 		@DefaultValue("true")
@@ -570,11 +636,17 @@ public final class ModOptions {
 		@Comment("Enable/disable item swing sounds")
 		public static boolean enableSwingSounds = true;
 
-		@Option("Rain Puddle Sound")
+		@Option("Wet Steps")
 		@DefaultValue("true")
 		@LangKey(sound.PREFIX + ".Puddle")
-		@Comment("Enable/disable rain puddle sound when moving in the rain")
+		@Comment("Enable/disable the sound of steps in shallow water and on ground wet from the rain: a splash, a squelch on mud, a light slap on hard ground")
 		public static boolean enablePuddleSound = true;
+
+		@Option("Floor Squeaks")
+		@DefaultValue("true")
+		@LangKey(sound.PREFIX + ".FloorSqueaks")
+		@Comment("Enable/disable the occasional squeak of a wooden floor underfoot")
+		public static boolean enableFloorSqueaks = true;
 
 		@Option("Sound Culling Threshold")
 		@DefaultValue("20")
@@ -719,10 +791,10 @@ public final class ModOptions {
 			public static String commandNameCalc = "calc";
 
 			@Option("alias")
-			@DefaultValue("c math")
+			@DefaultValue("math")
 			@LangKey(calc.PREFIX + ".Alias")
 			@Comment("Alias for the command")
-			public static String commandAliasCalc = "c math";
+			public static String commandAliasCalc = "math";
 		}
 	}
 
@@ -739,9 +811,14 @@ public final class ModOptions {
 
 	public static void load(final Configuration config) {
 
+		migrateEffectRange(config);
 		ConfigProcessor.process(config, ModOptions.class);
 		if (ModBase.config() != null)
 			Profiles.tickle();
+
+		// The aurora's choices, cycled through in the config screen rather than typed
+		config.getCategory(CATEGORY_AURORA).get("Style").setValidValues(new String[] { "classic", "cinematic" });
+		config.getCategory(CATEGORY_AURORA).get("Cinematic Quality").setValidValues(new String[] { "fast", "fancy" });
 
 		// Iterate through the config list looking for properties without
 		// comments. These will be scrubbed.
@@ -749,6 +826,22 @@ public final class ModOptions {
 			for (final String cat : config.getCategoryNames()) {
 				scrubCategory(config.getCategory(cat));
 			}
+	}
+
+	/**
+	 * One "Special Effect Range" covered block and entity effects alike; it became a range for each, as in the 26.x
+	 * line. A config that has it keeps its value for both (unless it already has them), rather than taking the new
+	 * defaults.
+	 */
+	static void migrateEffectRange(final Configuration config) {
+		final ConfigCategory category = config.getCategory(CATEGORY_EFFECTS);
+		final Property old = category.get("Special Effect Range");
+		if (old == null)
+			return;
+		for (final String key : new String[] { "Block Effect Range", "Entity Effect Range" })
+			if (!category.containsKey(key))
+				category.put(key, new Property(key, old.getString(), Property.Type.INTEGER));
+		category.remove("Special Effect Range");
 	}
 
 	private static void scrubCategory(final ConfigCategory category) {

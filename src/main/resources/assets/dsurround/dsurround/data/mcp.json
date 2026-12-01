@@ -1,13 +1,14 @@
 {
 	"biomes": [
 		{
-			"conditions": "!biome.isMountain && ((biome.isWasteland && !biome.isSwamp) || biome.isHills)",
+			"conditions": "!biome.isMountain && !(biome.isSnowy && !(biome.isForest || biome.isConiferous || biome.isNether || biome.isEnd || biome.isFake)) && ((biome.isWasteland && !biome.isSwamp) || (biome.isHills && !biome.isForest))",
 			"_comment": "Wind for Hills/Wasteland",
 			"sounds": [
 				{
 					"sound": "dsurround:wind",
 					"volume": 0.2,
-					"pitch": 1.5
+					"pitch": 1.5,
+					"followsWind": true
 				}
 			]
 		},
@@ -16,27 +17,50 @@
 			"_comment": "Wind for Mountain",
 			"sounds": [
 				{
-					"sound": "dsurround:wind"
+					"sound": "dsurround:wind",
+					"followsWind": true
 				}
 			]
 		},
 		{
-			"conditions": "biome.isSandy && biome.isDry && !(biome.isLush || biome.isHills || biome.isMountain || biome.isPlains)",
+			"conditions": "biome.isSandy && biome.isDry && !(biome.isLush || biome.isHills || biome.isMountain || biome.isPlains || biome.isSnowy)",
 			"_comment": "Desert wind",
 			"sounds": [
 				{
 					"sound": "dsurround:desert.wind",
-					"volume": 0.15
+					"volume": 0.15,
+					"followsWind": true
 				}
 			]
 		},
 		{
-			"conditions": "biome.isJungle && biome.isWet",
+			"conditions": "biome.isSnowy && !(biome.isForest || biome.isConiferous || biome.isNether || biome.isEnd || biome.isFake)",
+			"_comment": "Arctic wind",
+			"sounds": [
+				{
+					"sound": "dsurround:wind.arctic",
+					"followsWind": true
+				}
+			]
+		},
+		{
+			"conditions": "biome.isJungle && biome.isDense && !(biome.isSparse || biome.isSwamp || biome.isOcean)",
 			"_comment": "Basic Jungle and Tropical",
 			"soundReset": true,
 			"sounds": [
 				{
 					"sound": "dsurround:jungle",
+					"conditions": "weather.isNotRaining"
+				}
+			]
+		},
+		{
+			"conditions": "biome.isJungle && !biome.isOcean && (biome.isSparse || biome.isSwamp || !biome.isDense)",
+			"_comment": "Sparse and swampy Jungle (in 1.12.2 a jungle that isn't dense, as the jungle edge)",
+			"soundReset": true,
+			"sounds": [
+				{
+					"sound": "dsurround:jungle.sparse",
 					"conditions": "weather.isNotRaining"
 				}
 			]
@@ -93,7 +117,7 @@
 			]
 		},
 		{
-			"conditions": "biome.isForest && !(biome.isHot || biome.isSwamp || biome.isDead || biome.isSnowy || biome.isCold || biome.isOcean || biome.isWasteland || biome.isJungle || biome.isDense)",
+			"conditions": "biome.isForest && !(biome.isDead || biome.isWasteland || biome.isSwamp || biome.isOcean || biome.isJungle || biome.isSpooky || biome.isSparse) && biome.temperature >= 0.2 && biome.temperature <= 1.0",
 			"_comment": "Basic Forest w/Crickets",
 			"sounds": [
 				{
@@ -107,7 +131,31 @@
 			]
 		},
 		{
-			"conditions": "biome.isForest && biome.isDense && !(biome.isHot || biome.isSwamp || biome.isDead || biome.isSnowy || biome.isCold || biome.isOcean || biome.isWasteland || biome.isJungle)",
+			"conditions": "biome.isForest && biome.isSparse && !(biome.isDead || biome.isWasteland || biome.isSwamp || biome.isOcean || biome.isJungle || biome.isSpooky) && biome.temperature >= 0.2 && biome.temperature <= 1.0",
+			"_comment": "Sparse Forest w/Crickets",
+			"sounds": [
+				{
+					"sound": "dsurround:forest.sparse",
+					"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isDay"
+				},
+				{
+					"sound": "dsurround:crickets",
+					"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isNight"
+				}
+			]
+		},
+		{
+			"conditions": "biome.isConiferous && !(biome.isSnowy || biome.isCold || biome.isForest || biome.isSwamp)",
+			"_comment": "Pine Forest",
+			"sounds": [
+				{
+					"sound": "dsurround:forest.pine",
+					"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isDay"
+				}
+			]
+		},
+		{
+			"conditions": "biome.isForest && biome.isSpooky && !(biome.isDead || biome.isWasteland || biome.isSwamp || biome.isOcean || biome.isJungle) && biome.temperature >= 0.2 && biome.temperature <= 1.0",
 			"_comment": "Deep Forest w/Crickets",
 			"sounds": [
 				{
@@ -121,12 +169,12 @@
 			]
 		},
 		{
-			"conditions": "biome.isForest && biome.isCold && !(biome.isSwamp || biome.isSnowy || biome.isDead || biome.isDense)",
-			"_comment": "Simple Forest",
+			"conditions": "(biome.isForest || biome.isConiferous) && (biome.isSnowy || biome.isCold) && !(biome.isForest && biome.temperature >= 0.2 && biome.temperature <= 1.0 && !(biome.isDead || biome.isWasteland || biome.isSwamp))",
+			"_comment": "Silent forest, in cold woods that no other forest loop covers",
 			"sounds": [
 				{
-					"sound": "dsurround:forest",
-					"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isDay"
+					"sound": "dsurround:forest.silent",
+					"conditions": "weather.isNotRaining && !diurnal.isNight"
 				}
 			]
 		},
@@ -142,7 +190,7 @@
 			]
 		},
 		{
-			"conditions": "(biome.isOcean || biome.isBeach) && !(biome.isCold || biome.isSnowy)",
+			"conditions": "biome.isBeach && !(biome.isCold || biome.isSnowy)",
 			"_comment": "Beach",
 			"sounds": [
 				{
@@ -151,7 +199,22 @@
 				{
 					"sound": "dsurround:seagulls",
 					"conditions": "diurnal.isDay",
+					"soundType": "spot",
+					"weight": 4
+				},
+				{
+					"sound": "dsurround:seagulls.flock",
+					"conditions": "diurnal.isDay",
 					"soundType": "spot"
+				}
+			]
+		},
+		{
+			"conditions": "biome.isOcean",
+			"_comment": "Ocean background",
+			"sounds": [
+				{
+					"sound": "dsurround:ocean"
 				}
 			]
 		},
@@ -170,8 +233,8 @@
 			"soundReset": true,
 			"sounds": [
 				{
-					"sound": "dsurround:beach",
-					"pitch": 0.4
+					"sound": "dsurround:ocean",
+					"pitch": 0.7
 				}
 			]
 		},
@@ -333,7 +396,14 @@
 				{
 					"sound": "dsurround:raptor",
 					"conditions": "weather.isNotRaining && diurnal.isDay",
-					"soundType": "spot"
+					"soundType": "spot",
+					"weight": 5
+				},
+				{
+					"sound": "dsurround:eagle",
+					"conditions": "weather.isNotRaining && diurnal.isDay",
+					"soundType": "spot",
+					"weight": 5
 				}
 			]
 		},
@@ -343,6 +413,17 @@
 			"sounds": [
 				{
 					"sound": "dsurround:loon",
+					"conditions": "weather.isNotRaining && !diurnal.isNight",
+					"soundType": "spot"
+				}
+			]
+		},
+		{
+			"conditions": "(biome.isForest || biome.isConiferous) && !(biome.isSwamp || biome.isWasteland || biome.isJungle || biome.isDead || biome.isNether || biome.isEnd || biome.isFake)",
+			"_comment": "Turtledove",
+			"sounds": [
+				{
+					"sound": "dsurround:turtledove",
 					"conditions": "weather.isNotRaining && !diurnal.isNight",
 					"soundType": "spot"
 				}
@@ -376,7 +457,11 @@
 			"sounds": [
 				{
 					"sound": "dsurround:underground",
-					"conditions": "player.isInside && player.Y < 33"
+					"conditions": "player.isInside && player.Y < 33 && player.Y >= 16"
+				},
+				{
+					"sound": "dsurround:underground.deep",
+					"conditions": "player.isInside && player.Y < 16"
 				},
 				{
 					"sound": "dsurround:rockfall",
@@ -415,6 +500,15 @@
 				{
 					"sound": "dsurround:whale",
 					"soundType": "spot"
+				},
+				{
+					"sound": "dsurround:whale.right",
+					"soundType": "spot"
+				},
+				{
+					"sound": "dsurround:whale.minke",
+					"soundType": "spot",
+					"weight": 3
 				}
 			]
 		},
@@ -441,7 +535,8 @@
 			"_comment": "Clouds explicit set",
 			"sounds": [
 				{
-					"sound": "dsurround:wind"
+					"sound": "dsurround:wind",
+					"followsWind": true
 				}
 			]
 		},
@@ -497,7 +592,7 @@
 			]
 		},
 		{
-			"conditions": "oneof(biome.id, 'minecraft:mesa', 'minecraft:mesa_clear_rock', 'minecraft:mesa_rock')",
+			"conditions": "oneof(biome.id, 'minecraft:mesa', 'minecraft:mesa_clear_rock', 'minecraft:mesa_rock', 'minecraft:mutated_mesa', 'minecraft:mutated_mesa_clear_rock', 'minecraft:mutated_mesa_rock')",
 			"_comment": "Mesa dust color specific override",
 			"dust": true,
 			"dustColor": "215,125,47"
@@ -761,6 +856,42 @@
 		}
 	],
 	"acoustics": {
+		"_WETSURFACE": {
+			"walk": {
+				"name": "water.water_through",
+				"vol_min": 190,
+				"vol_max": 190,
+				"pitch_min": 80,
+				"pitch_max": 120
+			}
+		},
+		"_WETSLAP": {
+			"walk": {
+				"name": "wet_slap.slap",
+				"vol_min": 190,
+				"vol_max": 190,
+				"pitch_min": 80,
+				"pitch_max": 120
+			}
+		},
+		"_WETMUD": {
+			"walk": {
+				"name": "mud.mud_walk",
+				"vol_min": 158,
+				"vol_max": 158,
+				"pitch_min": 80,
+				"pitch_max": 120
+			}
+		},
+		"floorsqueak": {
+			"walk": {
+				"name": "floorsqueak.floorsqueak",
+				"vol_min": 190,
+				"vol_max": 190,
+				"pitch_min": 80,
+				"pitch_max": 120
+			}
+		},
 		"none": {
 		},
 		"_JUMP": {
@@ -2223,31 +2354,9 @@
 			}
 		},
 		"waterfine": {
-			"walk": {
-				"type": "probability",
-				"array": [
-					1,
-					"water.water_through",
-					1,
-					"water_stereofix.water_through"
-				]
-			},
-			"wander": {
-				"type": "probability",
-				"array": [
-					1,
-					"water.water_wander",
-					1,
-					"water_stereofix.water_wander"
-				]
-			},
-			"land": {
-				"type": "simultaneous",
-				"array": [
-					"water.water_through",
-					"water_stereofix.water_through"
-				]
-			}
+			"walk": "water.water_through",
+			"wander": "water.water_wander",
+			"land": "water.water_through"
 		},
 		"stoneutility": {
 			"walk": {
@@ -3114,7 +3223,7 @@
 	],
 	"variators": {
 		"default": {
-			"volume_scale": 0.4
+			"volumeScale": 0.4
 		},
 		"player": {
 			"playJump": true
@@ -3123,14 +3232,14 @@
 			"playJump": true,
 			"speedToRun": 0.022,
 			"stride": 0.95,
-			"stride_stair": 0.6175
+			"strideStair": 0.6175
 		},
 		"quadruped": {
 			"playJump": true,
 			"quadruped": true,
 			"speedToRun": 0.022,
 			"stride": 0.95,
-			"stride_stair": 0.6175,
+			"strideStair": 0.6175,
 			"quadrupedMultiplier": 0.925,
 			"footprintScale": 0.75
 		},
@@ -3139,7 +3248,7 @@
 			"quadruped": true,
 			"speedToRun": 0.022,
 			"stride": 0.95,
-			"stride_stair": 0.6175,
+			"strideStair": 0.6175,
 			"quadrupedMultiplier": 0.925,
 			"footprintScale": 0.75
 		},

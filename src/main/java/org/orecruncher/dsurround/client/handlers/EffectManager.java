@@ -24,16 +24,19 @@
 
 package org.orecruncher.dsurround.client.handlers;
 
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.BiConsumer;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.profiling.HandlerTicks;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.lib.collections.ObjectArray;
-import org.orecruncher.lib.compat.EntityLivingBaseUtil;
 import org.orecruncher.lib.math.TimerEMA;
 
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
@@ -59,6 +62,9 @@ public class EffectManager {
 	private final ObjectArray<EffectHandlerBase> effectHandlers = new ObjectArray<>();
 	private final Map<Class<? extends EffectHandlerBase>, EffectHandlerBase> services = new Reference2ObjectOpenHashMap<>();
 	private final TimerEMA computeTime = new TimerEMA("Processing");
+	// Handlers whose failure has been logged since connecting, so a broken one isn't logged every tick
+	private final Set<String> reportedFailures = new HashSet<>();
+	private final BiConsumer<EffectHandlerBase, Throwable> onHandlerFailure = this::handlerFailed;
 
 	private EffectManager() {
 		init();
@@ -90,6 +96,7 @@ public class EffectManager {
 	}
 
 	private void onConnect() {
+		this.reportedFailures.clear();
 		for (final EffectHandlerBase h : this.effectHandlers)
 			h.connect0();
 		MinecraftForge.EVENT_BUS.register(this);
@@ -159,20 +166,26 @@ public class EffectManager {
 
 		final EntityPlayer player = getPlayer();
 
-		if (ModOptions.player.suppressPotionParticles)
-			player.getDataManager().set(EntityLivingBaseUtil.getHideParticles(), true);
-
 		final int tick = EnvironState.getTickCounter();
 
 		for (int i = 0; i < this.effectHandlers.size(); i++) {
 			final EffectHandlerBase handler = this.effectHandlers.get(i);
 			final long mark = System.nanoTime();
-			if (handler.doTick(tick))
-				handler.process(player);
-			handler.updateTimer(System.nanoTime() - mark);
+			final boolean ran = HandlerGuard.tick(handler, tick, player, this.onHandlerFailure);
+			final long nanos = System.nanoTime() - mark;
+			handler.updateTimer(nanos);
+			// For a /dsprofile recording, if one is being made
+			HandlerTicks.ticked(tick, handler.getHandlerName(), nanos, ran);
 		}
 
 		this.computeTime.update(System.nanoTime() - start);
+	}
+
+	private void handlerFailed(@Nonnull final EffectHandlerBase handler, @Nonnull final Throwable t) {
+		// Logged once a connection; it is still ticked, as what failed may pass (a block that is gone again)
+		if (this.reportedFailures.add(handler.getHandlerName()))
+			ModBase.log().error(String.format("Handler [%s] failed; it is logged once until the next connection",
+					handler.getHandlerName()), t);
 	}
 
 	@SubscribeEvent

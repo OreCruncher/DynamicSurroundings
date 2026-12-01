@@ -32,11 +32,26 @@ import net.minecraft.util.ResourceLocation;
 public final class Shaders {
 
 	public static final ShaderProgram AURORA;
+	public static final ShaderProgram AURORA_CINEMATIC;
+	public static final ShaderProgram AURORA_COMPOSITE;
+	public static final ShaderProgram DROPS;
+	public static final ShaderProgram FROST;
+	public static final ShaderProgram POINT_LIGHT;
 
 	static {
 
-		AURORA = register("Aurora", new ResourceLocation(ModInfo.MOD_ID, "shaders/aurora.vert"),
-				new ResourceLocation(ModInfo.MOD_ID, "shaders/aurora.frag"));
+		AURORA = register("Aurora", new ResourceLocation(ModInfo.MOD_ID, "shaders/aurora_classic.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/aurora_classic.frag"));
+		AURORA_CINEMATIC = register("Cinematic Aurora", new ResourceLocation(ModInfo.MOD_ID, "shaders/aurora_cinematic.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/aurora_cinematic.frag"));
+		AURORA_COMPOSITE = register("Aurora Composite", new ResourceLocation(ModInfo.MOD_ID, "shaders/aurora_composite.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/aurora_composite.frag"));
+		DROPS = register("Particle Weather", new ResourceLocation(ModInfo.MOD_ID, "shaders/drops.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/drops.frag"));
+		FROST = register("Window Frost", new ResourceLocation(ModInfo.MOD_ID, "shaders/frost.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/frost.frag"));
+		POINT_LIGHT = register("Point Lights", new ResourceLocation(ModInfo.MOD_ID, "shaders/point_light.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/point_light.frag"));
 	}
 
 	public static boolean areShadersSupported() {

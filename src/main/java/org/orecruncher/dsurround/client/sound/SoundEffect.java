@@ -38,11 +38,11 @@ import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.config.SoundConfig;
 import org.orecruncher.dsurround.registry.config.SoundType;
 import org.orecruncher.dsurround.registry.sound.SoundMetadata;
-import org.orecruncher.dsurround.registry.sound.SoundRegistry;
 import org.orecruncher.lib.WeightTable;
 import org.orecruncher.lib.WeightTable.IEntrySource;
 import org.orecruncher.lib.WeightTable.IItem;
 import org.orecruncher.lib.chunk.IBlockAccessEx;
+import org.orecruncher.lib.expression.Script;
 import org.orecruncher.lib.random.XorShiftRandom;
 
 import com.google.common.base.MoreObjects;
@@ -68,6 +68,8 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 
 	private SoundType type;
 	private String conditions;
+	// The conditions, compiled the first time they are checked
+	private Script script;
 	private SoundCategory category;
 	private float volume;
 	private float pitch;
@@ -76,6 +78,7 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 	private int repeatDelayRandom;
 	private int repeatDelay;
 	private String soundTitle = StringUtils.EMPTY;
+	private boolean followsWind;
 
 	protected SoundEffect(final ResourceLocation resource, final SoundCategory category) {
 		this(resource, category, 1.0F, 1.0F, 0, false);
@@ -118,6 +121,7 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 
 	protected SoundEffect setConditions(@Nonnull final String cond) {
 		this.conditions = cond;
+		this.script = null;
 		return this;
 	}
 
@@ -144,6 +148,18 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 	protected SoundEffect setSoundTitle(@Nonnull final String title) {
 		this.soundTitle = title;
 		return this;
+	}
+
+	protected SoundEffect setFollowsWind(final boolean flag) {
+		this.followsWind = flag;
+		return this;
+	}
+
+	/**
+	 * Whether this is a wind loop, whose volume follows the wind (see WindSounds)
+	 */
+	public boolean followsWind() {
+		return this.followsWind;
 	}
 
 	public String getSoundName() {
@@ -179,7 +195,9 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 	protected int getRepeat(final Random rand) {
 		if (this.repeatDelayRandom <= 0)
 			return Math.max(this.repeatDelay, 0);
-		return this.repeatDelay + rand.nextInt(this.repeatDelayRandom);
+		// At least 1: the SoundManager loops a repeating sound whose delay reads 0 as it
+		// starts, and this is drawn again each time it is asked
+		return Math.max(this.repeatDelay + rand.nextInt(this.repeatDelayRandom), 1);
 	}
 
 	protected boolean isRepeatable() {
@@ -187,20 +205,30 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 	}
 
 	private float randomRange(final int range) {
+		if (range <= 0)
+			return 0;
 		return RANDOM.nextInt(range) - RANDOM.nextInt(range);
 	}
 
 	@SideOnly(Side.CLIENT)
 	public SoundInstance createSoundAt(@Nonnull final BlockPos pos) {
-		return SoundBuilder.builder(this.sound, SoundRegistry.BIOME).setPosition(pos).build();
+		return spotSound().setPosition(pos).build();
+	}
+
+	// The effect's own volume, pitch and category, as its background sounds have
+	private SoundBuilder spotSound() {
+		return SoundBuilder.builder(this.sound, this.category).setVolume(this.volume).setPitch(getPitch(RANDOM));
 	}
 
 	@SideOnly(Side.CLIENT)
 	public SoundInstance createSoundNear(@Nonnull final Entity player) {
-		final float posX = (float) (player.posX + randomRange(SPOT_SOUND_RANGE));
-		final float posY = (float) (player.posY + player.getEyeHeight() + randomRange(SPOT_SOUND_RANGE));
-		final float posZ = (float) (player.posZ + randomRange(SPOT_SOUND_RANGE));
-		return SoundBuilder.builder(this.sound, SoundRegistry.BIOME).setPosition(posX, posY, posZ).build();
+		// A player sound (a mob's swing, its bow) comes from the entity itself; others
+		// are scattered around it
+		final int range = this.category == SoundCategory.PLAYERS ? 0 : SPOT_SOUND_RANGE;
+		final float posX = (float) (player.posX + randomRange(range));
+		final float posY = (float) (player.posY + player.getEyeHeight() + randomRange(range));
+		final float posZ = (float) (player.posZ + randomRange(range));
+		return spotSound().setPosition(posX, posY, posZ).build();
 	}
 
 	@SideOnly(Side.CLIENT)
@@ -254,7 +282,23 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 	// IEntrySource<T>
 	@Override
 	public boolean matches() {
-		return ExpressionEngine.instance().check(this.conditions);
+		return compiledConditions().check();
+	}
+
+	@Nonnull
+	private Script compiledConditions() {
+		if (this.script == null)
+			this.script = ExpressionEngine.instance().compile(this.conditions);
+		return this.script;
+	}
+
+	/**
+	 * Compiles the conditions now, as the config loads, and reports them once if they don't compile
+	 *
+	 * @param where where they came from, for the report: "biome rule 'Desert wind'"
+	 */
+	public void compileConditions(@Nonnull final String where) {
+		ExpressionEngine.instance().reportIfBroken(compiledConditions(), where);
 	}
 
 	@Override
@@ -296,6 +340,7 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 			setRepeatDelay(record.repeatDelay == null ? 0 : record.repeatDelay);
 			setRepeatDelayRandom(record.repeatDelayRandom == null ? 0 : record.repeatDelayRandom);
 			setSoundTitle(record.title != null ? record.title : StringUtils.EMPTY);
+			setFollowsWind(record.followsWind != null && record.followsWind);
 
 			SoundType t = null;
 			if (record.soundType != null)
@@ -329,6 +374,11 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 			}
 
 			setSoundCategory(sc);
+		}
+
+		public Builder setFollowsWind(final boolean flag) {
+			this.effect.setFollowsWind(flag);
+			return this;
 		}
 
 		public Builder setSoundTitle(@Nonnull final String title) {

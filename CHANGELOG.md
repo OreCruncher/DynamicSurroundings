@@ -1,8 +1,59 @@
-### DynamicSurroundings-1.12.2-3.6.2.0
+> ### DynamicSurroundings-1.12.2-4.0.0
+**Requirements**
+* Forge 2847+ *(2860, the last 1.12.2 build, is recommended: it has the Log4j security fix)*
+* OreLib-1.12.2-3.6.0.2+
+* **MixinBooter 11.0+** is now required; it provides Mixin. Remove MixinBootstrap if you installed it for Dynamic Surroundings; the two can conflict.
+
+**What's New**
+* Features brought over from the 26.x line of Dynamic Surroundings:
+    * Particle weather: rain and snow as single drops and flakes, drawn on the GPU, with flakes leaving flecks where they land, on the ground and on walls (on by default; a config that already has it off keeps it off)
+    * Wind: rain, snow, smoke, steam, breath and flames drift with the wind, and wind sounds rise and fall with it
+    * Window frost on glass in the cold, and rain streaks running down windows
+    * Rain sounds like what it lands on (leaves, metal, glass, water, wood), and blends calm, medium and heavy rain as a storm builds
+    * Wet footsteps in the rain and in shallow water, and squeaky wooden floors
+    * Auroras: a much cheaper classic aurora, and a new cinematic style
+    * Fireflies that flash, wander and light their surroundings
+    * Waterfalls with splashes and sounds that follow the size of the drop
+    * Steam that rises, sways and spreads
+    * New and re-made sounds and biome sound rules (oceans, forests, arctic wind, eagles, whales and more)
+    * Block tags for effects, which mods and resource packs can extend
+    * `/dsprofile` records the game for performance reports (needs Java 8u262 or newer)
+* `/dsdump biomes` writes a survey of how every biome is classified and which sounds it gets
+
+**Fixes**
+* Sound: looping biome sounds loop without a gap; sounds no longer pile up, restart endlessly or keep playing after being stopped; other mods' sounds (IC2 Classic, Immersive Vehicles) are no longer cut off
+* Footsteps are mono, so other entities' steps come from where they are
+* Mod compatibility: Futurepack, Animania, Weather2, Ender IO, Tinkers' Construct, Quark, The Aether, The Betweenlands, SRParasites, OptiFine shader packs
+* Nether fog colors, frost breath indoors, swing sounds, the calculator command (`/math`), effects at the edge of the effect range, the Suppress Potion Particles option, and many smaller fixes
+
+**Changes**
+* The "Special Effect Range" option is split into a block effect range and an entity effect range; an existing value carries over to both
+* Fences, walls, panes and bars overhead no longer count as being inside
+* Sounds licensed for non-commercial use only have been removed or replaced
+
+> ### DynamicSurroundings-1.12.2-3.6.3
+**Requirements**
+* Forge 2855+ *(You should update to the latest if possible)*
+* OreLib-1.12.2-3.6.0.1+; **Do not use the deobf version of OreLib**; it's provided to developers for mod development
+
+**What's New**
+* Embedded Mixin (again), but in a different way.  Should improve compatibility.  Would no longer need MixinBoostrap.
+
+> ### DynamicSurroundings-1.12.2-3.6.2.1
 **Requirements**
 * Forge 2779+
 * OreLib-1.12.2-3.6.0.1+; **Do not use the deobf version of OreLib**; it's provided to developers for mod development
-* **MixinBootstrap is now required!**.  If it is not in the mod folder the client will fail to start.
+* Mixin is no longer embedded in Dynamic Surroundings.  Mixin support will need to be provided by another mod, or install MixinBootstrap as well.
+
+**Fixes**
+* Potential NPE when performing fog color calculations
+* Pixelated water ripple effect will now render properly
+
+> ### DynamicSurroundings-1.12.2-3.6.2.0
+**Requirements**
+* Forge 2779+
+* OreLib-1.12.2-3.6.0.1+; **Do not use the deobf version of OreLib**; it's provided to developers for mod development
+* Mixin is no longer embedded in Dynamic Surroundings.  Mixin support will need to be provided by another mod, or install MixinBootstrap as well.
 
 **What's New**
 * Mixin is no longer embedded in the JAR.  Dynamic Surroundings now as a dependency on MixinBootstrap.
@@ -19,7 +70,7 @@
 * Cleaned up Desert Wind biome sound (applied high pass filter) 
 * Changed netherrack footstep sound (again); trying out gravel/sand acoustic
 
-### DynamicSurroundings-1.12.2-3.6.1.0
+> ### DynamicSurroundings-1.12.2-3.6.1.0
 **Requirements**
 * Forge 2779+
 * OreLib-1.12.2-3.6.0.1+; **Do not use the deobf version of OreLib**; it's provided to developers for mod development
@@ -37,7 +88,7 @@
 * Updated Russian translations (thanks Smollet777!)
 * Update Roots compatibility
 
-### DynamicSurroundings-1.12.2-3.6.0.2
+> ### DynamicSurroundings-1.12.2-3.6.0.2
 **Requirements**
 * Forge 2779+
 * OreLib-1.12.2-3.6.0.1+; **Do not use the deobf version of OreLib**; it's provided to developers for mod development
@@ -57,7 +108,7 @@
 * Fixed waterfall cutoff so it can be set to > 10 to disable waterfall sound effect
 * Fixed SoundEngine crash when missing mods or outdated dependencies are present
 
-### DynamicSurroundings-1.12.2-3.6.0.1
+> ### DynamicSurroundings-1.12.2-3.6.0.1
 **Requirements**
 * Forge 2779+
 * OreLib-1.12.2-3.6.0.0+; **Do not use the deobf version of OreLib**; it's provided to developers for mod development
@@ -94,9 +145,9 @@
      * I have a GTX 980 and I can drive a 3 band aurora at 120FPS.
 * Updates for biome sounds to clean up some high frequency noise (thanks TechnoMysterio!)
      * Savanna Day, Forest, Bog, and Wind
-* Adusted footstep volume scaling for non-EntityPlayer mobs so they are not as loud
+* Adjusted footstep volume scaling for non-EntityPlayer mobs so they are not as loud
 
-### DynamicSurroundings-1.12.2-3.6.0.0
+> ### DynamicSurroundings-1.12.2-3.6.0.0
 **Requirements**
 * Forge 2779+
 * OreLib-1.12.2-3.6.0.0+; **Do not use the deobf version of OreLib**; it's provided to developers for mod development
@@ -134,7 +185,7 @@
      * Savanna Day, Forest, Bog, and Wind
 * Adusted footstep volume scaling for non-EntityPlayer mobs so they are not as loud
 
-### DynamicSurroundings-1.12.2-3.5.5.0
+> ### DynamicSurroundings-1.12.2-3.5.5.0
 **Requirements**
 * Forge 2779+
 * OreLib-1.12.2-3.5.2.3+
@@ -154,7 +205,7 @@
 * Update to support Animania 1.12.2-1.7.2.  If you use Animania you must update otherwise Dynamic Surroundings will not start!
 * Player jump sound is disabled by default.
 
-### DynamicSurroundings-1.12.2-3.5.4.3
+> ### DynamicSurroundings-1.12.2-3.5.4.3
 **Requirements**
 * Forge 2768+
 * OreLib-1.12.2-3.5.2.1+
@@ -165,7 +216,7 @@
 **Fixes**
 * Fix block state matching RE: BoP overgrown blocks
 
-### DynamicSurroundings-1.12.2-3.5.4.2
+> ### DynamicSurroundings-1.12.2-3.5.4.2
 **Requirements**
 * Forge 2768+
 * OreLib-1.12.2-3.5.2.1+
@@ -180,7 +231,7 @@
     * If you use Serene Seasons it must be at least version 1.2.13
     * Information comes from local config
 
-### DynamicSurroundings-1.12.2-3.5.4.1
+> ### DynamicSurroundings-1.12.2-3.5.4.1
 **What's New**
 * Bottle slosh sound when equipping a potion (or anything derived from ItemPotion).
 
@@ -198,7 +249,7 @@
     * On my i7/GTX 980 rig near a large fall generating 4000 particles and 200+ sounds I had 110 - 120FPS
 * Other internal changes to squeeze out more performance per tick (improved map indexing, etc.)
 
-### DynamicSurroundings-1.12.2-3.5.4.0
+> ### DynamicSurroundings-1.12.2-3.5.4.0
 **Requires OreLib-1.12.2-3.5.1.3!**
 
 **What's New**
@@ -211,11 +262,11 @@
     * Potion
     * Light Level
 
-### DynamicSurroundings-1.12.2-3.5.3.1
+> ### DynamicSurroundings-1.12.2-3.5.3.1
 **Fixes**
 * Reapply sorting index to FML ASM transformer.  Depending on modmix the names may not have been deobsfuscated to a point where it could be understood by Dynamic Surroundings.
 
-### DynamicSurroundings-1.12.2-3.5.3.0
+> ### DynamicSurroundings-1.12.2-3.5.3.0
 **Fixes**
 * Fixed compatibility with Vivecraft
 * Fixed occasional waterfall sound errors
@@ -225,7 +276,7 @@
 * Reworked some of the internal sound handling.
 * Change the default sound system buffer size from 128K (system default) to 16K.  Need to reset manually in your dsurround.cfg if the file already exists.  Not overly important to do so.
 
-### DynamicSurroundings-1.12.2-3.5.2.0
+> ### DynamicSurroundings-1.12.2-3.5.2.0
 **What's New**
 * Added "alwaysOutside" dimension config attribute.  This tells Dynamic Surroundings to always consider the player outside while in that dimension.  Affects biome sound selection.
 * Improved Erebus support.  Biome sounds while in the Erebus.  (See first bullet.)
@@ -243,7 +294,7 @@
 * Updated ru_ru translations.  (Thanks VoltoREv!)
 * Default rain ripple is the pixelated version
 
-### DynamicSurroundings-1.12.2-3.5.1.1
+> ### DynamicSurroundings-1.12.2-3.5.1.1
 **What's New**
 * ElectroBlob's Wizardry config support
 * Books now have page flip sounds when equipped, etc.
@@ -259,7 +310,7 @@
 * Reworked built-in profiles a bit.  You will need to reconfigure if you used them prior.
 * Added "Auroras in all Biomes" built-in profile.
 
-### DynamicSurroundings-1.12.2-3.5.1.0
+> ### DynamicSurroundings-1.12.2-3.5.1.0
 **What's New**
 * Added script variable diurnal.celestialAngle
 * [WIP] Added pixelated water ripple rain effect.  You will need to set the config to see it.  (Thank you Forstride for the textures!)
@@ -274,10 +325,10 @@
 * Recolor rain/splash textures to use vanilla rain pixel colors
 * Rework drip effect to generate steam when hitting hot blocks, like magma.
 
-### DynamicSurroundings-1.12.2-3.5.0.5
+> ### DynamicSurroundings-1.12.2-3.5.0.5
 * Quick hotfix to address mock EntityItems.
 
-### DynamicSurroundings-1.12.2-3.5.0.4
+> ### DynamicSurroundings-1.12.2-3.5.0.4
 **Fixes**
 * Yet another OTG related NPE fix for when a player randomly teleports.
 * Entity chat was staying around too long.
@@ -285,7 +336,7 @@
 **Changes**
 * Improve season processing related to temperature
 
-### DynamicSurroundings-1.12.2-3.5.0.3
+> ### DynamicSurroundings-1.12.2-3.5.0.3
 **Fixes**
 * NPE when encountering an OTG Biome
 * Compatibility with Serene Seasons 1.2.12+.  Dependency enforcement is in place and you will get a Forge notification if you are using an older version of Serene Seasons.
@@ -293,7 +344,7 @@
 **Changes**
 * Stained hardened clay now has the same step sound as regular hardened clay (sandstone)
 
-### DynamicSurroundings-1.12.2-3.5.0.2
+> ### DynamicSurroundings-1.12.2-3.5.0.2
 **What's New**
 * Added weather.canWaterFreeze script variable
 * The various Forest and Plains background biome sound track will not play if water is capable of freezing.  For example, with Serene Seasons installed and it being in the middle of winter things will be fairly quiet in Forests and Plains.
@@ -306,14 +357,14 @@
 **Changes**
 * Cap hurt threshold percentage at 50% of max health 
 
-### DynamicSurroundings-1.12.2-3.5.0.1
+> ### DynamicSurroundings-1.12.2-3.5.0.1
 **Fixes**
 * Fixed NPE processing blockstate bounding box
 * Fixed compatbility issue with World Downloader mod that caused it to crash
 * Fixed NPE getting data from BlockStateRegistry 
 * Compatibility with latest Serene Seasons.  If you use Serene Seasons it must be at least version 1.2.10!
 
-### DynamicSurroundings-1.12.2-3.5.0.0
+> ### DynamicSurroundings-1.12.2-3.5.0.0
 This release is a major update to Dynamic Surroundings.  Make sure you make backups of your Minecraft
 instance.  You will need to reset your Dynamic Surroundings config file and re-apply your changes.
 

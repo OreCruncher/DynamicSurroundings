@@ -38,6 +38,7 @@ import org.orecruncher.dsurround.client.handlers.EffectManager;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.client.handlers.FxHandler;
 import org.orecruncher.dsurround.client.sound.SoundEffect;
+import org.orecruncher.dsurround.client.weather.RainSurface;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.blockstate.BlockStateData;
 import org.orecruncher.dsurround.registry.blockstate.BlockStateMatcher;
@@ -79,6 +80,7 @@ public class InspectionHUD extends Gui implements IGuiOverlay {
 	private static final String TEXT_ALWAYS_ON_EFFECTS = TextFormatting.DARK_PURPLE + "<Always On Effects>";
 	private static final String TEXT_BLOCK_SOUNDS = TextFormatting.DARK_PURPLE + "<Block Sounds>";
 	private static final String TEXT_DICTIONARY_NAMES = TextFormatting.DARK_PURPLE + "<Dictionary Names>";
+	private static final String TEXT_TAGS = TextFormatting.DARK_PURPLE + "<Tags>";
 
 	private static List<String> gatherOreNames(final ItemStack stack) {
 		final List<String> result = new ArrayList<>();
@@ -108,6 +110,8 @@ public class InspectionHUD extends Gui implements IGuiOverlay {
 			final SoundType st = state.getBlock().getSoundType(state, EnvironState.getWorld(), pos,
 					EnvironState.getPlayer());
 			text.add("Step Sound: " + st.getStepSound().getSoundName().toString());
+
+			text.add("Rain Surface: " + RainSurface.describe(EnvironState.getWorld(), pos));
 
 			if (RegistryManager.FOOTSTEPS.hasFootprint(state))
 				text.add("Footprints Generated");
@@ -143,6 +147,13 @@ public class InspectionHUD extends Gui implements IGuiOverlay {
 				for (final BlockEffect e : effects) {
 					text.add(TextFormatting.GOLD + e.getEffectType().getName());
 				}
+			}
+
+			final List<String> tags = RegistryManager.TAGS.tagsOf(state);
+			if (tags.size() > 0) {
+				text.add(TEXT_TAGS);
+				for (final String tag : tags)
+					text.add(TextFormatting.GOLD + tag);
 			}
 
 			final SoundEffect[] sounds = data.getSounds();

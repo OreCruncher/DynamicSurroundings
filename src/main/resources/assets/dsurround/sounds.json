@@ -1,8 +1,25 @@
 {
+	"floorsqueak.floorsqueak": {
+		"category": "player",
+		"sounds": [
+			{
+				"name": "dsurround:footsteps/floor_squeak/floorsqueak1",
+				"volume": 0.2
+			},
+			{
+				"name": "dsurround:footsteps/floor_squeak/floorsqueak2",
+				"volume": 0.2
+			},
+			{
+				"name": "dsurround:footsteps/floor_squeak/floorsqueak3",
+				"volume": 0.2
+			}
+		]
+	},
 	"armor.light_walk": {
 		"category": "player",
 		"credits": [
-			"�aFoley",
+			"§aFoley",
 			"Samulis"
 		],
 		"sounds": [
@@ -14,7 +31,7 @@
 	"armor.light_run": {
 		"category": "player",
 		"credits": [
-			"�aFoley",
+			"§aFoley",
 			"Samulis"
 		],
 		"sounds": [
@@ -26,10 +43,10 @@
 	"armor.medium_walk": {
 		"category": "player",
 		"credits": [
-			"�aFoley",
+			"§aFoley",
 			"Samulis",
 			"",
-			"�achain drop",
+			"§achain drop",
 			"satanicupsman",
 			"Creative Commons 0"
 		],
@@ -89,7 +106,7 @@
 	"armor.heavy_walk": {
 		"category": "player",
 		"credits": [
-			"�aClanking Armor",
+			"§aClanking Armor",
 			"LordSane",
 			"Attribution"
 		],
@@ -105,7 +122,7 @@
 	"armor.heavy_run": {
 		"category": "player",
 		"credits": [
-			"�aClanking Armor",
+			"§aClanking Armor",
 			"LordSane",
 			"Attribution"
 		],
@@ -564,6 +581,16 @@
 			"dsurround:footsteps/metalbox/metalbox_wander4"
 		]
 	},
+	"wet_slap.slap": {
+		"category": "player",
+		"sounds": [
+			"dsurround:footsteps/wet_slap/slap1",
+			"dsurround:footsteps/wet_slap/slap2",
+			"dsurround:footsteps/wet_slap/slap3",
+			"dsurround:footsteps/wet_slap/slap4",
+			"dsurround:footsteps/wet_slap/slap5"
+		]
+	},
 	"mud.mud_walk": {
 		"category": "player",
 		"sounds": [
@@ -801,32 +828,6 @@
 			"dsurround:footsteps/water/water_wander5"
 		]
 	},
-	"water_stereofix.water_through": {
-		"category": "player",
-		"sounds": [
-			"dsurround:footsteps/water_stereofix/water_through1",
-			"dsurround:footsteps/water_stereofix/water_through10",
-			"dsurround:footsteps/water_stereofix/water_through11",
-			"dsurround:footsteps/water_stereofix/water_through2",
-			"dsurround:footsteps/water_stereofix/water_through3",
-			"dsurround:footsteps/water_stereofix/water_through4",
-			"dsurround:footsteps/water_stereofix/water_through5",
-			"dsurround:footsteps/water_stereofix/water_through6",
-			"dsurround:footsteps/water_stereofix/water_through7",
-			"dsurround:footsteps/water_stereofix/water_through8",
-			"dsurround:footsteps/water_stereofix/water_through9"
-		]
-	},
-	"water_stereofix.water_wander": {
-		"category": "player",
-		"sounds": [
-			"dsurround:footsteps/water_stereofix/water_wander1",
-			"dsurround:footsteps/water_stereofix/water_wander2",
-			"dsurround:footsteps/water_stereofix/water_wander3",
-			"dsurround:footsteps/water_stereofix/water_wander4",
-			"dsurround:footsteps/water_stereofix/water_wander5"
-		]
-	},
 	"weakice.weakice_walk": {
 		"category": "player",
 		"sounds": [
@@ -865,32 +866,73 @@
 			"dsurround:ambient/weather/rain_calm2",
 			"dsurround:ambient/weather/rain_calm3",
 			"dsurround:ambient/weather/rain_calm4"
+		],
+		"credits": [
+			"§aeven more rain.wav",
+			"mlaramie",
+			"Creative Commons 0"
+		]
+	},
+	"rain.leaves": {
+		"category": "weather",
+		"sounds": [
+			"dsurround:ambient/weather/rain_leaves1",
+			"dsurround:ambient/weather/rain_leaves2",
+			"dsurround:ambient/weather/rain_leaves3",
+			"dsurround:ambient/weather/rain_leaves4"
+		]
+	},
+	"rain.metal": {
+		"category": "weather",
+		"sounds": [
+			"dsurround:ambient/weather/rain_metal1",
+			"dsurround:ambient/weather/rain_metal2",
+			"dsurround:ambient/weather/rain_metal3",
+			"dsurround:ambient/weather/rain_metal4"
+		]
+	},
+	"rain.glass": {
+		"category": "weather",
+		"sounds": [
+			"dsurround:ambient/weather/rain_glass1",
+			"dsurround:ambient/weather/rain_glass2",
+			"dsurround:ambient/weather/rain_glass3",
+			"dsurround:ambient/weather/rain_glass4"
+		]
+	},
+	"rain.water": {
+		"category": "weather",
+		"sounds": [
+			"dsurround:ambient/weather/rain_water1",
+			"dsurround:ambient/weather/rain_water2",
+			"dsurround:ambient/weather/rain_water3",
+			"dsurround:ambient/weather/rain_water4"
 		]
 	},
 	"thunder": {
 		"category": "weather",
 		"credits": [
-			"�aThunder 1",
+			"§aThunder 1",
 			"Yoyodaman234",
 			"Creative Commons 0",
 			"",
-			"�aDonner1.wav",
+			"§aDonner1.wav",
 			"swuing",
-			"Attribution",
+			"Creative Commons Attribution 4.0",
 			"",
-			"�aThunder - 1",
+			"§aThunder - 1",
 			"bone666138",
-			"Attribution",
+			"Creative Commons Attribution 4.0",
 			"",
-			"�aThunder - 2",
+			"§aThunder - 2",
 			"bone666138",
-			"Attribution",
+			"Creative Commons Attribution 4.0",
 			"",
-			"�aDistant Thunder.wav",
+			"§aDistant Thunder.wav",
 			"sarson",
 			"Creative Commons 0",
 			"",
-			"�aNM-Mejor-Lado-Thunder-01.wav",
+			"§aNM-Mejor-Lado-Thunder-01.wav",
 			"aaronstar",
 			"Creative Commons 0"
 		],
@@ -924,7 +966,17 @@
 	"dust": {
 		"category": "weather",
 		"sounds": [
-			"dsurround:ambient/weather/dust"
+			"dsurround:ambient/weather/dust1",
+			"dsurround:ambient/weather/dust2",
+			"dsurround:ambient/weather/dust3",
+			"dsurround:ambient/weather/dust4",
+			"dsurround:ambient/weather/dust5",
+			"dsurround:ambient/weather/dust6"
+		],
+		"credits": [
+			"§aDesert sand - Dune atmosphere",
+			"Vrymaa",
+			"Creative Commons 0"
 		]
 	},
 	"ice": {
@@ -932,16 +984,21 @@
 		"sounds": [
 			{
 				"name": "dsurround:ambient/ice/crack1",
-				"volume": 0.5
+				"volume": 0.602
 			},
 			{
 				"name": "dsurround:ambient/ice/crack2",
-				"volume": 0.5
+				"volume": 0.602
 			},
 			{
 				"name": "dsurround:ambient/ice/crack3",
-				"volume": 0.5
+				"volume": 0.602
 			}
+		],
+		"credits": [
+			"§aPublic domain recording",
+			"Source not recorded",
+			"Public domain"
 		]
 	},
 	"frog": {
@@ -964,29 +1021,33 @@
 	"bullfrog": {
 		"category": "ambient",
 		"credits": [
-			"�aNight Crickets & Bullfrogs.wav",
+			"§aNight Crickets & Bullfrogs.wav",
 			"sunsinger",
-			"Creative Commons Attributions 3.0 Unported"
+			"Creative Commons Attribution 3.0"
 		],
 		"sounds": [
 			{
-				"name": "dsurround:ambient/frog/bullfrog1"
+				"name": "dsurround:ambient/frog/bullfrog1",
+				"volume": 0.903
 			},
 			{
-				"name": "dsurround:ambient/frog/bullfrog2"
+				"name": "dsurround:ambient/frog/bullfrog2",
+				"volume": 0.903
 			},
 			{
-				"name": "dsurround:ambient/frog/bullfrog3"
+				"name": "dsurround:ambient/frog/bullfrog3",
+				"volume": 0.903
 			},
 			{
-				"name": "dsurround:ambient/frog/bullfrog4"
+				"name": "dsurround:ambient/frog/bullfrog4",
+				"volume": 0.903
 			}
 		]
 	},
 	"wind": {
 		"category": "ds_biome",
 		"credits": [
-			"�aWind blowing into some cactus spine, on the top of the mountain, in the desert of Atacama (Chile).",
+			"§aWind blowing into some cactus spine, on the top of the mountain, in the desert of Atacama (Chile).",
 			"felix.blume",
 			"Creative Commons 0"
 		],
@@ -1000,34 +1061,37 @@
 	"desert.wind": {
 		"category": "ds_biome",
 		"credits": [
-			"�adesertwind1FINAL.wav",
-			"nageor",
+			"§adesertwind1FINAL.wav",
+			"slugzilla",
 			"Creative Commons 0"
 		],
 		"sounds": [
 			{
-				"name": "dsurround:ambient/outside/desert_wind"
+				"name": "dsurround:ambient/outside/desert_wind",
+				"stream": true,
+				"volume": 0.989
 			}
 		]
 	},
 	"savanna.day": {
 		"category": "ds_biome",
 		"credits": [
-			"�aMerlothPark_morning_ambiance.wav",
+			"§aMerlothPark_morning_ambiance.wav",
 			"reinsamba",
-			"Attribution"
+			"Creative Commons Attribution 4.0"
 		],
 		"sounds": [
 			{
 				"name": "dsurround:ambient/outside/savanna_day",
-				"stream": true
+				"stream": true,
+				"volume": 0.977
 			}
 		]
 	},
 	"savanna.night": {
 		"category": "ds_biome",
 		"credits": [
-			"�aMerlothPark_crickets2.WAV",
+			"§aMerlothPark_crickets2.WAV",
 			"reinsamba",
 			"Attribution"
 		],
@@ -1041,7 +1105,7 @@
 	"crickets": {
 		"category": "ds_biome",
 		"credits": [
-			"�aSoft, Chilled Crickets Field Recording",
+			"§aSoft, Chilled Crickets Field Recording",
 			"rayjensen",
 			"Creative Commons 0"
 		],
@@ -1057,14 +1121,20 @@
 		"sounds": [
 			{
 				"name": "dsurround:ambient/outside/deep_crickets",
-				"stream": true
+				"stream": true,
+				"volume": 0.977
 			}
+		],
+		"credits": [
+			"§aCrickets chirping in the Night at the Forest 001",
+			"Borgory",
+			"Creative Commons 0"
 		]
 	},
 	"plains": {
 		"category": "ds_biome",
 		"credits": [
-			"�aCalm Morning Outdoor Ambience",
+			"§aCalm Morning Outdoor Ambience",
 			"blouhond",
 			"Attribution"
 		],
@@ -1078,14 +1148,15 @@
 	"forest": {
 		"category": "ds_biome",
 		"credits": [
-			"�a001_forrest.wav",
-			"joepsporck",
+			"§asfx_amb_forest_spring_afternoon-01.wav",
+			"bajko",
 			"Creative Commons 0"
 		],
 		"sounds": [
 			{
 				"name": "dsurround:ambient/outside/forest",
-				"stream": true
+				"stream": true,
+				"volume": 0.912
 			}
 		]
 	},
@@ -1094,14 +1165,20 @@
 		"sounds": [
 			{
 				"name": "dsurround:ambient/outside/deep_forest",
-				"stream": true
+				"stream": true,
+				"volume": 0.966
 			}
+		],
+		"credits": [
+			"§aSussex Woodland & Meadow Bird Sounds, Evening.MP3",
+			"Vonora",
+			"Creative Commons 0"
 		]
 	},
 	"beach": {
 		"category": "ds_biome",
 		"credits": [
-			"�aFiji Beach (Stereo)128kbps.mp3",
+			"§aFiji Beach (Stereo)128kbps.mp3",
 			"c97059890",
 			"Creative Commons 0"
 		],
@@ -1115,7 +1192,7 @@
 	"river": {
 		"category": "ds_biome",
 		"credits": [
-			"�aunderwater ambience.wav",
+			"§aunderwater ambience.wav",
 			"AlienXXX",
 			"Attribution"
 		],
@@ -1129,9 +1206,9 @@
 	"bog": {
 		"category": "ds_biome",
 		"credits": [
-			"�arbh Mpls Bog birds.wav",
+			"§arbh Mpls Bog birds.wav",
 			"RHumphries",
-			"Attribution"
+			"Creative Commons Attribution 4.0"
 		],
 		"sounds": [
 			{
@@ -1145,10 +1222,14 @@
 		"sounds": [
 			{
 				"name": "dsurround:ambient/outside/jungle",
-				"volume": 0.2,
-				"pitch": 0.8,
-				"stream": true
+				"stream": true,
+				"volume": 0.198
 			}
+		],
+		"credits": [
+			"§aForest Ambience.wav",
+			"CHRISFOPFILMS",
+			"Creative Commons 0"
 		]
 	},
 	"soulsand": {
@@ -1191,6 +1272,11 @@
 			"dsurround:ambient/birds/bird8",
 			"dsurround:ambient/birds/bird9",
 			"dsurround:ambient/birds/bird10"
+		],
+		"credits": [
+			"§aHappy birds",
+			"sphion",
+			"Creative Commons 0"
 		]
 	},
 	"woodpecker": {
@@ -1206,24 +1292,24 @@
 	"raptor": {
 		"category": "ambient",
 		"sounds": [
-			{
-				"name": "dsurround:ambient/birds/bald_eagle_chirp",
-				"weight": 2
-			},
-			{
-				"name": "dsurround:ambient/birds/red_tailed_hawk",
-				"weight": 1
-			},
-			{
-				"name": "dsurround:ambient/birds/red_shouldered_hawk",
-				"weight": 2
-			}
+			"dsurround:ambient/birds/red_shouldered_hawk",
+			"dsurround:ambient/birds/red_shouldered_hawk2",
+			"dsurround:ambient/birds/red_shouldered_hawk3"
+		],
+		"credits": [
+			"§aHawkMP3VersionWinterJan22nd2017.mp3",
+			"kvgarlic",
+			"Creative Commons 0",
+			"",
+			"§aBird - Red-shouldered hawk",
+			"Vrymaa",
+			"Creative Commons 0"
 		]
 	},
 	"crow": {
 		"category": "ambient",
 		"credits": [
-			"�aANML_M_Ext_Crow_Calls_Single1.wav",
+			"§aANML_M_Ext_Crow_Calls_Single1.wav",
 			"conleec",
 			"Creative Commons 0"
 		],
@@ -1245,44 +1331,91 @@
 		"sounds": [
 			{
 				"name": "dsurround:ambient/owl/owl1",
-				"volume": 0.3
+				"volume": 0.356
 			},
 			{
 				"name": "dsurround:ambient/owl/owl2",
-				"volume": 0.3
+				"volume": 0.356
 			},
 			{
 				"name": "dsurround:ambient/owl/owl3",
-				"volume": 0.3
+				"volume": 0.356
+			},
+			{
+				"name": "dsurround:ambient/owl/owl4",
+				"volume": 0.356
+			},
+			{
+				"name": "dsurround:ambient/owl/owl5",
+				"volume": 0.356
+			},
+			{
+				"name": "dsurround:ambient/owl/owl6",
+				"volume": 0.356
+			},
+			{
+				"name": "dsurround:ambient/owl/owl7",
+				"volume": 0.356
+			},
+			{
+				"name": "dsurround:ambient/owl/owl8",
+				"volume": 0.356
+			},
+			{
+				"name": "dsurround:ambient/owl/owl9",
+				"volume": 0.356
+			},
+			{
+				"name": "dsurround:ambient/owl/owl10",
+				"volume": 0.356
+			},
+			{
+				"name": "dsurround:ambient/owl/owl11",
+				"volume": 0.356
 			}
+		],
+		"credits": [
+			"§aGreat Horned Owl Duet at Canaveral Seashore",
+			"felix.blume",
+			"Creative Commons 0"
 		]
 	},
 	"loon": {
 		"category": "ambient",
 		"sounds": [
-			{
-				"name": "dsurround:ambient/birds/loon1"
-			},
-			{
-				"name": "dsurround:ambient/birds/loon2"
-			}
+			"dsurround:ambient/birds/loon1",
+			"dsurround:ambient/birds/loon2",
+			"dsurround:ambient/birds/loon3",
+			"dsurround:ambient/birds/loon4",
+			"dsurround:ambient/birds/loon5",
+			"dsurround:ambient/birds/loon6"
+		],
+		"credits": [
+			"§aLoon / Diver call 3",
+			"nicStage",
+			"Creative Commons Attribution 4.0"
 		]
 	},
 	"nightingale": {
 		"category": "ambient",
 		"sounds": [
-			{
-				"name": "dsurround:ambient/birds/nightingale1"
-			},
-			{
-				"name": "dsurround:ambient/birds/nightingale2"
-			},
-			{
-				"name": "dsurround:ambient/birds/nightingale3"
-			},
-			{
-				"name": "dsurround:ambient/birds/nightingale4"
-			}
+			"dsurround:ambient/birds/nightingale1",
+			"dsurround:ambient/birds/nightingale2",
+			"dsurround:ambient/birds/nightingale3",
+			"dsurround:ambient/birds/nightingale4",
+			"dsurround:ambient/birds/nightingale5",
+			"dsurround:ambient/birds/nightingale6",
+			"dsurround:ambient/birds/nightingale7",
+			"dsurround:ambient/birds/nightingale8",
+			"dsurround:ambient/birds/nightingale9",
+			"dsurround:ambient/birds/nightingale10",
+			"dsurround:ambient/birds/nightingale11",
+			"dsurround:ambient/birds/nightingale12"
+		],
+		"credits": [
+			"§anightingale song 5.wav",
+			"reinsamba",
+			"Creative Commons Attribution 4.0"
 		]
 	},
 	"underground": {
@@ -1290,47 +1423,64 @@
 		"sounds": [
 			{
 				"name": "dsurround:ambient/underground/ambient",
-				"volume": 0.3,
-				"stream": true
+				"stream": true,
+				"volume": 0.303
 			}
 		]
 	},
 	"rockfall": {
 		"category": "ambient",
 		"credits": [
-			"�aRocks falling over rocks, over a steep hill, like a cliff.flac",
+			"§aRockfall in mine.wav",
+			"Benboncan",
+			"Creative Commons Attribution 4.0",
+			"",
+			"§aRocks falling over rocks, over a steep hill, like a cliff.flac",
 			"gfrog",
 			"Creative Commons 0",
 			"",
-			"�aRocks.wav",
+			"§aRocks.wav",
 			"adamgryu",
 			"Creative Commons 0"
 		],
 		"sounds": [
-			"dsurround:ambient/underground/smallslide1",
-			"dsurround:ambient/underground/smallslide2",
-			"dsurround:ambient/underground/smallslide3"
+			{
+				"name": "dsurround:ambient/underground/smallslide1",
+				"volume": 0.892
+			},
+			{
+				"name": "dsurround:ambient/underground/smallslide2",
+				"volume": 0.892
+			},
+			{
+				"name": "dsurround:ambient/underground/smallslide3",
+				"volume": 0.892
+			}
 		]
 	},
 	"bigrockfall": {
 		"category": "ambient",
 		"credits": [
-			"�aRockfall in mine.wav",
+			"§aRockfall in mine.wav",
 			"Benboncan",
-			"Attribution",
+			"Creative Commons Attribution 4.0",
 			"",
-			"�aRocks.wav",
+			"§aRocks falling over rocks, over a steep hill, like a cliff.flac",
+			"gfrog",
+			"Creative Commons 0",
+			"",
+			"§aRocks.wav",
 			"adamgryu",
 			"Creative Commons 0"
 		],
 		"sounds": [
 			{
 				"name": "dsurround:ambient/underground/bigslide1",
-				"volume": 0.4
+				"volume": 0.441
 			},
 			{
 				"name": "dsurround:ambient/underground/bigslide2",
-				"volume": 0.4
+				"volume": 0.441
 			}
 		]
 	},
@@ -1354,7 +1504,7 @@
 	"waterdrips": {
 		"category": "ambient",
 		"credits": [
-			"�aDripping, Very Fast, A.wav",
+			"§aDripping, Very Fast, A.wav",
 			"InspectorJ",
 			"Attribution"
 		],
@@ -1370,18 +1520,55 @@
 		"sounds": [
 			{
 				"name": "dsurround:ambient/seagulls/seagulls1",
-				"volume": 0.3
+				"volume": 0.26
 			},
 			{
 				"name": "dsurround:ambient/seagulls/seagulls2",
-				"volume": 0.3
+				"volume": 0.26
+			},
+			{
+				"name": "dsurround:ambient/seagulls/seagulls3",
+				"volume": 0.26
+			},
+			{
+				"name": "dsurround:ambient/seagulls/seagulls4",
+				"volume": 0.26
+			},
+			{
+				"name": "dsurround:ambient/seagulls/seagulls5",
+				"volume": 0.26
+			},
+			{
+				"name": "dsurround:ambient/seagulls/seagulls6",
+				"volume": 0.26
+			},
+			{
+				"name": "dsurround:ambient/seagulls/seagulls7",
+				"volume": 0.26
+			},
+			{
+				"name": "dsurround:ambient/seagulls/seagulls8",
+				"volume": 0.26
+			},
+			{
+				"name": "dsurround:ambient/seagulls/seagulls9",
+				"volume": 0.26
 			}
+		],
+		"credits": [
+			"§aHerring Gull 1.wav",
+			"Canardo55",
+			"Creative Commons 0",
+			"",
+			"§aSeagull trill and whine",
+			"nigelcoop",
+			"Creative Commons 0"
 		]
 	},
 	"coyote": {
 		"category": "ambient",
 		"credits": [
-			"�acoyote barks and howls",
+			"§acoyote barks and howls",
 			"dkaufman",
 			"Creative Commons 0"
 		],
@@ -1399,28 +1586,33 @@
 		"sounds": [
 			{
 				"name": "dsurround:ambient/wolf/wolf1",
-				"volume": 0.3
+				"volume": 0.314
 			},
 			{
 				"name": "dsurround:ambient/wolf/wolf2",
-				"volume": 0.3
+				"volume": 0.314
 			},
 			{
 				"name": "dsurround:ambient/wolf/wolf3",
-				"volume": 0.3
+				"volume": 0.314
 			},
 			{
 				"name": "dsurround:ambient/wolf/wolf4",
-				"volume": 0.3
+				"volume": 0.314
 			}
+		],
+		"credits": [
+			"§aCooper Creek 20160313_014852 solitary wolf howl very clear.wav",
+			"betchkal",
+			"Creative Commons 0"
 		]
 	},
 	"underdeepocean": {
 		"category": "ds_biome",
 		"credits": [
-			"�aunderwater ambience.wav",
+			"§aunderwater ambience.wav",
 			"AlienXXX",
-			"Attribution"
+			"Creative Commons Attribution 4.0"
 		],
 		"sounds": [
 			{
@@ -1432,9 +1624,9 @@
 	"underocean": {
 		"category": "ds_biome",
 		"credits": [
-			"�aunderwater ambience.wav",
+			"§aunderwater ambience.wav",
 			"AlienXXX",
-			"Attribution"
+			"Creative Commons Attribution 4.0"
 		],
 		"sounds": [
 			{
@@ -1450,12 +1642,17 @@
 				"name": "dsurround:ambient/underwater/river",
 				"stream": true
 			}
+		],
+		"credits": [
+			"§aunderwater ambience.wav",
+			"AlienXXX",
+			"Creative Commons Attribution 4.0"
 		]
 	},
 	"underwater": {
 		"category": "ds_biome",
 		"credits": [
-			"�aUnderwaterDrowning01.wav",
+			"§aUnderwaterDrowning01.wav",
 			"Abolla",
 			"Creative Commons 0"
 		],
@@ -1471,30 +1668,44 @@
 		"sounds": [
 			{
 				"name": "dsurround:ambient/whale/whale1",
-				"volume": 0.3
+				"volume": 0.226
 			},
 			{
 				"name": "dsurround:ambient/whale/whale2",
-				"volume": 0.3
+				"volume": 0.226
 			},
 			{
 				"name": "dsurround:ambient/whale/whale3",
-				"volume": 0.3
+				"volume": 0.226
 			},
 			{
 				"name": "dsurround:ambient/whale/whale4",
-				"volume": 0.3
+				"volume": 0.226
 			},
 			{
 				"name": "dsurround:ambient/whale/whale5",
-				"volume": 0.3
+				"volume": 0.226
+			},
+			{
+				"name": "dsurround:ambient/whale/whale6",
+				"volume": 0.226
 			}
+		],
+		"credits": [
+			"§aSounds in the Ocean",
+			"NOAA Fisheries",
+			"Public domain (U.S. government work)"
 		]
 	},
 	"heartbeat": {
 		"category": "player",
 		"sounds": [
 			"dsurround:ambient/steve/heartbeat"
+		],
+		"credits": [
+			"§aHeartbeat",
+			"acertingart",
+			"Creative Commons Attribution 4.0"
 		]
 	},
 	"tummy": {
@@ -1538,10 +1749,12 @@
 	"jump": {
 		"category": "player",
 		"sounds": [
-			{
-				"name": "dsurround:ambient/steve/jump",
-				"volume": 0.8
-			}
+			"dsurround:ambient/steve/jump1"
+		],
+		"credits": [
+			"§aSharp Exhale",
+			"sblitzer",
+			"Creative Commons 0"
 		]
 	},
 	"bees": {
@@ -1646,6 +1859,11 @@
 		"sounds": [
 			"dsurround:ambient/book/newsprint1",
 			"dsurround:ambient/book/newsprint2"
+		],
+		"credits": [
+			"§aPublic domain recording",
+			"Source not recorded",
+			"Public domain"
 		]
 	},
 	"pageflip": {
@@ -1654,6 +1872,11 @@
 			"dsurround:ambient/book/pageflip1",
 			"dsurround:ambient/book/pageflip2",
 			"dsurround:ambient/book/pageflip3"
+		],
+		"credits": [
+			"§aPublic domain recording",
+			"Source not recorded",
+			"Public domain"
 		]
 	},
 	"pageflipheavy": {
@@ -1662,6 +1885,11 @@
 			"dsurround:ambient/book/pageflipheavy1",
 			"dsurround:ambient/book/pageflipheavy2",
 			"dsurround:ambient/book/pageflipheavy3"
+		],
+		"credits": [
+			"§aPublic domain recording",
+			"Source not recorded",
+			"Public domain"
 		]
 	},
 	"bookshelf": {
@@ -1669,35 +1897,35 @@
 		"sounds": [
 			{
 				"name": "dsurround:ambient/book/newsprint1",
-				"volume": 0.175
+				"volume": 0.232
 			},
 			{
 				"name": "dsurround:ambient/book/newsprint2",
-				"volume": 0.175
+				"volume": 0.232
 			},
 			{
 				"name": "dsurround:ambient/book/pageflip1",
-				"volume": 0.175
+				"volume": 0.232
 			},
 			{
 				"name": "dsurround:ambient/book/pageflip2",
-				"volume": 0.175
+				"volume": 0.232
 			},
 			{
 				"name": "dsurround:ambient/book/pageflip3",
-				"volume": 0.175
+				"volume": 0.232
 			},
 			{
 				"name": "dsurround:ambient/book/pageflipheavy1",
-				"volume": 0.175
+				"volume": 0.232
 			},
 			{
 				"name": "dsurround:ambient/book/pageflipheavy2",
-				"volume": 0.175
+				"volume": 0.232
 			},
 			{
 				"name": "dsurround:ambient/book/pageflipheavy3",
-				"volume": 0.175
+				"volume": 0.232
 			}
 		]
 	},
@@ -1758,23 +1986,12 @@
 			}
 		]
 	},
-	"waterfall.0": {
-		"category": "ambient",
-		"credits": [
-			"�aWaterfall Winspit Dorset.wav",
-			"genghis attenborough",
-			"Attribution Noncommercial"
-		],
-		"sounds": [
-			"dsurround:ambient/stream/waterfall0"
-		]
-	},
 	"waterfall.1": {
 		"category": "ambient",
 		"credits": [
-			"�aRunning-water-mountain-stream.mp3",
-			"Alexander",
-			"Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)"
+			"§aWaterfall, Small, B.wav",
+			"InspectorJ",
+			"Creative Commons Attribution 4.0"
 		],
 		"sounds": [
 			"dsurround:ambient/stream/waterfall1"
@@ -1783,7 +2000,7 @@
 	"waterfall.2": {
 		"category": "ambient",
 		"credits": [
-			"�aWaterfall",
+			"§aWaterfall",
 			"Orpheuz",
 			"Creative Commons 0"
 		],
@@ -1794,7 +2011,7 @@
 	"waterfall.3": {
 		"category": "ambient",
 		"credits": [
-			"�aSmall Waterfall at the Mill",
+			"§aSmall Waterfall at the Mill",
 			"willstepp",
 			"Creative Commons 0"
 		],
@@ -1805,29 +2022,35 @@
 	"waterfall.4": {
 		"category": "ambient",
 		"credits": [
-			"�a Waterfall, Large, A.wav",
+			"§aWaterfall, Large, A.wav",
 			"InspectorJ",
-			"Attribution"
+			"Creative Commons Attribution 4.0"
 		],
 		"sounds": [
-			"dsurround:ambient/stream/waterfall4"
+			{
+				"name": "dsurround:ambient/stream/waterfall4",
+				"volume": 1.5
+			}
 		]
 	},
 	"waterfall.5": {
 		"category": "ambient",
 		"credits": [
-			"�aWaterfall, Small, B.wav",
+			"§aWaterfall, Large, A.wav",
 			"InspectorJ",
-			"Attribution"
+			"Creative Commons Attribution 4.0"
 		],
 		"sounds": [
-			"dsurround:ambient/stream/waterfall5"
+			{
+				"name": "dsurround:ambient/stream/waterfall5",
+				"volume": 2.0
+			}
 		]
 	},
 	"village.rooster": {
 		"category": "ambient",
 		"credits": [
-			"�aVillage ambience rooster and light birds with wind .wav",
+			"§aVillage ambience rooster and light birds with wind .wav",
 			"Ramston",
 			"Creative Commons 0"
 		],
@@ -1840,7 +2063,7 @@
 	"village.anvil": {
 		"category": "ambient",
 		"credits": [
-			"�aAnvil",
+			"§aAnvil",
 			"MrAuralization",
 			"Attribution"
 		],
@@ -1856,7 +2079,7 @@
 	"village.dogbark": {
 		"category": "ambient",
 		"credits": [
-			"�aDogs Barking",
+			"§aDogs Barking",
 			"darranambler",
 			"Creative Commons 0"
 		],
@@ -1872,7 +2095,7 @@
 	"dimension.nether": {
 		"category": "ds_biome",
 		"credits": [
-			"�aCreepy Dungeon Ambience",
+			"§aCreepy Dungeon Ambience",
 			"DrMinky",
 			"Attribution"
 		],
@@ -1887,7 +2110,12 @@
 	"blunt.equip": {
 		"category": "player",
 		"sounds": [
-			"dsurround:ambient/items/blunt_draw"
+			"dsurround:items/blunt_draw"
+		],
+		"credits": [
+			"§aPresence Footsteps",
+			"Hurricaaane (Ha3)",
+			"WTFPL v2"
 		]
 	},
 	"blunt.swing": {
@@ -1919,16 +2147,26 @@
 	"bow.loose": {
 		"category": "player",
 		"sounds": [
-			"dsurround:ambient/items/bow_loose1",
-			"dsurround:ambient/items/bow_loose2",
-			"dsurround:ambient/items/bow_loose3",
-			"dsurround:ambient/items/bow_loose4"
+			"dsurround:items/bow_loose1",
+			"dsurround:items/bow_loose2",
+			"dsurround:items/bow_loose3",
+			"dsurround:items/bow_loose4"
+		],
+		"credits": [
+			"§aPublic domain recording",
+			"Source not recorded",
+			"Public domain"
 		]
 	},
 	"sword.equip": {
 		"category": "player",
 		"sounds": [
-			"dsurround:ambient/items/sword_draw"
+			"dsurround:items/sword_draw"
+		],
+		"credits": [
+			"§aPresence Footsteps",
+			"Hurricaaane (Ha3)",
+			"WTFPL v2"
 		]
 	},
 	"sword.swing": {
@@ -1954,19 +2192,32 @@
 	"tool.swing": {
 		"category": "player",
 		"sounds": [
-			"dsurround:ambient/items/swoosh1",
-			"dsurround:ambient/items/swoosh2",
-			"dsurround:ambient/items/swoosh3",
-			"dsurround:ambient/items/swoosh4",
-			"dsurround:ambient/items/swoosh5",
-			"dsurround:ambient/items/swoosh6",
-			"dsurround:ambient/items/swoosh7"
+			"dsurround:items/swoosh1",
+			"dsurround:items/swoosh2",
+			"dsurround:items/swoosh3",
+			"dsurround:items/swoosh4",
+			"dsurround:items/swoosh5",
+			"dsurround:items/swoosh6",
+			"dsurround:items/swoosh7"
+		],
+		"credits": [
+			"§aSwing Whoosh.wav",
+			"yutface",
+			"Creative Commons 0"
 		]
 	},
 	"utility.equip": {
 		"category": "player",
 		"sounds": [
-			"dsurround:ambient/items/utility_draw"
+			{
+				"name": "dsurround:items/utility_zippo",
+				"volume": 0.457
+			}
+		],
+		"credits": [
+			"§aZippo click sound",
+			"dawith (submitted by qubodup)",
+			"Creative Commons 0"
 		]
 	},
 	"shield.equip": {
@@ -1990,16 +2241,266 @@
 	"potion.equip": {
 		"category": "player",
 		"sounds": [
-			"dsurround:ambient/items/potion_slosh1",
-			"dsurround:ambient/items/potion_slosh2",
-			"dsurround:ambient/items/potion_slosh3",
-			"dsurround:ambient/items/potion_slosh4"
+			"dsurround:items/potion_slosh1",
+			"dsurround:items/potion_slosh2",
+			"dsurround:items/potion_slosh3",
+			"dsurround:items/potion_slosh4"
+		],
+		"credits": [
+			"§aWater + glass bottle, sloshing 2",
+			"giddster",
+			"Creative Commons 0"
 		]
 	},
 	"silence": {
 		"category": "ambient",
 		"sounds": [
 			"dsurround:ambient/silence"
+		]
+	},
+	"ocean": {
+		"category": "ds_biome",
+		"credits": [
+			"§aocean waves surround me.wav",
+			"bohitomi",
+			"Creative Commons Attribution 4.0"
+		],
+		"sounds": [
+			{
+				"name": "dsurround:ambient/outside/ocean",
+				"volume": 0.4,
+				"stream": true
+			}
+		]
+	},
+	"forest.pine": {
+		"category": "ds_biome",
+		"credits": [
+			"§aNord_Odal_Nyhus_04_juni_2011_open_forest_birds_insects_wind_through_large_pines.wav",
+			"nfsgit",
+			"Creative Commons 0"
+		],
+		"sounds": [
+			{
+				"name": "dsurround:ambient/outside/pine_forest",
+				"stream": true
+			}
+		]
+	},
+	"forest.silent": {
+		"category": "ds_biome",
+		"credits": [
+			"§aSilent forest",
+			"ZHRØ",
+			"Creative Commons 0"
+		],
+		"sounds": [
+			{
+				"name": "dsurround:ambient/outside/silent_forest",
+				"stream": true
+			}
+		]
+	},
+	"forest.sparse": {
+		"category": "ds_biome",
+		"credits": [
+			"§a001_forrest.wav",
+			"joepsporck",
+			"Creative Commons 0"
+		],
+		"sounds": [
+			{
+				"name": "dsurround:ambient/outside/sparse_forest",
+				"stream": true
+			}
+		]
+	},
+	"jungle.sparse": {
+		"category": "ds_biome",
+		"credits": [
+			"§aPeruvian Amazon birds frogs daytime",
+			"nonamethefish",
+			"Creative Commons 0"
+		],
+		"sounds": [
+			{
+				"name": "dsurround:ambient/outside/sparse_jungle",
+				"volume": 0.2,
+				"stream": true
+			}
+		]
+	},
+	"underground.deep": {
+		"category": "ds_biome",
+		"sounds": [
+			{
+				"name": "dsurround:ambient/underground/deep",
+				"volume": 0.3,
+				"stream": true
+			}
+		]
+	},
+	"wind.arctic": {
+		"category": "ds_biome",
+		"credits": [
+			"§aHowling Wind Ambience",
+			"DBlover",
+			"Creative Commons 0"
+		],
+		"sounds": [
+			{
+				"name": "dsurround:ambient/outside/arctic_wind",
+				"stream": true
+			}
+		]
+	},
+	"eagle": {
+		"category": "ambient",
+		"credits": [
+			"§aBald Eagle Calls / Chirps",
+			"Kinoton",
+			"Creative Commons 0"
+		],
+		"sounds": [
+			{
+				"name": "dsurround:ambient/birds/bald_eagle1"
+			},
+			{
+				"name": "dsurround:ambient/birds/bald_eagle2"
+			},
+			{
+				"name": "dsurround:ambient/birds/bald_eagle3"
+			},
+			{
+				"name": "dsurround:ambient/birds/bald_eagle4"
+			}
+		]
+	},
+	"turtledove": {
+		"category": "ambient",
+		"credits": [
+			"§aturtledove sounds",
+			"csengeri",
+			"Creative Commons 0"
+		],
+		"sounds": [
+			{
+				"name": "dsurround:ambient/birds/turtledove1"
+			},
+			{
+				"name": "dsurround:ambient/birds/turtledove2"
+			},
+			{
+				"name": "dsurround:ambient/birds/turtledove3"
+			}
+		]
+	},
+	"whale.right": {
+		"category": "ambient",
+		"credits": [
+			"§aSounds in the Ocean",
+			"NOAA Fisheries",
+			"Public domain (U.S. government work)"
+		],
+		"sounds": [
+			{
+				"name": "dsurround:ambient/whale/right1",
+				"volume": 0.226
+			},
+			{
+				"name": "dsurround:ambient/whale/right2",
+				"volume": 0.226
+			},
+			{
+				"name": "dsurround:ambient/whale/right3",
+				"volume": 0.226
+			},
+			{
+				"name": "dsurround:ambient/whale/right4",
+				"volume": 0.226
+			},
+			{
+				"name": "dsurround:ambient/whale/right5",
+				"volume": 0.226
+			}
+		]
+	},
+	"whale.minke": {
+		"category": "ambient",
+		"credits": [
+			"§aSounds in the Ocean",
+			"NOAA Fisheries",
+			"Public domain (U.S. government work)"
+		],
+		"sounds": [
+			{
+				"name": "dsurround:ambient/whale/minke1",
+				"volume": 0.226
+			},
+			{
+				"name": "dsurround:ambient/whale/minke2",
+				"volume": 0.226
+			},
+			{
+				"name": "dsurround:ambient/whale/minke3",
+				"volume": 0.226
+			},
+			{
+				"name": "dsurround:ambient/whale/minke4",
+				"volume": 0.226
+			}
+		]
+	},
+	"seagulls.flock": {
+		"category": "ambient",
+		"credits": [
+			"§aSeagulls / gaviotas clean wildtrack",
+			"Soojay",
+			"Creative Commons 0"
+		],
+		"sounds": [
+			{
+				"name": "dsurround:ambient/seagulls/flock1",
+				"volume": 0.26
+			},
+			{
+				"name": "dsurround:ambient/seagulls/flock2",
+				"volume": 0.26
+			},
+			{
+				"name": "dsurround:ambient/seagulls/flock3",
+				"volume": 0.26
+			},
+			{
+				"name": "dsurround:ambient/seagulls/flock4",
+				"volume": 0.26
+			},
+			{
+				"name": "dsurround:ambient/seagulls/flock5",
+				"volume": 0.26
+			},
+			{
+				"name": "dsurround:ambient/seagulls/flock6",
+				"volume": 0.26
+			},
+			{
+				"name": "dsurround:ambient/seagulls/flock7",
+				"volume": 0.26
+			}
+		]
+	},
+	"rain.medium": {
+		"category": "weather",
+		"credits": [
+			"§aMedium rain",
+			"Ryding",
+			"Creative Commons Attribution 4.0"
+		],
+		"sounds": [
+			"dsurround:ambient/weather/rain_medium1",
+			"dsurround:ambient/weather/rain_medium2",
+			"dsurround:ambient/weather/rain_medium3",
+			"dsurround:ambient/weather/rain_medium4"
 		]
 	}
 }

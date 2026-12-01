@@ -25,6 +25,7 @@
 package org.orecruncher.dsurround.client.sound;
 
 import java.nio.IntBuffer;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -45,12 +46,12 @@ import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.ModOptions.Trace;
 import org.orecruncher.dsurround.event.DiagnosticEvent;
 import org.orecruncher.dsurround.registry.RegistryManager;
-import org.orecruncher.lib.ReflectedField.BooleanField;
 import org.orecruncher.lib.ReflectedField.ObjectField;
 import org.orecruncher.lib.ThreadGuard;
 import org.orecruncher.lib.ThreadGuard.Action;
 import org.orecruncher.lib.math.MathStuff;
 
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.ISound;
@@ -68,15 +69,12 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent.Phase;
 import net.minecraftforge.fml.relauncher.Side;
-import paulscode.sound.Library;
 import paulscode.sound.SoundSystem;
 import paulscode.sound.SoundSystemConfig;
-import paulscode.sound.Source;
 
 
 import org.orecruncher.dsurround.mixins.ISoundHandlerMixin;
 import org.orecruncher.dsurround.mixins.ISoundManagerMixin;
-import org.orecruncher.dsurround.mixins.ISoundSystemMixin;
 
 @EventBusSubscriber(value = Side.CLIENT, modid = ModInfo.MOD_ID)
 public final class SoundEngine {
@@ -88,12 +86,6 @@ public final class SoundEngine {
 				SoundManager.class,
 				"sndSystem",
 				"field_148620_e"
-			);
-	private static final BooleanField<Source> removed =
-			new BooleanField<>(
-				Source.class,
-				"removed",
-				null
 			);
 	//@formatter:on
 
@@ -117,6 +109,11 @@ public final class SoundEngine {
 	private final Set<ISoundInstance> queuedSounds = new ReferenceOpenHashSet<>(256);
 
 	private String playedSoundId = null;
+	private ISound playedSound = null;
+	// Sounds of ours another mod put a sound of its own in place of (PlaySoundEvent: Ender IO's padding), and that
+	// sound: it is the one playing, so it is the one looked for and stopped. Looked for as ours, ours was taken as
+	// done the next tick, and a looping effect started it again each tick, piling up loops never stopped (#580)
+	private final Map<ISoundInstance, ISound> standIns = new Reference2ObjectOpenHashMap<>();
 
 	private SoundEngine() {
 		MinecraftForge.EVENT_BUS.register(this);
@@ -158,10 +155,6 @@ public final class SoundEngine {
 		return getSoundSystem.get(getSoundManager());
 	}
 
-	private Library getSoundLibrary() {
-		return ((ISoundSystemMixin)getSoundSystem()).getSoundLibrary();
-	}
-
 	private Map<String, ISound> getPlayingSounds() {
 		return ((ISoundManagerMixin)getSoundManager()).getPlayingSounds();
 	}
@@ -190,10 +183,26 @@ public final class SoundEngine {
 	 * @param sound The sound to stop
 	 */
 	public void stopSound(@Nonnull final ISoundInstance sound) {
-		if (sound.getState() == SoundState.QUEUED)
+		switch (sound.getState()) {
+		case QUEUED:
 			sound.setState(SoundState.DONE);
-		else
+			break;
+		case DELAYED:
+			// Waiting out its repeat delay: the SoundManager's stopSound only looks at
+			// playing sounds, so it would start again when the delay ran out
+			getDelayedSounds().remove(sound);
+			sound.setState(SoundState.DONE);
+			break;
+		case PLAYING:
+			getSoundManager().stopSound(playing(sound));
+			this.standIns.remove(sound);
+			// Done now, so a repeating sound isn't put back in the delayed queue
+			sound.setState(SoundState.DONE);
+			break;
+		default:
 			getSoundManager().stopSound(sound);
+			break;
+		}
 	}
 
 	/**
@@ -202,9 +211,9 @@ public final class SoundEngine {
 	public void stopAllSounds() {
 		getSoundManager().stopAllSounds();
 		flushSoundQueue();
-		clearOrphans();
 		this.queuedSounds.forEach(s -> s.setState(SoundState.DONE));
 		this.queuedSounds.clear();
+		this.standIns.clear();
 	}
 
 	/**
@@ -228,11 +237,18 @@ public final class SoundEngine {
 	protected boolean playSound0(@Nonnull final ISoundInstance sound) {
 		if (canFitSound()) {
 			this.playedSoundId = null;
+			this.playedSound = null;
 			try {
 				getSoundManager().playSound(sound);
 				if (this.playedSoundId != null) {
 					this.queuedSounds.add(sound);
 					sound.setState(SoundState.PLAYING);
+					if (this.playedSound != null && this.playedSound != sound)
+						this.standIns.put(sound, this.playedSound);
+				} else if (sound.getState() == SoundState.QUEUED) {
+					// The SoundManager turned it down (its category muted, say): ending it,
+					// or it would be tried again every tick and never leave the queue
+					sound.setState(SoundState.DONE);
 				}
 			} catch (@Nonnull final Throwable t) {
 				final String txt = String.format("Unable to play sound [%s]", sound);
@@ -255,31 +271,15 @@ public final class SoundEngine {
 		return sound.getState().isActive();
 	}
 
-	// Wipe out any orphans. Not sure exactly how this happens but it wouldn't
-	// surprise me if there is a gap in thread processing in the sound engine.
-	private void clearOrphans() {
-		final Map<String, ISound> playingSounds = getPlayingSounds();
-		final SoundSystem sndSystem = getSoundSystem();
-		synchronized (SoundSystemConfig.THREAD_SYNC) {
-			final Map<String, Source> sounds = getSoundLibrary().getSources();
-			final List<String> remove = sounds.entrySet().stream().filter(e -> !playingSounds.containsKey(e.getKey()))
-					.map(e -> {
-						final Source src = e.getValue();
-						ModBase.log().debug("Killing orphaned sound [%s]",
-								src.filenameURL != null ? src.filenameURL.getFilename() : "UNKNOWN");
-						cleanupSource(src);
-						return e.getKey();
-					}).collect(Collectors.toList());
-			remove.forEach(sndSystem::removeSource);
-		}
-	}
-
-	private static void cleanupSource(@Nonnull final Source source) {
-		if (source.toStream) {
-			removed.set(source, true);
-		} else {
-			source.cleanup();
-		}
+	/**
+	 * Removes the sources of sounds the SoundManager stopped all at once (MixinSoundManager): it stops them and
+	 * forgets them without removing them. Only those: sources it never knew are other mods' own. SoundSystem's
+	 * removeSource cleans each up, a streamed one included.
+	 */
+	public static void removeSources(@Nonnull final SoundManager manager, @Nonnull final Collection<String> ids) {
+		final SoundSystem sndSystem = getSoundSystem.get(manager);
+		if (sndSystem != null)
+			ids.forEach(sndSystem::removeSource);
 	}
 
 	/**
@@ -314,15 +314,15 @@ public final class SoundEngine {
 				case DELAYED:
 					// The sound play is delayed. Check to see if Minecraft
 					// transitioned it's state.
-					if (!delayedSounds.containsKey(sound)) {
-						sound.setState(playingInv.containsKey(sound) ? SoundState.PLAYING : SoundState.DONE);
+					if (!delayedSounds.containsKey(playing(sound))) {
+						sound.setState(playingInv.containsKey(playing(sound)) ? SoundState.PLAYING : SoundState.DONE);
 					}
 					break;
 				case PLAYING:
 					// The sound is playing. Check to see if the Minecraft
 					// sound engine transitioned to a different state.
-					if (!playingInv.containsKey(sound)) {
-						sound.setState(delayedSounds.containsKey(sound) ? SoundState.DELAYED : SoundState.DONE);
+					if (!playingInv.containsKey(playing(sound))) {
+						sound.setState(delayedSounds.containsKey(playing(sound)) ? SoundState.DELAYED : SoundState.DONE);
 					}
 					break;
 				case NONE:
@@ -334,7 +334,11 @@ public final class SoundEngine {
 				}
 				// Remove all terminal sounds because they no longer
 				// need to be tracked.
-				return sound.getState().isTerminal();
+				if (sound.getState().isTerminal()) {
+					this.standIns.remove(sound);
+					return true;
+				}
+				return false;
 			});
 		}
 	}
@@ -384,6 +388,14 @@ public final class SoundEngine {
 	public void onSoundSourceEvent(@Nonnull final SoundSourceEvent event) {
 		this.guard.check("playSound");
 		this.playedSoundId = event.getUuid();
+		this.playedSound = event.getSound();
+	}
+
+	// The sound playing for one of ours: another mod's in its place, or ours
+	@Nonnull
+	private ISound playing(@Nonnull final ISoundInstance sound) {
+		final ISound standIn = this.standIns.get(sound);
+		return standIn != null ? standIn : sound;
 	}
 
 	/**
@@ -508,6 +520,13 @@ public final class SoundEngine {
 			SoundSystemConfig.setStreamingBufferSize(ModOptions.sound.streamBufferSize * 1024);
 		ModBase.log().info("Stream buffers: %d x %d", SoundSystemConfig.getNumberStreamingBuffers(),
 				SoundSystemConfig.getStreamingBufferSize());
+
+		// A looping stream (biome loops) goes back to its start while its last buffers still play only with this
+		// set (Source.stream). Without it, paulscode let the stream play out, noticed on its stream thread (20 ms
+		// polls), then opened the file again and decoded its first buffers before playing: a gap at each loop. It
+		// says whether sounds queued after a stream share its format; the game queues none, and a loop is the same
+		// file
+		SoundSystemConfig.setStreamQueueFormatsMatch(true);
 	}
 
 }

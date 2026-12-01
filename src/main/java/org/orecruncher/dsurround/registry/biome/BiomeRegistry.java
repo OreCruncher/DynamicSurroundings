@@ -35,10 +35,13 @@ import org.apache.commons.lang3.StringUtils;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.dimension.IDimensionInfo;
+import org.orecruncher.dsurround.lib.RuleGuard;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
+import org.orecruncher.dsurround.client.sound.SoundEffect;
 import org.orecruncher.dsurround.registry.Registry;
-import org.orecruncher.dsurround.registry.config.BiomeConfig;
+import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.config.ModConfiguration;
+import org.orecruncher.dsurround.registry.config.SoundConfig;
 import org.orecruncher.lib.math.MathStuff;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
@@ -49,6 +52,7 @@ import net.minecraft.init.Biomes;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
+import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -139,16 +143,25 @@ public final class BiomeRegistry extends Registry {
 	@Override
 	protected void init(@Nonnull final ModConfiguration cfg) {
 
-		cfg.biomeAlias.forEach(this::registerBiomeAlias);
+		// A bad entry (a script that doesn't compile, a malformed value) costs only itself, not the whole registry
+		RuleGuard.forEach(cfg.biomeAlias, this::registerBiomeAlias,
+				(alias, t) -> ModBase.log().error("Skipping biome alias '" + alias + "'", t));
 		final List<BiomeInfo> infoList = getCombinedStream();
+		final Map<BiomeInfo, BiomeInfo> aliased = resolveAliases(infoList);
 
-		for (final BiomeConfig c : cfg.biomes) {
+		RuleGuard.forEach(cfg.biomes, c -> {
 			final BiomeMatcher matcher = BiomeMatcher.getMatcher(c);
 			for (final BiomeInfo bi : infoList) {
 				if (matcher.match(bi))
 					bi.update(c);
 			}
-		}
+			// An aliased biome gets what the biome it is an alias of matches as well
+			for (final Map.Entry<BiomeInfo, BiomeInfo> alias : aliased.entrySet())
+				if (!matcher.match(alias.getKey()) && matcher.match(alias.getValue()))
+					alias.getKey().update(c);
+		}, (c, t) -> ModBase.log().error("Skipping biome entry with conditions '" + c.conditions + "'", t));
+
+		addStormWind(infoList);
 
 		// Make sure the default PLAINS biome is set. OTG can do some squirrelly things
 		final ResourceLocation plainsLoc = new ResourceLocation("plains");
@@ -158,6 +171,30 @@ public final class BiomeRegistry extends Registry {
 			BiomeUtil.setBiomeData(Biomes.PLAINS, info);
 		} else {
 			ModBase.log().warn("Biome PLAINS cannot be found in Forge registry!");
+		}
+	}
+
+	/**
+	 * The storm wind, for each biome left with no wind of its own once every rule is in, as loud as the wind blows
+	 * ({@code followsWind}). It was the first rule in mcp.json, and a later rule that starts a biome's sounds over (the
+	 * jungles', the savannas', Traverse's, a pack's own) took it away: no wind in a thunderstorm there. Not in the
+	 * Nether, the End or the mod's own fake biomes (underground, the clouds...).
+	 */
+	private static void addStormWind(@Nonnull final List<BiomeInfo> infoList) {
+		final SoundConfig config = new SoundConfig();
+		config.sound = "dsurround:wind";
+		config.conditions = "weather.isStormWind";
+		config.followsWind = true;
+		if (RegistryManager.SOUND.isSoundBlocked(new ResourceLocation(config.sound)))
+			return;
+		final SoundEffect wind = new SoundEffect.Builder(config).build();
+		wind.compileConditions("the storm wind");
+		for (final BiomeInfo bi : infoList) {
+			if (bi.isFake() || bi.isBiomeType(BiomeDictionary.Type.NETHER) || bi.isBiomeType(BiomeDictionary.Type.END)
+					|| bi.hasWindOfItsOwn())
+				continue;
+			bi.addComment("Storm wind, where the biome has no wind of its own: as loud as the wind blows");
+			bi.addSound(wind);
 		}
 	}
 
@@ -224,6 +261,38 @@ public final class BiomeRegistry extends Registry {
 		}
 
 		return info;
+	}
+
+	/**
+	 * The aliases (the options' and the configuration's), each biome with the biome it is an alias of, found by
+	 * registry id or by name. They were read and never used after biomes came to be matched by scripts; the old
+	 * matching by name let an alias match the other biome's entries, which this gives back
+	 */
+	@Nonnull
+	private Map<BiomeInfo, BiomeInfo> resolveAliases(@Nonnull final List<BiomeInfo> infos) {
+		final Map<BiomeInfo, BiomeInfo> resolved = new java.util.LinkedHashMap<>();
+		for (final Map.Entry<String, String> entry : this.biomeAliases.entrySet()) {
+			final BiomeInfo biome = find(infos, entry.getKey().trim());
+			final BiomeInfo as = find(infos, entry.getValue().trim());
+			if (biome == null || as == null) {
+				ModBase.log().warn("Biome alias %s=%s: no biome %s", entry.getKey(), entry.getValue(),
+						biome == null ? entry.getKey() : entry.getValue());
+			} else if (biome != as) {
+				resolved.put(biome, as);
+			}
+		}
+		return resolved;
+	}
+
+	@javax.annotation.Nullable
+	private static BiomeInfo find(@Nonnull final List<BiomeInfo> infos, @Nonnull final String idOrName) {
+		for (final BiomeInfo info : infos)
+			if (info.getKey().toString().equalsIgnoreCase(idOrName))
+				return info;
+		for (final BiomeInfo info : infos)
+			if (info.getBiomeName().equalsIgnoreCase(idOrName))
+				return info;
+		return null;
 	}
 
 	private void registerBiomeAlias(@Nonnull final String alias, @Nonnull final String biome) {

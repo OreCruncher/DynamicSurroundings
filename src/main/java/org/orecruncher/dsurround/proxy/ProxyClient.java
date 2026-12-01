@@ -27,9 +27,22 @@ package org.orecruncher.dsurround.proxy;
 import java.util.Arrays;
 import java.util.function.Predicate;
 
+import org.orecruncher.dsurround.client.weather.particle.ParticleWeather;
+import org.orecruncher.dsurround.client.weather.frost.WindowFrost;
+import org.orecruncher.dsurround.client.weather.streaks.WindowRain;
+import org.orecruncher.dsurround.client.fx.particle.SteamClouds;
+import org.orecruncher.dsurround.client.weather.wind.WindService;
+
 import javax.annotation.Nonnull;
 
 import org.apache.commons.lang3.StringUtils;
+import org.orecruncher.dsurround.lib.profiling.ProfileFiles;
+import org.orecruncher.dsurround.profiling.Profiler;
+import org.orecruncher.dsurround.profiling.BenchHook;
+import org.orecruncher.dsurround.profiling.FrameTimes;
+import org.orecruncher.dsurround.commands.CommandDSProfile;
+import org.orecruncher.dsurround.commands.CommandDSDump;
+import org.orecruncher.dsurround.commands.CommandDSWeather;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.ModOptions;
@@ -37,6 +50,7 @@ import org.orecruncher.dsurround.capabilities.CapabilityEntityFXData;
 import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
 import org.orecruncher.dsurround.capabilities.CapabilitySpeechData;
 import org.orecruncher.dsurround.client.fx.ParticleCollections;
+import org.orecruncher.dsurround.client.fx.light.PointLights;
 import org.orecruncher.dsurround.client.fx.particle.ParticleDripOverride;
 import org.orecruncher.dsurround.client.gui.HumDinger;
 import org.orecruncher.dsurround.client.handlers.EffectManager;
@@ -49,6 +63,7 @@ import org.orecruncher.dsurround.client.sound.BackgroundMute;
 import org.orecruncher.dsurround.client.sound.SoundEngine;
 import org.orecruncher.dsurround.client.weather.Weather;
 import org.orecruncher.dsurround.commands.CommandCalc;
+import org.orecruncher.dsurround.client.handlers.effects.EntitySwingEffect;
 import org.orecruncher.dsurround.event.WorldEventDetector;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
 import org.orecruncher.dsurround.registry.RegistryDataEvent;
@@ -95,9 +110,16 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 		register(KeyHandler.class);
 		register(BackgroundMute.class);
 		register(RenderWeather.class);
+		register(ParticleWeather.class);
+		register(WindService.class);
+		register(WindowFrost.class);
+		register(WindowRain.class);
+		register(SteamClouds.class);
 		register(Weather.class);
 		register(WorldEventDetector.class);
 		register(ParticleCollections.class);
+		register(PointLights.class);
+		register(EntitySwingEffect.class);
 	}
 
 	@Override
@@ -126,6 +148,13 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 		ParticleDripOverride.register();
 
 		ClientCommandHandler.instance.registerCommand(new CommandCalc());
+		ClientCommandHandler.instance.registerCommand(new CommandDSProfile());
+		ClientCommandHandler.instance.registerCommand(new CommandDSWeather());
+		ClientCommandHandler.instance.registerCommand(new CommandDSDump());
+		FrameTimes.register();
+		ProfileFiles.prune(Profiler.folder(), Profiler.FILE_PREFIX, ProfileFiles.KEPT, ModBase.log());
+		// The development bench (scenario runs, /dsbench), in development runs only
+		BenchHook.start();
 
 		if (ModOptions.effects.disableWaterSuspendParticle)
 			Minecraft.getMinecraft().effectRenderer.registerParticle(EnumParticleTypes.SUSPENDED.getParticleID(), null);
@@ -155,9 +184,23 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 		if (ModEnvironment.Animania.isLoaded())
 			AnimaniaBadge.initialize();
 
-		int r = Math.max(32, ModOptions.effects.specialEffectRange);
-		r += 2;
-		ClientChunkCache.initialize(r, !ModOptions.general.enableClientChunkCaching);
+		sizeChunkCache();
+	}
+
+	/**
+	 * How far the client chunk cache reaches: past the block and entity effect ranges (block effects read their
+	 * neighbors through it, footsteps the blocks under the feet), and 32 at least
+	 */
+	public static int chunkCacheRange() {
+		return Math.max(32, Math.max(ModOptions.effects.blockEffectRange, ModOptions.effects.entityEffectRange)) + 2;
+	}
+
+	/**
+	 * Sets up the client chunk cache to reach {@link #chunkCacheRange()}: it answers air outside the region it covers.
+	 * Called again when that changes.
+	 */
+	public static void sizeChunkCache() {
+		ClientChunkCache.initialize(chunkCacheRange(), !ModOptions.general.enableClientChunkCaching);
 	}
 
 	@Override
@@ -175,6 +218,9 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 			EffectManager.disconnect();
 			GuiHUDHandler.unregister();
 			Weather.unregister();
+			// A wind held by /dsweather is for the world it was set in
+			WindService.wind().clearSet();
+			WindowFrost.disconnect();
 		});
 	}
 
@@ -184,6 +230,8 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 		if (resourcePredicate.test(VanillaResourceType.SOUNDS)) {
 			MinecraftForge.EVENT_BUS.post(new RegistryDataEvent.Resources(resourceManager));
 		}
+		if (resourcePredicate.test(VanillaResourceType.TEXTURES))
+			ParticleWeather.reload();
 	}
 
 	@Override

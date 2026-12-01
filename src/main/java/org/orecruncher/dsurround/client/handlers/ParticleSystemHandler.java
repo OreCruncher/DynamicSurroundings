@@ -28,8 +28,8 @@ import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.fx.particle.system.ParticleSystem;
+import org.orecruncher.dsurround.client.fx.particle.system.WaterfallSounds;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
-import org.orecruncher.lib.BlockPosHelper;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.entity.player.EntityPlayer;
@@ -55,30 +55,43 @@ public class ParticleSystemHandler extends EffectHandlerBase {
 
 	@Override
 	public void process(@Nonnull final EntityPlayer player) {
-		final double range = ModOptions.effects.specialEffectRange;
-		final BlockPos min = EnvironState.getPlayerPosition().add(-range, -range, -range);
-		final BlockPos max = EnvironState.getPlayerPosition().add(range, range, range);
+		// The sphere the always-on scanner starts them in (ScanSphere: center to center), so one goes where it came:
+		// out of a cube of the range, a system started off to the side of the player outlived it by up to 16 blocks
+		final int range = ModOptions.effects.blockEffectRange;
+		final long rangeSq = (long) range * range;
+		final BlockPos center = EnvironState.getPlayerPosition();
 
 		this.systems.object2ObjectEntrySet().removeIf(entry -> {
 			final ParticleSystem system = entry.getValue();
-			if (BlockPosHelper.notContains(system.getPos(), min, max)) {
+			if (outOfRange(system.getPos(), center, rangeSq)) {
 				system.setExpired();
 			} else {
 				system.onUpdate();
 			}
 			return !system.isAlive();
 		});
+		// The waterfalls' sounds, chosen from the splashes still alive
+		WaterfallSounds.update(player);
+	}
+
+	static boolean outOfRange(@Nonnull final BlockPos pos, @Nonnull final BlockPos center, final long rangeSq) {
+		final long dx = pos.getX() - center.getX();
+		final long dy = pos.getY() - center.getY();
+		final long dz = pos.getZ() - center.getZ();
+		return dx * dx + dy * dy + dz * dz > rangeSq;
 	}
 
 	@Override
 	public void onConnect() {
 		_instance = this;
 		this.systems.clear();
+		WaterfallSounds.clear();
 	}
 
 	@Override
 	public void onDisconnect() {
 		this.systems.clear();
+		WaterfallSounds.clear();
 		_instance = null;
 	}
 
@@ -88,8 +101,8 @@ public class ParticleSystemHandler extends EffectHandlerBase {
 		return !_instance.systems.containsKey(pos);
 	}
 
-	public static void addSystem(@Nonnull final ParticleSystem system) {
-		_instance.systems.put(system.getPos().toImmutable(), system);
+	public static void addSystem(@Nonnull final BlockPos pos, @Nonnull final ParticleSystem system) {
+		_instance.systems.put(pos.toImmutable(), system);
 	}
 
 }

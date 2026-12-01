@@ -5,16 +5,13 @@ Forge mod that improves the audio and visual experience of Minecraft.
 </br></br>
 <a href="https://minecraft.curseforge.com/projects/dynamic-surroundings"><img src="http://cf.way2muchnoise.eu/full_dynamic-surroundings_downloads.svg" alt="CurseForge Project"/></a>
 </br></br>
-<a href='https://dynamicsurroundings.readthedocs.io/en/master/?badge=master'>
-    <img src='https://readthedocs.org/projects/dynamicsurroundings/badge/?version=master' alt='Documentation Status' />
-</a>
 
 Credits for textures and sounds can be found [here](https://github.com/OreCruncher/DynamicSurroundings/tree/master/CREDITS.md).  A copy can also be found embedded in the root of the mod JAR.
 
 ### License
 The MIT License (MIT)
 
-Copyright 2018 OreCruncher, Abastro
+Copyright 2018-2026 OreCruncher, Abastro
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

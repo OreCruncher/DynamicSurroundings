@@ -58,7 +58,7 @@ public class EntityHealthPopoffEffect extends EntityEffect {
 	private static final Color DAMAGE_TEXT_COLOR = Color.MC_RED;
 
 	private static final Translations xlate = new Translations();
-	private static final int CRITWORD_COUNT = 85;
+	private static final int CRITWORD_COUNT = 84;
 	private static final String CRITWORD_PREFIX = "critword.";
 
 	static {
@@ -96,7 +96,10 @@ public class EntityHealthPopoffEffect extends EntityEffect {
 
 		final EntityLivingBase entity = (EntityLivingBase) subject;
 		if (this.lastHealth != entity.getHealth()) {
-			final int adjustment = MathHelper.ceil(entity.getHealth() - this.lastHealth);
+			// Rounded away from zero, either way: ceil rounded damage toward zero and healing up, so 2.5 damage
+			// showed 2 and 2.5 healing 3
+			final float change = entity.getHealth() - this.lastHealth;
+			final int adjustment = (int) Math.signum(change) * MathHelper.ceil(Math.abs(change));
 
 			this.lastHealth = entity.getHealth();
 

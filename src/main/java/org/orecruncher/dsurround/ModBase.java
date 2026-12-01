@@ -43,7 +43,6 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.Mod.EventHandler;
 import net.minecraftforge.fml.common.Mod.Instance;
 import net.minecraftforge.fml.common.SidedProxy;
-import net.minecraftforge.fml.common.event.FMLFingerprintViolationEvent;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
@@ -69,9 +68,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 	version = ModInfo.VERSION,
 	acceptedMinecraftVersions = ModInfo.MINECRAFT_VERSIONS,
 	acceptableRemoteVersions = ModInfo.REMOTE_VERSIONS,
-	guiFactory = ModInfo.GUI_FACTORY,
-	updateJSON = ModInfo.UPDATE_URL,
-	certificateFingerprint = ModInfo.FINGERPRINT
+	guiFactory = ModInfo.GUI_FACTORY
 )
 //@formatter:on
 public class ModBase {
@@ -91,7 +88,8 @@ public class ModBase {
 	protected static ModLog logger = ModLog.NULL_LOGGER;
 	protected static Configuration config;
 	protected static File dataDirectory;
-	protected static boolean installedOnServer;
+	// Set on the network thread during the handshake, read on the client thread
+	protected static volatile boolean installedOnServer;
 	protected static boolean devMode;
 	protected static boolean isInitialized = false;
 
@@ -179,11 +177,6 @@ public class ModBase {
 		isInitialized = true;
 	}
 
-	@EventHandler
-	public void onFingerprintViolation(@Nonnull final FMLFingerprintViolationEvent event) {
-		log().warn("Invalid fingerprint detected!");
-	}
-
 	////////////////////////
 	//
 	// Client state events
@@ -213,6 +206,11 @@ public class ModBase {
 
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public void clientConnect(@Nonnull final ClientConnectedToServerEvent event) {
+		// The check handler also runs for every server the multiplayer screen pings,
+		// and a vanilla server sends no mod list, so the last ping's answer would
+		// stand. A modded server's handshake runs the check before this event.
+		if ("VANILLA".equals(event.getConnectionType()))
+			installedOnServer = false;
 		proxy.clientConnect(event);
 	}
 
@@ -224,8 +222,19 @@ public class ModBase {
 
 	@SubscribeEvent
 	public void playerLogin(final PlayerLoggedInEvent event) {
-		if (ModOptions.logging.enableVersionChecking)
+		// Only to whoever can act on it: the host in single player or LAN, operators on a server. Every player joining
+		// was told the server's mod had an update
+		if (ModOptions.logging.enableVersionChecking && runsTheServer(event.player))
 			VersionChecker.doCheck(event, ModInfo.MOD_ID);
+	}
+
+	private static boolean runsTheServer(@Nonnull final net.minecraft.entity.player.EntityPlayer player) {
+		final net.minecraft.server.MinecraftServer server = player.getServer();
+		if (server == null)
+			return false;
+		if (!server.isDedicatedServer())
+			return player.getName().equals(server.getServerOwner());
+		return server.getPlayerList().canSendCommands(player.getGameProfile());
 	}
 
 	////////////////////////

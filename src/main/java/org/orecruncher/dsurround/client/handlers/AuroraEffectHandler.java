@@ -26,6 +26,8 @@ package org.orecruncher.dsurround.client.handlers;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.profiling.RenderTimers;
+import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.aurora.AuroraFactory;
@@ -98,6 +100,8 @@ public final class AuroraEffectHandler extends EffectHandlerBase {
 					|| !ModOptions.aurora.auroraEnable) {
 				this.current = null;
 			} else {
+				// The style changed in the options: the same night's aurora in the other style, where it is
+				this.current = AuroraFactory.restyle(this.current);
 				this.current.update();
 				final boolean isDying = this.current.isDying();
 				final boolean canStay = canAuroraStay();
@@ -124,11 +128,18 @@ public final class AuroraEffectHandler extends EffectHandlerBase {
 		this.nanos = 0;
 	}
 
+	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Aurora"));
+
 	@SubscribeEvent(priority = EventPriority.HIGH)
 	public void doRender(@Nonnull final RenderWorldLastEvent event) {
 		if (this.current != null) {
 			final long start = System.nanoTime();
-			this.current.render(event.getPartialTicks());
+			RENDER_TIMER.begin();
+			try {
+				this.current.render(event.getPartialTicks());
+			} finally {
+				RENDER_TIMER.end();
+			}
 			this.nanos += System.nanoTime() - start;
 		}
 	}

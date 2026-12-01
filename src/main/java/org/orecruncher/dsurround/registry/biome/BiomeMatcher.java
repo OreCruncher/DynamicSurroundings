@@ -174,7 +174,7 @@ public abstract class BiomeMatcher {
 
 				@Override
 				public String asString() {
-					return ConditionsImpl.this.current.getKey().getNamespace();
+					return ConditionsImpl.this.current.getKey().getResourceDomain();
 				}
 
 				@Override
@@ -199,6 +199,36 @@ public abstract class BiomeMatcher {
 				@Override
 				public float asNumber() {
 					return ConditionsImpl.this.current.getRainfall();
+				}
+
+				@Override
+				public String asString() {
+					return Float.toString(asNumber());
+				}
+
+				@Override
+				public boolean asBoolean() {
+					return asNumber() != 0F;
+				}
+
+				@Nonnull
+				@Override
+				public IVariant add(@Nonnull IVariant term) {
+					return new NumberValue(asNumber() + term.asNumber());
+				}
+
+			});
+
+			// The biome's own temperature (not at a height): the 26.x line's forests are temperate between 0.2 and 1
+			this.exp.addVariable(new Variant("biome.temperature") {
+				@Override
+				public int compareTo(@Nonnull IVariant o) {
+					return Float.compare(asNumber(), o.asNumber());
+				}
+
+				@Override
+				public float asNumber() {
+					return ConditionsImpl.this.current.getTemperature();
 				}
 
 				@Override
@@ -257,8 +287,8 @@ public abstract class BiomeMatcher {
 
 			// Add the biomes in the biome list
 			for (final ResourceLocation b : Biome.REGISTRY.getKeys())
-				if ("minecraft".equals(b.getNamespace()))
-					this.exp.addVariable(new StringValue("biomeType." + b.getPath(), b.toString()));
+				if ("minecraft".equals(b.getResourceDomain()))
+					this.exp.addVariable(new StringValue("biomeType." + b.getResourcePath(), b.toString()));
 
 			// Add a function to do some biome comparisons
 			this.exp.addFunction(new Function("biome.isLike", 1) {

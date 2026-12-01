@@ -1,5 +1,4 @@
-/*
- * This file is part of Dynamic Surroundings, licensed under the MIT License (MIT).
+/* This file is part of Dynamic Surroundings, licensed under the MIT License (MIT).
  *
  * Copyright (c) OreCruncher
  *
@@ -24,83 +23,46 @@
 
 package org.orecruncher.dsurround.client.aurora;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
-
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModOptions;
-import org.orecruncher.dsurround.client.shader.Shaders;
 
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * Makes the aurora for a night, in the style the options say: classic or cinematic, both ported from the 26.x line.
+ * When the style is changed, the aurora showing is swapped for the other style's, keeping its fade ({@link #restyle}).
+ * Both need shaders; a cinematic aurora whose shaders can't draw is drawn classic.
+ */
 @SideOnly(Side.CLIENT)
 public final class AuroraFactory {
 
+	private AuroraFactory() {
+	}
+
 	@Nonnull
 	public static IAurora produce(final long seed) {
-		if (ModOptions.aurora.auroraUseShader && Shaders.areShadersSupported())
-			return new AuroraShaderBand(seed);
-		else
-			return new AuroraClassic(seed);
+		if (wantsCinematic())
+			return new AuroraCinematic(seed);
+		return new AuroraClassic(seed);
 	}
 
 	/**
-	 * Preset geometry of an Aurora. A preset is selected by the server when an
-	 * Aurora spawns.
+	 * The aurora showing, or the same night's in the style the options say now if that differs, taking over its fade
+	 * (so it switches where it is, without fading out and in again)
 	 */
-	public static final class AuroraGeometry {
-
-		public final int length;
-		public final float nodeLength;
-		public final float nodeWidth;
-		public final int alphaLimit;
-
-		private static final List<AuroraGeometry> PRESET = new ArrayList<>();
-
-		static {
-			// 10/5; 90/45
-			PRESET.add(new AuroraGeometry(128, 30.0F, 2.0F, 96));
-			PRESET.add(new AuroraGeometry(128, 15.0F, 2.0F, 96));
-			PRESET.add(new AuroraGeometry(64, 30.0F, 2.0F, 96));
-			PRESET.add(new AuroraGeometry(64, 15.0F, 2.0F, 96));
-
-			PRESET.add(new AuroraGeometry(128, 30.0F, 2.0F, 80));
-			PRESET.add(new AuroraGeometry(128, 15.0F, 2.0F, 80));
-			PRESET.add(new AuroraGeometry(64, 30.0F, 2.0F, 80));
-			PRESET.add(new AuroraGeometry(64, 15.0F, 2.0F, 80));
-
-			PRESET.add(new AuroraGeometry(128, 30.0F, 2.0F, 64));
-			PRESET.add(new AuroraGeometry(128, 15.0F, 2.0F, 64));
-			PRESET.add(new AuroraGeometry(64, 30.0F, 2.0F, 64));
-			PRESET.add(new AuroraGeometry(64, 15.0F, 2.0F, 64));
-		}
-
-		private AuroraGeometry(final int length, final float nodeLength, final float nodeWidth, final int alphaLimit) {
-			this.length = length;
-			this.nodeLength = nodeLength;
-			this.nodeWidth = nodeWidth;
-			this.alphaLimit = alphaLimit;
-		}
-
-		@Nonnull
-		public static AuroraGeometry get(@Nonnull final Random random) {
-			final int idx = random.nextInt(PRESET.size());
-			return PRESET.get(idx);
-		}
-
-		@Override
-		@Nonnull
-		public String toString() {
-			final StringBuilder builder = new StringBuilder();
-			builder.append("bandLength:").append(this.length);
-			builder.append(";nodeLength:").append(this.nodeLength);
-			builder.append(";nodeWidth:").append(this.nodeWidth);
-			builder.append(";alphaLimit:").append(this.alphaLimit);
-			return builder.toString();
-		}
+	@Nonnull
+	public static IAurora restyle(@Nonnull final IAurora current) {
+		final boolean cinematic = wantsCinematic();
+		if (cinematic == current.isCinematic())
+			return current;
+		return cinematic ? new AuroraCinematic(current.getSeed(), current.getTracker())
+				: new AuroraClassic(current.getSeed(), current.getTracker());
 	}
 
+	// Cinematic when the options say so and its shaders can draw
+	private static boolean wantsCinematic() {
+		return "cinematic".equalsIgnoreCase(ModOptions.aurora.auroraStyle) && CinematicAuroraRenderer.isAvailable();
+	}
 }

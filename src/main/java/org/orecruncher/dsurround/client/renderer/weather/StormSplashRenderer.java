@@ -36,7 +36,13 @@ import org.orecruncher.dsurround.client.fx.ParticleCollections;
 import org.orecruncher.dsurround.client.handlers.SoundEffectHandler;
 import org.orecruncher.dsurround.client.sound.SoundBuilder;
 import org.orecruncher.dsurround.client.sound.SoundInstance;
+import org.orecruncher.dsurround.client.sound.Sounds;
+import org.orecruncher.dsurround.client.weather.RainMix;
+import org.orecruncher.dsurround.client.weather.RainSoundSpots;
+import org.orecruncher.dsurround.client.weather.RainSurface;
+import org.orecruncher.dsurround.client.weather.RainSurfaceTally;
 import org.orecruncher.dsurround.client.weather.Weather;
+import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.client.weather.compat.RandomThings;
 import org.orecruncher.lib.WorldUtils;
 import org.orecruncher.lib.chunk.ClientChunkCache;
@@ -65,7 +71,14 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public class StormSplashRenderer {
 
+	// How far out rain splashes land, in blocks
+	static final int RAIN_SPLASH_RANGE = 12;
+
 	protected static final int PARTICLE_SOUND_CHANCE = 3;
+	/**
+	 * What the last rain sounds fell on, for the diagnostics overlay
+	 */
+	public static final RainSurfaceTally RAIN_SURFACES = new RainSurfaceTally();
 	private static final Int2ObjectOpenHashMap<StormSplashRenderer> splashRenderers = new Int2ObjectOpenHashMap<>();
 	private static final StormSplashRenderer DEFAULT = new StormSplashRenderer();
 
@@ -134,19 +147,50 @@ public class StormSplashRenderer {
 		final Block block = ClientChunkCache.instance().getBlockState(this.pos).getBlock();
 		final SoundEvent sound = getBlockSoundFX(block, pt);
 		if (sound != null) {
-			final float volume = calculateRainSoundVolume(world);
 			float pitch = 1.0F;
 			final int playerY = MathHelper.floor(player.posY);
 			this.pos.setPos(player.posX, 0, player.posZ);
-			if (y > player.posY + 1.0D && season.getPrecipitationHeight(this.pos).getY() > playerY)
+			final boolean above = y > player.posY + 1.0D && season.getPrecipitationHeight(this.pos).getY() > playerY;
+			if (above)
 				pitch = 0.5F;
 			pitch -= (this.RANDOM.nextFloat() - this.RANDOM.nextFloat()) * 0.1F;
 			this.pos.setPos(x, y, z);
 
-			final SoundInstance fx = SoundBuilder.builder(sound, SoundCategory.WEATHER).setVolume(volume)
-					.setPitch(pitch).setPosition(this.pos).build();
-			SoundEffectHandler.INSTANCE.playSound(fx);
+			// With rain on surfaces, the rain sounds like the block it lands on: the one under the splash, which sits a
+			// little over the block's top (see addRainParticles)
+			RainSurface surface = null;
+			if (ModOptions.rain.enableRainSurfaces && pt == PrecipitationType.RAIN
+					&& sound == Weather.getWeatherProperties().getStormSound()) {
+				surface = RainSurface.of(world, new BlockPos(x, y - 0.101D, z));
+				RAIN_SURFACES.add(surface);
+			}
+
+			// The mod's rain is three, blended by the storm's strength at vanilla's volume for where it plays (see
+			// RainMix); vanilla's rain by option, and dust, are one sound at the storm's volume
+			final boolean blend = pt == PrecipitationType.RAIN && sound == Sounds.RAIN;
+			final RainMix mix = blend
+					? RainMix.of(surface, above ? RainMix.VANILLA_VOLUME_ABOVE : RainMix.VANILLA_VOLUME, pitch,
+							Weather.getIntensityLevel())
+					: RainMix.single(surface, calculateRainSoundVolume(world), pitch);
+
+			playRain(sound, mix.volume, mix.pitch);
+			if (mix.mediumVolume > 0F)
+				playRain(Sounds.RAIN_MEDIUM, mix.mediumVolume, mix.pitch);
+			if (mix.heavyVolume > 0F)
+				playRain(above ? SoundEvents.WEATHER_RAIN_ABOVE : SoundEvents.WEATHER_RAIN, mix.heavyVolume, mix.pitch);
+			if (mix.layer != null) {
+				final SoundEvent layer = RegistryManager.SOUND.getSound(mix.layer);
+				// As recorded: not pitched, a roof's lower pitch included
+				if (layer != null)
+					playRain(layer, mix.layerVolume, 1F);
+			}
 		}
+	}
+
+	private void playRain(final SoundEvent sound, final float volume, final float pitch) {
+		final SoundInstance fx = SoundBuilder.builder(sound, SoundCategory.WEATHER).setVolume(volume).setPitch(pitch)
+				.setPosition(this.pos).build();
+		SoundEffectHandler.INSTANCE.playSound(fx);
 	}
 
 	public void addRainParticles(final EntityRenderer theThis) {
@@ -179,7 +223,8 @@ public class StormSplashRenderer {
 		double spawnZ = 0.0D;
 		int particlesSpawned = 0;
 
-		final int RANGE = Math.max((ModOptions.effects.specialEffectRange + 1) / 2, 10);
+		// Half the old effect range's default, 24: the effect ranges are block and entity effects', not the rain's
+		final int RANGE = RAIN_SPLASH_RANGE;
 		final float rangeFactor = RANGE / 10.0F;
 		int particleCount = (int) (100 * rainStrengthFactor * rainStrengthFactor * rangeFactor);
 
@@ -206,7 +251,8 @@ public class StormSplashRenderer {
 				final BlockPos blockPos = precipHeight.down();
 				final IBlockState state = ClientChunkCache.instance().getBlockState(blockPos);
 				final double posX = locX + this.RANDOM.nextFloat();
-				final double posY = precipHeight.getY() + 0.1F - state.getBoundingBox(world, blockPos).minY;
+				// On top of the block below, as vanilla does: a slab or path is lower than a full block
+				final double posY = blockPos.getY() + 0.1F + state.getBoundingBox(world, blockPos).maxY;
 				final double posZ = locZ + this.RANDOM.nextFloat();
 
 				spawnBlockParticle(state, hasDust, world, posX, posY, posZ);
@@ -221,7 +267,39 @@ public class StormSplashRenderer {
 
 		if (particlesSpawned > 0 && this.RANDOM.nextInt(PARTICLE_SOUND_CHANCE) < this.rainSoundCounter++) {
 			this.rainSoundCounter = 0;
-			playSplashSound(season, world, entity, spawnX, spawnY, spawnZ);
+			// Mostly near the player (see RainSoundSpots), or on a splash's spot if no column nearby will do
+			if (!findSoundSpot(season, world, entity, RANGE))
+				playSplashSound(season, world, entity, spawnX, spawnY, spawnZ);
 		}
+	}
+
+	/**
+	 * Picks a spot for the rain sound, mostly near the player, and plays it there: on top of what the rain lands on in
+	 * a column, as a splash is
+	 *
+	 * @return whether a spot was found and the sound played
+	 */
+	protected boolean findSoundSpot(final ISeasonInfo season, final World world, final Entity entity, final int range) {
+		final int playerY = MathHelper.floor(entity.posY);
+		for (int i = 0; i < RainSoundSpots.TRIES; i++) {
+			final double distance = RainSoundSpots.distance(this.RANDOM.nextDouble(), range);
+			final double angle = this.RANDOM.nextDouble() * Math.PI * 2D;
+			final double x = entity.posX + Math.cos(angle) * distance;
+			final double z = entity.posZ + Math.sin(angle) * distance;
+			this.pos.setPos(x, 0, z);
+			if (RandomThings.shouldRain(world, this.pos))
+				continue;
+			final BlockPos precipHeight = getPrecipitationHeight(season, range / 2, this.pos);
+			final PrecipitationType pt = season.getPrecipitationType(precipHeight, null);
+			if ((pt != PrecipitationType.DUST && pt != PrecipitationType.RAIN) || precipHeight.getY() > playerY + range
+					|| precipHeight.getY() < playerY - range)
+				continue;
+			final BlockPos blockPos = precipHeight.down();
+			final IBlockState state = ClientChunkCache.instance().getBlockState(blockPos);
+			final double y = blockPos.getY() + 0.1F + state.getBoundingBox(world, blockPos).maxY;
+			playSplashSound(season, world, entity, x, y, z);
+			return true;
+		}
+		return false;
 	}
 }

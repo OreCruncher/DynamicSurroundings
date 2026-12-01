@@ -148,10 +148,11 @@ public class MoteFootprint extends MoteAgeable {
 		final double y = renderY(partialTicks);
 		final double z = renderZ(partialTicks);
 
-		drawVertex(buffer, x + this.firstPoint.x, y, z + this.firstPoint.y, this.texU1, this.texV2);
-		drawVertex(buffer, x + this.secondPoint.x, y, z + this.secondPoint.y, this.texU2, this.texV2);
-		drawVertex(buffer, x + this.thirdPoint.x, y, z + this.thirdPoint.y, this.texU2, this.texV1);
-		drawVertex(buffer, x + this.fourthPoint.x, y, z + this.fourthPoint.y, this.texU1, this.texV1);
+		drawVertex(0, x + this.firstPoint.x, y, z + this.firstPoint.y, this.texU1, this.texV2);
+		drawVertex(1, x + this.secondPoint.x, y, z + this.secondPoint.y, this.texU2, this.texV2);
+		drawVertex(2, x + this.thirdPoint.x, y, z + this.thirdPoint.y, this.texU2, this.texV1);
+		drawVertex(3, x + this.fourthPoint.x, y, z + this.fourthPoint.y, this.texU1, this.texV1);
+		drawQuad(buffer);
 	}
 
 }

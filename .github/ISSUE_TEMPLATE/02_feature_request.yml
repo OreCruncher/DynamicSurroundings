@@ -1,0 +1,23 @@
+name: "Enhancement Request"
+description: Suggest a new enhancement
+title: "[ENHANCEMENT] "
+labels: [
+  "enhancement"
+]
+body:
+  - type: input
+    id: dsversion
+    attributes:
+      label: "Dynamic Surroundings Version"
+      description: Version of Dynamic Surroundings
+      placeholder: Example 4.0.0, or even the name of the jar dynamicsurroundings-forge-1.12.2-4.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: "Description"
+      description: Please enter your suggestion for enhancing Dynamic Surroundings
+      placeholder: Suggestion - don't suggest migrating to newer versions of Minecraft, that's well known
+    validations:
+      required: true

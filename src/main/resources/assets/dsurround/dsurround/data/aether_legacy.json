@@ -1,0 +1,24 @@
+{
+	"biomes": [
+		{
+			"conditions": "biome.id == 'aether_legacy:aether_highlands'",
+			"_comment": "The Aether's one biome: islands of grass and skyroot trees, with the temperate forest's sounds",
+			"sounds": [
+				{
+					"sound": "dsurround:forest",
+					"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isDay"
+				},
+				{
+					"sound": "dsurround:crickets",
+					"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isNight"
+				}
+			]
+		}
+	],
+	"dimensions": [
+		{
+			"name": "AetherI",
+			"seaLevel": 0
+		}
+	]
+}

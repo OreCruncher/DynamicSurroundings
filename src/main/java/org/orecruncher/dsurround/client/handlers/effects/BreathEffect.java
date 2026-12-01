@@ -30,6 +30,7 @@ import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
+import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.client.effects.EntityEffect;
 import org.orecruncher.dsurround.client.effects.IEntityEffectFactory;
 import org.orecruncher.dsurround.client.effects.IEntityEffectFactoryFilter;
@@ -76,12 +77,14 @@ public class BreathEffect extends EntityEffect {
 			return;
 
 		if (isBreathVisible(subject)) {
-			final int c = (int) ((getState().getWorldTime() + this.seed));
+			// Kept a long and wrapped with floorMod: past 2^31 ticks an int went negative, and
+			// frost breath showed every tick
+			final long c = getState().getWorldTime() + this.seed;
 			final IBlockState state = getHeadBlock(subject);
 			if (showWaterBubbles(state)) {
 				final int air = subject.getAir();
 				if (air > 0) {
-					final int interval = c % 3;
+					final long interval = Math.floorMod(c, 3L);
 					if (interval == 0) {
 						final Particle particle = new ParticleBubbleBreath(subject);
 						getState().addParticle(particle);
@@ -94,7 +97,7 @@ public class BreathEffect extends EntityEffect {
 					}
 				}
 			} else {
-				final int interval = (c / 10) % 8;
+				final long interval = Math.floorMod(c / 10, 8L);
 				if (interval < 3 && showFrostBreath(subject, state)) {
 					getState().addParticle(new ParticleFrostBreath(subject));
 				}
@@ -121,6 +124,10 @@ public class BreathEffect extends EntityEffect {
 	}
 
 	protected boolean showFrostBreath(final Entity entity, @Nonnull final IBlockState headBlock) {
+		// Not the player's in a building, as the indoor sounds take it (inside, not underground): a cave is still cold
+		// (#730)
+		if (entity == EnvironState.getPlayer() && EnvironState.isPlayerInside() && !EnvironState.isPlayerUnderground())
+			return false;
 		if (headBlock.getMaterial() == Material.AIR) {
 			final World world = entity.getEntityWorld();
 			final BlockPos entityPos = entity.getPosition();

@@ -30,6 +30,7 @@ import java.util.List;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
+import org.orecruncher.dsurround.client.weather.wind.Shelter;
 import org.orecruncher.lib.chunk.ClientChunkCache;
 import org.orecruncher.lib.math.MathStuff;
 
@@ -133,14 +134,12 @@ public final class CeilingCoverage implements ITickable {
 
 				final IBlockState state = ClientChunkCache.instance().getBlockState(this.working);
 
-				//@formatter:off
-	            if (state.getMaterial().blocksMovement()
-	            	&& !state.getBlock().isLeaves(state, world, this.working)
-	            	&& !state.getBlock().isFoliage(world, this.working)) {
-	            	// Cover block - no points for you!
-	                return 0;
-	            }
-	            //@formatter:on
+				// The same roofs as the weather's shelter, so the two agree about a building: a fence, wall, pane or
+				// bars overhead let the wind through but made the player inside, and the biome sounds stop
+				if (Shelter.isRoof(world, this.working, state)) {
+					// Cover block - no points for you!
+					return 0;
+				}
 
 				this.working.setY(this.working.getY() - 1);
 			}

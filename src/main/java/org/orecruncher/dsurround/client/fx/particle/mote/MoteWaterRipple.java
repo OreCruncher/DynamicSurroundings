@@ -65,6 +65,7 @@ public class MoteWaterRipple extends MoteAgeable {
 		this.posY -= 0.2D;
 
 		final Color waterColor = BiomeUtil.getColorForLiquid(world, this.position);
+
 		this.red = (int) (waterColor.red * 255);
 		this.green = (int) (waterColor.green * 255);
 		this.blue = (int) (waterColor.blue * 255);
@@ -101,10 +102,11 @@ public class MoteWaterRipple extends MoteAgeable {
 		final float y = renderY(partialTicks);
 		final float z = renderZ(partialTicks);
 
-		drawVertex(buffer, -this.scaledWidth + x, y, this.scaledWidth + z, this.texU2, this.texV2);
-		drawVertex(buffer, this.scaledWidth + x, y, this.scaledWidth + z, this.texU2, this.texV1);
-		drawVertex(buffer, this.scaledWidth + x, y, -this.scaledWidth + z, this.texU1, this.texV1);
-		drawVertex(buffer, -this.scaledWidth + x, y, -this.scaledWidth + z, this.texU1, this.texV2);
+		drawVertex(0, -this.scaledWidth + x, y, this.scaledWidth + z, this.texU2, this.texV2);
+		drawVertex(1, this.scaledWidth + x, y, this.scaledWidth + z, this.texU2, this.texV1);
+		drawVertex(2, this.scaledWidth + x, y, -this.scaledWidth + z, this.texU1, this.texV1);
+		drawVertex(3, -this.scaledWidth + x, y, -this.scaledWidth + z, this.texU1, this.texV2);
+		drawQuad(buffer);
 	}
 
 }

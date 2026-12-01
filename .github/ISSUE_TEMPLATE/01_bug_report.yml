@@ -1,0 +1,101 @@
+name: "Bug Report"
+description: Create a new ticket for a bug
+title: "[BUG] "
+labels: [
+  "bug"
+]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to open an issue. If you haven't done so already, please review open issues to see
+        if someone else has already reported your issue. To help move things along, provide as much detail as
+        possible, and definitely include the client log. Most of the time the log will contain enough context
+        information to identify the source of the issue.
+
+        **If a feature is turned on and isn't working, turn off any OptiFine shader pack first.** Several effects are
+        off on purpose while a shader pack is in use (fog, particle weather, window frost, firefly lights). If the
+        feature comes back with the shader pack off, it isn't a bug.
+
+        The client log is `logs/latest.log` in your game folder; a crash also writes a report to `crash-reports`.
+        For a performance problem, `/dsprofile` records the game for two minutes and saves a flight recording in
+        `config/dsurround/profiles` (it needs Java 8u262 or newer).
+  - type: input
+    id: dsversion
+    attributes:
+      label: "Dynamic Surroundings Version"
+      description: Version of Dynamic Surroundings
+      placeholder: Example 4.0.0, or even the name of the jar dynamicsurroundings-forge-1.12.2-4.0.0
+    validations:
+      required: true
+  - type: input
+    id: forgeversion
+    attributes:
+      label: "Forge Version"
+      description: The actual Forge version; "latest" does not count
+      placeholder: Example 14.23.5.2860
+    validations:
+      required: true
+  - type: input
+    id: libversions
+    attributes:
+      label: "OreLib and MixinBooter Versions"
+      description: The versions of OreLib and MixinBooter installed
+      placeholder: Example OreLib 3.6.0.2, MixinBooter 11.18
+    validations:
+      required: true
+  - type: dropdown
+    id: isupgrade
+    attributes:
+      label: "Did you upgrade?"
+      description: Did you upgrade Dynamic Surroundings versions, or is this a brand new install?
+      options:
+        - Upgrade
+        - New Install
+    validations:
+      required: true
+  - type: dropdown
+    id: shaderpack
+    attributes:
+      label: "Shader Pack"
+      description: Does this happen with no shader pack in use? Turn the shader pack off to check before reporting.
+      options:
+        - "I don't use a shader pack"
+        - "Yes, it also happens with the shader pack off"
+        - "No, it only happens with a shader pack on"
+    validations:
+      required: true
+  - type: textarea
+    id: modpack
+    attributes:
+        label: "Modpack Name"
+        description: "Please enter the name of the modpack you are using, or provide a mod list if it's private"
+        placeholder: You can provide a link to the modpack/modlist as well
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: "Description"
+      description: |
+        Please enter an explicit description of your issue. For a crash, it helps to know: did it start after adding
+        Dynamic Surroundings to the pack, or after updating it or other mods (Forge included)? If several mods were
+        updated at once, adding them back one at a time narrows it down.
+      placeholder: Short and explicit description of your incident...
+    validations:
+      required: true
+  - type: textarea
+    id: reprod
+    attributes:
+      label: "Reproduction steps"
+      description: Please enter the steps to reproduce the issue, if any
+    validations:
+      required: false
+  - type: upload
+    id: logs
+    attributes:
+      label: "Logs"
+      description: Please provide the client log (latest.log) and any crash report; 25MB limit. Put other files, such as a flight recording, in a .zip file.
+    validations:
+      required: false
+      accept: ".log,.gz,.txt,.zip"

@@ -30,7 +30,7 @@ import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilityDimensionInfo;
 import org.orecruncher.dsurround.capabilities.dimension.IDimensionInfo;
-import org.orecruncher.dsurround.lib.compat.ModEnvironment;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.world.World;
@@ -84,7 +84,7 @@ public final class AtmosphereService extends Service {
 	}
 
 	private boolean doVanillaRain() {
-		return ModOptions.rain.doVanillaRain || ModEnvironment.Weather2.isLoaded();
+		return ModOptions.rain.doVanillaRain || FeatureConflict.SERVER_RAIN.isBlocked();
 	}
 
 	private WeatherGenerator createGenerator(@Nonnull final World world) {

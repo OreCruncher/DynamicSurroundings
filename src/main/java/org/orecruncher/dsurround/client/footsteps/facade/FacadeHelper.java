@@ -66,8 +66,8 @@ public final class FacadeHelper {
 		// use a mod specific interface before general ones.
 		if (ModEnvironment.LittleTiles.isLoaded())
 			addAccessor(accessors, new LittleTilesAccessor());
-		if (ModEnvironment.ForgeMultipartCBE.isLoaded())
-			addAccessor(accessors, new ForgeMultiPartCBE());
+		//if (ModEnvironment.ForgeMultipartCBE.isLoaded())
+		//	addAccessor(accessors, new ForgeMultiPartCBE());
 		if (ModEnvironment.ConnectedTextures.isLoaded())
 			addAccessor(accessors, new ConnectedTexturesAccessor());
 
@@ -93,6 +93,14 @@ public final class FacadeHelper {
 
 	protected FacadeHelper() {
 
+	}
+
+	/**
+	 * Finds the facade blocks now, as the config loads: the scan of every block runs once, when the class loads, and
+	 * ran at the first footstep of a session otherwise, a stall then
+	 */
+	public static void initialize() {
+		// Loading the class is the work
 	}
 
 	@Nonnull

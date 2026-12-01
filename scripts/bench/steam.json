@@ -1,0 +1,22 @@
+{
+  "world": "bench-vent",
+  "seed": 20261128,
+  "setup": ["gamerule doDaylightCycle false", "time set 6000", "gamerule doWeatherCycle false",
+            "gamerule doMobSpawning false", "weather clear 999999"],
+  "warmup": 10,
+  "record": 10,
+  "repeats": 1,
+  "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},
+  "scenes": {
+    "vent-still": {"biome": "minecraft:plains", "yaw": -90, "pitch": 10,
+                    "commands": ["setblock ~6 ~-2 ~ magma", "fill ~4 ~-1 ~-2 ~8 ~-1 ~2 water",
+                                 "fill ~4 ~ ~-2 ~8 ~4 ~2 air", "dsweather wind speed 0"]},
+    "vent-wind": {"biome": "minecraft:plains", "yaw": -90, "pitch": 10,
+                   "commands": ["setblock ~6 ~-2 ~ magma", "fill ~4 ~-1 ~-2 ~8 ~-1 ~2 water",
+                                "fill ~4 ~ ~-2 ~8 ~4 ~2 air", "dsweather wind speed 100", "dsweather wind direction N"]}
+  },
+  "runs": [
+    {"label": "still", "scene": "vent-still", "settings": {}},
+    {"label": "wind", "scene": "vent-wind", "settings": {}}
+  ]
+}

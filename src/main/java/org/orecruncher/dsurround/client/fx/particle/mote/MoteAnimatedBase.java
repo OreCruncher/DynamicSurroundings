@@ -142,18 +142,19 @@ public abstract class MoteAnimatedBase extends MoteMotionBase {
 		final double y = renderY(partialTicks);
 		final double z = renderZ(partialTicks);
 
-		drawVertex(buffer, x + (-rotationX * this.particleScale - rotationXY * this.particleScale),
+		drawVertex(0, x + (-rotationX * this.particleScale - rotationXY * this.particleScale),
 				y + (-rotationZ * this.particleScale),
 				z + (-rotationYZ * this.particleScale - rotationXZ * this.particleScale), this.texU2, this.texV2);
-		drawVertex(buffer, x + (-rotationX * this.particleScale + rotationXY * this.particleScale),
+		drawVertex(1, x + (-rotationX * this.particleScale + rotationXY * this.particleScale),
 				y + (rotationZ * this.particleScale),
 				z + (-rotationYZ * this.particleScale + rotationXZ * this.particleScale), this.texU2, this.texV1);
-		drawVertex(buffer, x + (rotationX * this.particleScale + rotationXY * this.particleScale),
+		drawVertex(2, x + (rotationX * this.particleScale + rotationXY * this.particleScale),
 				y + (rotationZ * this.particleScale),
 				z + (rotationYZ * this.particleScale + rotationXZ * this.particleScale), this.texU1, this.texV1);
-		drawVertex(buffer, x + (rotationX * this.particleScale - rotationXY * this.particleScale),
+		drawVertex(3, x + (rotationX * this.particleScale - rotationXY * this.particleScale),
 				y + (-rotationZ * this.particleScale),
 				z + (rotationYZ * this.particleScale - rotationXZ * this.particleScale), this.texU1, this.texV2);
+		drawQuad(buffer);
 	}
 
 	public void setParticleTextureIndex(final int particleTextureIndex) {

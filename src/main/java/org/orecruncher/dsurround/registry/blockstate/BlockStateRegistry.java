@@ -34,6 +34,7 @@ import javax.annotation.Nullable;
 
 import org.apache.commons.lang3.StringUtils;
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.RuleGuard;
 import org.orecruncher.dsurround.client.fx.BlockEffect;
 import org.orecruncher.dsurround.client.fx.BlockEffectType;
 import org.orecruncher.dsurround.client.sound.SoundEffect;
@@ -75,7 +76,9 @@ public final class BlockStateRegistry extends Registry {
 
 	@Override
 	protected void init(@Nonnull final ModConfiguration cfg) {
-		cfg.blocks.forEach(this::register);
+		// A bad entry costs only itself, not the rest of the file
+		RuleGuard.forEach(cfg.blocks, this::register,
+				(entry, t) -> ModBase.log().error("Skipping block entry " + entry.blocks, t));
 	}
 
 	@Override
@@ -164,6 +167,7 @@ public final class BlockStateRegistry extends Registry {
 					if (sr.soundCategory == null)
 						b.setSoundCategory(SoundCategory.BLOCKS);
 					final SoundEffect eff = b.build();
+					eff.compileConditions("a sound of block [" + blockName + "]");
 					blockData.addSound(eff);
 				}
 			}
@@ -178,10 +182,17 @@ public final class BlockStateRegistry extends Registry {
 					ModBase.log().warn("Unknown block effect type in configuration: [%s]", e.effect);
 				} else if (type.isEnabled()) {
 					final int chance = e.chance != null ? e.chance : 100;
+					if (chance < 0) {
+						// 0 is every time; below that nextInt would throw on every scan
+						ModBase.log().warn("Block effect [%s] has a negative chance (%d), left out", e.effect, chance);
+						continue;
+					}
 					final BlockEffect blockEffect = type.getInstance(chance);
 					if (blockEffect != null) {
-						if (e.conditions != null)
+						if (e.conditions != null) {
 							blockEffect.setConditions(e.conditions);
+							blockEffect.compileConditions("the " + e.effect + " effect of block [" + blockName + "]");
+						}
 						blockData.addEffect(blockEffect);
 					}
 				}

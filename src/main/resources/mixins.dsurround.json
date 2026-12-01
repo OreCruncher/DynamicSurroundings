@@ -1,8 +1,9 @@
 {
 	"package": "org.orecruncher.dsurround.mixins",
+	"required": true,
 	"refmap": "mixins.dsurround.refmap.json",
 	"target": "@env(DEFAULT)",
-	"minVersion": "0.6",
+	"minVersion": "0.8",
 	"compatibilityLevel": "JAVA_8",
 	"mixins": [
 	],
@@ -12,14 +13,16 @@
 		"MixinItem",
 		"MixinSoundCategory",
 		"MixinEntityRenderer",
+		"MixinParticle",
+		"MixinParticleManager",
 		"MixinSoundManager",
 		"MixinEntityArrow",
+		"MixinEntityLivingBase",
 		"MixinGuiScreenOptionsSounds",
 		"MixinInventoryEffectRenderer",
 		"MixinGuiConfig",
 		"ISoundHandlerMixin",
 		"ISoundManagerMixin",
-		"ISoundSystemMixin",
 		"IPositionedSoundMixin"
 	]
 }

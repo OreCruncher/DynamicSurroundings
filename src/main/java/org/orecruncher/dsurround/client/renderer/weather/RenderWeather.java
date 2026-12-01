@@ -26,9 +26,20 @@ package org.orecruncher.dsurround.client.renderer.weather;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.profiling.RenderTimers;
+import org.orecruncher.dsurround.capabilities.CapabilityDimensionInfo;
+import org.orecruncher.dsurround.capabilities.dimension.IDimensionInfo;
+import org.orecruncher.dsurround.client.weather.Weather;
+import org.orecruncher.dsurround.client.weather.frost.WindowFrost;
+import org.orecruncher.dsurround.client.weather.particle.ParticleWeather;
+import org.orecruncher.dsurround.client.weather.streaks.WindowRain;
+import net.minecraft.entity.Entity;
+import net.minecraft.util.math.MathHelper;
+import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.lib.ReflectedField.IntegerField;
 
 import net.minecraft.client.Minecraft;
@@ -57,6 +68,10 @@ public final class RenderWeather extends IRenderHandler {
 		return rendererUpdateCount.get(Minecraft.getMinecraft().entityRenderer);
 	}
 		
+	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Weather"));
+	// Rain splashes and their sounds are made on the tick, and only fill the particle manager
+	private static final RenderTimer SPLASH_TIMER = RenderTimers.add(new RenderTimer("Rain Splashes", true, false));
+
 	private final StormRenderer stormRenderer;
 
 	protected RenderWeather() {
@@ -70,7 +85,12 @@ public final class RenderWeather extends IRenderHandler {
 	public static boolean addRainParticles(@Nonnull final EntityRenderer theThis) {
 		final World world = EnvironState.getWorld();
 		if (world != null && world.provider.getWeatherRenderer() instanceof RenderWeather) {
-			StormSplashRenderer.renderStormSplashes(EnvironState.getDimensionId(), theThis);
+			SPLASH_TIMER.begin();
+			try {
+				StormSplashRenderer.renderStormSplashes(EnvironState.getDimensionId(), theThis);
+			} finally {
+				SPLASH_TIMER.end();
+			}
 			return true;
 		}
 		return false;
@@ -78,7 +98,25 @@ public final class RenderWeather extends IRenderHandler {
 
 	@Override
 	public void render(final float partialTicks, @Nonnull final WorldClient world, @Nonnull final Minecraft mc) {
-		this.stormRenderer.render(mc.entityRenderer, partialTicks);
+		// Behind the rain: the rain beyond a window is seen through its frost
+		WindowFrost.renderBeforeWeather();
+		WindowRain.renderBeforeWeather(partialTicks);
+		RENDER_TIMER.begin();
+		try {
+			if (ParticleWeather.isActive()) {
+				// The rain and snow as drops; the dust still as sheets
+				final Entity camera = mc.getRenderViewEntity();
+				final IDimensionInfo info = CapabilityDimensionInfo.getCapability(world);
+				if (camera != null && (info == null || info.hasWeather()))
+					ParticleWeather.render(mc.entityRenderer, world, camera, getRendererUpdateCount(),
+							MathHelper.clamp(Weather.getIntensityLevel(), 0F, 1F), partialTicks);
+				this.stormRenderer.render(mc.entityRenderer, partialTicks, true);
+			} else {
+				this.stormRenderer.render(mc.entityRenderer, partialTicks, false);
+			}
+		} finally {
+			RENDER_TIMER.end();
+		}
 	}
 
 	/**
@@ -88,6 +126,10 @@ public final class RenderWeather extends IRenderHandler {
 	public static void onWorldLoad(@Nonnull final WorldEvent.Load e) {
 
 		if (!ModOptions.asm.enableWeatherASM || !e.getWorld().isRemote)
+			return;
+
+		// Off for a mod with weather of its own (logged at startup)
+		if (FeatureConflict.WEATHER_RENDERER.isBlocked())
 			return;
 
 		// Only want to hook if the provider doesn't have special
