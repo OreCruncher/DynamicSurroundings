@@ -19,7 +19,15 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.orecruncher.dsurround.ModOptions;
-import org.orecruncher.dsurround.client.weather.streaks.WindowRain;
+import org.orecruncher.dsurround.effects.precipitation.DropRenderer;
+import org.orecruncher.dsurround.effects.precipitation.GpuDrops;
+import org.orecruncher.dsurround.effects.precipitation.Landings;
+import org.orecruncher.dsurround.effects.precipitation.PrecipitationField;
+import org.orecruncher.dsurround.effects.precipitation.RainColor;
+import org.orecruncher.dsurround.effects.precipitation.SnowFlecks;
+import org.orecruncher.dsurround.effects.precipitation.Snowflakes;
+import org.orecruncher.dsurround.effects.precipitation.WindowRain;
+import org.orecruncher.dsurround.effects.precipitation.WorldColumns;
 import org.orecruncher.dsurround.event.DiagnosticEvent;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.dsurround.lib.random.IRandomizer;
@@ -29,14 +37,6 @@ import org.orecruncher.dsurround.runtime.weather.WindService;
 import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.Locale;
-import org.orecruncher.dsurround.effects.precipitation.GpuDrops;
-import org.orecruncher.dsurround.effects.precipitation.Snowflakes;
-import org.orecruncher.dsurround.effects.precipitation.SnowFlecks;
-import org.orecruncher.dsurround.effects.precipitation.PrecipitationField;
-import org.orecruncher.dsurround.effects.precipitation.WorldColumns;
-import org.orecruncher.dsurround.effects.precipitation.RainColor;
-import org.orecruncher.dsurround.effects.precipitation.DropRenderer;
-import org.orecruncher.dsurround.effects.precipitation.Landings;
 
 /**
  * Particle weather: rain and snow drawn as single drops and flakes around the player, in place of vanilla's sheets,

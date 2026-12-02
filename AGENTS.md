@@ -102,7 +102,11 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   against 26.x 3021 to 749; main classes byte for byte the same) and the frost (3845 to 1602; `FrostRenderer.draw`
   public for `processing/WindowFrost`, and its range squared no longer folded) and the particle weather (11579 to
   4181; `DropRenderer`, its `Quads` and `View`, and `GpuDrops` public, as 26.x's renderer is, for
-  `processing/ParticleWeather`). Compare nested classes (`Name$Inner`) too. Run it again after
+  `processing/ParticleWeather`) and the window streaks (2912 to 1851; `WindowRain` stays in `effects/precipitation`).
+  Compare nested classes (`Name$Inner`) too. A file that has to stay out of its source's package says why on a line
+  beside its marker, `// 26.x package: not followed (<why>)`, and the script leaves it there: where it works on
+  another class's package-private parts that 26.x keeps package-private, rather than opening them up. Where 26.x's
+  own class is public (its renderer), widening ours matches it. Run it again after
   editing a conformed file: a conformed file (SPDX header) keeps 26.x's form, the rest the repository's (tabs, long
   header). Only files a change conforms get the SPDX header, not the whole repository at once, so a pull request
   doesn't touch every file; a file changed for something else (an import a move renamed) keeps its long header.
@@ -221,12 +225,13 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   in Ice Plains at noon: as it comes, held at 100% and at 40%).
 
 ## Window streaks
-- `client/weather/streaks`, ported from the 26.x line (`rain.windowStreaks`, on): `RainOnWindows` (from 26.3's
+- `effects/precipitation`, ported from the 26.x line (`rain.windowStreaks`, on): `RainOnWindows` (from 26.3's
   `Landings.seedWindows`) starts drops on the windward side of windows near the camera, `WindowStreaks` runs them down
   the glass, dripping off the bottom edge as vanilla's dripping water. It needs no falling drops, so it runs with the
   sheets as well as particle weather; with particle weather, drops blown into a window start streaks too (above). `WindowRain` ticks and draws
-  them, untextured and without a shader, after the frost and before the rain.
-- `RayWalk` follows a line through collision boxes and fluid surfaces over an `IBlockAccess` (1.12.2's ray trace is on
+  them, untextured and without a shader, after the frost and before the rain; it follows 26.x's
+  `PrecipitationHandler` but stays beside `WindowStreaks`, whose arrays it reads (package-private, as in 26.x).
+- `lib/block/RayWalk` (26.x's place) follows a line through collision boxes and fluid surfaces over an `IBlockAccess` (1.12.2's ray trace is on
   `World` only, and tests use a fake). Bench: `scripts/bench/window-streaks.json` (a glass wall
   in a thunderstorm, `/dsweather wind speed 200` and `direction E`, with the sheets and with particle weather).
 

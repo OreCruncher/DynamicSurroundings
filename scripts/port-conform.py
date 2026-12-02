@@ -5,7 +5,9 @@
 
 For each FILE with one `// 26.x source:` marker (see port-status.py):
   - moves it to its source's package (keeping its own class name), with `git mv`, and fixes its package line and
-    the references to it (imports, and imports for what it and its old package now see across);
+    the references to it (imports, and imports for what it and its old package now see across); a file with
+    `// 26.x package: not followed (<why>)` beside its marker stays in its package (an adaptation that works on
+    another class's package-private parts, which 26.x keeps package-private);
   - gives it the SPDX header, as 26.x's files have, naming this repository, in place of the long MIT one (only the
     files it is given: the rest of the repository keeps the long one, so a change doesn't touch every file);
   - indents with four spaces, as 26.x does, where it had tabs;
@@ -35,6 +37,9 @@ ps = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ps)
 ROOT = ps.ROOT
 SOURCE_ROOTS = {"main": "src/main/java/", "test": "src/test/java/"}
+# Beside the marker, a file can keep its package rather than its source's, saying why:
+#   // 26.x package: not followed (draws from WindowStreaks' package-private arrays)
+KEEP_PACKAGE = re.compile(r"^// 26\.x package: not followed \(.+\)$", re.M)
 HEADER = ["// SPDX-License-Identifier: MIT",
           "// Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings"]
 DECL = re.compile(r"^(\s*)(?:final\s+)?(?!(?:return|var|else|case|throw|new|yield)\b)([\w.]+(?:<[\w.<>, ?]*>)?(?:\[\])*)\s+(\w+)\s*=\s*(.+)$")
@@ -140,6 +145,10 @@ def conform(rel, dry_run):
     crlf = "\r\n" in raw
     text = raw.replace("\r\n", "\n")
     old_pkg = re.search(r"^package ([\w.]+);", text, re.M).group(1)
+    stays = KEEP_PACKAGE.search(text)
+    if stays:
+        # It says why it isn't in its source's package: it stays where it is
+        new_pkg, new_rel = old_pkg, rel
     theirs = source.replace("\r\n", "\n")
 
     # The SPDX header (this repository's), our marker, then the rest
@@ -151,7 +160,7 @@ def conform(rel, dry_run):
     _, their_body = header_of(theirs)
     body = sort_imports(body, their_body)
     body, taken = adopt_lines(body, their_body)
-    out = "\n".join(HEADER + ["", marker, ""] + body)
+    out = "\n".join(HEADER + ["", marker] + ([stays.group(0)] if stays else []) + [""] + body)
     if crlf:
         out = out.replace("\n", "\r\n")
     print(f"{rel} -> {new_rel}: {taken} lines as 26.x's")

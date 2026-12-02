@@ -14,7 +14,7 @@ import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.IBlockAccess;
 import org.orecruncher.dsurround.client.weather.Windows;
-import org.orecruncher.dsurround.client.weather.streaks.RayWalk;
+import org.orecruncher.dsurround.lib.block.RayWalk;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.mc.RandomSource;
 
