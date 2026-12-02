@@ -21,6 +21,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/LevelColumns.java @ 46d109768d
+
 package org.orecruncher.dsurround.client.weather.particle;
 
 import javax.annotation.Nonnull;

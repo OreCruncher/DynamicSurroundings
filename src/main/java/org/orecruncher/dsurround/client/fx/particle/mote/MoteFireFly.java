@@ -22,6 +22,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/FireflyParticle.java @ 2c52567582
+
 package org.orecruncher.dsurround.client.fx.particle.mote;
 
 import javax.annotation.Nonnull;

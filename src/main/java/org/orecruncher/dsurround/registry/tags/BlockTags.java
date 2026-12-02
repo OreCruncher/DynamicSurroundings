@@ -21,6 +21,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/tags/BlockEffectTags.java @ d7ca43d0fa
+
 package org.orecruncher.dsurround.registry.tags;
 
 import java.util.ArrayList;

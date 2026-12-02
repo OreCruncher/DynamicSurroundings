@@ -21,6 +21,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PrecipitationField.java @ 2b82943634
+
 package org.orecruncher.dsurround.client.weather.particle;
 
 import org.orecruncher.dsurround.client.weather.wind.Wind;

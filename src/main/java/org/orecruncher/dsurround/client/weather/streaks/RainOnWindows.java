@@ -21,6 +21,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/Landings.java @ 58686c49e1
+
 package org.orecruncher.dsurround.client.weather.streaks;
 
 import java.util.Random;

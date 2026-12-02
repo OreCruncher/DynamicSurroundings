@@ -1,5 +1,6 @@
 #version 120
 // This file is part of Dynamic Surroundings, licensed under the MIT License (MIT). Copyright (c) OreCruncher
+// 26.x source: common/src/main/resources/assets/dsurround/shaders/core/point_light.fsh @ b22ffdcf31
 //
 // A point light (a firefly's), from the 26.x line's point_light.fsh: lights the scene already drawn, near the light.
 // For each pixel, where in the world it is comes from a copy of the scene's depth, so this lights the grass, leaves and

@@ -21,6 +21,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/Shelter.java @ de723b88da
+
 package org.orecruncher.dsurround.client.weather.wind;
 
 import javax.annotation.Nonnull;

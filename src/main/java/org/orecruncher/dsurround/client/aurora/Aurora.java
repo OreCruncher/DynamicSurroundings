@@ -21,6 +21,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/aurora/Aurora.java @ 15bc16a411
+
 package org.orecruncher.dsurround.client.aurora;
 
 import java.util.Random;

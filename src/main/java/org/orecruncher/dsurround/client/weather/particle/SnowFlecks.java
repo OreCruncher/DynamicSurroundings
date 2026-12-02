@@ -21,6 +21,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/SnowFlecks.java @ 4924dfd187
+
 package org.orecruncher.dsurround.client.weather.particle;
 
 import java.util.Random;

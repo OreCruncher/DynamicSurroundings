@@ -22,6 +22,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/FireflyFlash.java @ 4924dfd187
+
 package org.orecruncher.dsurround.client.fx.firefly;
 
 import java.util.Random;

@@ -21,6 +21,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/frost/FrostRenderer.java @ ad407bd117
+
 package org.orecruncher.dsurround.client.weather.frost;
 
 import javax.annotation.Nonnull;

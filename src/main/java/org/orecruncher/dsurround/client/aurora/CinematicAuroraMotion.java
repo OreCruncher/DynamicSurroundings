@@ -21,6 +21,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/aurora/CinematicAuroraMotion.java @ a582f73782
+
 package org.orecruncher.dsurround.client.aurora;
 
 import java.util.List;

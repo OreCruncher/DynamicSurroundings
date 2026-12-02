@@ -21,6 +21,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/aurora/CinematicAuroraTests.java @ faaeabb880
+
 package org.orecruncher.dsurround.client.aurora;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

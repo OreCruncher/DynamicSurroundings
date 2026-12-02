@@ -21,6 +21,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/commands/handlers/WeatherCommandHandler.java @ 48e34397ec
+
 package org.orecruncher.dsurround.commands;
 
 import java.util.ArrayList;

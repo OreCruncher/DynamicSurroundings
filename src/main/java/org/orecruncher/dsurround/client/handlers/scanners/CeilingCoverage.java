@@ -21,6 +21,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/scanner/CeilingScanner.java @ 4924dfd187
+
 package org.orecruncher.dsurround.client.handlers.scanners;
 
 import java.util.ArrayList;

@@ -22,6 +22,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/PointLightFrame.java @ e870e2d239
+
 package org.orecruncher.dsurround.client.fx.light;
 
 import java.util.Arrays;

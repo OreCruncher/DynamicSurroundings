@@ -70,6 +70,22 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   classes are all there by the main menu (`GuiScreenOptionsSounds` waits for its screen). The log has `Added mixin
   config mixins.dsurround.json`; MixinBooter also lists each mixin in `logs/mixinbooter.log`.
 
+## Following the 26.x line (scripts/port-status.py)
+- A file that follows one of the 26.x line's says which, and as of what, on a line of its own (in Java just above
+  `package`): `// 26.x source: common/src/main/java/.../runtime/weather/Wind.java @ 4924dfd187` (one line for each
+  file it follows; `#` in a script). The commit is the 26.x version ours matches: changes there after it haven't been
+  looked at. 143 files have one (code, tests, shaders, `port-cinematic-shader.py`), stamped 2026-12-02.
+- `python scripts/port-status.py report [--diff] [FILE...]` lists the files whose 26.x source's code has changed since
+  (comment-only commits, such as 26.x's license headers, left out), with the commits, on 26.x's `main` (released) and
+  its newest `OreCruncher/26.*` branch (in the works); `--diff` adds the diffs. The 26.x checkout is
+  `../DynamicSurroundingsFabric` (`--repo`).
+- Bring a change over, then `stamp FILE SOURCE --at <ref>` to move the marker up to it; a new port gets
+  `stamp FILE <26.x path or file name>`, which takes the 26.x version most like ours (`list` shows how alike).
+  Where ours is an adaptation (alike under 0.2) it takes the version there was when ours came over instead (the first
+  commit with "the 26.x line" in the file), so the report may list changes it already has: look, and stamp `--at`.
+- 26.x's history has 1.21.1's releases squashed into it (its `main`'s first parents up to the 26.2 merge, tagged
+  `1.21.1-*`): the script leaves them out, or a 1.21.1 version of a file passed for 26.x's.
+
 ## Profiling (/dsprofile)
 - `/dsprofile [general|aurora|weather] [10-600 seconds]` (client command, two minutes by default) records the game with
   Java Flight Recorder into `config/dsurround/profiles/dsurround-<scene>-<time>.zip` (the `.jfr` and a short summary,

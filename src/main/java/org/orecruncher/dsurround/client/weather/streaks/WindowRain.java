@@ -21,6 +21,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/PrecipitationHandler.java @ a67fcb1f85
+
 package org.orecruncher.dsurround.client.weather.streaks;
 
 import java.util.Locale;

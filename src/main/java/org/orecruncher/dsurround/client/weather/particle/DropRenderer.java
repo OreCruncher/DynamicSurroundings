@@ -21,6 +21,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PrecipitationRenderer.java @ b8cc8697bf
+
 package org.orecruncher.dsurround.client.weather.particle;
 
 import java.nio.ByteBuffer;
