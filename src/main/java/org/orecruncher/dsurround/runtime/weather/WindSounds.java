@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
+
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/WindSounds.java @ 4924dfd187
+
+package org.orecruncher.dsurround.runtime.weather;
+
+import org.orecruncher.dsurround.lib.mc.Mth;
+
+/**
+ * How loud the wind's loops play for the wind there is, from the 26.x line: biome sounds marked {@code followsWind}
+ * (the wind loops) are scaled by this, on top of how much of the area their biome covers; and whether the wind is a
+ * storm's, which brings a wind loop to biomes that have none of their own ({@code weather.isStormWind}).
+ */
+public final class WindSounds {
+
+    /**
+     * In a calm, a share of the loop's volume: a windy biome still sounds windy between storms
+     */
+    static final float CALM_FLOOR = 0.4F;
+    /**
+     * Beyond a full storm's wind (thunderstorms, dust storms), how much louder it gets for each further full storm's
+     * worth, and the most it gets
+     */
+    static final float BEYOND_RATE = 0.3F;
+    static final float LOUDEST = 1.3F;
+    /**
+     * Under cover, out of the wind, a share of the volume: still heard through the walls in a gale
+     */
+    static final float SHELTERED = 0.5F;
+    /**
+     * The steady wind, as a percent of a full storm's, from which it is a storm wind, and below which it no longer is
+     * (apart, so it doesn't flicker)
+     */
+    static final float STORM_WIND_FROM = 70F;
+    static final float STORM_WIND_UNTIL = 55F;
+    /**
+     * The steady wind from which it is windy
+     */
+    static final float WINDY_FROM = 50F;
+
+    private WindSounds() {
+    }
+
+    /**
+     * The volume scale for wind loops
+     *
+     * @param speed    the wind's speed where the player is, gusts included, in blocks a tick
+     * @param exposure how open to the sky the player is, 0 to 1, as {@link Shelter#exposure} gives it
+     */
+    public static float loopScale(float speed, float exposure) {
+        var share = Math.max(speed, 0F) / Wind.speedOfPercent(100);
+        final float scale = share <= 1F ? CALM_FLOOR + (1F - CALM_FLOOR) * share
+                : Math.min(1F + (share - 1F) * BEYOND_RATE, LOUDEST);
+        return scale * (SHELTERED + (1F - SHELTERED) * Mth.clamp(exposure, 0F, 1F));
+    }
+
+    /**
+     * Whether it is a storm wind now
+     *
+     * @param percent the steady wind, as a percent of a full storm's
+     * @param was     whether it was a storm wind
+     */
+    public static boolean isStormWind(final float percent, final boolean was) {
+        return was ? percent >= STORM_WIND_UNTIL : percent >= STORM_WIND_FROM;
+    }
+
+    public static boolean isWindy(final float percent) {
+        return percent >= WINDY_FROM;
+    }
+}

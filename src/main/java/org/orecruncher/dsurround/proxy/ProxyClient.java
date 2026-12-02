@@ -33,7 +33,7 @@ import org.orecruncher.dsurround.launch.MixinSetup;
 import org.orecruncher.dsurround.client.weather.frost.WindowFrost;
 import org.orecruncher.dsurround.client.weather.streaks.WindowRain;
 import org.orecruncher.dsurround.client.fx.particle.SteamClouds;
-import org.orecruncher.dsurround.client.weather.wind.WindService;
+import org.orecruncher.dsurround.runtime.weather.WindService;
 
 import javax.annotation.Nonnull;
 

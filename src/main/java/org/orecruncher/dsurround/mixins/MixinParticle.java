@@ -26,7 +26,7 @@
 package org.orecruncher.dsurround.mixins;
 
 import org.orecruncher.dsurround.client.weather.wind.IWindBlown;
-import org.orecruncher.dsurround.client.weather.wind.SceneWind;
+import org.orecruncher.dsurround.runtime.weather.SceneWind;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;

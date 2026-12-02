@@ -26,6 +26,7 @@ package org.orecruncher.dsurround.client.weather.wind;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.runtime.weather.Shelter;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;

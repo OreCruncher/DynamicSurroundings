@@ -34,8 +34,8 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.client.weather.frost.WindowFrost;
-import org.orecruncher.dsurround.client.weather.wind.Wind;
-import org.orecruncher.dsurround.client.weather.wind.WindService;
+import org.orecruncher.dsurround.runtime.weather.Wind;
+import org.orecruncher.dsurround.runtime.weather.WindService;
 import org.orecruncher.lib.Localization;
 
 import net.minecraft.command.CommandBase;

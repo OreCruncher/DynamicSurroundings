@@ -25,13 +25,13 @@
 
 package org.orecruncher.dsurround.client.weather.particle;
 
-import org.orecruncher.dsurround.client.weather.wind.Wind;
-import org.orecruncher.dsurround.client.weather.wind.WindAccess;
 import org.orecruncher.dsurround.lib.mc.JavaRandomSource;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.mc.RandomSource;
 import org.orecruncher.dsurround.lib.random.IRandomizer;
 import org.orecruncher.dsurround.lib.random.Randomizer;
+import org.orecruncher.dsurround.runtime.weather.Wind;
+import org.orecruncher.dsurround.runtime.weather.WindAccess;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;

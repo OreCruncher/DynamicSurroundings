@@ -91,6 +91,17 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   commit with "the 26.x line" in the file), so the report may list changes it already has: look, and stamp `--at`.
 - 26.x's history has 1.21.1's releases squashed into it (its `main`'s first parents up to the 26.2 merge, tagged
   `1.21.1-*`): the script leaves them out, or a 1.21.1 version of a file passed for 26.x's.
+- `python scripts/port-conform.py FILE...` brings ported files into 26.x's layout and form, a feature at a time: its
+  package (our class name kept; references fixed), an SPDX header as 26.x's files have, naming this repository
+  (`// Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings`), four spaces, IntelliJ's import
+  order, and 26.x's
+  line as written wherever ours says the same (spacing, `final`, `var` for a declared type). Lines that say something
+  else stay ours. Then compare the classes' bytecode before and after (a `var` can narrow a type, `final` shows in a
+  field's flags); constants folded where a `final` local became `var` are the only difference expected. Done for the
+  wind (2026-12-02: its diff lines against 26.x 3021 to 749; main classes byte for byte the same). Run it again after
+  editing a conformed file: a conformed file (SPDX header) keeps 26.x's form, the rest the repository's (tabs, long
+  header). Only files a change conforms get the SPDX header, not the whole repository at once, so a pull request
+  doesn't touch every file; a file changed for something else (an import a move renamed) keeps its long header.
 - Ported code uses 26.x's names, so its bodies read as 26.x's: `lib/mc/Mth` and `lib/mc/RandomSource` are newer
   Minecraft's (`Mth`'s answers are 26.x's, its sine table looked up as 26.x does; `RandomSource.create(seed)` is a
   `java.util.Random`, the generator and number-making of 26.x's `LegacyRandomSource`, so a seeded test sees 26.x's
@@ -161,7 +172,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   remembered per world: a new scenario needs its own, or it runs where the old one was.
 
 ## Wind
-- `client/weather/wind`, ported from the 26.x line: `WindService` ticks the one `Wind` every client tick, particle
+- `runtime/weather` (26.x's package, `port-conform.py`; `IWindBlown`, a mixin's interface 26.x has no file for, is
+  still in `client/weather/wind`), ported from the 26.x line: `WindService` ticks the one `Wind` every client tick, particle
   weather or not (the storm's strength, harder in thunder and dust, its direction from the day; still air where the
   dimension has no weather), and publishes it through `SceneWind`; its line is on the diagnostics overlay.
 - Particles drift with it (`effects.windBlowsParticles`) as far as they are out in the weather (`Shelter.exposure`:

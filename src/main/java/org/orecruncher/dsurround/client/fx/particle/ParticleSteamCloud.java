@@ -31,9 +31,9 @@ import java.util.Random;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModOptions;
-import org.orecruncher.dsurround.client.weather.wind.SceneWind;
-import org.orecruncher.dsurround.client.weather.wind.Shelter;
 import org.orecruncher.dsurround.lib.mc.Mth;
+import org.orecruncher.dsurround.runtime.weather.SceneWind;
+import org.orecruncher.dsurround.runtime.weather.Shelter;
 import org.orecruncher.lib.random.XorShiftRandom;
 
 import net.minecraft.block.material.Material;

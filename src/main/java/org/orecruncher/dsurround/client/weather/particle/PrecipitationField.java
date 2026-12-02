@@ -25,9 +25,9 @@
 
 package org.orecruncher.dsurround.client.weather.particle;
 
-import org.orecruncher.dsurround.client.weather.wind.Wind;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.mc.RandomSource;
+import org.orecruncher.dsurround.runtime.weather.Wind;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;

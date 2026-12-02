@@ -30,7 +30,7 @@ import javax.annotation.Nonnull;
 import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
 import org.orecruncher.dsurround.capabilities.season.ISeasonInfo;
 import org.orecruncher.dsurround.capabilities.season.PrecipitationType;
-import org.orecruncher.dsurround.client.weather.wind.Shelter;
+import org.orecruncher.dsurround.runtime.weather.Shelter;
 
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;

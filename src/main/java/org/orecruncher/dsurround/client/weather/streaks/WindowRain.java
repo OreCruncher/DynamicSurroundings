@@ -37,12 +37,12 @@ import org.orecruncher.dsurround.capabilities.dimension.IDimensionInfo;
 import org.orecruncher.dsurround.client.weather.Weather;
 import org.orecruncher.dsurround.client.weather.particle.RainColor;
 import org.orecruncher.dsurround.client.weather.particle.WorldColumns;
-import org.orecruncher.dsurround.client.weather.wind.WindService;
 import org.orecruncher.dsurround.event.DiagnosticEvent;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.lib.random.Randomizer;
 import org.orecruncher.dsurround.profiling.RenderTimers;
+import org.orecruncher.dsurround.runtime.weather.WindService;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BufferBuilder;
