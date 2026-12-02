@@ -6,9 +6,15 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 
 ## Build
 - RetroFuturaGradle 2.0.3 on Gradle 9.7 (from CleanroomMC's TemplateDevEnv, MIT; its notice is at the top of
-  `build.gradle` and `settings.gradle`). RFG is compiled for Java 25, so **Gradle runs on JDK 25**; the mod compiles
-  and runs on a Java 8 toolchain, which Gradle finds or downloads (foojay).
-  Git Bash: `JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-25.0.4.101-hotspot" ./gradlew build`
+  `build.gradle` and `settings.gradle`). RFG is compiled for Java 25, so **Gradle runs on JDK 25**; the mod runs (and
+  its tests run) on a Java 8 toolchain, and compiles with JDK 17 at `--release 8`, both found or downloaded by Gradle
+  (foojay). Git Bash: `JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-25.0.4.101-hotspot" ./gradlew build`
+- Newer syntax on Java 8 (Jabel 1.0.0, a javac plugin): `var`, switch expressions, text blocks and `instanceof`
+  patterns compile to Java 8 bytecode, so code from the 26.x line keeps them; records don't (Jabel can't), nor any
+  API past Java 8 (`--release 8` checks every call against Java 8's). `--release 8` is Java 8's API as first
+  published, without `jdk.jfr` (8u262), which comes from the Java 8 toolchain's `jre/lib/jfr.jar`. RFG's compiles of
+  Minecraft are left as they were. `ModernSyntaxTests` uses each form and checks the tests run on Java 8. Checked
+  2026-12-02: every class is version 52, and the refmap is the same as 4.0.1's.
 - Jar: `build/libs/dynamicsurroundings-forge-1.12.2-<version>.jar` (the `-dev` jar is not for players).
 - `runClient`: dev client (`run/`). `runObfClient`: the release jar from `run/obfuscated/mods`, beside the dev runs'
   Mixin provider (below), as a player installs it; use it to check anything about the jar or its manifest.
