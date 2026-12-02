@@ -1,4 +1,4 @@
-> ### DynamicSurroundings-1.12.2-4.0.1 (not released yet)
+> ### DynamicSurroundings-1.12.2-4.0.1
 **Requirements**
 * Forge 2847+, OreLib-1.12.2-3.6.0.2+
 * Any one mod that provides Mixin, on the client: FermiumBooter, MixinBooter or MixinBootstrap. MixinBooter is no longer required, and Dynamic Surroundings still bundles no Mixin of its own. A dedicated server needs none.
