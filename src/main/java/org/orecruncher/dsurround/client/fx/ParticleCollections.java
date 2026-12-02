@@ -31,6 +31,7 @@ import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.client.fx.particle.FoamPatches;
 import org.orecruncher.dsurround.client.fx.particle.MistPuffs;
+import org.orecruncher.dsurround.client.fx.particle.WaterRings;
 import org.orecruncher.dsurround.client.fx.particle.mote.IParticleMote;
 import org.orecruncher.dsurround.client.fx.particle.mote.MoteFireFly;
 import org.orecruncher.dsurround.client.fx.particle.mote.MoteFootprint;
@@ -167,7 +168,7 @@ public final class ParticleCollections {
 				: "Point lights: off"));
 		event.output.add(TextFormatting.AQUA + WaterfallSounds.diagnostic());
 		event.output.add(TextFormatting.AQUA + WaterStepSounds.diagnostic());
-		event.output.add(TextFormatting.AQUA + "Water foam: " + FoamPatches.count());
+		event.output.add(TextFormatting.AQUA + "Water foam: " + FoamPatches.count() + ", rings " + WaterRings.count());
 		event.output.add(TextFormatting.AQUA + "Waterfall mist: " + MistPuffs.count() + (MistPuffs.isSoft() ? " (soft)" : " (plain)"));
 	}
 }

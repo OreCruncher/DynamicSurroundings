@@ -5,9 +5,14 @@
 
 package org.orecruncher.dsurround.effects.systems;
 
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import org.orecruncher.dsurround.client.fx.WaterfallColumn;
+import org.orecruncher.dsurround.effects.WaterRippleHandler;
 import org.orecruncher.dsurround.effects.particles.WaterFoam;
+import org.orecruncher.dsurround.effects.particles.WaterRippleParticle;
 import org.orecruncher.dsurround.effects.particles.WaterfallMist;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.random.IRandomizer;
@@ -15,13 +20,17 @@ import org.orecruncher.dsurround.lib.random.IRandomizer;
 import java.util.function.Consumer;
 
 /**
- * The mist and foam where a waterfall lands (26.x's rings aren't here yet). With decreased particles, or far from the
- * camera, there is half as much (but always some).
+ * The mist, foam and rings where a waterfall lands. With decreased particles, or far from the camera, there is half as
+ * much (but always some).
  */
 public final class WaterfallSpray {
 
     // Mist puffs added each time particles are made, whatever the waterfall's strength
     static final int MIST_PUFFS = 4;
+    // Rings spreading from the impact each time particles are made
+    static final int RINGS = 2;
+    private static final float RING_SIZE = 3F;
+    private static final float MAX_RING_SIZE = 6F;
     // 1.12.2's Particles option: 0 All, 1 Decreased, 2 Minimal
     static final int PARTICLES_ALL = 0;
 
@@ -48,6 +57,65 @@ public final class WaterfallSpray {
      */
     static double foamMinSpeed(int strength) {
         return 0.06D + strength * 0.01D;
+    }
+
+    /**
+     * How fast a ring spreads, next to a raindrop's: faster from a bigger waterfall
+     */
+    static float ringSize(int strength) {
+        return Math.min(MAX_RING_SIZE, RING_SIZE + strength * 0.3F);
+    }
+
+    /**
+     * Adds rings spreading on the water from around where the waterfall lands, each on the surface where it starts: the
+     * water spreading from the impact lies lower than where it lands. Only on still water, open to the sky above it.
+     *
+     * Only on the camera's side of the falling water: 1.12.2's water leaves no depth, so the falling water can't hide a
+     * ring behind it, as 26.x's does; drawn after the water, one there showed through the fall, hovering in front of it.
+     *
+     * @param position where the waterfall lands
+     * @param far      whether the waterfall is far from the camera
+     * @param cameraX  where the camera is, across (x and z)
+     */
+    public static void addRings(World level, BlockPos position, int strength, int particleSetting, boolean far,
+                                double cameraX, double cameraZ, IRandomizer random, Consumer<WaterRippleParticle> particles) {
+        int count = reduced(RINGS, particleSetting, far);
+        var at = new BlockPos.MutableBlockPos();
+        for (int i = 0; i < count; i++) {
+            double angle = random.nextDouble() * Mth.TWO_PI;
+            double radius = 0.7D + random.nextDouble() * 0.7D;
+            double x = position.getX() + 0.5D + Math.cos(angle) * radius;
+            double z = position.getZ() + 0.5D + Math.sin(angle) * radius;
+            if (!onCameraSide(Math.cos(angle), Math.sin(angle), cameraX - (position.getX() + 0.5D), cameraZ - (position.getZ() + 0.5D)))
+                continue;
+
+            at.setPos(x, position.getY(), z);
+            IBlockState state = level.getBlockState(at);
+            double height = WaterFoam.fluidHeight(level, at, state);
+            if (Double.isNaN(height)) {
+                at.move(EnumFacing.DOWN);
+                state = level.getBlockState(at);
+                height = WaterFoam.fluidHeight(level, at, state);
+                if (Double.isNaN(height))
+                    continue;
+            }
+            // Still water only, as rain's ripples are: not the flowing steps down a cascade, each a landing of its own,
+            // nor under the falling water, where the height is the block's, above the surface that is drawn
+            BlockPos above = at.up();
+            if (!WaterfallColumn.isSource(state) || !Double.isNaN(WaterFoam.fluidHeight(level, above, level.getBlockState(above))))
+                continue;
+
+            float size = ringSize(strength) * (0.8F + random.nextFloat() * 0.4F);
+            WaterRippleHandler.createRing(level, x, at.getY() + height, z, size).ifPresent(particles);
+        }
+    }
+
+    /**
+     * Whether a ring out from the impact in the direction ({@code dirX}, {@code dirZ}) is on the camera's side of it, the
+     * camera being ({@code toCameraX}, {@code toCameraZ}) from the impact: not behind the falling water
+     */
+    static boolean onCameraSide(double dirX, double dirZ, double toCameraX, double toCameraZ) {
+        return dirX * toCameraX + dirZ * toCameraZ >= 0D;
     }
 
     private static int reduced(int count, int particleSetting, boolean far) {

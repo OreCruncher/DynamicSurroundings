@@ -43,6 +43,23 @@ public class WaterfallSprayTests {
     }
 
     @Test
+    void ringsSpreadFasterFromABiggerWaterfallUpToAPoint() {
+        assertEquals(3F, WaterfallSpray.ringSize(0), 1e-6F);
+        assertEquals(4.5F, WaterfallSpray.ringSize(5), 1e-6F);
+        assertEquals(6F, WaterfallSpray.ringSize(10), 1e-6F);
+        assertEquals(6F, WaterfallSpray.ringSize(20), 1e-6F, "no faster past the most");
+    }
+
+    @Test
+    void ringsOnlyOnTheCamerasSide() {
+        // The camera to the east of the fall: a ring east of it is seen, one west of it would be behind the water
+        assertTrue(WaterfallSpray.onCameraSide(1, 0, 10, 0));
+        assertTrue(WaterfallSpray.onCameraSide(0.6, 0.8, 10, 0), "off to one side, nearer");
+        assertFalse(WaterfallSpray.onCameraSide(-1, 0, 10, 0));
+        assertFalse(WaterfallSpray.onCameraSide(-0.6, -0.8, 10, 0), "off to one side, behind");
+    }
+
+    @Test
     void foamIsThrownFasterByABiggerWaterfall() {
         assertEquals(0.06, WaterfallSpray.foamMinSpeed(0), 1e-9);
         assertEquals(0.16, WaterfallSpray.foamMinSpeed(10), 1e-9);

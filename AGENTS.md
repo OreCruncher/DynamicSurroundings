@@ -402,7 +402,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   Minimal (`startsEffects`; their particles skipped the option); its sounds play either way.
 
 ## Waterfalls
-- From the 26.x line's waterfall effect, with its mist and foam (below), without its rings yet: the `splash` block effect (water, Streams'
+- From the 26.x line's waterfall effect, with its mist, foam and rings (below): the `splash` block effect (water, Streams'
   rivers, the Betweenlands' waters in the configs) starts a `ParticleWaterSplash` where `WaterfallColumn` says falling
   water lands (falling liquid directly above, room to spread sideways, a source or solid top below: any flowing water
   above counted before, so a pool's bottom beside moving water made one). Vanilla water says it is falling (level 8
@@ -449,6 +449,17 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   plain without shaders or under an OptiFine shader pack (the overlay's "Waterfall mist: N (soft)"). That depth has
   no water in it, so puffs start on the surface, not under it as 26.3's do (its vanilla style's placement). Only the
   Mist style: 26.3's Vanilla style uses newer Minecraft's geyser sprites. Sprites: `textures/particles/waterfall_mist.png`.
+- Rings (26.3's `effects/WaterRippleHandler`: `createRing`, `createWakeRing`, `stillSurface`; `effects/particles/WaterRippleParticle`),
+  the base for waterfall, entity and boat rings: drawn after the water by `WaterRings`, in the rain ripples' style
+  (`RippleStyle`, the rain's option) but always spreading (the pixelated style's frames over a ring's life), from 0.6
+  alpha (26.3's 0.9 read too strong on 1.12.2's water). Each kind has its option (26.3 turns all off with a ripple
+  style 1.12.2 hasn't); 1.12.2's rain ripples are still its motes. Waterfall rings (`effects.enableWaterfallRings`,
+  2 each splash spawn, on still water open above) only on the camera's side of the fall: water leaves no depth, so
+  the falling water can't hide what is behind it, and rings there seemed to hover in front of it. The same goes for
+  foam behind a fall; filtering it didn't help (it drifts round), so it is as 26.3's.
+- Light (`effects/particles/WaterLight`): 1.12.2's water dims light 3 a block, so what was lit as the water block it
+  is in came out gray. Foam and rings take the brighter of the block and the one above (as vanilla lights water's
+  surface); mist the brightest of the block, above and beside (the open air, not a waterfall's dark column).
 
 ## Fireflies
 - From the 26.x line (`effects/particles`, tested; `MoteFireFly` stays among the motes, whose package-private parts

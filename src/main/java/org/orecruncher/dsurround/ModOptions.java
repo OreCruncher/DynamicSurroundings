@@ -433,6 +433,12 @@ public final class ModOptions {
 		@Comment("Enable/disable mist where waterfalls land: puffs that churn in the air the falling water drives, fading softly into the rock")
 		public static boolean enableWaterfallMist = true;
 
+		@Option("Enable Waterfall Rings")
+		@DefaultValue("true")
+		@LangKey(effects.PREFIX + ".WaterfallRings")
+		@Comment("Enable/disable rings spreading on still water where waterfalls land, in the rain ripples' style")
+		public static boolean enableWaterfallRings = true;
+
 		@Option("Enable Water Froth")
 		@DefaultValue("true")
 		@LangKey(effects.PREFIX + ".WaterFroth")

@@ -24,7 +24,6 @@ import org.orecruncher.dsurround.lib.mc.RandomSource;
 import org.orecruncher.dsurround.lib.mc.Vector3f;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
 import org.orecruncher.lib.Color;
-import org.orecruncher.lib.chunk.ClientChunkCache;
 
 import java.lang.ref.WeakReference;
 import java.util.function.Consumer;
@@ -330,7 +329,8 @@ public class WaterFoam {
     }
 
     private int readLight() {
-        return ClientChunkCache.instance().getCombinedLight(new BlockPos(this.x, this.y, this.z), 0);
+        // Lit as the water's surface is, not as the inside of the water block it rests in
+        return WaterLight.surface(new BlockPos(this.x, this.y, this.z));
     }
 
     /**
@@ -470,7 +470,7 @@ public class WaterFoam {
      * How high the water's surface is in its block, 0 to 1, or NaN where there is no water: vanilla's, or a mod's
      * (a Forge fluid block of water), which waterfalls form in too. 26.x's FluidState.getHeight, in 1.12.2's blocks.
      */
-    static double fluidHeight(IBlockAccess level, BlockPos pos, IBlockState state) {
+    public static double fluidHeight(IBlockAccess level, BlockPos pos, IBlockState state) {
         if (state.getMaterial() != Material.WATER)
             return Double.NaN;
         Block block = state.getBlock();

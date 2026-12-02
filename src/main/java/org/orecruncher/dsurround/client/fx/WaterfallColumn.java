@@ -73,7 +73,7 @@ public final class WaterfallColumn {
 	/**
 	 * Whether a liquid block is a source (a still pool)
 	 */
-	static boolean isSource(@Nonnull final IBlockState state) {
+	public static boolean isSource(@Nonnull final IBlockState state) {
 		if (state.getBlock() instanceof BlockLiquid)
 			return state.getValue(BlockLiquid.LEVEL) == 0;
 		if (state.getPropertyKeys().contains(BlockFluidBase.LEVEL))

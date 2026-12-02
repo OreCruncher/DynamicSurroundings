@@ -10,7 +10,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.mc.RandomSource;
-import org.orecruncher.lib.chunk.ClientChunkCache;
 
 /**
  * A soft puff of mist or steam: drawn soft (see {@link org.orecruncher.dsurround.client.fx.particle.MistPuffs}) so it
@@ -128,7 +127,8 @@ public abstract class SoftPuffParticle {
     }
 
     private int readLight() {
-        return ClientChunkCache.instance().getCombinedLight(new BlockPos(this.x, this.y, this.z), 0);
+        // Lit as the open air around it, not as the water it may be passing (a waterfall's column is dark)
+        return WaterLight.open(new BlockPos(this.x, this.y, this.z));
     }
 
     /**
