@@ -2,7 +2,7 @@
 
 The 1.12.2 Forge line of Dynamic Surroundings (MIT, `LICENSE.md`; assets credited in `CREDITS.md`). The 26.x line
 lives in https://github.com/OreCruncher/DynamicSurroundingsFabric. Branch `OreCruncher/1.12.2-4.0.0` is 4.0.0: the
-build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
+build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has that provides it.
 
 ## Build
 - RetroFuturaGradle 2.0.3 on Gradle 9.7 (from CleanroomMC's TemplateDevEnv, MIT; its notice is at the top of
@@ -10,12 +10,13 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
   and runs on a Java 8 toolchain, which Gradle finds or downloads (foojay).
   Git Bash: `JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-25.0.4.101-hotspot" ./gradlew build`
 - Jar: `build/libs/dynamicsurroundings-forge-1.12.2-<version>.jar` (the `-dev` jar is not for players).
-- `runClient`: dev client (`run/`). `runObfClient`: the release jar from `run/obfuscated/mods`, beside MixinBooter, as a
-  player installs it; use it to check anything about the jar or its manifest. `-PobfMods=<folder>` adds that folder's
-  jars to its mods folder (`prepareObfModsFolder` syncs it before each run, taking out anything put there by hand).
-  Try a mod that bundles its own Mixin this way, not with `-PbiomeMods`: on the dev class path its jar came before
-  MixinBooter, its old Mixin was the one loaded, ours didn't apply, and the game crashed (`SoundCategory.DS_FOOTSTEPS`);
-  in a mods folder, sorted by name, MixinBooter's comes first and both work (SRParasites 1.10.9).
+- `runClient`: dev client (`run/`). `runObfClient`: the release jar from `run/obfuscated/mods`, beside the dev runs'
+  Mixin provider (below), as a player installs it; use it to check anything about the jar or its manifest.
+  `-PobfMods=<folder>` adds that folder's jars to its mods folder (`prepareObfModsFolder` syncs it before each run,
+  taking out anything put there by hand). Try a mod that bundles its own Mixin this way, not with `-PbiomeMods`: on the
+  dev class path its jar came before MixinBooter, its old Mixin was the one loaded, ours didn't apply, and the game
+  crashed (`SoundCategory.DS_FOOTSTEPS`); in a mods folder, sorted by name, the provider's comes first and both work
+  (SRParasites 1.10.9, with MixinBooter then).
 - Tests: `./gradlew test` (JUnit 5, `src/test`), plain unit tests with no game running (`ScanJobTests` checks the
   sphere scanner's jobs visit each block once). Minecraft's classes are on the class path, but nothing is bootstrapped;
   `Bootstrap.register()` in a test class's static block works where one needs the vanilla registries (biomes).
@@ -26,7 +27,8 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
   existing; each check also has a test that it catches a planted mistake. It found `reliquia.json`'s block
   acoustics under `footprints` (a list) instead of `footsteps`, which made the game leave the whole file out.
 - MCP mappings `snapshot` `20171003` (RFG adds `-1.12`): the names the code was written in. Forge is RFG's
-  14.23.5.2847; `strip-latest-forge-requirements` lets dev runs load mods asking for a newer one.
+  14.23.5.2847; `strip-latest-forge-requirements` lets dev runs load mods asking for a newer one, with
+  `-PmixinProvider=mixinbooter` only (it is a MixinBooter mixin loader).
 - `ModInfo.VERSION` comes from `Tags.VERSION`, generated from `mod_version` in `gradle.properties` (`injectTags`).
 - `version.json` is Forge's update file (`update_url`: `master`'s copy, raw from GitHub), compared by Forge with the
   `promos` and turned into OreLib's chat line for the host or operators (`ModBase.playerLogin`). A release adds its
@@ -44,13 +46,29 @@ build moved off ForgeGradle 3, and Mixin comes from MixinBooter.
 - Quitting a client from a script: `CloseMainWindow` doesn't reach the LWJGL 2 window; stop the process you launched.
 
 ## Mixin
-- Mixin is not bundled. MixinBooter (mod id `mixinbooter`, required, `[11.0,)`) provides it (CleanMix, Mixin 0.8.7)
-  and reads `MixinConfigs: mixins.dsurround.json` from the jar's manifest. Bundling Mixin is what made mods clash over
-  Mixin versions; there is no coremod any more (the old `TransformLoader` only started Mixin).
-- The refmap (`mixins.dsurround.refmap.json`) is written by MixinBooter's annotation processor
-  (`modUtils.enableMixins`). In dev runs MixinBooter finds the config without a manifest.
-- `run/logs/mixinbooter.log` lists each mixin applied (`APPLY mixins.dsurround.json:...`). 15 apply by the main menu;
-  `MixinGuiScreenOptionsSounds` waits for the sound options screen.
+- Mixin is neither bundled nor tied to one mod: the player brings it with any mod that provides it (FermiumBooter,
+  MixinBooter, MixinBootstrap: `launch/MixinSetup.PROVIDERS`, listed alphabetically on purpose; keep the wording
+  neutral, recommending none). DS's mixins target only vanilla and Forge classes, so any early Mixin does. Bundling
+  Mixin is what made mods clash over Mixin versions.
+- `launch/DSurroundLoadingPlugin`, a coremod that transforms nothing (manifest `FMLCorePlugin`,
+  `FMLCorePluginContainsFMLMod`; no `MixinConfigs`, which only some providers read from a mod jar), calls
+  `Mixins.addConfiguration` in `injectData`, by when every coremod, the provider's included, is constructed.
+  `MixinSetup` names Mixin's classes only in a nested class used once Mixin is found; without it the client stops at
+  Forge's error screen naming the providers (`MissingMixinException`, from `ProxyClient.preInit`). Every DS mixin is
+  client side, so a dedicated server needs no provider (not a dependency in `ModInfo` for that reason too: Forge's
+  dependency strings can't say "one of these").
+- Built against SpongePowered's Mixin 0.8.5 (`mixin_version`, `compileOnly`), whose annotation processor writes the
+  refmap (`mixins.dsurround.refmap.json`, `modUtils.enableMixins`). Not Fabric's build: it writes accessor entries as
+  `field_x{,1}:F`, which an older Mixin (MixinBootstrap's 0.8) can't be counted on to read.
+- Dev runs: `-PmixinProvider=fermiumbooter` (the default, CurseForge file `fermiumbooter_file`), `mixinbooter`
+  (`mixinbooter_version`) or `none` (bring one with `-PobfMods`). `runClient` names the coremod with
+  `-Dfml.coreMods.load` (the mod is on the class path there); never `runObfClient`: there a miss before the jar is on
+  the class path is cached by LaunchWrapper and the manifest's coremod then fails too.
+- Checked 2026-12-02 with the release jar (`runObfClient`): FermiumBooter 1.6.6, MixinBooter 11.18, MixinBootstrap
+  1.0.2 (Mixin 0.8), FermiumBooter beside MixinBooter (FermiumBooter's 0.8.7 loaded), and none (the error screen).
+  With `-Dmixin.debug.export=true` (set for dev runs) each transformed class lands in `.mixin.out/class`: the 14 target
+  classes are all there by the main menu (`GuiScreenOptionsSounds` waits for its screen). The log has `Added mixin
+  config mixins.dsurround.json`; MixinBooter also lists each mixin in `logs/mixinbooter.log`.
 
 ## Profiling (/dsprofile)
 - `/dsprofile [general|aurora|weather] [10-600 seconds]` (client command, two minutes by default) records the game with

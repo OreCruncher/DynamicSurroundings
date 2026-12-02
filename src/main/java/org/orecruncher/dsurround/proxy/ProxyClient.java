@@ -27,7 +27,9 @@ package org.orecruncher.dsurround.proxy;
 import java.util.Arrays;
 import java.util.function.Predicate;
 
+import org.orecruncher.dsurround.client.gui.MissingMixinException;
 import org.orecruncher.dsurround.client.weather.particle.ParticleWeather;
+import org.orecruncher.dsurround.launch.MixinSetup;
 import org.orecruncher.dsurround.client.weather.frost.WindowFrost;
 import org.orecruncher.dsurround.client.weather.streaks.WindowRain;
 import org.orecruncher.dsurround.client.fx.particle.SteamClouds;
@@ -134,6 +136,9 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 
 	@Override
 	public void preInit(@Nonnull final FMLPreInitializationEvent event) {
+		// No mod brought Mixin (or the coremod didn't run): stop at Forge's error screen, naming the mods that do
+		if (!MixinSetup.isConfigAdded())
+			throw new MissingMixinException();
 		super.preInit(event);
 		CapabilitySpeechData.register();
 		CapabilitySeasonInfo.register();
