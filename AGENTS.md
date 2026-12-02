@@ -102,7 +102,9 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   against 26.x 3021 to 749; main classes byte for byte the same) and the frost (3845 to 1602; `FrostRenderer.draw`
   public for `processing/WindowFrost`, and its range squared no longer folded) and the particle weather (11579 to
   4181; `DropRenderer`, its `Quads` and `View`, and `GpuDrops` public, as 26.x's renderer is, for
-  `processing/ParticleWeather`) and the window streaks (2912 to 1851; `WindowRain` stays in `effects/precipitation`).
+  `processing/ParticleWeather`), the window streaks (2912 to 1851; `WindowRain` stays in `effects/precipitation`) and
+  the profiling (8476 to 5599; in place, `lib/profiling` kept apart from the mod's `profiling`; in `Redaction` a `var`
+  made a local an `ArrayList`, its `List` calls the same methods).
   Compare nested classes (`Name$Inner`) too. A file that has to stay out of its source's package says why on a line
   beside its marker, `// 26.x package: not followed (<why>)`, and the script leaves it there: where it works on
   another class's package-private parts that 26.x keeps package-private, rather than opening them up. Where 26.x's
@@ -131,7 +133,9 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   doesn't, and the command then says so. Nothing touches `jdk.jfr` until `JfrSupport.isAvailable()` says it is there.
 - `lib/profiling` is the generic part, with nothing from the mod in it (the recorder `FlightRecording`, `Redaction`,
   `ProfileFiles`, `RenderTimer` with `ARB_timer_query` GPU timestamps); `profiling` is the mod's (events, `Profiler`,
-  `ProfileSources`, `ProfileSummary`, scenes). Privacy: only `FlightRecording.ALLOWED` and the mod's events are
+  `ProfileSources`, `ProfileSummary`, scenes). The split is kept where 26.x's layout differs (its `ProfileRecording`
+  and `Redaction` are in `profiling`, `RenderTimer` and `RenderTimers` in `effects`, `TimerEMA` in `lib/math`): those
+  files say so beside their markers (`// 26.x package: not followed`), and are in 26.x's form otherwise. Privacy: only `FlightRecording.ALLOWED` and the mod's events are
   recorded; Java 8 can't write a recording again without some events, so one that holds any other (another recording
   running at the same time) is deleted, not kept; then the player's folders are redacted.
 - Render timers: `RenderTimers.add(new RenderTimer(name))` beside what it times, `begin()`/`end()` around the drawing
