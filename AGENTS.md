@@ -97,8 +97,10 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   order, and 26.x's
   line as written wherever ours says the same (spacing, `final`, `var` for a declared type). Lines that say something
   else stay ours. Then compare the classes' bytecode before and after (a `var` can narrow a type, `final` shows in a
-  field's flags); constants folded where a `final` local became `var` are the only difference expected. Done for the
-  wind (2026-12-02: its diff lines against 26.x 3021 to 749; main classes byte for byte the same). Run it again after
+  field's flags); constants no longer folded where a local lost its `final` are the only difference expected, and an
+  access widened where a feature's files now sit in two packages. Done for the wind (2026-12-02: its diff lines
+  against 26.x 3021 to 749; main classes byte for byte the same) and the frost (3845 to 1602; `FrostRenderer.draw`
+  public for `processing/WindowFrost`, and its range squared no longer folded). Run it again after
   editing a conformed file: a conformed file (SPDX header) keeps 26.x's form, the rest the repository's (tabs, long
   header). Only files a change conforms get the SPDX header, not the whole repository at once, so a pull request
   doesn't touch every file; a file changed for something else (an import a move renamed) keeps its long header.
@@ -202,7 +204,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   frame, the sheets 0.13, the CPU-built drops 0.32.
 
 ## Window frost
-- `client/weather/frost`, ported from the 26.x line (`rain.windowFrost`, on; needs shaders, off under an OptiFine
+- `effects/frost` (and `processing/WindowFrost`, where 26.x's `WindowFrostHandler` is), ported from the 26.x line
+  (`rain.windowFrost`, on; needs shaders, off under an OptiFine
   shader pack): `FrostFaces` finds the outsides of glass, `FrostField` keeps them a section at a time near the player,
   `FrostConditions` says how much (cold, time of day, sun on the glass), `FrostTexture` makes the pattern at run time,
   `FrostRenderer` and `shaders/frost.*` draw it. `WindowFrost` runs it: ticked on the client tick, drawn from

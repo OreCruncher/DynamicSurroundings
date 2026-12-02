@@ -204,6 +204,9 @@ def fix_references(moves):
     classes_by_pkg = {}
     for rel in java_files():
         classes_by_pkg.setdefault(package_of(ps.read(rel)), set()).add(os.path.basename(rel)[:-5])
+    # The moved classes were in their old packages too
+    for old_pkg, _, name, _ in moves:
+        classes_by_pkg.setdefault(old_pkg, set()).add(name)
     for rel in java_files():
         text = ps.read(rel)
         orig = text
@@ -213,10 +216,10 @@ def fix_references(moves):
         # What it saw in its own package without an import, and has to import now
         for old_pkg, new_pkg, name, new_rel in moves:
             if rel == new_rel:
-                # A moved file: what it used from its old package
+                # A moved file: what it used from its old package, where that is now (moved too, maybe elsewhere)
                 for other in classes_by_pkg.get(old_pkg, ()):
-                    full = f"{old_pkg}.{other}"
-                    if full not in moved and mentions(text, other):
+                    full = moved.get(f"{old_pkg}.{other}", f"{old_pkg}.{other}")
+                    if other != name and full.rsplit(".", 1)[0] != pkg and mentions(text, other):
                         text = add_import(text, full)
             elif pkg == old_pkg and pkg != new_pkg and mentions(text, name):
                 text = add_import(text, f"{new_pkg}.{name}")

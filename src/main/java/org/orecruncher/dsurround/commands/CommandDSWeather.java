@@ -33,7 +33,7 @@ import java.util.Locale;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-import org.orecruncher.dsurround.client.weather.frost.WindowFrost;
+import org.orecruncher.dsurround.processing.WindowFrost;
 import org.orecruncher.dsurround.runtime.weather.Wind;
 import org.orecruncher.dsurround.runtime.weather.WindService;
 import org.orecruncher.lib.Localization;
