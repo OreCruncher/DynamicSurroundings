@@ -4,6 +4,7 @@
 * Any one mod that provides Mixin, on the client: FermiumBooter, MixinBooter or MixinBootstrap. A dedicated server needs none.
 
 **Changes**
+* Faster loading in large packs: block footstep sounds are worked out when first stepped on, not for every block state at startup (thanks roidrole!)
 
 > ### DynamicSurroundings-1.12.2-4.0.1
 **Requirements**

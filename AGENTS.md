@@ -216,6 +216,10 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   more than 1.2 times its delay late, which any late tick did, and stalled while the entity rode or slept.
 - `FacadeHelper` scans every block for facade blocks once, as the footsteps registry completes (it ran at the first
   footstep of a session, a stall then).
+- A block state's acoustics are resolved the first time something steps on it (`BlockAcousticMap`'s cache, on the
+  client thread only). `FootstepsRegistry.postInit` resolved every state in the game to find those with none, which
+  only the debug log reports, a large part of the load in a big pack: it does so only with `logging.enableDebugLogging`
+  (from roidrole's Tainted Forces Utils mixin for 3.6.x).
 
 ## Rain on surfaces
 - `rain.enableRainSurfaces` (on), ported from the 26.x line: each rain sound (`StormSplashRenderer.playSplashSound`, on
