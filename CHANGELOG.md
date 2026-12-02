@@ -4,7 +4,8 @@
 * Any one mod that provides Mixin, on the client: FermiumBooter, MixinBooter or MixinBootstrap. MixinBooter is no longer required, and Dynamic Surroundings still bundles no Mixin of its own. A dedicated server needs none.
 
 **Changes**
-* Without a Mixin mod, the game stops at a screen naming the mods that provide one
+* Reworked to remove hard dependency on MixinBooter (thanks Nischhelm!)
+  * Without a Mixin mod, the game stops at a screen naming the mods that provide one
 
 > ### DynamicSurroundings-1.12.2-4.0.0
 **Requirements**
