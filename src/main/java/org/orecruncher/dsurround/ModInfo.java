@@ -39,7 +39,6 @@ public final class ModInfo {
 	public static final String DEPENDENCIES =
 		"required-after:forge@[14.23.5.2847,);" +
 		"required-after:orelib@[3.6.0.2,);" +
-		"required-after:mixinbooter@[11.0,);" +
 		"after:sereneseasons@[1.2.18,);" +
 		"after:animania@[2.0.0,);" +
 		"after:galacticraftcore;" +

@@ -39,9 +39,9 @@ body:
   - type: input
     id: libversions
     attributes:
-      label: "OreLib and MixinBooter Versions"
-      description: The versions of OreLib and MixinBooter installed
-      placeholder: Example OreLib 3.6.0.2, MixinBooter 11.18
+      label: "OreLib and Mixin Provider Versions"
+      description: The version of OreLib, and the mod that provides Mixin (FermiumBooter, MixinBooter, MixinBootstrap...) with its version
+      placeholder: Example OreLib 3.6.0.2, <Mixin mod> <version>
     validations:
       required: true
   - type: dropdown

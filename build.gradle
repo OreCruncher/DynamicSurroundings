@@ -75,6 +75,14 @@ repositories {
         }
     }
     maven {
+        // Mixin (compile time and the refmap only)
+        name = 'SpongePowered'
+        url = 'https://repo.spongepowered.org/repository/maven-public'
+        content {
+            includeModule 'org.spongepowered', 'mixin'
+        }
+    }
+    maven {
         // JEI, Animania
         name = 'BlameJared'
         url = 'https://maven.blamejared.com'
@@ -117,17 +125,40 @@ def copyOrelibToObfMods = tasks.register('copyOrelibToObfMods', Copy) {
 tasks.matching { it.name == 'runObfClient' }.configureEach { dependsOn copyOrelibToObfMods }
 
 dependencies {
-    // Dev runs only: lets mods that ask for a newer Forge than RFG's 14.23.5.2847 load, as Forge's own
-    // requirement checks would otherwise stop them
-    runtimeOnly 'com.cleanroommc:strip-latest-forge-requirements:1.0'
-
-    // Mixin comes from MixinBooter at runtime (players install it); the annotation processor writes the refmap
-    String mixin = modUtils.enableMixins("zone.rong:mixinbooter:${propertyString('mixin_booter_version')}",
+    // Mixin: compiled against SpongePowered's own Mixin, whose annotation processor writes the refmap (Fabric's build
+    // writes accessor entries with quantifiers, "field_x{,1}:F", which an older Mixin can't read). Nothing from it
+    // goes in the jar: players bring Mixin with a mod of their choice (launch/MixinSetup.PROVIDERS), and dev runs
+    // with -PmixinProvider (below)
+    String mixin = modUtils.enableMixins("org.spongepowered:mixin:${propertyString('mixin_version')}",
             propertyString('mixin_refmap'))
-    implementation(mixin) {
+    compileOnly(mixin) {
         transitive = false
     }
     annotationProcessor mixin
+    annotationProcessor 'com.google.guava:guava:21.0'
+    annotationProcessor 'com.google.code.gson:gson:2.8.0'
+    annotationProcessor 'org.ow2.asm:asm-tree:9.8'
+    annotationProcessor 'org.ow2.asm:asm-commons:9.8'
+    annotationProcessor 'org.ow2.asm:asm-util:9.8'
+
+    // The mod that brings Mixin to dev runs (runClient, and runObfClient's mods folder): -PmixinProvider=fermiumbooter
+    // (the default), mixinbooter, or none (for trying another with -PobfMods)
+    def provider = (project.findProperty('mixinProvider') ?: 'fermiumbooter').toString().toLowerCase()
+    if (provider == 'fermiumbooter') {
+        runtimeOnly "curse.maven:fermiumbooter-968474:${propertyString('fermiumbooter_file')}"
+    } else if (provider == 'mixinbooter') {
+        runtimeOnly("zone.rong:mixinbooter:${propertyString('mixinbooter_version')}") {
+            transitive = false
+        }
+        // Lets mods that ask for a newer Forge than RFG's 14.23.5.2847 load, as Forge's own requirement checks would
+        // otherwise stop them. A MixinBooter mixin loader (IEarlyMixinLoader), so only beside MixinBooter; not its
+        // MixinBooter 9.1
+        runtimeOnly('com.cleanroommc:strip-latest-forge-requirements:1.0') {
+            transitive = false
+        }
+    } else if (provider != 'none') {
+        throw new GradleException("-PmixinProvider=${provider}: fermiumbooter, mixinbooter or none")
+    }
 
     // Required. From CurseForge once orelib_file names a file of orelib_version there; until then the jar built in
     // an OreLib checkout beside this one. -Porelib_jar=<path to an OreLib release jar> picks another.
@@ -199,6 +230,9 @@ tasks.named('runClient', RunMinecraftTask).configure {
     // System properties, not extraJvmArgs: adding to that list dropped RFG's own arguments, the natives' path among
     // them, and the game ran without sound (OpenAL not found). Named in a profile's environment (devRun)
     systemProperty 'dsurround.devRun', runName
+    // runClient loads the mod from the class path, where FML doesn't look for coremods. Not for runObfClient: there
+    // the jar is in the mods folder, and a miss before it is on the class path is remembered, failing that one too
+    systemProperty 'fml.coreMods.load', propertyString('coremod_class')
     if (benchRun) {
         def folder = file('run-bench')
         workingDir = folder
@@ -225,9 +259,11 @@ jar {
     from('CREDITS.md')
     from('LICENSE.md')
 
-    // MixinBooter (11.0+) reads the mixin config straight from the jar's manifest
+    // The coremod hands the mixin config to whichever mod provides Mixin (launch/DSurroundLoadingPlugin); the jar is
+    // a mod as well. No MixinConfigs entry: only some providers read it from a mod's jar
     manifest {
-        attributes('MixinConfigs': propertyString('mixin_config'))
+        attributes('FMLCorePlugin': propertyString('coremod_class'),
+                'FMLCorePluginContainsFMLMod': 'true')
     }
 }
 
