@@ -28,9 +28,13 @@ package org.orecruncher.dsurround.client.fx.particle.system;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.fx.ParticleCollections;
 import org.orecruncher.dsurround.client.fx.WaterfallColumn;
 import org.orecruncher.dsurround.client.fx.WaterSplashJetEffect;
+import org.orecruncher.dsurround.client.fx.particle.FoamPatches;
+import org.orecruncher.dsurround.effects.systems.WaterfallSpray;
+import org.orecruncher.dsurround.lib.random.Randomizer;
 import org.orecruncher.lib.WorldUtils;
 import org.orecruncher.lib.chunk.ClientChunkCache;
 import org.orecruncher.lib.math.MathStuff;
@@ -126,10 +130,16 @@ public class ParticleWaterSplash extends ParticleJet {
 
 	@Override
 	protected void spawnJetParticle() {
-		if (!ParticleCollections.canFitWaterSpray())
-			return;
 		final Entity camera = Minecraft.getMinecraft().getRenderViewEntity();
 		final double distanceSq = camera == null ? 0D : camera.getDistanceSq(this.posX, this.posY, this.posZ);
+		// Foam on the water where it lands, as the 26.x line's waterfalls have: none at Minimal, as there are no
+		// splashes then, nor past the splashes' range; half as much far off or at Decreased
+		if (ModOptions.effects.enableWaterFroth && SETTINGS.particleSetting < 2
+				&& distanceSq <= WaterfallSplashes.PARTICLE_RANGE_SQ)
+			WaterfallSpray.addFoam(this.world, this.location, this.strength, SETTINGS.particleSetting,
+					distanceSq > WaterfallSplashes.PARTICLE_FULL_DISTANCE_SQ, Randomizer.current(), FoamPatches::add);
+		if (!ParticleCollections.canFitWaterSpray())
+			return;
 		final int splashCount = WaterfallSplashes.byDistance(
 				WaterfallSplashes.count(this.particleLimit, SETTINGS.particleSetting, RANDOM.nextInt(Integer.MAX_VALUE)),
 				distanceSq);

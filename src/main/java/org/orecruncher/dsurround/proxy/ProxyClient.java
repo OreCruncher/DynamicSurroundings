@@ -31,6 +31,7 @@ import org.orecruncher.dsurround.client.gui.MissingMixinException;
 import org.orecruncher.dsurround.effects.particles.PointLights;
 import org.orecruncher.dsurround.effects.precipitation.WindowRain;
 import org.orecruncher.dsurround.launch.MixinSetup;
+import org.orecruncher.dsurround.client.fx.particle.FoamPatches;
 import org.orecruncher.dsurround.client.fx.particle.SteamClouds;
 import org.orecruncher.dsurround.processing.ParticleWeather;
 import org.orecruncher.dsurround.processing.WindowFrost;
@@ -117,6 +118,7 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 		register(WindowFrost.class);
 		register(WindowRain.class);
 		register(SteamClouds.class);
+		register(FoamPatches.class);
 		register(Weather.class);
 		register(WorldEventDetector.class);
 		register(ParticleCollections.class);

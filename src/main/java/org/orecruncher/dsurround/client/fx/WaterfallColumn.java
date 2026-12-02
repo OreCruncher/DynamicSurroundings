@@ -130,6 +130,20 @@ public final class WaterfallColumn {
 	}
 
 	/**
+	 * Whether liquid at {@code pos} is a step: where flowing liquid drops a single block. It is falling, the liquid
+	 * above it (that it spilled from) isn't, and it lands on something. A drop of two or more blocks is a waterfall
+	 * instead, which needs falling liquid above where it lands; so the two never overlap. A run of steps down a slope
+	 * is a step at each one.
+	 */
+	public static boolean isStep(@Nonnull final IBlockAccess world, @Nonnull final BlockPos pos) {
+		if (!isFalling(world, pos, world.getBlockState(pos)))
+			return false;
+		final BlockPos above = pos.up();
+		final IBlockState up = world.getBlockState(above);
+		return up.getMaterial().isLiquid() && !isFalling(world, above, up) && landsOn(world, pos);
+	}
+
+	/**
 	 * A waterfall's strength: the height of its drop, as the blocks of falling liquid directly above where it lands,
 	 * up to {@link #MAX_STRENGTH}; 0 if there are none. Every liquid block up from the landing block counted before,
 	 * the landing block and the lip the water pours over among them, which made a waterfall 2 stronger than its drop.

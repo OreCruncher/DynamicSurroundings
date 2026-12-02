@@ -402,7 +402,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   Minimal (`startsEffects`; their particles skipped the option); its sounds play either way.
 
 ## Waterfalls
-- From the 26.x line's waterfall effect, without its mist, foam and rings: the `splash` block effect (water, Streams'
+- From the 26.x line's waterfall effect, with its foam (below), without its mist and rings yet: the `splash` block effect (water, Streams'
   rivers, the Betweenlands' waters in the configs) starts a `ParticleWaterSplash` where `WaterfallColumn` says falling
   water lands (falling liquid directly above, room to spread sideways, a source or solid top below: any flowing water
   above counted before, so a pool's bottom beside moving water made one). Vanilla water says it is falling (level 8
@@ -416,6 +416,31 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   (loudness squared over distance squared), tiers moved down to the new strength so each sounds as it did; every splash
   had a loop of its own before. `effects.waterfallCutoff` keeps its old scale (strength + 2). The diagnostics overlay
   has the counts.
+- Foam (`effects.enableWaterFroth`, on), 26.3's (`effects/particles/WaterFoam`, `effects/systems/WaterfallSpray`'s foam
+  part, with their tests): each splash spawn (every 4 ticks) throws 2 plus a third of the drop's patches onto the water
+  beside the landing, half at Decreased or past 16 blocks, none at Minimal or past 64. A patch rides the surface and its
+  slope, is steered by the current (the surface and flow worked out once a block for half a second and shared), turns,
+  grows and fades, in the biome's water color 85% toward white. Water is vanilla's (`BlockLiquid.getBlockLiquidHeight`, in
+  the block: `getLiquidHeight` is the world height, which once put every patch 70 blocks up, fading unseen; and
+  the flow from `getSlopeAngle`, as its `getFlow` isn't public) or a Forge fluid block of water
+  (`getFluidHeightForRender`, `getFlowVector`). Drawn after the water by `FoamPatches`, as the steam is: 1.12.2 draws
+  particles before its water, which covered them. 26.x's six sprites are one strip (`textures/particles/water_foam.png`),
+  the mod's own. Tilted with JOML's quaternion maths: `lib/mc/Quaternionf` and `Vector3f` are the part 26.x uses, by
+  JOML's names (1.12.2 has no JOML), checked by 26.x's `WaterFoamTests`.
+- Two changes from 26.3's foam, seen in game (both to take to 26.3): it lies on the surface as 1.12.2 draws it
+  (`WaterFoam.drawnCorner`, BlockFluidRenderer's corner rule: the four blocks around a corner, full where any has water
+  above; the patch at its spot between the four), where 26.x's height at the block's middle and slope from the blocks
+  either side came out nearly level down a cascade (stone beside each step) while the water ran steeply down; and
+  once off the water it isn't carried on while it fades (it sailed half a block out from an edge): over a drop it
+  falls, at a bank it stops. Mods' Forge fluids keep 26.x's surface. Tested in `WaterFoamFlowTests`.
+- Steps (with the foam, 26.3's `WaterStepEffectSystem`): where flowing water drops a single block
+  (`WaterfallColumn.isStep`: falling water with non-falling water above it, landing on something; a drop of two or more
+  is a waterfall, so the two never overlap), the splash block effect starts a `ParticleWaterStep`: every 4 ticks 2 foam
+  patches around its foot (1 at Decreased, none at Minimal or past 64 blocks), a vanilla splash a quarter of the time,
+  rechecked every half second. Every step down a slope has its own, which is what fills out a cascade: foam at the
+  waterfalls alone looked wrong on one. `WaterStepSounds` loops `waterfall.1` (pitch 0.8 to 1.2) at the 6 steps nearest
+  the player within 16 blocks, chosen every 10 ticks; Waterfall Cutoff silences them as a waterfall one block high.
+  Settled water is 1.12.2's still `minecraft:water` (keeping its level), the block the splash effect is on.
 
 ## Fireflies
 - From the 26.x line (`effects/particles`, tested; `MoteFireFly` stays among the motes, whose package-private parts

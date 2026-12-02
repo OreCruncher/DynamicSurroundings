@@ -427,6 +427,12 @@ public final class ModOptions {
 		@Comment("Waterfall strength below which sounds will not play (> 10 to turn off)")
 		public static int waterfallCutoff = 0;
 
+		@Option("Enable Water Froth")
+		@DefaultValue("true")
+		@LangKey(effects.PREFIX + ".WaterFroth")
+		@Comment("Enable/disable water froth: foam on the water, carried along by the current, around where waterfalls land and on every step where flowing water drops a block (with a gentle sound)")
+		public static boolean enableWaterFroth = true;
+
 		@Option("Enable Steam")
 		@DefaultValue("true")
 		@LangKey(effects.PREFIX + ".Steam")

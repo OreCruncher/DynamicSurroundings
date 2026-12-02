@@ -28,6 +28,7 @@ import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.fx.particle.system.ParticleSystem;
+import org.orecruncher.dsurround.client.fx.particle.system.WaterStepSounds;
 import org.orecruncher.dsurround.client.fx.particle.system.WaterfallSounds;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 
@@ -72,6 +73,7 @@ public class ParticleSystemHandler extends EffectHandlerBase {
 		});
 		// The waterfalls' sounds, chosen from the splashes still alive
 		WaterfallSounds.update(player);
+		WaterStepSounds.update(player);
 	}
 
 	static boolean outOfRange(@Nonnull final BlockPos pos, @Nonnull final BlockPos center, final long rangeSq) {
@@ -86,12 +88,14 @@ public class ParticleSystemHandler extends EffectHandlerBase {
 		_instance = this;
 		this.systems.clear();
 		WaterfallSounds.clear();
+		WaterStepSounds.clear();
 	}
 
 	@Override
 	public void onDisconnect() {
 		this.systems.clear();
 		WaterfallSounds.clear();
+		WaterStepSounds.clear();
 		_instance = null;
 	}
 
