@@ -26,12 +26,12 @@ package org.orecruncher.dsurround.client.renderer.weather;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.processing.ParticleWeather;
 import org.orecruncher.dsurround.processing.WindowFrost;
 import org.orecruncher.dsurround.profiling.RenderTimers;
 import org.orecruncher.dsurround.capabilities.CapabilityDimensionInfo;
 import org.orecruncher.dsurround.capabilities.dimension.IDimensionInfo;
 import org.orecruncher.dsurround.client.weather.Weather;
-import org.orecruncher.dsurround.client.weather.particle.ParticleWeather;
 import org.orecruncher.dsurround.client.weather.streaks.WindowRain;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;

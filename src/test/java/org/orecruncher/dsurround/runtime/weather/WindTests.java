@@ -6,7 +6,7 @@
 package org.orecruncher.dsurround.runtime.weather;
 
 import org.junit.jupiter.api.Test;
-import org.orecruncher.dsurround.client.weather.particle.PrecipitationField;
+import org.orecruncher.dsurround.effects.precipitation.PrecipitationField;
 import org.orecruncher.dsurround.lib.random.IRandomizer;
 import org.orecruncher.dsurround.lib.random.Randomizer;
 

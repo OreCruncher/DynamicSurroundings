@@ -100,7 +100,9 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   field's flags); constants no longer folded where a local lost its `final` are the only difference expected, and an
   access widened where a feature's files now sit in two packages. Done for the wind (2026-12-02: its diff lines
   against 26.x 3021 to 749; main classes byte for byte the same) and the frost (3845 to 1602; `FrostRenderer.draw`
-  public for `processing/WindowFrost`, and its range squared no longer folded). Run it again after
+  public for `processing/WindowFrost`, and its range squared no longer folded) and the particle weather (11579 to
+  4181; `DropRenderer`, its `Quads` and `View`, and `GpuDrops` public, as 26.x's renderer is, for
+  `processing/ParticleWeather`). Compare nested classes (`Name$Inner`) too. Run it again after
   editing a conformed file: a conformed file (SPDX header) keeps 26.x's form, the rest the repository's (tabs, long
   header). Only files a change conforms get the SPDX header, not the whole repository at once, so a pull request
   doesn't touch every file; a file changed for something else (an import a move renamed) keeps its long header.
@@ -158,8 +160,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 
 ## Particle weather
 - `rain.particleWeather` (on by default, as in the 26.x line): rain and snow as single drops and flakes, ported from the 26.x line
-  (`client/weather/particle`: `PrecipitationField`, `PrecipitationColumns`, `PackedDrops`, `Snowflakes`, `Wind`, with
-  their tests). Run from `RenderWeather`: ticked by the first frame of each client tick, drawn every frame; the dust is
+  (`effects/precipitation`: `PrecipitationField`, `PrecipitationColumns`, `PackedDrops`, `Snowflakes`, with their tests;
+  `ParticleWeather` in `processing`, where 26.x's `PrecipitationHandler` is; the wind in `runtime/weather`). Run from `RenderWeather`: ticked by the first frame of each client tick, drawn every frame; the dust is
   still the sheets of `StormRenderer` (`dustOnly`). Off under an OptiFine shader pack. The drops are blown by the scene's wind (below).
 - It came over off, as an experiment, and was turned on once the landings were in. A config written before keeps
   the value saved in it (Forge writes every option out), so players who had it off stay with the sheets.

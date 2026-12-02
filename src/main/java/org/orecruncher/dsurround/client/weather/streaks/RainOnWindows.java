@@ -31,8 +31,8 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.client.weather.Windows;
-import org.orecruncher.dsurround.client.weather.particle.IColumnSource;
-import org.orecruncher.dsurround.client.weather.particle.PrecipitationKind;
+import org.orecruncher.dsurround.effects.precipitation.IColumnSource;
+import org.orecruncher.dsurround.effects.precipitation.PrecipitationKind;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.mc.RandomSource;
 import org.orecruncher.dsurround.runtime.weather.Wind;
