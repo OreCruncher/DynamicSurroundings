@@ -37,6 +37,7 @@ public final class Shaders {
 	public static final ShaderProgram DROPS;
 	public static final ShaderProgram FROST;
 	public static final ShaderProgram POINT_LIGHT;
+	public static final ShaderProgram SOFT_PARTICLE;
 
 	static {
 
@@ -52,6 +53,8 @@ public final class Shaders {
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/frost.frag"));
 		POINT_LIGHT = register("Point Lights", new ResourceLocation(ModInfo.MOD_ID, "shaders/point_light.vert"),
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/point_light.frag"));
+		SOFT_PARTICLE = register("Soft Particles", new ResourceLocation(ModInfo.MOD_ID, "shaders/soft_particle.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/soft_particle.frag"));
 	}
 
 	public static boolean areShadersSupported() {

@@ -427,6 +427,12 @@ public final class ModOptions {
 		@Comment("Waterfall strength below which sounds will not play (> 10 to turn off)")
 		public static int waterfallCutoff = 0;
 
+		@Option("Enable Waterfall Mist")
+		@DefaultValue("true")
+		@LangKey(effects.PREFIX + ".WaterfallMist")
+		@Comment("Enable/disable mist where waterfalls land: puffs that churn in the air the falling water drives, fading softly into the rock")
+		public static boolean enableWaterfallMist = true;
+
 		@Option("Enable Water Froth")
 		@DefaultValue("true")
 		@LangKey(effects.PREFIX + ".WaterFroth")

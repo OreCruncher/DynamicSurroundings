@@ -33,6 +33,7 @@ import org.orecruncher.dsurround.client.fx.ParticleCollections;
 import org.orecruncher.dsurround.client.fx.WaterfallColumn;
 import org.orecruncher.dsurround.client.fx.WaterSplashJetEffect;
 import org.orecruncher.dsurround.client.fx.particle.FoamPatches;
+import org.orecruncher.dsurround.client.fx.particle.MistPuffs;
 import org.orecruncher.dsurround.effects.systems.WaterfallSpray;
 import org.orecruncher.dsurround.lib.random.Randomizer;
 import org.orecruncher.lib.WorldUtils;
@@ -58,6 +59,8 @@ public class ParticleWaterSplash extends ParticleJet {
 
 	// Splashes live this many times a rain splash's life, as the 26.x line's
 	static final int SPLASH_LIFE = 2;
+	// A still water surface is drawn at 8/9 of the block's height: the mist rises from there, as the 26.x line's
+	private static final double WATER_SURFACE_HEIGHT = 8D / 9D;
 
 	private static final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 	private final BlockPos location;
@@ -132,12 +135,18 @@ public class ParticleWaterSplash extends ParticleJet {
 	protected void spawnJetParticle() {
 		final Entity camera = Minecraft.getMinecraft().getRenderViewEntity();
 		final double distanceSq = camera == null ? 0D : camera.getDistanceSq(this.posX, this.posY, this.posZ);
-		// Foam on the water where it lands, as the 26.x line's waterfalls have: none at Minimal, as there are no
-		// splashes then, nor past the splashes' range; half as much far off or at Decreased
-		if (ModOptions.effects.enableWaterFroth && SETTINGS.particleSetting < 2
-				&& distanceSq <= WaterfallSplashes.PARTICLE_RANGE_SQ)
-			WaterfallSpray.addFoam(this.world, this.location, this.strength, SETTINGS.particleSetting,
-					distanceSq > WaterfallSplashes.PARTICLE_FULL_DISTANCE_SQ, Randomizer.current(), FoamPatches::add);
+		// Mist and foam where it lands, as the 26.x line's waterfalls have: none at Minimal, as there are no splashes
+		// then, nor past the splashes' range; half as much far off or at Decreased
+		if (SETTINGS.particleSetting < 2 && distanceSq <= WaterfallSplashes.PARTICLE_RANGE_SQ) {
+			final boolean far = distanceSq > WaterfallSplashes.PARTICLE_FULL_DISTANCE_SQ;
+			if (ModOptions.effects.enableWaterfallMist)
+				WaterfallSpray.addMist(this.world, this.location.getX() + 0.5D, this.location.getY() + WATER_SURFACE_HEIGHT,
+						this.location.getZ() + 0.5D, this.strength, SETTINGS.particleSetting, far, Randomizer.current(),
+						MistPuffs::add);
+			if (ModOptions.effects.enableWaterFroth)
+				WaterfallSpray.addFoam(this.world, this.location, this.strength, SETTINGS.particleSetting, far,
+						Randomizer.current(), FoamPatches::add);
+		}
 		if (!ParticleCollections.canFitWaterSpray())
 			return;
 		final int splashCount = WaterfallSplashes.byDistance(

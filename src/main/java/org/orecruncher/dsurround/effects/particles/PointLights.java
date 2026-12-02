@@ -17,18 +17,16 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL12;
-import org.lwjgl.opengl.GL14;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.shader.Shaders;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
+import org.orecruncher.dsurround.lib.SceneDepth;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.profiling.RenderTimers;
 import org.orecruncher.lib.gfx.shaders.ShaderProgram;
 
 import javax.annotation.Nonnull;
-import java.nio.FloatBuffer;
 
 /**
  * Small point lights, lighting the grass, leaves and ground near them: around fireflies. From the 26.x line. Each is
@@ -66,9 +64,6 @@ public final class PointLights {
     private static int drawn;
 
     // The copy of the scene's depth the shader reads, made each frame lights are drawn
-    private static int depthTexture = -1;
-    private static int depthWidth;
-    private static int depthHeight;
 
     private PointLights() {
     }
@@ -117,13 +112,13 @@ public final class PointLights {
             return;
         try {
             if (System.nanoTime() - lastAdded <= STALE_NANOS && isAvailable())
-                draw();
+                draw(event);
         } finally {
             LIGHTS.clear();
     }
 }
 
-    private static void draw() {
+    private static void draw(RenderWorldLastEvent frame) {
         final ShaderProgram program = Shaders.POINT_LIGHT;
         final Framebuffer framebuffer = Minecraft.getMinecraft().getFramebuffer();
         final int width = framebuffer.framebufferWidth;
@@ -132,7 +127,7 @@ public final class PointLights {
         try {
             final int count = LIGHTS.prepare();
             GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);
-            copyDepth(width, height);
+            SceneDepth.bind(frame, width, height);
 
             // Only where the scene is nearer than the far side of the light's reach (see point_light.vert)
             GlStateManager.enableDepth();
@@ -186,27 +181,5 @@ public final class PointLights {
             GlStateManager.bindTexture(0);
             RENDER_TIMER.end();
         }
-    }
-
-    /**
-     * Copies the depth of the framebuffer being drawn into, bound for reading, into the depth texture, left bound to
-     * the current texture unit. (A blit into a texture of the framebuffer's own format measured no faster.)
-     */
-    private static void copyDepth(final int width, final int height) {
-        if (depthTexture < 0)
-            depthTexture = GlStateManager.generateTexture();
-        GlStateManager.bindTexture(depthTexture);
-        if (width != depthWidth || height != depthHeight) {
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_NEAREST);
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_NEAREST);
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL14.GL_TEXTURE_COMPARE_MODE, GL11.GL_NONE);
-            GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL14.GL_DEPTH_COMPONENT24, width, height, 0,
-                    GL11.GL_DEPTH_COMPONENT, GL11.GL_FLOAT, (FloatBuffer) null);
-            depthWidth = width;
-            depthHeight = height;
-        }
-        GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, width, height);
     }
 }

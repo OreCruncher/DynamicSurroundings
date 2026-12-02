@@ -16,6 +16,17 @@ public class WaterfallSprayTests {
     private static final int DECREASED = 1;
 
     @Test
+    void theSameMistWhateverTheStrength() {
+        assertEquals(WaterfallSpray.MIST_PUFFS, WaterfallSpray.mistCount(ALL, false));
+    }
+
+    @Test
+    void halfAsMuchMistWithFewerParticlesOrFarAway() {
+        assertEquals(WaterfallSpray.MIST_PUFFS / 2, WaterfallSpray.mistCount(DECREASED, false));
+        assertEquals(WaterfallSpray.MIST_PUFFS / 2, WaterfallSpray.mistCount(ALL, true));
+    }
+
+    @Test
     void moreFoamForABiggerWaterfall() {
         assertEquals(2, WaterfallSpray.foamCount(0, ALL, false));
         assertEquals(3, WaterfallSpray.foamCount(3, ALL, false));

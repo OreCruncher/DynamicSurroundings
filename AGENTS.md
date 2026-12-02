@@ -402,7 +402,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   Minimal (`startsEffects`; their particles skipped the option); its sounds play either way.
 
 ## Waterfalls
-- From the 26.x line's waterfall effect, with its foam (below), without its mist and rings yet: the `splash` block effect (water, Streams'
+- From the 26.x line's waterfall effect, with its mist and foam (below), without its rings yet: the `splash` block effect (water, Streams'
   rivers, the Betweenlands' waters in the configs) starts a `ParticleWaterSplash` where `WaterfallColumn` says falling
   water lands (falling liquid directly above, room to spread sideways, a source or solid top below: any flowing water
   above counted before, so a pool's bottom beside moving water made one). Vanilla water says it is falling (level 8
@@ -441,6 +441,14 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   waterfalls alone looked wrong on one. `WaterStepSounds` loops `waterfall.1` (pitch 0.8 to 1.2) at the 6 steps nearest
   the player within 16 blocks, chosen every 10 ticks; Waterfall Cutoff silences them as a waterfall one block high.
   Settled water is 1.12.2's still `minecraft:water` (keeping its level), the block the splash effect is on.
+- Mist (`effects.enableWaterfallMist`, on), 26.3's (`effects/particles/WaterfallMist` on `SoftPuffParticle`,
+  `WaterfallSpray`'s mist part, with their tests): 4 puffs each splash spawn (half at Decreased or past 16 blocks), churned
+  around a ring about the landing (the air the falling water drives), wobbling, rising, drifting with `SceneWind`.
+  Drawn soft by `MistPuffs` after the water: `shaders/soft_particle.*` (26.3's, GLSL 1.20) fades a puff within 0.4
+  blocks of what is behind it, against `lib/SceneDepth`, the frame's depth copied once and shared with `PointLights`;
+  plain without shaders or under an OptiFine shader pack (the overlay's "Waterfall mist: N (soft)"). That depth has
+  no water in it, so puffs start on the surface, not under it as 26.3's do (its vanilla style's placement). Only the
+  Mist style: 26.3's Vanilla style uses newer Minecraft's geyser sprites. Sprites: `textures/particles/waterfall_mist.png`.
 
 ## Fireflies
 - From the 26.x line (`effects/particles`, tested; `MoteFireFly` stays among the motes, whose package-private parts
@@ -451,8 +459,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   `effects.enableFireflyGlow`) under each lit one. The spawn chance is still 1.12.2's (1 in 50 samples).
 - Point lights (`effects/particles`, `effects.enableFireflyLight`): each lit firefly records a light as it is drawn
   (`PointLightList`, relative to the camera; the nearest 64 drawn, fading from the 48th), and `PointLights` draws them at
-  `RenderWorldLastEvent`: the main framebuffer's depth copied into a texture (`glCopyTexSubImage2D`; a blit into a
-  texture of its own format measured no faster), then a quad a light, added (`ONE, ONE`), by `shaders/point_light.*`
+  `RenderWorldLastEvent`: the main framebuffer's depth copied into a texture (`lib/SceneDepth`, once a frame, shared with
+  the mist: `glCopyTexSubImage2D`; a blit into a texture of its own format measured no faster), then a quad a light, added (`ONE, ONE`), by `shaders/point_light.*`
   (GLSL 1.20 from 26.x's, `gl_ProjectionMatrixInverse` for the view position). Each quad sits at the depth of its
   sphere's far side, tested `GL_GREATER`, so pixels beyond the light's reach are dropped before shading: 1.12.2 doesn't
   cull particles, and in the bench field some 200 fireflies are lit at once, several close enough that their quads
