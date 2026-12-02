@@ -26,16 +26,16 @@
 package org.orecruncher.dsurround.client.weather.particle;
 
 import org.orecruncher.dsurround.client.weather.wind.Wind;
+import org.orecruncher.dsurround.lib.random.IRandomizer;
+import org.orecruncher.dsurround.lib.random.Randomizer;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 import org.junit.jupiter.api.Test;
-import org.orecruncher.lib.random.XorShiftRandom;
 
 /**
  * Tests for the drops packed for building their quads ({@link PackedDrops}): each record holds what the field's arrays
@@ -88,7 +88,7 @@ public class PackedDropsTests {
 
 	private static PrecipitationField field(final double cameraX, final double cameraZ) {
 		final PrecipitationField field = new PrecipitationField(4000);
-		final Random random = new XorShiftRandom(17);
+		final IRandomizer random = Randomizer.create(17);
 		for (int t = 0; t < 40; t++)
 			field.tick(new Columns(), cameraX, CAMERA_Y, cameraZ, 1F, 1F, new Wind(), random);
 		return field;
@@ -165,7 +165,7 @@ public class PackedDropsTests {
 	public void theyArePackedAgainOnceTheDropsMove() {
 		final PrecipitationField field = field(0.5, 0.5);
 		final float before = field.packed(0.5, CAMERA_Y, 0.5).data[PackedDrops.PREV_Y];
-		field.tick(new Columns(), 0.5, CAMERA_Y, 0.5, 1F, 1F, new Wind(), new XorShiftRandom(3));
+		field.tick(new Columns(), 0.5, CAMERA_Y, 0.5, 1F, 1F, new Wind(), Randomizer.create(3));
 		checkRecords(field, 0.5, 0.5);
 		assertNotEquals(before, field.packed(0.5, CAMERA_Y, 0.5).data[PackedDrops.PREV_Y]);
 

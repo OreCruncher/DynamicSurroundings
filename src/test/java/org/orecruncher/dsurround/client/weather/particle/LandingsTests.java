@@ -32,7 +32,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -51,6 +50,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.WorldType;
 import net.minecraft.world.biome.Biome;
+
+import org.orecruncher.dsurround.lib.mc.RandomSource;
 
 /**
  * Tests for what particle weather leaves where it lands: flecks on the face a snowflake hit, on top of a slab, none on
@@ -148,7 +149,7 @@ public class LandingsTests {
 		final World world = new World().set(0, 63, 0,
 				Blocks.STONE_SLAB.getDefaultState().withProperty(BlockSlab.HALF, BlockSlab.EnumBlockHalf.BOTTOM));
 		final SnowFlecks flecks = new SnowFlecks(10);
-		new Landings().snowLanded(world, 0.5D, 64, 0.5D, 0.5F, 0.5F, LIGHT, flecks, new Random(1));
+		new Landings().snowLanded(world, 0.5D, 64, 0.5D, 0.5F, 0.5F, LIGHT, flecks, RandomSource.create(1));
 		assertEquals(1, flecks.count());
 		assertTrue(flecks.y[0] > 63.5F && flecks.y[0] < 63.52F, "on the slab's top, just above it");
 		assertEquals(SnowFlecks.FACE_TOP, flecks.face[0]);
@@ -162,7 +163,7 @@ public class LandingsTests {
 		final SnowFlecks flecks = new SnowFlecks(10);
 		final Landings landings = new Landings();
 		for (int x = 0; x < 4; x++)
-			landings.snowLanded(world, x + 0.5D, 64, 0.5D, 0.5F, 0.5F, LIGHT, flecks, new Random(1));
+			landings.snowLanded(world, x + 0.5D, 64, 0.5D, 0.5F, 0.5F, LIGHT, flecks, RandomSource.create(1));
 		assertEquals(0, flecks.count());
 	}
 
@@ -174,7 +175,7 @@ public class LandingsTests {
 			world.set(5, y, 0, STONE);
 		final SnowFlecks flecks = new SnowFlecks(10);
 		new Landings().snowBlownIn(world, 4.5D, 64.5D, 0.5D, 0.3F, -0.05F, 0F, 0.5F, 0.25F, true, flecks,
-				new Random(2));
+				RandomSource.create(2));
 		assertEquals(1, flecks.count());
 		assertEquals(SnowFlecks.FACE_WEST, flecks.face[0]);
 		assertTrue(flecks.x[0] < 5D && flecks.x[0] > 5D - 0.02D, "just off the wall's face");
@@ -190,10 +191,10 @@ public class LandingsTests {
 		world.set(0, 63, 3, STONE);
 		final SnowFlecks flecks = new SnowFlecks(10);
 		final Landings landings = new Landings();
-		landings.snowBlownIn(world, 4.5D, 64.5D, 0.5D, 0.3F, -0.05F, 0F, 0.5F, 0.25F, false, flecks, new Random(2));
+		landings.snowBlownIn(world, 4.5D, 64.5D, 0.5D, 0.3F, -0.05F, 0F, 0.5F, 0.25F, false, flecks, RandomSource.create(2));
 		assertEquals(0, flecks.count(), "not on the wall");
 		// In under something, down to the ground
-		landings.snowBlownIn(world, 0.5D, 65D, 3.5D, 0.01F, -0.1F, 0F, 0.5F, 0.25F, false, flecks, new Random(2));
+		landings.snowBlownIn(world, 0.5D, 65D, 3.5D, 0.01F, -0.1F, 0F, 0.5F, 0.25F, false, flecks, RandomSource.create(2));
 		assertEquals(1, flecks.count());
 		assertEquals(SnowFlecks.FACE_TOP, flecks.face[0]);
 		assertTrue(flecks.y[0] > 64F && flecks.y[0] < 64.02F);

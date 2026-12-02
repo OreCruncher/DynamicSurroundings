@@ -33,6 +33,7 @@ import javax.annotation.Nonnull;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.weather.wind.SceneWind;
 import org.orecruncher.dsurround.client.weather.wind.Shelter;
+import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.lib.random.XorShiftRandom;
 
 import net.minecraft.block.material.Material;
@@ -43,7 +44,6 @@ import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -150,8 +150,8 @@ public class ParticleSteamCloud extends Particle {
 			return;
 		}
 
-		this.motionX += MathHelper.sin(this.particleAge * this.wobbleRateX + this.wobblePhaseX) * WOBBLE;
-		this.motionZ += MathHelper.sin(this.particleAge * this.wobbleRateZ + this.wobblePhaseZ) * WOBBLE;
+		this.motionX += Mth.sin(this.particleAge * this.wobbleRateX + this.wobblePhaseX) * WOBBLE;
+		this.motionZ += Mth.sin(this.particleAge * this.wobbleRateZ + this.wobblePhaseZ) * WOBBLE;
 		// Drifts downwind, as far as it is out in the open
 		if (this.windExposure > 0F) {
 			this.motionX += SceneWind.push(SceneWind.x(this.posX, this.posZ), this.windExposure, DRAG);
@@ -170,7 +170,7 @@ public class ParticleSteamCloud extends Particle {
 			final float partialTicks, final float rotationX, final float rotationZ, final float rotationYZ,
 			final float rotationXY, final float rotationXZ) {
 		// Set each frame, so it grows and fades smoothly rather than stepping once a tick
-		final float life = MathHelper.clamp((this.particleAge + partialTicks) / this.particleMaxAge, 0F, 1F);
+		final float life = Mth.clamp((this.particleAge + partialTicks) / this.particleMaxAge, 0F, 1F);
 		this.particleScale = this.startScale * (1F + GROWTH * life);
 		this.particleAlpha = this.peakAlpha * fade(life, FADE_IN, FADE_OUT);
 		super.renderParticle(buffer, entity, partialTicks, rotationX, rotationZ, rotationYZ, rotationXY, rotationXZ);
@@ -183,6 +183,6 @@ public class ParticleSteamCloud extends Particle {
 	 * @param life how far through its life it is, 0 to 1
 	 */
 	static float fade(final float life, final float fadeIn, final float fadeOut) {
-		return MathHelper.clamp(Math.min(life / fadeIn, (1F - life) / fadeOut), 0F, 1F);
+		return Mth.clamp(Math.min(life / fadeIn, (1F - life) / fadeOut), 0F, 1F);
 	}
 }

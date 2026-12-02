@@ -27,14 +27,15 @@ package org.orecruncher.dsurround.client.weather;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.util.Random;
-
 import org.junit.jupiter.api.Test;
+
+import org.orecruncher.dsurround.lib.random.IRandomizer;
+import org.orecruncher.dsurround.lib.random.Randomizer;
 
 public class RainSoundSpotsTests {
 
 	private static double shareWithin(final double blocks, final int range) {
-		final Random random = new Random(3);
+		final IRandomizer random = Randomizer.create(3);
 		final int n = 200000;
 		int within = 0;
 		for (int i = 0; i < n; i++)

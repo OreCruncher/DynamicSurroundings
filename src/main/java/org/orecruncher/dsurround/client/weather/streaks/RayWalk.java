@@ -32,10 +32,11 @@ import net.minecraft.block.BlockLiquid;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.IBlockAccess;
+
+import org.orecruncher.dsurround.lib.mc.Mth;
 
 /**
  * Follows a line through the blocks to the first thing in its way: a block's collision box, or a fluid's surface, as
@@ -55,13 +56,13 @@ public final class RayWalk {
 	@Nullable
 	public static RayTraceResult trace(@Nonnull final IBlockAccess blocks, @Nonnull final Vec3d from, final float dx,
 			final float dy, final float dz, final double reach) {
-		final float length = MathHelper.sqrt(dx * dx + dy * dy + dz * dz);
+		final float length = Mth.sqrt(dx * dx + dy * dy + dz * dz);
 		if (length <= 0F)
 			return null;
 		final double ux = dx / length, uy = dy / length, uz = dz / length;
 		final Vec3d to = from.addVector(ux * reach, uy * reach, uz * reach);
 
-		int x = MathHelper.floor(from.x), y = MathHelper.floor(from.y), z = MathHelper.floor(from.z);
+		int x = Mth.floor(from.x), y = Mth.floor(from.y), z = Mth.floor(from.z);
 		final int stepX = ux > 0 ? 1 : ux < 0 ? -1 : 0;
 		final int stepY = uy > 0 ? 1 : uy < 0 ? -1 : 0;
 		final int stepZ = uz > 0 ? 1 : uz < 0 ? -1 : 0;

@@ -27,16 +27,16 @@ package org.orecruncher.dsurround.client.weather.particle;
 
 import org.orecruncher.dsurround.client.weather.streaks.WindowRain;
 import org.orecruncher.dsurround.client.weather.wind.WindService;
+import org.orecruncher.dsurround.lib.random.IRandomizer;
+import org.orecruncher.dsurround.lib.random.Randomizer;
 import java.util.List;
 import java.util.Locale;
-import java.util.Random;
 
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.event.DiagnosticEvent;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
-import org.orecruncher.lib.random.XorShiftRandom;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ActiveRenderInfo;
@@ -92,7 +92,6 @@ public final class ParticleWeather {
 	private final GpuDrops gpu = new GpuDrops();
 	// The drops changed since they were last uploaded for the GPU
 	private boolean uploadDue;
-	private final Random random = new XorShiftRandom();
 	private World world;
 	private int lastTick = Integer.MIN_VALUE;
 
@@ -146,11 +145,13 @@ public final class ParticleWeather {
 			this.field.idle();
 			return;
 		}
+		// On this thread, as the drops step here
+		final IRandomizer random = Randomizer.forThisThread();
 		this.field.tick(this.columns, camera.posX, camera.posY + camera.getEyeHeight(), camera.posZ, rainLevel,
-				density(Minecraft.getMinecraft().gameSettings.particleSetting), WindService.wind(), this.random);
+				density(Minecraft.getMinecraft().gameSettings.particleSetting), WindService.wind(), random);
 		this.uploadDue = true;
 		this.landings.land(world, this.field, this.flecks, Minecraft.getMinecraft().gameSettings.particleSetting,
-				ModOptions.rain.snowOnSides, WindowRain.isActive() ? WINDOWS : null, this.random);
+				ModOptions.rain.snowOnSides, WindowRain.isActive() ? WINDOWS : null, random);
 	}
 
 	/**

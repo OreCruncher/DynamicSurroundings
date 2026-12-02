@@ -31,6 +31,8 @@ import javax.annotation.Nonnull;
 import org.orecruncher.dsurround.client.fx.firefly.FireflyFlash;
 import org.orecruncher.dsurround.client.fx.firefly.WanderingFlight;
 import org.orecruncher.dsurround.client.fx.light.PointLights;
+import org.orecruncher.dsurround.lib.random.IRandomizer;
+import org.orecruncher.dsurround.lib.random.Randomizer;
 
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.entity.Entity;
@@ -56,6 +58,9 @@ public class MoteFireFly extends MoteMotionBase {
 			0.004F, // bob
 			0.2F, // bobRate
 			6); // lookAhead
+
+	// Its own, as the 26.x line's (MoteParticle's is a Random)
+	private static final IRandomizer RANDOM = Randomizer.current();
 
 	// The halo: a soft glow around the firefly, this many times its size, at this strength
 	private static final float HALO_SCALE = 5F;

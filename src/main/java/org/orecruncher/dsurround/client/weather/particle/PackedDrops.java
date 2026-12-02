@@ -25,7 +25,7 @@
 
 package org.orecruncher.dsurround.client.weather.particle;
 
-import net.minecraft.util.math.MathHelper;
+import org.orecruncher.dsurround.lib.mc.Mth;
 
 /**
  * The drops drawn, packed for building their quads: one record of floats a drop, all a drop's values side by side, in
@@ -94,9 +94,9 @@ final class PackedDrops {
 		int needed = d.count * STRIDE;
 		if (this.data.length < needed)
 			this.data = new float[Math.max(needed, this.data.length + this.data.length / 2)];
-		this.anchorX = MathHelper.floor(cameraX);
-		this.anchorY = MathHelper.floor(cameraY);
-		this.anchorZ = MathHelper.floor(cameraZ);
+		this.anchorX = Mth.floor(cameraX);
+		this.anchorY = Mth.floor(cameraY);
+		this.anchorZ = Mth.floor(cameraZ);
 		int at = 0;
 		for (int i = 0; i < d.count; i++) {
 			if (d.kind[i] != PrecipitationField.DUST)
@@ -152,6 +152,6 @@ final class PackedDrops {
 	 * Which of {@code variants} looks a packed drop takes, as {@link PrecipitationField#variant} picks it
 	 */
 	static int variant(float pick, int variants) {
-		return MathHelper.clamp((int) (pick * variants), 0, variants - 1);
+		return Mth.clamp((int) (pick * variants), 0, variants - 1);
 	}
 }

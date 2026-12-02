@@ -28,9 +28,10 @@ package org.orecruncher.dsurround.client.weather.particle;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Random;
-
 import org.junit.jupiter.api.Test;
+
+import org.orecruncher.dsurround.lib.random.IRandomizer;
+import org.orecruncher.dsurround.lib.random.Randomizer;
 
 /**
  * Tests for the flecks snowflakes leave where they land: how they melt, and how many are kept. Ported from the 26.x
@@ -65,7 +66,7 @@ public class SnowFlecksTests {
 	@Test
 	public void flecksMeltAndGo() {
 		final SnowFlecks flecks = new SnowFlecks(100);
-		final Random random = new Random(3);
+		final IRandomizer random = Randomizer.create(3);
 		for (int i = 0; i < 50; i++)
 			flecks.add(i, 64, 0, 0.5F, 0.5F, 0xF000F0, random);
 		assertEquals(50, flecks.count());
@@ -82,7 +83,7 @@ public class SnowFlecksTests {
 	@Test
 	public void flecksLieJustAboveTheSurfaceAndKeepTheirFlake() {
 		final SnowFlecks flecks = new SnowFlecks(100);
-		final Random random = new Random(5);
+		final IRandomizer random = Randomizer.create(5);
 		for (int i = 0; i < 100; i++)
 			flecks.add(0, 64.5, 0, i / 99F, 0.25F, 0xF000F0, random);
 		for (int i = 0; i < flecks.count(); i++) {
@@ -96,7 +97,7 @@ public class SnowFlecksTests {
 	@Test
 	public void aFleckOnASideStandsJustOffIt() {
 		final SnowFlecks flecks = new SnowFlecks(10);
-		final Random random = new Random(9);
+		final IRandomizer random = Randomizer.create(9);
 		flecks.add(10, 70.3, 4.6, SnowFlecks.FACE_WEST, 0.5F, 0.5F, 0, random);
 		flecks.add(3.2, 70.3, 8, SnowFlecks.FACE_SOUTH, 0.5F, 0.5F, 0, random);
 		// Off the face, the way it looks, by the lift; the height where it hit
@@ -124,7 +125,7 @@ public class SnowFlecksTests {
 	@Test
 	public void aFullSetLeavesOutTheRest() {
 		final SnowFlecks flecks = new SnowFlecks(10);
-		final Random random = new Random(7);
+		final IRandomizer random = Randomizer.create(7);
 		for (int i = 0; i < 20; i++)
 			flecks.add(i, 64, 0, 0F, 0F, 0, random);
 		assertEquals(10, flecks.count());
@@ -134,7 +135,7 @@ public class SnowFlecksTests {
 	@Test
 	public void clearingRemovesThemAll() {
 		final SnowFlecks flecks = new SnowFlecks(10);
-		flecks.add(0, 64, 0, 0F, 0F, 0, new Random(1));
+		flecks.add(0, 64, 0, 0F, 0F, 0, Randomizer.create(1));
 		flecks.clear();
 		assertEquals(0, flecks.count());
 	}

@@ -30,12 +30,13 @@ import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.footsteps.IFootstepAccentProvider;
+import org.orecruncher.dsurround.lib.random.IRandomizer;
+import org.orecruncher.dsurround.lib.random.Randomizer;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.acoustics.IAcoustic;
 import org.orecruncher.dsurround.registry.tags.BlockTags;
 import org.orecruncher.lib.chunk.ClientChunkCache;
 import org.orecruncher.lib.collections.ObjectArray;
-import org.orecruncher.lib.random.XorShiftRandom;
 
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.math.BlockPos;
@@ -51,7 +52,7 @@ public class FloorSqueakAccent implements IFootstepAccentProvider {
 	// One step in this many squeaks
 	static final int SQUEAK_ONE_IN = 10;
 
-	private final XorShiftRandom random = new XorShiftRandom();
+	private final IRandomizer random = Randomizer.current();
 
 	@Override
 	@Nonnull

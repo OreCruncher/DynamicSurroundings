@@ -85,6 +85,15 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   commit with "the 26.x line" in the file), so the report may list changes it already has: look, and stamp `--at`.
 - 26.x's history has 1.21.1's releases squashed into it (its `main`'s first parents up to the 26.2 merge, tagged
   `1.21.1-*`): the script leaves them out, or a 1.21.1 version of a file passed for 26.x's.
+- Ported code uses 26.x's names, so its bodies read as 26.x's: `lib/mc/Mth` and `lib/mc/RandomSource` are newer
+  Minecraft's (`Mth`'s answers are 26.x's, its sine table looked up as 26.x does; `RandomSource.create(seed)` is a
+  `java.util.Random`, the generator and number-making of 26.x's `LegacyRandomSource`, so a seeded test sees 26.x's
+  numbers; `RandomSource.of(random)` takes 1.12.2's own), and `lib/random` (`Randomizer`, `IRandomizer`, `Mixers`)
+  is 26.x's, in the same package, over OreLib's `XorShiftRandom`. A port takes `Mth.TWO_PI`, `Mth.lerp`,
+  `Mixers.splitMix64` as 26.x does, not copies of its own; `Randomizer.forThisThread()` for a loop on the client
+  thread, `Randomizer.current()` to keep. The scanners (`SphereScanner` and the random block scanners) still take
+  1.12.2's `Random`, from the scanner classes 26.x doesn't have. `port-status.py` still sets `MathHelper`/`Mth` and
+  `Random`/`RandomSource` aside, for files not moved over.
 
 ## Profiling (/dsprofile)
 - `/dsprofile [general|aurora|weather] [10-600 seconds]` (client command, two minutes by default) records the game with

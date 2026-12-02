@@ -26,18 +26,18 @@
 package org.orecruncher.dsurround.client.weather.frost;
 
 import java.nio.ByteBuffer;
-import java.util.Random;
 import java.util.concurrent.CompletableFuture;
 
 import javax.annotation.Nonnull;
 
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
-import org.orecruncher.lib.random.XorShiftRandom;
+import org.orecruncher.dsurround.lib.mc.Mth;
+import org.orecruncher.dsurround.lib.random.IRandomizer;
+import org.orecruncher.dsurround.lib.random.Randomizer;
 
 import net.minecraft.client.renderer.GLAllocation;
 import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -53,9 +53,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  * uploaded on the render thread once it is ready, and kept. Until then there is no texture, and no frost is drawn.
  */
 public final class FrostTexture {
-
-	private static final float PI = (float) Math.PI;
-	private static final float TWO_PI = PI * 2F;
 
 	// Texels each way: the texture covers FrostRenderer.TEXTURE_BLOCKS blocks, so 128 a block, fine enough for crystals
 	// a fraction of a block long to keep their barbs
@@ -146,13 +143,13 @@ public final class FrostTexture {
 	}
 
 	static Pattern generate(int size, long seed) {
-		final Random random = new XorShiftRandom(seed);
+		final IRandomizer random = Randomizer.create(seed);
 		final Pattern pattern = new Pattern(size, new float[size * size], new float[size * size]);
 		haze(pattern, random);
 		for (int i = 0; i < CRYSTALS; i++) {
 			float x = random.nextFloat() * size;
 			float y = random.nextFloat() * size;
-			float angle = random.nextFloat() * TWO_PI;
+			float angle = random.nextFloat() * Mth.TWO_PI;
 			float length = TRUNK_MIN + random.nextFloat() * TRUNK_RANGE;
 			float curl = (random.nextFloat() - 0.5F) * 2F * CURL;
 			branch(pattern, random, x, y, angle, curl, length, random.nextFloat() * START_RANGE, TRUNK_WIDTH, 1F, 0);
@@ -163,7 +160,7 @@ public final class FrostTexture {
 	/**
 	 * The fine haze under the crystals: a random brightness each texel, frosting over late, patchily
 	 */
-	private static void haze(Pattern pattern, Random random) {
+	private static void haze(Pattern pattern, IRandomizer random) {
 		int size = pattern.size;
 		// Patches: two lattices of random values, coarse and fine, read smoothly, repeating with the texture
 		final float[] coarse = lattice(random, 6);
@@ -177,7 +174,7 @@ public final class FrostTexture {
 			}
 	}
 
-	private static float[] lattice(Random random, int cells) {
+	private static float[] lattice(IRandomizer random, int cells) {
 		final float[] lattice = new float[cells * cells];
 		for (int i = 0; i < lattice.length; i++)
 			lattice[i] = random.nextFloat();
@@ -189,13 +186,13 @@ public final class FrostTexture {
 	 */
 	private static float value(float[] lattice, int cells, int x, int y, int size) {
 		float fx = (float) x * cells / size, fy = (float) y * cells / size;
-		int cx = MathHelper.floor(fx), cy = MathHelper.floor(fy);
+		int cx = Mth.floor(fx), cy = Mth.floor(fy);
 		float tx = smooth(fx - cx), ty = smooth(fy - cy);
 		float a = lattice[Math.floorMod(cy, cells) * cells + Math.floorMod(cx, cells)];
 		float b = lattice[Math.floorMod(cy, cells) * cells + Math.floorMod(cx + 1, cells)];
 		float c = lattice[Math.floorMod(cy + 1, cells) * cells + Math.floorMod(cx, cells)];
 		float d = lattice[Math.floorMod(cy + 1, cells) * cells + Math.floorMod(cx + 1, cells)];
-		return lerp(ty, lerp(tx, a, b), lerp(tx, c, d));
+		return Mth.lerp(ty, Mth.lerp(tx, a, b), Mth.lerp(tx, c, d));
 	}
 
 	private static float smooth(float t) {
@@ -209,7 +206,7 @@ public final class FrostTexture {
 	 * @param start how far the frost has grown when the branch starts
 	 * @param depth how many branches it is off a trunk
 	 */
-	private static void branch(Pattern pattern, Random random, float x, float y, float angle, float curl, float length, float start,
+	private static void branch(Pattern pattern, IRandomizer random, float x, float y, float angle, float curl, float length, float start,
 							   float width, float brightness, int depth) {
 		float nextBranch = BRANCH_GAP_MIN + random.nextFloat() * BRANCH_GAP_RANGE;
 		for (float travelled = 0F; travelled < length; travelled += 0.7F) {
@@ -218,13 +215,13 @@ public final class FrostTexture {
 			float w = width * (1F - 0.5F * travelled / length);
 			plot(pattern, x, y, growth, w, brightness);
 			angle += curl * 0.7F + (random.nextFloat() - 0.5F) * 0.06F;
-			x += MathHelper.cos(angle) * 0.7F;
-			y += MathHelper.sin(angle) * 0.7F;
+			x += Mth.cos(angle) * 0.7F;
+			y += Mth.sin(angle) * 0.7F;
 			if (depth < BRANCH_DEPTH && travelled >= nextBranch) {
 				nextBranch = travelled + BRANCH_GAP_MIN + random.nextFloat() * BRANCH_GAP_RANGE;
 				float remaining = length - travelled;
 				for (int side = -1; side <= 1; side += 2) {
-					float turn = (PI / 3F + (random.nextFloat() - 0.5F) * 0.2F) * side;
+					float turn = (Mth.PI / 3F + (random.nextFloat() - 0.5F) * 0.2F) * side;
 					branch(pattern, random, x, y, angle + turn, curl * 0.5F, remaining * BRANCH_LENGTH * (0.6F + 0.8F * random.nextFloat()),
 							growth + 0.02F, width * BRANCH_THINNER, brightness * BRANCH_DIMMER, depth + 1);
 				}
@@ -236,12 +233,12 @@ public final class FrostTexture {
 	 * Marks the texels around a point as frosted at a growth, brightest at the middle of the stroke
 	 */
 	private static void plot(Pattern pattern, float x, float y, float growth, float width, float brightness) {
-		int r = MathHelper.ceil(width);
-		int cx = MathHelper.floor(x), cy = MathHelper.floor(y);
+		int r = Mth.ceil(width);
+		int cx = Mth.floor(x), cy = Mth.floor(y);
 		for (int j = -r; j <= r; j++)
 			for (int i = -r; i <= r; i++) {
 				float dx = cx + i + 0.5F - x, dy = cy + j + 0.5F - y;
-				float cover = MathHelper.clamp(width - MathHelper.sqrt(dx * dx + dy * dy) + 0.5F, 0F, 1F);
+				float cover = Mth.clamp(width - Mth.sqrt(dx * dx + dy * dy) + 0.5F, 0F, 1F);
 				if (cover <= 0F)
 					continue;
 				int index = pattern.index(cx + i, cy + j);
@@ -268,10 +265,6 @@ public final class FrostTexture {
 		return half;
 	}
 
-	private static float lerp(final float t, final float a, final float b) {
-		return a + t * (b - a);
-	}
-
 	/**
 	 * Uploads the pattern and its mipmaps as an RGBA texture: the brightness in the color, when it frosts in the alpha
 	 */
@@ -291,9 +284,9 @@ public final class FrostTexture {
 			for (int y = 0; y < level.size; y++)
 				for (int x = 0; x < level.size; x++) {
 					final int index = level.index(x, y);
-					final byte grey = (byte) MathHelper.clamp(Math.round(level.brightness[index] * 255F), 0, 255);
+					final byte grey = (byte) Mth.clamp(Math.round(level.brightness[index] * 255F), 0, 255);
 					bytes.put(grey).put(grey).put(grey)
-							.put((byte) MathHelper.clamp(Math.round(level.growth[index] * 255F), 0, 255));
+							.put((byte) Mth.clamp(Math.round(level.growth[index] * 255F), 0, 255));
 				}
 			bytes.flip();
 			GL11.glTexImage2D(GL11.GL_TEXTURE_2D, i, GL11.GL_RGBA8, level.size, level.size, 0, GL11.GL_RGBA,

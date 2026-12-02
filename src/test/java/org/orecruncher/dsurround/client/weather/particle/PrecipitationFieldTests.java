@@ -27,6 +27,11 @@ package org.orecruncher.dsurround.client.weather.particle;
 
 import org.orecruncher.dsurround.client.weather.wind.Wind;
 import org.orecruncher.dsurround.client.weather.wind.WindAccess;
+import org.orecruncher.dsurround.lib.mc.JavaRandomSource;
+import org.orecruncher.dsurround.lib.mc.Mth;
+import org.orecruncher.dsurround.lib.mc.RandomSource;
+import org.orecruncher.dsurround.lib.random.IRandomizer;
+import org.orecruncher.dsurround.lib.random.Randomizer;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -45,9 +50,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
-import org.orecruncher.lib.random.XorShiftRandom;
-
-import net.minecraft.util.math.MathHelper;
 
 /**
  * Tests for the drops of particle rain and snow: how many there are, where they fall, and when they go. Ported from
@@ -159,7 +161,7 @@ public class PrecipitationFieldTests {
 
 	private static void tick(final PrecipitationField field, final IColumnSource columns, final double x, final double z,
 			final float rainLevel, final Wind wind, final int ticks) {
-		final Random random = new XorShiftRandom(42);
+		final IRandomizer random = Randomizer.create(42);
 		for (int i = 0; i < ticks; i++)
 			field.tick(columns, x, CAMERA_Y, z, rainLevel, 1F, wind, random);
 	}
@@ -175,7 +177,7 @@ public class PrecipitationFieldTests {
 	 */
 	private static Wind steadyWind() {
 		final Wind wind = new Wind();
-		final Random random = new XorShiftRandom(9);
+		final IRandomizer random = Randomizer.create(9);
 		// Long enough to build up most of the way; then no gust is under way
 		for (int i = 0; i < 300; i++) {
 			wind.tick(1F, false, false, 4, random);
@@ -272,8 +274,8 @@ public class PrecipitationFieldTests {
 					continue;
 				final float spin = field.drops().phase[i] * (field.drops().kind[i] == PrecipitationField.DUST
 						? DropRenderer.DUST_SPIN : DropRenderer.SNOW_SPIN);
-				assertEquals(MathHelper.cos(spin), field.drops().spinCos[i], 1e-6F, "drop " + i);
-				assertEquals(MathHelper.sin(spin), field.drops().spinSin[i], 1e-6F, "drop " + i);
+				assertEquals(Mth.cos(spin), field.drops().spinCos[i], 1e-6F, "drop " + i);
+				assertEquals(Mth.sin(spin), field.drops().spinSin[i], 1e-6F, "drop " + i);
 				checked++;
 			}
 		}
@@ -389,7 +391,7 @@ public class PrecipitationFieldTests {
 			}
 		};
 		final PrecipitationField field = new PrecipitationField(1000);
-		final Random random = new XorShiftRandom(42);
+		final IRandomizer random = Randomizer.create(42);
 		int landedOnLow = 0, hitSides = 0;
 		for (int t = 0; t < 200; t++) {
 			field.tick(pillars, 0, CAMERA_Y, 0, 1F, 1F, new Wind(), random);
@@ -402,8 +404,8 @@ public class PrecipitationFieldTests {
 				hitSides++;
 				// Followed on from the gap it was in, moving into a pillar's column, below the pillar's top
 				final double x = field.landingX(i);
-				assertEquals(low, pillars.groundHeight(MathHelper.floor(x), 0), "should start out in the open");
-				assertEquals(tall, pillars.groundHeight(MathHelper.floor(x + field.landingMotionX(i)), 0), "should be moving into a pillar");
+				assertEquals(low, pillars.groundHeight(Mth.floor(x), 0), "should start out in the open");
+				assertEquals(tall, pillars.groundHeight(Mth.floor(x + field.landingMotionX(i)), 0), "should be moving into a pillar");
 				assertTrue(field.landingY(i) <= tall);
 			}
 		}
@@ -443,7 +445,7 @@ public class PrecipitationFieldTests {
 		};
 		final PrecipitationField field = new PrecipitationField(1000);
 		final Wind wind = steadyWind();
-		final Random random = new XorShiftRandom(42);
+		final IRandomizer random = Randomizer.create(42);
 		int blownIn = 0;
 		for (int t = 0; t < 40; t++) {
 			field.tick(pillars, 0, CAMERA_Y, 0, 1F, 1F, wind, random);
@@ -453,8 +455,8 @@ public class PrecipitationFieldTests {
 				blownIn++;
 				assertFalse(field.landingIsSnow(i));
 				final double x = field.landingX(i), z = field.landingZ(i);
-				assertEquals(low, pillars.groundHeight(MathHelper.floor(x), MathHelper.floor(z)), "should start out in the open");
-				assertEquals(tall, pillars.groundHeight(MathHelper.floor(x + field.landingMotionX(i)), MathHelper.floor(z + field.landingMotionZ(i))),
+				assertEquals(low, pillars.groundHeight(Mth.floor(x), Mth.floor(z)), "should start out in the open");
+				assertEquals(tall, pillars.groundHeight(Mth.floor(x + field.landingMotionX(i)), Mth.floor(z + field.landingMotionZ(i))),
 						"should be moving into a pillar");
 				assertTrue(field.landingMotionY(i) < 0F, "falling");
 			}
@@ -524,9 +526,9 @@ public class PrecipitationFieldTests {
 		// A gust doubles the wind; one tick later, rain has gone further toward it than snow has
 		WindAccess.gust(wind, 40, 1F);
 		for (int t = 0; t < 30; t++) {
-			wind.tick(1F, false, false, 4, new XorShiftRandom(t));
+			wind.tick(1F, false, false, 4, Randomizer.create(t));
 		}
-		final Random random = new XorShiftRandom(1);
+		final IRandomizer random = Randomizer.create(1);
 		rain.tick(RAIN_EVERYWHERE, 0, CAMERA_Y, 0, 0F, 1F, wind, random);
 		snow.tick(new Columns(GROUND, Integer.MIN_VALUE, Integer.MIN_VALUE), 0, CAMERA_Y, 0, 0F, 1F, wind, random);
 		assertTrue(meanSpeed(rain) / averageDrift(rain) > meanSpeed(snow) / averageDrift(snow));
@@ -588,7 +590,7 @@ public class PrecipitationFieldTests {
 
 	@Test
 	public void lightRainHasSmallDropsAndADownpourLargeOnes() {
-		final Random random = new XorShiftRandom(21);
+		final IRandomizer random = Randomizer.create(21);
 		float lightTotal = 0F, heavyTotal = 0F;
 		for (int i = 0; i < 1000; i++) {
 			lightTotal += PrecipitationField.rainDropSize(0.1F, random);
@@ -702,7 +704,7 @@ public class PrecipitationFieldTests {
 		final PrecipitationField field = new PrecipitationField(1000);
 		assertTrue(wind.x() < 0F, "the wind blows out of the desert");
 		final Desert desert = new Desert(GROUND, 0, true);
-		final Random random = new XorShiftRandom(42);
+		final IRandomizer random = Randomizer.create(42);
 		boolean sawFading = false;
 		for (int t = 0; t < 60; t++) {
 			field.tick(desert, 0, CAMERA_Y, 0, 1F, 1F, wind, random);
@@ -769,7 +771,7 @@ public class PrecipitationFieldTests {
 		final Slope columns = new Slope(-4, 2);
 		final Wind wind = eastWind(0.5F);
 		final PrecipitationField field = new PrecipitationField(1000);
-		final Random random = new XorShiftRandom(31);
+		final IRandomizer random = Randomizer.create(31);
 		// How much more a puff rose in a tick than its climb allows, from how far it was blown; the turbulence adds
 		// a little either way
 		float worst = Float.NEGATIVE_INFINITY;
@@ -799,7 +801,7 @@ public class PrecipitationFieldTests {
 		int climbing = 0, buried = 0;
 		for (int seed = 1; seed <= 20; seed++) {
 			final PrecipitationField field = new PrecipitationField(1000);
-			final Random random = new XorShiftRandom(seed);
+			final IRandomizer random = Randomizer.create(seed);
 			// Long enough that every puff now has climbed from where it spawned
 			for (int t = 0; t < 30; t++)
 				field.tick(columns, 0, CAMERA_Y, 0, 1F, 1F, wind, random);
@@ -887,7 +889,7 @@ public class PrecipitationFieldTests {
 		final Awning awning = new Awning();
 		final PrecipitationField field = new PrecipitationField(1000);
 		final Wind wind = eastWind(WindAccess.strongest());
-		final Random random = new XorShiftRandom(5);
+		final IRandomizer random = Randomizer.create(5);
 		final ExecutorService stepper = Executors.newSingleThreadExecutor();
 		try {
 			for (int t = 0; t < 40; t++) {
@@ -912,10 +914,10 @@ public class PrecipitationFieldTests {
 
 		// A step held back until let go: until it is finished, it is the other set of drops it moves
 		final List<Runnable> held = new ArrayList<>();
-		field.start(RAIN_EVERYWHERE, 0, CAMERA_Y, 0, 1F, 1F, new Wind(), new XorShiftRandom(1), held::add);
+		field.start(RAIN_EVERYWHERE, 0, CAMERA_Y, 0, 1F, 1F, new Wind(), Randomizer.create(1), held::add);
 		assertTrue(field.isStepping());
 		assertThrows(IllegalStateException.class,
-				() -> field.start(RAIN_EVERYWHERE, 0, CAMERA_Y, 0, 1F, 1F, new Wind(), new XorShiftRandom(1), Runnable::run),
+				() -> field.start(RAIN_EVERYWHERE, 0, CAMERA_Y, 0, 1F, 1F, new Wind(), Randomizer.create(1), Runnable::run),
 				"one step at a time");
 		held.forEach(Runnable::run);
 		assertEquals(count, field.count());
@@ -934,9 +936,7 @@ public class PrecipitationFieldTests {
 		final int count = field.count();
 		final float y = field.drops().y[0];
 
-		final Random broken = new Random() {
-			private static final long serialVersionUID = 1L;
-
+		final RandomSource broken = new JavaRandomSource(new Random()) {
 			@Override
 			public float nextFloat() {
 				throw new IllegalStateException("broken");
@@ -1007,7 +1007,7 @@ public class PrecipitationFieldTests {
 	@Test
 	public void thinningSparesAboutTwoFifthsOfTheDrawing() {
 		// Drops spread evenly over the disc, each with its own random number: how many are drawn at all
-		final Random random = new XorShiftRandom(41);
+		final IRandomizer random = Randomizer.create(41);
 		int drawn = 0;
 		final int n = 20000;
 		for (int i = 0; i < n; i++) {
@@ -1083,7 +1083,7 @@ public class PrecipitationFieldTests {
 	public void densityThinsTheField() {
 		final PrecipitationField full = new PrecipitationField(1000);
 		final PrecipitationField half = new PrecipitationField(1000);
-		final Random random = new XorShiftRandom(5);
+		final IRandomizer random = Randomizer.create(5);
 		for (int t = 0; t < 20; t++) {
 			full.tick(RAIN_EVERYWHERE, 0, CAMERA_Y, 0, 1F, 1F, new Wind(), random);
 			half.tick(RAIN_EVERYWHERE, 0, CAMERA_Y, 0, 1F, 0.5F, new Wind(), random);

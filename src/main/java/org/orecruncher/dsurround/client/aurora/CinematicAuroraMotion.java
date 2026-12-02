@@ -29,6 +29,8 @@ import java.util.List;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.lib.mc.Mth;
+
 /**
  * Where each cinematic ribbon's folds, wave, rays and curl have moved to, frame by frame. Their speeds change through
  * the night, so each frame moves them on by how far they go in the time since the last rather than working it out from
@@ -46,7 +48,6 @@ public final class CinematicAuroraMotion {
 	 * The most time moved on in one frame, in seconds: after a pause or a stall they carry on from where they were
 	 */
 	static final float MAX_STEP = 0.25F;
-	private static final double TWO_PI = 2 * Math.PI;
 
 	private final float[] fold = new float[CinematicAurora.MAX_RIBBONS];
 	private final float[] wave = new float[CinematicAurora.MAX_RIBBONS];
@@ -69,10 +70,10 @@ public final class CinematicAuroraMotion {
 			this.ribbons = list;
 			for (int i = 0; i < n; i++) {
 				final CinematicAurora.Ribbon ribbon = list.get(i);
-				this.fold[i] = wrap(ribbon.foldPhase, TWO_PI);
+				this.fold[i] = wrap(ribbon.foldPhase, Mth.TWO_PI);
 				this.wave[i] = 0F;
 				this.ray[i] = wrap(-ribbon.rayOffset, RAY_WRAP);
-				this.curl[i] = wrap(ribbon.curl.phase, TWO_PI);
+				this.curl[i] = wrap(ribbon.curl.phase, Mth.TWO_PI);
 			}
 			this.lastTime = time;
 		}
@@ -80,10 +81,10 @@ public final class CinematicAuroraMotion {
 		this.lastTime = time;
 		for (int i = 0; i < n; i++) {
 			final CinematicAurora.Ribbon ribbon = list.get(i);
-			this.fold[i] = wrap(this.fold[i] + (double) ribbon.foldSpeed * speed * step, TWO_PI);
+			this.fold[i] = wrap(this.fold[i] + (double) ribbon.foldSpeed * speed * step, Mth.TWO_PI);
 			this.wave[i] = wrap(this.wave[i] + (double) ribbon.waveSpeed * speed * step, ribbon.waveWavelength);
 			this.ray[i] = wrap(this.ray[i] + (double) ribbon.raySpeed * speed * step, RAY_WRAP);
-			this.curl[i] = wrap(this.curl[i] + (double) ribbon.curl.speed * speed * step, TWO_PI);
+			this.curl[i] = wrap(this.curl[i] + (double) ribbon.curl.speed * speed * step, Mth.TWO_PI);
 		}
 	}
 

@@ -29,9 +29,9 @@ package org.orecruncher.dsurround.client.fx.firefly;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Random;
-
 import org.junit.jupiter.api.Test;
+
+import org.orecruncher.dsurround.lib.random.Randomizer;
 
 /**
  * Tests for the fireflies' wandering flight, from the 26.x line's
@@ -49,7 +49,7 @@ public class WanderingFlightTests {
 	@Test
 	public void startsUnderWayAtCruisingSpeed() {
 		for (long seed = 0; seed < 100; seed++) {
-			WanderingFlight flight = new WanderingFlight(SETTINGS, new Random(seed));
+			WanderingFlight flight = new WanderingFlight(SETTINGS, Randomizer.create(seed));
 			double speed = horizontalSpeed(flight);
 			assertTrue(speed >= SETTINGS.minSpeed - 1e-6 && speed <= SETTINGS.maxSpeed + 1e-6, "speed " + speed);
 			assertEquals(0D, flight.yd());
@@ -59,7 +59,7 @@ public class WanderingFlightTests {
 	@Test
 	public void neverFasterThanItsTopSpeed() {
 		for (long seed = 0; seed < 50; seed++) {
-			WanderingFlight flight = new WanderingFlight(SETTINGS, new Random(seed));
+			WanderingFlight flight = new WanderingFlight(SETTINGS, Randomizer.create(seed));
 			for (int age = 0; age < 200; age++) {
 				flight.tick(0, 0, 0, age, 0F, OPEN_AIR);
 				assertTrue(horizontalSpeed(flight) <= SETTINGS.maxSpeed + 1e-6);
@@ -72,7 +72,7 @@ public class WanderingFlightTests {
 		// The velocity only eases toward its target, so it never changes by much in a tick
 		double limit = SETTINGS.steer * 2 * (SETTINGS.maxSpeed + SETTINGS.lift + SETTINGS.bob);
 		for (long seed = 0; seed < 50; seed++) {
-			WanderingFlight flight = new WanderingFlight(SETTINGS, new Random(seed));
+			WanderingFlight flight = new WanderingFlight(SETTINGS, Randomizer.create(seed));
 			for (int age = 0; age < 200; age++) {
 				double xd = flight.xd(), yd = flight.yd(), zd = flight.zd();
 				flight.tick(0, 0, 0, age, 1F, OPEN_AIR);
@@ -87,7 +87,7 @@ public class WanderingFlightTests {
 		// Over a long flight it ends up well short of how far it flew, since its path bends
 		int bent = 0;
 		for (long seed = 0; seed < 50; seed++) {
-			WanderingFlight flight = new WanderingFlight(SETTINGS, new Random(seed));
+			WanderingFlight flight = new WanderingFlight(SETTINGS, Randomizer.create(seed));
 			double x = 0, z = 0, travelled = 0;
 			for (int age = 0; age < 200; age++) {
 				flight.tick(x, 0, z, age, 0F, OPEN_AIR);
@@ -104,7 +104,7 @@ public class WanderingFlightTests {
 	@Test
 	public void climbsAndSinksAsAsked() {
 		for (float climb : new float[]{1F, -1F}) {
-			WanderingFlight flight = new WanderingFlight(SETTINGS, new Random(7));
+			WanderingFlight flight = new WanderingFlight(SETTINGS, Randomizer.create(7));
 			double y = 0;
 			for (int age = 0; age < 100; age++) {
 				flight.tick(0, y, 0, age, climb, OPEN_AIR);
@@ -117,7 +117,7 @@ public class WanderingFlightTests {
 	@Test
 	public void turnsAsideAndLiftsWhenBlocked() {
 		for (long seed = 0; seed < 50; seed++) {
-			WanderingFlight flight = new WanderingFlight(SETTINGS, new Random(seed));
+			WanderingFlight flight = new WanderingFlight(SETTINGS, Randomizer.create(seed));
 			double xd = flight.xd(), zd = flight.zd();
 			flight.tick(0, 0, 0, 0, -1F, (x, y, z) -> true);
 			// Steering away: the change in velocity points back against the way it was going, and up
@@ -131,7 +131,7 @@ public class WanderingFlightTests {
 	@Test
 	public void looksAheadAlongItsPath() {
 		// Only the point it is heading for is blocked: a wall ahead, nothing to the sides or behind
-		WanderingFlight flight = new WanderingFlight(SETTINGS, new Random(3));
+		WanderingFlight flight = new WanderingFlight(SETTINGS, Randomizer.create(3));
 		double[] asked = new double[3];
 		flight.tick(10, 20, 30, 0, 0F, (x, y, z) -> {
 			asked[0] = x;
@@ -146,8 +146,8 @@ public class WanderingFlightTests {
 
 	@Test
 	public void sameSeedSameFlight() {
-		WanderingFlight a = new WanderingFlight(SETTINGS, new Random(42));
-		WanderingFlight b = new WanderingFlight(SETTINGS, new Random(42));
+		WanderingFlight a = new WanderingFlight(SETTINGS, Randomizer.create(42));
+		WanderingFlight b = new WanderingFlight(SETTINGS, Randomizer.create(42));
 		for (int age = 0; age < 100; age++) {
 			a.tick(0, 0, 0, age, 0.5F, OPEN_AIR);
 			b.tick(0, 0, 0, age, 0.5F, OPEN_AIR);

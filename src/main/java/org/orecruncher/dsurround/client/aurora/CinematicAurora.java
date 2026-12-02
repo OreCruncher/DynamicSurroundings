@@ -28,11 +28,13 @@ package org.orecruncher.dsurround.client.aurora;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Random;
 
 import javax.annotation.Nonnull;
 
-import org.orecruncher.lib.random.XorShiftRandom;
+import org.orecruncher.dsurround.lib.mc.Mth;
+import org.orecruncher.dsurround.lib.random.IRandomizer;
+import org.orecruncher.dsurround.lib.random.Mixers;
+import org.orecruncher.dsurround.lib.random.Randomizer;
 
 /**
  * One night's cinematic aurora: the stylized ribbons of photographs and games rather than the real thing. Wide, soft
@@ -83,7 +85,6 @@ public final class CinematicAurora {
 	public static final float CURL_STRETCH = 2.5F;
 	// How far a curl's twist breathes, either way, as a share of it
 	static final float TWIST_BREATH = 0.3F;
-	private static final float TWO_PI = (float) (2 * Math.PI);
 
 	// Apart from the classic aurora's shape, though both come from the night's seed
 	private static final long SALT = 0x63696E65L;
@@ -161,8 +162,8 @@ public final class CinematicAurora {
 		 */
 		public float centerAt(final float along, final float distance, final float fold, final float wave) {
 			return distance + bowAt(along)
-					+ this.foldAmplitude * (float) Math.sin(along * TWO_PI / this.foldWavelength + fold)
-					+ this.waveAmplitude * (float) Math.sin((along - wave) * TWO_PI / this.waveWavelength);
+					+ this.foldAmplitude * (float) Math.sin(along * Mth.TWO_PI / this.foldWavelength + fold)
+					+ this.waveAmplitude * (float) Math.sin((along - wave) * Mth.TWO_PI / this.waveWavelength);
 		}
 
 		/**
@@ -177,7 +178,7 @@ public final class CinematicAurora {
 		 * The steepest its folds together bend it, in kilometers across for each kilometer along
 		 */
 		public float steepest() {
-			return TWO_PI * (this.foldAmplitude / this.foldWavelength + this.waveAmplitude / this.waveWavelength);
+			return Mth.TWO_PI * (this.foldAmplitude / this.foldWavelength + this.waveAmplitude / this.waveWavelength);
 		}
 	}
 
@@ -264,8 +265,8 @@ public final class CinematicAurora {
 	 */
 	@Nonnull
 	public static CinematicAurora create(final long seed) {
-		final Random random = new XorShiftRandom(Aurora.mix(seed ^ SALT));
-		final float heading = random.nextFloat() * TWO_PI;
+		final IRandomizer random = Randomizer.create(Mixers.splitMix64(seed ^ SALT));
+		final float heading = random.nextFloat() * Mth.TWO_PI;
 		final Layout layout = random.nextInt(100) < 35 ? Layout.HORSESHOE : Layout.WAVES;
 		final int count = layout == Layout.HORSESHOE ? 1 + random.nextInt(2) : 2 + random.nextInt(3);
 		// The first ribbon near overhead, the others further out to one side
@@ -273,7 +274,7 @@ public final class CinematicAurora {
 		final float side = random.nextBoolean() ? 1F : -1F;
 		float brightness = range(random, 0.85F, 1.1F);
 
-		final Random curls = new XorShiftRandom(Aurora.mix(seed ^ CURL_SALT));
+		final IRandomizer curls = Randomizer.create(Mixers.splitMix64(seed ^ CURL_SALT));
 		final List<Ribbon> ribbons = new ArrayList<>(count);
 		for (int i = 0; i < count; i++) {
 			final float foldWavelength = range(random, 350F, 800F);
@@ -284,7 +285,7 @@ public final class CinematicAurora {
 					: range(random, -150F, 150F);
 			ribbons.add(new Ribbon(heading + range(random, -0.2F, 0.2F), distance,
 					amplitude(range(random, 0.3F, 0.75F), foldWavelength), foldWavelength,
-					random.nextFloat() * TWO_PI, range(random, 0.01F, 0.03F) * sign(random),
+					random.nextFloat() * Mth.TWO_PI, range(random, 0.01F, 0.03F) * sign(random),
 					amplitude(range(random, 0.1F, 0.3F), waveWavelength), waveWavelength,
 					range(random, 1.5F, 5F) * sign(random), bow, range(random, 2F, 4F), range(random, 110F, 220F),
 					brightness, random.nextFloat() * 1000F, range(random, 0.5F, 2.5F) * sign(random),
@@ -300,12 +301,12 @@ public final class CinematicAurora {
 	 * Small beside the ribbon, and its middle off to one side of the line
 	 */
 	@Nonnull
-	private static Curl curl(@Nonnull final Random random, final int index) {
+	private static Curl curl(@Nonnull final IRandomizer random, final int index) {
 		// Drawn either way, so each ribbon's draws are the same whether or not it curls
 		final boolean curls = random.nextInt(100) < (index == 0 ? FIRST_CURL_CHANCE : CURL_CHANCE);
 		final float radius = range(random, 25F, 60F);
 		final Curl curl = new Curl(range(random, -350F, 350F), range(random, 0.4F, 1F) * sign(random) * radius, radius,
-				range(random, 2F, 3.2F) * sign(random), random.nextFloat() * TWO_PI, range(random, 0.02F, 0.05F));
+				range(random, 2F, 3.2F) * sign(random), random.nextFloat() * Mth.TWO_PI, range(random, 0.02F, 0.05F));
 		return curls ? curl : Curl.NONE;
 	}
 
@@ -326,14 +327,14 @@ public final class CinematicAurora {
 
 	// How far a fold reaches across for it to bend the ribbon at most slope kilometers across for each along
 	private static float amplitude(final float slope, final float wavelength) {
-		return slope * wavelength / TWO_PI;
+		return slope * wavelength / Mth.TWO_PI;
 	}
 
-	private static float range(@Nonnull final Random random, final float low, final float high) {
+	private static float range(@Nonnull final IRandomizer random, final float low, final float high) {
 		return low + random.nextFloat() * (high - low);
 	}
 
-	private static float sign(@Nonnull final Random random) {
+	private static float sign(@Nonnull final IRandomizer random) {
 		return random.nextBoolean() ? 1F : -1F;
 	}
 }

@@ -30,9 +30,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.EnumMap;
-import java.util.Random;
 
 import org.junit.jupiter.api.Test;
+
+import org.orecruncher.dsurround.lib.random.Randomizer;
 
 /**
  * Tests for when fireflies flash, from the 26.x line's
@@ -51,7 +52,7 @@ public class FireflyFlashTests {
 	@Test
 	public void darkBeforeTheFirstFlash() {
 		for (long seed = 0; seed < SEEDS; seed++) {
-			FireflyFlash flash = new FireflyFlash(new Random(seed));
+			FireflyFlash flash = new FireflyFlash(Randomizer.create(seed));
 			float first = flash.pulseStarts()[0];
 			assertTrue(first >= 5F && first <= 25F, "first flash at " + first);
 			for (float t = 0F; t <= first; t += 0.5F)
@@ -62,7 +63,7 @@ public class FireflyFlashTests {
 	@Test
 	public void eachPulseReachesFullBrightness() {
 		for (long seed = 0; seed < SEEDS; seed++) {
-			FireflyFlash flash = new FireflyFlash(new Random(seed));
+			FireflyFlash flash = new FireflyFlash(Randomizer.create(seed));
 			for (float start : flash.pulseStarts())
 				assertEquals(1F, peakNear(flash, start), 0.01F);
 		}
@@ -73,7 +74,7 @@ public class FireflyFlashTests {
 		// A real firefly is dark most of the time: count how much of its life it is more than faintly lit (the
 		// fading tail of each flash counts as lit, so a short-lived double flasher is lit the most)
 		for (long seed = 0; seed < SEEDS; seed++) {
-			FireflyFlash flash = new FireflyFlash(new Random(seed));
+			FireflyFlash flash = new FireflyFlash(Randomizer.create(seed));
 			int lit = 0;
 			for (int t = 0; t < flash.lifetime(); t++)
 				if (flash.brightness(t) > 0.1F)
@@ -86,7 +87,7 @@ public class FireflyFlashTests {
 	@Test
 	public void darkBetweenFlashes() {
 		for (long seed = 0; seed < SEEDS; seed++) {
-			FireflyFlash flash = new FireflyFlash(FireflyFlash.Pattern.SINGLE, new Random(seed));
+			FireflyFlash flash = new FireflyFlash(FireflyFlash.Pattern.SINGLE, Randomizer.create(seed));
 			float[] starts = flash.pulseStarts();
 			for (int i = 1; i < starts.length; i++) {
 				float midway = (starts[i - 1] + starts[i]) / 2F;
@@ -97,7 +98,7 @@ public class FireflyFlashTests {
 
 	@Test
 	public void flashesQuickerThanTheyFade() {
-		FireflyFlash flash = new FireflyFlash(FireflyFlash.Pattern.SINGLE, new Random(1));
+		FireflyFlash flash = new FireflyFlash(FireflyFlash.Pattern.SINGLE, Randomizer.create(1));
 		float start = flash.pulseStarts()[0];
 		// Up to full in 3 ticks; still lit a few ticks after
 		assertEquals(1F, flash.brightness(start + 3F), 1e-4);
@@ -108,7 +109,7 @@ public class FireflyFlashTests {
 	@Test
 	public void doubleFlashesComeInPairs() {
 		for (long seed = 0; seed < SEEDS; seed++) {
-			FireflyFlash flash = new FireflyFlash(FireflyFlash.Pattern.DOUBLE, new Random(seed));
+			FireflyFlash flash = new FireflyFlash(FireflyFlash.Pattern.DOUBLE, Randomizer.create(seed));
 			float[] starts = flash.pulseStarts();
 			assertEquals(0, starts.length % 2);
 			for (int i = 0; i < starts.length; i += 2) {
@@ -123,7 +124,7 @@ public class FireflyFlashTests {
 	public void periodsMatchTheirKind() {
 		for (FireflyFlash.Pattern pattern : FireflyFlash.Pattern.values()) {
 			for (long seed = 0; seed < SEEDS; seed++) {
-				float[] starts = new FireflyFlash(pattern, new Random(seed)).pulseStarts();
+				float[] starts = new FireflyFlash(pattern, Randomizer.create(seed)).pulseStarts();
 				for (int i = pattern.pulses; i < starts.length; i += pattern.pulses) {
 					float period = starts[i] - starts[i - pattern.pulses];
 					assertTrue(period >= pattern.minPeriod - pattern.jitter && period <= pattern.maxPeriod + pattern.jitter,
@@ -138,7 +139,7 @@ public class FireflyFlashTests {
 	@Test
 	public void livesUntilItsLastFlashHasFaded() {
 		for (long seed = 0; seed < SEEDS; seed++) {
-			FireflyFlash flash = new FireflyFlash(new Random(seed));
+			FireflyFlash flash = new FireflyFlash(Randomizer.create(seed));
 			float[] starts = flash.pulseStarts();
 			assertTrue(flash.lifetime() > starts[starts.length - 1]);
 			assertTrue(flash.brightness(flash.lifetime()) < 0.01F, "still lit when it goes");
@@ -147,7 +148,7 @@ public class FireflyFlashTests {
 
 	@Test
 	public void dipsBeforeAFlashAndRisesWhileLit() {
-		FireflyFlash flash = new FireflyFlash(FireflyFlash.Pattern.SINGLE, new Random(5));
+		FireflyFlash flash = new FireflyFlash(FireflyFlash.Pattern.SINGLE, Randomizer.create(5));
 		float start = flash.pulseStarts()[0];
 		assertTrue(flash.climb(start - 3F) < 0F, "no dip before the flash");
 		assertTrue(flash.climb(start + 3F) > 0F, "no rise while lit");
@@ -158,7 +159,7 @@ public class FireflyFlashTests {
 	public void brightnessIsThatOfItsBrightestPulse() {
 		// Only the latest two pulses are looked at: the same as looking at every one
 		for (long seed = 0; seed < SEEDS; seed++) {
-			FireflyFlash flash = new FireflyFlash(new Random(seed));
+			FireflyFlash flash = new FireflyFlash(Randomizer.create(seed));
 			float[] starts = flash.pulseStarts();
 			FireflyFlash.Pattern pattern = flash.pattern();
 			for (float t = 0F; t <= flash.lifetime(); t += 0.25F) {
@@ -180,7 +181,7 @@ public class FireflyFlashTests {
 	public void allKindsAppear() {
 		EnumMap<FireflyFlash.Pattern, Integer> counts = new EnumMap<>(FireflyFlash.Pattern.class);
 		for (long seed = 0; seed < 1000; seed++)
-			counts.merge(new FireflyFlash(new Random(seed)).pattern(), 1, Integer::sum);
+			counts.merge(new FireflyFlash(Randomizer.create(seed)).pattern(), 1, Integer::sum);
 		assertEquals(FireflyFlash.Pattern.values().length, counts.size());
 		// Single flashers are the most common
 		assertTrue(counts.get(FireflyFlash.Pattern.SINGLE) > counts.get(FireflyFlash.Pattern.QUICK));

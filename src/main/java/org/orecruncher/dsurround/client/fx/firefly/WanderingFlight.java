@@ -26,13 +26,14 @@
 
 package org.orecruncher.dsurround.client.fx.firefly;
 
-import java.util.Random;
-
 import javax.annotation.Nonnull;
 
 import net.minecraft.block.Block;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
+
+import org.orecruncher.dsurround.lib.mc.Mth;
+import org.orecruncher.dsurround.lib.mc.RandomSource;
 
 /**
  * A slow, wandering flight, for small flying things like fireflies, from the 26.x line. The heading drifts by a turn
@@ -44,9 +45,6 @@ import net.minecraft.world.IBlockAccess;
  * the velocity it steers; the flier moves by {@link #xd()}, {@link #yd()} and {@link #zd()}.
  */
 public final class WanderingFlight {
-
-	private static final float TWO_PI = (float) (Math.PI * 2D);
-	private static final float HALF_PI = (float) (Math.PI / 2D);
 
 	/**
 	 * How a flight behaves.
@@ -110,7 +108,7 @@ public final class WanderingFlight {
 	private static final float SPEED_SWELL_RATE = 0.11F;
 
 	private final Settings settings;
-	private final Random random;
+	private final RandomSource random;
 	private final float cruiseSpeed;
 	private final float phase;
 	private float heading;
@@ -119,12 +117,12 @@ public final class WanderingFlight {
 	private double yd;
 	private double zd;
 
-	public WanderingFlight(@Nonnull final Settings settings, @Nonnull final Random random) {
+	public WanderingFlight(@Nonnull final Settings settings, @Nonnull final RandomSource random) {
 		this.settings = settings;
 		this.random = random;
 		this.cruiseSpeed = settings.minSpeed + random.nextFloat() * (settings.maxSpeed - settings.minSpeed);
-		this.phase = random.nextFloat() * TWO_PI;
-		this.heading = random.nextFloat() * TWO_PI;
+		this.phase = random.nextFloat() * Mth.TWO_PI;
+		this.heading = random.nextFloat() * Mth.TWO_PI;
 		this.turnRate = (float) random.nextGaussian() * settings.turnWander;
 
 		// Already under way
@@ -157,7 +155,7 @@ public final class WanderingFlight {
 		// Something in the way: turn aside and lift over it
 		final int ahead = s.lookAhead;
 		if (obstacles.isBlocked(x + targetX * ahead, y + targetY * ahead, z + targetZ * ahead)) {
-			this.heading += HALF_PI + this.random.nextFloat() * (float) Math.PI * 0.5F;
+			this.heading += Mth.HALF_PI + this.random.nextFloat() * (float) Math.PI * 0.5F;
 			this.turnRate = 0F;
 			targetX = Math.cos(this.heading) * speed;
 			targetZ = Math.sin(this.heading) * speed;

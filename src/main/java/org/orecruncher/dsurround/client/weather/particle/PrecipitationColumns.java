@@ -27,7 +27,7 @@ package org.orecruncher.dsurround.client.weather.particle;
 
 import java.util.Arrays;
 
-import net.minecraft.util.math.MathHelper;
+import org.orecruncher.dsurround.lib.mc.Mth;
 
 /**
  * The columns around the camera, looked up once a tick: where precipitation stops, what falls, and how it is lit.
@@ -179,7 +179,7 @@ final class PrecipitationColumns {
 	 * How many of the area's rows are looked at again each tick: enough for all of them in {@link #REFRESH_TICKS}
 	 */
 	static int rowsPerTick(final int size) {
-		return Math.max(1, MathHelper.ceil(size / (float) REFRESH_TICKS));
+		return Math.max(1, Mth.ceil(size / (float) REFRESH_TICKS));
 	}
 
 	/**
@@ -297,7 +297,7 @@ final class PrecipitationColumns {
 	 * The column a position is in, or -1 if it is outside the area looked up
 	 */
 	int index(final double x, final double z) {
-		final int bx = MathHelper.floor(x), bz = MathHelper.floor(z);
+		final int bx = Mth.floor(x), bz = Mth.floor(z);
 		final int dx = bx - this.originX;
 		final int dz = bz - this.originZ;
 		if (dz < 0 || dz >= this.size || Math.abs(dx - this.radius) > this.rowReach[dz])

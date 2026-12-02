@@ -30,12 +30,13 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
-import java.util.Random;
 import java.util.Set;
 import java.util.function.IntBinaryOperator;
 
 import org.junit.jupiter.api.Test;
-import org.orecruncher.lib.random.XorShiftRandom;
+
+import org.orecruncher.dsurround.lib.random.IRandomizer;
+import org.orecruncher.dsurround.lib.random.Randomizer;
 
 /**
  * Tests for the color dust takes: the region's loose ground, whatever it blows over. Ported from the 26.x line's
@@ -408,7 +409,7 @@ public class PrecipitationColumnsTests {
 	@Test
 	public void everyPlaceADropCanBeHasItsColumn() {
 		// The camera anywhere in its column, drops anywhere within the radius of it, as the field keeps them
-		final Random random = new XorShiftRandom(7);
+		final IRandomizer random = Randomizer.create(7);
 		for (final int radius : new int[] { 8, 12, 16 }) {
 			final PrecipitationColumns columns = new PrecipitationColumns(radius);
 			columns.update(new Changing(), 0, 70, 0);

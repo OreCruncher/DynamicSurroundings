@@ -31,13 +31,13 @@ import org.lwjgl.opengl.ARBShaderObjects;
 import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.client.shader.Shaders;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
+import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.lib.gfx.shaders.ShaderProgram;
 
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -153,16 +153,16 @@ public final class FrostRenderer {
 			final double camX, final double camY, final double camZ) {
 		// Fully frosted, the frost is the same all over, so one quad does: a window frosts fully on cold nights
 		final boolean uniform = isUniform(face);
-		final int cellsU = uniform ? 1 : Math.max(1, MathHelper.ceil((float) (face.u1 - face.u0) / CELL));
-		final int cellsV = uniform ? 1 : Math.max(1, MathHelper.ceil((face.v1 - face.v0) / CELL));
+		final int cellsU = uniform ? 1 : Math.max(1, Mth.ceil((float) (face.u1 - face.u0) / CELL));
+		final int cellsV = uniform ? 1 : Math.max(1, Mth.ceil((face.v1 - face.v0) / CELL));
 		final double stepU = (face.u1 - face.u0) / cellsU;
 		final float stepV = (face.v1 - face.v0) / cellsV;
 		// The texture's origin: on a whole number of its repeats, and moved along by an amount of the window's own, so
 		// windows side by side don't show the same frost
 		final boolean alongX = face.side.getAxis() == EnumFacing.Axis.Z;
 		final int blockU = alongX ? face.x : face.z;
-		final float originU = TEXTURE_BLOCKS * MathHelper.floor(blockU / TEXTURE_BLOCKS);
-		final float originV = TEXTURE_BLOCKS * MathHelper.floor(face.y / TEXTURE_BLOCKS);
+		final float originU = TEXTURE_BLOCKS * Mth.floor(blockU / TEXTURE_BLOCKS);
+		final float originV = TEXTURE_BLOCKS * Mth.floor(face.y / TEXTURE_BLOCKS);
 		final int planeBlock = alongX ? face.z : face.x;
 		final float offsetU = shift(planeBlock, face.side.getHorizontalIndex());
 		final float offsetV = shift(planeBlock, face.side.getHorizontalIndex() + 4);
@@ -207,8 +207,8 @@ public final class FrostRenderer {
 	static float grown(@Nonnull final FrostFace face, final double u, final float v) {
 		final float across = (float) Math.min(u - face.edgeU0, face.edgeU1 - u);
 		final float edge = Math.min(across, Math.min((v - face.edgeV0) * BOTTOM_NEARER, face.edgeV1 - v));
-		final float edgeness = 1F - MathHelper.clamp(edge / FrostFaces.EDGE_REACH, 0F, 1F);
-		return MathHelper.clamp(
+		final float edgeness = 1F - Mth.clamp(edge / FrostFaces.EDGE_REACH, 0F, 1F);
+		return Mth.clamp(
 				face.shown * (1F + EDGE_AHEAD * edgeness) - MIDDLE_BEHIND * (1F - edgeness) * (1F - face.shown), 0F,
 				1F);
 	}

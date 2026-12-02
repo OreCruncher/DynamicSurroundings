@@ -36,10 +36,11 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+
+import org.orecruncher.dsurround.lib.mc.Mth;
 
 /**
  * How open to the weather a place is, 0 to 1: all of it out under the open sky, none in a cave or a building. The
@@ -98,7 +99,7 @@ public final class Shelter {
 	 * How open a place with the given sky light is, before what is overhead is looked at
 	 */
 	static float exposure(final int skyLight) {
-		return MathHelper.clamp((skyLight - MIN_SKY_LIGHT) / SKY_LIGHT_RANGE, 0F, 1F);
+		return Mth.clamp((skyLight - MIN_SKY_LIGHT) / SKY_LIGHT_RANGE, 0F, 1F);
 	}
 
 	/**

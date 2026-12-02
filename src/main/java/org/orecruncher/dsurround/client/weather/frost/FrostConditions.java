@@ -28,7 +28,8 @@ package org.orecruncher.dsurround.client.weather.frost;
 import javax.annotation.Nonnull;
 
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.math.MathHelper;
+
+import org.orecruncher.dsurround.lib.mc.Mth;
 
 /**
  * How much frost a window has, 0 to 1. Ported from the 26.x line. Frost follows the cold: none at a temperature of
@@ -40,8 +41,6 @@ import net.minecraft.util.math.MathHelper;
  * minutes, as frost creeps in and melts away.
  */
 public final class FrostConditions {
-
-	private static final float TWO_PI = (float) (Math.PI * 2D);
 
 	// The temperatures, as the game's (a snowy plain is 0, a plain 0.8), between which frost comes on
 	static final float NO_FROST_TEMPERATURE = 0.3F;
@@ -80,7 +79,7 @@ public final class FrostConditions {
 	 * @param timeOfDay the game's celestial angle, 0 to 1, with 0 at noon
 	 */
 	static float night(final float timeOfDay) {
-		return 0.5F + 0.5F * MathHelper.cos(TWO_PI * (timeOfDay - COLDEST));
+		return 0.5F + 0.5F * Mth.cos(Mth.TWO_PI * (timeOfDay - COLDEST));
 	}
 
 	/**
@@ -90,11 +89,11 @@ public final class FrostConditions {
 	 * @param timeOfDay the game's celestial angle, 0 to 1, with 0 at noon
 	 */
 	static float sunX(final float timeOfDay) {
-		return -MathHelper.sin(TWO_PI * timeOfDay);
+		return -Mth.sin(Mth.TWO_PI * timeOfDay);
 	}
 
 	static float sunY(final float timeOfDay) {
-		return MathHelper.cos(TWO_PI * timeOfDay);
+		return Mth.cos(Mth.TWO_PI * timeOfDay);
 	}
 
 	/**
@@ -135,12 +134,12 @@ public final class FrostConditions {
 		if (coldness <= 0F)
 			return 0F;
 		// The colder, the more of the night's frost lasts through the day
-		final float dayShare = MathHelper.clamp((coldness - DAY_COLDNESS) / (BITTER_COLD - DAY_COLDNESS), 0F, 1F)
+		final float dayShare = Mth.clamp((coldness - DAY_COLDNESS) / (BITTER_COLD - DAY_COLDNESS), 0F, 1F)
 				* AFTERNOON_SHARE;
-		final float time = lerp(night(timeOfDay), dayShare, 1F);
-		float frost = Math.min(coldness, 1F) * time * lerp(skyShare, SHELTERED_SHARE, 1F);
+		final float time = Mth.lerp(night(timeOfDay), dayShare, 1F);
+		float frost = Math.min(coldness, 1F) * time * Mth.lerp(skyShare, SHELTERED_SHARE, 1F);
 		frost *= 1F - SUN_MELT * sunOn(face, timeOfDay) * clearSky * skyShare;
-		return MathHelper.clamp(frost, 0F, 1F);
+		return Mth.clamp(frost, 0F, 1F);
 	}
 
 	/**
@@ -150,9 +149,5 @@ public final class FrostConditions {
 		if (shown < target)
 			return Math.min(target, shown + GROW_PER_TICK);
 		return Math.max(target, shown - MELT_PER_TICK);
-	}
-
-	static float lerp(final float t, final float a, final float b) {
-		return a + t * (b - a);
 	}
 }

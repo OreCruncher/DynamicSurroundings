@@ -25,7 +25,7 @@
 
 package org.orecruncher.dsurround.client.weather.wind;
 
-import net.minecraft.util.math.MathHelper;
+import org.orecruncher.dsurround.lib.mc.Mth;
 
 /**
  * How loud the wind's loops play for the wind there is, from the 26.x line: biome sounds marked {@code followsWind}
@@ -72,7 +72,7 @@ public final class WindSounds {
 		final float share = Math.max(speed, 0F) / Wind.speedOfPercent(100);
 		final float scale = share <= 1F ? CALM_FLOOR + (1F - CALM_FLOOR) * share
 				: Math.min(1F + (share - 1F) * BEYOND_RATE, LOUDEST);
-		return scale * (SHELTERED + (1F - SHELTERED) * MathHelper.clamp(exposure, 0F, 1F));
+		return scale * (SHELTERED + (1F - SHELTERED) * Mth.clamp(exposure, 0F, 1F));
 	}
 
 	/**

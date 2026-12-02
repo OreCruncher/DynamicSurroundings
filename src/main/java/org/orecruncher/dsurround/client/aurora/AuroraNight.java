@@ -25,11 +25,11 @@
 
 package org.orecruncher.dsurround.client.aurora;
 
-import java.util.Random;
-
 import javax.annotation.Nonnull;
 
-import org.orecruncher.lib.random.XorShiftRandom;
+import org.orecruncher.dsurround.lib.random.IRandomizer;
+import org.orecruncher.dsurround.lib.random.Mixers;
+import org.orecruncher.dsurround.lib.random.Randomizer;
 
 /**
  * How active a night's aurora is through the night: the part of the 26.x line's realistic aurora the cinematic one
@@ -99,7 +99,7 @@ public final class AuroraNight {
 	 */
 	@Nonnull
 	public static AuroraNight of(final long seed, final int stormChance) {
-		final Random random = new XorShiftRandom(Aurora.mix(seed ^ ACTIVITY_SALT));
+		final IRandomizer random = Randomizer.create(Mixers.splitMix64(seed ^ ACTIVITY_SALT));
 		final Activity activity;
 		if (random.nextInt(100) < stormChance) {
 			activity = Activity.STORM;
@@ -107,7 +107,7 @@ public final class AuroraNight {
 			final int roll = random.nextInt(100);
 			activity = roll < 40 ? Activity.QUIET : roll < 80 ? Activity.MODERATE : Activity.ACTIVE;
 		}
-		final Random timeline = new XorShiftRandom(Aurora.mix(seed ^ TIMELINE_SALT));
+		final IRandomizer timeline = Randomizer.create(Mixers.splitMix64(seed ^ TIMELINE_SALT));
 		final float onset = 0.3F + timeline.nextFloat() * 0.3F;
 		final float peakLength = 0.1F + timeline.nextFloat() * 0.1F;
 		return new AuroraNight(activity, onset, peakLength);

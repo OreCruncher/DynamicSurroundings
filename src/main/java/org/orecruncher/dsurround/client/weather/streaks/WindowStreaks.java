@@ -25,9 +25,8 @@
 
 package org.orecruncher.dsurround.client.weather.streaks;
 
-import java.util.Random;
-
-import net.minecraft.util.math.MathHelper;
+import org.orecruncher.dsurround.lib.mc.Mth;
+import org.orecruncher.dsurround.lib.mc.RandomSource;
 
 /**
  * Rain drops running down windows (ported from the 26.x line): each a bead on the outside of the glass that clings for
@@ -142,7 +141,7 @@ public final class WindowStreaks {
 	 * @param light    its packed light
 	 */
 	public void add(final double x, final double y, final double z, final byte face, final double bottom,
-			final boolean dripsOff, final float size, final int light, final Random random) {
+			final boolean dripsOff, final float size, final int light, final RandomSource random) {
 		if (this.count == this.capacity)
 			return;
 		final int i = this.count++;
@@ -154,7 +153,7 @@ public final class WindowStreaks {
 		this.bottom[i] = (float) Math.min(bottom, y);
 		this.face[i] = face;
 		this.dripsOff[i] = dripsOff;
-		this.size[i] = MathHelper.clamp(size, 0F, 1F);
+		this.size[i] = Mth.clamp(size, 0F, 1F);
 		this.pause[i] = FIRST_PAUSE_MIN + (int) ((1F - this.size[i]) * FIRST_PAUSE_MIN)
 				+ random.nextInt(FIRST_PAUSE_RANGE);
 		this.runLeft[i] = RUN_MIN + random.nextFloat() * RUN_RANGE;
@@ -170,7 +169,7 @@ public final class WindowStreaks {
 	 *
 	 * @param dripper told where drops drip off
 	 */
-	public void tick(final Random random, final Dripper dripper) {
+	public void tick(final RandomSource random, final Dripper dripper) {
 		int i = 0;
 		while (i < this.count) {
 			if (++this.age[i] >= this.lifetime[i]) {
@@ -233,6 +232,6 @@ public final class WindowStreaks {
 	}
 
 	static float fadeFor(final float age, final int lifetime) {
-		return MathHelper.clamp(Math.min(age / FADE_IN, (lifetime - age) / FADE_OUT), 0F, 1F);
+		return Mth.clamp(Math.min(age / FADE_IN, (lifetime - age) / FADE_OUT), 0F, 1F);
 	}
 }

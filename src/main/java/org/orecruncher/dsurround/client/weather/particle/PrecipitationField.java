@@ -26,12 +26,11 @@
 package org.orecruncher.dsurround.client.weather.particle;
 
 import org.orecruncher.dsurround.client.weather.wind.Wind;
-import java.util.Random;
+import org.orecruncher.dsurround.lib.mc.Mth;
+import org.orecruncher.dsurround.lib.mc.RandomSource;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
-
-import net.minecraft.util.math.MathHelper;
 
 /**
  * The rain drops, snowflakes and dust falling or blowing around the camera. How many there are follows the rain
@@ -138,8 +137,6 @@ public final class PrecipitationField {
 	 * splashes are as dense at any range (see {@link #forArea}).
 	 */
 	public static final int MAX_LANDINGS = 128;
-
-	static final float TWO_PI = (float) (Math.PI * 2);
 
 	// What a step leaves for the world to settle, on the thread that may read it (see finish): a rain drop, snowflake
 	// or puff carried below the top of the column it moved into, to take cover if it is in open air there; or one
@@ -417,7 +414,7 @@ public final class PrecipitationField {
 	 * @param density   the share of the drops the storm calls for that there are, 0 to 1: fewer, for slower machines
 	 * @param wind      carries the drops sideways; ticked before this
 	 */
-	public void tick(IColumnSource source, double cameraX, double cameraY, double cameraZ, float rainLevel, float density, Wind wind, Random random) {
+	public void tick(IColumnSource source, double cameraX, double cameraY, double cameraZ, float rainLevel, float density, Wind wind, RandomSource random) {
 		this.start(source, cameraX, cameraY, cameraZ, rainLevel, density, wind, random, Runnable::run);
 		this.finish(source);
 	}
@@ -432,10 +429,10 @@ public final class PrecipitationField {
 	 * @throws IllegalStateException if a step is under way
 	 */
 	public void start(IColumnSource source, double cameraX, double cameraY, double cameraZ, float rainLevel, float density, Wind wind,
-					  Random random, Executor executor) {
+					  RandomSource random, Executor executor) {
 		if (this.step != null)
 			throw new IllegalStateException("A step is under way");
-		this.columns.refresh(source, MathHelper.floor(cameraX), MathHelper.floor(cameraY), MathHelper.floor(cameraZ));
+		this.columns.refresh(source, Mth.floor(cameraX), Mth.floor(cameraY), Mth.floor(cameraZ));
 		final Wind.Snapshot now = wind.snapshot();
 		this.step = CompletableFuture.runAsync(() -> this.step(cameraX, cameraY, cameraZ, rainLevel, density, now, random), executor);
 	}
@@ -497,7 +494,7 @@ public final class PrecipitationField {
 
 	// The step itself: on the executor's thread, reading the drops drawn, the columns and the wind as it was, writing
 	// only the next drops, the landings and the questions
-	private void step(double cameraX, double cameraY, double cameraZ, float rainLevel, float density, Wind.Snapshot wind, Random random) {
+	private void step(double cameraX, double cameraY, double cameraZ, float rainLevel, float density, Wind.Snapshot wind, RandomSource random) {
 		this.landings = 0;
 		this.questions = 0;
 		this.stepCameraY = cameraY;
@@ -556,8 +553,8 @@ public final class PrecipitationField {
 		if (d.kind[i] == SNOW) {
 			d.phase[i] += SNOW_SWAY_RATE;
 			turned(d, i);
-			d.x[i] += MathHelper.sin(d.phase[i]) * SNOW_SWAY;
-			d.z[i] += MathHelper.cos(d.phase[i] * 0.7F) * SNOW_SWAY;
+			d.x[i] += Mth.sin(d.phase[i]) * SNOW_SWAY;
+			d.z[i] += Mth.cos(d.phase[i] * 0.7F) * SNOW_SWAY;
 		}
 
 		int column = this.inCylinder(d, i, cameraX, cameraZ);
@@ -598,10 +595,10 @@ public final class PrecipitationField {
 	 * @return false if it settled (soon after it leaves the dust), was stopped by a wall, or left the cylinder
 	 */
 	private boolean moveDust(Drops d, int i, double cameraX, double cameraY, double cameraZ) {
-		float before = MathHelper.sin(d.phase[i]);
+		float before = Mth.sin(d.phase[i]);
 		d.phase[i] += DUST_TURBULENCE_RATE;
 		turned(d, i);
-		d.y[i] += (MathHelper.sin(d.phase[i]) - before) * DUST_TURBULENCE_HEIGHT;
+		d.y[i] += (Mth.sin(d.phase[i]) - before) * DUST_TURBULENCE_HEIGHT;
 
 		int column = this.inCylinder(d, i, cameraX, cameraZ);
 		if (column < 0 || d.age[i] >= d.lifetime[i])
@@ -617,7 +614,7 @@ public final class PrecipitationField {
 			return movedColumn(d, i) && this.ask(i, TAKE_COVER, 0);
 		float target = Math.max(floor, Math.min(this.groundAhead(d, i), floor + DUST_LOOKAHEAD_CLIMB));
 		if (d.y[i] < target) {
-			float along = MathHelper.sqrt(d.windX[i] * d.windX[i] + d.windZ[i] * d.windZ[i]);
+			float along = Mth.sqrt(d.windX[i] * d.windX[i] + d.windZ[i] * d.windZ[i]);
 			d.y[i] += Math.min((target - d.y[i]) * DUST_RISE_RATE, Math.max(along * DUST_MAX_CLIMB, DUST_MIN_RISE));
 		}
 		if (d.y[i] <= cameraY - BELOW || d.y[i] > cameraY + ABOVE)
@@ -652,7 +649,7 @@ public final class PrecipitationField {
 	 * Whether a drop moved into another column this tick, rather than the ground rising under it
 	 */
 	private static boolean movedColumn(Drops d, int i) {
-		return MathHelper.floor(d.prevX[i]) != MathHelper.floor(d.x[i]) || MathHelper.floor(d.prevZ[i]) != MathHelper.floor(d.z[i]);
+		return Mth.floor(d.prevX[i]) != Mth.floor(d.x[i]) || Mth.floor(d.prevZ[i]) != Mth.floor(d.z[i]);
 	}
 
 	/**
@@ -680,7 +677,7 @@ public final class PrecipitationField {
 	 * that isn't goes, landing where it reached something if it is rain or snow.
 	 */
 	private void answer(IColumnSource source, Drops d, int i, byte question, int ground) {
-		int bx = MathHelper.floor(d.x[i]), by = MathHelper.floor(d.y[i]), bz = MathHelper.floor(d.z[i]);
+		int bx = Mth.floor(d.x[i]), by = Mth.floor(d.y[i]), bz = Mth.floor(d.z[i]);
 		boolean lands = d.kind[i] != DUST;
 		boolean open = source.isOpen(bx, by, bz);
 		if (question == TAKE_COVER) {
@@ -713,10 +710,10 @@ public final class PrecipitationField {
 		d.light[i] = source.light(bx, by, bz);
 	}
 
-	private void spawn(Drops d, double cameraX, double cameraY, double cameraZ, float rainLevel, float density, Wind.Snapshot wind, Random random) {
+	private void spawn(Drops d, double cameraX, double cameraY, double cameraZ, float rainLevel, float density, Wind.Snapshot wind, RandomSource random) {
 		// As many as the storm calls for over the part of the area each falls in, so the drops are as dense at the
 		// edge of the rain as in the middle of it, and no tries are spent where nothing falls
-		final float level = MathHelper.clamp(rainLevel, 0F, 1F) * MathHelper.clamp(density, 0F, 1F);
+		final float level = Mth.clamp(rainLevel, 0F, 1F) * Mth.clamp(density, 0F, 1F);
 		int fallingWanted = (int) (this.capacity * level * this.columns.fallingShare());
 		int dustWanted = (int) (this.capacity * DUST_SHARE * level * this.columns.dustShare());
 		int fallingNeeded = Math.max(0, fallingWanted - (d.count - d.dustCount));
@@ -725,10 +722,10 @@ public final class PrecipitationField {
 		// A try can miss (a dry column, or ground above the cylinder), so allow a few more tries than drops
 		for (int tries = toAdd * 2; tries > 0 && toAdd > 0; tries--) {
 			// Even over the disc's area, not bunched at its center
-			float angle = random.nextFloat() * TWO_PI;
-			float r = this.radius * MathHelper.sqrt(random.nextFloat());
-			double px = cameraX + MathHelper.cos(angle) * r;
-			double pz = cameraZ + MathHelper.sin(angle) * r;
+			float angle = random.nextFloat() * Mth.TWO_PI;
+			float r = this.radius * Mth.sqrt(random.nextFloat());
+			double px = cameraX + Mth.cos(angle) * r;
+			double pz = cameraZ + Mth.sin(angle) * r;
 			int column = this.columns.index(px, pz);
 			if (column < 0)
 				continue;
@@ -781,7 +778,7 @@ public final class PrecipitationField {
 			float carried = windAt(wind, (float) (px - cameraX), (float) (pz - cameraZ)) * d.drift[i];
 			d.windX[i] = wind.x() * carried;
 			d.windZ[i] = wind.z() * carried;
-			d.phase[i] = random.nextFloat() * TWO_PI;
+			d.phase[i] = random.nextFloat() * Mth.TWO_PI;
 			turned(d, i);
 			d.thinning[i] = random.nextFloat();
 			d.age[i] = 0;
@@ -795,17 +792,17 @@ public final class PrecipitationField {
 	 * The size of a new rain drop, 0 to 1, for a storm of the given strength. The spread is the sum of two random
 	 * numbers, so sizes near the storm's own are the most likely.
 	 */
-	static float rainDropSize(float rainLevel, Random random) {
-		final float center = RAIN_SIZE_BASE + RAIN_SIZE_PER_LEVEL * MathHelper.clamp(rainLevel, 0F, 1F);
+	static float rainDropSize(float rainLevel, RandomSource random) {
+		final float center = RAIN_SIZE_BASE + RAIN_SIZE_PER_LEVEL * Mth.clamp(rainLevel, 0F, 1F);
 		final float spread = (random.nextFloat() + random.nextFloat() - 1F) * RAIN_SIZE_SPREAD;
-		return MathHelper.clamp(center + spread, 0F, 1F);
+		return Mth.clamp(center + spread, 0F, 1F);
 	}
 
 	/**
 	 * How big a rain drop is, 0 to 1. Taken from how fast it falls, which follows from its size and doesn't change.
 	 */
 	static float rainSize(Drops d, int i) {
-		return MathHelper.clamp((d.speed[i] - RAIN_SPEED_MIN) / RAIN_SPEED_RANGE, 0F, 1F);
+		return Mth.clamp((d.speed[i] - RAIN_SPEED_MIN) / RAIN_SPEED_RANGE, 0F, 1F);
 	}
 
 	/**
@@ -859,8 +856,8 @@ public final class PrecipitationField {
 	 */
 	private static void turned(Drops d, int i) {
 		float spin = d.phase[i] * (d.kind[i] == DUST ? DropRenderer.DUST_SPIN : DropRenderer.SNOW_SPIN);
-		d.spinCos[i] = MathHelper.cos(spin);
-		d.spinSin[i] = MathHelper.sin(spin);
+		d.spinCos[i] = Mth.cos(spin);
+		d.spinSin[i] = Mth.sin(spin);
 	}
 
 	// Moves the last drop into the gap, so the drops stay packed at the front of the arrays
@@ -878,7 +875,7 @@ public final class PrecipitationField {
 	 * small and a few are large.
 	 */
 	static float snowSize(Drops d, int i) {
-		final float fraction = MathHelper.clamp((d.speed[i] - SNOW_SPEED_MIN) / SNOW_SPEED_RANGE, 0F, 1F);
+		final float fraction = Mth.clamp((d.speed[i] - SNOW_SPEED_MIN) / SNOW_SPEED_RANGE, 0F, 1F);
 		return fraction * fraction;
 	}
 
@@ -887,7 +884,7 @@ public final class PrecipitationField {
 	 * are carried a little further by the wind.
 	 */
 	static float dustSize(Drops d, int i) {
-		return MathHelper.clamp((d.drift[i] - MIN_DRIFT) / DRIFT_RANGE, 0F, 1F);
+		return Mth.clamp((d.drift[i] - MIN_DRIFT) / DRIFT_RANGE, 0F, 1F);
 	}
 
 	/**
@@ -908,7 +905,7 @@ public final class PrecipitationField {
 		if (kind == SNOW)
 			fade = Math.min(1F, age / SNOW_FADE_IN);
 		else if (kind == DUST)
-			fade = MathHelper.clamp(Math.min(age, lifetime - age) / DUST_FADE, 0F, 1F);
+			fade = Mth.clamp(Math.min(age, lifetime - age) / DUST_FADE, 0F, 1F);
 		else
 			fade = Math.min(1F, age / RAIN_FADE_IN);
 		// Under cover it fades out as it drifts in
@@ -921,7 +918,7 @@ public final class PrecipitationField {
 	 * How much of a drop is left, 1 to 0, after this many ticks under cover, out of the ticks it lasts there
 	 */
 	static float coverFade(float ticks, int lasts) {
-		return MathHelper.clamp(1F - ticks / lasts, 0F, 1F);
+		return Mth.clamp(1F - ticks / lasts, 0F, 1F);
 	}
 
 	/**

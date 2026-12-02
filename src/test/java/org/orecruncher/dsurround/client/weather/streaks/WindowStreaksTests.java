@@ -31,10 +31,11 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 import org.junit.jupiter.api.Test;
-import org.orecruncher.lib.random.XorShiftRandom;
+
+import org.orecruncher.dsurround.lib.random.IRandomizer;
+import org.orecruncher.dsurround.lib.random.Randomizer;
 
 /**
  * Tests for the rain drops running down windows: how they cling and run, where they stop, and how their trails dry.
@@ -46,14 +47,14 @@ public class WindowStreaksTests {
 
 	private static WindowStreaks oneDrop(double y, double bottom, float size) {
 		final WindowStreaks streaks = new WindowStreaks(10);
-		streaks.add(10, y, 4.5, WindowStreaks.FACE_WEST, bottom, false, size, 0xF000F0, new XorShiftRandom(3));
+		streaks.add(10, y, 4.5, WindowStreaks.FACE_WEST, bottom, false, size, 0xF000F0, Randomizer.create(3));
 		return streaks;
 	}
 
 	@Test
 	public void clingsAtFirstThenRuns() {
 		final WindowStreaks streaks = oneDrop(70.8, 68.06, 0.5F);
-		final Random random = new XorShiftRandom(5);
+		final IRandomizer random = Randomizer.create(5);
 		// However it was picked, it clings for at least the shortest first pause
 		for (int t = 0; t < WindowStreaks.FIRST_PAUSE_MIN; t++) {
 			streaks.tick(random, NO_DRIPS);
@@ -67,7 +68,7 @@ public class WindowStreaksTests {
 	@Test
 	public void runsInRushesWithPausesBetween() {
 		final WindowStreaks streaks = oneDrop(75.5, 64.06, 1F);
-		final Random random = new XorShiftRandom(7);
+		final IRandomizer random = Randomizer.create(7);
 		int moving = 0, still = 0;
 		float last = streaks.y[0];
 		for (int t = 0; t < 200 && streaks.count() > 0; t++) {
@@ -89,7 +90,7 @@ public class WindowStreaksTests {
 	public void ontoAFrameItRunsOffAndFades() {
 		// Just above the bottom: it reaches it on its first run
 		final WindowStreaks streaks = oneDrop(68.2, 68.06, 1F);
-		final Random random = new XorShiftRandom(9);
+		final IRandomizer random = Randomizer.create(9);
 		int reachedAt = -1, goneAt = -1;
 		for (int t = 0; t < WindowStreaks.MAX_LIFETIME; t++) {
 			streaks.tick(random, NO_DRIPS);
@@ -108,8 +109,8 @@ public class WindowStreaksTests {
 	@Test
 	public void overOpenAirItDripsOffTheEdgeAndIsGone() {
 		final WindowStreaks streaks = new WindowStreaks(10);
-		streaks.add(10, 68.2, 4.5, WindowStreaks.FACE_WEST, 68.01, true, 1F, 0xF000F0, new XorShiftRandom(3));
-		final Random random = new XorShiftRandom(9);
+		streaks.add(10, 68.2, 4.5, WindowStreaks.FACE_WEST, 68.01, true, 1F, 0xF000F0, Randomizer.create(3));
+		final IRandomizer random = Randomizer.create(9);
 		final List<double[]> drips = new ArrayList<>();
 		for (int t = 0; t < WindowStreaks.MAX_LIFETIME && streaks.count() > 0; t++) {
 			streaks.tick(random, (x, y, z) -> drips.add(new double[] { x, y, z }));
@@ -128,14 +129,14 @@ public class WindowStreaksTests {
 	public void aDropStartingBelowTheBottomStaysWhereItIs() {
 		final WindowStreaks streaks = oneDrop(68.0, 68.06, 1F);
 		assertEquals(68.0F, streaks.bottom[0], 1e-5F);
-		streaks.tick(new XorShiftRandom(1), NO_DRIPS);
+		streaks.tick(Randomizer.create(1), NO_DRIPS);
 		assertEquals(68.0F, streaks.y[0], 1e-5F);
 	}
 
 	@Test
 	public void theTrailDriesFromTheTopDownAndNeverBelowTheBead() {
 		final WindowStreaks streaks = oneDrop(75.5, 64.06, 1F);
-		final Random random = new XorShiftRandom(11);
+		final IRandomizer random = Randomizer.create(11);
 		float longest = 0F;
 		for (int t = 0; t < 150; t++) {
 			float before = streaks.trailTop[0];
@@ -150,7 +151,7 @@ public class WindowStreaksTests {
 	@Test
 	public void liesJustOffTheGlass() {
 		final WindowStreaks streaks = new WindowStreaks(10);
-		final Random random = new XorShiftRandom(13);
+		final IRandomizer random = Randomizer.create(13);
 		streaks.add(10, 70.5, 4.5, WindowStreaks.FACE_WEST, 68, false, 0.5F, 0, random);
 		streaks.add(3.5, 70.5, 8, WindowStreaks.FACE_SOUTH, 68, false, 0.5F, 0, random);
 		assertTrue(streaks.x[0] < 10F && streaks.x[0] > 10F - 0.02F);
@@ -170,7 +171,7 @@ public class WindowStreaksTests {
 	@Test
 	public void aFullSetLeavesOutTheRestAndClearingEmptiesIt() {
 		final WindowStreaks streaks = new WindowStreaks(5);
-		final Random random = new XorShiftRandom(15);
+		final IRandomizer random = Randomizer.create(15);
 		for (int i = 0; i < 10; i++)
 			streaks.add(i, 70, 0, WindowStreaks.FACE_NORTH, 68, false, 0.5F, 0, random);
 		assertEquals(5, streaks.count());

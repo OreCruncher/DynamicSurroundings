@@ -26,9 +26,9 @@
 
 package org.orecruncher.dsurround.client.fx.firefly;
 
-import java.util.Random;
-
 import javax.annotation.Nonnull;
+
+import org.orecruncher.dsurround.lib.mc.RandomSource;
 
 /**
  * When a firefly flashes, from the 26.x line. Like real fireflies, it is dark most of the time and gives short
@@ -79,7 +79,7 @@ public final class FireflyFlash {
 			this.weight = weight;
 		}
 
-		static Pattern pick(@Nonnull final Random random) {
+		static Pattern pick(@Nonnull final RandomSource random) {
 			int total = 0;
 			for (final Pattern p : values())
 				total += p.weight;
@@ -105,11 +105,11 @@ public final class FireflyFlash {
 	private final float[] pulseStarts;
 	private final int lifetime;
 
-	public FireflyFlash(@Nonnull final Random random) {
+	public FireflyFlash(@Nonnull final RandomSource random) {
 		this(Pattern.pick(random), random);
 	}
 
-	public FireflyFlash(@Nonnull final Pattern pattern, @Nonnull final Random random) {
+	public FireflyFlash(@Nonnull final Pattern pattern, @Nonnull final RandomSource random) {
 		this.pattern = pattern;
 
 		final int flashes = pattern.minFlashes + random.nextInt(pattern.maxFlashes - pattern.minFlashes + 1);

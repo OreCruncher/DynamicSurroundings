@@ -25,20 +25,19 @@
 
 package org.orecruncher.dsurround.client.weather.particle;
 
-import java.util.Random;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.client.weather.Windows;
 import org.orecruncher.dsurround.client.weather.streaks.RayWalk;
+import org.orecruncher.dsurround.lib.mc.Mth;
+import org.orecruncher.dsurround.lib.mc.RandomSource;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.IBlockAccess;
@@ -87,7 +86,7 @@ public final class Landings {
 	 */
 	public void land(@Nonnull final IBlockAccess blocks, @Nonnull final PrecipitationField field,
 			@Nonnull final SnowFlecks flecks, final int particleSetting, final boolean snowOnSides,
-			@Nullable final WindowHit windows, @Nonnull final Random random) {
+			@Nullable final WindowHit windows, @Nonnull final RandomSource random) {
 		if (particleSetting >= 2)
 			return;
 		final int landings = particleSetting == 1 ? field.landings() / 2 : field.landings();
@@ -123,8 +122,8 @@ public final class Landings {
 	 */
 	void snowLanded(@Nonnull final IBlockAccess blocks, final double x, final int ground, final double z,
 			final float size, final float variant, final int light, @Nonnull final SnowFlecks flecks,
-			@Nonnull final Random random) {
-		final BlockPos pos = this.landingPos.setPos(MathHelper.floor(x), ground - 1, MathHelper.floor(z));
+			@Nonnull final RandomSource random) {
+		final BlockPos pos = this.landingPos.setPos(Mth.floor(x), ground - 1, Mth.floor(z));
 		final IBlockState state = blocks.getBlockState(pos);
 		if (state.getMaterial().isLiquid() || isHot(state) || isSnow(state))
 			return;
@@ -142,7 +141,7 @@ public final class Landings {
 	 */
 	void snowBlownIn(@Nonnull final IBlockAccess blocks, final double x, final double y, final double z,
 			final float mx, final float my, final float mz, final float size, final float variant,
-			final boolean sides, @Nonnull final SnowFlecks flecks, @Nonnull final Random random) {
+			final boolean sides, @Nonnull final SnowFlecks flecks, @Nonnull final RandomSource random) {
 		final RayTraceResult hit = RayWalk.trace(blocks, new Vec3d(x, y, z), mx, my, mz, BLOWN_IN_REACH);
 		if (hit == null)
 			return;

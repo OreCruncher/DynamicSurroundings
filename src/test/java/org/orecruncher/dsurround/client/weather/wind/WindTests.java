@@ -26,15 +26,14 @@
 package org.orecruncher.dsurround.client.weather.wind;
 
 import org.orecruncher.dsurround.client.weather.particle.PrecipitationField;
+import org.orecruncher.dsurround.lib.random.IRandomizer;
+import org.orecruncher.dsurround.lib.random.Randomizer;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Random;
-
 import org.junit.jupiter.api.Test;
-import org.orecruncher.lib.random.XorShiftRandom;
 
 /**
  * Tests for the wind that slants rain and snow: its strength, its direction, and its gusts. Ported from the 26.x
@@ -44,7 +43,7 @@ public class WindTests {
 
 	private static Wind blow(final float rainLevel, final boolean thundering, final long day, final int ticks) {
 		final Wind wind = new Wind();
-		final Random random = new XorShiftRandom(11);
+		final IRandomizer random = Randomizer.create(11);
 		for (int i = 0; i < ticks; i++)
 			wind.tick(rainLevel, thundering, false, day, random);
 		return wind;
@@ -70,7 +69,7 @@ public class WindTests {
 	@Test
 	public void dustStormsBlowHardest() {
 		final Wind wind = new Wind();
-		final Random random = new XorShiftRandom(11);
+		final IRandomizer random = Randomizer.create(11);
 		for (int i = 0; i < 500; i++)
 			wind.tick(1F, false, true, 1, random);
 		assertEquals(Wind.MAX_SPEED * Wind.DUST_FACTOR, wind.speed(), 0.01F);
@@ -97,20 +96,20 @@ public class WindTests {
 		// The wandering is each player's own, but only a little in the first ticks
 		final Wind a = new Wind();
 		final Wind b = new Wind();
-		a.tick(1F, false, false, 12, new XorShiftRandom(1));
-		b.tick(1F, false, false, 12, new XorShiftRandom(2));
+		a.tick(1F, false, false, 12, Randomizer.create(1));
+		b.tick(1F, false, false, 12, Randomizer.create(2));
 		assertEquals(a.directionX(), b.directionX(), 0.01F);
 		assertEquals(a.directionZ(), b.directionZ(), 0.01F);
 
 		final Wind other = new Wind();
-		other.tick(1F, false, false, 13, new XorShiftRandom(1));
+		other.tick(1F, false, false, 13, Randomizer.create(1));
 		assertNotEquals(a.directionX(), other.directionX(), 0.01F);
 	}
 
 	@Test
 	public void theDirectionWandersSlowly() {
 		final Wind wind = new Wind();
-		final Random random = new XorShiftRandom(5);
+		final IRandomizer random = Randomizer.create(5);
 		wind.tick(1F, false, false, 3, random);
 		final float x = wind.directionX(), z = wind.directionZ();
 		for (int i = 0; i < 20; i++)
@@ -123,7 +122,7 @@ public class WindTests {
 	@Test
 	public void gustsComeAndGo() {
 		final Wind wind = new Wind();
-		final Random random = new XorShiftRandom(8);
+		final IRandomizer random = Randomizer.create(8);
 		boolean sawGust = false, sawCalm = false;
 		for (int i = 0; i < 2000; i++) {
 			wind.tick(1F, false, false, 1, random);
@@ -146,7 +145,7 @@ public class WindTests {
 		assertEquals(1F, wind.gustFactor(0F, 0F));
 
 		// Half way through passing the upwind edge it is at its height there, and hasn't reached downwind
-		final Random random = new XorShiftRandom(3);
+		final IRandomizer random = Randomizer.create(3);
 		for (int i = 0; i < 10; i++)
 			wind.tick(1F, false, false, 1, random);
 		assertEquals(2F, wind.gustFactor(upwind, 0F), 1e-4F);
@@ -165,7 +164,7 @@ public class WindTests {
 		final Wind wind = new Wind();
 		wind.set(0.6F, 0.2F, 1);
 		wind.gust(20, 1F);
-		final Random random = new XorShiftRandom(3);
+		final IRandomizer random = Randomizer.create(3);
 		// Through a whole gust, and the calm after it
 		final int ticks = (int) Math.ceil(20 + 2F * Wind.DEFAULT_REACH / Wind.GUST_TRAVEL) + 5;
 		for (int t = 0; t < ticks; t++) {
@@ -208,7 +207,7 @@ public class WindTests {
 		wind.setReach(24F);
 		wind.gust(20, 1F);
 		// Its front sets out from the edge of the wider range, and is still under way when it reaches the far side
-		final Random random = new XorShiftRandom(3);
+		final IRandomizer random = Randomizer.create(3);
 		for (int i = 0; i < 10; i++)
 			wind.tick(1F, false, false, 1, random);
 		assertEquals(2F, wind.gustFactor(-24F, 0F), 1e-4F);
@@ -238,7 +237,7 @@ public class WindTests {
 		final Wind wind = new Wind();
 		wind.setSpeed(0.4F);
 		wind.setBearing(90F);
-		final Random random = new XorShiftRandom(17);
+		final IRandomizer random = Randomizer.create(17);
 		// A light storm would ease the speed down, the direction would wander, and a new day turn it: none of them do
 		for (int i = 0; i < 400; i++)
 			wind.tick(0.2F, false, false, i < 200 ? 1 : 2, random);
@@ -251,7 +250,7 @@ public class WindTests {
 	public void speedAndDirectionAreSetApart() {
 		final Wind wind = new Wind();
 		wind.setBearing(180F);
-		final Random random = new XorShiftRandom(19);
+		final IRandomizer random = Randomizer.create(19);
 		for (int i = 0; i < 300; i++)
 			wind.tick(1F, false, false, 1, random);
 		assertTrue(wind.isBearingSet() && !wind.isSpeedSet());
@@ -264,7 +263,7 @@ public class WindTests {
 		wind.setSpeed(0.6F);
 		wind.clearSet();
 		assertFalse(wind.isSet());
-		final Random random = new XorShiftRandom(23);
+		final IRandomizer random = Randomizer.create(23);
 		for (int i = 0; i < 500; i++)
 			wind.tick(1F, false, false, 1, random);
 		assertEquals(Wind.MAX_SPEED, wind.speed(), 0.01F, "eased back to the storm's");

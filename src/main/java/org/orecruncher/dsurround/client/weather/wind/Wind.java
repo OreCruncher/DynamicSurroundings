@@ -28,9 +28,10 @@ package org.orecruncher.dsurround.client.weather.wind;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Random;
 
-import net.minecraft.util.math.MathHelper;
+import org.orecruncher.dsurround.lib.mc.Mth;
+import org.orecruncher.dsurround.lib.mc.RandomSource;
+import org.orecruncher.dsurround.lib.random.Mixers;
 
 /**
  * The wind that slants falling rain and snow. It blows steadily, from a direction that wanders slowly, and harder the
@@ -83,8 +84,6 @@ public final class Wind {
 	 */
 	static final float DEFAULT_REACH = 12F;
 
-	static final float PI = (float) Math.PI;
-
 	private float reach = DEFAULT_REACH;
 	// Set by command, held until cleared, or NaN for none: the speed, and the angle it blows toward
 	private float speedSet = Float.NaN;
@@ -128,8 +127,8 @@ public final class Wind {
 	}
 
 	private void updateVector() {
-		this.directionX = MathHelper.cos(this.angle);
-		this.directionZ = MathHelper.sin(this.angle);
+		this.directionX = Mth.cos(this.angle);
+		this.directionZ = Mth.sin(this.angle);
 		this.x = this.directionX * this.speed;
 		this.z = this.directionZ * this.speed;
 	}
@@ -139,7 +138,7 @@ public final class Wind {
 	 * for every player in a world. The wind starts each day from it, and the clouds' upper wind follows it.
 	 */
 	public static float dayAngle(long day) {
-		return splitMix64(day ^ WIND_SALT) / (float) Long.MAX_VALUE * PI;
+		return Mixers.splitMix64(day ^ WIND_SALT) / (float) Long.MAX_VALUE * Mth.PI;
 	}
 
 	public float speed() {
@@ -179,7 +178,7 @@ public final class Wind {
 	 * @param dusty       whether the storm is raising dust where the camera is
 	 * @param day         the day number, which sets the direction the wind starts from
 	 */
-	public void tick(float rainLevel, boolean thundering, boolean dusty, long day, Random random) {
+	public void tick(float rainLevel, boolean thundering, boolean dusty, long day, RandomSource random) {
 		if (!Float.isNaN(this.angleSet)) {
 			// Held where it was set: neither the day's direction nor wandering
 			this.day = day;
@@ -190,7 +189,7 @@ public final class Wind {
 				this.day = day;
 				this.angle = dayAngle(day);
 			}
-			this.wander = MathHelper.clamp(this.wander + (random.nextFloat() * 2F - 1F) * WANDER_CHANGE, -MAX_WANDER, MAX_WANDER);
+			this.wander = Mth.clamp(this.wander + (random.nextFloat() * 2F - 1F) * WANDER_CHANGE, -MAX_WANDER, MAX_WANDER);
 			this.angle += this.wander;
 		}
 
@@ -209,7 +208,7 @@ public final class Wind {
 		this.tickGust(random);
 	}
 
-	private void tickGust(Random random) {
+	private void tickGust(RandomSource random) {
 		if (this.gustTicks > 0) {
 			// Over once its front has crossed the whole area and its tail has passed the far side
 			if (++this.gustAge > this.gustTicks + 2F * this.reach / GUST_TRAVEL) {
@@ -237,7 +236,7 @@ public final class Wind {
 		final float passing = this.gustAge + partialTick - arrives;
 		if (passing <= 0F || passing >= this.gustTicks)
 			return 1F;
-		final float envelope = MathHelper.sin(PI * passing / this.gustTicks);
+		final float envelope = Mth.sin(Mth.PI * passing / this.gustTicks);
 		return 1F + this.gustPower * envelope * envelope;
 	}
 
@@ -248,7 +247,7 @@ public final class Wind {
 	public Snapshot snapshot() {
 		return new Snapshot(this.x, this.z, this.directionX, this.directionZ,
 				this.gustTicks == 0 ? 0F : this.gustAge - this.reach / GUST_TRAVEL, this.gustTicks,
-				this.gustTicks == 0 ? 0F : PI / this.gustTicks, this.gustPower);
+				this.gustTicks == 0 ? 0F : Mth.PI / this.gustTicks, this.gustPower);
 	}
 
 	/**
@@ -310,7 +309,7 @@ public final class Wind {
 			final float passing = this.gustStart - along * INVERSE_TRAVEL;
 			if (passing <= 0F || passing >= this.gustTicks)
 				return 1F;
-			final float envelope = MathHelper.sin(passing * this.gustScale);
+			final float envelope = Mth.sin(passing * this.gustScale);
 			return 1F + this.gustPower * envelope * envelope;
 		}
 	}
@@ -417,17 +416,6 @@ public final class Wind {
 	 */
 	public void setReach(float reach) {
 		this.reach = reach;
-	}
-
-	/**
-	 * Output number {@code index} (counting from 0) of SplitMix64 started from a seed of 0, worked out directly: the
-	 * 26.x line's Mixers.splitMix64. Gives well-spread seeds from consecutive numbers, such as day numbers.
-	 */
-	static long splitMix64(final long index) {
-		long z = (index + 1) * 0x9E3779B97F4A7C15L;
-		z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
-		z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
-		return z ^ (z >>> 31);
 	}
 
 	/**

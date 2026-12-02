@@ -25,11 +25,10 @@
 
 package org.orecruncher.dsurround.client.weather.particle;
 
-import java.util.Random;
-
 import javax.annotation.Nonnull;
 
-import net.minecraft.util.math.MathHelper;
+import org.orecruncher.dsurround.lib.mc.Mth;
+import org.orecruncher.dsurround.lib.mc.RandomSource;
 
 /**
  * Where snowflakes landed, from the 26.x line: each lies flat where it came down, as the flake it fell as, for a
@@ -59,8 +58,6 @@ public final class SnowFlecks {
 	// Just off the surface, and a little apart from each other, so neither the surface nor other flecks show through
 	static final float LIFT = 0.006F;
 	static final float LIFT_RANGE = 0.004F;
-
-	private static final float TWO_PI = (float) (Math.PI * 2D);
 
 	private final int capacity;
 	final double[] x, z;
@@ -106,7 +103,7 @@ public final class SnowFlecks {
 	 * @param light    its packed light
 	 */
 	public void add(final double x, final double surfaceY, final double z, final float size, final float variant,
-			final int light, @Nonnull final Random random) {
+			final int light, @Nonnull final RandomSource random) {
 		add(x, surfaceY, z, FACE_TOP, size, variant, light, random);
 	}
 
@@ -118,18 +115,18 @@ public final class SnowFlecks {
 	 * @param face the face (see {@link #FACE_TOP})
 	 */
 	public void add(final double x, final double y, final double z, final byte face, final float size,
-			final float variant, final int light, @Nonnull final Random random) {
+			final float variant, final int light, @Nonnull final RandomSource random) {
 		if (this.count == this.capacity)
 			return;
 		final int i = this.count++;
-		final float angle = random.nextFloat() * TWO_PI;
+		final float angle = random.nextFloat() * Mth.TWO_PI;
 		final float lift = LIFT + random.nextFloat() * LIFT_RANGE;
 		this.x[i] = x + normalX(face) * lift;
 		this.y[i] = (float) y + (face == FACE_TOP ? lift : 0F);
 		this.z[i] = z + normalZ(face) * lift;
 		this.face[i] = face;
-		this.turnCos[i] = MathHelper.cos(angle);
-		this.turnSin[i] = MathHelper.sin(angle);
+		this.turnCos[i] = Mth.cos(angle);
+		this.turnSin[i] = Mth.sin(angle);
 		this.size[i] = size;
 		this.variant[i] = variant;
 		this.age[i] = 0;
@@ -187,7 +184,7 @@ public final class SnowFlecks {
 		if (age >= lifetime)
 			return 0F;
 		final float melting = (age / lifetime - WHOLE_SHARE) / (1F - WHOLE_SHARE);
-		return 1F - MathHelper.clamp(melting, 0F, 1F);
+		return 1F - Mth.clamp(melting, 0F, 1F);
 	}
 
 	/**

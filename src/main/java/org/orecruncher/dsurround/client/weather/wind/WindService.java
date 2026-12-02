@@ -26,7 +26,6 @@
 package org.orecruncher.dsurround.client.weather.wind;
 
 import java.util.Locale;
-import java.util.Random;
 
 import javax.annotation.Nonnull;
 
@@ -38,8 +37,9 @@ import org.orecruncher.dsurround.capabilities.season.PrecipitationType;
 import org.orecruncher.dsurround.client.weather.Weather;
 import org.orecruncher.dsurround.client.weather.particle.PrecipitationField;
 import org.orecruncher.dsurround.event.DiagnosticEvent;
+import org.orecruncher.dsurround.lib.random.IRandomizer;
+import org.orecruncher.dsurround.lib.random.Randomizer;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
-import org.orecruncher.lib.random.XorShiftRandom;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
@@ -64,7 +64,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public final class WindService {
 
 	private static final Wind WIND = new Wind();
-	private static final Random RANDOM = new XorShiftRandom();
+	private static final IRandomizer RANDOM = Randomizer.current();
 	private static boolean still = true;
 	// The steady wind as a percent of a full storm's, whether that is a storm wind, and how loud wind loops play
 	private static int percent;

@@ -38,9 +38,10 @@ import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GLAllocation;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+
+import org.orecruncher.dsurround.lib.mc.Mth;
 
 /**
  * Draws a {@link PrecipitationField}: rain as thin streaks along the way each drop falls, turned toward the camera,
@@ -150,7 +151,7 @@ final class DropRenderer {
 		final int r = (int) (red * 255F) & 0xFF;
 		final int g = (int) (green * 255F) & 0xFF;
 		final int b = (int) (blue * 255F) & 0xFF;
-		final int a = (int) (MathHelper.clamp(alpha, 0F, 1F) * 255F) & 0xFF;
+		final int a = (int) (Mth.clamp(alpha, 0F, 1F) * 255F) & 0xFF;
 		return LITTLE_ENDIAN ? a << 24 | b << 16 | g << 8 | r : r << 24 | g << 16 | b << 8 | a;
 	}
 
@@ -219,7 +220,7 @@ final class DropRenderer {
 		final float margin = Math.max(rainLength(1F), SNOW_MIN_HALF_SIZE + SNOW_HALF_SIZE_RANGE) + BEHIND_SPARE;
 		// How much further each snowflake has turned since its last tick: the same for all, so worked out once
 		final float snowTurn = partialTick * PrecipitationField.SNOW_SWAY_RATE * SNOW_SPIN;
-		final float snowCos = MathHelper.cos(snowTurn), snowSin = MathHelper.sin(snowTurn);
+		final float snowCos = Mth.cos(snowTurn), snowSin = Mth.sin(snowTurn);
 		final float rainRed = rainColor.red, rainGreen = rainColor.green, rainBlue = rainColor.blue;
 		// A streak's tail is clear
 		final int rainTail = color(rainRed, rainGreen, rainBlue, 0F);
@@ -239,9 +240,9 @@ final class DropRenderer {
 			if (!view.sees(x, y, z, margin))
 				continue;
 			final byte kind = (byte) r[at + PackedDrops.KIND];
-			final float distance = MathHelper.sqrt(x * x + z * z);
+			final float distance = Mth.sqrt(x * x + z * z);
 			final float fade = PrecipitationField.fade(kind, r[at + PackedDrops.AGE], r[at + PackedDrops.LIFETIME],
-					r[at + PackedDrops.COVERED], partialTick) * MathHelper.clamp((radius - distance) / EDGE_FADE, 0F, 1F)
+					r[at + PackedDrops.COVERED], partialTick) * Mth.clamp((radius - distance) / EDGE_FADE, 0F, 1F)
 					* thinned(r[at + PackedDrops.THINNING], distance, radius);
 			if (fade <= 0F)
 				continue;
@@ -275,7 +276,7 @@ final class DropRenderer {
 				float sx = vy * z - vz * y, sy = vz * x - vx * z, sz = vx * y - vy * x;
 				final float across = sx * sx + sy * sy + sz * sz;
 				if (across > 1.0E-6F) {
-					final float scale = halfWidth / MathHelper.sqrt(across);
+					final float scale = halfWidth / Mth.sqrt(across);
 					sx *= scale;
 					sy *= scale;
 					sz *= scale;
@@ -366,7 +367,7 @@ final class DropRenderer {
 	 */
 	static float shareDrawn(final float distance, final float radius) {
 		final float from = radius * THIN_FROM_SHARE;
-		final float across = MathHelper.clamp((distance - from) / (radius - from), 0F, 1F);
+		final float across = Mth.clamp((distance - from) / (radius - from), 0F, 1F);
 		return 1F + (THIN_KEEP_AT_EDGE - 1F) * across;
 	}
 
@@ -375,7 +376,7 @@ final class DropRenderer {
 	 * there are drawn whole, those over it not at all, and those near it fade
 	 */
 	static float thinned(final float thinning, final float distance, final float radius) {
-		return MathHelper.clamp((shareDrawn(distance, radius) - thinning) / THIN_FADE + 1F, 0F, 1F);
+		return Mth.clamp((shareDrawn(distance, radius) - thinning) / THIN_FADE + 1F, 0F, 1F);
 	}
 
 	/**

@@ -27,15 +27,13 @@ package org.orecruncher.dsurround.client.weather.particle;
 
 import org.orecruncher.dsurround.client.weather.wind.Wind;
 import org.orecruncher.dsurround.client.weather.wind.WindAccess;
+import org.orecruncher.dsurround.lib.mc.Mth;
+import org.orecruncher.dsurround.lib.random.IRandomizer;
+import org.orecruncher.dsurround.lib.random.Randomizer;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Random;
-
 import org.junit.jupiter.api.Test;
-import org.orecruncher.lib.random.XorShiftRandom;
-
-import net.minecraft.util.math.MathHelper;
 
 /**
  * Tests for drops carried in under an overhang: they drift on in a little way, out of the wind, fading, and land
@@ -103,7 +101,7 @@ public class PrecipitationCoverTests {
 
 	private static Wind steadyWind() {
 		final Wind wind = new Wind();
-		final Random random = new XorShiftRandom(9);
+		final IRandomizer random = Randomizer.create(9);
 		for (int i = 0; i < 300; i++)
 			wind.tick(1F, false, false, 4, random);
 		WindAccess.gust(wind, 0, 0F);
@@ -122,7 +120,7 @@ public class PrecipitationCoverTests {
 	 */
 	private static int run(final PrecipitationField field, final Overhang roof, final Wind wind, final int ticks,
 			final int lasts) {
-		final Random random = new XorShiftRandom(42);
+		final IRandomizer random = Randomizer.create(42);
 		int coveredTicks = 0;
 		for (int t = 0; t < ticks; t++) {
 			field.tick(roof, 0, CAMERA_Y, 0, 1F, 1F, wind, random);
@@ -130,7 +128,7 @@ public class PrecipitationCoverTests {
 				if (field.drops().covered[i] == 0)
 					continue;
 				coveredTicks++;
-				final int x = MathHelper.floor(field.drops().x[i]), z = MathHelper.floor(field.drops().z[i]);
+				final int x = Mth.floor(field.drops().x[i]), z = Mth.floor(field.drops().z[i]);
 				assertTrue(roof.roofed(x, z), "under cover but not under the roof");
 				assertTrue(field.drops().y[i] < ROOF_BOTTOM, "under cover but above the roof's underside");
 				assertTrue(field.drops().covered[i] <= lasts, "lasted too long under cover");
@@ -172,7 +170,7 @@ public class PrecipitationCoverTests {
 		final Wind wind = steadyWind();
 		final Overhang roof = overhang(PrecipitationKind.RAIN, wind);
 		final PrecipitationField field = new PrecipitationField(2000);
-		final Random random = new XorShiftRandom(42);
+		final IRandomizer random = Randomizer.create(42);
 		for (int t = 0; t < 100; t++) {
 			field.tick(roof, 0, CAMERA_Y, 0, 1F, 1F, new Wind(), random);
 			for (int i = 0; i < field.count(); i++)
@@ -185,14 +183,14 @@ public class PrecipitationCoverTests {
 		final Wind wind = steadyWind();
 		final Overhang roof = overhang(PrecipitationKind.SNOW, wind);
 		final PrecipitationField field = new PrecipitationField(2000);
-		final Random random = new XorShiftRandom(42);
+		final IRandomizer random = Randomizer.create(42);
 		int underCover = 0;
 		for (int t = 0; t < 300; t++) {
 			field.tick(roof, 0, CAMERA_Y, 0, 1F, 1F, wind, random);
 			for (int i = 0; i < field.landings(); i++) {
 				if (!field.landingBlownIn(i))
 					continue;
-				final int x = MathHelper.floor(field.landingX(i)), z = MathHelper.floor(field.landingZ(i));
+				final int x = Mth.floor(field.landingX(i)), z = Mth.floor(field.landingZ(i));
 				// Followed on from where it was, under the roof, near the ground and coming down onto it
 				if (roof.roofed(x, z) && field.landingY(i) < GROUND + 1) {
 					assertTrue(field.landingMotionY(i) < 0F);

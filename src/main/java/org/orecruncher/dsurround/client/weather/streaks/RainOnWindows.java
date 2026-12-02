@@ -25,7 +25,6 @@
 
 package org.orecruncher.dsurround.client.weather.streaks;
 
-import java.util.Random;
 import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
@@ -35,12 +34,13 @@ import org.orecruncher.dsurround.client.weather.Windows;
 import org.orecruncher.dsurround.client.weather.particle.IColumnSource;
 import org.orecruncher.dsurround.client.weather.particle.PrecipitationKind;
 import org.orecruncher.dsurround.client.weather.wind.Wind;
+import org.orecruncher.dsurround.lib.mc.Mth;
+import org.orecruncher.dsurround.lib.mc.RandomSource;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.IBlockAccess;
@@ -88,17 +88,17 @@ public final class RainOnWindows {
 	 */
 	public void seedWindows(@Nonnull final World world, @Nonnull final IColumnSource columns, final double cameraX,
 			final double cameraY, final double cameraZ, final float rainLevel, @Nonnull final Wind wind,
-			@Nonnull final WindowStreaks streaks, @Nonnull final Random random) {
+			@Nonnull final WindowStreaks streaks, @Nonnull final RandomSource random) {
 		if (rainLevel <= 0F)
 			return;
-		final float windShare = MathHelper.clamp(wind.speed() / Wind.speedOfPercent(100), 0F, 1F);
+		final float windShare = Mth.clamp(wind.speed() / Wind.speedOfPercent(100), 0F, 1F);
 		final float wanted = WINDOW_SEED_TRIES * Math.min(rainLevel, 1F)
 				* (WINDOW_SEED_CALM_SHARE + windShare * (1F - WINDOW_SEED_CALM_SHARE));
 		final int tries = tries(wanted, random.nextFloat());
 		for (int t = 0; t < tries; t++) {
-			final int x = MathHelper.floor(cameraX) + random.nextInt(WINDOW_SEED_RADIUS * 2 + 1) - WINDOW_SEED_RADIUS;
-			final int z = MathHelper.floor(cameraZ) + random.nextInt(WINDOW_SEED_RADIUS * 2 + 1) - WINDOW_SEED_RADIUS;
-			final BlockPos window = findWindow(world, x, MathHelper.floor(cameraY), z);
+			final int x = Mth.floor(cameraX) + random.nextInt(WINDOW_SEED_RADIUS * 2 + 1) - WINDOW_SEED_RADIUS;
+			final int z = Mth.floor(cameraZ) + random.nextInt(WINDOW_SEED_RADIUS * 2 + 1) - WINDOW_SEED_RADIUS;
+			final BlockPos window = findWindow(world, x, Mth.floor(cameraY), z);
 			if (window == null)
 				continue;
 			final EnumFacing side = windwardFace(wind.directionX(), wind.directionZ(), windShare, random.nextFloat(),
@@ -176,7 +176,7 @@ public final class RainOnWindows {
 	 */
 	static void startStreak(@Nonnull final World world, @Nonnull final BlockPos window,
 			@Nonnull final EnumFacing side, @Nonnull final Vec3d at, final float size,
-			@Nonnull final WindowStreaks streaks, @Nonnull final Random random) {
+			@Nonnull final WindowStreaks streaks, @Nonnull final RandomSource random) {
 		// Down the glass to where it ends: a drop runs down a window of several blocks, then drips off its bottom edge
 		// or runs onto what is below
 		final int bottomY = window.getY() - glassBelow(world, window, side, at, Windows::isWindow);

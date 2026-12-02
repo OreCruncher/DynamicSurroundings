@@ -25,11 +25,12 @@
 
 package org.orecruncher.dsurround.client.aurora;
 
-import java.util.Random;
-
 import javax.annotation.Nonnull;
 
-import org.orecruncher.lib.random.XorShiftRandom;
+import org.orecruncher.dsurround.lib.mc.Mth;
+import org.orecruncher.dsurround.lib.random.IRandomizer;
+import org.orecruncher.dsurround.lib.random.Mixers;
+import org.orecruncher.dsurround.lib.random.Randomizer;
 
 /**
  * One night's aurora: its colors and the shape of its curtains. Everything is drawn from the night's seed, so everyone
@@ -64,8 +65,6 @@ public final class Aurora {
 	private static final float RIPPLE_SPEED = 0.5F;
 	// How quickly the folds drift
 	private static final float FOLD_DRIFT = 0.04F;
-	private static final float PI = (float) Math.PI;
-	private static final float TWO_PI = 2F * PI;
 
 	public final long seed;
 	public final AuroraPalette palette;
@@ -88,7 +87,7 @@ public final class Aurora {
 	// Where in the shader's pattern it starts, so each night's rays differ
 	public final float textureOffset;
 
-	private Aurora(final long seed, @Nonnull final Random random, final int maxBands) {
+	private Aurora(final long seed, @Nonnull final IRandomizer random, final int maxBands) {
 		this.seed = seed;
 		this.palette = AuroraPalette.PALETTES.get(random.nextInt(AuroraPalette.PALETTES.size()));
 		this.heading = range(random, -MAX_HEADING, MAX_HEADING);
@@ -99,12 +98,12 @@ public final class Aurora {
 		this.bands = 1 + random.nextInt(Math.max(1, Math.min(3, maxBands)));
 		this.foldAmount = range(random, 0.15F, 0.45F);
 		this.foldFrequency = range(random, 0.75F, 1.75F);
-		this.phase = random.nextFloat() * TWO_PI;
+		this.phase = random.nextFloat() * Mth.TWO_PI;
 		this.brightness = BRIGHTNESS_LEVELS[random.nextInt(BRIGHTNESS_LEVELS.length)];
 		this.textureOffset = random.nextFloat() * 1000F;
 	}
 
-	private static float range(@Nonnull final Random random, final float low, final float high) {
+	private static float range(@Nonnull final IRandomizer random, final float low, final float high) {
 		return low + random.nextFloat() * (high - low);
 	}
 
@@ -115,15 +114,7 @@ public final class Aurora {
 	 */
 	@Nonnull
 	public static Aurora create(final long seed, final int maxBands) {
-		return new Aurora(seed, new XorShiftRandom(mix(seed)), maxBands);
-	}
-
-	// SplitMix64's finalizer: nearby seeds (the next night's) give unrelated shapes
-	static long mix(final long seed) {
-		long z = seed + 0x9E3779B97F4A7C15L;
-		z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
-		z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
-		return z ^ (z >>> 31);
+		return new Aurora(seed, Randomizer.create(Mixers.splitMix64(seed)), maxBands);
 	}
 
 	/**
@@ -137,9 +128,9 @@ public final class Aurora {
 		final float along = s * this.length * 0.5F;
 		final float bandPhase = this.phase + band * 1.7F;
 		final float fold = this.foldAmount
-				* (float) Math.sin(s * PI * this.foldFrequency + bandPhase + time * FOLD_DRIFT);
+				* (float) Math.sin(s * Mth.PI * this.foldFrequency + bandPhase + time * FOLD_DRIFT);
 		final float ripple = RIPPLE_AMOUNT
-				* (float) Math.sin(along * TWO_PI / RIPPLE_WAVELENGTH - time * RIPPLE_SPEED + bandPhase);
+				* (float) Math.sin(along * Mth.TWO_PI / RIPPLE_WAVELENGTH - time * RIPPLE_SPEED + bandPhase);
 		final float offset = this.distance + band * BAND_SPACING + fold + ripple;
 		place(along, offset, this.altitude + band * BAND_RISE, out);
 	}

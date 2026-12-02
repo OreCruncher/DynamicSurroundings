@@ -26,7 +26,6 @@
 package org.orecruncher.dsurround.client.weather.streaks;
 
 import java.util.Locale;
-import java.util.Random;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -40,9 +39,10 @@ import org.orecruncher.dsurround.client.weather.particle.RainColor;
 import org.orecruncher.dsurround.client.weather.particle.WorldColumns;
 import org.orecruncher.dsurround.client.weather.wind.WindService;
 import org.orecruncher.dsurround.event.DiagnosticEvent;
+import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
+import org.orecruncher.dsurround.lib.random.Randomizer;
 import org.orecruncher.dsurround.profiling.RenderTimers;
-import org.orecruncher.lib.random.XorShiftRandom;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BufferBuilder;
@@ -54,7 +54,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
@@ -93,7 +92,6 @@ public final class WindowRain {
 	private static final WindowStreaks STREAKS = new WindowStreaks(MAX_WINDOW_STREAKS);
 	private static final RainOnWindows SEEDER = new RainOnWindows();
 	private static final WorldColumns COLUMNS = new WorldColumns();
-	private static final Random RANDOM = new XorShiftRandom();
 	@Nullable
 	private static World world;
 	// Drawn this frame before the weather, so not again at the end of it
@@ -125,14 +123,14 @@ public final class WindowRain {
 			COLUMNS.setWorld(current);
 		}
 		if (STREAKS.count() > 0)
-			STREAKS.tick(RANDOM, (x, y, z) -> current.spawnParticle(EnumParticleTypes.DRIP_WATER, x,
+			STREAKS.tick(Randomizer.forThisThread(), (x, y, z) -> current.spawnParticle(EnumParticleTypes.DRIP_WATER, x,
 					y - DRIP_BELOW_EDGE, z, 0D, 0D, 0D));
 		final IDimensionInfo info = CapabilityDimensionInfo.getCapability(current);
 		if (info != null && !info.hasWeather())
 			return;
-		final float rainLevel = MathHelper.clamp(Weather.getIntensityLevel(), 0F, 1F);
+		final float rainLevel = Mth.clamp(Weather.getIntensityLevel(), 0F, 1F);
 		SEEDER.seedWindows(current, COLUMNS, camera.posX, camera.posY + camera.getEyeHeight(), camera.posZ, rainLevel,
-				WindService.wind(), STREAKS, RANDOM);
+				WindService.wind(), STREAKS, Randomizer.forThisThread());
 	}
 
 	/**
@@ -143,7 +141,7 @@ public final class WindowRain {
 	public static void blownIntoWindow(@Nonnull final BlockPos window, @Nonnull final EnumFacing side,
 			@Nonnull final Vec3d at, final float size) {
 		if (isActive() && world != null)
-			RainOnWindows.startStreak(world, window, side, at, size, STREAKS, RANDOM);
+			RainOnWindows.startStreak(world, window, side, at, size, STREAKS, Randomizer.forThisThread());
 	}
 
 	/**
