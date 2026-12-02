@@ -104,8 +104,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   4181; `DropRenderer`, its `Quads` and `View`, and `GpuDrops` public, as 26.x's renderer is, for
   `processing/ParticleWeather`), the window streaks (2912 to 1851; `WindowRain` stays in `effects/precipitation`) and
   the profiling (8476 to 5599; in place, `lib/profiling` kept apart from the mod's `profiling`; in `Redaction` a `var`
-  made a local an `ArrayList`, its `List` calls the same methods).
-  Compare nested classes (`Name$Inner`) too. A file that has to stay out of its source's package says why on a line
+  made a local an `ArrayList`, its `List` calls the same methods) and the fireflies (2423 to 1190; the bytecode all
+  the same). Compare nested classes (`Name$Inner`) too. A file that has to stay out of its source's package says why on a line
   beside its marker, `// 26.x package: not followed (<why>)`, and the script leaves it there: where it works on
   another class's package-private parts that 26.x keeps package-private, rather than opening them up. Where 26.x's
   own class is public (its renderer), widening ours matches it. Run it again after
@@ -417,12 +417,13 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   has the counts.
 
 ## Fireflies
-- From the 26.x line (`client/fx/firefly`, tested): each flashes in one of three rhythms (`FireflyFlash`), dark most of
+- From the 26.x line (`effects/particles`, tested; `MoteFireFly` stays among the motes, whose package-private parts
+  it shares): each flashes in one of three rhythms (`FireflyFlash`), dark most of
   its life and not drawn then, and wanders (`WanderingFlight`), steering around blocks with a collision box rather than
   bumping into them, dipping before a flash and rising while lit. `MoteFireFly` is vanilla's end rod sparkle in
   yellow-green, lit by its own flash; `ParticleCollectionFireFly` draws a halo (`textures/particles/firefly_glow.png`,
   `effects.enableFireflyGlow`) under each lit one. The spawn chance is still 1.12.2's (1 in 50 samples).
-- Point lights (`client/fx/light`, `effects.enableFireflyLight`): each lit firefly records a light as it is drawn
+- Point lights (`effects/particles`, `effects.enableFireflyLight`): each lit firefly records a light as it is drawn
   (`PointLightList`, relative to the camera; the nearest 64 drawn, fading from the 48th), and `PointLights` draws them at
   `RenderWorldLastEvent`: the main framebuffer's depth copied into a texture (`glCopyTexSubImage2D`; a blit into a
   texture of its own format measured no faster), then a quad a light, added (`ONE, ONE`), by `shaders/point_light.*`
