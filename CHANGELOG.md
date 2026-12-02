@@ -5,6 +5,8 @@
 
 **Changes**
 * Faster loading in large packs: block footstep sounds are worked out when first stepped on, not for every block state at startup (thanks roidrole!)
+* Sound remapping, as in the 26.x line: the sounds played in place of Minecraft's (thunder, bow shots) are listed in the configs (`soundMappings`), so packs and mods can add their own
+  * New options: Replace Thunder and Remap Sounds (both on). Thunder still plays at the Thunder Volume option's volume
 
 > ### DynamicSurroundings-1.12.2-4.0.1
 **Requirements**

@@ -280,6 +280,21 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   channel jumping 0.037 at the seam, ten times its usual step: its last second is now crossfaded (equal power) into
   its start and cut from its end (22.0 to 21.0 s, the level unchanged), made in 26.3's branch and copied here.
 
+## Sound mappings
+- From the 26.x line's sound remapping: `soundMappings` in a config file (`{"soundEvent": ..., "sound": ...}`,
+  `SoundMappingConfig`) plays a sound the game plays as another, in `SoundRegistry.soundPlay` (`PlaySoundEvent`), keeping
+  the original's position, volume, pitch and category. One sound a mapping, without 26.x's `rules` and `blocks`: those
+  pick by the block underfoot, for its footsteps, which here are acoustics. Configs load ours first (`mcp.json`), then
+  mods', the profiles, a player's: a later mapping for an event replaces an earlier one, an empty `sound` removes it
+  (`SoundMappings`, tested). A target that isn't registered is dropped at `complete()`; one blocked in the sound
+  settings leaves the original playing. 1.12.2's event names differ from 26.x's (`entity.lightning.thunder`):
+  `ShippedConfigTests` checks vanilla ones against the game's registry.
+- Thunder (`sound.replaceThunderSounds`; the rest `sound.remapSounds`): a mapping to `dsurround:thunder` plays
+  `Sounds.THUNDER` at `sound.thunderVolume`, only for thunder louder than 16 (vanilla's lightning plays 10000).
+  Both bows map to `bow.loose` until 26.x's skeleton bow is brought over.
+- With `logging.debugFlagMask` 1 (`Trace.SOUND_PLAY`) the log has "Sound mapping: X played as Y". Bench:
+  `scripts/bench/sound-remap.json`. A mob summoned with NBT skips its spawn setup (no bow): give it `HandItems`.
+
 ## Stopped sounds
 - Vanilla's `SoundManager.stopAllSounds` (a disconnect, a world or dimension change, the config screen's sound preview)
   stops each playing sound's source and forgets it without removing it: `updateAllSounds` removes a source once it

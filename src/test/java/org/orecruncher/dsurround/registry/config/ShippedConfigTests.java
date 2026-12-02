@@ -67,7 +67,9 @@ import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 
 import net.minecraft.init.Bootstrap;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
+import net.minecraft.util.SoundEvent;
 
 /**
  * The config files the mod ships ({@code dsurround/data/*.json}, the profiles), checked as the game reads them, with
@@ -364,6 +366,11 @@ public class ShippedConfigTests {
 				if (sound.sound != null && sound.sound.startsWith(OURS)
 						&& !defined.contains(sound.sound.substring(OURS.length())))
 					problems.add(cfg.getKey() + ": sound \"" + sound.sound + "\"");
+			for (final SoundMappingConfig mapping : c.soundMappings)
+				if (mapping.sound != null && mapping.sound.startsWith(OURS)
+						&& !defined.contains(mapping.sound.substring(OURS.length())))
+					problems.add(cfg.getKey() + ": sound mapping for " + mapping.soundEvent + ": sound \""
+							+ mapping.sound + "\"");
 			for (final Map.Entry<String, JsonElement> acoustic : c.acoustics.entrySet()) {
 				if (!acoustic.getValue().isJsonObject())
 					continue;
@@ -381,6 +388,36 @@ public class ShippedConfigTests {
 			}
 		}
 		assertNone(problems, "sounds of ours named that sounds.json doesn't define (they play nothing)");
+	}
+
+	/**
+	 * A sound mapping's problems: no event or sound named, or a vanilla event 1.12.2 doesn't have (26.x's names differ:
+	 * its thunder is entity.lightning_bolt.thunder). Mods' events can't be checked here.
+	 */
+	private static void checkMapping(final SoundMappingConfig mapping, final String where,
+			final List<String> problems) {
+		if (StringUtils.isBlank(mapping.soundEvent)) {
+			problems.add(where + ": a sound mapping names no soundEvent");
+			return;
+		}
+		if (StringUtils.isBlank(mapping.sound))
+			problems.add(where + ": sound mapping for " + mapping.soundEvent + " names no sound");
+		final ResourceLocation event = new ResourceLocation(mapping.soundEvent);
+		if ("minecraft".equals(event.getResourceDomain()) && !SoundEvent.REGISTRY.containsKey(event))
+			problems.add(where + ": sound mapping for \"" + mapping.soundEvent + "\", which isn't a vanilla sound");
+	}
+
+	@Test
+	public void everySoundMappingNamesAKnownEvent() throws IOException {
+		final List<String> problems = new ArrayList<>();
+		int count = 0;
+		for (final Map.Entry<String, ModConfiguration> cfg : configs().entrySet())
+			for (final SoundMappingConfig mapping : cfg.getValue().soundMappings) {
+				checkMapping(mapping, cfg.getKey(), problems);
+				count++;
+			}
+		assertTrue(count > 0, "no sound mappings were found");
+		assertNone(problems, "sound mappings that map nothing");
 	}
 
 	/**
@@ -411,6 +448,21 @@ public class ShippedConfigTests {
 				+ " \"sounds\": [{\"sound\": \"dsurround:wind\", \"conditons\": \"TRUE\"}]}], \"blockz\": []}"),
 				ModConfiguration.class, "test", problems);
 		assertEquals(Arrays.asList("test.biomes[0].sounds[0]: \"conditons\"", "test: \"blockz\""), problems);
+	}
+
+	@Test
+	public void aWrongSoundMappingIsCaught() {
+		final List<String> problems = new ArrayList<>();
+		final SoundMappingConfig right = new SoundMappingConfig();
+		right.soundEvent = "minecraft:entity.lightning.thunder";
+		right.sound = "dsurround:thunder";
+		checkMapping(right, "test", problems);
+		assertTrue(problems.isEmpty(), problems.toString());
+		final SoundMappingConfig wrong = new SoundMappingConfig();
+		wrong.soundEvent = "minecraft:entity.lightning_bolt.thunder";
+		wrong.sound = "dsurround:thunder";
+		checkMapping(wrong, "test", problems);
+		assertEquals(1, problems.size(), problems.toString());
 	}
 
 	@Test

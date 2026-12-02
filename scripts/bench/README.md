@@ -77,6 +77,9 @@ Not ported from the 26.x line: sounds played around the player, boats, Improved 
 
 - `weather.json`, `particle-weather.json`, `rain-surfaces.json`, `window-frost.json`, `window-streaks.json`,
   `aurora.json`, `aurora-cinematic.json`: the features they are named for.
+- `sound-remap.json`: sound mappings, to listen to: thunder, a bow shot and a skeleton's (`/playsound`), a lightning
+  bolt and a skeleton with a bow shooting at the player (survival, Resistance V), with the defaults, Remap Sounds off
+  and Replace Thunder off. With `logging.debugFlagMask` 1 in `run-bench`'s config, the log says what each played as.
 - `busy.json`: busier scenes for finding what costs (a crowd, waterfalls and lava, a forest thunderstorm, flying).
 - `waterfalls.json`, `crowd.json`, `fireflies.json`: the 26.x line's scenes of those names (its `performance-rest.json`
   waterfall stage, its crowd pen, its poppy field at night) in 1.12.2's commands, with its run labels, for comparing

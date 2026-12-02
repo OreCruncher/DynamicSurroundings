@@ -82,6 +82,10 @@ public final class ModConfiguration {
 	@SerializedName("tags")
 	public Map<String, List<String>> tags = ImmutableMap.of();
 
+	// Sounds the game plays that are played as others instead, see SoundRegistry
+	@SerializedName("soundMappings")
+	public List<SoundMappingConfig> soundMappings = ImmutableList.of();
+
 	public static class ForgeEntry {
 		@SerializedName("acousticProfile")
 		public String acousticProfile = null;

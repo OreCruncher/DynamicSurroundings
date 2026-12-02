@@ -587,6 +587,18 @@ public final class ModOptions {
 		@RangeFloat(min = 15F, max = 10000F)
 		public static float thunderVolume = 10000F;
 
+		@Option("Replace Thunder")
+		@DefaultValue("true")
+		@LangKey(sound.PREFIX + ".ReplaceThunder")
+		@Comment("Replace Minecraft's thunder with Dynamic Surroundings' thunder")
+		public static boolean replaceThunderSounds = true;
+
+		@Option("Remap Sounds")
+		@DefaultValue("true")
+		@LangKey(sound.PREFIX + ".RemapSounds")
+		@Comment("Play sounds the configs map to other sounds (bow shots) as those sounds")
+		public static boolean remapSounds = true;
+
 		@Option("Jump Sound")
 		@DefaultValue("false")
 		@LangKey(sound.PREFIX + ".Jump")

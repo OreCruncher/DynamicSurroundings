@@ -1,0 +1,33 @@
+{
+  "world": "bench",
+  "setup": ["gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doFireTick false", "gamerule doMobSpawning false", "time set 6000", "weather clear 999999", "difficulty normal", "gamemode creative @p"],
+  "warmup": 4,
+  "record": 12,
+  "repeats": 1,
+  "screenshots": false,
+  "scenes": {
+    "remap-plains": {
+      "biome": "minecraft:plains",
+      "yaw": 0,
+      "pitch": 0,
+      "commands": ["kill @e[type=skeleton]", "kill @e[type=arrow]", "gamemode creative @p"],
+      "settledCommands": [
+        "fill ~-10 ~ ~-10 ~10 ~5 ~10 air",
+        "fill ~-10 ~-1 ~-10 ~10 ~-1 ~10 grass",
+        "gamemode survival @p",
+        "effect @p resistance 60 4 true",
+        "playsound minecraft:entity.lightning.thunder weather @p ~ ~ ~ 10000",
+        "playsound minecraft:entity.arrow.shoot player @p ~ ~ ~ 1",
+        "playsound minecraft:entity.skeleton.shoot hostile @p ~ ~ ~ 1",
+        "summon lightning_bolt ~-8 ~ ~-8",
+        "summon skeleton ~ ~ ~7 {HandItems:[{id:\"minecraft:bow\",Count:1b},{}],ArmorItems:[{},{},{},{id:\"minecraft:leather_helmet\",Count:1b}]}"
+      ],
+      "profile": "general"
+    }
+  },
+  "runs": [
+    {"label": "defaults", "scene": "remap-plains"},
+    {"label": "no-remap", "scene": "remap-plains", "settings": {"sound.remapSounds": false}},
+    {"label": "no-thunder", "scene": "remap-plains", "settings": {"sound.replaceThunderSounds": false}}
+  ]
+}

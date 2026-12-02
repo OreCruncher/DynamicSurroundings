@@ -3311,5 +3311,20 @@
 			"effects": "bow,swing,footprint,breath,toolbar",
 			"variator": "player"
 		}
-	}
+	},
+	"soundMappings": [
+		{
+			"soundEvent": "minecraft:entity.lightning.thunder",
+			"sound": "dsurround:thunder",
+			"_comment": "At the Thunder Volume option's volume; switched by Replace Thunder"
+		},
+		{
+			"soundEvent": "minecraft:entity.arrow.shoot",
+			"sound": "dsurround:bow.loose"
+		},
+		{
+			"soundEvent": "minecraft:entity.skeleton.shoot",
+			"sound": "dsurround:bow.loose"
+		}
+	]
 }
