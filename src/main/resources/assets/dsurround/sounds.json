@@ -2146,6 +2146,22 @@
 	},
 	"bow.loose": {
 		"category": "player",
+		"subtitle": "subtitles.entity.arrow.shoot",
+		"sounds": [
+			"dsurround:items/bow_loose1",
+			"dsurround:items/bow_loose2",
+			"dsurround:items/bow_loose3",
+			"dsurround:items/bow_loose4"
+		],
+		"credits": [
+			"§aPublic domain recording",
+			"Source not recorded",
+			"Public domain"
+		]
+	},
+	"bow.loose.skeleton": {
+		"category": "hostile",
+		"subtitle": "subtitles.entity.skeleton.shoot",
 		"sounds": [
 			"dsurround:items/bow_loose1",
 			"dsurround:items/bow_loose2",

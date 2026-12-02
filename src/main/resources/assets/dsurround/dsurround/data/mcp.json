@@ -3324,7 +3324,7 @@
 		},
 		{
 			"soundEvent": "minecraft:entity.skeleton.shoot",
-			"sound": "dsurround:bow.loose"
+			"sound": "dsurround:bow.loose.skeleton"
 		}
 	]
 }

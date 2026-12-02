@@ -268,7 +268,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   DENSE); eagles beside hawks; turtledoves in woods; the deep underground below Y 16. The creature spots the 26.x line
   never had (insect buzz, bison, elephants, primates, crocodiles, rattlesnakes) and the wolf rule are this line's.
   Not brought: 26.x's fog changes and actors.
-- Still to come: electric arcs, the skeleton's bow, the log and organic footsteps.
+- Still to come: electric arcs, the log and organic footsteps.
 
 ## Looping streams
 - Biome loops have no repeat delay, so the game passes the loop to paulscode, whose stream thread loops the file; not
@@ -291,7 +291,9 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   `ShippedConfigTests` checks vanilla ones against the game's registry.
 - Thunder (`sound.replaceThunderSounds`; the rest `sound.remapSounds`): a mapping to `dsurround:thunder` plays
   `Sounds.THUNDER` at `sound.thunderVolume`, only for thunder louder than 16 (vanilla's lightning plays 10000).
-  Both bows map to `bow.loose` until 26.x's skeleton bow is brought over.
+  The bows: `entity.arrow.shoot` to `bow.loose`, `entity.skeleton.shoot` to `bow.loose.skeleton` (26.x's: the same
+  recordings, hostile, apart in the sound settings), each with vanilla's subtitle, which the replaced sound's was.
+  26.x's factory pitches (0.9 to 1.1, 0.8 to 1.2) aren't needed: the pitch is vanilla's, as random.
 - With `logging.debugFlagMask` 1 (`Trace.SOUND_PLAY`) the log has "Sound mapping: X played as Y". Bench:
   `scripts/bench/sound-remap.json`. A mob summoned with NBT skips its spawn setup (no bow): give it `HandItems`.
 
