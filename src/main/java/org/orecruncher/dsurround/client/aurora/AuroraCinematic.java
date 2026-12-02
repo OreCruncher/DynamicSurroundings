@@ -26,6 +26,10 @@ package org.orecruncher.dsurround.client.aurora;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.effects.aurora.AuroraNight;
+import org.orecruncher.dsurround.effects.aurora.CinematicAurora;
+import org.orecruncher.dsurround.effects.aurora.CinematicAuroraMotion;
+import org.orecruncher.dsurround.effects.aurora.CinematicAuroraRenderer;
 
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.fml.relauncher.Side;

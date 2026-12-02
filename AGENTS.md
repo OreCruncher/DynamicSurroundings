@@ -104,8 +104,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   4181; `DropRenderer`, its `Quads` and `View`, and `GpuDrops` public, as 26.x's renderer is, for
   `processing/ParticleWeather`), the window streaks (2912 to 1851; `WindowRain` stays in `effects/precipitation`) and
   the profiling (8476 to 5599; in place, `lib/profiling` kept apart from the mod's `profiling`; in `Redaction` a `var`
-  made a local an `ArrayList`, its `List` calls the same methods) and the fireflies (2423 to 1190; the bytecode all
-  the same). Compare nested classes (`Name$Inner`) too. A file that has to stay out of its source's package says why on a line
+  made a local an `ArrayList`, its `List` calls the same methods), the fireflies (2423 to 1190; the bytecode all the
+  same) and the aurora (3812 to 2696; the same). Compare nested classes (`Name$Inner`) too. A file that has to stay out of its source's package says why on a line
   beside its marker, `// 26.x package: not followed (<why>)`, and the script leaves it there: where it works on
   another class's package-private parts that 26.x keeps package-private, rather than opening them up. Where 26.x's
   own class is public (its renderer), widening ours matches it. Run it again after
@@ -157,11 +157,12 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Turn the display's timeout off for a bench and back on after (it runs minutes with no input).
 
 ## Auroras
-- Two styles (`aurora.auroraStyle`): classic (`client/aurora/Aurora`, `AuroraRenderer`, `shaders/aurora_classic.*`:
+- Two styles (`aurora.auroraStyle`): classic (`effects/aurora/Aurora`, `AuroraRenderer`, `shaders/aurora_classic.*`:
   curtains as quads, 0.012 ms of GPU at 1920x1080) and cinematic (`CinematicAurora*`, `AuroraNight`,
   `shaders/aurora_cinematic.*` and `aurora_composite.*`: a pass over the screen, 2.2 ms fast, 6.6 ms fancy), both ported
   from the 26.x line. Both are drawn after the world on the far plane, tested less-or-equal against the depth buffer,
-  so they show only where the sky is.
+  so they show only where the sky is. The ported classes are in `effects/aurora` as in 26.x; 1.12.2's own (the
+  `IAurora` styles `AuroraClassic` and `AuroraCinematic`, `AuroraFactory`, `AuroraLifeTracker`) stay in `client/aurora`.
 - `aurora_cinematic.frag` is made from the 26.x line's shader by `scripts/port-cinematic-shader.py` (GLSL 1.20,
   uniforms for its block; the near point at z -1, as 26.x has reverse-Z): change the script, not the shader, and run it
   again when 26.x's shader changes. Bench: `scripts/bench/aurora.json` (classic), `aurora-cinematic.json`.
