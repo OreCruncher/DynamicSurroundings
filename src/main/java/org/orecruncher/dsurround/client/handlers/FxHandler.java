@@ -46,6 +46,8 @@ import org.orecruncher.dsurround.client.handlers.effects.EntityHealthPopoffEffec
 import org.orecruncher.dsurround.client.handlers.effects.EntitySwingEffect;
 import org.orecruncher.dsurround.client.handlers.effects.PlayerToolBarSoundEffect;
 import org.orecruncher.dsurround.client.handlers.effects.VillagerChatEffect;
+import org.orecruncher.dsurround.effects.entity.WaterBobEffect;
+import org.orecruncher.dsurround.effects.entity.WaterSplashEffect;
 import org.orecruncher.dsurround.client.sound.ISoundInstance;
 import org.orecruncher.dsurround.event.DiagnosticEvent;
 import org.orecruncher.dsurround.lib.OutOfBandTimerEMA;
@@ -95,6 +97,8 @@ public class FxHandler extends EffectHandlerBase {
 		library.register(EntitySwingEffect.DEFAULT_FILTER, new EntitySwingEffect.Factory());
 		library.register(EntityBowSoundEffect.DEFAULT_FILTER, new EntityBowSoundEffect.Factory());
 		library.register(EntityHealthPopoffEffect.DEFAULT_FILTER, new EntityHealthPopoffEffect.Factory());
+		library.register(WaterSplashEffect.DEFAULT_FILTER, WaterSplashEffect.FACTORY);
+		library.register(WaterBobEffect.DEFAULT_FILTER, WaterBobEffect.FACTORY);
 	}
 
 	private final EventEffectLibrary eventLibrary = new EventEffectLibrary(PARTICLE_HELPER, SOUND_HELPER);

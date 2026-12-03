@@ -457,6 +457,11 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   2 each splash spawn, on still water open above) only on the camera's side of the fall: water leaves no depth, so
   the falling water can't hide what is behind it, and rings there seemed to hover in front of it. The same goes for
   foam behind a fall; filtering it didn't help (it drifts round), so it is as 26.3's.
+- Entity rings (`effects/entity`, 26.3's, with their tests): `WaterSplashEffect` (`effects.enableSplashRings`), three
+  shrinking rings where a living entity half a block wide or more falls into still water; `WaterBobEffect`
+  (`effects.enableBobbingRings`), a ring at the bottom of each bob at the surface and, moving, a wake ring every half
+  block. 1.12.2 `EntityEffect`s on every living entity (`FxHandler`, within `effects.entityEffectRange`), checking
+  their option each tick; motion from positions, as the client doesn't move other entities. None at Minimal.
 - Light (`effects/particles/WaterLight`): 1.12.2's water dims light 3 a block, so what was lit as the water block it
   is in came out gray. Foam and rings take the brighter of the block and the one above (as vanilla lights water's
   surface); mist the brightest of the block, above and beside (the open air, not a waterfall's dark column).

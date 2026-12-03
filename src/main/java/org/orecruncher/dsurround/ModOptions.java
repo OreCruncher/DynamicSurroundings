@@ -439,6 +439,18 @@ public final class ModOptions {
 		@Comment("Enable/disable rings spreading on still water where waterfalls land, in the rain ripples' style")
 		public static boolean enableWaterfallRings = true;
 
+		@Option("Enable Splash Rings")
+		@DefaultValue("true")
+		@LangKey(effects.PREFIX + ".SplashRings")
+		@Comment("Enable/disable rings spreading on still water where a player or mob falls in")
+		public static boolean enableSplashRings = true;
+
+		@Option("Enable Bobbing Rings")
+		@DefaultValue("true")
+		@LangKey(effects.PREFIX + ".BobbingRings")
+		@Comment("Enable/disable rings on the water from a player or mob bobbing at the surface, and the wake of one moving through it")
+		public static boolean enableBobbingRings = true;
+
 		@Option("Enable Water Froth")
 		@DefaultValue("true")
 		@LangKey(effects.PREFIX + ".WaterFroth")
