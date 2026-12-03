@@ -34,6 +34,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.effects.lightning.Strike;
+import org.orecruncher.dsurround.processing.GroundFogHandler;
 import org.orecruncher.dsurround.processing.LightningHandler;
 import org.orecruncher.dsurround.processing.WindowFrost;
 import org.orecruncher.dsurround.runtime.weather.Wind;
@@ -68,6 +69,7 @@ public final class CommandDSWeather extends CommandBase {
 	private static final String DIRECTION = "direction";
 	private static final String FROST = "frost";
 	private static final String LIGHTNING = "lightning";
+	private static final String GROUND_FOG = "groundfog";
 	// A full storm's wind is 100: thunderstorms and dust storms blow harder
 	private static final int MAX_WIND_PERCENT = 300;
 
@@ -82,7 +84,7 @@ public final class CommandDSWeather extends CommandBase {
 	public String getUsage(@Nonnull final ICommandSender sender) {
 		return "/" + COMMAND + " wind [speed 0-" + MAX_WIND_PERCENT + " | direction <0-360|"
 				+ String.join("|", Wind.compassPoints()) + "> | clear] | /" + COMMAND + " frost [0-100 | clear] | /"
-				+ COMMAND + " lightning <ground|spider|sheet> | /"
+				+ COMMAND + " lightning <ground|spider|sheet> | /" + COMMAND + " groundfog [0-100 | clear] | /"
 				+ COMMAND + " clear";
 	}
 
@@ -104,6 +106,9 @@ public final class CommandDSWeather extends CommandBase {
 		if (args.length == 1 && CLEAR.equalsIgnoreCase(args[0])) {
 			wind.clearSet();
 			WindowFrost.clearForced();
+			final GroundFogHandler fog = GroundFogHandler.instance();
+			if (fog != null)
+				fog.clearForced();
 			message = Localization.format("dsurround.msg.dsweather.clear");
 		} else if (args.length == 1 && FROST.equalsIgnoreCase(args[0])) {
 			final float frost = WindowFrost.forced();
@@ -118,6 +123,8 @@ public final class CommandDSWeather extends CommandBase {
 			final int percent = parseInt(args[1], 0, 100);
 			WindowFrost.setForced(percent / 100F);
 			message = Localization.format("dsurround.msg.dsweather.frost", percent);
+		} else if (args.length >= 1 && args.length <= 2 && GROUND_FOG.equalsIgnoreCase(args[0])) {
+			message = groundFog(args.length == 2 ? args[1] : null);
 		} else if (args.length == 2 && LIGHTNING.equalsIgnoreCase(args[0])) {
 			final Strike.Kind kind = strikeKind(args[1]);
 			if (kind == null)
@@ -175,11 +182,13 @@ public final class CommandDSWeather extends CommandBase {
 	public List<String> getTabCompletions(@Nonnull final MinecraftServer server, @Nonnull final ICommandSender sender,
 			@Nonnull final String[] args, @Nullable final BlockPos targetPos) {
 		if (args.length == 1)
-			return getListOfStringsMatchingLastWord(args, WIND, FROST, LIGHTNING, CLEAR);
+			return getListOfStringsMatchingLastWord(args, WIND, FROST, LIGHTNING, GROUND_FOG, CLEAR);
 		if (args.length == 2 && FROST.equalsIgnoreCase(args[0]))
 			return getListOfStringsMatchingLastWord(args, CLEAR);
 		if (args.length == 2 && WIND.equalsIgnoreCase(args[0]))
 			return getListOfStringsMatchingLastWord(args, SPEED, DIRECTION, CLEAR);
+		if (args.length == 2 && GROUND_FOG.equalsIgnoreCase(args[0]))
+			return getListOfStringsMatchingLastWord(args, CLEAR);
 		if (args.length == 2 && LIGHTNING.equalsIgnoreCase(args[0]))
 			return getListOfStringsMatchingLastWord(args, "ground", "spider", "sheet");
 		if (args.length == 3 && WIND.equalsIgnoreCase(args[0]) && DIRECTION.equalsIgnoreCase(args[1]))
@@ -193,5 +202,27 @@ public final class CommandDSWeather extends CommandBase {
 			if (kind.name().equalsIgnoreCase(name))
 				return kind;
 		return null;
+	}
+
+	/**
+	 * /dsweather groundfog: its status, a thickness everywhere (0 to 100), or clear for the biomes' again
+	 */
+	@Nonnull
+	private static String groundFog(@Nullable final String arg) throws CommandException {
+		final GroundFogHandler fog = GroundFogHandler.instance();
+		if (fog == null)
+			return Localization.format("dsurround.msg.dsweather.groundfog.status");
+		if (arg == null) {
+			final float forced = fog.forced();
+			return Float.isNaN(forced) ? Localization.format("dsurround.msg.dsweather.groundfog.status")
+					: Localization.format("dsurround.msg.dsweather.groundfog.status.set", Math.round(forced * 100F));
+		}
+		if (CLEAR.equalsIgnoreCase(arg)) {
+			fog.clearForced();
+			return Localization.format("dsurround.msg.dsweather.groundfog.clear");
+		}
+		final int percent = parseInt(arg, 0, 100);
+		fog.setForced(percent / 100F);
+		return Localization.format("dsurround.msg.dsweather.groundfog", percent);
 	}
 }

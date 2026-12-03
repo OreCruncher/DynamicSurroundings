@@ -47,6 +47,11 @@ public interface IDimensionInfo extends INBTSerializable<NBTTagCompound> {
 
 	boolean hasFog();
 
+	/**
+	 * Whether the ground fog lies in it (groundFog in the dimension configs; a surface world with sky light if not given)
+	 */
+	boolean hasGroundFog();
+
 	boolean playBiomeSounds();
 
 	boolean alwaysOutside();

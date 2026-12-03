@@ -71,6 +71,7 @@ public final class DimensionInfo implements IDimensionInfoEx {
 	protected boolean hasAuroras = false;
 	protected boolean hasWeather = false;
 	protected boolean hasFog = false;
+	protected boolean hasGroundFog = false;
 	protected boolean alwaysOutside = false;
 	protected boolean playBiomeSounds = true;
 
@@ -96,6 +97,7 @@ public final class DimensionInfo implements IDimensionInfoEx {
 			this.hasWeather = true;
 			this.hasAuroras = true;
 			this.hasFog = true;
+			this.hasGroundFog = true;
 		}
 
 		// Force sea level based on known world types that give heartburn
@@ -132,6 +134,8 @@ public final class DimensionInfo implements IDimensionInfoEx {
 				this.cloudHeight = this.hasHaze ? this.skyHeight / 2 : this.skyHeight;
 			if (entry.hasFog != null)
 				this.hasFog = entry.hasFog;
+			if (entry.hasGroundFog != null)
+				this.hasGroundFog = entry.hasGroundFog;
 			if (entry.alwaysOutside != null)
 				this.alwaysOutside = entry.alwaysOutside;
 
@@ -192,6 +196,11 @@ public final class DimensionInfo implements IDimensionInfoEx {
 	@Override
 	public boolean hasFog() {
 		return this.hasFog;
+	}
+
+	@Override
+	public boolean hasGroundFog() {
+		return this.hasGroundFog;
 	}
 
 	@Override

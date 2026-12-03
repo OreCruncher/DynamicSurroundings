@@ -13,17 +13,16 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.client.shader.Shaders;
+import org.orecruncher.dsurround.effects.NoiseTexture;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.profiling.RenderTimers;
 import org.orecruncher.lib.gfx.shaders.ShaderProgram;
-import org.orecruncher.lib.random.XorShiftRandom;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.Random;
 
 /**
  * Draws the strikes: each channel a ribbon facing the camera with a white hot core, and the cloud lit around each
@@ -280,24 +279,11 @@ public final class LightningRenderer {
     }
 
     /**
-     * A random value a texel, read smoothly between texels and repeating, as 26.x's NoiseTexture
+     * The noise texture, made the first time
      */
     private static DynamicTexture noiseTexture() {
-        if (noise == null) {
-            noise = new DynamicTexture(NOISE_SIZE, NOISE_SIZE);
-            final int[] pixels = noise.getTextureData();
-            final Random reds = new XorShiftRandom(NOISE_SEED);
-            final Random greens = new XorShiftRandom(NOISE_SEED ^ 0x9E3779B97F4A7C15L);
-            for (int i = 0; i < pixels.length; i++)
-                pixels[i] = 0xFF000000 | reds.nextInt(256) << 16 | greens.nextInt(256) << 8;
-            noise.updateDynamicTexture();
-            // Uploading leaves it nearest and repeating; the shader needs it read smoothly between texels
-            GlStateManager.bindTexture(noise.getGlTextureId());
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL11.GL_REPEAT);
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL11.GL_REPEAT);
-        }
+        if (noise == null)
+            noise = NoiseTexture.create(NOISE_SIZE, NOISE_SEED);
         return noise;
     }
 }

@@ -108,6 +108,13 @@ public final class FrostField {
     }
 
     /**
+     * A section's light changed: a roof put up or taken down over a window changes which side is outside
+     */
+    public void lightChanged(int sx, int sy, int sz) {
+        this.markDirty(sx, sy, sz);
+    }
+
+    /**
      * A chunk arrived: every section of it in range looks again
      */
     public void chunkChanged(int cx, int cz) {

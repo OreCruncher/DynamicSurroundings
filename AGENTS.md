@@ -498,6 +498,30 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   Weather2, the game's bolts and the background thunder are as before. 1.12.2 has no Hide Lightning Flashes option.
 - `/dsweather lightning <ground|spider|sheet>` strikes ahead, whatever the weather.
 
+## Ground fog
+- `fog.enableGroundFog` (on, needs shaders, off under an OptiFine shader pack), `fog.groundFogQuality` (fast, fancy,
+  fabulous: the share of the screen the march is drawn at and its steps), from the 26.x line: `effects/groundfog`
+  (`GroundFogField`, `GroundFogConditions`, `GroundFogFrame`, `IGroundFogSource`, tested) and `processing/GroundFogHandler`.
+  Biomes get it from `groundFog` in the biome configs (`registry/biome/GroundFogDensity`: none, light 0.3, normal 0.47,
+  medium 0.64, heavy 0.8; swamps medium, spooky biomes heavy, in `mcp.json`), dimensions from `groundFog` in theirs
+  (guessed true for a surface world with sky light). The ground is the precipitation height, down through the
+  `fog_canopy` tag (leaves, `ore:treeLeaves`, huge mushrooms), so mist lies under trees. `GroundFogConditions`' sun
+  angles are 1.12.2's (its day curve differs slightly from 26.x's). `/dsweather groundfog 0-100|clear` holds it.
+- Drawn by `GroundFogVolume` at `RenderWorldLastEvent` (LOW priority, after the other effects drawn then, so foam and
+  rings are in the mist): three GLSL 1.20 passes (`shaders/ground_fog_volume.frag`, `_smooth`, `_composite`, sharing a
+  marked block `GroundFogVolumeTests` holds the same), the march at a share of the screen into a framebuffer, smoothed,
+  composited "over". 26.x's float distance target is gone: the smoothing and composite work the distance out again
+  from `SceneDepth`. The frame's values are a `vec4` array (`GroundFogFrame`, one vector more than 26.x's: the game's
+  fog range); the inverse matrix is moved to the eye (1.12.2's camera matrix puts it above the viewer's feet). The
+  grid is a texture of our own (linear, clamped, BGRA); the lightmap is the game's on unit 1; the noise is
+  `effects/NoiseTexture` (shared with the lightning). Without safe framebuffers (OptiFine's fast render) the march is
+  drawn straight over the scene at full size.
+- Set up the framebuffers before binding any texture: `Framebuffer.setFramebufferFilter` binds its texture on the
+  active unit, then none, which left the noise unbound (every read 0, the mist a tenth as thick: found comparing with
+  26.3 in a swamp); making or sizing one unbinds the main framebuffer, which the depth copy reads.
+- Light changes: `WorldEventDetector` gathers vanilla's `notifyLightSet` (a block at a time) by section and posts a
+  `SectionLightEvent` once a client tick; the fog field and window frost (`FrostField.lightChanged`) look again there.
+
 ## Fireflies
 - From the 26.x line (`effects/particles`, tested; `MoteFireFly` stays among the motes, whose package-private parts
   it shares): each flashes in one of three rhythms (`FireflyFlash`), dark most of

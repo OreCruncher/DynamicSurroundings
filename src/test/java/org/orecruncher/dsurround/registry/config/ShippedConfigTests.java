@@ -55,6 +55,7 @@ import org.orecruncher.dsurround.client.fx.BlockEffectType;
 import org.orecruncher.dsurround.expression.ExpressionEngine;
 import org.orecruncher.dsurround.registry.acoustics.EventType;
 import org.orecruncher.dsurround.registry.biome.BiomeMatcher;
+import org.orecruncher.dsurround.registry.biome.GroundFogDensity;
 import org.orecruncher.lib.expression.Script;
 
 import com.google.gson.Gson;
@@ -477,6 +478,31 @@ public class ShippedConfigTests {
 			caught = true;
 		}
 		assertTrue(caught, "a comment line went unnoticed");
+	}
+
+	@Test
+	public void everyGroundFogIsKnown() throws IOException {
+		final List<String> problems = new ArrayList<>();
+		for (final Map.Entry<String, ModConfiguration> cfg : configs().entrySet())
+			for (final BiomeConfig biome : cfg.getValue().biomes)
+				groundFog(biome, cfg.getKey(), problems);
+		assertNone(problems, "ground fog densities that aren't none, light, normal, medium or heavy (the rule's is ignored)");
+	}
+
+	@Test
+	public void anUnknownGroundFogIsCaught() {
+		final BiomeConfig biome = new BiomeConfig();
+		biome.groundFog = "thick";
+		final List<String> problems = new ArrayList<>();
+		groundFog(biome, "test", problems);
+		biome.groundFog = "Heavy";
+		groundFog(biome, "test", problems);
+		assertEquals(1, problems.size(), problems.toString());
+	}
+
+	private static void groundFog(final BiomeConfig biome, final String where, final List<String> problems) {
+		if (biome.groundFog != null && GroundFogDensity.of(biome.groundFog) == null)
+			problems.add(where + ": [" + biome.conditions + "]: groundFog \"" + biome.groundFog + "\"");
 	}
 
 	@Test

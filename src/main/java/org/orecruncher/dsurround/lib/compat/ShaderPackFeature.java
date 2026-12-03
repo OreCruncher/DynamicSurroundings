@@ -50,7 +50,11 @@ public enum ShaderPackFeature {
 	/**
 	 * The pack draws the world to targets of its own; the game's own bolts are drawn instead
 	 */
-	LIGHTNING("Branched lightning", "rain.enableLightning");
+	LIGHTNING("Branched lightning", "rain.enableLightning"),
+	/**
+	 * A pass over the screen of ours, which a pack's own drawing of the world doesn't take
+	 */
+	GROUND_FOG("Ground fog", "fog.enableGroundFog");
 
 	private final String feature;
 	private final String option;

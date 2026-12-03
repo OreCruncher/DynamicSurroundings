@@ -80,6 +80,7 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 	private Color dustColor = DEFAULT_DUST_COLOR;
 	private Color fogColor = DEFAULT_FOG_COLOR;
 	private float fogDensity = DEFAULT_FOG_DENSITY;
+	private GroundFogDensity groundFog = GroundFogDensity.NONE;
 
 	protected SoundEffect[] sounds = NO_SOUNDS;
 	protected SoundEffect[] spotSounds = NO_SOUNDS;
@@ -253,6 +254,14 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 		this.fogDensity = density;
 	}
 
+	/**
+	 * How thick its ground fog is (groundFog in the biome configs)
+	 */
+	@Nonnull
+	public GroundFogDensity getGroundFog() {
+		return this.groundFog;
+	}
+
 	void setSpotSoundChance(final int chance) {
 		this.spotSoundChance = chance;
 	}
@@ -370,6 +379,13 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 			setHasFog(entry.hasFog);
 		if (entry.fogDensity != null)
 			setFogDensity(entry.fogDensity);
+		if (entry.groundFog != null) {
+			final GroundFogDensity density = GroundFogDensity.of(entry.groundFog);
+			if (density != null)
+				this.groundFog = density;
+			else
+				ModBase.log().warn("'%s' is not a ground fog: none, light, normal, medium or heavy", entry.groundFog);
+		}
 		if (entry.fogColor != null) {
 			final Color color = parseColor(entry.fogColor);
 			if (color != null)
@@ -439,6 +455,8 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 			builder.append(" fogColor:").append(this.fogColor.toString());
 			builder.append(" fogDensity:").append(this.fogDensity);
 		}
+		if (this.groundFog != GroundFogDensity.NONE)
+			builder.append(" groundFog:").append(this.groundFog.getName());
 
 		if (this.sounds.length > 0) {
 			builder.append("\n+ sounds [\n");

@@ -233,6 +233,8 @@ dependencies {
     // Plain unit tests (src/test), no game running
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // LWJGL 2's vector maths (GroundFogFrameTests): the game's, compiled against but not on the tests' class path
+    testRuntimeOnly 'org.lwjgl.lwjgl:lwjgl_util:2.9.4-nightly-20150209'
 }
 
 test {

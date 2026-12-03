@@ -34,6 +34,7 @@ import org.orecruncher.dsurround.effects.frost.FrostTexture;
 import org.orecruncher.dsurround.effects.frost.IFrostWorld;
 import org.orecruncher.dsurround.event.BlockUpdateEvent;
 import org.orecruncher.dsurround.event.DiagnosticEvent;
+import org.orecruncher.dsurround.event.SectionLightEvent;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.profiling.RenderTimers;
@@ -222,6 +223,12 @@ public final class WindowFrost {
     public static void onBlockUpdate(@Nonnull final BlockUpdateEvent event) {
         if (event.world == world)
             FIELD.blockChanged(event.pos.getX(), event.pos.getY(), event.pos.getZ());
+    }
+
+    @SubscribeEvent
+    public static void onLightChanged(@Nonnull final SectionLightEvent event) {
+        if (world != null)
+            FIELD.lightChanged(event.sectionX, event.sectionY, event.sectionZ);
     }
 
     @SubscribeEvent

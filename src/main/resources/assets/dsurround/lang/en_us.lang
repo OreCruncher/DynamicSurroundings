@@ -64,7 +64,11 @@ dsurround.msg.dsweather.frost.clear=Window frost follows the weather again
 dsurround.msg.dsweather.frost.clear.notset=No window frost was set: it follows the weather
 dsurround.msg.dsweather.lightning=A %1$s strike ahead
 dsurround.msg.dsweather.lightning.off=Branched lightning is off (or can't be drawn here)
-dsurround.msg.dsweather.clear=The wind and the window frost follow the weather again
+dsurround.msg.dsweather.groundfog.status=Ground fog follows the biomes and the weather
+dsurround.msg.dsweather.groundfog.status.set=Ground fog: %1$s%% everywhere, set by /dsweather
+dsurround.msg.dsweather.groundfog=Ground fog set to %1$s%% everywhere. /dsweather groundfog clear goes back to the biomes'.
+dsurround.msg.dsweather.groundfog.clear=Ground fog follows the biomes and the weather again
+dsurround.msg.dsweather.clear=The wind, the window frost and the ground fog follow the weather again
 
 # Version checking strings
 dsurround.msg.NewVersion=["§6Update Available: §9[",{"text":"§2%1$s §ev%2$s§f","color":"gold","hoverEvent":{"action":"show_text","value":{"text":"Click for CurseForge Project Page","color":"aqua"}},"clickEvent":{"action":"open_url","value":"%3$s"}},"§9]"]
@@ -136,6 +140,10 @@ dsurround.cfg.fog.Enable=Enable Fog Processing
 dsurround.cfg.fog.Enable.tooltip=Enable/disable fog processing
 dsurround.cfg.fog.EnableMorning=Morning Fog
 dsurround.cfg.fog.EnableMorning.tooltip=Show morning fog that eventually burns off
+dsurround.cfg.fog.GroundFog=Ground Fog
+dsurround.cfg.fog.GroundFog.tooltip=Enable/disable mist lying low over the ground in the biomes given it (swamps, spooky woods), thickest from dusk until the morning; needs shaders
+dsurround.cfg.fog.GroundFogQuality=Ground Fog Quality
+dsurround.cfg.fog.GroundFogQuality.tooltip=How finely the ground fog is drawn: fast (a third of the screen's size each way), fancy (half) or fabulous (full size: the most GPU work)
 dsurround.cfg.fog.MorningFogChance=Morning Fog Chance
 dsurround.cfg.fog.MorningFogChance.tooltip=Chance morning fog will occurs expressed as 1 in N
 dsurround.cfg.fog.EnableWeather=Weather Fog

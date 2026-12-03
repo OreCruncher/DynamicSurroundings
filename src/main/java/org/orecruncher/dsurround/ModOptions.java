@@ -285,6 +285,18 @@ public final class ModOptions {
 		@Comment("Enable biome specific fog density and color")
 		public static boolean enableBiomeFog = true;
 
+		@Option("Ground Fog")
+		@DefaultValue("true")
+		@LangKey(fog.PREFIX + ".GroundFog")
+		@Comment("Enable/disable mist lying low over the ground in the biomes given it (swamps, spooky woods), thickest from dusk until the morning; needs shaders")
+		public static boolean enableGroundFog = true;
+
+		@Option("Ground Fog Quality")
+		@DefaultValue("fancy")
+		@LangKey(fog.PREFIX + ".GroundFogQuality")
+		@Comment("How finely the ground fog is drawn: fast (a third of the screen's size each way), fancy (half) or fabulous (full size: the most GPU work)")
+		public static String groundFogQuality = "fancy";
+
 		@Option("Morning Fog Chance")
 		@DefaultValue("1")
 		@RangeInt(min = 1, max = 10)

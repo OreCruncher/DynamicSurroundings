@@ -240,10 +240,16 @@
 		},
 		{
 			"conditions": "biome.isSwamp && !biome.isForest",
-			"_comment": "Basic Swamp Fog",
+			"_comment": "Basic Swamp Fog, and the 26.x line's ground fog in a swamp",
 			"fog": true,
 			"fogColor": "64,96,64",
-			"fogDensity": 0.4
+			"fogDensity": 0.4,
+			"groundFog": "medium"
+		},
+		{
+			"conditions": "biome.isSpooky && !(biome.isNether || biome.isEnd || biome.isFake)",
+			"_comment": "The 26.x line's heavy ground fog in spooky biomes (roofed forest)",
+			"groundFog": "heavy"
 		},
 		{
 			"conditions": "biome.isSwamp && !(biome.isForest || biome.isDead || biome.isCold)",

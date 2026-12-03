@@ -32,6 +32,7 @@ import java.util.function.BiConsumer;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.processing.BoatRingHandler;
+import org.orecruncher.dsurround.processing.GroundFogHandler;
 import org.orecruncher.dsurround.processing.LightningHandler;
 import org.orecruncher.dsurround.processing.ShoreWaveHandler;
 import org.orecruncher.dsurround.profiling.HandlerTicks;
@@ -95,6 +96,7 @@ public class EffectManager {
 		register(new BoatRingHandler());
 		register(new ShoreWaveHandler());
 		register(new LightningHandler());
+		register(new GroundFogHandler());
 
 		// These two go last in order
 		register(SoundEffectHandler.INSTANCE);

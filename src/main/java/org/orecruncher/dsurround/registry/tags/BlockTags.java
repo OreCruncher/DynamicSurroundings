@@ -53,6 +53,9 @@ public final class BlockTags {
 	public static final String RAIN_ON_WOOD = effects("rain_on_wood");
 	public static final String RAIN_ABSORBING = effects("rain_absorbing");
 
+	// A canopy the ground fog lies under, not on (leaves, huge mushrooms' caps)
+	public static final String FOG_CANOPY = effects("fog_canopy");
+
 	/**
 	 * Every tag the mod uses, whose files are read
 	 */
