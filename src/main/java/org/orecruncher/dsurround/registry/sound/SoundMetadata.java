@@ -27,7 +27,9 @@ package org.orecruncher.dsurround.registry.sound;
 import java.util.List;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
+import org.orecruncher.dsurround.client.sound.VolumeCategory;
 import org.orecruncher.dsurround.registry.config.SoundMetadataConfig;
 
 import com.google.common.base.MoreObjects;
@@ -39,20 +41,41 @@ public class SoundMetadata {
 
 	protected final String title;
 	protected final SoundCategory category;
+	@Nullable
+	protected final VolumeCategory volumeCategory;
 	protected final List<String> credits;
 
 	protected SoundMetadata(@Nonnull final SoundMetadataConfig cfg) {
 		this.title = cfg.title;
 		this.category = MoreObjects.firstNonNull(translate(cfg.category), SoundCategory.NEUTRAL);
+		this.volumeCategory = volumeCategoryOf(cfg);
 		this.credits = ImmutableList.copyOf(cfg.credits);
 	}
 
-	protected SoundCategory translate(@Nonnull final String catName) {
-		if ("ds_biome".equals(catName))
-			return SoundRegistry.BIOME;
-		if ("ds_footsteps".equals(catName))
-			return SoundRegistry.FOOTSTEPS;
-		return SoundCategory.getByName(catName);
+	// The two categories once added to the game's enum, still read from resource packs and configs written for them:
+	// biome sounds play under Ambient, footsteps under Players, each in its category volume
+	static final String LEGACY_BIOME = "ds_biome";
+	static final String LEGACY_FOOTSTEPS = "ds_footsteps";
+
+	@Nullable
+	protected SoundCategory translate(@Nullable final String catName) {
+		if (LEGACY_BIOME.equals(catName))
+			return SoundCategory.AMBIENT;
+		if (LEGACY_FOOTSTEPS.equals(catName))
+			return SoundCategory.PLAYERS;
+		return catName == null ? null : SoundCategory.getByName(catName);
+	}
+
+	@Nullable
+	static VolumeCategory volumeCategoryOf(@Nonnull final SoundMetadataConfig cfg) {
+		final VolumeCategory tagged = VolumeCategory.byName(cfg.volumeCategory);
+		if (tagged != null)
+			return tagged;
+		if (LEGACY_BIOME.equals(cfg.category))
+			return VolumeCategory.BIOMES;
+		if (LEGACY_FOOTSTEPS.equals(cfg.category))
+			return VolumeCategory.FOOTSTEPS;
+		return null;
 	}
 
 	public String getTitle() {
@@ -61,6 +84,14 @@ public class SoundMetadata {
 
 	public SoundCategory getCategory() {
 		return this.category;
+	}
+
+	/**
+	 * The category volume it is in, or null for none
+	 */
+	@Nullable
+	public VolumeCategory getVolumeCategory() {
+		return this.volumeCategory;
 	}
 
 	public List<String> getCredits() {

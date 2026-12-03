@@ -34,6 +34,10 @@ public class SoundMetadataConfig {
 	public String category = "neutral";
 	@SerializedName("title")
 	public String title = null;
+	// The category volume it is in (VolumeCategory: footsteps, biomes, animals, block_ambience), as the 26.x line's
+	// sounds.json has it
+	@SerializedName("ds_volume_category")
+	public String volumeCategory = null;
 	@SerializedName("credits")
 	public List<String> credits = ImmutableList.of();
 

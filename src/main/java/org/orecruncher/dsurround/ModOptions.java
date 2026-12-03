@@ -74,6 +74,7 @@ public final class ModOptions {
 	public static final String CATEGORY_PARTICLES = "particles";
 	public static final String CATEGORY_WEATHER = "weather";
 	public static final String CATEGORY_WEATHER_STORMS = "weather.storms";
+	public static final String CATEGORY_SOUND_VOLUMES = "sound.categoryvolumes";
 	public static final String CATEGORY_WEATHER_PRECIPITATION = "weather.precipitation";
 	public static final String CATEGORY_FOG = "fog";
 	public static final String CATEGORY_AURORA = "aurora";
@@ -292,6 +293,12 @@ public final class ModOptions {
 		@Comment("Enable Item Crafted sound effect")
 		public static boolean enableCraftingSound = true;
 
+		@Option("Footstep Sounds")
+		@DefaultValue("true")
+		@LangKey(LANG_SOUND + ".FootstepSounds")
+		@Comment("Play the mod's footsteps, which sound like what is stepped on, in place of the game's; off, the game's own play. The Footsteps volume scales either")
+		public static boolean enableFootstepSounds = true;
+
 		@Option("Footsteps as Quadruped")
 		@DefaultValue("false")
 		@LangKey(LANG_SOUND + ".FootstepQuad")
@@ -341,6 +348,41 @@ public final class ModOptions {
 				"dsurround:rattlesnake block"
 			};
 		//@formatter:on
+
+		// As the 26.x line's Configuration.CategoryVolumes: groups of sounds the game's own sliders don't set apart
+		@Category("categoryvolumes")
+		@LangKey(ModOptions.PREFIX + ".sound.categoryvolumes")
+		@Comment("Volumes for groups of sounds the game's own sliders don't set apart, each multiplying the sliders a sound already has. Also on the game's Music & Sounds screen")
+		public static class categoryVolumes {
+
+			@Option("Footsteps")
+			@DefaultValue("100")
+			@LangKey(LANG_SOUND + ".VolumeFootsteps")
+			@RangeInt(min = 0, max = 400)
+			@Comment("Volume of footsteps, in percent: every step sound, the game's, the mod's and other mods', and the mod's footstep accents. 100 plays them as they are; it multiplies the Players, Hostile and Friendly Creatures sliders. At 0 they're silent, and the mod's own footsteps aren't worked out at all")
+			public static int footsteps = 100;
+
+			@Option("Biomes")
+			@DefaultValue("100")
+			@LangKey(LANG_SOUND + ".VolumeBiomes")
+			@RangeInt(min = 0, max = 400)
+			@Comment("Volume of the mod's biome ambience, in percent: forests, oceans, rivers, wind, caves, crickets, villages. 100 plays it as it is; it multiplies the Ambient slider. At 0 it isn't played at all")
+			public static int biomes = 100;
+
+			@Option("Animals")
+			@DefaultValue("100")
+			@LangKey(LANG_SOUND + ".VolumeAnimals")
+			@RangeInt(min = 0, max = 400)
+			@Comment("Volume of the animal calls the mod plays: birds, owls, wolves, coyotes, seagulls, whales, frogs, insects. 100 plays them as they are; it multiplies the slider each plays under. At 0 they aren't played at all")
+			public static int animals = 100;
+
+			@Option("Block Ambience")
+			@DefaultValue("100")
+			@LangKey(LANG_SOUND + ".VolumeBlockAmbience")
+			@RangeInt(min = 0, max = 400)
+			@Comment("Volume of the sounds blocks around the player make: waterfalls, dripping water, ice, soul sand, nether brick, bookshelves. 100 plays them as they are; it multiplies the slider each plays under. At 0 they aren't played at all")
+			public static int blockAmbience = 100;
+		}
 	}
 
 	@Category(CATEGORY_FOOTSTEPS)

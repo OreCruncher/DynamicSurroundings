@@ -21,7 +21,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   `-PobfMods=<folder>` adds that folder's jars to its mods folder (`prepareObfModsFolder` syncs it before each run,
   taking out anything put there by hand). Try a mod that bundles its own Mixin this way, not with `-PbiomeMods`: on the
   dev class path its jar came before MixinBooter, its old Mixin was the one loaded, ours didn't apply, and the game
-  crashed (`SoundCategory.DS_FOOTSTEPS`); in a mods folder, sorted by name, the provider's comes first and both work
+  crashed (`SoundCategory.DS_FOOTSTEPS`, an enum constant DS no longer adds); in a mods folder, sorted by name, the provider's comes first and both work
   (SRParasites 1.10.9, with MixinBooter then).
 - Tests: `./gradlew test` (JUnit 5, `src/test`), plain unit tests with no game running (`ScanJobTests` checks the
   sphere scanner's jobs visit each block once). Minecraft's classes are on the class path, but nothing is bootstrapped;
@@ -372,6 +372,27 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   channel jumping 0.037 at the seam, ten times its usual step: its last second is now crossfaded (equal power) into
   its start and cut from its end (22.0 to 21.0 s, the level unchanged), made in 26.3's branch and copied here.
 
+## Category volumes
+- From the 26.x line's (26.3: `VolumeCategory`, `VolumeCategories`, `FootstepSounds`, in `client/sound`): Footsteps,
+  Biomes, Animals and Block Ambience (`soundOptions.categoryVolumes`, 0 to 400 percent), each multiplying the game's
+  slider a sound plays under, applied in `SoundEngine.getVolumeScale` (every sound the game plays passes through it),
+  the result clamped to 1. A sound is in one by its mark (`SoundInstance.setVolumeCategory`: every sound of the mod's
+  footsteps, accents included), by `"ds_volume_category"` in `sounds.json` or a config's sound metadata, or, for the
+  game's and other mods' steps, by name (every block state's step sound, `entity.*.step`). A group at 0 isn't played
+  (`SoundEffectHandler`; the biome loops fade out), and the mod's footsteps aren't worked out.
+- They took the place of `DS_FOOTSTEPS` and `DS_BIOME`, added to the game's `SoundCategory` with `EnumHelper` (its own
+  sliders showed them, saved in `options.txt`): gone, with their mixin. `ds_biome` and `ds_footsteps` in a resource
+  pack's or config's sound metadata are still read, as Ambient or Players in the matching group. `LegacySoundLevels`
+  carries the old sliders over from `options.txt` once, while the config has no category volumes (the game drops the
+  keys at its next save): Footsteps at 0 brought the game's steps back, so it becomes Footstep Sounds off.
+- Footstep Sounds (`soundOptions.enableFootstepSounds`, on): the mod's footsteps in place of the game's (muted through
+  the next step distance, `Generator`), or the game's own; the Footsteps volume scales either. The mod's footsteps play
+  under the stepping entity's own category (Players, Hostile, Friendly Creatures), as the game's do.
+- Sliders on the game's Music & Sounds screen (`CategoryVolumeSlider`, from `MixinGuiScreenOptionsSounds`): after the
+  game's, gold, "OFF" at 0, the option's tooltip, saved when let go; the rows 22 high instead of 24 and the subtitles
+  button moved into the slot after them, so the screen ends above Done. 26.3's record ducking slider isn't here (no
+  record ducking in this line). `VolumeCategoriesTests` holds every shipped biome and block sound to a group.
+
 ## Sound mappings
 - From the 26.x line's sound remapping: `soundMappings` in a config file (`{"soundEvent": ..., "sound": ...}`,
   `SoundMappingConfig`) plays a sound the game plays as another, in `SoundRegistry.soundPlay` (`PlaySoundEvent`), keeping
@@ -657,8 +678,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   the registry's order, then the storm wind; traits sorted, as they come from a set), each block rule's profile
   (`BlockStateRegistry.init`) and each dimension's merged config (`DimensionRegistry.init`,
   `BlockAndDimensionResultsTests`). `testing/GameStandIn` stands in for the game: the vanilla registries, deobfuscated
-  names, DS's sound categories (`EnumHelper`, as `MixinSoundCategory`), a sound registry not set up (no sound is
-  blocked); the registries' mixin-held storage is passed over. Moving the configs to 26.3's layout must leave them
+  names, a sound registry not set up (no sound is blocked); the registries' mixin-held storage is passed over. Moving the configs to 26.3's layout must leave them
   the same.
 
 ## Scripts (conditions)

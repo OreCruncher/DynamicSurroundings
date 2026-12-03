@@ -1,6 +1,7 @@
 {
 	"floorsqueak.floorsqueak": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			{
 				"name": "dsurround:footsteps/floor_squeak/floorsqueak1",
@@ -18,6 +19,7 @@
 	},
 	"armor.light_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"credits": [
 			"§aFoley",
 			"Samulis"
@@ -30,6 +32,7 @@
 	},
 	"armor.light_run": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"credits": [
 			"§aFoley",
 			"Samulis"
@@ -42,6 +45,7 @@
 	},
 	"armor.medium_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"credits": [
 			"§aFoley",
 			"Samulis",
@@ -58,6 +62,7 @@
 	},
 	"armor.medium_run": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/armor/medium_walk1",
 			"dsurround:footsteps/armor/medium_walk2",
@@ -66,6 +71,7 @@
 	},
 	"armor.medium_foot": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/armor/medium_walk1",
 			"dsurround:footsteps/armor/medium_walk2",
@@ -74,6 +80,7 @@
 	},
 	"armor.crystal_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/armor/crystal_walk1",
 			"dsurround:footsteps/armor/crystal_walk2",
@@ -85,6 +92,7 @@
 	},
 	"armor.crystal_run": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/armor/crystal_run1",
 			"dsurround:footsteps/armor/crystal_run2",
@@ -96,6 +104,7 @@
 	},
 	"armor.crystal_foot": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/armor/crystal_foot1",
 			"dsurround:footsteps/armor/crystal_foot2",
@@ -105,6 +114,7 @@
 	},
 	"armor.heavy_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"credits": [
 			"§aClanking Armor",
 			"LordSane",
@@ -121,6 +131,7 @@
 	},
 	"armor.heavy_run": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"credits": [
 			"§aClanking Armor",
 			"LordSane",
@@ -140,6 +151,7 @@
 	},
 	"armor.heavy_foot": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/armor/heavy_foot1",
 			"dsurround:footsteps/armor/heavy_foot2",
@@ -148,6 +160,7 @@
 	},
 	"armor.slimey_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/armor/slime_walk1",
 			"dsurround:footsteps/armor/slime_walk2",
@@ -159,6 +172,7 @@
 	},
 	"armor.slimey_run": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/armor/slime_run1",
 			"dsurround:footsteps/armor/slime_run2",
@@ -170,6 +184,7 @@
 	},
 	"bluntwood.bluntwood_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/bluntwood/bluntwood_walk1",
 			"dsurround:footsteps/bluntwood/bluntwood_walk10",
@@ -186,6 +201,7 @@
 	},
 	"bluntwood.bluntwood_wander": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/bluntwood/bluntwood_wander1",
 			"dsurround:footsteps/bluntwood/bluntwood_wander2",
@@ -196,6 +212,7 @@
 	},
 	"brush.brush_through": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/brush/brush_through1",
 			"dsurround:footsteps/brush/brush_through10",
@@ -212,6 +229,7 @@
 	},
 	"concrete.concrete_run": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/concrete/concrete_run1",
 			"dsurround:footsteps/concrete/concrete_run10",
@@ -228,6 +246,7 @@
 	},
 	"concrete.concrete_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/concrete/concrete_walk1",
 			"dsurround:footsteps/concrete/concrete_walk10",
@@ -244,6 +263,7 @@
 	},
 	"concrete.concrete_wander": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/concrete/concrete_wander1",
 			"dsurround:footsteps/concrete/concrete_wander2",
@@ -254,6 +274,7 @@
 	},
 	"deckwood.deckwood_run": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/deckwood/deckwood_run1",
 			"dsurround:footsteps/deckwood/deckwood_run10",
@@ -270,6 +291,7 @@
 	},
 	"dirt.dirt_land": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/dirt/dirt_land1",
 			"dsurround:footsteps/dirt/dirt_land2",
@@ -279,6 +301,7 @@
 	},
 	"dirt.dirt_run": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/dirt/dirt_run1",
 			"dsurround:footsteps/dirt/dirt_run10",
@@ -295,6 +318,7 @@
 	},
 	"dirt.dirt_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/dirt/dirt_walk1",
 			"dsurround:footsteps/dirt/dirt_walk10",
@@ -311,6 +335,7 @@
 	},
 	"dirt.dirt_wander": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/dirt/dirt_wander1",
 			"dsurround:footsteps/dirt/dirt_wander2",
@@ -321,12 +346,14 @@
 	},
 	"glass.glass_hard": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/glass/glass_hard1"
 		]
 	},
 	"glass.glass_hit": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/glass/glass_hit1",
 			"dsurround:footsteps/glass/glass_hit2"
@@ -334,6 +361,7 @@
 	},
 	"grass.grass_run": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/grass/grass_run1",
 			"dsurround:footsteps/grass/grass_run2",
@@ -343,6 +371,7 @@
 	},
 	"grass.grass_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/grass/grass_walk1",
 			"dsurround:footsteps/grass/grass_walk10",
@@ -358,6 +387,7 @@
 	},
 	"grass.grass_wander": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/grass/grass_wander1",
 			"dsurround:footsteps/grass/grass_wander2",
@@ -369,6 +399,7 @@
 	},
 	"gravel.gravel_land": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/gravel/gravel_land1",
 			"dsurround:footsteps/gravel/gravel_land2"
@@ -376,6 +407,7 @@
 	},
 	"gravel.gravel_run": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/gravel/gravel_run1",
 			"dsurround:footsteps/gravel/gravel_run10",
@@ -392,6 +424,7 @@
 	},
 	"gravel.gravel_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/gravel/gravel_walk1",
 			"dsurround:footsteps/gravel/gravel_walk10",
@@ -408,6 +441,7 @@
 	},
 	"gravel.gravel_wander": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/gravel/gravel_wander1",
 			"dsurround:footsteps/gravel/gravel_wander2",
@@ -416,6 +450,7 @@
 	},
 	"leaves.leaves_through": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/leaves/leaves_through1",
 			"dsurround:footsteps/leaves/leaves_through2",
@@ -428,6 +463,7 @@
 	},
 	"lino.lino_run": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/lino/lino_run1",
 			"dsurround:footsteps/lino/lino_run2",
@@ -439,6 +475,7 @@
 	},
 	"lino.lino_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/lino/lino_walk1",
 			"dsurround:footsteps/lino/lino_walk2",
@@ -452,6 +489,7 @@
 	},
 	"marble.marble_run": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/marble/marble_run1",
 			"dsurround:footsteps/marble/marble_run10",
@@ -468,6 +506,7 @@
 	},
 	"marble.marble_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/marble/marble_walk1",
 			"dsurround:footsteps/marble/marble_walk10",
@@ -484,6 +523,7 @@
 	},
 	"marble.marble_wander": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/marble/marble_wander1",
 			"dsurround:footsteps/marble/marble_wander2",
@@ -496,12 +536,14 @@
 	},
 	"metalbar.metalbar_land": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/metalbar/metalbar_land1"
 		]
 	},
 	"metalbar.metalbar_run": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/metalbar/metalbar_run1",
 			"dsurround:footsteps/metalbar/metalbar_run10",
@@ -518,6 +560,7 @@
 	},
 	"metalbar.metalbar_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/metalbar/metalbar_walk1",
 			"dsurround:footsteps/metalbar/metalbar_walk10",
@@ -534,6 +577,7 @@
 	},
 	"metalbar.metalbar_wander": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/metalbar/metalbar_wander1",
 			"dsurround:footsteps/metalbar/metalbar_wander2",
@@ -545,6 +589,7 @@
 	},
 	"metalbox.metalbox_run": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/metalbox/metalbox_run1",
 			"dsurround:footsteps/metalbox/metalbox_run10",
@@ -560,6 +605,7 @@
 	},
 	"metalbox.metalbox_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/metalbox/metalbox_walk1",
 			"dsurround:footsteps/metalbox/metalbox_walk2",
@@ -574,6 +620,7 @@
 	},
 	"metalbox.metalbox_wander": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/metalbox/metalbox_wander1",
 			"dsurround:footsteps/metalbox/metalbox_wander2",
@@ -583,6 +630,7 @@
 	},
 	"wet_slap.slap": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/wet_slap/slap1",
 			"dsurround:footsteps/wet_slap/slap2",
@@ -593,6 +641,7 @@
 	},
 	"mud.mud_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/mud/mud_walk1",
 			"dsurround:footsteps/mud/mud_walk2",
@@ -604,6 +653,7 @@
 	},
 	"mud.mud_wander": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/mud/mud_wander1",
 			"dsurround:footsteps/mud/mud_wander2",
@@ -613,6 +663,7 @@
 	},
 	"muffledice.muffledice_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/muffledice/muffledice_walk1",
 			"dsurround:footsteps/muffledice/muffledice_walk10",
@@ -628,6 +679,7 @@
 	},
 	"quicksand.quicksand_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/quicksand/quicksand_walk1",
 			"dsurround:footsteps/quicksand/quicksand_walk10",
@@ -644,6 +696,7 @@
 	},
 	"rug.rug_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/rug/rug_walk1",
 			"dsurround:footsteps/rug/rug_walk10",
@@ -660,6 +713,7 @@
 	},
 	"sand.sand_run": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/sand/sand_run1",
 			"dsurround:footsteps/sand/sand_run10",
@@ -676,6 +730,7 @@
 	},
 	"sand.sand_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/sand/sand_walk1",
 			"dsurround:footsteps/sand/sand_walk10",
@@ -692,6 +747,7 @@
 	},
 	"snow.snow_run": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/snow/snow_run1",
 			"dsurround:footsteps/snow/snow_run10",
@@ -708,6 +764,7 @@
 	},
 	"snow.snow_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/snow/snow_walk1",
 			"dsurround:footsteps/snow/snow_walk10",
@@ -724,6 +781,7 @@
 	},
 	"snow.snow_wander": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/snow/snow_wander1",
 			"dsurround:footsteps/snow/snow_wander2",
@@ -734,6 +792,7 @@
 	},
 	"squeakywood.squeakywood_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/squeakywood/squeakywood_walk1",
 			"dsurround:footsteps/squeakywood/squeakywood_walk10",
@@ -750,6 +809,7 @@
 	},
 	"squeakywood.squeakywood_wander": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/squeakywood/squeakywood_wander1",
 			"dsurround:footsteps/squeakywood/squeakywood_wander2",
@@ -762,6 +822,7 @@
 	},
 	"stone.stone_run": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/stone/stone_run1",
 			"dsurround:footsteps/stone/stone_run10",
@@ -778,6 +839,7 @@
 	},
 	"stone.stone_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/stone/stone_walk1",
 			"dsurround:footsteps/stone/stone_walk10",
@@ -794,6 +856,7 @@
 	},
 	"stone.stone_wander": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/stone/stone_wander1",
 			"dsurround:footsteps/stone/stone_wander2",
@@ -804,6 +867,7 @@
 	},
 	"water.water_through": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/water/water_through1",
 			"dsurround:footsteps/water/water_through10",
@@ -820,6 +884,7 @@
 	},
 	"water.water_wander": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/water/water_wander1",
 			"dsurround:footsteps/water/water_wander2",
@@ -830,6 +895,7 @@
 	},
 	"weakice.weakice_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/weakice/weakice_walk1",
 			"dsurround:footsteps/weakice/weakice_walk10",
@@ -845,6 +911,7 @@
 	},
 	"wood.wood_walk": {
 		"category": "player",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			"dsurround:footsteps/wood/wood_walk1",
 			"dsurround:footsteps/wood/wood_walk10",
@@ -981,6 +1048,7 @@
 	},
 	"ice": {
 		"category": "ambient",
+		"ds_volume_category": "block_ambience",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/ice/crack1",
@@ -1003,6 +1071,7 @@
 	},
 	"frog": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/frog/croak1",
@@ -1020,6 +1089,7 @@
 	},
 	"bullfrog": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"credits": [
 			"§aNight Crickets & Bullfrogs.wav",
 			"sunsinger",
@@ -1045,7 +1115,8 @@
 		]
 	},
 	"wind": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§aWind blowing into some cactus spine, on the top of the mountain, in the desert of Atacama (Chile).",
 			"felix.blume",
@@ -1059,7 +1130,8 @@
 		]
 	},
 	"desert.wind": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§adesertwind1FINAL.wav",
 			"slugzilla",
@@ -1074,7 +1146,8 @@
 		]
 	},
 	"savanna.day": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§aMerlothPark_morning_ambiance.wav",
 			"reinsamba",
@@ -1089,7 +1162,8 @@
 		]
 	},
 	"savanna.night": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§aMerlothPark_crickets2.WAV",
 			"reinsamba",
@@ -1103,7 +1177,8 @@
 		]
 	},
 	"crickets": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§aSoft, Chilled Crickets Field Recording",
 			"rayjensen",
@@ -1117,7 +1192,8 @@
 		]
 	},
 	"deep_crickets": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/outside/deep_crickets",
@@ -1132,7 +1208,8 @@
 		]
 	},
 	"plains": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§aCalm Morning Outdoor Ambience",
 			"blouhond",
@@ -1146,7 +1223,8 @@
 		]
 	},
 	"forest": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§asfx_amb_forest_spring_afternoon-01.wav",
 			"bajko",
@@ -1161,7 +1239,8 @@
 		]
 	},
 	"deep_forest": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/outside/deep_forest",
@@ -1176,7 +1255,8 @@
 		]
 	},
 	"beach": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§aFiji Beach (Stereo)128kbps.mp3",
 			"c97059890",
@@ -1190,7 +1270,8 @@
 		]
 	},
 	"river": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§aunderwater ambience.wav",
 			"AlienXXX",
@@ -1204,7 +1285,8 @@
 		]
 	},
 	"bog": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§arbh Mpls Bog birds.wav",
 			"RHumphries",
@@ -1218,7 +1300,8 @@
 		]
 	},
 	"jungle": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/outside/jungle",
@@ -1234,6 +1317,7 @@
 	},
 	"soulsand": {
 		"category": "ambient",
+		"ds_volume_category": "block_ambience",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/soulsand/soulsand1",
@@ -1250,7 +1334,8 @@
 		]
 	},
 	"theend": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/end/end",
@@ -1261,6 +1346,7 @@
 	},
 	"bird": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"sounds": [
 			"dsurround:ambient/birds/bird1",
 			"dsurround:ambient/birds/bird2",
@@ -1281,6 +1367,7 @@
 	},
 	"woodpecker": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"sounds": [
 			"dsurround:ambient/birds/woodpecker1",
 			"dsurround:ambient/birds/woodpecker2",
@@ -1291,6 +1378,7 @@
 	},
 	"raptor": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"sounds": [
 			"dsurround:ambient/birds/red_shouldered_hawk",
 			"dsurround:ambient/birds/red_shouldered_hawk2",
@@ -1308,6 +1396,7 @@
 	},
 	"crow": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"credits": [
 			"§aANML_M_Ext_Crow_Calls_Single1.wav",
 			"conleec",
@@ -1328,6 +1417,7 @@
 	},
 	"owl": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/owl/owl1",
@@ -1382,6 +1472,7 @@
 	},
 	"loon": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"sounds": [
 			"dsurround:ambient/birds/loon1",
 			"dsurround:ambient/birds/loon2",
@@ -1398,6 +1489,7 @@
 	},
 	"nightingale": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"sounds": [
 			"dsurround:ambient/birds/nightingale1",
 			"dsurround:ambient/birds/nightingale2",
@@ -1419,7 +1511,8 @@
 		]
 	},
 	"underground": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/underground/ambient",
@@ -1430,6 +1523,7 @@
 	},
 	"rockfall": {
 		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§aRockfall in mine.wav",
 			"Benboncan",
@@ -1460,6 +1554,7 @@
 	},
 	"bigrockfall": {
 		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§aRockfall in mine.wav",
 			"Benboncan",
@@ -1486,6 +1581,7 @@
 	},
 	"monstergrowl": {
 		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/underground/monster_growl1",
@@ -1495,6 +1591,7 @@
 	},
 	"waterdrops": {
 		"category": "ambient",
+		"ds_volume_category": "block_ambience",
 		"sounds": [
 			"dsurround:ambient/droplets/water1",
 			"dsurround:ambient/droplets/water2",
@@ -1503,6 +1600,7 @@
 	},
 	"waterdrips": {
 		"category": "ambient",
+		"ds_volume_category": "block_ambience",
 		"credits": [
 			"§aDripping, Very Fast, A.wav",
 			"InspectorJ",
@@ -1517,6 +1615,7 @@
 	},
 	"seagulls": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/seagulls/seagulls1",
@@ -1567,6 +1666,7 @@
 	},
 	"coyote": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"credits": [
 			"§acoyote barks and howls",
 			"dkaufman",
@@ -1583,6 +1683,7 @@
 	},
 	"wolf": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/wolf/wolf1",
@@ -1608,7 +1709,8 @@
 		]
 	},
 	"underdeepocean": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§aunderwater ambience.wav",
 			"AlienXXX",
@@ -1622,7 +1724,8 @@
 		]
 	},
 	"underocean": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§aunderwater ambience.wav",
 			"AlienXXX",
@@ -1636,7 +1739,8 @@
 		]
 	},
 	"underriver": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/underwater/river",
@@ -1650,7 +1754,8 @@
 		]
 	},
 	"underwater": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§aUnderwaterDrowning01.wav",
 			"Abolla",
@@ -1665,6 +1770,7 @@
 	},
 	"whale": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/whale/whale1",
@@ -1718,6 +1824,7 @@
 	},
 	"floorsqueak": {
 		"category": "ambient",
+		"ds_volume_category": "footsteps",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/miscblocks/floorsqueak1",
@@ -1735,6 +1842,7 @@
 	},
 	"breathing": {
 		"category": "ambient",
+		"ds_volume_category": "block_ambience",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/miscblocks/breathing1",
@@ -1759,6 +1867,7 @@
 	},
 	"bees": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/insects/bee1",
@@ -1768,6 +1877,7 @@
 	},
 	"insectcrawl": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"sounds": [
 			"dsurround:ambient/insects/crawl1",
 			"dsurround:ambient/insects/crawl2",
@@ -1776,6 +1886,7 @@
 	},
 	"insectbuzz": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/insects/gnatt1",
@@ -1789,18 +1900,21 @@
 	},
 	"gnatt": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"sounds": [
 			"dsurround:ambient/insects/gnatt1"
 		]
 	},
 	"grasshopper": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"sounds": [
 			"dsurround:ambient/insects/grasshopper1"
 		]
 	},
 	"crocodile": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/crock/crocodile1",
@@ -1822,6 +1936,7 @@
 	},
 	"rattlesnake": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"sounds": [
 			"dsurround:ambient/snake/rattlesnake1",
 			"dsurround:ambient/snake/rattlesnake2",
@@ -1830,6 +1945,7 @@
 	},
 	"elephant": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/elephant/elephant1",
@@ -1847,6 +1963,7 @@
 	},
 	"hiss": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"sounds": [
 			"dsurround:ambient/miscblocks/hiss1",
 			"dsurround:ambient/miscblocks/hiss2",
@@ -1894,6 +2011,7 @@
 	},
 	"bookshelf": {
 		"category": "ambient",
+		"ds_volume_category": "block_ambience",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/book/newsprint1",
@@ -1942,6 +2060,7 @@
 	},
 	"bison": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/bison/bison1",
@@ -1963,6 +2082,7 @@
 	},
 	"primates": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/primate/primate1",
@@ -1988,6 +2108,7 @@
 	},
 	"waterfall.1": {
 		"category": "ambient",
+		"ds_volume_category": "block_ambience",
 		"credits": [
 			"§aWaterfall, Small, B.wav",
 			"InspectorJ",
@@ -1999,6 +2120,7 @@
 	},
 	"waterfall.2": {
 		"category": "ambient",
+		"ds_volume_category": "block_ambience",
 		"credits": [
 			"§aWaterfall",
 			"Orpheuz",
@@ -2010,6 +2132,7 @@
 	},
 	"waterfall.3": {
 		"category": "ambient",
+		"ds_volume_category": "block_ambience",
 		"credits": [
 			"§aSmall Waterfall at the Mill",
 			"willstepp",
@@ -2021,6 +2144,7 @@
 	},
 	"waterfall.4": {
 		"category": "ambient",
+		"ds_volume_category": "block_ambience",
 		"credits": [
 			"§aWaterfall, Large, A.wav",
 			"InspectorJ",
@@ -2035,6 +2159,7 @@
 	},
 	"waterfall.5": {
 		"category": "ambient",
+		"ds_volume_category": "block_ambience",
 		"credits": [
 			"§aWaterfall, Large, A.wav",
 			"InspectorJ",
@@ -2049,6 +2174,7 @@
 	},
 	"village.rooster": {
 		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§aVillage ambience rooster and light birds with wind .wav",
 			"Ramston",
@@ -2062,6 +2188,7 @@
 	},
 	"village.anvil": {
 		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§aAnvil",
 			"MrAuralization",
@@ -2078,6 +2205,7 @@
 	},
 	"village.dogbark": {
 		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§aDogs Barking",
 			"darranambler",
@@ -2093,7 +2221,8 @@
 		]
 	},
 	"dimension.nether": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§aCreepy Dungeon Ambience",
 			"DrMinky",
@@ -2275,7 +2404,8 @@
 		]
 	},
 	"ocean": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§aocean waves surround me.wav",
 			"bohitomi",
@@ -2290,7 +2420,8 @@
 		]
 	},
 	"forest.pine": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§aNord_Odal_Nyhus_04_juni_2011_open_forest_birds_insects_wind_through_large_pines.wav",
 			"nfsgit",
@@ -2304,7 +2435,8 @@
 		]
 	},
 	"forest.silent": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§aSilent forest",
 			"ZHRØ",
@@ -2318,7 +2450,8 @@
 		]
 	},
 	"forest.sparse": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§a001_forrest.wav",
 			"joepsporck",
@@ -2332,7 +2465,8 @@
 		]
 	},
 	"jungle.sparse": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§aPeruvian Amazon birds frogs daytime",
 			"nonamethefish",
@@ -2347,7 +2481,8 @@
 		]
 	},
 	"underground.deep": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"sounds": [
 			{
 				"name": "dsurround:ambient/underground/deep",
@@ -2357,7 +2492,8 @@
 		]
 	},
 	"wind.arctic": {
-		"category": "ds_biome",
+		"category": "ambient",
+		"ds_volume_category": "biomes",
 		"credits": [
 			"§aHowling Wind Ambience",
 			"DBlover",
@@ -2372,6 +2508,7 @@
 	},
 	"eagle": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"credits": [
 			"§aBald Eagle Calls / Chirps",
 			"Kinoton",
@@ -2394,6 +2531,7 @@
 	},
 	"turtledove": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"credits": [
 			"§aturtledove sounds",
 			"csengeri",
@@ -2413,6 +2551,7 @@
 	},
 	"whale.right": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"credits": [
 			"§aSounds in the Ocean",
 			"NOAA Fisheries",
@@ -2443,6 +2582,7 @@
 	},
 	"whale.minke": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"credits": [
 			"§aSounds in the Ocean",
 			"NOAA Fisheries",
@@ -2469,6 +2609,7 @@
 	},
 	"seagulls.flock": {
 		"category": "ambient",
+		"ds_volume_category": "animals",
 		"credits": [
 			"§aSeagulls / gaviotas clean wildtrack",
 			"Soojay",

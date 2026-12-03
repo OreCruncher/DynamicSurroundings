@@ -4,8 +4,6 @@
 package org.orecruncher.dsurround.testing;
 
 import net.minecraft.init.Bootstrap;
-import net.minecraft.util.SoundCategory;
-import net.minecraftforge.common.util.EnumHelper;
 import net.minecraftforge.fml.relauncher.CoreModManager;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.sound.SoundRegistry;
@@ -14,9 +12,8 @@ import java.lang.reflect.Field;
 
 /**
  * What the tests that resolve the shipped configs need of the game, without it running: the vanilla registries,
- * the game's own names for OreLib's reflection (as in a dev run), DS's sound categories as its mixin adds them
- * (MixinSoundCategory), and a sound registry that isn't set up (that needs the game's sound engine): a sound looked up
- * is one of its name, none is blocked.
+ * the game's own names for OreLib's reflection (as in a dev run), and a sound registry that isn't set up (that needs
+ * the game's sound engine): a sound looked up is one of its name, none is blocked.
  */
 public final class GameStandIn {
 
@@ -36,9 +33,6 @@ public final class GameStandIn {
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
-        Class<?>[] parms = {String.class};
-        EnumHelper.addEnum(SoundCategory.class, "DS_FOOTSTEPS", parms, "ds_footsteps");
-        EnumHelper.addEnum(SoundCategory.class, "DS_BIOME", parms, "ds_biome");
         RegistryManager.SOUND = new SoundRegistry();
         ready = true;
     }

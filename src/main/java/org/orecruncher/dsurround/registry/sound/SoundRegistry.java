@@ -24,6 +24,7 @@
 package org.orecruncher.dsurround.registry.sound;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -38,10 +39,13 @@ import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.ModOptions.Trace;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.client.sound.ConfigSoundInstance;
+import org.orecruncher.dsurround.client.sound.FootstepSounds;
 import org.orecruncher.dsurround.client.sound.SoundBuilder;
 import org.orecruncher.dsurround.client.sound.SoundConfigProcessor;
 import org.orecruncher.dsurround.client.sound.SoundEngine;
 import org.orecruncher.dsurround.client.sound.Sounds;
+import org.orecruncher.dsurround.client.sound.VolumeCategories;
+import org.orecruncher.dsurround.client.sound.VolumeCategory;
 import org.orecruncher.dsurround.registry.Registry;
 import org.orecruncher.dsurround.lib.RuleGuard;
 import org.orecruncher.dsurround.registry.config.ModConfiguration;
@@ -68,8 +72,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public final class SoundRegistry extends Registry {
 
 	// Mod added categories
-	public static final SoundCategory FOOTSTEPS = SoundCategory.valueOf("DS_FOOTSTEPS");
-	public static final SoundCategory BIOME = SoundCategory.valueOf("DS_BIOME");
 
 	private static final ResourceLocation THUNDER = new ResourceLocation("minecraft:entity.lightning.thunder");
 
@@ -154,6 +156,16 @@ public final class SoundRegistry extends Registry {
 			}
 		});
 		missing.forEach(this.soundMappings::remove);
+
+		// The category volumes: the sounds the metadata tags, and every block's step sound for the footsteps
+		final Map<ResourceLocation, VolumeCategory> tagged = new HashMap<>();
+		this.soundMetadata.forEach((sound, meta) -> {
+			if (meta.getVolumeCategory() != null)
+				tagged.put(sound, meta.getVolumeCategory());
+		});
+		VolumeCategories.rebuild(tagged);
+		FootstepSounds.rebuild(tagged.entrySet().stream().filter(e -> e.getValue() == VolumeCategory.FOOTSTEPS)
+				.map(Map.Entry::getKey).collect(Collectors.toList()));
 
 		ModBase.log().info("[%s] %d sound events in private registry", getName(), this.myRegistry.size());
 		ModBase.log().info("[%s] %d sound mappings", getName(), this.soundMappings.size());

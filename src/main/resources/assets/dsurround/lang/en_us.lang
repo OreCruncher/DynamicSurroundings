@@ -9,8 +9,6 @@ dsurround.metadata.Authors=§6OreCruncher§r,§6Abastro§r
 dsurround.metadata.Description=Adds a variety of §6sound§r and §6visual§r effects to improve your Minecraft experience
 
 # Minecraft dialog related things
-soundCategory.ds_footsteps=Footsteps
-soundCategory.ds_biome=Biomes
 
 # String formatting
 dsurround.format.TimeOfDay=Day %1$d, %2$d:%3$02d %4$s
@@ -293,6 +291,18 @@ dsurround.cfg.sound.SwordEquipAsTool=Sword Equip as Tool
 dsurround.cfg.sound.SwordEquipAsTool.tooltip=Enable Sword Equip sound as Tool
 dsurround.cfg.sound.Craft=Crafting Sound
 dsurround.cfg.sound.Craft.tooltip=Enable/disable Item Crafted sound effect
+dsurround.cfg.sound.FootstepSounds=Footstep Sounds
+dsurround.cfg.sound.FootstepSounds.tooltip=Play the mod's footsteps, which sound like what is stepped on, in place of the game's; off, the game's own play. The Footsteps volume scales either
+dsurround.cfg.sound.categoryvolumes=Category Volumes
+dsurround.cfg.sound.categoryvolumes.tooltip=Volumes for groups of sounds the game's own sliders don't set apart, each multiplying the sliders a sound already has. Also on the game's Music & Sounds screen
+dsurround.cfg.sound.VolumeFootsteps=Footsteps
+dsurround.cfg.sound.VolumeFootsteps.tooltip=Volume of footsteps, in percent: every step sound, the game's, the mod's and other mods', and the mod's footstep accents. 100 plays them as they are; it multiplies the Players, Hostile and Friendly Creatures sliders. At 0 they're silent, and the mod's own footsteps aren't worked out at all
+dsurround.cfg.sound.VolumeBiomes=Biomes
+dsurround.cfg.sound.VolumeBiomes.tooltip=Volume of the mod's biome ambience, in percent: forests, oceans, rivers, wind, caves, crickets, villages. 100 plays it as it is; it multiplies the Ambient slider. At 0 it isn't played at all
+dsurround.cfg.sound.VolumeAnimals=Animals
+dsurround.cfg.sound.VolumeAnimals.tooltip=Volume of the animal calls the mod plays: birds, owls, wolves, coyotes, seagulls, whales, frogs, insects. 100 plays them as they are; it multiplies the slider each plays under. At 0 they aren't played at all
+dsurround.cfg.sound.VolumeBlockAmbience=Block Ambience
+dsurround.cfg.sound.VolumeBlockAmbience.tooltip=Volume of the sounds blocks around the player make: waterfalls, dripping water, ice, soul sand, nether brick, bookshelves. 100 plays them as they are; it multiplies the slider each plays under. At 0 they aren't played at all
 dsurround.cfg.sound.FootstepQuad=Footsteps as Quadruped
 dsurround.cfg.sound.FootstepQuad.tooltip=Simulate quadruped with Footstep effects (horse)
 dsurround.cfg.sound.FootstepCadence=First Person Footstep Cadence

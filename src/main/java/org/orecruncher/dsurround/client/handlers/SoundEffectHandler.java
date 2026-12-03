@@ -121,6 +121,9 @@ public class SoundEffectHandler extends EffectHandlerBase {
 	}
 
 	public void queueAmbientSounds(@Nonnull final Object2FloatOpenHashMap<SoundEffect> sounds) {
+		// A sound in a category volume turned off isn't played at all; one playing fades out
+		sounds.keySet().removeIf(fx -> VolumeCategories.isSilenced(fx.getSound().getSoundName()));
+
 		// Iterate through the existing emitters:
 		// * If done, remove
 		// * If not in the incoming list, fade
@@ -157,6 +160,9 @@ public class SoundEffectHandler extends EffectHandlerBase {
 	}
 
 	public boolean playSound(@Nonnull final ISoundInstance sound) {
+		// Nor is one in a category volume turned off
+		if (VolumeCategories.isSilenced(sound))
+			return false;
 		return sound.canSoundBeHeard() && SoundEngine.instance().playSound(sound);
 	}
 

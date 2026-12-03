@@ -52,6 +52,7 @@ import java.util.stream.Stream;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
 import org.orecruncher.dsurround.client.fx.BlockEffectType;
+import org.orecruncher.dsurround.client.sound.VolumeCategory;
 import org.orecruncher.dsurround.expression.ExpressionEngine;
 import org.orecruncher.dsurround.registry.acoustics.EventType;
 import org.orecruncher.dsurround.registry.biome.BiomeMatcher;
@@ -87,8 +88,6 @@ public class ShippedConfigTests {
 	}
 
 	private static final String OURS = "dsurround:";
-	// Sound categories DS adds (MixinSoundCategory), which no mixin adds here
-	private static final Set<String> OUR_CATEGORIES = new HashSet<>(Arrays.asList("ds_footsteps", "ds_biome"));
 
 	private static Path assets() {
 		try {
@@ -327,8 +326,7 @@ public class ShippedConfigTests {
 				if (sound.soundType != null && Stream.of(SoundType.values())
 						.noneMatch(t -> t.name().equals(sound.soundType.toUpperCase(Locale.ROOT))))
 					problems.add(cfg.getKey() + ": sound " + sound.sound + ": sound type \"" + sound.soundType + "\"");
-				if (sound.soundCategory != null && SoundCategory.getByName(sound.soundCategory) == null
-						&& !OUR_CATEGORIES.contains(sound.soundCategory))
+				if (sound.soundCategory != null && SoundCategory.getByName(sound.soundCategory) == null)
 					problems.add(
 							cfg.getKey() + ": sound " + sound.sound + ": category \"" + sound.soundCategory + "\"");
 			}
@@ -532,5 +530,20 @@ public class ShippedConfigTests {
 			}
 		}
 		assertNone(problems, "sounds whose file isn't in the jar");
+	}
+
+	@Test
+	public void everySoundOfOursHasTheGamesCategoryAndAKnownVolumeCategory() throws IOException {
+		// The game's sound categories only (the two DS added to its enum are gone), and a category volume by its name
+		final JsonObject sounds = strict(read(assets().resolve("sounds.json"))).getAsJsonObject();
+		final List<String> problems = new ArrayList<>();
+		for (final Map.Entry<String, JsonElement> event : sounds.entrySet()) {
+			final JsonObject o = event.getValue().getAsJsonObject();
+			if (o.has("category") && SoundCategory.getByName(o.get("category").getAsString()) == null)
+				problems.add(event.getKey() + ": category " + o.get("category").getAsString());
+			if (o.has("ds_volume_category") && VolumeCategory.byName(o.get("ds_volume_category").getAsString()) == null)
+				problems.add(event.getKey() + ": ds_volume_category " + o.get("ds_volume_category").getAsString());
+		}
+		assertNone(problems, "sounds with a category the game or the category volumes don't have");
 	}
 }

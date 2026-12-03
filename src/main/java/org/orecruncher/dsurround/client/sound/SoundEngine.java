@@ -443,7 +443,11 @@ public final class SoundEngine {
 			return 1F;
 		try {
 			final float fade = fadeMusic(sound) ? MusicFader.getMusicScaling() : 1.0F;
-			return RegistryManager.SOUND.getVolumeScale(sound) * fade;
+			// The sound's own scale (the individual sound settings) times its category volume (Footsteps, Biomes,
+			// Animals, Block Ambience), as the 26.x line's SoundVolumeEvaluator: a config sound, played from the
+			// settings screen, already carries its slider's
+			final float category = sound instanceof ConfigSoundInstance ? 1F : VolumeCategories.scale(sound);
+			return RegistryManager.SOUND.getVolumeScale(sound) * category * fade;
 		} catch (final Throwable ignore) {
 		}
 		return 1F;
