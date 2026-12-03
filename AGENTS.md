@@ -576,6 +576,15 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - All three rethrow `VirtualMachineError` (out of memory, stack overflow).
 
 ## Scripts (conditions)
+- What scripts answer today is held for the script engine's replacement (from the 26.x line, to land in OreLib):
+  OreLib's `ExpressionCompatibilityTests` holds the language; `ScriptCorpusTests` (`registry/config`) holds ours, in
+  golden files under `src/test/resources/org/orecruncher/dsurround/scripts`: every variable name and kind
+  (`variables.golden`), the biomes each shipped biome rule, each biome dictionary type (`biome.isMountain`, for the
+  bare `MOUNTAIN` to match) and each other rule name matches, vanilla and fake (`biome-selectors.golden`; `~fake:X`
+  is one whose climate is the player's own biome's), and each shipped sound and effect condition in eight scenes, and
+  each name's value there (`conditions.golden`). The scenes are the real variables' names and kinds reading set
+  values. `testing/Golden` writes a missing file and fails; `./gradlew test -PregenerateGolden` writes them again, to
+  review as a diff. Recorded as they are: `biome.isLike('minecraft:desert')` matches the Nether and the jungles too.
 - Conditions run through OreLib's `ExpressionCache` (`expression/ExpressionEngine`). Sounds and block effects keep
   the compiled `Script` (`SoundEffect.matches`, `BlockEffect.conditionsMet`), compiled as the config loads
   (`compileConditions`): one that doesn't compile is logged once, naming the biome rule or block it is in, with

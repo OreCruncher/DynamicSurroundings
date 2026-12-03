@@ -132,7 +132,7 @@ public class ShippedConfigTests {
 	/**
 	 * The files that read as configs; {@link #everyFileReadsAsAConfig} reports those that don't
 	 */
-	private static Map<String, ModConfiguration> configs() throws IOException {
+	static Map<String, ModConfiguration> configs() throws IOException {
 		final Map<String, ModConfiguration> configs = new LinkedHashMap<>();
 		for (final Path file : configFiles()) {
 			try {

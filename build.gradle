@@ -239,6 +239,8 @@ dependencies {
 
 test {
     useJUnitPlatform()
+    // -PregenerateGolden writes the golden files again (testing/Golden), to review as a diff
+    systemProperty 'dsurround.regenerateGolden', project.hasProperty('regenerateGolden') ? 'true' : ''
 }
 
 processResources {
