@@ -225,7 +225,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Settings are `ModOptions` paths (`auroraOptions.classic.maxBands`), set in memory on the Forge properties behind them and synced by
   `ConfigProcessor`; nothing is saved. Commands run "as the player" go through the real player (the bench world has
   cheats on), so `/ds` works; others through a sender that keeps their messages.
-- Turn the display's timeout off for a bench and back on after (it runs minutes with no input).
+- Turn the display's timeout off for a bench and back on after (it runs minutes with no input); `scripts/bench-chain.py`
+  (every measuring scenario, the 26.x line's) does both. `BENCHMARKS.md` holds the baselines.
 
 ## Auroras
 - Two styles (`auroraOptions.style`): classic (`effects/aurora/Aurora`, `AuroraRenderer`, `shaders/aurora_classic.*`:

@@ -1,0 +1,28 @@
+// Ground fog in a swamp at dawn: off, and each quality (the 26.x line's swamp-fog.json). The fog is held at its
+// strongest with /dsweather groundfog as the warm-up starts, so every run draws the same mist. See README.md.
+{
+  "world": "bench",
+  "seed": 20261126,
+  "setup": ["gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false",
+            "weather clear 999999"],
+  // What the GPU draws scales with the pixels: the same size for every run to compare
+  "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},
+  "warmup": 10,
+  "record": 45,
+  "repeats": 2,
+  "scenes": {
+    "swamp-fog": {
+      "biome": "minecraft:swampland",
+      // Early morning, when the mist would lie; on the swamp's ground, in the mist as a player walking through it is
+      "commands": ["time set 23500"],
+      "settledCommands": ["dsweather groundfog 100"],
+      "profile": "general"
+    }
+  },
+  "runs": [
+    {"label": "off", "scene": "swamp-fog", "settings": {"fogOptions.enableGroundFog": false}},
+    {"label": "fast", "scene": "swamp-fog", "settings": {"fogOptions.enableGroundFog": true, "fogOptions.groundFogQuality": "fast"}},
+    {"label": "fancy", "scene": "swamp-fog", "settings": {"fogOptions.enableGroundFog": true, "fogOptions.groundFogQuality": "fancy"}},
+    {"label": "fabulous", "scene": "swamp-fog", "settings": {"fogOptions.enableGroundFog": true, "fogOptions.groundFogQuality": "fabulous"}}
+  ]
+}

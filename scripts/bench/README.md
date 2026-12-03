@@ -19,6 +19,10 @@ Reading the results: the 26.x line's scripts, from its repository (`DynamicSurro
 
 Without `-Pscenario`, `runClientBench` is a plain client in the bench folder, for marking scenes.
 
+Every measuring scenario, one after another, unattended (as `BENCHMARKS.md`'s baselines are made):
+`python scripts/bench-chain.py` (`--only`, `--skip`, `--list`; Gradle on JDK 25 through `JAVA_HOME` or
+`--java-home`). It keeps the display awake while it runs, and leaves out the scenarios for listening to.
+
 ## Format
 
 ```jsonc
@@ -71,12 +75,22 @@ Without `-Pscenario`, `runClientBench` is a plain client in the bench folder, fo
 - **The window's size** (`video.width` and `height`, both) is set for the session, out of fullscreen: what a GPU
   draws scales with the pixels, so runs to compare need the same size (the manifest's `window` says what it was).
 
+- **Each session starts in creative**, before the scenario's setup (which can change it): a scene played in survival
+  left the world's player there, and the next session's player drowned in a swamp. A player the world opens dead is
+  respawned.
+- **The screenshot** waits for frames drawn with the HUD hidden, not only ticks: a game behind (the recording starting
+  stalls it) runs up to ten ticks before drawing again, and the shot had the HUD.
+
 Not ported from the 26.x line: sounds played around the player, boats, Improved Transparency.
 
 ## Scenarios
 
 - `weather.json`, `particle-weather.json`, `rain-surfaces.json`, `window-frost.json`, `window-streaks.json`,
-  `aurora.json`, `aurora-cinematic.json`: the features they are named for.
+  `snow-flecks.json`, `steam.json`, `aurora.json`, `aurora-cinematic.json`, `world-actors.json`: the features they are
+  named for, each against it off where it can be switched off.
+- `ground-fog.json`, `lightning.json`, `shore.json`: the 26.x line's `swamp-fog.json`, `lightning.json` and
+  `shore.json` (ground fog at each quality, branched lightning, beach waves calm and in a storm) in 1.12.2's biomes and
+  commands.
 - `sound-remap.json`: sound mappings, to listen to: thunder, a bow shot and a skeleton's (`/playsound`), a lightning
   bolt and a skeleton with a bow shooting at the player (survival, Resistance V), with the defaults, Remap Sounds off
   and Replace Thunder off. With `diagnostics.traceMask` 1 in `run-bench`'s config, the log says what each played as.

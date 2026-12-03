@@ -6,8 +6,8 @@
   "setup": ["gamerule doDaylightCycle false", "time set 6000", "gamerule doWeatherCycle false",
             "gamerule doMobSpawning false"],
   "warmup": 15,
-  "record": 10,
-  "repeats": 1,
+  "record": 30,
+  "repeats": 2,
   "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},
   "scenes": {
     "snow-wall": {"biome": "minecraft:ice_flats", "yaw": -90, "pitch": 15,
