@@ -48,7 +48,7 @@ public abstract class EffectHandlerBase {
 
 	private final String handlerName;
 
-	EffectHandlerBase(@Nonnull final String name) {
+	protected EffectHandlerBase(@Nonnull final String name) {
 		this.handlerName = name;
 		this.timer = new TimerEMA(name);
 	}

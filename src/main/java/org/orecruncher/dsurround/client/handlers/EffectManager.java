@@ -31,6 +31,7 @@ import java.util.function.BiConsumer;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.processing.BoatRingHandler;
 import org.orecruncher.dsurround.profiling.HandlerTicks;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
@@ -89,6 +90,7 @@ public class EffectManager {
 		register(new WeatherHandler());
 
 		register(new FxHandler());
+		register(new BoatRingHandler());
 
 		// These two go last in order
 		register(SoundEffectHandler.INSTANCE);

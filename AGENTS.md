@@ -462,6 +462,10 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   (`effects.enableBobbingRings`), a ring at the bottom of each bob at the surface and, moving, a wake ring every half
   block. 1.12.2 `EntityEffect`s on every living entity (`FxHandler`, within `effects.entityEffectRange`), checking
   their option each tick; motion from positions, as the client doesn't move other entities. None at Minimal.
+- Boats (`processing/BoatRingHandler`, 26.3's, an `EffectHandlerBase` ticked by `EffectManager`; tested): boats within
+  the entity effect range ring every 2 seconds sitting still, leave a wake ring every 1.2 blocks off the bow under way,
+  and past 0.1 blocks a tick shed foam (1.7 times a patch's size) from both sides of the stern. Under the bobbing
+  rings' option, as in 26.3; a rider makes no rings of its own.
 - Light (`effects/particles/WaterLight`): 1.12.2's water dims light 3 a block, so what was lit as the water block it
   is in came out gray. Foam and rings take the brighter of the block and the one above (as vanilla lights water's
   surface); mist the brightest of the block, above and beside (the open air, not a waterfall's dark column).

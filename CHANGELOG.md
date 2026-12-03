@@ -10,6 +10,7 @@
   * Skeletons' bows have a sound of their own (`dsurround:bow.loose.skeleton`, the same recordings), to block or scale apart from the player's, as in the 26.x line
   * Bow shots keep their subtitles ("Arrow fired", "Skeleton shoots")
 * Rings on the water from players and mobs, as in the 26.x line (new options: Splash Rings, Bobbing Rings, both on): where one falls in, as it bobs at the surface, and a wake as it swims or wades
+* Boat wakes, as in the 26.x line (with the Bobbing Rings option): rings from boats, rocking or under way, and foam from the stern of a fast one
 * Waterfall rings, as in the 26.x line (new option: Waterfall Rings, on): rings spreading on still water where waterfalls land
 * Waterfall mist, as in the 26.x line (new option: Waterfall Mist, on): puffs that churn in the air where waterfalls land, fading softly into the rock
 * Water froth, as in the 26.x line (new option: Water Froth, on): foam on the water, carried along by the current, where waterfalls land and on every step where flowing water drops a block, the nearest steps with a gentle burble
