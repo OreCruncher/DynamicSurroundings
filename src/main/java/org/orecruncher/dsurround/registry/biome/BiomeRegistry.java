@@ -180,12 +180,12 @@ public final class BiomeRegistry extends Registry {
 	 * jungles', the savannas', Traverse's, a pack's own) took it away: no wind in a thunderstorm there. Not in the
 	 * Nether, the End or the mod's own fake biomes (underground, the clouds...).
 	 */
-	private static void addStormWind(@Nonnull final List<BiomeInfo> infoList) {
+	static void addStormWind(@Nonnull final List<BiomeInfo> infoList) {
 		final SoundConfig config = new SoundConfig();
 		config.sound = "dsurround:wind";
 		config.conditions = "weather.isStormWind";
 		config.followsWind = true;
-		if (RegistryManager.SOUND.isSoundBlocked(new ResourceLocation(config.sound)))
+		if (RegistryManager.SOUND != null && RegistryManager.SOUND.isSoundBlocked(new ResourceLocation(config.sound)))
 			return;
 		final SoundEffect wind = new SoundEffect.Builder(config).build();
 		wind.compileConditions("the storm wind");
@@ -299,7 +299,7 @@ public final class BiomeRegistry extends Registry {
 		this.biomeAliases.put(alias, biome);
 	}
 
-	private List<BiomeInfo> getCombinedStream() {
+	List<BiomeInfo> getCombinedStream() {
 		final ArrayList<BiomeInfo> infos = new ArrayList<>();
 
 		for (final Biome b : ForgeRegistries.BIOMES.getValuesCollection()) {

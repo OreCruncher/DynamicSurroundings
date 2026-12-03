@@ -576,6 +576,17 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   ore dictionary mappings, variators), so a bad entry costs only itself, not the rest of its file.
 - All three rethrow `VirtualMachineError` (out of memory, stack overflow).
 
+## Config results (for the config rework)
+- What the shipped configs resolve to is held in golden files under
+  `src/test/resources/org/orecruncher/dsurround/configs`, the base game's config (`mcp.json`) and each profile:
+  every biome as `BiomeInfo.toString` dumps it (`BiomeResultsTests`: the real `BiomeMatcher` and `BiomeInfo.update` in
+  the registry's order, then the storm wind; traits sorted, as they come from a set), each block rule's profile
+  (`BlockStateRegistry.init`) and each dimension's merged config (`DimensionRegistry.init`,
+  `BlockAndDimensionResultsTests`). `testing/GameStandIn` stands in for the game: the vanilla registries, deobfuscated
+  names, DS's sound categories (`EnumHelper`, as `MixinSoundCategory`), a sound registry not set up (no sound is
+  blocked); the registries' mixin-held storage is passed over. Moving the configs to 26.3's layout must leave them
+  the same.
+
 ## Scripts (conditions)
 - Conditions run on OreLib's script engine (`lib/scripting`, from the 26.x line, OreLib 3.7.0) in its classic
   dialect: the language configs and resource packs are written in, kept (`=`, `<>`, `%`, single quotes, `!` as strong

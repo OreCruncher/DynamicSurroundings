@@ -409,7 +409,8 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 				ModBase.log().warn("A sound in the biome entry with conditions '%s' has no sound name", entry.conditions);
 				continue;
 			}
-			if (RegistryManager.SOUND.isSoundBlocked(new ResourceLocation(sr.sound)))
+			// No sound registry without the game (the tests that resolve the shipped configs): nothing is blocked
+			if (RegistryManager.SOUND != null && RegistryManager.SOUND.isSoundBlocked(new ResourceLocation(sr.sound)))
 				continue;
 			final SoundEffect.Builder b = new SoundEffect.Builder(sr);
 			final SoundEffect s = b.build();
