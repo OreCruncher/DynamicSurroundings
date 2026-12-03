@@ -52,6 +52,15 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   copied into its mods folder (`copyOrelibToObfMods`).
 - Quitting a client from a script: `CloseMainWindow` doesn't reach the LWJGL 2 window; stop the process you launched.
 
+## Options (ModOptions)
+- `ModOptions` is read by OreLib's `ConfigProcessor` into a Forge `.cfg`: nested `@Category` classes are categories
+  and subcategories (`commands./ds`). Since OreLib 3.7.0 an option can be an enum, saved as the constant's name in lower
+  case with the names as its choices (the config screen cycles through them): the ripple and footprint styles, the
+  aurora's style and cinematic quality, the ground fog quality. Configs written before keep their choice (an ordinal
+  saved by an int option is read as one). Renaming a constant changes what is saved: a config with the old name gets
+  the default. An option moved or renamed takes `@MovedFrom` (old name, old category), so a config keeps its value.
+  The enums are types of `ModOptions` fields, which a dedicated server reads too: never `@SideOnly`.
+
 ## Mixin
 - Mixin is neither bundled nor tied to one mod: the player brings it with any mod that provides it (FermiumBooter,
   MixinBooter, MixinBootstrap: `launch/MixinSetup.PROVIDERS`, listed alphabetically on purpose; keep the wording
@@ -392,7 +401,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Two, as the 26.x line: `effects.blockEffectRange` (40) for always-on block effects (the always-on sphere scanner, and
   particle systems expire outside that same sphere: out of a cube, one started off to the side outlived it by up to
   16 blocks) and `effects.entityEffectRange` (32) for entity effects (`FxHandler`, badges); 16 to 64. They were one `specialEffectRange` (24): a config that has it keeps its value for both
-  (`ModOptions.migrateEffectRange`, before the options are read). The client chunk cache reaches past both, 32 at
+  (`@MovedFrom("Special Effect Range")` on each, OreLib 3.7.0's `ConfigProcessor`; `ModOptionsMigrationTests`). The client chunk cache reaches past both, 32 at
   least (`ProxyClient.chunkCacheRange`); rain splashes, which took half the old range, land within a fixed 12.
 
 ## Random block effects

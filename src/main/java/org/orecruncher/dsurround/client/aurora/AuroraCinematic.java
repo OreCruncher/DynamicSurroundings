@@ -26,6 +26,7 @@ package org.orecruncher.dsurround.client.aurora;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.config.AuroraQuality;
 import org.orecruncher.dsurround.effects.aurora.AuroraNight;
 import org.orecruncher.dsurround.effects.aurora.CinematicAurora;
 import org.orecruncher.dsurround.effects.aurora.CinematicAuroraMotion;
@@ -122,7 +123,7 @@ public final class AuroraCinematic implements IAurora {
 		final AuroraNight.Moment moment = this.night.at(AuroraNight.progressOf(mc.world.getWorldTime()));
 		this.motion.advance(this.aurora, moment.speed, time);
 		CinematicAuroraRenderer.render(this.aurora, moment, this.motion, this.tracker.ageRatio(),
-				!"fancy".equalsIgnoreCase(ModOptions.aurora.cinematicQuality), time);
+				ModOptions.aurora.cinematicQuality == AuroraQuality.FAST, time);
 	}
 
 	@Override

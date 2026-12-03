@@ -29,13 +29,19 @@ import java.util.List;
 import java.util.Map.Entry;
 
 import org.apache.commons.lang3.StringUtils;
+import org.orecruncher.dsurround.client.fx.particle.mote.RippleStyle;
+import org.orecruncher.dsurround.config.AuroraQuality;
+import org.orecruncher.dsurround.config.AuroraStyle;
+import org.orecruncher.dsurround.config.GroundFogQuality;
 import org.orecruncher.dsurround.registry.config.Profiles;
+import org.orecruncher.dsurround.registry.footstep.FootprintStyle;
 import org.orecruncher.lib.ConfigProcessor;
 import org.orecruncher.lib.ConfigProcessor.Category;
 import org.orecruncher.lib.ConfigProcessor.Comment;
 import org.orecruncher.lib.ConfigProcessor.DefaultValue;
 import org.orecruncher.lib.ConfigProcessor.Hidden;
 import org.orecruncher.lib.ConfigProcessor.LangKey;
+import org.orecruncher.lib.ConfigProcessor.MovedFrom;
 import org.orecruncher.lib.ConfigProcessor.Option;
 import org.orecruncher.lib.ConfigProcessor.RangeFloat;
 import org.orecruncher.lib.ConfigProcessor.RangeInt;
@@ -187,11 +193,10 @@ public final class ModOptions {
 		public static boolean snowOnSides = true;
 
 		@Option("Style of rain water ripple")
-		@DefaultValue("3")
+		@DefaultValue("pixelated")
 		@LangKey(rain.PREFIX + ".RippleStyle")
-		@RangeInt(min = 0, max = 3)
-		@Comment("0: original round, 1: darker round, 2: square, 3: pixelated")
-		public static int rainRippleStyle = 3;
+		@Comment("original (round), circle (darker round), square or pixelated")
+		public static RippleStyle rainRippleStyle = RippleStyle.PIXELATED;
 
 		@Option("Branched Lightning")
 		@DefaultValue("true")
@@ -295,7 +300,7 @@ public final class ModOptions {
 		@DefaultValue("fancy")
 		@LangKey(fog.PREFIX + ".GroundFogQuality")
 		@Comment("How finely the ground fog is drawn: fast (a third of the screen's size each way), fancy (half) or fabulous (full size: the most GPU work)")
-		public static String groundFogQuality = "fancy";
+		public static GroundFogQuality groundFogQuality = GroundFogQuality.FANCY;
 
 		@Option("Morning Fog Chance")
 		@DefaultValue("1")
@@ -357,13 +362,13 @@ public final class ModOptions {
 		@DefaultValue("classic")
 		@LangKey(aurora.PREFIX + ".Style")
 		@Comment("How auroras look: classic (curtains, next to no cost) or cinematic (sweeping ribbons across the sky, a pass over the screen: real GPU work)")
-		public static String auroraStyle = "classic";
+		public static AuroraStyle auroraStyle = AuroraStyle.CLASSIC;
 
 		@Option("Cinematic Quality")
 		@DefaultValue("fast")
 		@LangKey(aurora.PREFIX + ".CinematicQuality")
 		@Comment("How finely the cinematic aurora is drawn: fast (half the screen's size each way) or fancy (full size, about four times the GPU's work)")
-		public static String cinematicQuality = "fast";
+		public static AuroraQuality cinematicQuality = AuroraQuality.FAST;
 
 		@Option("Maximum Bands")
 		@DefaultValue("3")
@@ -415,6 +420,7 @@ public final class ModOptions {
 		@DefaultValue("40")
 		@LangKey(effects.PREFIX + ".BlockEffectRange")
 		@RangeInt(min = 16, max = 64)
+		@MovedFrom("Special Effect Range")
 		@Comment("Radius around the player, in blocks, where always-on block effects (waterfalls, steam, fountains) are found and shown; past 32, at more cost")
 		public static int blockEffectRange = 40;
 
@@ -422,6 +428,7 @@ public final class ModOptions {
 		@DefaultValue("32")
 		@LangKey(effects.PREFIX + ".EntityEffectRange")
 		@RangeInt(min = 16, max = 64)
+		@MovedFrom("Special Effect Range")
 		@Comment("Radius around the player, in blocks, within which entities have their effects (footsteps, breath, chat, badges)")
 		public static int entityEffectRange = 32;
 
@@ -554,11 +561,10 @@ public final class ModOptions {
 		public static boolean enableFootprints = true;
 
 		@Option("Footprint Style")
-		@DefaultValue("6")
+		@DefaultValue("lowres_square")
 		@LangKey(effects.PREFIX + ".FootprintStyle")
-		@Comment("0: shoe print, 1: square print, 2: horse hoof, 3: bird, 4: paw, 5: solid square, 6: lowres square")
-		@RangeInt(min = 0, max = 6)
-		public static int footprintStyle = 6;
+		@Comment("shoe (shoe print), square (square print), horseshoe (horse hoof), bird, paw, square_solid (solid square) or lowres_square (low resolution square)")
+		public static FootprintStyle footprintStyle = FootprintStyle.LOWRES_SQUARE;
 
 		@Option("Show Frost Breath")
 		@DefaultValue("true")
@@ -877,14 +883,9 @@ public final class ModOptions {
 
 	public static void load(final Configuration config) {
 
-		migrateEffectRange(config);
 		ConfigProcessor.process(config, ModOptions.class);
 		if (ModBase.config() != null)
 			Profiles.tickle();
-
-		// The aurora's choices, cycled through in the config screen rather than typed
-		config.getCategory(CATEGORY_AURORA).get("Style").setValidValues(new String[] { "classic", "cinematic" });
-		config.getCategory(CATEGORY_AURORA).get("Cinematic Quality").setValidValues(new String[] { "fast", "fancy" });
 
 		// Iterate through the config list looking for properties without
 		// comments. These will be scrubbed.
@@ -894,21 +895,6 @@ public final class ModOptions {
 			}
 	}
 
-	/**
-	 * One "Special Effect Range" covered block and entity effects alike; it became a range for each, as in the 26.x
-	 * line. A config that has it keeps its value for both (unless it already has them), rather than taking the new
-	 * defaults.
-	 */
-	static void migrateEffectRange(final Configuration config) {
-		final ConfigCategory category = config.getCategory(CATEGORY_EFFECTS);
-		final Property old = category.get("Special Effect Range");
-		if (old == null)
-			return;
-		for (final String key : new String[] { "Block Effect Range", "Entity Effect Range" })
-			if (!category.containsKey(key))
-				category.put(key, new Property(key, old.getString(), Property.Type.INTEGER));
-		category.remove("Special Effect Range");
-	}
 
 	private static void scrubCategory(final ConfigCategory category) {
 		final List<String> killList = new ArrayList<>();

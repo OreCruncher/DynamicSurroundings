@@ -113,7 +113,7 @@ public class GroundFogHandler extends EffectHandlerBase {
     public void onRenderWorldLast(@Nonnull final RenderWorldLastEvent event) {
         if (!this.hasMist() || Minecraft.getMinecraft().getRenderViewEntity() == null)
             return;
-        GroundFogVolume.render(event, this.field, GroundFogQuality.of(ModOptions.fog.groundFogQuality), this.strength,
+        GroundFogVolume.render(event, this.field, ModOptions.fog.groundFogQuality, this.strength,
                 this.driftX, this.driftZ, this.seconds(event.getPartialTicks()));
     }
 
@@ -256,7 +256,7 @@ public class GroundFogHandler extends EffectHandlerBase {
     @SubscribeEvent
     public void diagnostics(@Nonnull final DiagnosticEvent.Gather event) {
         final String text;
-        final GroundFogQuality quality = GroundFogQuality.of(ModOptions.fog.groundFogQuality);
+        final GroundFogQuality quality = ModOptions.fog.groundFogQuality;
         if (!ModOptions.fog.enableGroundFog)
             text = "Ground fog: off";
         else if (!this.isActive())

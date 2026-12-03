@@ -104,14 +104,7 @@ public enum RippleStyle {
 	}
 
 	@Nonnull
-	public static RippleStyle getStyle(final int v) {
-		if (v >= values().length)
-			return CIRCLE;
-		return values()[v];
-	}
-
-	@Nonnull
 	public static RippleStyle get() {
-		return getStyle(ModOptions.rain.rainRippleStyle);
+		return ModOptions.rain.rainRippleStyle;
 	}
 }

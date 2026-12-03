@@ -432,7 +432,7 @@ public class Generator {
 			if (printPos != null) {
 				FootprintStyle style = this.VAR.FOOTPRINT_STYLE;
 				if (entity instanceof EntityPlayer) {
-					style = FootprintStyle.getStyle(ModOptions.effects.footprintStyle);
+					style = ModOptions.effects.footprintStyle;
 				}
 				final Footprint print = Footprint.produce(style, entity, printPos, rotDegrees, this.VAR.FOOTPRINT_SCALE,
 						isRightFoot);

@@ -39,6 +39,7 @@ import org.orecruncher.dsurround.client.effects.IEntityEffectHandlerState;
 import org.orecruncher.dsurround.client.footsteps.Generator;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.effect.EntityEffectInfo;
+import org.orecruncher.dsurround.registry.footstep.FootprintStyle;
 import org.orecruncher.lib.random.XorShiftRandom;
 
 import com.google.common.collect.ImmutableList;
@@ -114,7 +115,7 @@ public class EntityFootprintEffect extends EntityEffect {
 	@SideOnly(Side.CLIENT)
 	private static class PlayerFootprintEffect extends EntityFootprintEffect {
 
-		protected int lastStyle;
+		protected FootprintStyle lastStyle;
 
 		@Nonnull
 		@Override

@@ -26,6 +26,7 @@ package org.orecruncher.dsurround.client.aurora;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.config.AuroraStyle;
 import org.orecruncher.dsurround.effects.aurora.CinematicAuroraRenderer;
 
 import net.minecraftforge.fml.relauncher.Side;
@@ -64,6 +65,6 @@ public final class AuroraFactory {
 
 	// Cinematic when the options say so and its shaders can draw
 	private static boolean wantsCinematic() {
-		return "cinematic".equalsIgnoreCase(ModOptions.aurora.auroraStyle) && CinematicAuroraRenderer.isAvailable();
+		return ModOptions.aurora.auroraStyle == AuroraStyle.CINEMATIC && CinematicAuroraRenderer.isAvailable();
 	}
 }
