@@ -180,14 +180,33 @@ public abstract class SoftPuffParticle {
         double px = Mth.lerp(partialTick, this.xo, this.x) - camX;
         double py = Mth.lerp(partialTick, this.yo, this.y) - camY;
         double pz = Mth.lerp(partialTick, this.zo, this.z) - camZ;
-        float u0 = (float) this.sprite / this.sprites;
-        float u1 = (this.sprite + 1F) / this.sprites;
+        float u0 = this.u0(), u1 = this.u1(), v0 = this.v0(), v1 = this.v1();
         int sky = this.light >> 16 & 65535;
         int block = this.light & 65535;
-        this.vertex(buffer, px - lx - ux, py - ly - uy, pz - lz - uz, u1, 1F, sky, block);
-        this.vertex(buffer, px - lx + ux, py - ly + uy, pz - lz + uz, u1, 0F, sky, block);
-        this.vertex(buffer, px + lx + ux, py + ly + uy, pz + lz + uz, u0, 0F, sky, block);
-        this.vertex(buffer, px + lx - ux, py + ly - uy, pz + lz - uz, u0, 1F, sky, block);
+        this.vertex(buffer, px - lx - ux, py - ly - uy, pz - lz - uz, u1, v1, sky, block);
+        this.vertex(buffer, px - lx + ux, py - ly + uy, pz - lz + uz, u1, v0, sky, block);
+        this.vertex(buffer, px + lx + ux, py + ly + uy, pz + lz + uz, u0, v0, sky, block);
+        this.vertex(buffer, px + lx - ux, py + ly - uy, pz + lz - uz, u0, v1, sky, block);
+    }
+
+    /**
+     * The part of its texture it shows: its sprite, of those side by side across it. A snowspout's flake shows one of
+     * the snow texture's flakes instead.
+     */
+    protected float u0() {
+        return (float) this.sprite / this.sprites;
+    }
+
+    protected float u1() {
+        return (this.sprite + 1F) / this.sprites;
+    }
+
+    protected float v0() {
+        return 0F;
+    }
+
+    protected float v1() {
+        return 1F;
     }
 
     private void vertex(BufferBuilder buffer, double x, double y, double z, float u, float v, int sky, int block) {

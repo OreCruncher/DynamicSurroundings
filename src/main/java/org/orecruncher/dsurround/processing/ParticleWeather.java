@@ -99,6 +99,14 @@ public final class ParticleWeather {
     }
 
     /**
+     * The snowflakes found in the game's snow texture, for others drawing snow as the particle weather does (a
+     * snowspout's)
+     */
+    public static Snowflakes snowflakes() {
+        return INSTANCE.snowflakes;
+    }
+
+    /**
      * Ticks the drops if a client tick has gone by since the last frame, and draws them
      *
      * @param tick      the renderer's tick count, which goes up once a client tick

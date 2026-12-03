@@ -10,6 +10,7 @@ import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.orecruncher.dsurround.config.ActorKind;
+import org.orecruncher.dsurround.effects.particles.SnowspoutFlake;
 import org.orecruncher.dsurround.effects.particles.VortexDebris;
 import org.orecruncher.dsurround.effects.particles.VortexPuff;
 import org.orecruncher.dsurround.lib.mc.Mth;
@@ -27,8 +28,9 @@ import javax.annotation.Nullable;
  * {@code block.sand.idle}, which 1.12.2 hasn't) following it. It starts on ground its {@link Style} says it lifts;
  * crossing water, or running into a building, a cliff or a tree, breaks it up. A dust devil's dust is the ground's:
  * crossing onto other dusty ground (red sand, coarse dirt, terracotta), it takes on that color over a second or two,
- * while over ground that gives no dust it keeps what it carries. A snowspout's is always white, with snow whirling in
- * it (the game's snow shovel particles: 1.12.2 has no snowflake particle).
+ * while over ground that gives no dust it keeps what it carries. A snowspout's is always white, with snowflakes whirling
+ * in it: where the 26.x line has the game's snowflake particle, which 1.12.2 hasn't, the snow texture's own flakes, as
+ * the particle weather's snow is drawn ({@link org.orecruncher.dsurround.effects.particles.SnowspoutFlake}).
  */
 public final class GroundVortex extends VortexActor {
 
@@ -194,8 +196,11 @@ public final class GroundVortex extends VortexActor {
             var r = this.path.radius(h);
             var tangent = this.path.tangent(angle, r);
             var speed = Math.abs(this.path.spin(r)) * r;
-            level.spawnParticle(EnumParticleTypes.SNOW_SHOVEL, this.path.axisX(h, this.age) + Mth.cos(angle) * r, groundY + h,
-                    this.path.axisZ(h, this.age) + Mth.sin(angle) * r, Mth.cos(tangent) * speed, 0.05D, Mth.sin(tangent) * speed);
+            double fx = this.path.axisX(h, this.age) + Mth.cos(angle) * r, fy = groundY + h, fz = this.path.axisZ(h, this.age) + Mth.sin(angle) * r;
+            double vx = Mth.cos(tangent) * speed, vz = Mth.sin(tangent) * speed;
+            // The snow texture's own flakes, as the particle weather's snow; the game's snow shovel bits if it has none
+            if (!SnowspoutFlake.create(level, fx, fy, fz, vx, 0.05D, vz, random))
+                level.spawnParticle(EnumParticleTypes.SNOW_SHOVEL, fx, fy, fz, vx, 0.05D, vz);
         }
         if (random.nextFloat() < DEBRIS_CHANCE * strength * particles)
             this.pickUp(level, random.nextFloat(), random.nextFloat(), random);
