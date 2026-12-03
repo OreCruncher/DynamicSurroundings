@@ -1,0 +1,6 @@
+// Converted from data/chococraft.json by scripts/convert-configs.py
+{
+	"footsteps": {
+		"chococraft:straw_nest": "leaves"
+	}
+}

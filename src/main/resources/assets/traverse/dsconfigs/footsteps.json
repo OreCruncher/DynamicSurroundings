@@ -1,0 +1,14 @@
+// Converted from data/traverse.json by scripts/convert-configs.py
+{
+	"footsteps": {
+		"traverse:blue_rock_cobblestone_slab": "stone",
+		"traverse:blue_rock_cobblestone_stairs": "stone",
+		"traverse:blue_rock_cobblestone_wall": "stone",
+		"traverse:cold_grass+foliage": "brush",
+		"traverse:dead_grass+foliage": "straw",
+		"traverse:fir_fence_gate": "#fence",
+		"traverse:red_rock_cobblestone_slab": "stone",
+		"traverse:red_rock_cobblestone_stairs": "stone",
+		"traverse:red_rock_cobblestone_wall": "stone"
+	}
+}

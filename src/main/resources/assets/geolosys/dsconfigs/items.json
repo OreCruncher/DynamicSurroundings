@@ -1,0 +1,6 @@
+// Converted from data/geolosys.json by scripts/convert-configs.py
+{
+	"TOOL": [
+		"geolosys:pro_pick"
+	]
+}

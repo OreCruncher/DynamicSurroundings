@@ -1,0 +1,30 @@
+// Converted from data/twilightforest.json by scripts/convert-configs.py
+[
+	{
+		"blocks": [
+			"twilightforest:firefly",
+			"twilightforest:twilight_plant[variant=mayapple]",
+			"twilightforest:twilight_plant[variant=fiddlehead]",
+			"twilightforest:twilight_plant[variant=forestgrass]"
+		],
+		"effects": [
+			{
+				"effect": "firefly",
+				"conditions": "dim.name == 'twilight_forest' && weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || weather.canWaterFreeze)",
+				"chance": 30
+			}
+		]
+	},
+	{
+		"blocks": [
+			"twilightforest:firefly"
+		],
+		"effects": [
+			{
+				"effect": "firefly",
+				"conditions": "dim.name == 'twilight_forest' && weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || weather.canWaterFreeze)",
+				"chance": 10
+			}
+		]
+	}
+]

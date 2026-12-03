@@ -11,6 +11,7 @@ import org.orecruncher.dsurround.registry.config.ModConfiguration;
 import org.orecruncher.dsurround.registry.dimension.DimensionRegistry;
 import org.orecruncher.dsurround.testing.GameStandIn;
 import org.orecruncher.dsurround.testing.Golden;
+import org.orecruncher.dsurround.testing.ShippedConfigs;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -44,7 +45,10 @@ public class BlockAndDimensionResultsTests {
     }
 
     private static List<List<ModConfiguration>> runs(List<String> names) throws IOException {
-        ModConfiguration base = read(ASSETS.resolve("dsurround/data/mcp.json"));
+        // The base game's configs: our namespace's dsconfigs files (from the old mcp.json)
+        List<ModConfiguration> base = ShippedConfigs.ours().load(problem -> {
+            throw new AssertionError(problem);
+        });
         List<Path> profiles;
         try (Stream<Path> files = Files.list(ASSETS.resolve("profiles"))) {
             profiles = files.filter(p -> p.toString().endsWith(".json") && !p.getFileName().toString().startsWith("_"))
@@ -52,10 +56,12 @@ public class BlockAndDimensionResultsTests {
         }
         List<List<ModConfiguration>> runs = new ArrayList<>();
         names.add("mcp.json");
-        runs.add(Collections.singletonList(base));
+        runs.add(base);
         for (Path profile : profiles) {
             names.add("mcp.json + " + profile.getFileName());
-            runs.add(Arrays.asList(base, read(profile)));
+            List<ModConfiguration> run = new ArrayList<>(base);
+            run.add(read(profile));
+            runs.add(run);
         }
         return runs;
     }

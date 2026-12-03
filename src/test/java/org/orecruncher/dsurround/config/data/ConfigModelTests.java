@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.orecruncher.dsurround.registry.config.ModConfiguration;
 import org.orecruncher.dsurround.testing.ConfigModel;
 import org.orecruncher.dsurround.testing.Golden;
+import org.orecruncher.dsurround.testing.ShippedConfigs;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -20,16 +21,16 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The shipped configs as the registries take them (testing/ConfigModel), held in a golden file for the config rework:
- * the old files, in the new layout's order (the base game's mcp.json first, as our namespace's, then the other mods'
- * alphabetically), then each profile. The new layout's files are to give the same.
+ * the mods' dsconfigs files (ours first, then the other mods' alphabetically), then each profile. Written from the old
+ * files (data/(modid).json, mcp.json first) before they were converted; the converted files give the same.
  */
 public class ConfigModelTests {
 
-    private static final Path DATA = Paths.get("src", "main", "resources", "assets", "dsurround", "dsurround", "data");
     private static final Path PROFILES = Paths.get("src", "main", "resources", "assets", "dsurround", "profiles");
 
     static ModConfiguration read(Path file) throws IOException {
@@ -45,12 +46,12 @@ public class ConfigModelTests {
 
     @Test
     public void theShippedConfigsStayTheSame() throws IOException {
-        List<ModConfiguration> base = new ArrayList<>();
-        base.add(read(DATA.resolve("mcp.json")));
-        for (Path file : files(DATA))
-            if (!file.getFileName().toString().equals("mcp.json"))
-                base.add(read(file));
-        assertTrue(base.size() > 90, "the files weren't found");
+        // The mods' configs: the dsconfigs files as the game reads them (converted from the old data/(modid).json by
+        // scripts/convert-configs.py, which gave the golden's lines)
+        List<String> problems = new ArrayList<>();
+        List<ModConfiguration> base = ShippedConfigs.all().load(problems::add);
+        assertEquals(Collections.emptyList(), problems);
+        assertTrue(base.size() > 100, "the files weren't found: " + base.size());
         List<String> lines = new ArrayList<>();
         lines.add("# The shipped configs as the registries take them (ConfigModelTests, testing/ConfigModel): mcp.json, then");
         lines.add("# the other mods' files alphabetically; then each profile on its own");

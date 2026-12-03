@@ -56,6 +56,7 @@ import org.orecruncher.dsurround.expression.ExpressionEngine;
 import org.orecruncher.dsurround.registry.acoustics.EventType;
 import org.orecruncher.dsurround.registry.biome.BiomeMatcher;
 import org.orecruncher.dsurround.registry.biome.GroundFogDensity;
+import org.orecruncher.dsurround.testing.ShippedConfigs;
 import org.orecruncher.lib.scripting.Script;
 
 import com.google.gson.Gson;
@@ -98,19 +99,69 @@ public class ShippedConfigTests {
 	}
 
 	/**
-	 * Every config file shipped: the mods' data files, and the profiles but for their index
+	 * Every config file shipped in the old layout: the profiles but for their index (the mods' files are in the new
+	 * layout, {@link #newFiles})
 	 */
 	private static List<Path> configFiles() throws IOException {
 		final List<Path> files = new ArrayList<>();
-		try (Stream<Path> data = Files.list(assets().resolve("dsurround/data"))) {
-			data.filter(p -> p.toString().endsWith(".json")).sorted().forEach(files::add);
-		}
 		try (Stream<Path> profiles = Files.list(assets().resolve("profiles"))) {
 			profiles.filter(p -> p.toString().endsWith(".json") && !p.getFileName().toString().startsWith("_"))
 					.sorted().forEach(files::add);
 		}
-		assertTrue(files.size() > 90, "the config files weren't found: " + files.size());
+		assertTrue(files.size() >= 3, "the files weren't found: " + files.size());
 		return files;
+	}
+
+	/**
+	 * Every config file shipped in the new layout: each namespace's dsconfigs/*.json (not its tags)
+	 */
+	private static List<Path> newFiles() throws IOException {
+		final List<Path> files = new ArrayList<>();
+		try (Stream<Path> namespaces = Files.list(ShippedConfigs.ASSETS)) {
+			for (final Path ns : namespaces.sorted().collect(Collectors.toList())) {
+				final Path folder = ns.resolve("dsconfigs");
+				if (!Files.isDirectory(folder))
+					continue;
+				try (Stream<Path> list = Files.list(folder)) {
+					list.filter(p -> p.toString().endsWith(".json")).sorted().forEach(files::add);
+				}
+			}
+		}
+		assertTrue(files.size() > 150, "the files weren't found: " + files.size());
+		return files;
+	}
+
+	/**
+	 * What each kind of new layout file is read as (DsConfigLoader)
+	 */
+	private static final Map<String, Type> KINDS = new LinkedHashMap<>();
+
+	static {
+		KINDS.put("biomes.json", new com.google.gson.reflect.TypeToken<List<org.orecruncher.dsurround.config.data.BiomeConfigRule>>() {
+		}.getType());
+		KINDS.put("blocks.json", new com.google.gson.reflect.TypeToken<List<org.orecruncher.dsurround.config.data.BlockConfigRule>>() {
+		}.getType());
+		KINDS.put("dimensions.json", new com.google.gson.reflect.TypeToken<List<DimensionConfig>>() {
+		}.getType());
+		KINDS.put("sound_factories.json", new com.google.gson.reflect.TypeToken<List<org.orecruncher.dsurround.config.data.SoundFactoryConfig>>() {
+		}.getType());
+		KINDS.put("sound_mappings.json", new com.google.gson.reflect.TypeToken<List<org.orecruncher.dsurround.config.data.SoundMappingConfigRule>>() {
+		}.getType());
+		KINDS.put("footsteps.json", ModConfiguration.class);
+		KINDS.put("items.json", new com.google.gson.reflect.TypeToken<Map<String, List<String>>>() {
+		}.getType());
+		KINDS.put("entities.json", new com.google.gson.reflect.TypeToken<Map<String, EntityConfig>>() {
+		}.getType());
+		KINDS.put("biome_aliases.json", new com.google.gson.reflect.TypeToken<Map<String, String>>() {
+		}.getType());
+		KINDS.put("sound_metadata.json", new com.google.gson.reflect.TypeToken<Map<String, SoundMetadataConfig>>() {
+		}.getType());
+	}
+
+	private static JsonElement lenient(final String text) throws IOException {
+		final JsonReader reader = new JsonReader(new StringReader(text));
+		reader.setLenient(true);
+		return TypeAdapters.JSON_ELEMENT.read(reader);
 	}
 
 	private static String read(final Path file) throws IOException {
@@ -134,6 +185,10 @@ public class ShippedConfigTests {
 	 */
 	static Map<String, ModConfiguration> configs() throws IOException {
 		final Map<String, ModConfiguration> configs = new LinkedHashMap<>();
+		// The new layout's, as the game reads them, named by what they came from
+		for (final ModConfiguration c : ShippedConfigs.all().load(problem -> {
+		}))
+			configs.put(c.source + " #" + configs.size(), c);
 		for (final Path file : configFiles()) {
 			try {
 				configs.put(name(file), new Gson().fromJson(read(file), ModConfiguration.class));
@@ -151,6 +206,8 @@ public class ShippedConfigTests {
 	@Test
 	public void everyFileReadsAsAConfig() throws IOException {
 		final List<String> problems = new ArrayList<>();
+		// The new layout's: each entry of each file read, with nothing left out
+		ShippedConfigs.all().load(problems::add);
 		for (final Path file : configFiles()) {
 			try {
 				new Gson().fromJson(read(file), ModConfiguration.class);
@@ -174,7 +231,7 @@ public class ShippedConfigTests {
 
 	@Test
 	public void theFilesAreFound() throws IOException {
-		assertFalse(configs().get("data/mcp.json").biomes.isEmpty());
+		assertTrue(configs().values().stream().anyMatch(c -> "biomes.json".equals(c.source) && c.biomes.size() > 50));
 	}
 
 	@Test
@@ -226,6 +283,15 @@ public class ShippedConfigTests {
 		final List<String> problems = new ArrayList<>();
 		for (final Path file : configFiles())
 			checkKeys(strict(read(file)), ModConfiguration.class, name(file), problems);
+		for (final Path file : newFiles()) {
+			final Type kind = KINDS.get(file.getFileName().toString());
+			if (file.getFileName().toString().equals("scripts.json"))
+				continue;
+			if (kind == null)
+				problems.add(name(file) + ": not a kind of config file (" + String.join(", ", KINDS.keySet()) + ", scripts.json)");
+			else
+				checkKeys(lenient(read(file)), kind, name(file), problems);
+		}
 		assertNone(problems, "names no config class has, which Gson drops without a word");
 	}
 

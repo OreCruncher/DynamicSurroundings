@@ -1,0 +1,21 @@
+// Converted from data/mcp.json by scripts/convert-configs.py
+[
+	{
+		"dimId": 0,
+		"weather": true,
+		"fog": true,
+		"haze": true,
+		"aurora": true
+	},
+	{
+		"dimId": -1,
+		"weather": true,
+		"fog": true,
+		"seaLevel": 0
+	},
+	{
+		"dimId": 1,
+		"seaLevel": 0,
+		"cloudHeight": 128
+	}
+]

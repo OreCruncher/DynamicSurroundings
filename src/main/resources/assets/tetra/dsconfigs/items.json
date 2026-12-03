@@ -1,0 +1,12 @@
+// Converted from data/tetra.json by scripts/convert-configs.py
+{
+	"LEATHER": [
+		"se.mickelus.tetra.items.toolbelt.ItemToolbeltModular"
+	],
+	"SWORD": [
+		"se.mickelus.tetra.items.sword.ItemSwordModular"
+	],
+	"TOOL": [
+		"se.mickelus.tetra.items.duplex_tool.ItemDuplexToolModular"
+	]
+}

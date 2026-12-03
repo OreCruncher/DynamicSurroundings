@@ -1,0 +1,586 @@
+// Converted from data/mcp.json by scripts/convert-configs.py
+[
+	{
+		"biomeSelector": "!biome.isMountain && !(biome.isSnowy && !(biome.isForest || biome.isConiferous || biome.isNether || biome.isEnd || biome.isFake)) && ((biome.isWasteland && !biome.isSwamp) || (biome.isHills && !biome.isForest))",
+		"_comment": "Wind for Hills/Wasteland",
+		"acoustics": [
+			{
+				"factory": "dsurround:wind.vol0_2.pitch1_5.follows_wind"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isMountain",
+		"_comment": "Wind for Mountain",
+		"acoustics": [
+			{
+				"factory": "dsurround:wind.follows_wind"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isSandy && biome.isDry && !(biome.isLush || biome.isHills || biome.isMountain || biome.isPlains || biome.isSnowy)",
+		"_comment": "Desert wind",
+		"acoustics": [
+			{
+				"factory": "dsurround:desert.wind.vol0_15.follows_wind"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isSnowy && !(biome.isForest || biome.isConiferous || biome.isNether || biome.isEnd || biome.isFake)",
+		"_comment": "Arctic wind",
+		"acoustics": [
+			{
+				"factory": "dsurround:wind.arctic.follows_wind"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isJungle && biome.isDense && !(biome.isSparse || biome.isSwamp || biome.isOcean)",
+		"_comment": "Basic Jungle and Tropical",
+		"clearSounds": true,
+		"acoustics": [
+			{
+				"factory": "dsurround:jungle",
+				"conditions": "weather.isNotRaining"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isJungle && !biome.isOcean && (biome.isSparse || biome.isSwamp || !biome.isDense)",
+		"_comment": "Sparse and swampy Jungle (in 1.12.2 a jungle that isn't dense, as the jungle edge)",
+		"clearSounds": true,
+		"acoustics": [
+			{
+				"factory": "dsurround:jungle.sparse",
+				"conditions": "weather.isNotRaining"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isSavanna",
+		"_comment": "Basic Savanna",
+		"clearSounds": true,
+		"acoustics": [
+			{
+				"factory": "dsurround:savanna.day",
+				"conditions": "diurnal.isDay"
+			},
+			{
+				"factory": "dsurround:savanna.night",
+				"conditions": "diurnal.isNight"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isJungle && biome.isWet && !biome.isForest",
+		"_comment": "Primates",
+		"acoustics": [
+			{
+				"factory": "dsurround:primates",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isPlains && !(biome.isSnowy || biome.isHot || biome.isForest)",
+		"_comment": "Basic Plains",
+		"acoustics": [
+			{
+				"factory": "dsurround:plains",
+				"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isDay"
+			},
+			{
+				"factory": "dsurround:crickets",
+				"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isNight"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isPlains && !biome.isSnowy",
+		"_comment": "Bison!",
+		"acoustics": [
+			{
+				"factory": "dsurround:bison",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isForest && !(biome.isDead || biome.isWasteland || biome.isSwamp || biome.isOcean || biome.isJungle || biome.isSpooky || biome.isSparse) && biome.temperature >= 0.2 && biome.temperature <= 1.0",
+		"_comment": "Basic Forest w/Crickets",
+		"acoustics": [
+			{
+				"factory": "dsurround:forest",
+				"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isDay"
+			},
+			{
+				"factory": "dsurround:crickets",
+				"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isNight"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isForest && biome.isSparse && !(biome.isDead || biome.isWasteland || biome.isSwamp || biome.isOcean || biome.isJungle || biome.isSpooky) && biome.temperature >= 0.2 && biome.temperature <= 1.0",
+		"_comment": "Sparse Forest w/Crickets",
+		"acoustics": [
+			{
+				"factory": "dsurround:forest.sparse",
+				"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isDay"
+			},
+			{
+				"factory": "dsurround:crickets",
+				"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isNight"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isConiferous && !(biome.isSnowy || biome.isCold || biome.isForest || biome.isSwamp)",
+		"_comment": "Pine Forest",
+		"acoustics": [
+			{
+				"factory": "dsurround:forest.pine",
+				"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isDay"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isForest && biome.isSpooky && !(biome.isDead || biome.isWasteland || biome.isSwamp || biome.isOcean || biome.isJungle) && biome.temperature >= 0.2 && biome.temperature <= 1.0",
+		"_comment": "Deep Forest w/Crickets",
+		"acoustics": [
+			{
+				"factory": "dsurround:deep_forest",
+				"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isDay"
+			},
+			{
+				"factory": "dsurround:deep_crickets",
+				"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isNight"
+			}
+		]
+	},
+	{
+		"biomeSelector": "(biome.isForest || biome.isConiferous) && (biome.isSnowy || biome.isCold) && !(biome.isForest && biome.temperature >= 0.2 && biome.temperature <= 1.0 && !(biome.isDead || biome.isWasteland || biome.isSwamp))",
+		"_comment": "Silent forest, in cold woods that no other forest loop covers",
+		"acoustics": [
+			{
+				"factory": "dsurround:forest.silent",
+				"conditions": "weather.isNotRaining && !diurnal.isNight"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isForest && !biome.isSwamp && (biome.isCold || biome.isSnowy || biome.isDead)",
+		"_comment": "Wolf",
+		"acoustics": [
+			{
+				"factory": "dsurround:wolf",
+				"conditions": "weather.isNotRaining && diurnal.isNight",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isBeach && !(biome.isCold || biome.isSnowy)",
+		"_comment": "Beach",
+		"acoustics": [
+			{
+				"factory": "dsurround:beach"
+			},
+			{
+				"factory": "dsurround:seagulls",
+				"conditions": "diurnal.isDay",
+				"weight": 4,
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:seagulls.flock",
+				"conditions": "diurnal.isDay",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isOcean",
+		"_comment": "Ocean background",
+		"acoustics": [
+			{
+				"factory": "dsurround:ocean"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isRiver && !(biome.isSnowy || biome.isDry || biome.isOcean)",
+		"_comment": "River",
+		"acoustics": [
+			{
+				"factory": "dsurround:river"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.name == 'Deep Ocean'",
+		"_comment": "Deep Ocean explicit set",
+		"clearSounds": true,
+		"acoustics": [
+			{
+				"factory": "dsurround:ocean.pitch0_7"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isSwamp && !biome.isForest",
+		"_comment": "Basic Swamp Fog, and the 26.x line's ground fog in a swamp",
+		"fog": true,
+		"fogColor": "64,96,64",
+		"fogDensity": 0.4,
+		"groundFog": "medium"
+	},
+	{
+		"biomeSelector": "biome.isSpooky && !(biome.isNether || biome.isEnd || biome.isFake)",
+		"_comment": "The 26.x line's heavy ground fog in spooky biomes (roofed forest)",
+		"groundFog": "heavy"
+	},
+	{
+		"biomeSelector": "biome.isSwamp && !(biome.isForest || biome.isDead || biome.isCold)",
+		"_comment": "Basic Swamp Sounds",
+		"_biomeName": "(?i)(?!.*dead.*)(.*swamp.*)",
+		"acoustics": [
+			{
+				"factory": "dsurround:crickets"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isSwamp && (biome.isCold || biome.isForest)",
+		"_comment": "Special Swamps such as Fen, Bog, Marsh, etc.",
+		"fog": true,
+		"fogColor": "128,128,128",
+		"fogDensity": 0.4,
+		"acoustics": [
+			{
+				"factory": "dsurround:bog",
+				"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isDay"
+			},
+			{
+				"factory": "dsurround:crickets",
+				"conditions": "!weather.canWaterFreeze && diurnal.isNight"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isSwamp && !(biome.isDead || biome.isHills || biome.isMountain || biome.isCold || biome.isSnowy || biome.isForest)",
+		"_comment": "Crocodiles",
+		"acoustics": [
+			{
+				"factory": "dsurround:crocodile",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.rainfall < 0.1 && (biome.isSandy || biome.isMesa || (biome.isWasteland && !(biome.isCold || biome.isSnowy || biome.isSwamp)))",
+		"_comment": "Dust for desert like biomes",
+		"dust": true,
+		"dustColor": "255,234,151"
+	},
+	{
+		"biomeSelector": "biome.name == 'Cold Desert'",
+		"_comment": "Cold Desert dust explicit set",
+		"dust": true,
+		"dustColor": "255,255,255"
+	},
+	{
+		"biomeSelector": "(biome.isSandy || biome.isMesa) && !(biome.isCold || biome.isSnowy)",
+		"_comment": "Desert",
+		"acoustics": [
+			{
+				"factory": "dsurround:rattlesnake",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isSavanna && !biome.isDry",
+		"_comment": "Elephants",
+		"acoustics": [
+			{
+				"factory": "dsurround:elephant",
+				"conditions": "!weather.canWaterFreeze && diurnal.isDay",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "!(biome.isOcean || biome.isRiver || biome.isNether || biome.isEnd || biome.isMushroom) && !(biome.isFake || biome.isSnowy || biome.isSandy || biome.isBeach || biome.isMountain)",
+		"_comment": "Insect buzz",
+		"acoustics": [
+			{
+				"factory": "dsurround:insectbuzz.variable_pitch",
+				"conditions": "!weather.canWaterFreeze && weather.isNotRaining",
+				"weight": 7,
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "!(biome.isOcean || biome.isRiver || biome.isNether || biome.isEnd || biome.isMushroom) && !(biome.isFake || biome.isSnowy || biome.isSwamp || biome.isJungle || biome.isBeach || biome.isWasteland || biome.isWet)",
+		"_comment": "Coyote",
+		"acoustics": [
+			{
+				"factory": "dsurround:coyote",
+				"conditions": "weather.isNotRaining && diurnal.isNight",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "!(biome.isOcean || biome.isRiver || biome.isNether || biome.isEnd) && !(biome.isFake || biome.isSnowy || biome.isJungle || biome.isHot || biome.isBeach)",
+		"_comment": "Crow",
+		"acoustics": [
+			{
+				"factory": "dsurround:crow",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "!(biome.isOcean || biome.isRiver || biome.isNether || biome.isEnd) && !(biome.isFake || biome.isDry || biome.isJungle || biome.isHot || biome.isBeach || biome.isSwamp || biome.isWasteland)",
+		"_comment": "Owl",
+		"acoustics": [
+			{
+				"factory": "dsurround:owl",
+				"conditions": "weather.isNotRaining && diurnal.isNight",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isForest && !(biome.isHot || biome.isSwamp || biome.isDead || biome.isCold || biome.isOcean || biome.isWasteland || biome.isJungle)",
+		"_comment": "Birds",
+		"acoustics": [
+			{
+				"factory": "dsurround:bird",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:nightingale",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isForest && !(biome.isEnd || biome.isNether || biome.isOcean || biome.isRiver)",
+		"_comment": "Woodpecker",
+		"acoustics": [
+			{
+				"factory": "dsurround:woodpecker",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "!(biome.isMushroom || biome.isDead || biome.isSwamp || biome.isJungle || biome.isWasteland || biome.isOcean || biome.isSnowy || biome.isNether || biome.isEnd || biome.isFake)",
+		"_comment": "Raptors",
+		"acoustics": [
+			{
+				"factory": "dsurround:raptor",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"weight": 5,
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:eagle",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"weight": 5,
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isConiferous && !biome.isMountain",
+		"_comment": "Loon",
+		"acoustics": [
+			{
+				"factory": "dsurround:loon",
+				"conditions": "weather.isNotRaining && !diurnal.isNight",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "(biome.isForest || biome.isConiferous) && !(biome.isSwamp || biome.isWasteland || biome.isJungle || biome.isDead || biome.isNether || biome.isEnd || biome.isFake)",
+		"_comment": "Turtledove",
+		"acoustics": [
+			{
+				"factory": "dsurround:turtledove",
+				"conditions": "weather.isNotRaining && !diurnal.isNight",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "(biome.isCold || biome.isSnowy) && !(biome.isDead || biome.isSwamp || biome.isEnd)",
+		"_comment": "Display aurora",
+		"aurora": true
+	},
+	{
+		"biomeSelector": "biome.isNether",
+		"_comment": "Regular Nether",
+		"dust": true,
+		"dustColor": "255,0,0"
+	},
+	{
+		"biomeSelector": "biome.isEnd || biome.name == 'The Void'",
+		"_comment": "It's The End!",
+		"aurora": false,
+		"clearSounds": true,
+		"acoustics": [
+			{
+				"factory": "dsurround:theend"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.name == 'Underground'",
+		"_comment": "Underground explicit set",
+		"acoustics": [
+			{
+				"factory": "dsurround:underground",
+				"conditions": "player.isInside && player.Y < 33 && player.Y >= 16"
+			},
+			{
+				"factory": "dsurround:underground.deep",
+				"conditions": "player.isInside && player.Y < 16"
+			},
+			{
+				"factory": "dsurround:rockfall",
+				"weight": 30,
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:bigrockfall",
+				"weight": 15,
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:monstergrowl",
+				"conditions": "diurnal.isNight",
+				"weight": 10,
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.name == 'UnderOCN'",
+		"_comment": "Under Ocean explicit set",
+		"acoustics": [
+			{
+				"factory": "dsurround:underocean"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.name == 'UnderDOCN'",
+		"_comment": "Under Deep Ocean explicit set",
+		"acoustics": [
+			{
+				"factory": "dsurround:underdeepocean"
+			},
+			{
+				"factory": "dsurround:whale",
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:whale.right",
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:whale.minke",
+				"weight": 3,
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.name == 'UnderRVR'",
+		"_comment": "Under River explicit set",
+		"acoustics": [
+			{
+				"factory": "dsurround:underriver"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.name == 'Underwater'",
+		"_comment": "Underwater explicit set",
+		"acoustics": [
+			{
+				"factory": "dsurround:underwater"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.name == 'Clouds'",
+		"_comment": "Clouds explicit set",
+		"acoustics": [
+			{
+				"factory": "dsurround:wind.follows_wind"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.name == 'Village'",
+		"_comment": "Village explicit set",
+		"acoustics": [
+			{
+				"factory": "dsurround:village.rooster.repeat100.random100",
+				"conditions": "dim.id == 0 && !player.isInside && diurnal.isSunrise && weather.isNotRaining",
+				"type": "periodic"
+			},
+			{
+				"factory": "dsurround:village.anvil.repeat1200.random2400",
+				"conditions": "dim.id == 0 && !player.isInside && diurnal.isDay && weather.isNotRaining",
+				"type": "periodic"
+			},
+			{
+				"factory": "dsurround:village.dogbark.repeat200.random200",
+				"conditions": "dim.id == 0 && !player.isInside && weather.isNotRaining",
+				"type": "periodic"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.name == 'Player'",
+		"_comment": "Player explicit set",
+		"acoustics": [
+			{
+				"factory": "dsurround:heartbeat.cat_player.repeat0",
+				"conditions": "player.isHurt && !player.isDead",
+				"type": "periodic"
+			},
+			{
+				"factory": "dsurround:tummy.cat_player.repeat300",
+				"conditions": "player.isHungry && !player.isDead",
+				"type": "periodic"
+			},
+			{
+				"factory": "dsurround:dimension.nether",
+				"conditions": "dim.id == -1"
+			}
+		]
+	},
+	{
+		"biomeSelector": "oneof(biome.id, 'minecraft:mesa', 'minecraft:mesa_clear_rock', 'minecraft:mesa_rock', 'minecraft:mutated_mesa', 'minecraft:mutated_mesa_clear_rock', 'minecraft:mutated_mesa_rock')",
+		"_comment": "Mesa dust color specific override",
+		"dust": true,
+		"dustColor": "215,125,47"
+	}
+]

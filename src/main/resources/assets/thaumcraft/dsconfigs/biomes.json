@@ -1,0 +1,13 @@
+// Converted from data/thaumcraft.json by scripts/convert-configs.py
+[
+	{
+		"biomeSelector": "biome.name == 'Eerie'",
+		"_comment": "Similar to EvilCraft's Degraded biome, this gives Thaumcraft's Eerie biome wind sounds.",
+		"clearSounds": true,
+		"acoustics": [
+			{
+				"factory": "dsurround:wind.vol0_8.pitch2_5"
+			}
+		]
+	}
+]

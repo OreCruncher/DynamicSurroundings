@@ -1,0 +1,96 @@
+// Converted from data/mcp.json by scripts/convert-configs.py
+[
+	{
+		"location": "dsurround:wind.vol0_2.pitch1_5.follows_wind",
+		"soundEvent": "dsurround:wind",
+		"volume": 0.2,
+		"pitch": 1.5,
+		"followsWind": true
+	},
+	{
+		"location": "dsurround:wind.follows_wind",
+		"soundEvent": "dsurround:wind",
+		"followsWind": true
+	},
+	{
+		"location": "dsurround:desert.wind.vol0_15.follows_wind",
+		"soundEvent": "dsurround:desert.wind",
+		"volume": 0.15,
+		"followsWind": true
+	},
+	{
+		"location": "dsurround:wind.arctic.follows_wind",
+		"soundEvent": "dsurround:wind.arctic",
+		"followsWind": true
+	},
+	{
+		"location": "dsurround:ocean.pitch0_7",
+		"soundEvent": "dsurround:ocean",
+		"pitch": 0.7
+	},
+	{
+		"location": "dsurround:insectbuzz.variable_pitch",
+		"soundEvent": "dsurround:insectbuzz",
+		"variable": true
+	},
+	{
+		"location": "dsurround:village.rooster.repeat100.random100",
+		"soundEvent": "dsurround:village.rooster",
+		"repeatDelay": 100,
+		"repeatDelayRandom": 100
+	},
+	{
+		"location": "dsurround:village.anvil.repeat1200.random2400",
+		"soundEvent": "dsurround:village.anvil",
+		"repeatDelay": 1200,
+		"repeatDelayRandom": 2400
+	},
+	{
+		"location": "dsurround:village.dogbark.repeat200.random200",
+		"soundEvent": "dsurround:village.dogbark",
+		"repeatDelay": 200,
+		"repeatDelayRandom": 200
+	},
+	{
+		"location": "dsurround:heartbeat.cat_player.repeat0",
+		"soundEvent": "dsurround:heartbeat",
+		"category": "player",
+		"repeatDelay": 0
+	},
+	{
+		"location": "dsurround:tummy.cat_player.repeat300",
+		"soundEvent": "dsurround:tummy",
+		"category": "player",
+		"repeatDelay": 300
+	},
+	{
+		"location": "dsurround:ice.novariable",
+		"soundEvent": "dsurround:ice",
+		"variable": false
+	},
+	{
+		"location": "dsurround:frog.variable_pitch",
+		"soundEvent": "dsurround:frog",
+		"variable": true
+	},
+	{
+		"location": "dsurround:soulsand.variable_pitch",
+		"soundEvent": "dsurround:soulsand",
+		"variable": true
+	},
+	{
+		"location": "dsurround:breathing.variable_pitch",
+		"soundEvent": "dsurround:breathing",
+		"variable": true
+	},
+	{
+		"location": "dsurround:hiss.variable_pitch",
+		"soundEvent": "dsurround:hiss",
+		"variable": true
+	},
+	{
+		"location": "dsurround:insectcrawl.variable_pitch",
+		"soundEvent": "dsurround:insectcrawl",
+		"variable": true
+	}
+]

@@ -1,0 +1,6 @@
+// Converted from data/tetra.json by scripts/convert-configs.py
+{
+	"footsteps": {
+		"tetra:workbench": "wood"
+	}
+}

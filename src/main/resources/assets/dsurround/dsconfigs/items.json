@@ -1,0 +1,60 @@
+// Converted from data/mcp.json by scripts/convert-configs.py
+{
+	"SHIELD": [
+		"net.minecraft.item.ItemShield"
+	],
+	"LEATHER": [
+		"minecraft:leather_boots",
+		"minecraft:leather_leggings",
+		"minecraft:leather_chestplate",
+		"minecraft:leather_helmet"
+	],
+	"CHAIN": [
+		"minecraft:chainmail_boots",
+		"minecraft:chainmail_leggings",
+		"minecraft:chainmail_chestplate",
+		"minecraft:chainmail_helmet"
+	],
+	"CRYSTAL": [
+		"minecraft:diamond_boots",
+		"minecraft:diamond_leggings",
+		"minecraft:diamond_chestplate",
+		"minecraft:diamond_helmet"
+	],
+	"PLATE": [
+		"minecraft:iron_boots",
+		"minecraft:iron_leggings",
+		"minecraft:iron_chestplate",
+		"minecraft:iron_helmet",
+		"minecraft:golden_boots",
+		"minecraft:golden_leggings",
+		"minecraft:golden_chestplate",
+		"minecraft:golden_helmet"
+	],
+	"AXE": [
+		"net.minecraft.item.ItemAxe",
+		"net.minecraft.item.ItemPickaxe"
+	],
+	"BOW": [
+		"net.minecraft.item.ItemBow"
+	],
+	"SWORD": [
+		"net.minecraft.item.ItemSword"
+	],
+	"TOOL": [
+		"net.minecraft.item.ItemSpade",
+		"net.minecraft.item.ItemHoe",
+		"net.minecraft.item.ItemFishingRod"
+	],
+	"FOOD": [
+		"net.minecraft.item.ItemFood"
+	],
+	"BOOK": [
+		"net.minecraft.item.ItemBook",
+		"net.minecraft.item.ItemWritableBook",
+		"net.minecraft.item.ItemEnchantedBook"
+	],
+	"POTION": [
+		"net.minecraft.item.ItemPotion"
+	]
+}

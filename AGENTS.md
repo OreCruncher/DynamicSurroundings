@@ -576,7 +576,13 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   ore dictionary mappings, variators), so a bad entry costs only itself, not the rest of its file.
 - All three rethrow `VirtualMachineError` (out of memory, stack overflow).
 
-## Config files (26.3's layout, coming in)
+## Config files (26.3's layout)
+- The shipped configs are in the 26.x line's layout: `assets/<namespace>/dsconfigs/*.json` (ours `dsurround`, each
+  other mod's under its own namespace, read only when it is installed), converted from the old per-mod files
+  (`data/<modid>.json`, `mcp.json` as ours) by `scripts/convert-configs.py`, which pack makers can run on theirs
+  (`--out <pack>/assets <files>`). A sound with settings becomes a factory named from them
+  (`dsurround:wind.vol0_2.pitch1_5.follows_wind`); one without names its sound event. Old-layout files from resource
+  packs, the profiles (until they move) and `externalScriptFiles` are still read, after the new ones.
 - `lib/resources/ConfigFiles` finds a config file's copies as the 26.x line does: `assets/<namespace>/dsconfigs/
   <file>` in jars and resource packs (ours first, then alphabetically, each from the lowest pack; an uninstalled mod's
   namespace only from a player's own pack), then `config/dsurround/configs/<namespace>/<file>` (installed mods' only).
@@ -600,8 +606,11 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   `biome_aliases.json`, `sound_metadata.json`, each as the old section. An acoustic takes what and how loud from its
   factory (one not defined is the sound event of that id, as in 26.x), when and how from itself (`DsConfigLoaderTests`).
 - `ConfigModelTests` holds the shipped configs as the registries take them (`testing/ConfigModel`: each kind in
-  turn, a sound by what it means, defaults filled in) in `configs/config-model.golden`: the old files in the new
-  layout's order (mcp.json, then the other mods' alphabetically) and each profile; converted, they must give the same.
+  turn, a sound by what it means, defaults filled in) in `configs/config-model.golden`, written from the old files
+  before they were converted; the dsconfigs files give the same (`testing/ShippedConfigs` reads them as the game
+  does). `ShippedConfigTests` checks them: each entry read, no key a file kind's class lacks (`KINDS`), no file of an
+  unknown kind, scripts compiling, names known; strict JSON and the old loader's squeeze only for the old layout's
+  files (the profiles).
 
 ## Config results (for the config rework)
 - What the shipped configs resolve to is held in golden files under

@@ -1,0 +1,50 @@
+// Converted from data/actuallyadditions.json by scripts/convert-configs.py
+{
+	"CRYSTAL": [
+		"actuallyadditions:item_helm_emerald",
+		"actuallyadditions:item_chest_emerald",
+		"actuallyadditions:item_pants_emerald",
+		"actuallyadditions:item_boots_emerald",
+		"actuallyadditions:item_helm_obsidian",
+		"actuallyadditions:item_chest_obsidian",
+		"actuallyadditions:item_pants_obsidian",
+		"actuallyadditions:item_boots_obsidian",
+		"actuallyadditions:item_helm_quartz",
+		"actuallyadditions:item_chest_quartz",
+		"actuallyadditions:item_pants_quartz",
+		"actuallyadditions:item_boots_quartz",
+		"actuallyadditions:item_helm_crystal_red",
+		"actuallyadditions:item_chest_crystal_red",
+		"actuallyadditions:item_pants_crystal_red",
+		"actuallyadditions:item_boots_crystal_red",
+		"actuallyadditions:item_helm_crystal_blue",
+		"actuallyadditions:item_chest_crystal_blue",
+		"actuallyadditions:item_pants_crystal_blue",
+		"actuallyadditions:item_boots_crystal_blue",
+		"actuallyadditions:item_helm_crystal_green",
+		"actuallyadditions:item_chest_crystal_green",
+		"actuallyadditions:item_pants_crystal_green",
+		"actuallyadditions:item_boots_crystal_green",
+		"actuallyadditions:item_helm_crystal_white",
+		"actuallyadditions:item_chest_crystal_white",
+		"actuallyadditions:item_pants_crystal_white",
+		"actuallyadditions:item_boots_crystal_white",
+		"actuallyadditions:item_helm_crystal_light_blue",
+		"actuallyadditions:item_chest_crystal_light_blue",
+		"actuallyadditions:item_pants_crystal_light_blue",
+		"actuallyadditions:item_boots_crystal_light_blue",
+		"actuallyadditions:item_helm_crystal_black",
+		"actuallyadditions:item_chest_crystal_black",
+		"actuallyadditions:item_pants_crystal_black",
+		"actuallyadditions:item_boots_crystal_black"
+	],
+	"AXE": [
+		"de.ellpeck.actuallyadditions.mod.items.ItemAllToolAA",
+		"de.ellpeck.actuallyadditions.mod.items.ItemAxeAA",
+		"de.ellpeck.actuallyadditions.mod.items.ItemPickaxeAA"
+	],
+	"TOOL": [
+		"de.ellpeck.actuallyadditions.mod.items.ItemDrill",
+		"de.ellpeck.actuallyadditions.mod.items.ItemShovelAA"
+	]
+}

@@ -10,6 +10,7 @@ import org.orecruncher.dsurround.registry.config.BiomeConfig;
 import org.orecruncher.dsurround.registry.config.ModConfiguration;
 import org.orecruncher.dsurround.testing.GameStandIn;
 import org.orecruncher.dsurround.testing.Golden;
+import org.orecruncher.dsurround.testing.ShippedConfigs;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -105,7 +106,10 @@ public class BiomeResultsTests {
 
     @Test
     public void theShippedRulesGiveTheSameBiomes() throws IOException {
-        ModConfiguration base = read(ASSETS.resolve("dsurround/data/mcp.json"));
+        // The base game's configs: our namespace's dsconfigs files (from the old mcp.json)
+        List<ModConfiguration> base = ShippedConfigs.ours().load(problem -> {
+            throw new AssertionError(problem);
+        });
         List<Path> profiles;
         try (Stream<Path> files = Files.list(ASSETS.resolve("profiles"))) {
             profiles = files.filter(p -> p.toString().endsWith(".json") && !p.getFileName().toString().startsWith("_"))
@@ -117,10 +121,12 @@ public class BiomeResultsTests {
         lines.add("# Each biome after the shipped biome rules (BiomeResultsTests): the base game's config (mcp.json),");
         lines.add("# then that and each profile. A fake biome isn't matched by a rule reading its climate here.");
         lines.add("## mcp.json");
-        lines.addAll(resolve(java.util.Collections.singletonList(base)));
+        lines.addAll(resolve(base));
         for (Path profile : profiles) {
             lines.add("## mcp.json + " + profile.getFileName());
-            lines.addAll(resolve(java.util.Arrays.asList(base, read(profile))));
+            List<ModConfiguration> run = new ArrayList<>(base);
+            run.add(read(profile));
+            lines.addAll(resolve(run));
         }
         Golden.check("org/orecruncher/dsurround/configs/biome-results.golden", lines);
     }

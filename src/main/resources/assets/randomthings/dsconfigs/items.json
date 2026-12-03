@@ -1,0 +1,15 @@
+// Converted from data/randomthings.json by scripts/convert-configs.py
+{
+	"LEATHER": [
+		"randomthings:waterwalkingboots",
+		"randomthings:obsidianwaterwalkingboots",
+		"randomthings:magichood",
+		"randomthings:lavawader"
+	],
+	"PLATE": [
+		"randomthings:superlubricentboots"
+	],
+	"AXE": [
+		"lumien.randomthings.item.spectretools.ItemSpectreAxe"
+	]
+}

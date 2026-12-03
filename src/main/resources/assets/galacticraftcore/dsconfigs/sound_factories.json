@@ -1,0 +1,14 @@
+// Converted from data/galacticraftcore.json by scripts/convert-configs.py
+[
+	{
+		"location": "dsurround:wind.vol0_4.random60",
+		"soundEvent": "dsurround:wind",
+		"volume": 0.4,
+		"repeatDelayRandom": 60
+	},
+	{
+		"location": "dsurround:wind.vol1_2",
+		"soundEvent": "dsurround:wind",
+		"volume": 1.2
+	}
+]

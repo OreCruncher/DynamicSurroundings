@@ -1,0 +1,7 @@
+// Converted from data/charset.json by scripts/convert-configs.py
+{
+	"footsteps": {
+		"charset:rail_charset": "NOT_EMITTER",
+		"charset:rail_charset+foliage": "rails"
+	}
+}

@@ -1,0 +1,12 @@
+// Converted from data/ebwizardry.json by scripts/convert-configs.py
+{
+	"TOOL": [
+		"electroblob.wizardry.item.ItemWand"
+	],
+	"BOOK": [
+		"electroblob.wizardry.item.ItemSpellBook",
+		"electroblob.wizardry.item.ItemArcaneTome",
+		"electroblob.wizardry.item.ItemWizardHandbook",
+		"electroblob.wizardry.item.ItemScroll"
+	]
+}
