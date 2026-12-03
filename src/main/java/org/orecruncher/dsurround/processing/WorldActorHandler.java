@@ -24,9 +24,13 @@ import org.orecruncher.dsurround.config.ActorEntry;
 import org.orecruncher.dsurround.config.ActorKind;
 import org.orecruncher.dsurround.effects.actors.ActorPath;
 import org.orecruncher.dsurround.effects.actors.ActorSpawns;
+import org.orecruncher.dsurround.effects.actors.Firespout;
 import org.orecruncher.dsurround.effects.actors.GroundVortex;
 import org.orecruncher.dsurround.effects.actors.IActor;
 import org.orecruncher.dsurround.effects.actors.VortexPath;
+import org.orecruncher.dsurround.effects.actors.Waterspout;
+import org.orecruncher.dsurround.effects.actors.Wisp;
+import org.orecruncher.dsurround.effects.actors.WispPath;
 import org.orecruncher.dsurround.effects.actors.WorldSeed;
 import org.orecruncher.dsurround.event.DiagnosticEvent;
 import org.orecruncher.dsurround.lib.mc.Mth;
@@ -215,6 +219,30 @@ public class WorldActorHandler extends EffectHandlerBase {
         this.types.put(ActorKind.SNOWSPOUT, new Type<>(VortexPath.SNOWSPOUT.maxLifetime(), vortex(VortexPath.SNOWSPOUT), soundOf("snowspout"), () -> ModOptions.worldActorOptions.enableSnowspouts, true,
                 (level, x, z) -> GroundVortex.canStart(GroundVortex.SNOWSPOUT, level, x, z), WorldActorHandler::heightmap,
                 (level, path, age, biome, sound) -> new GroundVortex(GroundVortex.SNOWSPOUT, path, age, GroundVortex.SNOW_COLOR, sound)));
+        // As tall as from the water to the clouds
+        this.types.put(ActorKind.WATERSPOUT, new Type<>(VortexPath.WATERSPOUT.maxLifetime(), vortex(VortexPath.WATERSPOUT), soundOf("waterspout"), () -> ModOptions.worldActorOptions.enableWaterspouts, false,
+                Waterspout::canStart, WorldActorHandler::heightmap,
+                (level, path, age, biome, sound) -> {
+                    var surface = heightmap(level, Mth.floor(path.x(age)), Mth.floor(path.z(age)));
+                    return new Waterspout(path.withHeight(Waterspout.height(surface, EnvironState.getDimensionInfo().getCloudHeight())), age, sound);
+                }));
+        // Under the Nether's roof, its biome is the lava's, not the roof's
+        this.types.put(ActorKind.FIRESPOUT, new Type<>(VortexPath.FIRESPOUT.maxLifetime(), vortex(VortexPath.FIRESPOUT), soundOf("firespout"), () -> ModOptions.worldActorOptions.enableFirespouts, false,
+                Firespout::canStart,
+                (level, x, z) -> {
+                    var surface = Firespout.lavaSurface(level, x, z);
+                    return surface == Integer.MIN_VALUE ? heightmap(level, x, z) : surface;
+                },
+                (level, path, age, biome, sound) -> new Firespout(path, age, sound)));
+        // Silent; soul fire under the Nether's roof, a marsh light anywhere else
+        this.types.put(ActorKind.WISP, new Type<>(WispPath.MAX_LIFETIME, (x, z, seed, wind) -> WispPath.of(x, z, seed), null, () -> ModOptions.worldActorOptions.enableWisps, true,
+                Wisp::canStart,
+                (level, x, z) -> {
+                    var ground = Wisp.ground(level, x, z);
+                    return ground == Integer.MIN_VALUE ? heightmap(level, x, z) : ground;
+                },
+                (level, path, age, biome, sound) -> new Wisp(path, age, isRoofed(level) ? Wisp.SOUL : Wisp.MARSH),
+                RANGE, KEEP_RANGE, ROOFED_WISP_RANGE, ROOFED_WISP_KEEP_RANGE));
 
         this.lifetimeSlots = ceilDiv(this.types.values().stream().mapToInt(t -> t.maxLifetime).max().orElse(0),
                 ActorSpawns.SLOT_TICKS);

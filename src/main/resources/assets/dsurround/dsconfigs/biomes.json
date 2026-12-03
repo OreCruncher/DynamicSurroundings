@@ -615,5 +615,47 @@
 				"chance": 0.03
 			}
 		]
+	},
+	{
+		"biomeSelector": "def.isAnyOcean() && !(COLD || SNOWY)",
+		"_comment": "Waterspouts over open sea: rare in fair weather, more often in a storm; none where the sea freezes",
+		"actors": [
+			{
+				"actor": "dsurround:waterspout",
+				"conditions": "!weather.canWaterFreeze()",
+				"chance": "weather.isRaining() ? 0.06 : 0.01"
+			}
+		]
+	},
+	{
+		"biomeSelector": "NETHER",
+		"_comment": "Firespouts over the Nether's lava lakes: they start only on open lava",
+		"actors": [
+			{
+				"actor": "dsurround:firespout",
+				"chance": 0.08
+			}
+		]
+	},
+	{
+		"biomeSelector": "SWAMP",
+		"_comment": "Wisps over swamps on still nights: they start over water (or Biomes O' Plenty's mud)",
+		"actors": [
+			{
+				"actor": "dsurround:wisp",
+				"conditions": "def.isMildNight()",
+				"chance": 0.05
+			}
+		]
+	},
+	{
+		"biomeSelector": "NETHER",
+		"_comment": "Soul-fire wisps over the Nether's soul sand, at any time: the Nether has no night (the 26.x line's soul sand valleys; 1.12.2's Nether is one biome)",
+		"actors": [
+			{
+				"actor": "dsurround:wisp",
+				"chance": "def.NETHER_WISP_CHANCE"
+			}
+		]
 	}
 ]

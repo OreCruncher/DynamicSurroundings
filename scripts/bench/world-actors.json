@@ -1,25 +1,145 @@
 {
-  "_comment": "World actors (the 26.x line's): each summoned ahead with a fixed seed as the warm-up starts, so it has grown by the time recording does; the same scene with world actors off, for what they cost",
+  "_comment": "World actors (the 26.x line's): each summoned ahead with a fixed seed as the warm-up starts, so it has grown by the time recording does; the same scene with world actors off, for what they cost. The waterspout and firespout need open still water or lava ahead (16 blocks, 12 or 8 around), and drift for half a minute in any direction: each is given a basin 81 blocks across, built on glass at y 90 (once the terrain is in, as fill refuses unloaded chunks; the player teleported to 92 first; the lava under y 100, where a firespout looks down from), whatever the ground, the player on a glass island in its middle facing south. The basin's commands take a few seconds, so these two are summoned just before the screenshot, which waits 10 seconds for them to grow. The firespout's lava and the wisp's swamp are at midnight (flames add their light, and hardly show over sunlit lava), so they run last",
   "world": "bench-actors",
   "seed": 20261203,
-  "setup": ["gamerule doDaylightCycle false", "time set 6000", "gamerule doWeatherCycle false",
-            "gamerule doMobSpawning false", "weather clear 999999"],
+  "setup": [
+    "gamerule doDaylightCycle false",
+    "time set 6000",
+    "gamerule doWeatherCycle false",
+    "gamerule doMobSpawning false",
+    "gamerule doFireTick false",
+    "weather clear 999999"
+  ],
   "warmup": 15,
   "record": 20,
   "repeats": 1,
-  "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "vsync": false,
+    "maxFps": 260
+  },
   "screenshots": true,
   "scenes": {
-    "actors-desert": {"biome": "minecraft:desert", "pitch": -12, "profile": "general",
-                      "commands": ["dsweather wind speed 40"],
-                      "settledCommands": ["dsactor dust_devil 20261203"]},
-    "actors-ice": {"biome": "minecraft:ice_flats", "pitch": -12, "profile": "general",
-                   "commands": ["dsweather wind speed 40"],
-                   "settledCommands": ["dsactor snowspout 20261203"]}
+    "actors-desert": {
+      "biome": "minecraft:desert",
+      "pitch": -12,
+      "profile": "general",
+      "commands": [
+        "dsweather wind speed 40"
+      ],
+      "settledCommands": [
+        "dsactor dust_devil 20261203"
+      ]
+    },
+    "actors-ice": {
+      "biome": "minecraft:ice_flats",
+      "pitch": -12,
+      "profile": "general",
+      "commands": [
+        "dsweather wind speed 40"
+      ],
+      "settledCommands": [
+        "dsactor snowspout 20261203"
+      ]
+    },
+    "actors-pool": {
+      "biome": "minecraft:desert",
+      "offset": [
+        480,
+        240
+      ],
+      "yaw": 0,
+      "pitch": -20,
+      "profile": "general",
+      "commands": [
+        "dsweather wind speed 40"
+      ],
+      "shotCommands": [
+        "dsactor waterspout 20261203"
+      ],
+      "shotDelay": 200,
+      "settledCommands": [
+        "tp @p ~ 92 ~",
+        "fill ~-41 ~-2 ~-31 ~41 ~-2 ~51 glass",
+        "fill ~-41 ~-1 ~-31 ~41 ~-1 ~51 glass",
+        "fill ~-40 ~-1 ~-30 ~40 ~-1 ~50 water",
+        "fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 glass"
+      ]
+    },
+    "actors-lava": {
+      "biome": "minecraft:desert",
+      "offset": [
+        480,
+        -240
+      ],
+      "yaw": 0,
+      "pitch": -10,
+      "profile": "general",
+      "commands": [
+        "time set 18000",
+        "dsweather wind speed 20"
+      ],
+      "shotCommands": [
+        "dsactor firespout 20261203"
+      ],
+      "shotDelay": 200,
+      "settledCommands": [
+        "tp @p ~ 92 ~",
+        "fill ~-41 ~-2 ~-31 ~41 ~-2 ~51 glass",
+        "fill ~-41 ~-1 ~-31 ~41 ~-1 ~51 glass",
+        "fill ~-40 ~-1 ~-30 ~40 ~-1 ~50 lava",
+        "fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 glass"
+      ]
+    },
+    "actors-swamp": {
+      "biome": "minecraft:swampland",
+      "pitch": -8,
+      "profile": "general",
+      "commands": [
+        "time set 18000",
+        "fill ~-8 ~ ~-2 ~8 ~10 ~28 air",
+        "dsweather wind speed 10"
+      ],
+      "yaw": 0,
+      "shotCommands": [
+        "dsactor wisp 20261203"
+      ],
+      "shotDelay": 200
+    }
   },
   "runs": [
-    {"label": "dust-devil", "scene": "actors-desert", "settings": {}},
-    {"label": "dust-devil-off", "scene": "actors-desert", "settings": {"worldActorOptions.enableWorldActors": false}},
-    {"label": "snowspout", "scene": "actors-ice", "settings": {}}
+    {
+      "label": "dust-devil",
+      "scene": "actors-desert",
+      "settings": {}
+    },
+    {
+      "label": "dust-devil-off",
+      "scene": "actors-desert",
+      "settings": {
+        "worldActorOptions.enableWorldActors": false
+      }
+    },
+    {
+      "label": "snowspout",
+      "scene": "actors-ice",
+      "settings": {}
+    },
+    {
+      "label": "waterspout",
+      "scene": "actors-pool",
+      "settings": {}
+    },
+    {
+      "label": "firespout",
+      "scene": "actors-lava",
+      "settings": {}
+    },
+    {
+      "label": "wisp",
+      "scene": "actors-swamp",
+      "settings": {}
+    }
   ]
 }

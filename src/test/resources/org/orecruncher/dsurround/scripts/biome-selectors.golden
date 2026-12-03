@@ -33,10 +33,14 @@ MATCH('(?i)(.*space.*)', biome.name)
   => fake:OuterSpace
 MATCH('(?i)(.*venus.*)', biome.name)
   => (none)
+NETHER
+  => minecraft:hell
 SAVANNA
   => minecraft:mutated_savanna minecraft:mutated_savanna_rock minecraft:savanna minecraft:savanna_rock
 SNOWY && !(FOREST || MOUNTAIN || def.isAnyOcean() || RIVER || BEACH)
   => minecraft:ice_flats minecraft:mutated_ice_flats
+SWAMP
+  => minecraft:mutated_swampland minecraft:swampland
 TRUE
   => minecraft:beaches minecraft:birch_forest minecraft:birch_forest_hills minecraft:cold_beach minecraft:deep_ocean minecraft:desert minecraft:desert_hills minecraft:extreme_hills minecraft:extreme_hills_with_trees minecraft:forest minecraft:forest_hills minecraft:frozen_ocean minecraft:frozen_river minecraft:hell minecraft:ice_flats minecraft:ice_mountains minecraft:jungle minecraft:jungle_edge minecraft:jungle_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mushroom_island minecraft:mushroom_island_shore minecraft:mutated_birch_forest minecraft:mutated_birch_forest_hills minecraft:mutated_desert minecraft:mutated_extreme_hills minecraft:mutated_extreme_hills_with_trees minecraft:mutated_forest minecraft:mutated_ice_flats minecraft:mutated_jungle minecraft:mutated_jungle_edge minecraft:mutated_mesa minecraft:mutated_mesa_clear_rock minecraft:mutated_mesa_rock minecraft:mutated_plains minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_roofed_forest minecraft:mutated_savanna minecraft:mutated_savanna_rock minecraft:mutated_swampland minecraft:mutated_taiga minecraft:mutated_taiga_cold minecraft:ocean minecraft:plains minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:river minecraft:roofed_forest minecraft:savanna minecraft:savanna_rock minecraft:sky minecraft:smaller_extreme_hills minecraft:stone_beach minecraft:swampland minecraft:taiga minecraft:taiga_cold minecraft:taiga_cold_hills minecraft:taiga_hills minecraft:void fake:Underground fake:Player fake:Underwater fake:UnderOCN fake:UnderDOCN fake:UnderRVR fake:OuterSpace fake:Clouds fake:Village fake:BattleMusic
 biome.id = 'erebus:elysian_fields'
@@ -179,6 +183,8 @@ biome.name == 'Village'
   => fake:Village
 biome.rainfall < 0.1 && (biome.isSandy || biome.isMesa || (biome.isWasteland && !(biome.isCold || biome.isSnowy || biome.isSwamp)))
   => minecraft:desert minecraft:desert_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mutated_desert ~fake:Underground ~fake:Player ~fake:Underwater ~fake:UnderOCN ~fake:UnderDOCN ~fake:UnderRVR ~fake:OuterSpace ~fake:Clouds ~fake:Village ~fake:BattleMusic
+def.isAnyOcean() && !(COLD || SNOWY)
+  => minecraft:deep_ocean minecraft:ocean
 def.isArid() && !LUSH
   => minecraft:desert minecraft:desert_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mutated_desert minecraft:mutated_mesa
 match('.*Dreadlands.*', biome.name)

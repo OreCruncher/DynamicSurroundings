@@ -359,7 +359,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   and wasteland's, and none in wooded hills (26.x has hill wind only where it is windswept); the sparse jungle loop for a jungle that isn't dense (the jungle edge: every other 1.12.2 jungle is
   DENSE); eagles beside hawks; turtledoves in woods; the deep underground below Y 16. The creature spots the 26.x line
   never had (insect buzz, bison, elephants, primates, crocodiles, rattlesnakes) and the wolf rule are this line's.
-  Not brought: 26.x's fog changes and actors.
+  Not brought: 26.x's fog changes (its world actors are under World actors, below).
 - Still to come: electric arcs, the log and organic footsteps.
 
 ## Looping streams
@@ -420,6 +420,35 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   `credits` lines by `scripts/convert-sound-credits.py` (websites from the 26.x line's sounds.json, pass
   `--fabric ../DynamicSurroundingsFabric-26.3-5.3.0` for 26.3's, else CREDITS.md's author links). The old lines are
   still read, from resource packs and configs; `SoundCreditTests` fails a shipped sound credited the old way.
+
+## World actors
+- From the 26.x line (`effects/actors`, `processing/WorldActorHandler`, `/dsactor [kind] [seed]`, `CommandDSActor`):
+  things that move through the world on their own, client side, no entities: dust devils and snowspouts
+  (`GroundVortex`), waterspouts, firespouts (`VortexActor` along a `VortexPath`) and wisps (`Wisp`, `WispPath`).
+  Apparitions aren't here yet: `ActorKind` names them (so a config giving them reads cleanly), the handler has no row.
+- Where and when: `ActorSpawns` (128-block cells, 1200-tick slots, a chance each, tested) from a seed every player in a
+  world shares. 1.12.2 sends clients no world seed, so `WorldSeed` hashes the world's spawn point with the dimension
+  (tested): nothing from the server, `/setworldspawn` reshuffles them. Whether one starts is the biome's `actors` in
+  `biomes.json` (`actor`, `conditions`, `chance` a number 0 to 1 or a script; a later rule's replaces, 0 takes it
+  away; `ActorConfig`, held by `BiomeInfo`, checked by `ShippedConfigTests`) and the ground (the five block tags
+  `dust_sources`, `dust_devil_debris`, `snowspout_sources`, `waterspout_debris`, `wisp_grounds`, in 1.12.2's blocks).
+  `dimensions.json`'s `worldActors` switches a dimension (one with sky light if not given; the Nether's entry on).
+- The rules use `scripts.json`'s `def.` names (`isArid`, `isAnyOcean`, `isFairDay`, `isMildNight`, `isHaunted`...,
+  the first shipped `scripts.json`), written in Forge's biome types: 26.x's `UNDERGROUND` and `ICY` aren't types
+  (a rule naming one doesn't compile), and Forge types the Bryce mesa only hot, dry and mountainous, so `isArid` names
+  it. The tests define the shipped `scripts.json` as the game does (`ShippedConfigs.defineScripts`).
+  `platform.isCurrentDateInRangeOf` (`PlatformFunctions`, tested) is there for 26.x's Halloween boost.
+- Sounds are `sound_factories.json`'s `dsurround:actor/<kind>`, kept for run time (`SoundRegistry.getSoundFactory`,
+  `SoundFactory.createAtLocation`) with 26.x's pitch ranges; dust devils and snowspouts play DS's `dust` (1.12.2 has no
+  `block.sand.idle`).
+- Drawn: the dust, snow, spray, smoke and flames are soft puffs with the waterfall mist (`MistPuffs`, by texture and
+  blend: fire added; the dust sprites a strip, smoothed), the debris the game's block particles (`VortexDebris`), the
+  wisps' lights the firefly glow added, lighting the ground with the firefly lights (`PointLights`, their option), the
+  firespout's flames too. 1.12.2 has no streak drawer, so sparks and lava drops are small glowing puffs, and no
+  snowflake particle (snow shovel's instead).
+- Options: World Actors (a switch and one a kind) and Scary Content (branched lightning is off while it is off),
+  in 26.x's groups. Bench: `scripts/bench/world-actors.json` (each kind summoned with a fixed seed; the waterspout and
+  firespout over basins built on glass; the wisp at midnight in a swamp).
 
 ## Sound mappings
 - From the 26.x line's sound remapping: `soundMappings` in a config file (`{"soundEvent": ..., "sound": ...}`,

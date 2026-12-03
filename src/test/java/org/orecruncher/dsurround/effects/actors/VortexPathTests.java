@@ -159,6 +159,13 @@ public class VortexPathTests {
     }
 
     @Test
+    void aWaterspoutReachesTheClouds() {
+        assertEquals(129F, Waterspout.height(63D, 192));
+        assertEquals(Waterspout.MIN_HEIGHT, Waterspout.height(180D, 192));
+        assertEquals(Waterspout.MAX_HEIGHT, Waterspout.height(-40D, 300));
+    }
+
+    @Test
     void aSnowspoutIsADustDevilsSizeAndQuicker() {
         var snow = VortexPath.SNOWSPOUT;
         var dust = VortexPath.DUST_DEVIL;
