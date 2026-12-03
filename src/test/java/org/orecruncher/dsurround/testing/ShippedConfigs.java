@@ -31,9 +31,34 @@ public final class ShippedConfigs implements ConfigFiles.Sources {
     public static final Path ASSETS = Paths.get("src", "main", "resources", "assets");
 
     private final Predicate<String> namespaces;
+    // A profile's folder, read as our namespace's dsconfigs; or null
+    private final Path profile;
 
     private ShippedConfigs(Predicate<String> namespaces) {
+        this(namespaces, null);
+    }
+
+    private ShippedConfigs(Predicate<String> namespaces, Path profile) {
         this.namespaces = namespaces;
+        this.profile = profile;
+    }
+
+    /**
+     * A profile's files (assets/dsurround/profiles/(name)/), as Profiles.configs reads them
+     */
+    public static ShippedConfigs profile(String name) {
+        return new ShippedConfigs(ConfigFiles.OURS::equals, ASSETS.resolve("dsurround").resolve("profiles").resolve(name));
+    }
+
+    /**
+     * The profiles' names: their folders
+     */
+    public static List<String> profiles() {
+        try (Stream<Path> folders = Files.list(ASSETS.resolve("dsurround").resolve("profiles"))) {
+            return folders.filter(Files::isDirectory).map(p -> p.getFileName().toString()).sorted().collect(Collectors.toList());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     public static ShippedConfigs all() {
@@ -57,6 +82,8 @@ public final class ShippedConfigs implements ConfigFiles.Sources {
     @Nonnull
     @Override
     public Iterable<String> namespaces() {
+        if (this.profile != null)
+            return Collections.singletonList(ConfigFiles.OURS);
         try (Stream<Path> folders = Files.list(ASSETS)) {
             return folders.filter(p -> Files.isDirectory(p.resolve(ConfigFiles.FOLDER)))
                     .map(p -> p.getFileName().toString()).filter(this.namespaces).sorted().collect(Collectors.toList());
@@ -68,7 +95,8 @@ public final class ShippedConfigs implements ConfigFiles.Sources {
     @Nonnull
     @Override
     public List<ConfigFiles.Found> copies(@Nonnull String namespace, @Nonnull String path) {
-        Path file = ASSETS.resolve(namespace).resolve(path);
+        Path file = this.profile != null ? this.profile.resolve(path.substring(path.lastIndexOf('/') + 1))
+                : ASSETS.resolve(namespace).resolve(path);
         if (!Files.isRegularFile(file))
             return Collections.emptyList();
         try {

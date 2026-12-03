@@ -51,16 +51,17 @@ public class BlockAndDimensionResultsTests {
         });
         List<Path> profiles;
         try (Stream<Path> files = Files.list(ASSETS.resolve("profiles"))) {
-            profiles = files.filter(p -> p.toString().endsWith(".json") && !p.getFileName().toString().startsWith("_"))
+            profiles = files.filter(Files::isDirectory)
                     .sorted().collect(Collectors.toList());
         }
         List<List<ModConfiguration>> runs = new ArrayList<>();
         names.add("mcp.json");
         runs.add(base);
         for (Path profile : profiles) {
-            names.add("mcp.json + " + profile.getFileName());
+            names.add("mcp.json + " + profile.getFileName() + ".json");
             List<ModConfiguration> run = new ArrayList<>(base);
-            run.add(read(profile));
+            // A profile, as the game reads its folder (Profiles.configs)
+            run.addAll(org.orecruncher.dsurround.registry.config.Profiles.configs(profile.getFileName().toString()));
             runs.add(run);
         }
         return runs;

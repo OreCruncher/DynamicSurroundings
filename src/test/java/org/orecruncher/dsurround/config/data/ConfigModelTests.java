@@ -57,9 +57,15 @@ public class ConfigModelTests {
         lines.add("# the other mods' files alphabetically; then each profile on its own");
         lines.add("## mods");
         lines.addAll(ConfigModel.lines(base));
-        for (Path profile : files(PROFILES)) {
-            lines.add("## profile " + profile.getFileName());
-            lines.addAll(ConfigModel.lines(Collections.singletonList(read(profile))));
+        List<Path> profiles;
+        try (Stream<Path> folders = Files.list(PROFILES)) {
+            profiles = folders.filter(Files::isDirectory).sorted().collect(Collectors.toList());
+        }
+        assertEquals(3, profiles.size(), "the profiles");
+        for (Path profile : profiles) {
+            // As the game reads a profile's folder
+            lines.add("## profile " + profile.getFileName() + ".json");
+            lines.addAll(ConfigModel.lines(org.orecruncher.dsurround.registry.config.Profiles.configs(profile.getFileName().toString())));
         }
         Golden.check("org/orecruncher/dsurround/configs/config-model.golden", lines);
     }

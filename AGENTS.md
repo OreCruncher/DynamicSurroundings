@@ -582,7 +582,12 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   (`data/<modid>.json`, `mcp.json` as ours) by `scripts/convert-configs.py`, which pack makers can run on theirs
   (`--out <pack>/assets <files>`). A sound with settings becomes a factory named from them
   (`dsurround:wind.vol0_2.pitch1_5.follows_wind`); one without names its sound event. Old-layout files from resource
-  packs, the profiles (until they move) and `externalScriptFiles` are still read, after the new ones.
+  packs and `externalScriptFiles` are still read, after the new ones. `docs/CONFIGS.md` is the guide for pack makers.
+- The profiles (options that switch on a set of rules: `profiles/_index.json`) are folders of new-layout files
+  (`profiles/<name>/biomes.json`...), converted with `--flat`; `Profiles.configs` reads an enabled one's as
+  DsConfigLoader reads a namespace's, and `ConfigData` puts them where the profiles always came (after resource packs'
+  old files, before the external ones) as JSON (`ProfilesTests`: the same through that).
+- A color (`fogColor`, `dustColor`) is "r,g,b" or the 26.x line's "#RRGGBB" (`BiomeColorTests`).
 - `lib/resources/ConfigFiles` finds a config file's copies as the 26.x line does: `assets/<namespace>/dsconfigs/
   <file>` in jars and resource packs (ours first, then alphabetically, each from the lowest pack; an uninstalled mod's
   namespace only from a player's own pack), then `config/dsurround/configs/<namespace>/<file>` (installed mods' only).
@@ -609,8 +614,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   turn, a sound by what it means, defaults filled in) in `configs/config-model.golden`, written from the old files
   before they were converted; the dsconfigs files give the same (`testing/ShippedConfigs` reads them as the game
   does). `ShippedConfigTests` checks them: each entry read, no key a file kind's class lacks (`KINDS`), no file of an
-  unknown kind, scripts compiling, names known; strict JSON and the old loader's squeeze only for the old layout's
-  files (the profiles).
+  unknown kind, scripts compiling, names known; the profiles' folders too. No shipped file is in the old layout, so
+  its strict JSON and line squeeze checks are gone.
 
 ## Config results (for the config rework)
 - What the shipped configs resolve to is held in golden files under

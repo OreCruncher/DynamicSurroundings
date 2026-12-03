@@ -99,20 +99,6 @@ public class ShippedConfigTests {
 	}
 
 	/**
-	 * Every config file shipped in the old layout: the profiles but for their index (the mods' files are in the new
-	 * layout, {@link #newFiles})
-	 */
-	private static List<Path> configFiles() throws IOException {
-		final List<Path> files = new ArrayList<>();
-		try (Stream<Path> profiles = Files.list(assets().resolve("profiles"))) {
-			profiles.filter(p -> p.toString().endsWith(".json") && !p.getFileName().toString().startsWith("_"))
-					.sorted().forEach(files::add);
-		}
-		assertTrue(files.size() >= 3, "the files weren't found: " + files.size());
-		return files;
-	}
-
-	/**
 	 * Every config file shipped in the new layout: each namespace's dsconfigs/*.json (not its tags)
 	 */
 	private static List<Path> newFiles() throws IOException {
@@ -127,6 +113,10 @@ public class ShippedConfigTests {
 				}
 			}
 		}
+		for (final String profile : ShippedConfigs.profiles())
+			try (Stream<Path> list = Files.list(ShippedConfigs.ASSETS.resolve("dsurround/profiles").resolve(profile))) {
+				list.filter(p -> p.toString().endsWith(".json")).sorted().forEach(files::add);
+			}
 		assertTrue(files.size() > 150, "the files weren't found: " + files.size());
 		return files;
 	}
@@ -189,13 +179,10 @@ public class ShippedConfigTests {
 		for (final ModConfiguration c : ShippedConfigs.all().load(problem -> {
 		}))
 			configs.put(c.source + " #" + configs.size(), c);
-		for (final Path file : configFiles()) {
-			try {
-				configs.put(name(file), new Gson().fromJson(read(file), ModConfiguration.class));
-			} catch (final RuntimeException notAConfig) {
-				// Reported by everyFileReadsAsAConfig
-			}
-		}
+		for (final String profile : ShippedConfigs.profiles())
+			for (final ModConfiguration c : ShippedConfigs.profile(profile).load(problem -> {
+			}))
+				configs.put("profile " + profile + " " + c.source + " #" + configs.size(), c);
 		return configs;
 	}
 
@@ -208,13 +195,8 @@ public class ShippedConfigTests {
 		final List<String> problems = new ArrayList<>();
 		// The new layout's: each entry of each file read, with nothing left out
 		ShippedConfigs.all().load(problems::add);
-		for (final Path file : configFiles()) {
-			try {
-				new Gson().fromJson(read(file), ModConfiguration.class);
-			} catch (final RuntimeException t) {
-				problems.add(name(file) + ": " + t.getMessage());
-			}
-		}
+		for (final String profile : ShippedConfigs.profiles())
+			ShippedConfigs.profile(profile).load(problem -> problems.add("profile " + profile + ": " + problem));
 		assertNone(problems, "files the game leaves out whole, as they don't read as a config");
 	}
 
@@ -235,54 +217,8 @@ public class ShippedConfigTests {
 	}
 
 	@Test
-	public void everyFileIsStrictJson() throws IOException {
-		final List<String> problems = new ArrayList<>();
-		for (final Path file : configFiles()) {
-			try {
-				if (!strict(read(file)).isJsonObject())
-					problems.add(name(file) + ": not an object");
-			} catch (final Throwable t) {
-				problems.add(name(file) + ": " + t.getMessage());
-			}
-		}
-		assertNone(problems, "files that aren't strict JSON (Gson reads them leniently, guessing at what was meant)");
-	}
-
-	/**
-	 * ConfigData trims each line and runs them together: a // comment would swallow the rest of its file
-	 */
-	@Test
-	public void everyFileReadsTheSameAfterTheLoadersSqueeze() throws IOException {
-		final Gson gson = new Gson();
-		final List<String> problems = new ArrayList<>();
-		for (final Path file : configFiles()) {
-			final String text = read(file);
-			final String squeezed = squeeze(text);
-			try {
-				final String direct = gson.toJson(gson.fromJson(text, ModConfiguration.class));
-				final String loaded = gson.toJson(gson.fromJson(squeezed, ModConfiguration.class));
-				if (!direct.equals(loaded))
-					problems.add(name(file));
-			} catch (final Throwable t) {
-				problems.add(name(file) + ": " + t.getMessage());
-			}
-		}
-		assertNone(problems, "files that read differently once the loader has squeezed them");
-	}
-
-	/**
-	 * As ConfigData.copy: each line trimmed, the empty ones dropped, the rest run together
-	 */
-	private static String squeeze(final String text) {
-		return Stream.of(text.split("\r?\n")).map(String::trim).filter(s -> !s.isEmpty())
-				.collect(Collectors.joining());
-	}
-
-	@Test
 	public void noFileNamesASettingThatIsntThere() throws IOException {
 		final List<String> problems = new ArrayList<>();
-		for (final Path file : configFiles())
-			checkKeys(strict(read(file)), ModConfiguration.class, name(file), problems);
 		for (final Path file : newFiles()) {
 			final Type kind = KINDS.get(file.getFileName().toString());
 			if (file.getFileName().toString().equals("scripts.json"))
@@ -530,20 +466,6 @@ public class ShippedConfigTests {
 		wrong.sound = "dsurround:thunder";
 		checkMapping(wrong, "test", problems);
 		assertEquals(1, problems.size(), problems.toString());
-	}
-
-	@Test
-	public void aCommentLineIsCaughtByTheSqueeze() {
-		final Gson gson = new Gson();
-		final String text = "{\n  // the biomes\n  \"biomeAlias\": {\"a\": \"b\"}\n}";
-		final String direct = gson.toJson(gson.fromJson(text, ModConfiguration.class));
-		boolean caught;
-		try {
-			caught = !direct.equals(gson.toJson(gson.fromJson(squeeze(text), ModConfiguration.class)));
-		} catch (final RuntimeException swallowedTheRest) {
-			caught = true;
-		}
-		assertTrue(caught, "a comment line went unnoticed");
 	}
 
 	@Test

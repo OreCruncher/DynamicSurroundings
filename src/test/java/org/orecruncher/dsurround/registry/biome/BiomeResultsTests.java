@@ -112,7 +112,7 @@ public class BiomeResultsTests {
         });
         List<Path> profiles;
         try (Stream<Path> files = Files.list(ASSETS.resolve("profiles"))) {
-            profiles = files.filter(p -> p.toString().endsWith(".json") && !p.getFileName().toString().startsWith("_"))
+            profiles = files.filter(Files::isDirectory)
                     .sorted().collect(Collectors.toList());
         }
         assertTrue(!profiles.isEmpty(), "the profiles weren't found");
@@ -123,9 +123,10 @@ public class BiomeResultsTests {
         lines.add("## mcp.json");
         lines.addAll(resolve(base));
         for (Path profile : profiles) {
-            lines.add("## mcp.json + " + profile.getFileName());
+            lines.add("## mcp.json + " + profile.getFileName() + ".json");
             List<ModConfiguration> run = new ArrayList<>(base);
-            run.add(read(profile));
+            // A profile, as the game reads its folder (Profiles.configs)
+            run.addAll(org.orecruncher.dsurround.registry.config.Profiles.configs(profile.getFileName().toString()));
             lines.addAll(resolve(run));
         }
         Golden.check("org/orecruncher/dsurround/configs/biome-results.golden", lines);

@@ -6,6 +6,8 @@ Forge mod that improves the audio and visual experience of Minecraft.
 <a href="https://minecraft.curseforge.com/projects/dynamic-surroundings"><img src="http://cf.way2muchnoise.eu/full_dynamic-surroundings_downloads.svg" alt="CurseForge Project"/></a>
 </br></br>
 
+Modpack makers and resource packs: the config files (biome and block sounds, fog, dimensions, scripts) are described in [docs/CONFIGS.md](docs/CONFIGS.md).
+
 Credits for textures and sounds can be found [here](https://github.com/OreCruncher/DynamicSurroundings/tree/master/CREDITS.md).  A copy can also be found embedded in the root of the mod JAR.
 
 ### License

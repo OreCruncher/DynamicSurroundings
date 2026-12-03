@@ -354,7 +354,16 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 
 	// "r,g,b", spaces allowed around the numbers; null, with a warning, if it isn't
 	@Nullable
-	private static Color parseColor(@Nonnull final String text) {
+	static Color parseColor(@Nonnull final String text) {
+		// The 26.x line's "#RRGGBB"
+		final String trimmed = text.trim();
+		if (trimmed.length() == 7 && trimmed.charAt(0) == '#') {
+			try {
+				final int rgb = Integer.parseInt(trimmed.substring(1), 16);
+				return new Color((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF);
+			} catch (final NumberFormatException ignored) {
+			}
+		}
 		final String[] parts = StringUtils.split(text, ',');
 		if (parts != null && parts.length == 3) {
 			try {
@@ -363,7 +372,7 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 			} catch (final NumberFormatException ignored) {
 			}
 		}
-		ModBase.log().warn("'%s' is not a color: three numbers separated by commas, like \"255,128,0\"", text);
+		ModBase.log().warn("'%s' is not a color: three numbers separated by commas, like \"255,128,0\", or \"#FF8000\"", text);
 		return null;
 	}
 

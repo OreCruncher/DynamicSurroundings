@@ -6,6 +6,10 @@ the 26.x line's layout: assets/<namespace>/dsconfigs/<file>.json, a file a kind 
 
   python scripts/convert-configs.py [--data DIR] [--out DIR] [FILE...]
 
+The profiles (assets/dsurround/profiles/<name>.json) were converted with --flat, into a folder each:
+
+  python scripts/convert-configs.py --flat --out src/main/resources/assets/dsurround/profiles <profile files>
+
 With no FILE, every .json in --data (default: the shipped src/main/resources/assets/dsurround/dsurround/data) is
 converted into --out (default: src/main/resources/assets). mcp.json, the base game's config, becomes our namespace's
 (dsurround); any other <modid>.json the mod's namespace. A pack maker can convert their own files the same way:
@@ -208,6 +212,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data", default=DATA)
     parser.add_argument("--out", default=OUT)
+    parser.add_argument("--flat", action="store_true",
+                        help="write each file's kinds into <out>/<file name>/ (the profiles' folders), not <out>/<namespace>/dsconfigs/")
     parser.add_argument("files", nargs="*")
     args = parser.parse_args()
     files = args.files or sorted(os.path.join(args.data, f) for f in os.listdir(args.data) if f.endswith(".json"))
@@ -222,8 +228,12 @@ def main():
         unread = convert(ns, config)
         if unread:
             print("%s: sections not converted: %s" % (path, ", ".join(unread)), file=sys.stderr)
-        source = "data/" + os.path.basename(path)
-        folder = os.path.join(args.out, namespace, "dsconfigs")
+        if args.flat:
+            source = "profiles/" + os.path.basename(path)
+            folder = os.path.join(args.out, os.path.splitext(os.path.basename(path))[0])
+        else:
+            source = "data/" + os.path.basename(path)
+            folder = os.path.join(args.out, namespace, "dsconfigs")
         if ns.factories:
             write(os.path.join(folder, "sound_factories.json"), list(ns.factories.values()), source)
             written += 1
