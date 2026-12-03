@@ -115,8 +115,8 @@ public class MorningFogRangeCalculator extends VanillaFogRangeCalculator {
 			final boolean doFog =
 				(dim != -1 && dim != 1)
 				&& (
-					ModOptions.fog.morningFogChance < 2
-					|| XorShiftRandom.current().nextInt(ModOptions.fog.morningFogChance) == 0
+					ModOptions.fogOptions.morningFogChance < 2
+					|| XorShiftRandom.current().nextInt(ModOptions.fogOptions.morningFogChance) == 0
 				);
 			//@formatter:on
 			this.type = doFog ? getFogType() : FogType.NONE;

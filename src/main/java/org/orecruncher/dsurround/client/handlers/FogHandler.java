@@ -75,7 +75,7 @@ public class FogHandler extends EffectHandlerBase {
 
 	// Not under an OptiFine shader pack (ShaderPackFeature.FOG)
 	private boolean doFog() {
-		return ModOptions.fog.enableFogProcessing && EnvironState.getDimensionInfo().hasFog()
+		return ModOptions.fogOptions.enableFogEffects && EnvironState.getDimensionInfo().hasFog()
 				&& !ShaderPacks.inUse();
 	}
 

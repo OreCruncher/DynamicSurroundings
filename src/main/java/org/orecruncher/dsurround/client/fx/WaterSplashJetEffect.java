@@ -66,7 +66,7 @@ public class WaterSplashJetEffect extends JetEffect {
 	 * Where water drops a single block, with Water Froth on: a step's froth, as the 26.x line has
 	 */
 	static boolean isFrothingStep(final IBlockAccessEx provider, final BlockPos pos) {
-		return ModOptions.effects.enableWaterFroth && WaterfallColumn.isStep(provider, pos);
+		return ModOptions.waterfallOptions.enableFroth && WaterfallColumn.isStep(provider, pos);
 	}
 
 	@Override

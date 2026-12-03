@@ -107,7 +107,7 @@ public class Weather {
 
 		@Nonnull
 		public SoundEvent getStormSound() {
-			return ModOptions.rain.useVanillaRainSound ? VANILLA_RAIN : Sounds.RAIN;
+			return ModOptions.weatherOptions.storms.useVanillaRainSound ? VANILLA_RAIN : Sounds.RAIN;
 		}
 
 		@Nonnull

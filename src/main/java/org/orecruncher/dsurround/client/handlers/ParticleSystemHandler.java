@@ -58,7 +58,7 @@ public class ParticleSystemHandler extends EffectHandlerBase {
 	public void process(@Nonnull final EntityPlayer player) {
 		// The sphere the always-on scanner starts them in (ScanSphere: center to center), so one goes where it came:
 		// out of a cube of the range, a system started off to the side of the player outlived it by up to 16 blocks
-		final int range = ModOptions.effects.blockEffectRange;
+		final int range = ModOptions.blockEffects.blockEffectRange;
 		final long rangeSq = (long) range * range;
 		final BlockPos center = EnvironState.getPlayerPosition();
 

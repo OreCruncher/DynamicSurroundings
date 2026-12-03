@@ -77,8 +77,6 @@ dsurround.msg.NewVersion=["§6Update Available: §9[",{"text":"§2%1$s §ev%2$s�
 dsurround.cfg.individual=Individual Sound Configuration
 dsurround.cfg.individual.tooltip=Options to configure sounds on an individual basis
 
-dsurround.cfg.asm=ASM Transformer Options
-dsurround.cfg.asm.tooltip=Controls ASM transforms Dynamic Surroundings performs at startup
 dsurround.cfg.asm.EnableWeather=Weather Control
 dsurround.cfg.asm.EnableWeather.tooltip=Enable/disable ASM transformations to permit weather (rain, snow, splash, dust storms, auroras)
 dsurround.cfg.asm.DisableArrow=Arrow Particle Trail
@@ -88,8 +86,6 @@ dsurround.cfg.asm.DisablePotionIcons.tooltip=Disables the rendering of potion ef
 dsurround.cfg.asm.EnableOptionSearch=Enable Search Option in Configuration
 dsurround.cfg.asm.EnableOptionSearch.tooltip=Enables the search filter textbox in mod configuration options
 
-dsurround.cfg.logging=Logging Options
-dsurround.cfg.logging.tooltip=Defines how Dynamic Surroundings logging will behave
 dsurround.cfg.logging.EnableDebug=Debug Logging
 dsurround.cfg.logging.EnableDebug.tooltip=Enables/disables debug logging of the mod
 dsurround.cfg.logging.VersionCheck=Online Version Check Result
@@ -99,8 +95,6 @@ dsurround.cfg.logging.ServerStats.tooltip=Enables/disables reporting of server s
 dsurround.cfg.logging.FlagMask=Debug Flag Mask
 dsurround.cfg.logging.FlagMask.tooltip=Bitmask for toggling various debug traces
 
-dsurround.cfg.rain=Rain Options
-dsurround.cfg.rain.tooltip=Options that control rain effects in the client
 dsurround.cfg.rain.RainSurfaces=Rain on Surfaces
 dsurround.cfg.rain.RainSurfaces.tooltip=The rain sounds like what it falls on: duller on grass and sand, ringing on metal, ticking on glass, pattering on leaves, hissing on water
 dsurround.cfg.rain.RippleStyle=Style of rain water ripple
@@ -159,6 +153,33 @@ dsurround.cfg.fog.BiomeFog.tooltip=Enable biome specific fog density and color
 
 dsurround.cfg.general=General Options
 dsurround.cfg.general.tooltip=Miscellaneous settings
+
+dsurround.cfg.diagnostics=Diagnostics
+dsurround.cfg.diagnostics.tooltip=Options for diagnostics: logging and traces
+dsurround.cfg.soundsystem=Sound System
+dsurround.cfg.soundsystem.tooltip=Options for Minecraft's sound system: its channels and stream buffers
+dsurround.cfg.footsteps=Footstep Accents
+dsurround.cfg.footsteps.tooltip=Options for the sounds added to footsteps: armor, wet ground, squeaky floors
+dsurround.cfg.blockeffects=Block Effects
+dsurround.cfg.blockeffects.tooltip=Options for block effects: steam, flame, bubble, dust and fountain jets, ripples, beach waves
+dsurround.cfg.waterfalls=Waterfalls
+dsurround.cfg.waterfalls.tooltip=Options for waterfalls: their splash and sound, mist, froth and rings
+dsurround.cfg.fireflies=Fireflies
+dsurround.cfg.fireflies.tooltip=Options for fireflies
+dsurround.cfg.entityeffects=Entity Effects
+dsurround.cfg.entityeffects.tooltip=Options for entity effects: breath, footprints, popoffs, sounds of jumps and swings, rings on the water
+dsurround.cfg.particles=Particle Tweaks
+dsurround.cfg.particles.tooltip=Options for tweaking particle behavior
+dsurround.cfg.weather=Weather
+dsurround.cfg.weather.tooltip=Options for weather
+dsurround.cfg.weather.storms=Storms
+dsurround.cfg.weather.storms.tooltip=Options for storms: their strength, sounds, thunder and lightning
+dsurround.cfg.weather.precipitation=Precipitation
+dsurround.cfg.weather.precipitation.tooltip=Options for rain and snow as they fall and land
+dsurround.cfg.aurora.classic=Classic Aurora
+dsurround.cfg.aurora.classic.tooltip=Options for the classic aurora
+dsurround.cfg.aurora.cinematic=Cinematic Aurora
+dsurround.cfg.aurora.cinematic.tooltip=Options for the cinematic aurora
 dsurround.cfg.general.HideChat=Hide Chat Notices
 dsurround.cfg.general.HideChat.tooltip=Toggles display of Dynamic Surroundings chat notices
 dsurround.cfg.general.ExternalScripts=External Configuration Files
@@ -179,8 +200,6 @@ dsurround.cfg.aurora.CinematicQuality.tooltip=How finely the cinematic aurora is
 dsurround.cfg.aurora.MaxBands=Maximum Bands
 dsurround.cfg.aurora.MaxBands.tooltip=Cap the maximum bands that will be rendered
 
-dsurround.cfg.biomes=Biome Options
-dsurround.cfg.biomes.tooltip=Options for controlling biome sound/effects
 dsurround.cfg.biomes.Sealevel=Overworld Sealevel Override
 dsurround.cfg.biomes.Sealevel.tooltip=Sealevel to set for Overworld (0 use default for World)
 dsurround.cfg.biomes.Aliases=Biomes Alias
@@ -188,8 +207,6 @@ dsurround.cfg.biomes.Aliases.tooltip=Biomes treated as another: biome=other, eac
 dsurround.cfg.biomes.DimBlacklist=Dimension Blacklist
 dsurround.cfg.biomes.DimBlacklist.tooltip=Dimension IDs where biome sounds will not be played
 
-dsurround.cfg.effects=Effect Options
-dsurround.cfg.effects.tooltip=Options for controlling various effects
 dsurround.cfg.effects.WaterfallCutoff=Waterfall Cutoff
 dsurround.cfg.effects.WaterfallCutoff.tooltip=Waterfall strength below which sounds will not play
 dsurround.cfg.effects.WaterfallMist=Waterfall Mist
@@ -290,8 +307,6 @@ dsurround.cfg.sound.SoundSettings.tooltip=Configure how each sound will be handl
 dsurround.cfg.sound.BattleMusic=Battle Music
 dsurround.cfg.sound.BattleMusic.tooltip=Enable/disable playing of Battle Music when in combat
 
-dsurround.cfg.player=Player Options
-dsurround.cfg.player.tooltip=General options for defining sound and effects the player entity
 dsurround.cfg.player.PotionParticles=Suppress Potion Particles
 dsurround.cfg.player.PotionParticles.tooltip=Suppress player's potion particles from rendering
 dsurround.cfg.player.HurtThreshold=Hurt Threshold

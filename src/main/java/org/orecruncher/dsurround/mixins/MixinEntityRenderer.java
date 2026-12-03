@@ -38,7 +38,7 @@ import net.minecraft.client.renderer.EntityRenderer;
 public abstract class MixinEntityRenderer {
 	@Inject(method = "addRainParticles()V", at = @At("HEAD"), cancellable = true)
 	public void myRainParticles(CallbackInfo ci) {
-		if (ModOptions.asm.enableWeatherASM) {
+		if (ModOptions.weatherOptions.enableWeatherASM) {
 			if (RenderWeather.addRainParticles(Minecraft.getMinecraft().entityRenderer))
 				ci.cancel();
 		}

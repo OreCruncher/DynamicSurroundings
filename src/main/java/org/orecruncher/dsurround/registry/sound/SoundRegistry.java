@@ -100,7 +100,7 @@ public final class SoundRegistry extends Registry {
 
 		bakeSoundRegistry();
 
-		for (final String line : ModOptions.sound.soundSettings) {
+		for (final String line : ModOptions.soundOptions.soundSettings) {
 			final String[] parts = line.split(" ");
 			if (parts.length < 2) {
 				ModBase.log().warn("Missing tokens in sound settings? (%s)", line);
@@ -108,7 +108,7 @@ public final class SoundRegistry extends Registry {
 				final ResourceLocation res = new ResourceLocation(parts[0]);
 				for (int i = 1; i < parts.length; i++) {
 					if ("cull".compareToIgnoreCase(parts[i]) == 0) {
-						this.soundCull.put(res, -ModOptions.sound.soundCullingThreshold);
+						this.soundCull.put(res, -ModOptions.soundSystem.cullInterval);
 					} else if ("block".compareToIgnoreCase(parts[i]) == 0) {
 						this.blockedSounds.add(res);
 					} else {
@@ -208,7 +208,7 @@ public final class SoundRegistry extends Registry {
 	}
 
 	private boolean isSoundCulledLogical(@Nonnull final ResourceLocation res) {
-		if (ModOptions.sound.soundCullingThreshold > 0) {
+		if (ModOptions.soundSystem.cullInterval > 0) {
 			// Get the last time the sound was seen
 			if (this.soundCull.containsKey(res)) {
 				final int lastOccurance = this.soundCull.getInt(res);
@@ -216,7 +216,7 @@ public final class SoundRegistry extends Registry {
 				// The tick counter starts over each connect, so a time ahead of it is from
 				// an earlier session
 				final int elapsed = currentTick - lastOccurance;
-				if (elapsed >= 0 && elapsed < ModOptions.sound.soundCullingThreshold) {
+				if (elapsed >= 0 && elapsed < ModOptions.soundSystem.cullInterval) {
 					return true;
 				} else {
 					// Set when it happened and fall through for remapping and stuff
@@ -247,7 +247,7 @@ public final class SoundRegistry extends Registry {
 		}
 
 		// Check to see if the sound is mapped to another. Thunder has its own switch, as the 26.x line's
-		if (!(THUNDER.equals(soundResource) ? ModOptions.sound.replaceThunderSounds : ModOptions.sound.remapSounds))
+		if (!(THUNDER.equals(soundResource) ? ModOptions.soundOptions.replaceThunderSounds : ModOptions.soundOptions.remapSounds))
 			return;
 		final ResourceLocation mapped = this.soundMappings.get(soundResource);
 		// A sound blocked in the sound settings isn't played in place of another: the original plays
@@ -260,7 +260,7 @@ public final class SoundRegistry extends Registry {
 			// plays it at 10000); quieter thunder is left alone
 			if (PositionedSoundUtil.getVolume(sound) > 16) {
 				final BlockPos pos = new BlockPos(sound.getXPosF(), sound.getYPosF(), sound.getZPosF());
-				e.setResultSound(Sounds.THUNDER.createSoundAt(pos).setVolume(ModOptions.sound.thunderVolume));
+				e.setResultSound(Sounds.THUNDER.createSoundAt(pos).setVolume(ModOptions.soundOptions.thunderVolume));
 				ModBase.log().debug(Trace.SOUND_PLAY, "Sound mapping: %s played as %s", soundResource, mapped);
 			}
 			return;

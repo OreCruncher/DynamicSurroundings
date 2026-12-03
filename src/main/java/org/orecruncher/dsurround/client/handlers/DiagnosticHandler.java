@@ -99,7 +99,7 @@ public class DiagnosticHandler extends EffectHandlerBase {
 			this.timings = new ArrayList<>();
 			if (ModBase.isDeveloperMode())
 				this.diagnostics.add(TextFormatting.RED + "DEVELOPER MODE ENABLED");
-			if (ModOptions.logging.enableDebugLogging) {
+			if (ModOptions.diagnostics.enableDebugLogging) {
 				// Gather standard diagnostics
 				final DiagnosticEvent.Gather gather = new DiagnosticEvent.Gather(player.getEntityWorld(), player);
 				MinecraftForge.EVENT_BUS.post(gather);
@@ -162,7 +162,7 @@ public class DiagnosticHandler extends EffectHandlerBase {
 
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public void worldLoad(@Nonnull final WorldEvent.Load event) {
-		if (ModOptions.logging.enableDebugLogging && event.getWorld() instanceof WorldClient) {
+		if (ModOptions.diagnostics.enableDebugLogging && event.getWorld() instanceof WorldClient) {
 			final IRenderHandler handler = event.getWorld().provider.getWeatherRenderer();
 			ModBase.log().debug("World class     : %s", event.getWorld().getClass().getName());
 			ModBase.log().debug("World Provider  : %s", event.getWorld().provider.getClass().getName());

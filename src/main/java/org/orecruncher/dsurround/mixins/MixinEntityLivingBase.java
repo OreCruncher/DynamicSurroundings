@@ -51,7 +51,7 @@ public abstract class MixinEntityLivingBase extends Entity {
 			target = "Lnet/minecraft/world/World;spawnParticle(Lnet/minecraft/util/EnumParticleTypes;DDDDDD[I)V"))
 	private void dsurround$potionParticle(final World world, final EnumParticleTypes type, final double x,
 			final double y, final double z, final double dx, final double dy, final double dz, final int[] parameters) {
-		if (ModOptions.player.suppressPotionParticles && world.isRemote
+		if (ModOptions.particleTweaks.suppressPotionParticles && world.isRemote
 				&& (Object) this == Minecraft.getMinecraft().player)
 			return;
 		world.spawnParticle(type, x, y, z, dx, dy, dz, parameters);

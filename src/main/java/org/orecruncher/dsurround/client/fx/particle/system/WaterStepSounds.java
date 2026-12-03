@@ -124,7 +124,7 @@ public final class WaterStepSounds {
 	}
 
 	private static void choose(@Nonnull final Vec3d listener) {
-		final List<ParticleWaterStep> heard = heard(ModOptions.effects.waterfallCutoff)
+		final List<ParticleWaterStep> heard = heard(ModOptions.waterfallOptions.waterfallCutoff)
 				? chooseNearest(STEPS, s -> s.distanceSq(listener), SOUND_CAP, SOUND_RANGE_SQ)
 				: new ArrayList<>();
 		final Set<ParticleWaterStep> keep = new ReferenceOpenHashSet<>(heard);

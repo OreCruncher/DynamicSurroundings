@@ -113,7 +113,7 @@ public class StormSplashRenderer {
 
 		if (dust || block == Blocks.SOUL_SAND) {
 			return;
-		} else if ((block == Blocks.NETHERRACK || block == Blocks.MAGMA) && ModOptions.rain.enableNetherrackMagmaSplashEffect && this.RANDOM.nextInt(20) == 0) {
+		} else if ((block == Blocks.NETHERRACK || block == Blocks.MAGMA) && ModOptions.weatherOptions.precipitation.enableNetherrackMagmaSplashEffect && this.RANDOM.nextInt(20) == 0) {
 			particleType = EnumParticleTypes.LAVA;
 		} else if (state.getMaterial() == Material.LAVA) {
 			particleType = EnumParticleTypes.SMOKE_NORMAL;
@@ -159,7 +159,7 @@ public class StormSplashRenderer {
 			// With rain on surfaces, the rain sounds like the block it lands on: the one under the splash, which sits a
 			// little over the block's top (see addRainParticles)
 			RainSurface surface = null;
-			if (ModOptions.rain.enableRainSurfaces && pt == PrecipitationType.RAIN
+			if (ModOptions.weatherOptions.storms.enableRainSurfaces && pt == PrecipitationType.RAIN
 					&& sound == Weather.getWeatherProperties().getStormSound()) {
 				surface = RainSurface.of(world, new BlockPos(x, y - 0.101D, z));
 				RAIN_SURFACES.add(surface);

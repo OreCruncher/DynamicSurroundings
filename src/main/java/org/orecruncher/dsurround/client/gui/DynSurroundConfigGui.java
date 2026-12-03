@@ -69,19 +69,23 @@ public class DynSurroundConfigGui extends GuiConfigBase {
 		this.configElements.add(soundElement);
 
 		// Tack on the rest of the categories for configuration
+		// The 26.x line's groups in its order, this line's own (speech bubbles, profiles, commands) before diagnostics
 		addConfigCategory(ModOptions.CATEGORY_GENERAL);
-		addConfigCategory(ModOptions.CATEGORY_PLAYER);
-		addConfigCategory(ModOptions.CATEGORY_RAIN);
+		addConfigCategory(ModOptions.CATEGORY_SOUND_SYSTEM);
+		addConfigCategory(ModOptions.CATEGORY_SOUND);
+		addConfigCategory(ModOptions.CATEGORY_BLOCK_EFFECTS);
+		addConfigCategory(ModOptions.CATEGORY_WATERFALLS);
+		addConfigCategory(ModOptions.CATEGORY_FIREFLIES);
+		addConfigCategory(ModOptions.CATEGORY_ENTITY_EFFECTS);
+		addConfigCategory(ModOptions.CATEGORY_FOOTSTEPS);
+		addConfigCategory(ModOptions.CATEGORY_PARTICLES);
+		addConfigCategory(ModOptions.CATEGORY_WEATHER);
 		addConfigCategory(ModOptions.CATEGORY_FOG);
 		addConfigCategory(ModOptions.CATEGORY_AURORA);
-		addConfigCategory(ModOptions.CATEGORY_EFFECTS);
-		addConfigCategory(ModOptions.CATEGORY_BIOMES);
-		addConfigCategory(ModOptions.CATEGORY_SOUND);
+		addConfigCategory(ModOptions.CATEGORY_SPEECH_BUBBLES);
 		addConfigCategory(ModOptions.CATEGORY_PROFILES);
-		addConfigCategory(ModOptions.CATEGORY_SPEECHBUBBLES);
 		addConfigCategory(ModOptions.CATEGORY_COMMANDS);
-		addConfigCategory(ModOptions.CATEGORY_ASM);
-		addConfigCategory(ModOptions.CATEGORY_LOGGING_CONTROL);
+		addConfigCategory(ModOptions.CATEGORY_DIAGNOSTICS);
 	}
 
 	private void addConfigCategory(@Nonnull final String category) {

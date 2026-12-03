@@ -125,7 +125,7 @@ public final class RenderWeather extends IRenderHandler {
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public static void onWorldLoad(@Nonnull final WorldEvent.Load e) {
 
-		if (!ModOptions.asm.enableWeatherASM || !e.getWorld().isRemote)
+		if (!ModOptions.weatherOptions.enableWeatherASM || !e.getWorld().isRemote)
 			return;
 
 		// Off for a mod with weather of its own (logged at startup)

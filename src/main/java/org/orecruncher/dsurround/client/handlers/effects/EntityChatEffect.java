@@ -241,7 +241,7 @@ public class EntityChatEffect extends EntityEffect {
 
 	@Override
 	public void update(@Nonnull final Entity subject) {
-		if (!ModOptions.speechbubbles.enableEntityChat)
+		if (!ModOptions.speechBubbles.enableEntityChat)
 			return;
 
 		final long ticks = getWorldTicks(subject);
@@ -249,7 +249,7 @@ public class EntityChatEffect extends EntityEffect {
 		if (delta <= 0) {
 			final ISpeechData data = CapabilitySpeechData.getCapability(subject);
 			if (data != null) {
-				final int expiry = (int) (ModOptions.speechbubbles.speechBubbleDuration * 20F);
+				final int expiry = (int) (ModOptions.speechBubbles.speechBubbleDuration * 20F);
 				data.addMessage(getChatMessage(), expiry);
 			}
 			genNextChatTime();

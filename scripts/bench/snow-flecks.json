@@ -1,5 +1,5 @@
 // Snow flecks (particle weather): flakes landing on a stone floor cleared of snow, and blown east into a stone wall
-// in front of the camera, where they stick to its side (rain.snowOnSides), against sides off and the sheets
+// in front of the camera, where they stick to its side (weatherOptions.precipitation.enableSnowOnSides), against sides off and the sheets
 {
   "world": "bench",
   "seed": 20261126,
@@ -16,8 +16,8 @@
                           "dsweather wind speed 150", "dsweather wind direction E"]}
   },
   "runs": [
-    {"label": "sides", "scene": "snow-wall", "settings": {"rain.particleWeather": true, "rain.snowOnSides": true}},
-    {"label": "no-sides", "scene": "snow-wall", "settings": {"rain.particleWeather": true, "rain.snowOnSides": false}},
-    {"label": "sheets", "scene": "snow-wall", "settings": {"rain.particleWeather": false}}
+    {"label": "sides", "scene": "snow-wall", "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": true, "weatherOptions.precipitation.enableSnowOnSides": true}},
+    {"label": "no-sides", "scene": "snow-wall", "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": true, "weatherOptions.precipitation.enableSnowOnSides": false}},
+    {"label": "sheets", "scene": "snow-wall", "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": false}}
   ]
 }

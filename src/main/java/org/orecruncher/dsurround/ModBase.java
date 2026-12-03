@@ -154,8 +154,8 @@ public class ModBase {
 		ModOptions.load(config);
 		config.save();
 
-		logger.setDebug(ModOptions.logging.enableDebugLogging);
-		logger.setTraceMask(ModOptions.logging.debugFlagMask);
+		logger.setDebug(ModOptions.diagnostics.enableDebugLogging);
+		logger.setTraceMask(ModOptions.diagnostics.traceMask);
 
 		proxy.preInit(event);
 	}
@@ -224,7 +224,7 @@ public class ModBase {
 	public void playerLogin(final PlayerLoggedInEvent event) {
 		// Only to whoever can act on it: the host in single player or LAN, operators on a server. Every player joining
 		// was told the server's mod had an update
-		if (ModOptions.logging.enableVersionChecking && runsTheServer(event.player))
+		if (ModOptions.generalOptions.enableModUpdateChatMessage && runsTheServer(event.player))
 			VersionChecker.doCheck(event, ModInfo.MOD_ID);
 	}
 

@@ -84,7 +84,7 @@ public final class AtmosphereService extends Service {
 	}
 
 	private boolean doVanillaRain() {
-		return ModOptions.rain.doVanillaRain || FeatureConflict.SERVER_RAIN.isBlocked();
+		return ModOptions.weatherOptions.storms.doVanillaRain || FeatureConflict.SERVER_RAIN.isBlocked();
 	}
 
 	private WeatherGenerator createGenerator(@Nonnull final World world) {

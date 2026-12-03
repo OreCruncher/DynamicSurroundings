@@ -173,9 +173,9 @@ public final class FootstepsRegistry extends Registry {
 
 		this.defaultVariator = getVariator("default");
 		this.childVariator = getVariator("child");
-		this.playerVariator = getVariator(ModOptions.sound.firstPersonFootstepCadence ? "playerSlow" : "player");
+		this.playerVariator = getVariator(ModOptions.soundOptions.firstPersonFootstepCadence ? "playerSlow" : "player");
 		this.playerQuadrupedVariator = getVariator(
-				ModOptions.sound.firstPersonFootstepCadence ? "quadrupedSlow" : "quadruped");
+				ModOptions.soundOptions.firstPersonFootstepCadence ? "quadrupedSlow" : "quadruped");
 
 		// The block states that have no acoustics from the configs or primitives, for
 		// the debug log only. Asking resolves each state into the block map's cache;
@@ -183,7 +183,7 @@ public final class FootstepsRegistry extends Registry {
 		// in a big pack, so without debug logging each state is resolved the first
 		// time something steps on it.
 		//@formatter:off
-		this.missingAcoustics = ModOptions.logging.enableDebugLogging
+		this.missingAcoustics = ModOptions.diagnostics.enableDebugLogging
 			? allBlockStates()
 				.filter(bs -> !getBlockMap().hasAcoustics(bs))
 				.collect(Collectors.toSet())
@@ -290,7 +290,7 @@ public final class FootstepsRegistry extends Registry {
 		if (entity.isChild()) {
 			var = this.childVariator;
 		} else if (entity instanceof EntityPlayer) {
-			var = ModOptions.sound.foostepsQuadruped ? this.playerQuadrupedVariator : this.playerVariator;
+			var = ModOptions.soundOptions.foostepsQuadruped ? this.playerQuadrupedVariator : this.playerVariator;
 		} else {
 			var = getVariator(info.variator);
 		}

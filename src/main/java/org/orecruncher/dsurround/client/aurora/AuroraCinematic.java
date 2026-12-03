@@ -123,7 +123,7 @@ public final class AuroraCinematic implements IAurora {
 		final AuroraNight.Moment moment = this.night.at(AuroraNight.progressOf(mc.world.getWorldTime()));
 		this.motion.advance(this.aurora, moment.speed, time);
 		CinematicAuroraRenderer.render(this.aurora, moment, this.motion, this.tracker.ageRatio(),
-				ModOptions.aurora.cinematicQuality == AuroraQuality.FAST, time);
+				ModOptions.auroraOptions.cinematic.quality == AuroraQuality.FAST, time);
 	}
 
 	@Override

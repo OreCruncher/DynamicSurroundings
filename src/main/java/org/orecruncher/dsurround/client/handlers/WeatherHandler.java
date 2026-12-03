@@ -70,14 +70,14 @@ public class WeatherHandler extends EffectHandlerBase {
 
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public void onThunderEvent(@Nonnull final ThunderEvent event) {
-		if (!ModOptions.rain.allowBackgroundThunder || EnvironState.getDimensionId() != event.dimId)
+		if (!ModOptions.weatherOptions.storms.allowBackgroundThunder || EnvironState.getDimensionId() != event.dimId)
 			return;
 		// The sky's lightning plays the storm's thunder, each with its strike
 		if (LightningHandler.takesThunder())
 			return;
 
 		final SoundInstance thunder = Sounds.THUNDER.createSoundAt(event.location)
-				.setVolume(ModOptions.sound.thunderVolume);
+				.setVolume(ModOptions.soundOptions.thunderVolume);
 		SoundEffectHandler.INSTANCE.playSound(thunder);
 
 		if (event.doFlash)
@@ -88,7 +88,7 @@ public class WeatherHandler extends EffectHandlerBase {
 	@SubscribeEvent
 	public void diagnostic(@Nonnull final DiagnosticEvent.Gather event) {
 		event.output.add(Weather.diagnostic());
-		if (ModOptions.rain.enableRainSurfaces) {
+		if (ModOptions.weatherOptions.storms.enableRainSurfaces) {
 			final String surfaces = StormSplashRenderer.RAIN_SURFACES.summary();
 			if (!surfaces.isEmpty())
 				event.output.add("Rain sounds on (last " + RainSurfaceTally.SIZE + "): " + surfaces);

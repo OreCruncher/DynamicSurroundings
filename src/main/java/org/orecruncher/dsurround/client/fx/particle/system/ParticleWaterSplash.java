@@ -140,14 +140,14 @@ public class ParticleWaterSplash extends ParticleJet {
 		// then, nor past the splashes' range; half as much far off or at Decreased
 		if (SETTINGS.particleSetting < 2 && distanceSq <= WaterfallSplashes.PARTICLE_RANGE_SQ) {
 			final boolean far = distanceSq > WaterfallSplashes.PARTICLE_FULL_DISTANCE_SQ;
-			if (ModOptions.effects.enableWaterfallMist)
+			if (ModOptions.waterfallOptions.enableMist)
 				WaterfallSpray.addMist(this.world, this.location.getX() + 0.5D, this.location.getY() + WATER_SURFACE_HEIGHT,
 						this.location.getZ() + 0.5D, this.strength, SETTINGS.particleSetting, far, Randomizer.current(),
 						MistPuffs::add);
-			if (ModOptions.effects.enableWaterFroth)
+			if (ModOptions.waterfallOptions.enableFroth)
 				WaterfallSpray.addFoam(this.world, this.location, this.strength, SETTINGS.particleSetting, far,
 						Randomizer.current(), FoamPatches::add);
-			if (ModOptions.effects.enableWaterfallRings)
+			if (ModOptions.waterfallOptions.enableRings)
 				WaterfallSpray.addRings(this.world, this.location, this.strength, SETTINGS.particleSetting, far,
 						camera == null ? this.posX : camera.posX, camera == null ? this.posZ : camera.posZ,
 						Randomizer.current(), WaterRings::add);

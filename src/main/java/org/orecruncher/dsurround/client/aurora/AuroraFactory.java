@@ -65,6 +65,6 @@ public final class AuroraFactory {
 
 	// Cinematic when the options say so and its shaders can draw
 	private static boolean wantsCinematic() {
-		return ModOptions.aurora.auroraStyle == AuroraStyle.CINEMATIC && CinematicAuroraRenderer.isAvailable();
+		return ModOptions.auroraOptions.style == AuroraStyle.CINEMATIC && CinematicAuroraRenderer.isAvailable();
 	}
 }

@@ -224,7 +224,7 @@ public final class WaterfallSounds {
 	private static void choose(@Nonnull final Vec3d listener) {
 		final List<ParticleWaterSplash> heard = chooseHeard(WATERFALLS, ParticleWaterSplash::getStrength,
 				w -> w.distanceSq(listener), SOUND_INSTANCE_CAP, w -> rangeSq(w.getStrength()),
-				ModOptions.effects.waterfallCutoff);
+				ModOptions.waterfallOptions.waterfallCutoff);
 		final Set<ParticleWaterSplash> keep = new ReferenceOpenHashSet<>(heard);
 		SOUNDS.entrySet().removeIf(e -> {
 			if (keep.contains(e.getKey()))

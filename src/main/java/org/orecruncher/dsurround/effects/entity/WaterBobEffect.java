@@ -67,7 +67,7 @@ public class WaterBobEffect extends EntityEffect {
         double dx = entity.posX - entity.prevPosX, dz = entity.posZ - entity.prevPosZ;
         double speed = Math.sqrt(dx * dx + dz * dz);
 
-        if (!ModOptions.effects.enableBobbingRings || entity.isRiding() || !entity.isInWater() || entity.width < MIN_WIDTH
+        if (!ModOptions.entityEffects.enableBobbingRings || entity.isRiding() || !entity.isInWater() || entity.width < MIN_WIDTH
                 || Minecraft.getMinecraft().gameSettings.particleSetting >= 2) {
             this.sinceWakeRing = 0D;
             return;

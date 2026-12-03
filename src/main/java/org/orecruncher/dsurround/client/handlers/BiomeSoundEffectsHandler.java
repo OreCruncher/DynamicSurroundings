@@ -53,7 +53,7 @@ public class BiomeSoundEffectsHandler extends EffectHandlerBase {
 
 	@Override
 	public boolean doTick(final int tick) {
-		return ModOptions.sound.enableBiomeSounds && (tick % SCAN_INTERVAL) == 0
+		return ModOptions.soundOptions.enableBiomeSounds && (tick % SCAN_INTERVAL) == 0
 				&& EnvironState.getDimensionInfo().playBiomeSounds()
 				&& EnvironState.getWorld().isBlockLoaded(EnvironState.getPlayerPosition());
 	}

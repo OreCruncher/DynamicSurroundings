@@ -55,8 +55,8 @@ public final class DimensionInfo implements IDimensionInfoEx {
 	// Rain/weather tracking data. Some of the data is synchronized from the server.
 	private float intensity = 0.0F;
 	private float currentIntensity = 0.0F;
-	private float minIntensity = ModOptions.rain.defaultMinRainStrength;
-	private float maxIntensity = ModOptions.rain.defaultMaxRainStrength;
+	private float minIntensity = ModOptions.weatherOptions.storms.defaultMinRainStrength;
+	private float maxIntensity = ModOptions.weatherOptions.storms.defaultMaxRainStrength;
 	private int thunderTimer = 0;
 
 	// Attributes about the dimension. This is information is loaded from
@@ -105,12 +105,12 @@ public final class DimensionInfo implements IDimensionInfoEx {
 
 		if (wt == WorldType.FLAT)
 			this.seaLevel = 0;
-		else if (this.dimensionId == 0 && ModOptions.biomes.worldSealevelOverride > 0)
-			this.seaLevel = ModOptions.biomes.worldSealevelOverride;
+		else if (this.dimensionId == 0 && ModOptions.generalOptions.worldSealevelOverride > 0)
+			this.seaLevel = ModOptions.generalOptions.worldSealevelOverride;
 
 		final String dim = Integer.toString(this.dimensionId);
-		for (int i = 0; i < ModOptions.biomes.dimensionBlacklist.length; i++)
-			if (dim.equals(ModOptions.biomes.dimensionBlacklist[i])) {
+		for (int i = 0; i < ModOptions.soundOptions.dimensionBlacklist.length; i++)
+			if (dim.equals(ModOptions.soundOptions.dimensionBlacklist[i])) {
 				this.playBiomeSounds = false;
 				break;
 			}

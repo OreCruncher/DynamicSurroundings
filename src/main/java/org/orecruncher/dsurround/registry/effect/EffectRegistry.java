@@ -122,7 +122,7 @@ public class EffectRegistry extends Registry {
 
 	@Override
 	protected void complete() {
-		if (ModOptions.logging.enableDebugLogging) {
+		if (ModOptions.diagnostics.enableDebugLogging) {
 			// Iterate through the registered entities to see how they match up against
 			// the config.
 			ModBase.log().info("Entity Effect Configuration");

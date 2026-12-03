@@ -49,7 +49,9 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   not released yet, empty `orelib_file`: the build then uses the jar built in the checkout beside this one
   (`../OreLib/build/libs`; build it there first) and fails saying so if it's missing, and CI builds `ORELIB_REF`'s
   branch beside it. `-Porelib_jar=<path to an OreLib release jar>` picks another jar. `runObfClient` gets a local jar
-  copied into its mods folder (`copyOrelibToObfMods`).
+  copied into its mods folder (`copyOrelibToObfMods`). A local jar goes through `rfg.deobf`, which Gradle caches under a hash of
+  the jar: each OreLib rebuild gives a new path, so reload the Gradle project in IntelliJ after one (until then it
+  reads the old jar, and OreLib's new classes show as unresolved while Gradle builds).
 - Quitting a client from a script: `CloseMainWindow` doesn't reach the LWJGL 2 window; stop the process you launched.
 
 ## Options (ModOptions)
@@ -60,6 +62,17 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   saved by an int option is read as one). Renaming a constant changes what is saved: a config with the old name gets
   the default. An option moved or renamed takes `@MovedFrom` (old name, old category), so a config keeps its value.
   The enums are types of `ModOptions` fields, which a dedicated server reads too: never `@SideOnly`.
+- Grouped as the 26.x line's `Configuration` (26.3): the classes take its group names (`generalOptions`,
+  `soundSystem`, `soundOptions`, `footstepAccents`, `blockEffects`, `waterfallOptions`, `fireflyOptions`,
+  `entityEffects`, `particleTweaks`, `weatherOptions` with `storms` and `precipitation`, `fogOptions`, `auroraOptions`
+  with `classic` and `cinematic`, `diagnostics`), and the fields its names where it has the same option
+  (`weatherOptions.precipitation.gpuDrops`); this line's own keep theirs, beside `speechBubbles`, `commands` and
+  `profiles`. The config file's categories are short (`blockeffects`, `weather.storms`); the config screen lists them
+  in 26.x's order (`DynSurroundConfigGui`). Every moved option has `@MovedFrom` its old category, and
+  `ModOptionsLayoutTests` reads each option of the old layout (`options/layout-before-groups.txt`) through the move.
+  The options kept their language keys (`LANG_RAIN + ".ParticleWeather"`), so the translations still find them; the
+  new categories' names are in `en_us` only. Option paths written as text follow the classes: the bench scenarios'
+  settings and `ShaderPackFeature`'s switches (`ShaderPackFeature.field`, nested groups as nested classes).
 
 ## Mixin
 - Mixin is neither bundled nor tied to one mod: the player brings it with any mod that provides it (FermiumBooter,
@@ -161,13 +174,13 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - `org.orecruncher.dsurround.bench` is development only, started by reflection from `profiling/BenchHook`. RFG's dev
   runs load the `jar` task's output (the -dev jar), so the package is left out of the jar only when no run task is
   asked for, and `checkReleaseJar` (part of `build`) fails a release jar holding it: build releases without a run task.
-- Settings are `ModOptions` paths (`aurora.maxBands`), set in memory on the Forge properties behind them and synced by
+- Settings are `ModOptions` paths (`auroraOptions.classic.maxBands`), set in memory on the Forge properties behind them and synced by
   `ConfigProcessor`; nothing is saved. Commands run "as the player" go through the real player (the bench world has
   cheats on), so `/ds` works; others through a sender that keeps their messages.
 - Turn the display's timeout off for a bench and back on after (it runs minutes with no input).
 
 ## Auroras
-- Two styles (`aurora.auroraStyle`): classic (`effects/aurora/Aurora`, `AuroraRenderer`, `shaders/aurora_classic.*`:
+- Two styles (`auroraOptions.style`): classic (`effects/aurora/Aurora`, `AuroraRenderer`, `shaders/aurora_classic.*`:
   curtains as quads, 0.012 ms of GPU at 1920x1080) and cinematic (`CinematicAurora*`, `AuroraNight`,
   `shaders/aurora_cinematic.*` and `aurora_composite.*`: a pass over the screen, 2.2 ms fast, 6.6 ms fancy), both ported
   from the 26.x line. Both are drawn after the world on the far plane, tested less-or-equal against the depth buffer,
@@ -178,7 +191,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   again when 26.x's shader changes. Bench: `scripts/bench/aurora.json` (classic), `aurora-cinematic.json`.
 
 ## Particle weather
-- `rain.particleWeather` (on by default, as in the 26.x line): rain and snow as single drops and flakes, ported from the 26.x line
+- `weatherOptions.precipitation.enableParticlePrecipitation` (on by default, as in the 26.x line): rain and snow as single drops and flakes, ported from the 26.x line
   (`effects/precipitation`: `PrecipitationField`, `PrecipitationColumns`, `PackedDrops`, `Snowflakes`, with their tests;
   `ParticleWeather` in `processing`, where 26.x's `PrecipitationHandler` is; the wind in `runtime/weather`). Run from `RenderWeather`: ticked by the first frame of each client tick, drawn every frame; the dust is
   still the sheets of `StormRenderer` (`dustOnly`). Off under an OptiFine shader pack. The drops are blown by the scene's wind (below).
@@ -187,7 +200,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Landings (`Landings`, from 26.3's): where a snowflake lands it leaves a fleck (`SnowFlecks`, tested) that lies flat
   as the flake it fell as, then shrinks and fades (30 to 70 ticks; 1024 at most), not on water, snow or magma. One the
   field says was blown in below its column's top is followed on (`RayWalk`, 8 blocks, 32 a tick with the rain's) to
-  what it hits: the side of a wall, leaves or a trunk, where it sticks (`rain.snowOnSides`), or the ground under
+  what it hits: the side of a wall, leaves or a trunk, where it sticks (`weatherOptions.precipitation.enableSnowOnSides`), or the ground under
   cover. A rain drop blown into a window starts a streak (`WindowRain.blownIntoWindow`). 26.3's splashes, smoke and
   damp spots aren't here (the splashes are still `StormSplashRenderer`'s). Drawn by `DropRenderer` on the CPU each
   frame, in GPU mode too, after the drops with the snow texture. Bench: `scripts/bench/snow-flecks.json` (Ice Plains, a
@@ -199,7 +212,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   still in `client/weather/wind`), ported from the 26.x line: `WindService` ticks the one `Wind` every client tick, particle
   weather or not (the storm's strength, harder in thunder and dust, its direction from the day; still air where the
   dimension has no weather), and publishes it through `SceneWind`; its line is on the diagnostics overlay.
-- Particles drift with it (`effects.windBlowsParticles`) as far as they are out in the weather (`Shelter.exposure`:
+- Particles drift with it (`particleTweaks.windBlowsParticles`) as far as they are out in the weather (`Shelter.exposure`:
   sky light, and a roof under the precipitation height; leaves, fences, walls, panes and ladders aren't roofs; the
   inside check, `CeilingCoverage`, takes the same roofs, `Shelter.isRoof`, as 26.x's does).
   `MixinParticle` adds the drift to a marked particle's move; `MixinParticleManager` marks vanilla smoke, large smoke,
@@ -217,7 +230,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   snowy open land; not the Nether, the End or the fake biomes) the wind loop while it blows. It is added once every
   rule is in: as the first rule in `mcp.json`, a later rule that starts a biome's sounds over (jungles, savannas,
   Traverse's, a pack's own) took it away.
-- Drawn by `GpuDrops` (`rain.particleWeatherOnGpu`, on): the drops uploaded to a vertex buffer once a tick, four vertices
+- Drawn by `GpuDrops` (`weatherOptions.precipitation.gpuDrops`, on): the drops uploaded to a vertex buffer once a tick, four vertices
   a drop, and `shaders/drops.vert` making each frame's quads (OpenGL 2.1: the 26.x line's texel buffers need 3.1), or
   without shaders by `DropRenderer` on the CPU, whose math the shader follows: change both. Vanilla turns particles
   with `ActiveRenderInfo`'s left (X, 0, Z) and up (YZ, XZ, XY); the other order shears the flakes.
@@ -226,7 +239,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 
 ## Window frost
 - `effects/frost` (and `processing/WindowFrost`, where 26.x's `WindowFrostHandler` is), ported from the 26.x line
-  (`rain.windowFrost`, on; needs shaders, off under an OptiFine
+  (`weatherOptions.enableWindowFrost`, on; needs shaders, off under an OptiFine
   shader pack): `FrostFaces` finds the outsides of glass, `FrostField` keeps them a section at a time near the player,
   `FrostConditions` says how much (cold, time of day, sun on the glass), `FrostTexture` makes the pattern at run time,
   `FrostRenderer` and `shaders/frost.*` draw it. `WindowFrost` runs it: ticked on the client tick, drawn from
@@ -240,7 +253,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   in Ice Plains at noon: as it comes, held at 100% and at 40%).
 
 ## Window streaks
-- `effects/precipitation`, ported from the 26.x line (`rain.windowStreaks`, on): `RainOnWindows` (from 26.3's
+- `effects/precipitation`, ported from the 26.x line (`weatherOptions.precipitation.enableWindowStreaks`, on): `RainOnWindows` (from 26.3's
   `Landings.seedWindows`) starts drops on the windward side of windows near the camera, `WindowStreaks` runs them down
   the glass, dripping off the bottom edge as vanilla's dripping water. It needs no falling drops, so it runs with the
   sheets as well as particle weather; with particle weather, drops blown into a window start streaks too (above). `WindowRain` ticks and draws
@@ -262,9 +275,9 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   (`"effects/floor_squeaks": [...]`) adds to them, for players' external config files. `TagResolver` does the paths,
   files and resolving with no game in it (tested); `TagRegistry` (`RegistryManager.TAGS.is(BlockTags.X, state)`)
   holds the block states; the log gives each tag's count, and the inspection overlay a block's tags.
-- Floor squeaks (`sound.enableFloorSqueaks`, `FloorSqueakAccent`, from the 26.x line): one step in ten on the
+- Floor squeaks (`footstepAccents.enableFloorSqueaks`, `FloorSqueakAccent`, from the 26.x line): one step in ten on the
   `floor_squeaks` tag (planks, wooden slabs and stairs) adds `floorsqueak`.
-- Wet steps (`sound.enablePuddleSound`, `WaterySurfaceAccent`, from the 26.x line, in place of the old rain splash):
+- Wet steps (`footstepAccents.enableWetSurfaceAccents`, `WaterySurfaceAccent`, from the 26.x line, in place of the old rain splash):
   a lily pad (`watery_step`) splashes, shallow water over the feet a thinned splash, and ground in the rain by how
   soaked it is (`client/weather/GroundWetness`: rain strength times `Shelter.exposure`, where the season says rain):
   `tracks_mud_when_wet` ground (grass, dirt) squelches (`_WETMUD`), hard ground a light slap (`_WETSLAP`: 1.12.2 has no
@@ -275,7 +288,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   loud as the step and not twice as loud, and heard further (16 blocks x the volume).
 
 ## Footsteps
-- `client/footsteps`: a `Generator` (`GeneratorQP` on four legs) per living entity within `effects.entityEffectRange`
+- `client/footsteps`: a `Generator` (`GeneratorQP` on four legs) per living entity within `entityEffects.entityEffectRange`
   (32), run from `FxHandler`'s `LivingUpdateEvent`, so inside the entity's own update: `EntityFootprintEffect` catches
   what it throws (a mod's block under the feet that can't answer), logs it once per entity type and turns that
   entity's footsteps off, where it crashed the game ("Ticking entity").
@@ -286,11 +299,11 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   footstep of a session, a stall then).
 - A block state's acoustics are resolved the first time something steps on it (`BlockAcousticMap`'s cache, on the
   client thread only). `FootstepsRegistry.postInit` resolved every state in the game to find those with none, which
-  only the debug log reports, a large part of the load in a big pack: it does so only with `logging.enableDebugLogging`
+  only the debug log reports, a large part of the load in a big pack: it does so only with `diagnostics.enableDebugLogging`
   (from roidrole's Tainted Forces Utils mixin for 3.6.x).
 
 ## Rain on surfaces
-- `rain.enableRainSurfaces` (on), ported from the 26.x line: each rain sound (`StormSplashRenderer.playSplashSound`, on
+- `weatherOptions.storms.enableRainSurfaces` (on), ported from the 26.x line: each rain sound (`StormSplashRenderer.playSplashSound`, on
   the block under the splash it picks) sounds like what it lands on. `client/weather/RainSurface` sorts the block: hot
   or water, then the `rain_on_metal`, `rain_on_glass`, `rain_on_leaves`, `rain_on_wood` and `rain_absorbing` tags, then
   the sound type (a mod's own by its step sound; leaves step as plants in 1.12.2, so they are by tag), else hard. Each
@@ -303,7 +316,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   `weather.rain.above` on a roof above) from 0.5, full at 0.9; each at vanilla's volume for where it plays (0.2 in the
   open, 0.1 on a roof above, at half the pitch). Vanilla's recordings are some 19 dB louder than the calm and medium
   rain, so a drizzle patters, a steady rain hisses and a downpour roars. It was one sound at the storm's volume (0.05
-  to 1, swaying with noise), which `rain.useVanillaRainSound` and dust still are.
+  to 1, swaying with noise), which `weatherOptions.storms.useVanillaRainSound` and dust still are.
 - Where a rain sound plays (`RainSoundSpots`, `StormSplashRenderer.findSoundSpot`): not on one of the tick's splashes,
   as vanilla (8% within 2 blocks, median 6) but in a column of its own, any way round and mostly near: `12 * roll^2`
   blocks out (41% within 2, median 3). Standing on a few blocks of glass, more sounds land on it, so its own rain
@@ -357,12 +370,12 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   (`SoundMappings`, tested). A target that isn't registered is dropped at `complete()`; one blocked in the sound
   settings leaves the original playing. 1.12.2's event names differ from 26.x's (`entity.lightning.thunder`):
   `ShippedConfigTests` checks vanilla ones against the game's registry.
-- Thunder (`sound.replaceThunderSounds`; the rest `sound.remapSounds`): a mapping to `dsurround:thunder` plays
-  `Sounds.THUNDER` at `sound.thunderVolume`, only for thunder louder than 16 (vanilla's lightning plays 10000).
+- Thunder (`soundOptions.replaceThunderSounds`; the rest `soundOptions.remapSounds`): a mapping to `dsurround:thunder` plays
+  `Sounds.THUNDER` at `soundOptions.thunderVolume`, only for thunder louder than 16 (vanilla's lightning plays 10000).
   The bows: `entity.arrow.shoot` to `bow.loose`, `entity.skeleton.shoot` to `bow.loose.skeleton` (26.x's: the same
   recordings, hostile, apart in the sound settings), each with vanilla's subtitle, which the replaced sound's was.
   26.x's factory pitches (0.9 to 1.1, 0.8 to 1.2) aren't needed: the pitch is vanilla's, as random.
-- With `logging.debugFlagMask` 1 (`Trace.SOUND_PLAY`) the log has "Sound mapping: X played as Y". Bench:
+- With `diagnostics.traceMask` 1 (`Trace.SOUND_PLAY`) the log has "Sound mapping: X played as Y". Bench:
   `scripts/bench/sound-remap.json`. A mob summoned with NBT skips its spawn setup (no bow): give it `HandItems`.
 
 ## Stopped sounds
@@ -398,9 +411,9 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - The dump's `typesAdded` and `typeSources` columns show what was worked out and from what.
 
 ## Effect ranges
-- Two, as the 26.x line: `effects.blockEffectRange` (40) for always-on block effects (the always-on sphere scanner, and
+- Two, as the 26.x line: `blockEffects.blockEffectRange` (40) for always-on block effects (the always-on sphere scanner, and
   particle systems expire outside that same sphere: out of a cube, one started off to the side outlived it by up to
-  16 blocks) and `effects.entityEffectRange` (32) for entity effects (`FxHandler`, badges); 16 to 64. They were one `specialEffectRange` (24): a config that has it keeps its value for both
+  16 blocks) and `entityEffects.entityEffectRange` (32) for entity effects (`FxHandler`, badges); 16 to 64. They were one `specialEffectRange` (24): a config that has it keeps its value for both
   (`@MovedFrom("Special Effect Range")` on each, OreLib 3.7.0's `ConfigProcessor`; `ModOptionsMigrationTests`). The client chunk cache reaches past both, 32 at
   least (`ProxyClient.chunkCacheRange`); rain splashes, which took half the old range, land within a fixed 12.
 
@@ -424,9 +437,9 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   its `sounds.json` volume above 1, as the game sets it, plus 4: `waterfall.4` is 1.5 and `waterfall.5` 2, so big falls
   carry to 24 and 32 blocks, no louder close by), those with the most impact
   (loudness squared over distance squared), tiers moved down to the new strength so each sounds as it did; every splash
-  had a loop of its own before. `effects.waterfallCutoff` keeps its old scale (strength + 2). The diagnostics overlay
+  had a loop of its own before. `waterfallOptions.waterfallCutoff` keeps its old scale (strength + 2). The diagnostics overlay
   has the counts.
-- Foam (`effects.enableWaterFroth`, on), 26.3's (`effects/particles/WaterFoam`, `effects/systems/WaterfallSpray`'s foam
+- Foam (`waterfallOptions.enableFroth`, on), 26.3's (`effects/particles/WaterFoam`, `effects/systems/WaterfallSpray`'s foam
   part, with their tests): each splash spawn (every 4 ticks) throws 2 plus a third of the drop's patches onto the water
   beside the landing, half at Decreased or past 16 blocks, none at Minimal or past 64. A patch rides the surface and its
   slope, is steered by the current (the surface and flow worked out once a block for half a second and shared), turns,
@@ -451,7 +464,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   waterfalls alone looked wrong on one. `WaterStepSounds` loops `waterfall.1` (pitch 0.8 to 1.2) at the 6 steps nearest
   the player within 16 blocks, chosen every 10 ticks; Waterfall Cutoff silences them as a waterfall one block high.
   Settled water is 1.12.2's still `minecraft:water` (keeping its level), the block the splash effect is on.
-- Mist (`effects.enableWaterfallMist`, on), 26.3's (`effects/particles/WaterfallMist` on `SoftPuffParticle`,
+- Mist (`waterfallOptions.enableMist`, on), 26.3's (`effects/particles/WaterfallMist` on `SoftPuffParticle`,
   `WaterfallSpray`'s mist part, with their tests): 4 puffs each splash spawn (half at Decreased or past 16 blocks), churned
   around a ring about the landing (the air the falling water drives), wobbling, rising, drifting with `SceneWind`.
   Drawn soft by `MistPuffs` after the water: `shaders/soft_particle.*` (26.3's, GLSL 1.20) fades a puff within 0.4
@@ -463,20 +476,20 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   the base for waterfall, entity and boat rings: drawn after the water by `WaterRings`, in the rain ripples' style
   (`RippleStyle`, the rain's option) but always spreading (the pixelated style's frames over a ring's life), from 0.6
   alpha (26.3's 0.9 read too strong on 1.12.2's water). Each kind has its option (26.3 turns all off with a ripple
-  style 1.12.2 hasn't); 1.12.2's rain ripples are still its motes. Waterfall rings (`effects.enableWaterfallRings`,
+  style 1.12.2 hasn't); 1.12.2's rain ripples are still its motes. Waterfall rings (`waterfallOptions.enableRings`,
   2 each splash spawn, on still water open above) only on the camera's side of the fall: water leaves no depth, so
   the falling water can't hide what is behind it, and rings there seemed to hover in front of it. The same goes for
   foam behind a fall; filtering it didn't help (it drifts round), so it is as 26.3's.
-- Entity rings (`effects/entity`, 26.3's, with their tests): `WaterSplashEffect` (`effects.enableSplashRings`), three
+- Entity rings (`effects/entity`, 26.3's, with their tests): `WaterSplashEffect` (`entityEffects.enableSplashRings`), three
   shrinking rings where a living entity half a block wide or more falls into still water; `WaterBobEffect`
-  (`effects.enableBobbingRings`), a ring at the bottom of each bob at the surface and, moving, a wake ring every half
-  block. 1.12.2 `EntityEffect`s on every living entity (`FxHandler`, within `effects.entityEffectRange`), checking
+  (`entityEffects.enableBobbingRings`), a ring at the bottom of each bob at the surface and, moving, a wake ring every half
+  block. 1.12.2 `EntityEffect`s on every living entity (`FxHandler`, within `entityEffects.entityEffectRange`), checking
   their option each tick; motion from positions, as the client doesn't move other entities. None at Minimal.
 - Boats (`processing/BoatRingHandler`, 26.3's, an `EffectHandlerBase` ticked by `EffectManager`; tested): boats within
   the entity effect range ring every 2 seconds sitting still, leave a wake ring every 1.2 blocks off the bow under way,
   and past 0.1 blocks a tick shed foam (1.7 times a patch's size) from both sides of the stern. Under the bobbing
   rings' option, as in 26.3; a rider makes no rings of its own.
-- Beach waves (`effects.enableBeachWaves`, on; 26.3's `processing/ShoreWaveHandler` and `effects/particles/ShoreFoam`,
+- Beach waves (`blockEffects.enableBeachWaves`, on; 26.3's `processing/ShoreWaveHandler` and `effects/particles/ShoreFoam`,
   tested): within 32 blocks, still water beside land at about its height with open water 14 blocks out behind it
   (so not ponds or rivers) takes a wave every 6 seconds, a line of foam rolling up the shore and back, the pulse
   sweeping along the coast with ripples so a straight beach doesn't come in all at once. The storm
@@ -490,7 +503,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   surface); mist the brightest of the block, above and beside (the open air, not a waterfall's dark column).
 
 ## Lightning
-- `rain.enableLightning` (Branched Lightning, on), from the 26.x line: `effects/lightning` (`BoltGenerator`,
+- `weatherOptions.storms.enableLightning` (Branched Lightning, on), from the 26.x line: `effects/lightning` (`BoltGenerator`,
   `BoltShape`, `Strike`, `Strikes`, `CloudGlow`, tested; `BoltShape.Channel` a class, as Jabel can't do records) and
   `processing/LightningHandler`. In a thunderstorm (`getThunderStrength`, stronger with `Weather.getIntensityLevel()`)
   strikes come in the sky up to 0.3 a second: bolts to the ground, spider lightning under the cloud base, flashes in
@@ -509,7 +522,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - `/dsweather lightning <ground|spider|sheet>` strikes ahead, whatever the weather.
 
 ## Ground fog
-- `fog.enableGroundFog` (on, needs shaders, off under an OptiFine shader pack), `fog.groundFogQuality` (fast, fancy,
+- `fogOptions.enableGroundFog` (on, needs shaders, off under an OptiFine shader pack), `fogOptions.groundFogQuality` (fast, fancy,
   fabulous: the share of the screen the march is drawn at and its steps), from the 26.x line: `effects/groundfog`
   (`GroundFogField`, `GroundFogConditions`, `GroundFogFrame`, `IGroundFogSource`, tested) and `processing/GroundFogHandler`.
   Biomes get it from `groundFog` in the biome configs (`registry/biome/GroundFogDensity`: none, light 0.3, normal 0.47,
@@ -538,8 +551,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   its life and not drawn then, and wanders (`WanderingFlight`), steering around blocks with a collision box rather than
   bumping into them, dipping before a flash and rising while lit. `MoteFireFly` is vanilla's end rod sparkle in
   yellow-green, lit by its own flash; `ParticleCollectionFireFly` draws a halo (`textures/particles/firefly_glow.png`,
-  `effects.enableFireflyGlow`) under each lit one. The spawn chance is still 1.12.2's (1 in 50 samples).
-- Point lights (`effects/particles`, `effects.enableFireflyLight`): each lit firefly records a light as it is drawn
+  `fireflyOptions.enableGlow`) under each lit one. The spawn chance is still 1.12.2's (1 in 50 samples).
+- Point lights (`effects/particles`, `fireflyOptions.enableLight`): each lit firefly records a light as it is drawn
   (`PointLightList`, relative to the camera; the nearest 64 drawn, fading from the 48th), and `PointLights` draws them at
   `RenderWorldLastEvent`: the main framebuffer's depth copied into a texture (`lib/SceneDepth`, once a frame, shared with
   the mist: `glCopyTexSubImage2D`; a blit into a texture of its own format measured no faster), then a quad a light, added (`ONE, ONE`), by `shaders/point_light.*`
@@ -680,7 +693,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   another each tick (#580).
 - Futurepack sets blocks in a client world of its own from its own thread while loading: `WorldEventDetector` passes on
   only the player's world's block updates, on the game's thread (#806).
-- "Suppress Potion Particles" (`player.suppressPotionParticles`) drops the client player's own potion particles
+- "Suppress Potion Particles" (`particleTweaks.suppressPotionParticles`) drops the client player's own potion particles
   (`MixinEntityLivingBase`, at `updatePotionEffects`' spawn): it set vanilla's ambient flag, which only thinned them (#567).
 - Rain intensity (`WeatherGenerator`, on the server) follows each dimension's own rain and thunder strength, not
   its `WorldInfo`: other dimensions' `DerivedWorldInfo` answers with the overworld's weather, so the Betweenlands' own

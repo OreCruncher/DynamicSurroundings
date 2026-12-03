@@ -80,7 +80,7 @@ public class ParticleWaterStep extends ParticleJet {
 		// Every half second: is it still a step, with froth wanted?
 		if ((this.particleAge % 10) != 0)
 			return false;
-		return !ModOptions.effects.enableWaterFroth
+		return !ModOptions.waterfallOptions.enableFroth
 				|| !WaterfallColumn.isStep(WorldUtils.getDefaultBlockStateProvider(), this.location);
 	}
 

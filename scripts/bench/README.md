@@ -41,13 +41,13 @@ Without `-Pscenario`, `runClientBench` is a plain client in the bench folder, fo
     }
   },
   "runs": [
-    {"label": "no-thunder", "scene": "plains", "settings": {"rain.allowBackgroundThunder": false}}
+    {"label": "no-thunder", "scene": "plains", "settings": {"weatherOptions.storms.allowBackgroundThunder": false}}
   ]
 }
 ```
 
-- **Settings** are `ModOptions` paths: the nested class, then the field (`rain.allowBackgroundThunder`,
-  `aurora.maxBands`, `effects.blockEffectRange`). Each is set on the Forge config property behind the field, in memory,
+- **Settings** are `ModOptions` paths: the nested class, then the field (`weatherOptions.storms.allowBackgroundThunder`,
+  `auroraOptions.classic.maxBands`, `blockEffects.blockEffectRange`). Each is set on the Forge config property behind the field, in memory,
   and `ConfigProcessor` brings the fields in step, as the config screen does; nothing is written to the config file. A
   setting needing the game restarted (`@RestartRequired(server = true)`) is refused up front. Before each run, every
   setting any run sets is put back to what it was when the session started, and again at the end. Some settings are
@@ -79,7 +79,7 @@ Not ported from the 26.x line: sounds played around the player, boats, Improved 
   `aurora.json`, `aurora-cinematic.json`: the features they are named for.
 - `sound-remap.json`: sound mappings, to listen to: thunder, a bow shot and a skeleton's (`/playsound`), a lightning
   bolt and a skeleton with a bow shooting at the player (survival, Resistance V), with the defaults, Remap Sounds off
-  and Replace Thunder off. With `logging.debugFlagMask` 1 in `run-bench`'s config, the log says what each played as.
+  and Replace Thunder off. With `diagnostics.traceMask` 1 in `run-bench`'s config, the log says what each played as.
 - `busy.json`: busier scenes for finding what costs (a crowd, waterfalls and lava, a forest thunderstorm, flying).
 - `waterfalls.json`, `crowd.json`, `fireflies.json`: the 26.x line's scenes of those names (its `performance-rest.json`
   waterfall stage, its crowd pen, its poppy field at night) in 1.12.2's commands, with its run labels, for comparing

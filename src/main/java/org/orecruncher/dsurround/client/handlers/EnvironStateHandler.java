@@ -160,17 +160,17 @@ public class EnvironStateHandler extends EffectHandlerBase {
 		}
 
 		public static boolean isPlayerHurt() {
-			if (ModOptions.player.playerHurtThreshold == 0)
+			if (ModOptions.soundOptions.playerHurtThreshold == 0)
 				return false;
 			final EntityPlayer player = getPlayer();
-			return !player.isCreative() && player.getHealth() <= (ModOptions.player.playerHurtThreshold * player.getMaxHealth());
+			return !player.isCreative() && player.getHealth() <= (ModOptions.soundOptions.playerHurtThreshold * player.getMaxHealth());
 		}
 
 		public static boolean isPlayerHungry() {
-			if (ModOptions.player.playerHungerThreshold == 0)
+			if (ModOptions.soundOptions.playerHungerThreshold == 0)
 				return false;
 			final EntityPlayer player = getPlayer();
-			return !player.isCreative()	&& player.getFoodStats().getFoodLevel() <= ModOptions.player.playerHungerThreshold;
+			return !player.isCreative()	&& player.getFoodStats().getFoodLevel() <= ModOptions.soundOptions.playerHungerThreshold;
 		}
 
 		public static boolean isPlayerBurning() {

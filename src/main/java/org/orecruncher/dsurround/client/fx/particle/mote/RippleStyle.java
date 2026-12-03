@@ -105,6 +105,6 @@ public enum RippleStyle {
 
 	@Nonnull
 	public static RippleStyle get() {
-		return ModOptions.rain.rainRippleStyle;
+		return ModOptions.blockEffects.waterRippleStyle;
 	}
 }

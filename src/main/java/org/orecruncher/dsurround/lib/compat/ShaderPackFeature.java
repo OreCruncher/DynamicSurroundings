@@ -25,6 +25,7 @@
 
 package org.orecruncher.dsurround.lib.compat;
 
+import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -43,18 +44,18 @@ public enum ShaderPackFeature {
 	/**
 	 * The pack draws its own sky and fog: ours showed as a band of fog color between its sky and the ground (#831)
 	 */
-	FOG("Fog processing", "fog.enableFogProcessing"),
-	PARTICLE_WEATHER("Particle weather", "rain.particleWeather"),
-	WINDOW_FROST("Window frost", "rain.windowFrost"),
-	POINT_LIGHTS("Firefly lights", "effects.enableFireflyLight"),
+	FOG("Fog processing", "fogOptions.enableFogEffects"),
+	PARTICLE_WEATHER("Particle weather", "weatherOptions.precipitation.enableParticlePrecipitation"),
+	WINDOW_FROST("Window frost", "weatherOptions.enableWindowFrost"),
+	POINT_LIGHTS("Firefly lights", "fireflyOptions.enableLight"),
 	/**
 	 * The pack draws the world to targets of its own; the game's own bolts are drawn instead
 	 */
-	LIGHTNING("Branched lightning", "rain.enableLightning"),
+	LIGHTNING("Branched lightning", "weatherOptions.storms.enableLightning"),
 	/**
 	 * A pass over the screen of ours, which a pack's own drawing of the world doesn't take
 	 */
-	GROUND_FOG("Ground fog", "fog.enableGroundFog");
+	GROUND_FOG("Ground fog", "fogOptions.enableGroundFog");
 
 	private final String feature;
 	private final String option;
@@ -73,7 +74,8 @@ public enum ShaderPackFeature {
 	}
 
 	/**
-	 * The ModOptions path of the switch that turns it on ({@code group.field})
+	 * The ModOptions path of the switch that turns it on: its groups, then the field
+	 * ({@code weatherOptions.precipitation.enableParticlePrecipitation})
 	 */
 	@Nonnull
 	public String option() {
@@ -84,13 +86,21 @@ public enum ShaderPackFeature {
 	 * Whether it is switched on, so a shader pack is what keeps it off
 	 */
 	public boolean isSwitchedOn() {
-		final int dot = this.option.indexOf('.');
 		try {
-			return Class.forName(ModOptions.class.getName() + "$" + this.option.substring(0, dot))
-					.getField(this.option.substring(dot + 1)).getBoolean(null);
+			return field(this.option).getBoolean(null);
 		} catch (final ReflectiveOperationException e) {
 			throw new IllegalStateException("No option " + this.option, e);
 		}
+	}
+
+	/**
+	 * The field a ModOptions path names (nested groups are nested classes)
+	 */
+	@Nonnull
+	static Field field(@Nonnull final String path) throws ReflectiveOperationException {
+		final int dot = path.lastIndexOf('.');
+		return Class.forName(ModOptions.class.getName() + "$" + path.substring(0, dot).replace('.', '$'))
+				.getField(path.substring(dot + 1));
 	}
 
 	/**

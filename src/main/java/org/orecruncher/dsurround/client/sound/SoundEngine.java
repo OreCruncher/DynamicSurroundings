@@ -104,7 +104,7 @@ public final class SoundEngine {
 	// Protection for bad behaved mods...
 	private final ThreadGuard guard = new ThreadGuard(ModBase.log(), Side.CLIENT, "SoundManager")
 			.setAction(ModBase.isDeveloperMode() ? Action.EXCEPTION
-					: ModOptions.logging.enableDebugLogging ? Action.LOG : Action.NONE);
+					: ModOptions.diagnostics.enableDebugLogging ? Action.LOG : Action.NONE);
 
 	private final Set<ISoundInstance> queuedSounds = new ReferenceOpenHashSet<>(256);
 
@@ -432,7 +432,7 @@ public final class SoundEngine {
 
 	private static boolean fadeMusic(@Nonnull final ISound sound) {
 		return (sound.getCategory() == SoundCategory.MUSIC && !(sound instanceof ConfigSoundInstance
-				|| (sound instanceof TrackingSoundInstance && ModOptions.sound.enableBattleMusic)));
+				|| (sound instanceof TrackingSoundInstance && ModOptions.soundOptions.enableBattleMusic)));
 	}
 
 	// SOUND may not be initialized if Forge did not initialized Minecraft fully.
@@ -497,10 +497,10 @@ public final class SoundEngine {
 			e.printStackTrace();
 		}
 
-		int normalChannelCount = ModOptions.sound.normalSoundChannelCount;
-		int streamChannelCount = ModOptions.sound.streamingSoundChannelCount;
+		int normalChannelCount = ModOptions.soundSystem.normalSoundChannelCount;
+		int streamChannelCount = ModOptions.soundSystem.streamingChannels;
 
-		if (ModOptions.sound.autoConfigureChannels && totalChannels > 64) {
+		if (ModOptions.soundSystem.autoConfigureChannels && totalChannels > 64) {
 			totalChannels -= 32;
 			streamChannelCount = Math.min(totalChannels / 8, MAX_STREAM_CHANNELS);
 			normalChannelCount = totalChannels - streamChannelCount;
@@ -514,10 +514,10 @@ public final class SoundEngine {
 		maxSounds = SoundSystemConfig.getNumberNormalChannels() + SoundSystemConfig.getNumberStreamingChannels();
 
 		// Setup sound buffering
-		if (ModOptions.sound.streamBufferCount != 0)
-			SoundSystemConfig.setNumberStreamingBuffers(ModOptions.sound.streamBufferCount);
-		if (ModOptions.sound.streamBufferSize != 0)
-			SoundSystemConfig.setStreamingBufferSize(ModOptions.sound.streamBufferSize * 1024);
+		if (ModOptions.soundSystem.streamBufferCount != 0)
+			SoundSystemConfig.setNumberStreamingBuffers(ModOptions.soundSystem.streamBufferCount);
+		if (ModOptions.soundSystem.streamBufferSize != 0)
+			SoundSystemConfig.setStreamingBufferSize(ModOptions.soundSystem.streamBufferSize * 1024);
 		ModBase.log().info("Stream buffers: %d x %d", SoundSystemConfig.getNumberStreamingBuffers(),
 				SoundSystemConfig.getStreamingBufferSize());
 

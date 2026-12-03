@@ -13,7 +13,7 @@
                           "dsweather wind speed 200", "dsweather wind direction E", "dsweather frost clear"]}
   },
   "runs": [
-    {"label": "sheets", "scene": "wall", "settings": {"rain.particleWeather": false}},
-    {"label": "particles", "scene": "wall", "settings": {"rain.particleWeather": true}}
+    {"label": "sheets", "scene": "wall", "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": false}},
+    {"label": "particles", "scene": "wall", "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": true}}
   ]
 }

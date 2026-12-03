@@ -112,14 +112,14 @@ public class WeatherGenerator {
 	protected void doAmbientThunder() {
 
 		// If not enabled, return
-		if (!ModOptions.rain.allowBackgroundThunder)
+		if (!ModOptions.weatherOptions.storms.allowBackgroundThunder)
 			return;
 
 		// Gather the intensity for rain
 		final float intensity = this.data.getCurrentRainIntensity();
 
 		// If it is thundering and the intensity exceeds our threshold...
-		if (this.world.isThundering() && intensity >= ModOptions.rain.stormThunderThreshold) {
+		if (this.world.isThundering() && intensity >= ModOptions.weatherOptions.storms.stormThunderThreshold) {
 			int time = this.data.getThunderTimer() - 1;
 			if (time <= 0) {
 				// If it is 0 we just counted down to this. If it were

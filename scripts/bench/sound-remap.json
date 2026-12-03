@@ -27,7 +27,7 @@
   },
   "runs": [
     {"label": "defaults", "scene": "remap-plains"},
-    {"label": "no-remap", "scene": "remap-plains", "settings": {"sound.remapSounds": false}},
-    {"label": "no-thunder", "scene": "remap-plains", "settings": {"sound.replaceThunderSounds": false}}
+    {"label": "no-remap", "scene": "remap-plains", "settings": {"soundOptions.remapSounds": false}},
+    {"label": "no-thunder", "scene": "remap-plains", "settings": {"soundOptions.replaceThunderSounds": false}}
   ]
 }

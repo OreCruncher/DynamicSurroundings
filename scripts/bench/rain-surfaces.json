@@ -22,7 +22,7 @@
   "screenshots": false,
   "settingSets": {
     "quiet": {
-      "sound.enableBiomeSounds": false
+      "soundOptions.enableBiomeSounds": false
     }
   },
   "scenes": {
@@ -220,7 +220,7 @@
       "scene": "hard",
       "use": "quiet",
       "settings": {
-        "rain.enableRainSurfaces": false
+        "weatherOptions.storms.enableRainSurfaces": false
       }
     },
     {
@@ -235,7 +235,7 @@
       "scene": "soft",
       "use": "quiet",
       "settings": {
-        "rain.enableRainSurfaces": false
+        "weatherOptions.storms.enableRainSurfaces": false
       }
     },
     {
@@ -250,7 +250,7 @@
       "scene": "leaves",
       "use": "quiet",
       "settings": {
-        "rain.enableRainSurfaces": false
+        "weatherOptions.storms.enableRainSurfaces": false
       }
     },
     {
@@ -265,7 +265,7 @@
       "scene": "wood",
       "use": "quiet",
       "settings": {
-        "rain.enableRainSurfaces": false
+        "weatherOptions.storms.enableRainSurfaces": false
       }
     },
     {
@@ -280,7 +280,7 @@
       "scene": "metal",
       "use": "quiet",
       "settings": {
-        "rain.enableRainSurfaces": false
+        "weatherOptions.storms.enableRainSurfaces": false
       }
     },
     {
@@ -295,7 +295,7 @@
       "scene": "glass",
       "use": "quiet",
       "settings": {
-        "rain.enableRainSurfaces": false
+        "weatherOptions.storms.enableRainSurfaces": false
       }
     },
     {
@@ -310,7 +310,7 @@
       "scene": "water",
       "use": "quiet",
       "settings": {
-        "rain.enableRainSurfaces": false
+        "weatherOptions.storms.enableRainSurfaces": false
       }
     },
     {
@@ -325,7 +325,7 @@
       "scene": "hot",
       "use": "quiet",
       "settings": {
-        "rain.enableRainSurfaces": false
+        "weatherOptions.storms.enableRainSurfaces": false
       }
     },
     {
@@ -340,7 +340,7 @@
       "scene": "hard-roof",
       "use": "quiet",
       "settings": {
-        "rain.enableRainSurfaces": false
+        "weatherOptions.storms.enableRainSurfaces": false
       }
     },
     {
@@ -355,7 +355,7 @@
       "scene": "wood-roof",
       "use": "quiet",
       "settings": {
-        "rain.enableRainSurfaces": false
+        "weatherOptions.storms.enableRainSurfaces": false
       }
     },
     {
@@ -370,7 +370,7 @@
       "scene": "metal-roof",
       "use": "quiet",
       "settings": {
-        "rain.enableRainSurfaces": false
+        "weatherOptions.storms.enableRainSurfaces": false
       }
     },
     {
@@ -385,7 +385,7 @@
       "scene": "glass-roof",
       "use": "quiet",
       "settings": {
-        "rain.enableRainSurfaces": false
+        "weatherOptions.storms.enableRainSurfaces": false
       }
     },
     {
@@ -400,7 +400,7 @@
       "scene": "leaf-canopy",
       "use": "quiet",
       "settings": {
-        "rain.enableRainSurfaces": false
+        "weatherOptions.storms.enableRainSurfaces": false
       }
     }
   ]

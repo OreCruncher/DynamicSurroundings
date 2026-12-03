@@ -79,7 +79,7 @@ public final class WindowFrost {
      * Whether frost is drawn on windows: turned on, and it can be drawn
      */
     public static boolean isActive() {
-        return ModOptions.rain.windowFrost && RENDERER.isAvailable() && !ShaderPacks.inUse();
+        return ModOptions.weatherOptions.enableWindowFrost && RENDERER.isAvailable() && !ShaderPacks.inUse();
     }
 
     @SubscribeEvent
@@ -240,7 +240,7 @@ public final class WindowFrost {
     @SubscribeEvent
     public static void diagnostics(@Nonnull final DiagnosticEvent.Gather event) {
         final String text;
-        if (!ModOptions.rain.windowFrost)
+        if (!ModOptions.weatherOptions.enableWindowFrost)
             text = "Window frost: off";
         else if (!isActive())
             text = "Window frost: off (no shaders, failed, or a shader pack in use)";

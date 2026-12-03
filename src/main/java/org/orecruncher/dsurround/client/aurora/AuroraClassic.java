@@ -54,7 +54,7 @@ public final class AuroraClassic implements IAurora {
 	 */
 	AuroraClassic(final long seed, @Nonnull final AuroraLifeTracker tracker) {
 		this.seed = seed;
-		this.aurora = Aurora.create(seed, ModOptions.aurora.maxBands);
+		this.aurora = Aurora.create(seed, ModOptions.auroraOptions.classic.maxBands);
 		this.tracker = tracker;
 	}
 

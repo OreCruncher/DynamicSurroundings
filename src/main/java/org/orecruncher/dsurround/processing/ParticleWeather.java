@@ -88,7 +88,7 @@ public final class ParticleWeather {
      * Whether particle weather draws now, in place of the sheets of rain and snow: turned on, and no shader pack
      */
     public static boolean isActive() {
-        return ModOptions.rain.particleWeather && !ShaderPacks.inUse();
+        return ModOptions.weatherOptions.precipitation.enableParticlePrecipitation && !ShaderPacks.inUse();
     }
 
     /**
@@ -137,7 +137,7 @@ public final class ParticleWeather {
                 density(Minecraft.getMinecraft().gameSettings.particleSetting), WindService.wind(), random);
         this.uploadDue = true;
         this.landings.land(world, this.field, this.flecks, Minecraft.getMinecraft().gameSettings.particleSetting,
-                ModOptions.rain.snowOnSides, WindowRain.isActive() ? WINDOWS : null, random);
+                ModOptions.weatherOptions.precipitation.enableSnowOnSides, WindowRain.isActive() ? WINDOWS : null, random);
     }
 
     /**
@@ -180,7 +180,7 @@ public final class ParticleWeather {
                 ActiveRenderInfo.getRotationYZ(), ActiveRenderInfo.getRotationXZ(), ActiveRenderInfo.getRotationXY(),
                 mc.gameSettings.thirdPersonView != 0 ? 4F : 0F);
         final List<Snowflakes.Flake> flakes = this.snowflakes.flakes(mc.getResourceManager());
-        final boolean onGpu = ModOptions.rain.particleWeatherOnGpu && this.gpu.isAvailable();
+        final boolean onGpu = ModOptions.weatherOptions.precipitation.gpuDrops && this.gpu.isAvailable();
         DropRenderer.build(this.flecks, this.fleckQuads, view, partialTicks, flakes, this.snowflakes.largest());
         if (onGpu) {
             // Uploaded once a tick; the shader makes each frame's quads

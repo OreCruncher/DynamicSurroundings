@@ -134,7 +134,7 @@ public class ParticleSteamCloud extends Particle {
 	// Pushed by the wind itself, knowing its drag, rather than marked for the drift given particles whose drag is
 	// unknown (IWindBlown): nothing with the option off, or off the client thread (Shelter's scratch state is its)
 	private static float windExposure(@Nonnull final World world, final double x, final double y, final double z) {
-		if (!ModOptions.effects.windBlowsParticles || !Minecraft.getMinecraft().isCallingFromMinecraftThread())
+		if (!ModOptions.particleTweaks.windBlowsParticles || !Minecraft.getMinecraft().isCallingFromMinecraftThread())
 			return 0F;
 		return Shelter.exposure(world, new BlockPos(x, y, z));
 	}

@@ -167,7 +167,7 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 		// The development bench (scenario runs, /dsbench), in development runs only
 		BenchHook.start();
 
-		if (ModOptions.effects.disableWaterSuspendParticle)
+		if (ModOptions.particleTweaks.disableWaterSuspendParticle)
 			Minecraft.getMinecraft().effectRenderer.registerParticle(EnumParticleTypes.SUSPENDED.getParticleID(), null);
 
 		if (ModEnvironment.AmbientSounds.isLoaded())
@@ -203,7 +203,7 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 	 * neighbors through it, footsteps the blocks under the feet), and 32 at least
 	 */
 	public static int chunkCacheRange() {
-		return Math.max(32, Math.max(ModOptions.effects.blockEffectRange, ModOptions.effects.entityEffectRange)) + 2;
+		return Math.max(32, Math.max(ModOptions.blockEffects.blockEffectRange, ModOptions.entityEffects.entityEffectRange)) + 2;
 	}
 
 	/**
@@ -211,7 +211,7 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 	 * Called again when that changes.
 	 */
 	public static void sizeChunkCache() {
-		ClientChunkCache.initialize(chunkCacheRange(), !ModOptions.general.enableClientChunkCaching);
+		ClientChunkCache.initialize(chunkCacheRange(), !ModOptions.generalOptions.enableClientChunkCaching);
 	}
 
 	@Override

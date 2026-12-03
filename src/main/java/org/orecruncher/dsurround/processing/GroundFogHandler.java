@@ -101,7 +101,7 @@ public class GroundFogHandler extends EffectHandlerBase {
      * shader pack, and the dimension has it
      */
     public boolean isActive() {
-        return ModOptions.fog.enableGroundFog && GroundFogVolume.isUsable() && !ShaderPacks.inUse()
+        return ModOptions.fogOptions.enableGroundFog && GroundFogVolume.isUsable() && !ShaderPacks.inUse()
                 && EnvironState.getDimensionInfo().hasGroundFog();
     }
 
@@ -113,7 +113,7 @@ public class GroundFogHandler extends EffectHandlerBase {
     public void onRenderWorldLast(@Nonnull final RenderWorldLastEvent event) {
         if (!this.hasMist() || Minecraft.getMinecraft().getRenderViewEntity() == null)
             return;
-        GroundFogVolume.render(event, this.field, ModOptions.fog.groundFogQuality, this.strength,
+        GroundFogVolume.render(event, this.field, ModOptions.fogOptions.groundFogQuality, this.strength,
                 this.driftX, this.driftZ, this.seconds(event.getPartialTicks()));
     }
 
@@ -256,8 +256,8 @@ public class GroundFogHandler extends EffectHandlerBase {
     @SubscribeEvent
     public void diagnostics(@Nonnull final DiagnosticEvent.Gather event) {
         final String text;
-        final GroundFogQuality quality = ModOptions.fog.groundFogQuality;
-        if (!ModOptions.fog.enableGroundFog)
+        final GroundFogQuality quality = ModOptions.fogOptions.groundFogQuality;
+        if (!ModOptions.fogOptions.enableGroundFog)
             text = "Ground fog: off";
         else if (!this.isActive())
             text = "Ground fog: off (no shaders, drawing failed, a shader pack in use, or not in this dimension)";

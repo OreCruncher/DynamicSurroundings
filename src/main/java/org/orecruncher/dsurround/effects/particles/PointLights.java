@@ -81,7 +81,7 @@ public final class PointLights {
      * Whether fireflies light their surroundings
      */
     public static boolean fireflyLightsOn() {
-        return ModOptions.effects.enableFireflyLight && isAvailable();
+        return ModOptions.fireflyOptions.enableLight && isAvailable();
     }
 
     /**

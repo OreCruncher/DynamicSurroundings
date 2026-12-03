@@ -136,7 +136,7 @@ public class PlayerToolBarSoundEffect extends EntityEffect {
 
 	@Override
 	public void update(@Nonnull final Entity subject) {
-		if (ModOptions.sound.enableEquipSound) {
+		if (ModOptions.soundOptions.enableEquipSound) {
 			this.mainHand.update(getState());
 			this.offHand.update(getState());
 		}

@@ -53,7 +53,7 @@ public interface IWindBlown {
 	 */
 	static void blow(@Nonnull final Particle particle, @Nonnull final World world, final double x, final double y,
 			final double z) {
-		if (!ModOptions.effects.windBlowsParticles || !Minecraft.getMinecraft().isCallingFromMinecraftThread())
+		if (!ModOptions.particleTweaks.windBlowsParticles || !Minecraft.getMinecraft().isCallingFromMinecraftThread())
 			return;
 		final float exposure = Shelter.exposure(world, new BlockPos(x, y, z));
 		if (exposure > 0F)

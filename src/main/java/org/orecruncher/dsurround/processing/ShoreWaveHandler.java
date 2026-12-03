@@ -85,7 +85,7 @@ public class ShoreWaveHandler extends EffectHandlerBase {
 
     @Override
     public void process(@Nonnull final EntityPlayer player) {
-        if (!ModOptions.effects.enableBeachWaves)
+        if (!ModOptions.blockEffects.enableBeachWaves)
             return;
         int particles = Minecraft.getMinecraft().gameSettings.particleSetting;
         if (particles >= 2)

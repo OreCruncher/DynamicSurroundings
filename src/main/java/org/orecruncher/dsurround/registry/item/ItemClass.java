@@ -51,7 +51,7 @@ public enum ItemClass {
 	CRYSTAL(Sounds.CRYSTAL_ARMOR_EQUIP, true),
 	PLATE(Sounds.PLATE_ARMOR_EQUIP, true),
 	SHIELD(Sounds.TOOL_SWING, Sounds.SHIELD_USE, Sounds.SHIELD_EQUIP, false),
-	SWORD(Sounds.SWORD_SWING, null, ModOptions.sound.swordEquipAsTool ? Sounds.TOOL_EQUIP : Sounds.SWORD_EQUIP, false),
+	SWORD(Sounds.SWORD_SWING, null, ModOptions.soundOptions.swordEquipAsTool ? Sounds.TOOL_EQUIP : Sounds.SWORD_EQUIP, false),
 	AXE(Sounds.AXE_SWING, null, Sounds.AXE_EQUIP, false),
 	BOW(Sounds.TOOL_SWING, Sounds.BOW_PULL, Sounds.BOW_EQUIP, false),
 	TOOL(Sounds.TOOL_SWING, null, Sounds.TOOL_EQUIP, false),

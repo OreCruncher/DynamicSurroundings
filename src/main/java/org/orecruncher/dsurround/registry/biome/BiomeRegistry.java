@@ -102,7 +102,7 @@ public final class BiomeRegistry extends Registry {
 		this.biomeAliases.clear();
 		this.theFakes.clear();
 
-		for (final String entry : ModOptions.biomes.biomeAliases) {
+		for (final String entry : ModOptions.generalOptions.biomeAliases) {
 			final String[] parts = StringUtils.split(entry, "=");
 			if (parts.length == 2) {
 				this.biomeAliases.put(parts[0], parts[1]);
@@ -200,7 +200,7 @@ public final class BiomeRegistry extends Registry {
 
 	@Override
 	protected void complete() {
-		if (ModOptions.logging.enableDebugLogging) {
+		if (ModOptions.diagnostics.enableDebugLogging) {
 			ModBase.log().info("*** BIOME REGISTRY ***");
 			getCombinedStream().stream().sorted().map(Object::toString).forEach(ModBase.log()::info);
 		}

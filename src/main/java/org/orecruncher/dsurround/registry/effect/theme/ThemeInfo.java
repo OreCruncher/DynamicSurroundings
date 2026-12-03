@@ -55,23 +55,23 @@ public class ThemeInfo {
 	}
 
 	public boolean doBiomeFog() {
-		return this.doBiomeFog && ModOptions.fog.enableBiomeFog;
+		return this.doBiomeFog && ModOptions.fogOptions.enableBiomeFog;
 	}
 
 	public boolean doMorningFog() {
-		return this.doMorningFog && ModOptions.fog.enableMorningFog;
+		return this.doMorningFog && ModOptions.fogOptions.enableMorningFog;
 	}
 
 	public boolean doWeatherFog() {
-		return this.doWeatherFog && ModOptions.fog.enableWeatherFog;
+		return this.doWeatherFog && ModOptions.fogOptions.enableWeatherFog;
 	}
 
 	public boolean doElevationHaze() {
-		return this.doElevationHaze && ModOptions.fog.enableElevationHaze;
+		return this.doElevationHaze && ModOptions.fogOptions.enableElevationHaze;
 	}
 
 	public boolean doBedrockFog() {
-		return this.doBedrockFog && ModOptions.fog.enableBedrockFog;
+		return this.doBedrockFog && ModOptions.fogOptions.enableBedrockFog;
 	}
 
 	public boolean doMaxLightLevel() {

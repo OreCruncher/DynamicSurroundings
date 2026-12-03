@@ -258,7 +258,7 @@ public final class ConfigData implements Iterable<ModConfiguration> {
 
 			// Load scripts specified in the configuration file from disk. Usually supplied
 			// by players or pack makers.
-			for (final String cfg : ModOptions.general.externalScriptFiles) {
+			for (final String cfg : ModOptions.generalOptions.externalScriptFiles) {
 				final File file = getFileReference(cfg);
 				if (file.exists()) {
 					ModBase.log().info("Loading external configuration script '%s'", cfg);

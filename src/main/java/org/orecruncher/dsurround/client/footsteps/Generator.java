@@ -158,7 +158,7 @@ public class Generator {
 			this.pedometer++;
 
 		// Player jump breath
-		if (this.didJump && ModOptions.sound.enableJumpSound && this.VAR.PLAY_JUMP && !this.isSneaking) {
+		if (this.didJump && ModOptions.entityEffects.enableJumpSound && this.VAR.PLAY_JUMP && !this.isSneaking) {
 			this.soundPlayer.playAcoustic(entity.getPositionVector(), RegistryManager.FOOTSTEPS.JUMP, EventType.JUMP,
 					null);
 		}
@@ -395,7 +395,7 @@ public class Generator {
 	}
 
 	protected boolean shouldProducePrint(@Nonnull final EntityLivingBase entity) {
-		return ModOptions.effects.enableFootprints && this.VAR.HAS_FOOTPRINT
+		return ModOptions.entityEffects.enableFootprints && this.VAR.HAS_FOOTPRINT
 				&& (entity.onGround || !(this.isJumping || entity.isAirBorne))
 				&& !entity.isInvisibleToPlayer(EnvironState.getPlayer());
 	}
@@ -432,7 +432,7 @@ public class Generator {
 			if (printPos != null) {
 				FootprintStyle style = this.VAR.FOOTPRINT_STYLE;
 				if (entity instanceof EntityPlayer) {
-					style = ModOptions.effects.footprintStyle;
+					style = ModOptions.entityEffects.footprintStyle;
 				}
 				final Footprint print = Footprint.produce(style, entity, printPos, rotDegrees, this.VAR.FOOTPRINT_SCALE,
 						isRightFoot);

@@ -80,7 +80,7 @@ public final class AuroraEffectHandler extends EffectHandlerBase {
 	}
 
 	private boolean canAuroraStay() {
-		if (!ModOptions.aurora.auroraEnable)
+		if (!ModOptions.auroraOptions.enableAuroras)
 			return false;
 
 		return isAuroraTimeOfDay()
@@ -97,7 +97,7 @@ public final class AuroraEffectHandler extends EffectHandlerBase {
 			// If completed or the player changed dimensions we want to kill
 			// outright
 			if (this.current.isComplete() || this.dimensionId != EnvironState.getDimensionId()
-					|| !ModOptions.aurora.auroraEnable) {
+					|| !ModOptions.auroraOptions.enableAuroras) {
 				this.current = null;
 			} else {
 				// The style changed in the options: the same night's aurora in the other style, where it is

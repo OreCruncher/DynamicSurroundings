@@ -46,7 +46,8 @@ import net.minecraftforge.common.config.Property;
 
 /**
  * The settings a bench run sets, named by their place in {@link ModOptions}: the nested class, then the field
- * ({@code aurora.maxBands}, {@code rain.enableBackgroundThunder}, {@code commands.calc.commandNameCalc}). Each is the
+ * ({@code auroraOptions.classic.maxBands}, {@code weatherOptions.storms.allowBackgroundThunder},
+ * {@code commands.calc.commandNameCalc}). Each is the
  * Forge config property behind that field; a run sets the properties in memory and has {@link ConfigProcessor} bring
  * the fields in step, as the config screen does. Nothing is written to the config file, so a session that ends partway
  * leaves no setting changed. One that needs the game restarted is refused up front.
@@ -63,7 +64,7 @@ final class BenchSettings {
 	static Property resolve(@Nonnull final String path) {
 		final String[] parts = path.split("\\.");
 		if (parts.length < 2)
-			throw new IllegalArgumentException("setting '" + path + "' needs a group and a field (aurora.maxBands)");
+			throw new IllegalArgumentException("setting '" + path + "' needs a group and a field (auroraOptions.classic.maxBands)");
 		Class<?> group = ModOptions.class;
 		String category = null;
 		for (int i = 0; i < parts.length - 1; i++) {

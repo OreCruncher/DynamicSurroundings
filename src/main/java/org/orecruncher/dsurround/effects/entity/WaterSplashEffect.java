@@ -74,7 +74,7 @@ public class WaterSplashEffect extends EntityEffect {
     }
 
     private void strike(World level, double x, double y, double z, float width, double fallSpeed) {
-        if (!ModOptions.effects.enableSplashRings || Minecraft.getMinecraft().gameSettings.particleSetting >= 2)
+        if (!ModOptions.entityEffects.enableSplashRings || Minecraft.getMinecraft().gameSettings.particleSetting >= 2)
             return;
         // Only on a still surface: not inside a waterfall's column, on flowing water or another fluid
         var surface = WaterRippleHandler.stillSurface(level, x, y, z, SURFACE_SEARCH);

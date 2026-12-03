@@ -126,14 +126,14 @@ public class EntityFootprintEffect extends EntityEffect {
 		@Override
 		public void initialize(@Nonnull final IEntityEffectHandlerState state) {
 			super.initialize(state);
-			this.lastStyle = ModOptions.effects.footprintStyle;
+			this.lastStyle = ModOptions.entityEffects.footprintStyle;
 		}
 
 		@Override
 		public void update(@Nonnull final Entity subject) {
-			if (!this.failed && this.lastStyle != ModOptions.effects.footprintStyle) {
+			if (!this.failed && this.lastStyle != ModOptions.entityEffects.footprintStyle) {
 				this.generator = RegistryManager.FOOTSTEPS.createGenerator((EntityLivingBase) subject);
-				this.lastStyle = ModOptions.effects.footprintStyle;
+				this.lastStyle = ModOptions.entityEffects.footprintStyle;
 			}
 			super.update(subject);
 		}

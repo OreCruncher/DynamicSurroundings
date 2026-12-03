@@ -58,24 +58,24 @@ public class ModOptionsMigrationTests {
 
 	@BeforeEach
 	public void keep() {
-		this.blockRange = ModOptions.effects.blockEffectRange;
-		this.entityRange = ModOptions.effects.entityEffectRange;
-		this.ripples = ModOptions.rain.rainRippleStyle;
-		this.footprints = ModOptions.effects.footprintStyle;
-		this.aurora = ModOptions.aurora.auroraStyle;
-		this.auroraQuality = ModOptions.aurora.cinematicQuality;
-		this.groundFog = ModOptions.fog.groundFogQuality;
+		this.blockRange = ModOptions.blockEffects.blockEffectRange;
+		this.entityRange = ModOptions.entityEffects.entityEffectRange;
+		this.ripples = ModOptions.blockEffects.waterRippleStyle;
+		this.footprints = ModOptions.entityEffects.footprintStyle;
+		this.aurora = ModOptions.auroraOptions.style;
+		this.auroraQuality = ModOptions.auroraOptions.cinematic.quality;
+		this.groundFog = ModOptions.fogOptions.groundFogQuality;
 	}
 
 	@AfterEach
 	public void restore() {
-		ModOptions.effects.blockEffectRange = this.blockRange;
-		ModOptions.effects.entityEffectRange = this.entityRange;
-		ModOptions.rain.rainRippleStyle = this.ripples;
-		ModOptions.effects.footprintStyle = this.footprints;
-		ModOptions.aurora.auroraStyle = this.aurora;
-		ModOptions.aurora.cinematicQuality = this.auroraQuality;
-		ModOptions.fog.groundFogQuality = this.groundFog;
+		ModOptions.blockEffects.blockEffectRange = this.blockRange;
+		ModOptions.entityEffects.entityEffectRange = this.entityRange;
+		ModOptions.blockEffects.waterRippleStyle = this.ripples;
+		ModOptions.entityEffects.footprintStyle = this.footprints;
+		ModOptions.auroraOptions.style = this.aurora;
+		ModOptions.auroraOptions.cinematic.quality = this.auroraQuality;
+		ModOptions.fogOptions.groundFogQuality = this.groundFog;
 	}
 
 	// Category, name, value, type, ...; no file: Forge's file constructor asks FML for the game folder
@@ -91,38 +91,38 @@ public class ModOptionsMigrationTests {
 	@Test
 	public void theOldRangeIsKeptForBoth() {
 		final Configuration config = load("effects", "Special Effect Range", "20", "INTEGER");
-		assertEquals(20, ModOptions.effects.blockEffectRange);
-		assertEquals(20, ModOptions.effects.entityEffectRange);
-		assertFalse(config.getCategory(ModOptions.CATEGORY_EFFECTS).containsKey("Special Effect Range"));
+		assertEquals(20, ModOptions.blockEffects.blockEffectRange);
+		assertEquals(20, ModOptions.entityEffects.entityEffectRange);
+		assertFalse(config.hasCategory("effects"));
 	}
 
 	@Test
 	public void aNewRangeAlreadySetStays() {
 		load("effects", "Special Effect Range", "20", "INTEGER", "effects", "Block Effect Range", "50", "INTEGER");
-		assertEquals(50, ModOptions.effects.blockEffectRange);
-		assertEquals(20, ModOptions.effects.entityEffectRange);
+		assertEquals(50, ModOptions.blockEffects.blockEffectRange);
+		assertEquals(20, ModOptions.entityEffects.entityEffectRange);
 	}
 
 	@Test
 	public void aNewConfigGetsTheDefaults() {
 		final Configuration config = load();
-		assertEquals(40, ModOptions.effects.blockEffectRange);
-		assertEquals(32, ModOptions.effects.entityEffectRange);
-		assertSame(RippleStyle.PIXELATED, ModOptions.rain.rainRippleStyle);
-		assertSame(FootprintStyle.LOWRES_SQUARE, ModOptions.effects.footprintStyle);
-		assertSame(AuroraStyle.CLASSIC, ModOptions.aurora.auroraStyle);
-		assertSame(AuroraQuality.FAST, ModOptions.aurora.cinematicQuality);
-		assertSame(GroundFogQuality.FANCY, ModOptions.fog.groundFogQuality);
-		assertEquals("lowres_square", config.getCategory(ModOptions.CATEGORY_EFFECTS).get("Footprint Style").getString());
+		assertEquals(40, ModOptions.blockEffects.blockEffectRange);
+		assertEquals(32, ModOptions.entityEffects.entityEffectRange);
+		assertSame(RippleStyle.PIXELATED, ModOptions.blockEffects.waterRippleStyle);
+		assertSame(FootprintStyle.LOWRES_SQUARE, ModOptions.entityEffects.footprintStyle);
+		assertSame(AuroraStyle.CLASSIC, ModOptions.auroraOptions.style);
+		assertSame(AuroraQuality.FAST, ModOptions.auroraOptions.cinematic.quality);
+		assertSame(GroundFogQuality.FANCY, ModOptions.fogOptions.groundFogQuality);
+		assertEquals("lowres_square", config.getCategory(ModOptions.CATEGORY_ENTITY_EFFECTS).get("Footprint Style").getString());
 	}
 
 	@Test
 	public void stylesSavedAsOrdinalsKeepTheirChoice() {
 		final Configuration config = load("rain", "Style of rain water ripple", "1", "INTEGER",
 				"effects", "Footprint Style", "4", "INTEGER");
-		assertSame(RippleStyle.CIRCLE, ModOptions.rain.rainRippleStyle);
-		assertSame(FootprintStyle.PAW, ModOptions.effects.footprintStyle);
-		final ConfigCategory effects = config.getCategory(ModOptions.CATEGORY_EFFECTS);
+		assertSame(RippleStyle.CIRCLE, ModOptions.blockEffects.waterRippleStyle);
+		assertSame(FootprintStyle.PAW, ModOptions.entityEffects.footprintStyle);
+		final ConfigCategory effects = config.getCategory(ModOptions.CATEGORY_ENTITY_EFFECTS);
 		assertEquals(Property.Type.STRING, effects.get("Footprint Style").getType());
 		assertEquals("paw", effects.get("Footprint Style").getString());
 	}
@@ -131,9 +131,9 @@ public class ModOptionsMigrationTests {
 	public void stylesSavedAsTextKeepTheirChoice() {
 		load("aurora", "Style", "cinematic", "STRING", "aurora", "Cinematic Quality", "fancy", "STRING",
 				"fog", "Ground Fog Quality", "fabulous", "STRING");
-		assertSame(AuroraStyle.CINEMATIC, ModOptions.aurora.auroraStyle);
-		assertSame(AuroraQuality.FANCY, ModOptions.aurora.cinematicQuality);
-		assertSame(GroundFogQuality.FABULOUS, ModOptions.fog.groundFogQuality);
+		assertSame(AuroraStyle.CINEMATIC, ModOptions.auroraOptions.style);
+		assertSame(AuroraQuality.FANCY, ModOptions.auroraOptions.cinematic.quality);
+		assertSame(GroundFogQuality.FABULOUS, ModOptions.fogOptions.groundFogQuality);
 	}
 
 	@Test
@@ -142,6 +142,6 @@ public class ModOptionsMigrationTests {
 		assertEquals("[classic, cinematic]",
 				java.util.Arrays.toString(config.getCategory(ModOptions.CATEGORY_AURORA).get("Style").getValidValues()));
 		assertEquals("[original, circle, square, pixelated]", java.util.Arrays.toString(
-				config.getCategory(ModOptions.CATEGORY_RAIN).get("Style of rain water ripple").getValidValues()));
+				config.getCategory(ModOptions.CATEGORY_BLOCK_EFFECTS).get("Style of rain water ripple").getValidValues()));
 	}
 }

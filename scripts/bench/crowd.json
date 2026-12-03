@@ -103,28 +103,28 @@
       "label": "crowd-noprints",
       "scene": "pen",
       "settings": {
-        "effects.enableFootprints": false
+        "entityEffects.enableFootprints": false
       }
     },
     {
       "label": "crowd-nobreath",
       "scene": "pen",
       "settings": {
-        "effects.showBreath": false
+        "entityEffects.enableBreathEffect": false
       }
     },
     {
       "label": "crowd-range16",
       "scene": "pen",
       "settings": {
-        "effects.entityEffectRange": 16
+        "entityEffects.entityEffectRange": 16
       }
     },
     {
       "label": "crowd-range48",
       "scene": "pen",
       "settings": {
-        "effects.entityEffectRange": 48
+        "entityEffects.entityEffectRange": 48
       }
     }
   ]

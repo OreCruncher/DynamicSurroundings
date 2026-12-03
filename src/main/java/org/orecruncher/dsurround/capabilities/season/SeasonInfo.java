@@ -142,7 +142,7 @@ public class SeasonInfo implements ISeasonInfo {
 	}
 
 	protected boolean doDust(@Nonnull final BiomeInfo biome) {
-		return ModOptions.fog.allowDesertFog && Weather.notDoVanilla() && biome.getHasDust();
+		return ModOptions.fogOptions.allowDesertFog && Weather.notDoVanilla() && biome.getHasDust();
 	}
 
 	/**

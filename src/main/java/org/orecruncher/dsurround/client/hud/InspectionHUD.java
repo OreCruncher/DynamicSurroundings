@@ -222,7 +222,7 @@ public class InspectionHUD extends Gui implements IGuiOverlay {
 
 			this.textPanel.resetText();
 
-			if (ModOptions.logging.enableDebugLogging && isHolding()) {
+			if (ModOptions.diagnostics.enableDebugLogging && isHolding()) {
 				final List<String> data = new ArrayList<>();
 				final RayTraceResult current = Minecraft.getMinecraft().objectMouseOver;
 				if (current != null) {

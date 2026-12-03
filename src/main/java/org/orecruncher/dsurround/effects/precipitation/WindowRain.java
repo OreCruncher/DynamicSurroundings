@@ -78,7 +78,7 @@ public final class WindowRain {
     }
 
     public static boolean isActive() {
-        return ModOptions.rain.windowStreaks;
+        return ModOptions.weatherOptions.precipitation.enableWindowStreaks;
     }
 
     @SubscribeEvent

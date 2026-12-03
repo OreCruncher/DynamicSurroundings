@@ -52,7 +52,7 @@ public final class AreaBlockEffectsHandler extends EffectHandlerBase {
 	);
 	protected final AlwaysOnBlockEffectScanner alwaysOn = new AlwaysOnBlockEffectScanner(
 		this.locus,
-		ModOptions.effects.blockEffectRange
+		ModOptions.blockEffects.blockEffectRange
 	);
 	//@formatter:on
 
@@ -69,7 +69,7 @@ public final class AreaBlockEffectsHandler extends EffectHandlerBase {
 		// effects past a lowered range would never come back), and the chunk cache the effects read their
 		// neighbors through has to reach as far. The cache is resized first: a new one is empty until the
 		// next tick fills it, and a scan started against it would find no neighbors.
-		final int range = ModOptions.effects.blockEffectRange;
+		final int range = ModOptions.blockEffects.blockEffectRange;
 		final int cache = ProxyClient.chunkCacheRange();
 		final boolean resized = cache != this.cacheRange;
 		if (resized) {

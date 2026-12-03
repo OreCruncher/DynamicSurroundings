@@ -58,12 +58,12 @@ public class BoatRingHandler extends EffectHandlerBase {
 
     @Override
     public void process(@Nonnull final EntityPlayer player) {
-        if (!ModOptions.effects.enableBobbingRings || !WaterRippleHandler.doRings()
+        if (!ModOptions.entityEffects.enableBobbingRings || !WaterRippleHandler.doRings()
                 || Minecraft.getMinecraft().gameSettings.particleSetting >= 2)
             return;
         World level = player.getEntityWorld();
 
-        var area = new AxisAlignedBB(player.getPosition()).grow(ModOptions.effects.entityEffectRange);
+        var area = new AxisAlignedBB(player.getPosition()).grow(ModOptions.entityEffects.entityEffectRange);
         var random = Randomizer.current();
         for (var boat : level.getEntitiesWithinAABB(EntityBoat.class, area)) {
             double dx = boat.posX - boat.prevPosX, dz = boat.posZ - boat.prevPosZ;

@@ -106,7 +106,7 @@ public class LightningHandler extends EffectHandlerBase {
      * lightning of its own)
      */
     public static boolean isActive() {
-        return ModOptions.rain.enableLightning && LightningRenderer.isUsable()
+        return ModOptions.weatherOptions.storms.enableLightning && LightningRenderer.isUsable()
                 && !FeatureConflict.WEATHER_RENDERER.isBlocked();
     }
 
@@ -133,7 +133,7 @@ public class LightningHandler extends EffectHandlerBase {
         if (!isActive()) {
             this.clear();
             this.intensity = 0F;
-            this.status = ModOptions.rain.enableLightning ? "off (shaders unavailable, failed, a shader pack or Weather2)" : "off";
+            this.status = ModOptions.weatherOptions.storms.enableLightning ? "off (shaders unavailable, failed, a shader pack or Weather2)" : "off";
             return;
         }
 

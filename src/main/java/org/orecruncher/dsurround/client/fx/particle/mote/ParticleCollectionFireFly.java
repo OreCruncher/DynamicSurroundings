@@ -80,7 +80,7 @@ public class ParticleCollectionFireFly extends ParticleCollection {
 
 			preRender();
 
-			if (ModOptions.effects.enableFireflyGlow) {
+			if (ModOptions.fireflyOptions.enableGlow) {
 				bindTexture(GLOW_TEXTURE);
 				buffer.begin(GL11.GL_QUADS, getVertexFormat());
 				for (int i = 0; i < this.myParticles.size(); i++)

@@ -62,13 +62,13 @@ public class ScenarioTests {
 	@Test
 	public void aRunTakesItsSettingSetsThenItsOwn() {
 		final Scenario scenario = parse("{\"scenes\": {\"s\": {}},"
-				+ " \"settingSets\": {\"off\": {\"aurora.auroraEnable\": false, \"rain.allowBackgroundThunder\": false}},"
+				+ " \"settingSets\": {\"off\": {\"auroraOptions.enableAuroras\": false, \"weatherOptions.storms.allowBackgroundThunder\": false}},"
 				+ " \"runs\": [{\"label\": \"a\", \"scene\": \"s\", \"use\": \"off\","
-				+ " \"settings\": {\"rain.allowBackgroundThunder\": true}}]}");
+				+ " \"settings\": {\"weatherOptions.storms.allowBackgroundThunder\": true}}]}");
 		final Scenario.Run run = scenario.runs.get(0);
 		assertEquals(2, run.settings.size());
-		assertTrue(run.settings.get("rain.allowBackgroundThunder").getAsBoolean());
-		assertEquals(false, run.settings.get("aurora.auroraEnable").getAsBoolean());
+		assertTrue(run.settings.get("weatherOptions.storms.allowBackgroundThunder").getAsBoolean());
+		assertEquals(false, run.settings.get("auroraOptions.enableAuroras").getAsBoolean());
 	}
 
 	@Test

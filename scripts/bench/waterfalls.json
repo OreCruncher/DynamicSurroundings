@@ -50,9 +50,9 @@
     }
   },
   "runs": [
-    {"label": "waterfall-default", "scene": "waterfall", "settings": {"effects.blockEffectRange": 40}},
-    {"label": "waterfall-range32", "scene": "waterfall", "settings": {"effects.blockEffectRange": 32}},
-    {"label": "waterfall-range64", "scene": "waterfall", "settings": {"effects.blockEffectRange": 64}},
-    {"label": "waterfall-nofroth", "scene": "waterfall", "settings": {"effects.blockEffectRange": 40, "effects.enableWaterFroth": false}}
+    {"label": "waterfall-default", "scene": "waterfall", "settings": {"blockEffects.blockEffectRange": 40}},
+    {"label": "waterfall-range32", "scene": "waterfall", "settings": {"blockEffects.blockEffectRange": 32}},
+    {"label": "waterfall-range64", "scene": "waterfall", "settings": {"blockEffects.blockEffectRange": 64}},
+    {"label": "waterfall-nofroth", "scene": "waterfall", "settings": {"blockEffects.blockEffectRange": 40, "waterfallOptions.enableFroth": false}}
   ]
 }

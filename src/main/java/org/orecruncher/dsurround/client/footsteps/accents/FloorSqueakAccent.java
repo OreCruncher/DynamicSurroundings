@@ -63,7 +63,7 @@ public class FloorSqueakAccent implements IFootstepAccentProvider {
 	@Override
 	public void provide(@Nonnull final EntityLivingBase entity, @Nullable final BlockPos pos,
 			@Nonnull final ObjectArray<IAcoustic> in) {
-		if (!ModOptions.sound.enableFloorSqueaks || pos == null)
+		if (!ModOptions.footstepAccents.enableFloorSqueaks || pos == null)
 			return;
 		final IAcoustic[] squeak = RegistryManager.FOOTSTEPS.FLOOR_SQUEAK;
 		if (squeak == null || squeak.length == 0)
