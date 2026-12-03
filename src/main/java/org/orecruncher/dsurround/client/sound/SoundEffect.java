@@ -42,7 +42,7 @@ import org.orecruncher.lib.WeightTable;
 import org.orecruncher.lib.WeightTable.IEntrySource;
 import org.orecruncher.lib.WeightTable.IItem;
 import org.orecruncher.lib.chunk.IBlockAccessEx;
-import org.orecruncher.lib.expression.Script;
+import org.orecruncher.lib.scripting.Script;
 import org.orecruncher.lib.random.XorShiftRandom;
 
 import com.google.common.base.MoreObjects;
@@ -282,7 +282,7 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 	// IEntrySource<T>
 	@Override
 	public boolean matches() {
-		return compiledConditions().check();
+		return ExpressionEngine.instance().check(compiledConditions());
 	}
 
 	@Nonnull

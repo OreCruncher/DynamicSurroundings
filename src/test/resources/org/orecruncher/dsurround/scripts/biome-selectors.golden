@@ -1,6 +1,8 @@
 # The biomes each biome rule's script matches (registry/biome/BiomeMatcher): the shipped rules, then
 # each biome dictionary type alone, then the other names a rule can read. Biomes: 72
 # ~fake:X: a fake biome whose answer is the player's own biome's (its climate), so it depends on where
+# biome.isFake == TRUE matched nothing on OreLib's older engine (it compared 'true' with 'TRUE' as text);
+# it matches the fake biomes now
 !(biome.isMushroom || biome.isDead || biome.isSwamp || biome.isJungle || biome.isWasteland || biome.isOcean || biome.isSnowy || biome.isNether || biome.isEnd || biome.isFake)
   => minecraft:beaches minecraft:birch_forest minecraft:birch_forest_hills minecraft:desert minecraft:desert_hills minecraft:extreme_hills minecraft:extreme_hills_with_trees minecraft:forest minecraft:forest_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mutated_birch_forest minecraft:mutated_birch_forest_hills minecraft:mutated_desert minecraft:mutated_extreme_hills minecraft:mutated_extreme_hills_with_trees minecraft:mutated_forest minecraft:mutated_mesa minecraft:mutated_mesa_clear_rock minecraft:mutated_mesa_rock minecraft:mutated_plains minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_roofed_forest minecraft:mutated_savanna minecraft:mutated_savanna_rock minecraft:mutated_taiga minecraft:plains minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:river minecraft:roofed_forest minecraft:savanna minecraft:savanna_rock minecraft:smaller_extreme_hills minecraft:stone_beach minecraft:taiga minecraft:taiga_hills minecraft:void
 !(biome.isOcean || biome.isRiver || biome.isNether || biome.isEnd || biome.isMushroom) && !(biome.isFake || biome.isSnowy || biome.isSandy || biome.isBeach || biome.isMountain)
@@ -260,6 +262,6 @@ biome.id == biomeType.desert
 MATCH('.*Taiga.*', biome.name)
   => minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_taiga minecraft:mutated_taiga_cold minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:taiga minecraft:taiga_cold minecraft:taiga_cold_hills minecraft:taiga_hills
 biome.isFake == TRUE
-  => (none)
+  => fake:Underground fake:Player fake:Underwater fake:UnderOCN fake:UnderDOCN fake:UnderRVR fake:OuterSpace fake:Clouds fake:Village fake:BattleMusic
 biome.name + '!' == 'Desert!'
   => minecraft:desert

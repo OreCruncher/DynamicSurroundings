@@ -32,7 +32,7 @@ import javax.annotation.Nullable;
 import org.apache.commons.lang3.StringUtils;
 import org.orecruncher.dsurround.expression.ExpressionEngine;
 import org.orecruncher.lib.chunk.IBlockAccessEx;
-import org.orecruncher.lib.expression.Script;
+import org.orecruncher.lib.scripting.Script;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.math.BlockPos;
@@ -98,7 +98,7 @@ public abstract class BlockEffect implements ISpecialEffect {
 	 * Whether the effect's conditions hold now
 	 */
 	protected boolean conditionsMet() {
-		return compiledConditions().check();
+		return ExpressionEngine.instance().check(compiledConditions());
 	}
 
 	@Nonnull

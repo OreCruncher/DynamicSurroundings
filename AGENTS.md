@@ -44,7 +44,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Optional mods are `compileOnly` (deobfuscated with `rfg.deobf`); OreLib, required, is on the runtime class path.
   CurseMaven ids are in `gradle.properties`.
 - OreLib (https://github.com/OreCruncher/OreLib, the author's own library; clone in `C:\repos\OreLib`, its own
-  `AGENTS.md`): DS 4.0.0 requires 3.6.0.2 (`orelib_version`), from CurseForge (`orelib_file` 9955022). For an OreLib
+  `AGENTS.md`): DS 4.0.0 required 3.6.0.2; 4.1.0 requires 3.7.0 (`orelib_version`, the script engine), not released
+  yet (`orelib_file` empty; CI's `ORELIB_REF` is its branch, `OreCruncher/1.12.2-3.7.0`). For an OreLib
   not released yet, empty `orelib_file`: the build then uses the jar built in the checkout beside this one
   (`../OreLib/build/libs`; build it there first) and fails saying so if it's missing, and CI builds `ORELIB_REF`'s
   branch beside it. `-Porelib_jar=<path to an OreLib release jar>` picks another jar. `runObfClient` gets a local jar
@@ -576,20 +577,30 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - All three rethrow `VirtualMachineError` (out of memory, stack overflow).
 
 ## Scripts (conditions)
-- What scripts answer today is held for the script engine's replacement (from the 26.x line, to land in OreLib):
-  OreLib's `ExpressionCompatibilityTests` holds the language; `ScriptCorpusTests` (`registry/config`) holds ours, in
-  golden files under `src/test/resources/org/orecruncher/dsurround/scripts`: every variable name and kind
-  (`variables.golden`), the biomes each shipped biome rule, each biome dictionary type (`biome.isMountain`, for the
-  bare `MOUNTAIN` to match) and each other rule name matches, vanilla and fake (`biome-selectors.golden`; `~fake:X`
-  is one whose climate is the player's own biome's), and each shipped sound and effect condition in eight scenes, and
-  each name's value there (`conditions.golden`). The scenes are the real variables' names and kinds reading set
-  values. `testing/Golden` writes a missing file and fails; `./gradlew test -PregenerateGolden` writes them again, to
-  review as a diff. Recorded as they are: `biome.isLike('minecraft:desert')` matches the Nether and the jungles too.
-- Conditions run through OreLib's `ExpressionCache` (`expression/ExpressionEngine`). Sounds and block effects keep
-  the compiled `Script` (`SoundEffect.matches`, `BlockEffect.conditionsMet`), compiled as the config loads
-  (`compileConditions`): one that doesn't compile is logged once, naming the biome rule or block it is in, with
-  OreLib's reason (an unknown name gets the nearest known one suggested). Biome rule conditions (`BiomeMatcher`) are
-  compiled then too ("Skipping biome entry ...").
+- Conditions run on OreLib's script engine (`lib/scripting`, from the 26.x line, OreLib 3.7.0) in its classic
+  dialect: the language configs and resource packs are written in, kept (`=`, `<>`, `%`, single quotes, `!` as strong
+  as `+`, values compared by the left side's kind at a float's precision, `IF`, `MATCH`, `ONEOF`, `SIN` in
+  degrees...), with the 26.x line's additions (`?:`, `-name`, double quotes, `lib.*`, `math.*`); a name reads with or
+  without empty parentheses (`weather.isRaining()`). OreLib's notes have the details.
+- `expression/ExpressionEngine` holds the conditions' `ExecutionContext`: the variable sets (`expression/*Variables`,
+  on `Variables`, which keeps each name's kind for the tests and diagnostics), `check(Script)` (a blank script is
+  true), `reportIfBroken` as a config loads (`compileProblem`), and the diagnostics' lines and "BAD SCRIPT" list.
+  Sounds and block effects keep their `Script` (`SoundEffect.matches`, `BlockEffect.conditionsMet`).
+- Biome rules (`registry/biome/BiomeMatcher`) have an engine of their own, read per biome as the configs load:
+  `biome.name`, `.id`, `.modid`, `.rainfall`, `.temperature` (a number here), `.isFake`, each biome dictionary type as
+  `biome.isMountain` and as the bare `MOUNTAIN` (the 26.x line's form; a mod's type named as a function is left
+  bare-less), `biomeType.<vanilla biome>`, `biome.isLike('minecraft:desert')`. A rule that is empty, doesn't compile or
+  fails on a biome is skipped whole, as before. `/calc` (`CommandCalc`) evaluates on the engine without game names.
+- What scripts answer is held to the older engine's (OreLib's `ExpressionCompatibilityTests` and
+  `ScriptCompatibilityTests` hold the language): `ScriptCorpusTests` (`registry/config`) and golden files under
+  `src/test/resources/org/orecruncher/dsurround/scripts`: every variable name and kind (`variables.golden`), the
+  biomes each shipped biome rule, each biome dictionary type and each other rule name matches, vanilla and fake
+  (`biome-selectors.golden`; `~fake:X` is one whose climate is the player's own biome's), and each shipped sound and
+  effect condition in eight scenes, and each name's value there (`conditions.golden`); and that each bare type
+  matches as `biome.is` does. Written by the older engine; the new one gives the same but for `biome.isFake == TRUE`,
+  which never matched before (it compared 'true' with 'TRUE' as text). `testing/Golden` writes a missing file and
+  fails; `./gradlew test -PregenerateGolden` writes them again, to review as a diff. Recorded as it is:
+  `biome.isLike('minecraft:desert')` matches the Nether and the jungles too.
 
 ## Other mods
 - Features that stand aside are in two tables (`lib/compat`, from the 26.x line), not decided at their call sites:

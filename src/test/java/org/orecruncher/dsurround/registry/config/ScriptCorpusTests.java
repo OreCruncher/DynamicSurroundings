@@ -16,12 +16,14 @@ import org.orecruncher.dsurround.registry.biome.BiomeRegistry;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
 import org.orecruncher.dsurround.registry.biome.FakeBiome;
 import org.orecruncher.dsurround.testing.Golden;
-import org.orecruncher.lib.expression.Dynamic;
-import org.orecruncher.lib.expression.DynamicVariantList;
-import org.orecruncher.lib.expression.ExpressionCache;
-import org.orecruncher.lib.expression.IDynamicVariant;
-import org.orecruncher.lib.expression.IVariant;
-import org.orecruncher.lib.expression.Script;
+import org.orecruncher.dsurround.expression.Variables;
+import org.orecruncher.lib.scripting.ExecutionContext;
+import org.orecruncher.lib.scripting.IConfigureDefinition;
+import org.orecruncher.lib.scripting.IScriptLog;
+import org.orecruncher.lib.scripting.Script;
+import org.orecruncher.lib.scripting.VariableSet;
+import org.orecruncher.lib.scripting.engine.ClassicValues;
+import org.orecruncher.lib.scripting.engine.ScriptDialect;
 import org.orecruncher.lib.logging.ModLog;
 
 import java.io.IOException;
@@ -147,54 +149,44 @@ public class ScriptCorpusTests {
     }
 
     /**
-     * The kind of a variable, as written in the golden files
-     */
-    private static String kind(IDynamicVariant variable) {
-        if (variable instanceof Dynamic.DynamicBoolean)
-            return "boolean";
-        if (variable instanceof Dynamic.DynamicNumber)
-            return "number";
-        if (variable instanceof Dynamic.DynamicString)
-            return "string";
-        return variable.getClass().getSimpleName();
-    }
-
-    /**
      * Dynamic Surroundings' variables, by name, with their kinds: the real ones, as the game defines them
      */
     private static Map<String, String> variables() {
-        Map<String, String> variables = new LinkedHashMap<>();
-        ExpressionEngine.instance().getVariables().stream()
-                .sorted((a, b) -> a.getName().compareToIgnoreCase(b.getName()))
-                .forEach(v -> variables.put(v.getName(), kind(v)));
-        return variables;
+        ExpressionEngine.instance();
+        return Variables.kinds();
     }
 
     /**
-     * An engine with Dynamic Surroundings' variables, each reading the scene in {@code current}
+     * A context with Dynamic Surroundings' variables, each reading the scene in {@code current}, as the game's
+     * conditions run (the classic dialect)
      */
-    private static ExpressionCache sceneEngine(Scene[] current) {
-        DynamicVariantList list = new DynamicVariantList();
-        for (Map.Entry<String, String> v : variables().entrySet()) {
-            String name = v.getKey();
-            switch (v.getValue()) {
-                case "boolean" -> list.add(new Dynamic.DynamicBoolean(name, () -> {
-                    Object o = current[0].get(name);
-                    return o instanceof Boolean && (Boolean) o;
-                }));
-                case "number" -> list.add(new Dynamic.DynamicNumber(name, () -> {
-                    Object o = current[0].get(name);
-                    return o instanceof Number ? ((Number) o).floatValue() : 0F;
-                }));
-                default -> list.add(new Dynamic.DynamicString(name, () -> {
-                    Object o = current[0].get(name);
-                    return o == null ? "" : o.toString();
-                }));
+    private static ExecutionContext sceneEngine(Scene[] current) {
+        Map<String, String> variables = variables();
+        ExecutionContext context = new ExecutionContext("scenes",
+                IScriptLog.of(ModLog.setLogger("test", LogManager.getLogger("test"))), ScriptDialect.CLASSIC);
+        context.add(new VariableSet("scene") {
+            @Override
+            public void configure(IConfigureDefinition config) {
+                for (Map.Entry<String, String> v : variables.entrySet()) {
+                    String name = v.getKey();
+                    switch (v.getValue()) {
+                        case "boolean" -> config.property(name, () -> {
+                            Object o = current[0].get(name);
+                            return o instanceof Boolean && (Boolean) o;
+                        });
+                        case "number" -> config.property(name, () -> {
+                            Object o = current[0].get(name);
+                            return o instanceof Number ? (double) ((Number) o).floatValue() : 0D;
+                        });
+                        default -> config.property(name, () -> {
+                            Object o = current[0].get(name);
+                            return o == null ? "" : o.toString();
+                        });
+                    }
+                }
             }
-        }
-        ExpressionCache cache = new ExpressionCache(ModLog.setLogger("test", LogManager.getLogger("test")));
-        cache.add(list);
-        return cache;
+        });
+        return context;
     }
 
     @Test
@@ -248,6 +240,8 @@ public class ScriptCorpusTests {
         lines.add("# The biomes each biome rule's script matches (registry/biome/BiomeMatcher): the shipped rules, then");
         lines.add("# each biome dictionary type alone, then the other names a rule can read. Biomes: " + biomes.size());
         lines.add("# ~fake:X: a fake biome whose answer is the player's own biome's (its climate), so it depends on where");
+        lines.add("# biome.isFake == TRUE matched nothing on OreLib's older engine (it compared 'true' with 'TRUE' as text);");
+        lines.add("# it matches the fake biomes now");
         for (String script : selectors()) {
             BiomeConfig config = new BiomeConfig();
             config.conditions = script;
@@ -292,7 +286,7 @@ public class ScriptCorpusTests {
     @Test
     public void everyConditionGivesTheSameAnswers() throws IOException {
         Scene[] current = new Scene[1];
-        ExpressionCache engine = sceneEngine(current);
+        ExecutionContext engine = sceneEngine(current);
         List<Scene> scenes = scenes();
         List<String> lines = new ArrayList<>();
         lines.add("# What each sound and effect condition answers in each scene (ScriptCorpusTests.scenes), then what each");
@@ -302,28 +296,28 @@ public class ScriptCorpusTests {
         List<String> conditions = conditions();
         assertTrue(conditions.size() > 10, "the conditions weren't found: " + conditions.size());
         for (String script : conditions) {
-            Script compiled = engine.compile(script);
+            Script compiled = new Script(script);
             StringBuilder answers = new StringBuilder("  =>");
             for (Scene scene : scenes) {
                 current[0] = scene;
-                engine.reset();
-                answers.append(' ').append(compiled.check() ? 'T' : 'F');
+                engine.tick();
+                answers.append(' ').append(engine.check(compiled) ? 'T' : 'F');
             }
             lines.add(script);
             lines.add(answers.toString());
         }
         lines.add("# Each name alone, read as its kind, in each scene");
         for (Map.Entry<String, String> v : variables().entrySet()) {
-            Script compiled = engine.compile(v.getKey());
+            Script compiled = new Script(v.getKey());
             StringBuilder answers = new StringBuilder(v.getKey()).append(" =>");
             for (Scene scene : scenes) {
                 current[0] = scene;
-                engine.reset();
-                IVariant value = compiled.eval();
+                engine.tick();
+                Object value = engine.eval(compiled).orElse(null);
                 answers.append(' ').append(switch (v.getValue()) {
-                    case "boolean" -> value.asBoolean() ? "T" : "F";
-                    case "number" -> number(value.asNumber());
-                    default -> "'" + value.asString() + "'";
+                    case "boolean" -> ClassicValues.asBoolean(value) ? "T" : "F";
+                    case "number" -> number(ClassicValues.asNumber(value));
+                    default -> "'" + ClassicValues.asString(value) + "'";
                 });
             }
             lines.add(answers.toString());
@@ -333,5 +327,31 @@ public class ScriptCorpusTests {
 
     private static String number(float value) {
         return value == (int) value ? Integer.toString((int) value) : Float.toString(value);
+    }
+
+    @Test
+    public void aBareBiomeTypeIsTheSameAsBiomeIs() {
+        // MOUNTAIN, the 26.x line's form, matches what biome.isMountain does, for every biome dictionary type
+        Map<String, BiomeInfo> biomes = biomes();
+        List<String> problems = new ArrayList<>();
+        for (net.minecraftforge.common.BiomeDictionary.Type type : BiomeUtil.getBiomeTypes()) {
+            BiomeMatcher bare = matcher(type.getName().toUpperCase(Locale.ROOT));
+            BiomeMatcher prefixed = matcher("biome.is" + type.getName());
+            BiomeMatcher negated = matcher("!" + type.getName().toLowerCase(Locale.ROOT) + " && !biome.is" + type.getName());
+            for (Map.Entry<String, BiomeInfo> b : biomes.entrySet()) {
+                if (b.getKey().startsWith("fake:"))
+                    continue;
+                boolean expected = prefixed.match(b.getValue());
+                if (bare.match(b.getValue()) != expected || negated.match(b.getValue()) == expected)
+                    problems.add(type.getName() + " on " + b.getKey());
+            }
+        }
+        assertTrue(problems.isEmpty(), String.join(", ", problems));
+    }
+
+    private static BiomeMatcher matcher(String script) {
+        BiomeConfig config = new BiomeConfig();
+        config.conditions = script;
+        return BiomeMatcher.getMatcher(config);
     }
 }

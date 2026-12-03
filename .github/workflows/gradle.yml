@@ -15,7 +15,7 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   # The OreLib branch built when gradle.properties' orelib_file is empty (the OreLib this needs isn't on CurseForge
   # yet): the build then uses the jar in an OreLib checkout beside this one, as it does locally
-  ORELIB_REF: OreCruncher/1.12.2-3.6.0.2
+  ORELIB_REF: OreCruncher/1.12.2-3.7.0
 
 jobs:
   build:

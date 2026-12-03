@@ -56,7 +56,7 @@ import org.orecruncher.dsurround.expression.ExpressionEngine;
 import org.orecruncher.dsurround.registry.acoustics.EventType;
 import org.orecruncher.dsurround.registry.biome.BiomeMatcher;
 import org.orecruncher.dsurround.registry.biome.GroundFogDensity;
-import org.orecruncher.lib.expression.Script;
+import org.orecruncher.lib.scripting.Script;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
@@ -312,8 +312,8 @@ public class ShippedConfigTests {
 		if (StringUtils.isBlank(conditions))
 			return;
 		final Script script = ExpressionEngine.instance().compile(conditions);
-		if (!script.isCompiled())
-			problems.add(where + ": [" + conditions + "]: " + script.getError());
+		ExpressionEngine.instance().compileProblem(script)
+				.ifPresent(problem -> problems.add(where + ": [" + conditions + "]: " + problem));
 	}
 
 	@Test

@@ -25,21 +25,20 @@ package org.orecruncher.dsurround.expression;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.lib.DiurnalUtils;
 import org.orecruncher.lib.DiurnalUtils.DayCycle;
-import org.orecruncher.lib.expression.Dynamic;
-import org.orecruncher.lib.expression.DynamicVariantList;
 
-public class DiurnalVariables extends DynamicVariantList {
+public class DiurnalVariables extends Variables {
 
 	public DiurnalVariables() {
-		add(new Dynamic.DynamicBoolean("diurnal.isDay", () -> EnvironState.getDayCycle() == DayCycle.DAYTIME));
-		add(new Dynamic.DynamicBoolean("diurnal.isNight", () -> EnvironState.getDayCycle() == DayCycle.NIGHTTIME));
-		add(new Dynamic.DynamicBoolean("diurnal.isSunrise", () -> EnvironState.getDayCycle() == DayCycle.SUNRISE));
-		add(new Dynamic.DynamicBoolean("diurnal.isSunset", () -> EnvironState.getDayCycle() == DayCycle.SUNSET));
+		super("diurnal");
+		bool("diurnal.isDay", () -> EnvironState.getDayCycle() == DayCycle.DAYTIME);
+		bool("diurnal.isNight", () -> EnvironState.getDayCycle() == DayCycle.NIGHTTIME);
+		bool("diurnal.isSunrise", () -> EnvironState.getDayCycle() == DayCycle.SUNRISE);
+		bool("diurnal.isSunset", () -> EnvironState.getDayCycle() == DayCycle.SUNSET);
 		// Auroras show from sunset to sunrise (DiurnalUtils.isAuroraVisible)
-		add(new Dynamic.DynamicBoolean("diurnal.isAuroraVisible", () -> EnvironState.getDayCycle() != DayCycle.SUNRISE
-				&& EnvironState.getDayCycle() != DayCycle.DAYTIME));
-		add(new Dynamic.DynamicNumber("diurnal.moonPhaseFactor",
-				() -> DiurnalUtils.getMoonPhaseFactor(EnvironState.getWorld())));
-		add(new Dynamic.DynamicNumber("diurnal.celestialAngle", () -> EnvironState.getWorld().getCelestialAngle(0)));
+		bool("diurnal.isAuroraVisible", () -> EnvironState.getDayCycle() != DayCycle.SUNRISE
+				&& EnvironState.getDayCycle() != DayCycle.DAYTIME);
+		number("diurnal.moonPhaseFactor",
+				() -> DiurnalUtils.getMoonPhaseFactor(EnvironState.getWorld()));
+		number("diurnal.celestialAngle", () -> EnvironState.getWorld().getCelestialAngle(0));
 	}
 }
