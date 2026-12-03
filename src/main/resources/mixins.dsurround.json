@@ -15,6 +15,7 @@
 		"MixinEntityRenderer",
 		"MixinParticle",
 		"MixinParticleManager",
+		"MixinRenderLightningBolt",
 		"MixinSoundManager",
 		"MixinEntityArrow",
 		"MixinEntityLivingBase",

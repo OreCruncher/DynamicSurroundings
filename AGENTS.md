@@ -479,6 +479,25 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   is in came out gray. Foam and rings take the brighter of the block and the one above (as vanilla lights water's
   surface); mist the brightest of the block, above and beside (the open air, not a waterfall's dark column).
 
+## Lightning
+- `rain.enableLightning` (Branched Lightning, on), from the 26.x line: `effects/lightning` (`BoltGenerator`,
+  `BoltShape`, `Strike`, `Strikes`, `CloudGlow`, tested; `BoltShape.Channel` a class, as Jabel can't do records) and
+  `processing/LightningHandler`. In a thunderstorm (`getThunderStrength`, stronger with `Weather.getIntensityLevel()`)
+  strikes come in the sky up to 0.3 a second: bolts to the ground, spider lightning under the cloud base, flashes in
+  the cloud, mostly from upwind (`WindService`), 64 blocks out and as far as 85% of the projection's far plane (the
+  render distance times the square root of 2: past it they'd be cut off), the sky flashing for those within 160, each
+  with thunder (`Sounds.THUNDER`, no attenuation, from its way, delayed at the speed of sound, quieter and lower far
+  off). That thunder takes the background thunder's place (`WeatherHandler` leaves `ThunderEvent`s unplayed while
+  `LightningHandler.takesThunder()`). The game's bolts, found in `World.weatherEffects` each tick, are drawn as strikes
+  too, `MixinRenderLightningBolt` leaving out vanilla's; their seed (`boltVertex`) is each client's own in 1.12.2.
+- Drawn by `LightningRenderer` at `RenderWorldLastEvent`: ribbons facing the camera (`shaders/lightning.vert`,
+  `lightning_channel.frag`, white core) and the cloud lit around each strike (`lightning_glow.frag`, a 128 noise
+  texture), added (`ONE, ONE`), depth tested less-or-equal without writing, faded by `GL_FOG_END` (`Strikes.visibility`).
+  26.x's one shader with a define is two programs here. Not 26.x's clouds lit from inside (1.12.2 has its own clouds),
+  nor its shader-pack path: under an OptiFine shader pack (`ShaderPackFeature.LIGHTNING`), without shaders, or with
+  Weather2, the game's bolts and the background thunder are as before. 1.12.2 has no Hide Lightning Flashes option.
+- `/dsweather lightning <ground|spider|sheet>` strikes ahead, whatever the weather.
+
 ## Fireflies
 - From the 26.x line (`effects/particles`, tested; `MoteFireFly` stays among the motes, whose package-private parts
   it shares): each flashes in one of three rhythms (`FireflyFlash`), dark most of

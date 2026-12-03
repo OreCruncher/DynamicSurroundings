@@ -10,6 +10,7 @@
   * Skeletons' bows have a sound of their own (`dsurround:bow.loose.skeleton`, the same recordings), to block or scale apart from the player's, as in the 26.x line
   * Bow shots keep their subtitles ("Arrow fired", "Skeleton shoots")
 * Rings on the water from players and mobs, as in the 26.x line (new options: Splash Rings, Bobbing Rings, both on): where one falls in, as it bobs at the surface, and a wake as it swims or wades
+* Branched lightning, as in the 26.x line (new option: Branched Lightning, on; needs shaders): thunderstorms flash with bolts to the ground, spider lightning crawling under the clouds and flashes in the cloud, mostly from upwind, each with its thunder heard from its way and later the farther it is (in place of the background thunder); the game's own bolts are drawn branched too. `/dsweather lightning ground|spider|sheet` strikes ahead
 * Beach waves, as in the 26.x line (new option: Beach Waves, on): foam lapping up the shores of oceans and large lakes, closer together, further up the beach and thicker as a storm builds
 * Boat wakes, as in the 26.x line (with the Bobbing Rings option): rings from boats, rocking or under way, and foam from the stern of a fast one
 * Waterfall rings, as in the 26.x line (new option: Waterfall Rings, on): rings spreading on still water where waterfalls land

@@ -33,6 +33,8 @@ import java.util.Locale;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import org.orecruncher.dsurround.effects.lightning.Strike;
+import org.orecruncher.dsurround.processing.LightningHandler;
 import org.orecruncher.dsurround.processing.WindowFrost;
 import org.orecruncher.dsurround.runtime.weather.Wind;
 import org.orecruncher.dsurround.runtime.weather.WindService;
@@ -65,6 +67,7 @@ public final class CommandDSWeather extends CommandBase {
 	private static final String SPEED = "speed";
 	private static final String DIRECTION = "direction";
 	private static final String FROST = "frost";
+	private static final String LIGHTNING = "lightning";
 	// A full storm's wind is 100: thunderstorms and dust storms blow harder
 	private static final int MAX_WIND_PERCENT = 300;
 
@@ -79,6 +82,7 @@ public final class CommandDSWeather extends CommandBase {
 	public String getUsage(@Nonnull final ICommandSender sender) {
 		return "/" + COMMAND + " wind [speed 0-" + MAX_WIND_PERCENT + " | direction <0-360|"
 				+ String.join("|", Wind.compassPoints()) + "> | clear] | /" + COMMAND + " frost [0-100 | clear] | /"
+				+ COMMAND + " lightning <ground|spider|sheet> | /"
 				+ COMMAND + " clear";
 	}
 
@@ -114,6 +118,13 @@ public final class CommandDSWeather extends CommandBase {
 			final int percent = parseInt(args[1], 0, 100);
 			WindowFrost.setForced(percent / 100F);
 			message = Localization.format("dsurround.msg.dsweather.frost", percent);
+		} else if (args.length == 2 && LIGHTNING.equalsIgnoreCase(args[0])) {
+			final Strike.Kind kind = strikeKind(args[1]);
+			if (kind == null)
+				throw new WrongUsageException(getUsage(sender));
+			message = LightningHandler.strikeNow(kind)
+					? Localization.format("dsurround.msg.dsweather.lightning", kind.name().toLowerCase(Locale.ROOT))
+					: Localization.format("dsurround.msg.dsweather.lightning.off");
 		} else if (args.length == 1 && WIND.equalsIgnoreCase(args[0])) {
 			message = status(wind);
 		} else if (args.length == 2 && WIND.equalsIgnoreCase(args[0]) && CLEAR.equalsIgnoreCase(args[1])) {
@@ -164,13 +175,23 @@ public final class CommandDSWeather extends CommandBase {
 	public List<String> getTabCompletions(@Nonnull final MinecraftServer server, @Nonnull final ICommandSender sender,
 			@Nonnull final String[] args, @Nullable final BlockPos targetPos) {
 		if (args.length == 1)
-			return getListOfStringsMatchingLastWord(args, WIND, FROST, CLEAR);
+			return getListOfStringsMatchingLastWord(args, WIND, FROST, LIGHTNING, CLEAR);
 		if (args.length == 2 && FROST.equalsIgnoreCase(args[0]))
 			return getListOfStringsMatchingLastWord(args, CLEAR);
 		if (args.length == 2 && WIND.equalsIgnoreCase(args[0]))
 			return getListOfStringsMatchingLastWord(args, SPEED, DIRECTION, CLEAR);
+		if (args.length == 2 && LIGHTNING.equalsIgnoreCase(args[0]))
+			return getListOfStringsMatchingLastWord(args, "ground", "spider", "sheet");
 		if (args.length == 3 && WIND.equalsIgnoreCase(args[0]) && DIRECTION.equalsIgnoreCase(args[1]))
 			return getListOfStringsMatchingLastWord(args, new ArrayList<>(Wind.compassPoints()));
 		return Collections.emptyList();
+	}
+
+	@Nullable
+	private static Strike.Kind strikeKind(@Nonnull final String name) {
+		for (final Strike.Kind kind : Strike.Kind.values())
+			if (kind.name().equalsIgnoreCase(name))
+				return kind;
+		return null;
 	}
 }

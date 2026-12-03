@@ -36,6 +36,8 @@ public final class Shaders {
 	public static final ShaderProgram AURORA_COMPOSITE;
 	public static final ShaderProgram DROPS;
 	public static final ShaderProgram FROST;
+	public static final ShaderProgram LIGHTNING_CHANNEL;
+	public static final ShaderProgram LIGHTNING_GLOW;
 	public static final ShaderProgram POINT_LIGHT;
 	public static final ShaderProgram SOFT_PARTICLE;
 
@@ -51,6 +53,10 @@ public final class Shaders {
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/drops.frag"));
 		FROST = register("Window Frost", new ResourceLocation(ModInfo.MOD_ID, "shaders/frost.vert"),
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/frost.frag"));
+		LIGHTNING_CHANNEL = register("Lightning", new ResourceLocation(ModInfo.MOD_ID, "shaders/lightning.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/lightning_channel.frag"));
+		LIGHTNING_GLOW = register("Lightning Cloud Glow", new ResourceLocation(ModInfo.MOD_ID, "shaders/lightning.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/lightning_glow.frag"));
 		POINT_LIGHT = register("Point Lights", new ResourceLocation(ModInfo.MOD_ID, "shaders/point_light.vert"),
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/point_light.frag"));
 		SOFT_PARTICLE = register("Soft Particles", new ResourceLocation(ModInfo.MOD_ID, "shaders/soft_particle.vert"),

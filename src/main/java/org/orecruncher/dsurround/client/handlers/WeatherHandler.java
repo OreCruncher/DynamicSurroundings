@@ -35,6 +35,7 @@ import org.orecruncher.dsurround.client.weather.RainSurfaceTally;
 import org.orecruncher.dsurround.client.weather.Weather;
 import org.orecruncher.dsurround.event.DiagnosticEvent;
 import org.orecruncher.dsurround.event.ThunderEvent;
+import org.orecruncher.dsurround.processing.LightningHandler;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
@@ -70,6 +71,9 @@ public class WeatherHandler extends EffectHandlerBase {
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public void onThunderEvent(@Nonnull final ThunderEvent event) {
 		if (!ModOptions.rain.allowBackgroundThunder || EnvironState.getDimensionId() != event.dimId)
+			return;
+		// The sky's lightning plays the storm's thunder, each with its strike
+		if (LightningHandler.takesThunder())
 			return;
 
 		final SoundInstance thunder = Sounds.THUNDER.createSoundAt(event.location)

@@ -193,6 +193,12 @@ public final class ModOptions {
 		@Comment("0: original round, 1: darker round, 2: square, 3: pixelated")
 		public static int rainRippleStyle = 3;
 
+		@Option("Branched Lightning")
+		@DefaultValue("true")
+		@LangKey(rain.PREFIX + ".EnableLightning")
+		@Comment("Enable/disable lightning in the sky of a thunderstorm (bolts, spider lightning, flashes in the cloud) with its thunder, and the game's bolts drawn branched; needs shaders, and its thunder takes the place of the background thunder")
+		public static boolean enableLightning = true;
+
 		@Option("Enable Background Thunder")
 		@DefaultValue("true")
 		@LangKey(rain.PREFIX + ".EnableThunder")

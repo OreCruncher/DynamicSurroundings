@@ -62,6 +62,8 @@ dsurround.msg.dsweather.frost.status.set=Window frost: %1$s%%, set by /dsweather
 dsurround.msg.dsweather.frost=Window frost set to %1$s%%. /dsweather frost clear goes back to the weather's.
 dsurround.msg.dsweather.frost.clear=Window frost follows the weather again
 dsurround.msg.dsweather.frost.clear.notset=No window frost was set: it follows the weather
+dsurround.msg.dsweather.lightning=A %1$s strike ahead
+dsurround.msg.dsweather.lightning.off=Branched lightning is off (or can't be drawn here)
 dsurround.msg.dsweather.clear=The wind and the window frost follow the weather again
 
 # Version checking strings
@@ -103,6 +105,8 @@ dsurround.cfg.rain.RainVolume=Rain Sound Level
 dsurround.cfg.rain.RainVolume.tooltip=Volume scale factor to apply to rain sound level to adjust
 dsurround.cfg.rain.VanillaRain=Use Vanilla Algorithms
 dsurround.cfg.rain.VanillaRain.tooltip=Let Vanilla handle rain intensity and time windows
+dsurround.cfg.rain.EnableLightning=Branched Lightning
+dsurround.cfg.rain.EnableLightning.tooltip=Enable/disable lightning in the sky of a thunderstorm (bolts, spider lightning, flashes in the cloud) with its thunder, and the game's bolts drawn branched; needs shaders, and its thunder takes the place of the background thunder
 dsurround.cfg.rain.EnableThunder=Background Thunder
 dsurround.cfg.rain.EnableThunder.tooltip=Allow background thunder when storming
 dsurround.cfg.rain.ThunderThreshold=Rain Intensity for Background Thunder

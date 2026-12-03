@@ -46,7 +46,11 @@ public enum ShaderPackFeature {
 	FOG("Fog processing", "fog.enableFogProcessing"),
 	PARTICLE_WEATHER("Particle weather", "rain.particleWeather"),
 	WINDOW_FROST("Window frost", "rain.windowFrost"),
-	POINT_LIGHTS("Firefly lights", "effects.enableFireflyLight");
+	POINT_LIGHTS("Firefly lights", "effects.enableFireflyLight"),
+	/**
+	 * The pack draws the world to targets of its own; the game's own bolts are drawn instead
+	 */
+	LIGHTNING("Branched lightning", "rain.enableLightning");
 
 	private final String feature;
 	private final String option;
