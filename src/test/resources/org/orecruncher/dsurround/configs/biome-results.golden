@@ -110,6 +110,7 @@ Biome [Desert/minecraft:desert] (2):
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -123,12 +124,14 @@ Biome [Desert/minecraft:desert] (2):
 +   Desert
 +   Coyote
 +   Raptors
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 Biome [DesertHills/minecraft:desert_hills] (17):
 + <DRY HILLS HOT SANDY>
 + temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:255,g:234,b:151]
 + sounds [
 +   dsurround:wind(), v:0.2, p:1.5, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -142,6 +145,7 @@ Biome [DesertHills/minecraft:desert_hills] (17):
 +   Desert
 +   Coyote
 +   Raptors
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 Biome [Extreme Hills/minecraft:extreme_hills] (3):
 + <HILLS MOUNTAIN>
 + temp: 0.2 (mild) rain: 0.3 PRECIPITATION
@@ -287,9 +291,11 @@ Biome [Ice Plains/minecraft:ice_flats] (12):
 + sounds [
 +   dsurround:wind.arctic(), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:snowspout (chance 0.03, when def.isFairDay())
 + comments:
 +   Arctic wind
 +   Display aurora
++   Snowspouts on clear days: whirls of powder snow over snowy plains and frozen lakes
 Biome [Ice Mountains/minecraft:ice_mountains] (13):
 + <COLD MOUNTAIN SNOWY>
 + temp: 0.0 (cool) rain: 0.5 PRECIPITATION AURORA
@@ -367,6 +373,7 @@ Biome [Mesa/minecraft:mesa] (37):
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -383,12 +390,14 @@ Biome [Mesa/minecraft:mesa] (37):
 +   Crow
 +   Raptors
 +   Mesa dust color specific override
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 Biome [Mesa Plateau/minecraft:mesa_clear_rock] (39):
 + <DRY MESA SANDY>
 + temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47]
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -405,12 +414,14 @@ Biome [Mesa Plateau/minecraft:mesa_clear_rock] (39):
 +   Crow
 +   Raptors
 +   Mesa dust color specific override
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 Biome [Mesa Plateau F/minecraft:mesa_rock] (38):
 + <DRY MESA SANDY SPARSE>
 + temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47]
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -427,6 +438,7 @@ Biome [Mesa Plateau F/minecraft:mesa_rock] (38):
 +   Crow
 +   Raptors
 +   Mesa dust color specific override
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 Biome [MushroomIsland/minecraft:mushroom_island] (14):
 + <MUSHROOM RARE>
 + temp: 0.9 (mild) rain: 1.0 PRECIPITATION
@@ -525,6 +537,7 @@ Biome [Desert M/minecraft:mutated_desert] (130):
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -538,6 +551,7 @@ Biome [Desert M/minecraft:mutated_desert] (130):
 +   Desert
 +   Coyote
 +   Raptors
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 Biome [Extreme Hills M/minecraft:mutated_extreme_hills] (131):
 + <MOUNTAIN RARE SPARSE>
 + temp: 0.2 (mild) rain: 0.3 PRECIPITATION
@@ -616,6 +630,7 @@ Biome [Ice Plains Spikes/minecraft:mutated_ice_flats] (140):
 + sounds [
 +   dsurround:wind.arctic(), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:snowspout (chance 0.03, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:owl(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -624,6 +639,7 @@ Biome [Ice Plains Spikes/minecraft:mutated_ice_flats] (140):
 +   Arctic wind
 +   Owl
 +   Display aurora
++   Snowspouts on clear days: whirls of powder snow over snowy plains and frozen lakes
 Biome [Jungle M/minecraft:mutated_jungle] (149):
 + <DENSE HOT JUNGLE MOUNTAIN RARE WET>
 + temp: 0.95 (mild) rain: 0.9 PRECIPITATION
@@ -664,6 +680,7 @@ Biome [Mesa (Bryce)/minecraft:mutated_mesa] (165):
 + sounds [
 +   dsurround:wind(), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -675,6 +692,7 @@ Biome [Mesa (Bryce)/minecraft:mutated_mesa] (165):
 +   Coyote
 +   Raptors
 +   Mesa dust color specific override
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 Biome [Mesa Plateau M/minecraft:mutated_mesa_clear_rock] (167):
 + <DRY HOT MOUNTAIN RARE SPARSE>
 + temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47]
@@ -841,6 +859,7 @@ Biome [Savanna M/minecraft:mutated_savanna] (163):
 +   dsurround:savanna.night(diurnal.isNight), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -853,6 +872,7 @@ Biome [Savanna M/minecraft:mutated_savanna] (163):
 +   > Sound Reset
 +   Coyote
 +   Raptors
++   Dust devils on clear days, from the savanna's patches of coarse dirt
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
 + <DRY HILLS HOT RARE SAVANNA SPARSE>
@@ -862,6 +882,7 @@ Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
 +   dsurround:savanna.night(diurnal.isNight), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
@@ -876,6 +897,7 @@ Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
 +   Insect buzz
 +   Coyote
 +   Raptors
++   Dust devils on clear days, from the savanna's patches of coarse dirt
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Swampland M/minecraft:mutated_swampland] (134):
 + <HILLS RARE SWAMP WET>
@@ -1109,6 +1131,7 @@ Biome [Savanna/minecraft:savanna] (35):
 +   dsurround:savanna.night(diurnal.isNight), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:bison(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -1126,6 +1149,7 @@ Biome [Savanna/minecraft:savanna] (35):
 +   Insect buzz
 +   Coyote
 +   Raptors
++   Dust devils on clear days, from the savanna's patches of coarse dirt
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Savanna Plateau/minecraft:savanna_rock] (36):
 + <HOT PLAINS RARE SAVANNA SPARSE>
@@ -1135,6 +1159,7 @@ Biome [Savanna Plateau/minecraft:savanna_rock] (36):
 +   dsurround:savanna.night(diurnal.isNight), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:bison(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -1152,6 +1177,7 @@ Biome [Savanna Plateau/minecraft:savanna_rock] (36):
 +   Insect buzz
 +   Coyote
 +   Raptors
++   Dust devils on clear days, from the savanna's patches of coarse dirt
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [The End/minecraft:sky] (9):
 + <COLD DRY END>
@@ -1534,6 +1560,7 @@ Biome [Desert/minecraft:desert] (2):
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -1547,6 +1574,7 @@ Biome [Desert/minecraft:desert] (2):
 +   Desert
 +   Coyote
 +   Raptors
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 +   Always display aurora
 Biome [DesertHills/minecraft:desert_hills] (17):
 + <DRY HILLS HOT SANDY>
@@ -1554,6 +1582,7 @@ Biome [DesertHills/minecraft:desert_hills] (17):
 + sounds [
 +   dsurround:wind(), v:0.2, p:1.5, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -1567,6 +1596,7 @@ Biome [DesertHills/minecraft:desert_hills] (17):
 +   Desert
 +   Coyote
 +   Raptors
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 +   Always display aurora
 Biome [Extreme Hills/minecraft:extreme_hills] (3):
 + <HILLS MOUNTAIN>
@@ -1720,9 +1750,11 @@ Biome [Ice Plains/minecraft:ice_flats] (12):
 + sounds [
 +   dsurround:wind.arctic(), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:snowspout (chance 0.03, when def.isFairDay())
 + comments:
 +   Arctic wind
 +   Display aurora
++   Snowspouts on clear days: whirls of powder snow over snowy plains and frozen lakes
 +   Always display aurora
 Biome [Ice Mountains/minecraft:ice_mountains] (13):
 + <COLD MOUNTAIN SNOWY>
@@ -1805,6 +1837,7 @@ Biome [Mesa/minecraft:mesa] (37):
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -1821,6 +1854,7 @@ Biome [Mesa/minecraft:mesa] (37):
 +   Crow
 +   Raptors
 +   Mesa dust color specific override
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 +   Always display aurora
 Biome [Mesa Plateau/minecraft:mesa_clear_rock] (39):
 + <DRY MESA SANDY>
@@ -1828,6 +1862,7 @@ Biome [Mesa Plateau/minecraft:mesa_clear_rock] (39):
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -1844,6 +1879,7 @@ Biome [Mesa Plateau/minecraft:mesa_clear_rock] (39):
 +   Crow
 +   Raptors
 +   Mesa dust color specific override
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 +   Always display aurora
 Biome [Mesa Plateau F/minecraft:mesa_rock] (38):
 + <DRY MESA SANDY SPARSE>
@@ -1851,6 +1887,7 @@ Biome [Mesa Plateau F/minecraft:mesa_rock] (38):
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -1867,6 +1904,7 @@ Biome [Mesa Plateau F/minecraft:mesa_rock] (38):
 +   Crow
 +   Raptors
 +   Mesa dust color specific override
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 +   Always display aurora
 Biome [MushroomIsland/minecraft:mushroom_island] (14):
 + <MUSHROOM RARE>
@@ -1970,6 +2008,7 @@ Biome [Desert M/minecraft:mutated_desert] (130):
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -1983,6 +2022,7 @@ Biome [Desert M/minecraft:mutated_desert] (130):
 +   Desert
 +   Coyote
 +   Raptors
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 +   Always display aurora
 Biome [Extreme Hills M/minecraft:mutated_extreme_hills] (131):
 + <MOUNTAIN RARE SPARSE>
@@ -2065,6 +2105,7 @@ Biome [Ice Plains Spikes/minecraft:mutated_ice_flats] (140):
 + sounds [
 +   dsurround:wind.arctic(), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:snowspout (chance 0.03, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:owl(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -2073,6 +2114,7 @@ Biome [Ice Plains Spikes/minecraft:mutated_ice_flats] (140):
 +   Arctic wind
 +   Owl
 +   Display aurora
++   Snowspouts on clear days: whirls of powder snow over snowy plains and frozen lakes
 +   Always display aurora
 Biome [Jungle M/minecraft:mutated_jungle] (149):
 + <DENSE HOT JUNGLE MOUNTAIN RARE WET>
@@ -2116,6 +2158,7 @@ Biome [Mesa (Bryce)/minecraft:mutated_mesa] (165):
 + sounds [
 +   dsurround:wind(), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -2127,6 +2170,7 @@ Biome [Mesa (Bryce)/minecraft:mutated_mesa] (165):
 +   Coyote
 +   Raptors
 +   Mesa dust color specific override
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 +   Always display aurora
 Biome [Mesa Plateau M/minecraft:mutated_mesa_clear_rock] (167):
 + <DRY HOT MOUNTAIN RARE SPARSE>
@@ -2300,6 +2344,7 @@ Biome [Savanna M/minecraft:mutated_savanna] (163):
 +   dsurround:savanna.night(diurnal.isNight), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -2312,6 +2357,7 @@ Biome [Savanna M/minecraft:mutated_savanna] (163):
 +   > Sound Reset
 +   Coyote
 +   Raptors
++   Dust devils on clear days, from the savanna's patches of coarse dirt
 +   Always display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
@@ -2322,6 +2368,7 @@ Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
 +   dsurround:savanna.night(diurnal.isNight), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
@@ -2336,6 +2383,7 @@ Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
 +   Insect buzz
 +   Coyote
 +   Raptors
++   Dust devils on clear days, from the savanna's patches of coarse dirt
 +   Always display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Swampland M/minecraft:mutated_swampland] (134):
@@ -2579,6 +2627,7 @@ Biome [Savanna/minecraft:savanna] (35):
 +   dsurround:savanna.night(diurnal.isNight), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:bison(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -2596,6 +2645,7 @@ Biome [Savanna/minecraft:savanna] (35):
 +   Insect buzz
 +   Coyote
 +   Raptors
++   Dust devils on clear days, from the savanna's patches of coarse dirt
 +   Always display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Savanna Plateau/minecraft:savanna_rock] (36):
@@ -2606,6 +2656,7 @@ Biome [Savanna Plateau/minecraft:savanna_rock] (36):
 +   dsurround:savanna.night(diurnal.isNight), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:bison(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -2623,6 +2674,7 @@ Biome [Savanna Plateau/minecraft:savanna_rock] (36):
 +   Insect buzz
 +   Coyote
 +   Raptors
++   Dust devils on clear days, from the savanna's patches of coarse dirt
 +   Always display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [The End/minecraft:sky] (9):
@@ -3027,6 +3079,7 @@ Biome [Desert/minecraft:desert] (2):
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -3040,6 +3093,7 @@ Biome [Desert/minecraft:desert] (2):
 +   Desert
 +   Coyote
 +   Raptors
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 +   Turns off dust effects for all biomes
 Biome [DesertHills/minecraft:desert_hills] (17):
 + <DRY HILLS HOT SANDY>
@@ -3047,6 +3101,7 @@ Biome [DesertHills/minecraft:desert_hills] (17):
 + sounds [
 +   dsurround:wind(), v:0.2, p:1.5, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -3060,6 +3115,7 @@ Biome [DesertHills/minecraft:desert_hills] (17):
 +   Desert
 +   Coyote
 +   Raptors
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 +   Turns off dust effects for all biomes
 Biome [Extreme Hills/minecraft:extreme_hills] (3):
 + <HILLS MOUNTAIN>
@@ -3213,9 +3269,11 @@ Biome [Ice Plains/minecraft:ice_flats] (12):
 + sounds [
 +   dsurround:wind.arctic(), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:snowspout (chance 0.03, when def.isFairDay())
 + comments:
 +   Arctic wind
 +   Display aurora
++   Snowspouts on clear days: whirls of powder snow over snowy plains and frozen lakes
 +   Turns off dust effects for all biomes
 Biome [Ice Mountains/minecraft:ice_mountains] (13):
 + <COLD MOUNTAIN SNOWY>
@@ -3298,6 +3356,7 @@ Biome [Mesa/minecraft:mesa] (37):
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -3314,6 +3373,7 @@ Biome [Mesa/minecraft:mesa] (37):
 +   Crow
 +   Raptors
 +   Mesa dust color specific override
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 +   Turns off dust effects for all biomes
 Biome [Mesa Plateau/minecraft:mesa_clear_rock] (39):
 + <DRY MESA SANDY>
@@ -3321,6 +3381,7 @@ Biome [Mesa Plateau/minecraft:mesa_clear_rock] (39):
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -3337,6 +3398,7 @@ Biome [Mesa Plateau/minecraft:mesa_clear_rock] (39):
 +   Crow
 +   Raptors
 +   Mesa dust color specific override
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 +   Turns off dust effects for all biomes
 Biome [Mesa Plateau F/minecraft:mesa_rock] (38):
 + <DRY MESA SANDY SPARSE>
@@ -3344,6 +3406,7 @@ Biome [Mesa Plateau F/minecraft:mesa_rock] (38):
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -3360,6 +3423,7 @@ Biome [Mesa Plateau F/minecraft:mesa_rock] (38):
 +   Crow
 +   Raptors
 +   Mesa dust color specific override
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 +   Turns off dust effects for all biomes
 Biome [MushroomIsland/minecraft:mushroom_island] (14):
 + <MUSHROOM RARE>
@@ -3463,6 +3527,7 @@ Biome [Desert M/minecraft:mutated_desert] (130):
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -3476,6 +3541,7 @@ Biome [Desert M/minecraft:mutated_desert] (130):
 +   Desert
 +   Coyote
 +   Raptors
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 +   Turns off dust effects for all biomes
 Biome [Extreme Hills M/minecraft:mutated_extreme_hills] (131):
 + <MOUNTAIN RARE SPARSE>
@@ -3558,6 +3624,7 @@ Biome [Ice Plains Spikes/minecraft:mutated_ice_flats] (140):
 + sounds [
 +   dsurround:wind.arctic(), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:snowspout (chance 0.03, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:owl(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -3566,6 +3633,7 @@ Biome [Ice Plains Spikes/minecraft:mutated_ice_flats] (140):
 +   Arctic wind
 +   Owl
 +   Display aurora
++   Snowspouts on clear days: whirls of powder snow over snowy plains and frozen lakes
 +   Turns off dust effects for all biomes
 Biome [Jungle M/minecraft:mutated_jungle] (149):
 + <DENSE HOT JUNGLE MOUNTAIN RARE WET>
@@ -3609,6 +3677,7 @@ Biome [Mesa (Bryce)/minecraft:mutated_mesa] (165):
 + sounds [
 +   dsurround:wind(), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -3620,6 +3689,7 @@ Biome [Mesa (Bryce)/minecraft:mutated_mesa] (165):
 +   Coyote
 +   Raptors
 +   Mesa dust color specific override
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 +   Turns off dust effects for all biomes
 Biome [Mesa Plateau M/minecraft:mutated_mesa_clear_rock] (167):
 + <DRY HOT MOUNTAIN RARE SPARSE>
@@ -3793,6 +3863,7 @@ Biome [Savanna M/minecraft:mutated_savanna] (163):
 +   dsurround:savanna.night(diurnal.isNight), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -3805,6 +3876,7 @@ Biome [Savanna M/minecraft:mutated_savanna] (163):
 +   > Sound Reset
 +   Coyote
 +   Raptors
++   Dust devils on clear days, from the savanna's patches of coarse dirt
 +   Turns off dust effects for all biomes
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
@@ -3815,6 +3887,7 @@ Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
 +   dsurround:savanna.night(diurnal.isNight), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
@@ -3829,6 +3902,7 @@ Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
 +   Insect buzz
 +   Coyote
 +   Raptors
++   Dust devils on clear days, from the savanna's patches of coarse dirt
 +   Turns off dust effects for all biomes
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Swampland M/minecraft:mutated_swampland] (134):
@@ -4072,6 +4146,7 @@ Biome [Savanna/minecraft:savanna] (35):
 +   dsurround:savanna.night(diurnal.isNight), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:bison(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -4089,6 +4164,7 @@ Biome [Savanna/minecraft:savanna] (35):
 +   Insect buzz
 +   Coyote
 +   Raptors
++   Dust devils on clear days, from the savanna's patches of coarse dirt
 +   Turns off dust effects for all biomes
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Savanna Plateau/minecraft:savanna_rock] (36):
@@ -4099,6 +4175,7 @@ Biome [Savanna Plateau/minecraft:savanna_rock] (36):
 +   dsurround:savanna.night(diurnal.isNight), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:bison(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -4116,6 +4193,7 @@ Biome [Savanna Plateau/minecraft:savanna_rock] (36):
 +   Insect buzz
 +   Coyote
 +   Raptors
++   Dust devils on clear days, from the savanna's patches of coarse dirt
 +   Turns off dust effects for all biomes
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [The End/minecraft:sky] (9):
@@ -4515,6 +4593,7 @@ Biome [Desert/minecraft:desert] (2):
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -4528,12 +4607,14 @@ Biome [Desert/minecraft:desert] (2):
 +   Desert
 +   Coyote
 +   Raptors
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 Biome [DesertHills/minecraft:desert_hills] (17):
 + <DRY HILLS HOT SANDY>
 + temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:255,g:234,b:151]
 + sounds [
 +   dsurround:wind(), v:0.2, p:1.5, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -4547,6 +4628,7 @@ Biome [DesertHills/minecraft:desert_hills] (17):
 +   Desert
 +   Coyote
 +   Raptors
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 Biome [Extreme Hills/minecraft:extreme_hills] (3):
 + <HILLS MOUNTAIN>
 + temp: 0.2 (mild) rain: 0.3 PRECIPITATION
@@ -4692,9 +4774,11 @@ Biome [Ice Plains/minecraft:ice_flats] (12):
 + sounds [
 +   dsurround:wind.arctic(), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:snowspout (chance 0.03, when def.isFairDay())
 + comments:
 +   Arctic wind
 +   Display aurora
++   Snowspouts on clear days: whirls of powder snow over snowy plains and frozen lakes
 Biome [Ice Mountains/minecraft:ice_mountains] (13):
 + <COLD MOUNTAIN SNOWY>
 + temp: 0.0 (cool) rain: 0.5 PRECIPITATION AURORA
@@ -4772,6 +4856,7 @@ Biome [Mesa/minecraft:mesa] (37):
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -4788,12 +4873,14 @@ Biome [Mesa/minecraft:mesa] (37):
 +   Crow
 +   Raptors
 +   Mesa dust color specific override
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 Biome [Mesa Plateau/minecraft:mesa_clear_rock] (39):
 + <DRY MESA SANDY>
 + temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47]
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -4810,12 +4897,14 @@ Biome [Mesa Plateau/minecraft:mesa_clear_rock] (39):
 +   Crow
 +   Raptors
 +   Mesa dust color specific override
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 Biome [Mesa Plateau F/minecraft:mesa_rock] (38):
 + <DRY MESA SANDY SPARSE>
 + temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47]
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -4832,6 +4921,7 @@ Biome [Mesa Plateau F/minecraft:mesa_rock] (38):
 +   Crow
 +   Raptors
 +   Mesa dust color specific override
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 Biome [MushroomIsland/minecraft:mushroom_island] (14):
 + <MUSHROOM RARE>
 + temp: 0.9 (mild) rain: 1.0 PRECIPITATION
@@ -4930,6 +5020,7 @@ Biome [Desert M/minecraft:mutated_desert] (130):
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -4943,6 +5034,7 @@ Biome [Desert M/minecraft:mutated_desert] (130):
 +   Desert
 +   Coyote
 +   Raptors
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 Biome [Extreme Hills M/minecraft:mutated_extreme_hills] (131):
 + <MOUNTAIN RARE SPARSE>
 + temp: 0.2 (mild) rain: 0.3 PRECIPITATION
@@ -5021,6 +5113,7 @@ Biome [Ice Plains Spikes/minecraft:mutated_ice_flats] (140):
 + sounds [
 +   dsurround:wind.arctic(), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:snowspout (chance 0.03, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:owl(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -5029,6 +5122,7 @@ Biome [Ice Plains Spikes/minecraft:mutated_ice_flats] (140):
 +   Arctic wind
 +   Owl
 +   Display aurora
++   Snowspouts on clear days: whirls of powder snow over snowy plains and frozen lakes
 Biome [Jungle M/minecraft:mutated_jungle] (149):
 + <DENSE HOT JUNGLE MOUNTAIN RARE WET>
 + temp: 0.95 (mild) rain: 0.9 PRECIPITATION
@@ -5069,6 +5163,7 @@ Biome [Mesa (Bryce)/minecraft:mutated_mesa] (165):
 + sounds [
 +   dsurround:wind(), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.06, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -5080,6 +5175,7 @@ Biome [Mesa (Bryce)/minecraft:mutated_mesa] (165):
 +   Coyote
 +   Raptors
 +   Mesa dust color specific override
++   Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt
 Biome [Mesa Plateau M/minecraft:mutated_mesa_clear_rock] (167):
 + <DRY HOT MOUNTAIN RARE SPARSE>
 + temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47]
@@ -5246,6 +5342,7 @@ Biome [Savanna M/minecraft:mutated_savanna] (163):
 +   dsurround:savanna.night(diurnal.isNight), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -5258,6 +5355,7 @@ Biome [Savanna M/minecraft:mutated_savanna] (163):
 +   > Sound Reset
 +   Coyote
 +   Raptors
++   Dust devils on clear days, from the savanna's patches of coarse dirt
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
 + <DRY HILLS HOT RARE SAVANNA SPARSE>
@@ -5267,6 +5365,7 @@ Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
 +   dsurround:savanna.night(diurnal.isNight), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
@@ -5281,6 +5380,7 @@ Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
 +   Insect buzz
 +   Coyote
 +   Raptors
++   Dust devils on clear days, from the savanna's patches of coarse dirt
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Swampland M/minecraft:mutated_swampland] (134):
 + <HILLS RARE SWAMP WET>
@@ -5514,6 +5614,7 @@ Biome [Savanna/minecraft:savanna] (35):
 +   dsurround:savanna.night(diurnal.isNight), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:bison(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -5531,6 +5632,7 @@ Biome [Savanna/minecraft:savanna] (35):
 +   Insect buzz
 +   Coyote
 +   Raptors
++   Dust devils on clear days, from the savanna's patches of coarse dirt
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Savanna Plateau/minecraft:savanna_rock] (36):
 + <HOT PLAINS RARE SAVANNA SPARSE>
@@ -5540,6 +5642,7 @@ Biome [Savanna Plateau/minecraft:savanna_rock] (36):
 +   dsurround:savanna.night(diurnal.isNight), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
++ actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
 + spot sound chance:250
 + spot sounds [
 +   dsurround:bison(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -5557,6 +5660,7 @@ Biome [Savanna Plateau/minecraft:savanna_rock] (36):
 +   Insect buzz
 +   Coyote
 +   Raptors
++   Dust devils on clear days, from the savanna's patches of coarse dirt
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [The End/minecraft:sky] (9):
 + <COLD DRY END>

@@ -127,8 +127,22 @@ public abstract class SoftPuffParticle {
     }
 
     private int readLight() {
-        // Lit as the open air around it, not as the water it may be passing (a waterfall's column is dark)
+        return this.lightAt();
+    }
+
+    /**
+     * The light it is lit by, as the game packs it (sky, block): the open air around it, not the water it may be
+     * passing (a waterfall's column is dark). A flame lights itself.
+     */
+    protected int lightAt() {
         return WaterLight.open(new BlockPos(this.x, this.y, this.z));
+    }
+
+    /**
+     * Ends it before its time (a lava drop landing)
+     */
+    protected void remove() {
+        this.removed = true;
     }
 
     /**

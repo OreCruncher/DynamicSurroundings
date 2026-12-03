@@ -24,7 +24,9 @@ import org.orecruncher.dsurround.config.ActorEntry;
 import org.orecruncher.dsurround.config.ActorKind;
 import org.orecruncher.dsurround.effects.actors.ActorPath;
 import org.orecruncher.dsurround.effects.actors.ActorSpawns;
+import org.orecruncher.dsurround.effects.actors.GroundVortex;
 import org.orecruncher.dsurround.effects.actors.IActor;
+import org.orecruncher.dsurround.effects.actors.VortexPath;
 import org.orecruncher.dsurround.effects.actors.WorldSeed;
 import org.orecruncher.dsurround.event.DiagnosticEvent;
 import org.orecruncher.dsurround.lib.mc.Mth;
@@ -206,6 +208,14 @@ public class WorldActorHandler extends EffectHandlerBase {
         super("World Actors");
         instance = this;
 
+        // A dust devil's dust is the biome's
+        this.types.put(ActorKind.DUST_DEVIL, new Type<>(VortexPath.DUST_DEVIL.maxLifetime(), vortex(VortexPath.DUST_DEVIL), soundOf("dust_devil"), () -> ModOptions.worldActorOptions.enableDustDevils, true,
+                (level, x, z) -> GroundVortex.canStart(GroundVortex.DUST_DEVIL, level, x, z), WorldActorHandler::heightmap,
+                (level, path, age, biome, sound) -> new GroundVortex(GroundVortex.DUST_DEVIL, path, age, BiomeUtil.getBiomeData(biome).getDustColor().rgb() & 0xFFFFFF, sound)));
+        this.types.put(ActorKind.SNOWSPOUT, new Type<>(VortexPath.SNOWSPOUT.maxLifetime(), vortex(VortexPath.SNOWSPOUT), soundOf("snowspout"), () -> ModOptions.worldActorOptions.enableSnowspouts, true,
+                (level, x, z) -> GroundVortex.canStart(GroundVortex.SNOWSPOUT, level, x, z), WorldActorHandler::heightmap,
+                (level, path, age, biome, sound) -> new GroundVortex(GroundVortex.SNOWSPOUT, path, age, GroundVortex.SNOW_COLOR, sound)));
+
         this.lifetimeSlots = ceilDiv(this.types.values().stream().mapToInt(t -> t.maxLifetime).max().orElse(0),
                 ActorSpawns.SLOT_TICKS);
     }
@@ -360,6 +370,10 @@ public class WorldActorHandler extends EffectHandlerBase {
     private static Biome biomeAt(Type<?> type, World level, double x, double z) {
         int bx = Mth.floor(x), bz = Mth.floor(z);
         return level.getBiome(new BlockPos(bx, type.ground.y(level, bx, bz), bz));
+    }
+
+    private static PathMaker<VortexPath> vortex(VortexPath.Shape shape) {
+        return (x, z, seed, wind) -> VortexPath.of(shape, x, z, seed, wind);
     }
 
     /**

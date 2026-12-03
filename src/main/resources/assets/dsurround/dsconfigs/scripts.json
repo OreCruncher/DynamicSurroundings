@@ -18,8 +18,8 @@
 		"_oceans": "Forge gives deep oceans OCEAN as well",
 		"isAnyOcean": "OCEAN",
 		"isOtherDimension": "NETHER || END",
-		"_arid": "The 26.x line's deserts and badlands: mesas, and sandy, hot, dry land that isn't a beach",
-		"isArid": "MESA || (SANDY && HOT && DRY && !BEACH)",
+		"_arid": "The 26.x line's deserts and badlands: mesas, and sandy, hot, dry land that isn't a beach; Forge types the Bryce mesa (mutated_mesa) only hot, dry and mountainous",
+		"isArid": "MESA || (SANDY && HOT && DRY && !BEACH) || biome.id == 'minecraft:mutated_mesa'",
 		"_haunted": "The 26.x line's SPOOKY && !UNDERGROUND: 1.12.2 has no underground biomes",
 		"isHaunted": "SPOOKY"
 	},

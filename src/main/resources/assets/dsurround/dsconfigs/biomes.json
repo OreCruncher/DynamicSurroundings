@@ -582,5 +582,38 @@
 		"_comment": "Mesa dust color specific override",
 		"dust": true,
 		"dustColor": "215,125,47"
+	},
+	{
+		"biomeSelector": "def.isArid() && !LUSH",
+		"_comment": "Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt",
+		"actors": [
+			{
+				"actor": "dsurround:dust_devil",
+				"conditions": "def.isFairDay()",
+				"chance": 0.06
+			}
+		]
+	},
+	{
+		"biomeSelector": "SAVANNA",
+		"_comment": "Dust devils on clear days, from the savanna's patches of coarse dirt",
+		"actors": [
+			{
+				"actor": "dsurround:dust_devil",
+				"conditions": "def.isFairDay()",
+				"chance": 0.1
+			}
+		]
+	},
+	{
+		"biomeSelector": "SNOWY && !(FOREST || MOUNTAIN || def.isAnyOcean() || RIVER || BEACH)",
+		"_comment": "Snowspouts on clear days: whirls of powder snow over snowy plains and frozen lakes",
+		"actors": [
+			{
+				"actor": "dsurround:snowspout",
+				"conditions": "def.isFairDay()",
+				"chance": 0.03
+			}
+		]
 	}
 ]

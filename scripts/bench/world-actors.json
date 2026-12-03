@@ -1,0 +1,25 @@
+{
+  "_comment": "World actors (the 26.x line's): each summoned ahead with a fixed seed as the warm-up starts, so it has grown by the time recording does; the same scene with world actors off, for what they cost",
+  "world": "bench-actors",
+  "seed": 20261203,
+  "setup": ["gamerule doDaylightCycle false", "time set 6000", "gamerule doWeatherCycle false",
+            "gamerule doMobSpawning false", "weather clear 999999"],
+  "warmup": 15,
+  "record": 20,
+  "repeats": 1,
+  "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},
+  "screenshots": true,
+  "scenes": {
+    "actors-desert": {"biome": "minecraft:desert", "pitch": -12, "profile": "general",
+                      "commands": ["dsweather wind speed 40"],
+                      "settledCommands": ["dsactor dust_devil 20261203"]},
+    "actors-ice": {"biome": "minecraft:ice_flats", "pitch": -12, "profile": "general",
+                   "commands": ["dsweather wind speed 40"],
+                   "settledCommands": ["dsactor snowspout 20261203"]}
+  },
+  "runs": [
+    {"label": "dust-devil", "scene": "actors-desert", "settings": {}},
+    {"label": "dust-devil-off", "scene": "actors-desert", "settings": {"worldActorOptions.enableWorldActors": false}},
+    {"label": "snowspout", "scene": "actors-ice", "settings": {}}
+  ]
+}
