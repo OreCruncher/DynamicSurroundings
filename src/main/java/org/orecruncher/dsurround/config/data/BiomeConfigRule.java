@@ -44,4 +44,7 @@ public final class BiomeConfigRule {
     public Integer spotSoundChance = null;
     @SerializedName("acoustics")
     public List<AcousticConfig> acoustics = ImmutableList.of();
+    // World actors (dust devils and the like) the biome gives, as the 26.x line's biomes.json has them
+    @SerializedName("actors")
+    public List<ActorConfig> actors = ImmutableList.of();
 }

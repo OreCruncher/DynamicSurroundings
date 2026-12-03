@@ -65,6 +65,8 @@ public class ScriptCorpusTests {
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
+        // The shipped scripts.json's def. names, which shipped rules use
+        org.orecruncher.dsurround.testing.ShippedConfigs.defineScripts();
     }
 
     private static final String GOLDEN = "org/orecruncher/dsurround/scripts/";

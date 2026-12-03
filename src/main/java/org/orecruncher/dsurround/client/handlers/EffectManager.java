@@ -34,6 +34,7 @@ import javax.annotation.Nonnull;
 import org.orecruncher.dsurround.processing.BoatRingHandler;
 import org.orecruncher.dsurround.processing.GroundFogHandler;
 import org.orecruncher.dsurround.processing.LightningHandler;
+import org.orecruncher.dsurround.processing.WorldActorHandler;
 import org.orecruncher.dsurround.processing.ShoreWaveHandler;
 import org.orecruncher.dsurround.profiling.HandlerTicks;
 import org.orecruncher.dsurround.ModBase;
@@ -97,6 +98,7 @@ public class EffectManager {
 		register(new ShoreWaveHandler());
 		register(new LightningHandler());
 		register(new GroundFogHandler());
+		register(new WorldActorHandler());
 
 		// These two go last in order
 		register(SoundEffectHandler.INSTANCE);

@@ -30,8 +30,11 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.runtime.IConditionEvaluator;
+import org.orecruncher.dsurround.runtime.PlatformFunctions;
 import org.orecruncher.lib.scripting.ExecutionContext;
 import org.orecruncher.lib.scripting.IScriptLog;
 import org.orecruncher.lib.scripting.Script;
@@ -43,7 +46,7 @@ import org.orecruncher.lib.scripting.engine.ScriptDialect;
  * (lib/scripting) in its classic dialect: the language the configs and resource packs are written in, with the 26.x
  * line's additions. ScriptCorpusTests holds the names and the shipped scripts' answers to what the older engine gave.
  */
-public final class ExpressionEngine {
+public final class ExpressionEngine implements IConditionEvaluator {
 
 	private static ExpressionEngine instance;
 
@@ -67,6 +70,8 @@ public final class ExpressionEngine {
 		this.context.add(new PlayerVariables());
 		this.context.add(new SeasonVariables());
 		this.context.add(new WeatherVariables());
+		// platform.isModLoaded, platform.isCurrentDateInRangeOf (scripts.json's isHalloween), as the 26.x line's
+		this.context.configureScripting(new PlatformFunctions());
 	}
 
 	/**
@@ -141,8 +146,18 @@ public final class ExpressionEngine {
 	/**
 	 * Whether a script's conditions hold: a blank one does, a broken one doesn't
 	 */
+	@Override
 	public boolean check(@Nonnull final Script script) {
 		return this.context.check(script);
+	}
+
+	/**
+	 * A script's value (a number, a boolean, a string), or null if it doesn't work: a world actor's chance
+	 */
+	@Override
+	@Nullable
+	public Object eval(@Nonnull final Script script) {
+		return this.context.eval(script).orElse(null);
 	}
 
 	public boolean check(@Nonnull final String exp) {

@@ -74,6 +74,7 @@ public final class DimensionInfo implements IDimensionInfoEx {
 	protected boolean hasGroundFog = false;
 	protected boolean alwaysOutside = false;
 	protected boolean playBiomeSounds = true;
+	protected boolean worldActors = false;
 
 	public DimensionInfo() {
 		this.world = null;
@@ -92,6 +93,9 @@ public final class DimensionInfo implements IDimensionInfoEx {
 		this.skyHeight = world.getActualHeight();
 		this.cloudHeight = this.skyHeight;
 		this.spaceHeight = this.skyHeight + SPACE_HEIGHT_OFFSET;
+
+		// As the 26.x line: a dimension with sky light (the Nether's dimensions.json entry turns them on there)
+		this.worldActors = world.provider.hasSkyLight();
 
 		if (world.provider.isSurfaceWorld() && world.provider.hasSkyLight()) {
 			this.hasWeather = true;
@@ -138,6 +142,8 @@ public final class DimensionInfo implements IDimensionInfoEx {
 				this.hasGroundFog = entry.hasGroundFog;
 			if (entry.alwaysOutside != null)
 				this.alwaysOutside = entry.alwaysOutside;
+			if (entry.worldActors != null)
+				this.worldActors = entry.worldActors;
 
 			this.spaceHeight = this.skyHeight + SPACE_HEIGHT_OFFSET;
 		}
@@ -201,6 +207,11 @@ public final class DimensionInfo implements IDimensionInfoEx {
 	@Override
 	public boolean hasGroundFog() {
 		return this.hasGroundFog;
+	}
+
+	@Override
+	public boolean worldActors() {
+		return this.worldActors;
 	}
 
 	@Override

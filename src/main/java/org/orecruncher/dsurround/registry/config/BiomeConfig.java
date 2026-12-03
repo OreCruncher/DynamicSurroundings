@@ -26,6 +26,8 @@ package org.orecruncher.dsurround.registry.config;
 
 import java.util.List;
 
+import org.orecruncher.dsurround.config.data.ActorConfig;
+
 import com.google.common.collect.ImmutableList;
 import com.google.gson.annotations.SerializedName;
 
@@ -58,5 +60,7 @@ public final class BiomeConfig {
 	public Integer spotSoundChance = null;
 	@SerializedName("sounds")
 	public List<SoundConfig> sounds = ImmutableList.of();
+	// World actors the biome gives (biomes.json's actors); the old per-mod files have none
+	public transient List<ActorConfig> actors = ImmutableList.of();
 
 }

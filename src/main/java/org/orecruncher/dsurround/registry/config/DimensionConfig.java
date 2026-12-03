@@ -50,6 +50,9 @@ public class DimensionConfig {
 	public Boolean hasGroundFog = null;
 	@SerializedName("alwaysOutside")
 	public Boolean alwaysOutside = null;
+	// Whether world actors (dust devils and the like) appear in it; a dimension with sky light if not given
+	@SerializedName("worldActors")
+	public Boolean worldActors = null;
 
 	@Override
 	@Nonnull
@@ -77,6 +80,8 @@ public class DimensionConfig {
 			builder.append("hasGroundFog: ").append(this.hasGroundFog.booleanValue()).append(" ");
 		if (this.alwaysOutside != null)
 			builder.append("alwaysOutside: ").append(this.alwaysOutside.booleanValue()).append(" ");
+		if (this.worldActors != null)
+			builder.append("worldActors: ").append(this.worldActors.booleanValue()).append(" ");
 		return builder.toString();
 	}
 

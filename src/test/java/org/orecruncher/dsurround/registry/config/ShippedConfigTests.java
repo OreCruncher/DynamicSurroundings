@@ -83,8 +83,9 @@ import net.minecraft.util.SoundEvent;
 public class ShippedConfigTests {
 
 	static {
-		// The biome rules' scripts know the vanilla biomes by name
+		// The biome rules' scripts know the vanilla biomes by name, and the shipped scripts.json's def. names
 		Bootstrap.register();
+		org.orecruncher.dsurround.testing.ShippedConfigs.defineScripts();
 	}
 
 	private static final String OURS = "dsurround:";
@@ -464,6 +465,45 @@ public class ShippedConfigTests {
 		wrong.sound = "dsurround:thunder";
 		checkMapping(wrong, "test", problems);
 		assertEquals(1, problems.size(), problems.toString());
+	}
+
+	@Test
+	public void everyWorldActorIsKnownAndItsScriptsCompile() throws IOException {
+		final List<String> problems = new ArrayList<>();
+		for (final Map.Entry<String, ModConfiguration> cfg : configs().entrySet())
+			for (final BiomeConfig biome : cfg.getValue().biomes)
+				actors(biome, cfg.getKey(), problems);
+		assertNone(problems, "world actors that are unknown, with a chance outside 0 to 1, or scripts that don't compile (left out)");
+	}
+
+	@Test
+	public void aWrongWorldActorIsCaught() {
+		final BiomeConfig biome = new BiomeConfig();
+		biome.actors = new com.google.gson.Gson().fromJson("[{\"actor\": \"dsurround:tumbleweed\"},"
+				+ " {\"actor\": \"dsurround:dust_devil\", \"chance\": 2},"
+				+ " {\"actor\": \"dsurround:dust_devil\", \"conditions\": \"weather.isRainy()\"},"
+				+ " {\"actor\": \"dsurround:waterspout\", \"chance\": \"weather.isRaining() ? 0.06 : 0.01\"}]",
+				new com.google.gson.reflect.TypeToken<List<org.orecruncher.dsurround.config.data.ActorConfig>>() {
+				}.getType());
+		final List<String> problems = new ArrayList<>();
+		actors(biome, "test", problems);
+		assertEquals(3, problems.size(), problems.toString());
+	}
+
+	private static void actors(final BiomeConfig biome, final String where, final List<String> problems) {
+		for (final org.orecruncher.dsurround.config.data.ActorConfig actor : biome.actors) {
+			final String at = where + ": [" + biome.conditions + "]: ";
+			final String problem = actor.problem();
+			if (problem != null) {
+				problems.add(at + problem);
+				continue;
+			}
+			if (org.orecruncher.dsurround.config.ActorKind.byId(new net.minecraft.util.ResourceLocation(actor.actor)) == null)
+				problems.add(at + "unknown world actor " + actor.actor);
+			compiles(actor.conditions, at + actor.actor + "'s conditions", problems);
+			if (org.orecruncher.dsurround.config.data.ActorConfig.constant(actor.chance()) == null)
+				compiles(actor.chance(), at + actor.actor + "'s chance", problems);
+		}
 	}
 
 	@Test

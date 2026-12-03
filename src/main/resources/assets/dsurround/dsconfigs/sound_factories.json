@@ -92,5 +92,41 @@
 		"location": "dsurround:insectcrawl.variable_pitch",
 		"soundEvent": "dsurround:insectcrawl",
 		"variable": true
+	},
+	{
+		"location": "dsurround:actor/waterspout",
+		"soundEvent": "dsurround:waterfall.1",
+		"volume": 2.2,
+		"pitch": {
+			"min": 0.8,
+			"max": 1.0
+		}
+	},
+	{
+		"location": "dsurround:actor/firespout",
+		"soundEvent": "minecraft:block.fire.ambient",
+		"volume": 2.0,
+		"pitch": {
+			"min": 0.5,
+			"max": 0.7
+		}
+	},
+	{
+		"location": "dsurround:actor/snowspout",
+		"soundEvent": "dsurround:dust",
+		"volume": 1.5,
+		"pitch": {
+			"min": 1.1,
+			"max": 1.35
+		}
+	},
+	{
+		"location": "dsurround:actor/dust_devil",
+		"soundEvent": "dsurround:dust",
+		"volume": 1.5,
+		"pitch": {
+			"min": 0.8,
+			"max": 1.1
+		}
 	}
 ]

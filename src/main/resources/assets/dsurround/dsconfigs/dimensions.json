@@ -11,7 +11,8 @@
 		"dimId": -1,
 		"weather": true,
 		"fog": true,
-		"seaLevel": 0
+		"seaLevel": 0,
+		"worldActors": true
 	},
 	{
 		"dimId": 1,

@@ -106,7 +106,8 @@ public class LightningHandler extends EffectHandlerBase {
      * lightning of its own)
      */
     public static boolean isActive() {
-        return ModOptions.weatherOptions.storms.enableLightning && LightningRenderer.isUsable()
+        return ModOptions.weatherOptions.storms.enableLightning && ModOptions.scaryContent.allowScaryContent
+                && LightningRenderer.isUsable()
                 && !FeatureConflict.WEATHER_RENDERER.isBlocked();
     }
 
@@ -133,7 +134,9 @@ public class LightningHandler extends EffectHandlerBase {
         if (!isActive()) {
             this.clear();
             this.intensity = 0F;
-            this.status = ModOptions.weatherOptions.storms.enableLightning ? "off (shaders unavailable, failed, a shader pack or Weather2)" : "off";
+            this.status = !ModOptions.weatherOptions.storms.enableLightning ? "off"
+                    : !ModOptions.scaryContent.allowScaryContent ? "off (scary content)"
+                    : "off (shaders unavailable, failed, a shader pack or Weather2)";
             return;
         }
 

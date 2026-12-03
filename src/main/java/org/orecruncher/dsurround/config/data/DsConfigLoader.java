@@ -25,6 +25,7 @@ import javax.annotation.Nullable;
 import java.lang.reflect.Type;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -72,6 +73,12 @@ public final class DsConfigLoader {
                 }
                 factories.put(id(factory.location()), factory);
             }
+        // Kept for what plays a factory as it goes (the world actors), as well as folded into the acoustics
+        if (!factories.isEmpty()) {
+            ModConfiguration c = config("sound_factories.json");
+            c.soundFactories = factories;
+            configs.add(c);
+        }
 
         // Biome rules, every file's, by priority and then in order
         List<BiomeConfigRule> rules = new ArrayList<>();
@@ -208,6 +215,7 @@ public final class DsConfigLoader {
         for (AcousticConfig a : rule.acoustics)
             sounds.add(sound(a, factories));
         b.sounds = sounds;
+        b.actors = rule.actors == null ? Collections.emptyList() : rule.actors;
         return b;
     }
 
@@ -243,7 +251,7 @@ public final class DsConfigLoader {
         if (f != null) {
             s.sound = f.soundEvent != null ? f.soundEvent : f.location();
             s.volume = f.volume;
-            s.pitch = f.pitch;
+            s.pitch = f.pitchValue();
             s.soundCategory = f.category;
             s.title = f.title;
             s.variable = f.variable;

@@ -86,6 +86,8 @@ public final class SoundRegistry extends Registry {
 	private final Map<ResourceLocation, SoundMetadata> soundMetadata = new Object2ObjectOpenHashMap<>();
 	private final Map<ResourceLocation, SoundEvent> myRegistry = new Object2ObjectOpenHashMap<>();
 	private final SoundMappings soundMappings = new SoundMappings();
+	// The sound factories, for what plays one as it goes (the world actors); a later config's replaces
+	private final Map<ResourceLocation, SoundFactory> soundFactories = new Object2ObjectOpenHashMap<>();
 
 	public SoundRegistry() {
 		super("Sound Registry");
@@ -100,6 +102,7 @@ public final class SoundRegistry extends Registry {
 		this.soundMetadata.clear();
 		this.myRegistry.clear();
 		this.soundMappings.clear();
+		this.soundFactories.clear();
 
 		bakeSoundRegistry();
 
@@ -133,6 +136,19 @@ public final class SoundRegistry extends Registry {
 		RuleGuard.forEach(cfg.soundMappings, this.soundMappings::add,
 				(m, t) -> ModBase.log().warn("Skipping sound mapping for %s in %s: %s", m.soundEvent, cfg.source,
 						t.getMessage()));
+
+		RuleGuard.forEach(cfg.soundFactories.entrySet(), e -> {
+			final ResourceLocation location = new ResourceLocation(e.getKey());
+			this.soundFactories.put(location, new SoundFactory(location, e.getValue()));
+		}, (e, t) -> ModBase.log().warn("Skipping sound factory %s in %s: %s", e.getKey(), cfg.source, t.getMessage()));
+	}
+
+	/**
+	 * A sound factory by its location (sound_factories.json), or null if there is none
+	 */
+	@Nullable
+	public SoundFactory getSoundFactory(@Nonnull final ResourceLocation location) {
+		return this.soundFactories.get(location);
 	}
 
 	@Override

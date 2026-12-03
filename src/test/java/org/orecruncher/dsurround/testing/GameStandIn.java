@@ -34,6 +34,8 @@ public final class GameStandIn {
             throw new IllegalStateException(e);
         }
         RegistryManager.SOUND = new SoundRegistry();
+        // The shipped scripts.json's def. names, which shipped rules use
+        ShippedConfigs.defineScripts();
         ready = true;
     }
 

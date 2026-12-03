@@ -63,6 +63,7 @@ public class DynSurroundConfigGui extends GuiConfigBase {
 		addConfigCategory(ModOptions.CATEGORY_GENERAL);
 		addConfigCategory(ModOptions.CATEGORY_SOUND_SYSTEM);
 		addConfigCategory(ModOptions.CATEGORY_SOUND);
+		addConfigCategory(ModOptions.CATEGORY_SCARY_CONTENT);
 		addConfigCategory(ModOptions.CATEGORY_BLOCK_EFFECTS);
 		addConfigCategory(ModOptions.CATEGORY_WATERFALLS);
 		addConfigCategory(ModOptions.CATEGORY_FIREFLIES);
@@ -72,6 +73,7 @@ public class DynSurroundConfigGui extends GuiConfigBase {
 		addConfigCategory(ModOptions.CATEGORY_WEATHER);
 		addConfigCategory(ModOptions.CATEGORY_FOG);
 		addConfigCategory(ModOptions.CATEGORY_AURORA);
+		addConfigCategory(ModOptions.CATEGORY_WORLD_ACTORS);
 		addConfigCategory(ModOptions.CATEGORY_SPEECH_BUBBLES);
 		addConfigCategory(ModOptions.CATEGORY_PROFILES);
 		addConfigCategory(ModOptions.CATEGORY_COMMANDS);

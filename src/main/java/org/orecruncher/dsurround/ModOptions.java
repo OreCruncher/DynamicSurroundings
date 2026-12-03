@@ -66,6 +66,8 @@ public final class ModOptions {
 	public static final String CATEGORY_GENERAL = "general";
 	public static final String CATEGORY_SOUND_SYSTEM = "soundsystem";
 	public static final String CATEGORY_SOUND = "sound";
+	public static final String CATEGORY_SCARY_CONTENT = "scarycontent";
+	public static final String CATEGORY_WORLD_ACTORS = "worldactors";
 	public static final String CATEGORY_FOOTSTEPS = "footsteps";
 	public static final String CATEGORY_BLOCK_EFFECTS = "blockeffects";
 	public static final String CATEGORY_WATERFALLS = "waterfalls";
@@ -383,6 +385,18 @@ public final class ModOptions {
 			@Comment("Volume of the sounds blocks around the player make: waterfalls, dripping water, ice, soul sand, nether brick, bookshelves. 100 plays them as they are; it multiplies the slider each plays under. At 0 they aren't played at all")
 			public static int blockAmbience = 100;
 		}
+	}
+
+	@Category(CATEGORY_SCARY_CONTENT)
+	@LangKey(ModOptions.PREFIX + ".scarycontent")
+	@Comment("Content some find scary")
+	public static class scaryContent {
+
+		@Option("Allow Scary Content")
+		@DefaultValue("true")
+		@LangKey(ModOptions.PREFIX + ".scarycontent.AllowScaryContent")
+		@Comment("Enables content that is considered scary: branched lightning, and the world actors that are (apparitions, when they come)")
+		public static boolean allowScaryContent = true;
 	}
 
 	@Category(CATEGORY_FOOTSTEPS)
@@ -896,6 +910,48 @@ public final class ModOptions {
 			@MovedFrom(category = "aurora")
 			public static AuroraQuality quality = AuroraQuality.FAST;
 		}
+	}
+
+	@Category(CATEGORY_WORLD_ACTORS)
+	@LangKey(ModOptions.PREFIX + ".worldactors")
+	@Comment("Configuration options for world actors: dust devils and the like")
+	public static class worldActorOptions {
+
+		@Option("World Actors")
+		@DefaultValue("true")
+		@LangKey(ModOptions.PREFIX + ".worldactors.WorldActors")
+		@Comment("Enable/disable world actors: things that move through the world on their own, such as dust devils, seen alike by everyone nearby")
+		public static boolean enableWorldActors = true;
+
+		@Option("Dust Devils")
+		@DefaultValue("true")
+		@LangKey(ModOptions.PREFIX + ".worldactors.DustDevils")
+		@Comment("Enable/disable dust devils: whirls of dust crossing deserts, badlands and savannas on clear days")
+		public static boolean enableDustDevils = true;
+
+		@Option("Waterspouts")
+		@DefaultValue("true")
+		@LangKey(ModOptions.PREFIX + ".worldactors.Waterspouts")
+		@Comment("Enable/disable waterspouts: funnels of cloud over open sea, rare in fair weather and more often in storms")
+		public static boolean enableWaterspouts = true;
+
+		@Option("Snowspouts")
+		@DefaultValue("true")
+		@LangKey(ModOptions.PREFIX + ".worldactors.Snowspouts")
+		@Comment("Enable/disable snowspouts: whirls of powder snow crossing snowy plains and frozen lakes on clear days")
+		public static boolean enableSnowspouts = true;
+
+		@Option("Firespouts")
+		@DefaultValue("true")
+		@LangKey(ModOptions.PREFIX + ".worldactors.Firespouts")
+		@Comment("Enable/disable firespouts: whirls of fire over the Nether's lava lakes, lighting what is around them")
+		public static boolean enableFirespouts = true;
+
+		@Option("Wisps")
+		@DefaultValue("true")
+		@LangKey(ModOptions.PREFIX + ".worldactors.Wisps")
+		@Comment("Enable/disable wisps: pale lights over marshes at night, and soul-fire lights over the Nether's soul sand, that go out as you come near")
+		public static boolean enableWisps = true;
 	}
 
 	@Category(CATEGORY_SPEECH_BUBBLES)

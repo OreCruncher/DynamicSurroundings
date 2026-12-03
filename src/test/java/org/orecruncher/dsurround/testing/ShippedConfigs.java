@@ -3,6 +3,10 @@
 
 package org.orecruncher.dsurround.testing;
 
+import org.orecruncher.dsurround.config.ScriptDefinitionLoader;
+import org.orecruncher.dsurround.expression.ExpressionEngine;
+import org.orecruncher.dsurround.registry.biome.BiomeMatcher;
+import org.orecruncher.lib.scripting.ScriptDefinitions;
 import org.orecruncher.dsurround.config.data.DsConfigLoader;
 import org.orecruncher.dsurround.lib.resources.ConfigFiles;
 import org.orecruncher.dsurround.registry.config.ModConfiguration;
@@ -70,6 +74,21 @@ public final class ShippedConfigs implements ConfigFiles.Sources {
      */
     public static ShippedConfigs ours() {
         return new ShippedConfigs(ConfigFiles.OURS::equals);
+    }
+
+    /**
+     * Defines every shipped scripts.json's constants and functions (def.NAME) in the biome rules' and the conditions'
+     * engines, as the game does before the registries load (ScriptDefinitionLoader.reload): shipped rules use them
+     */
+    public static void defineScripts() {
+        List<String> problems = new ArrayList<>();
+        ScriptDefinitions definitions = ScriptDefinitionLoader.load(
+                ConfigFiles.find(ScriptDefinitionLoader.FILE_NAME, all(), null, problems::add), problems::add, message -> {
+                });
+        BiomeMatcher.defineScripts(definitions, problems::add);
+        ExpressionEngine.instance().defineScripts(definitions, problems::add);
+        if (!problems.isEmpty())
+            throw new IllegalStateException("The shipped scripts.json: " + problems);
     }
 
     /**
