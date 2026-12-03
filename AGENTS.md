@@ -576,6 +576,20 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   ore dictionary mappings, variators), so a bad entry costs only itself, not the rest of its file.
 - All three rethrow `VirtualMachineError` (out of memory, stack overflow).
 
+## Config files (26.3's layout, coming in)
+- `lib/resources/ConfigFiles` finds a config file's copies as the 26.x line does: `assets/<namespace>/dsconfigs/
+  <file>` in jars and resource packs (ours first, then alphabetically, each from the lowest pack; an uninstalled mod's
+  namespace only from a player's own pack), then `config/dsurround/configs/<namespace>/<file>` (installed mods' only).
+  `GameConfigSources`: the client's resource manager, or the class path on a dedicated server (1.12.2 can't list a
+  pack's folders, so each namespace is asked for the file). `config/data/ConfigReader` reads lenient JSON (`//`
+  comments), a list file's entries each on its own (a bad one is left out, named). Tested with fakes
+  (`ConfigFilesTests`, `ConfigReaderTests`).
+- `scripts.json` (`config/ScriptDefinitionLoader`, 26.x's): `constants`, `biome` and `conditions` sections, used as
+  `def.NAME` / `def.name()`; read before the registries load (`RegistryManager.load`), the biome functions into the
+  biome rules' engine (`BiomeMatcher.defineScripts`), the conditions' into the conditions' (`ExpressionEngine`). The
+  other files (biomes, blocks, dimensions, sound factories and mappings, and 1.12.2's own) come next; until then the
+  old per-mod files (`data/<modid>.json`) are what the registries read.
+
 ## Config results (for the config rework)
 - What the shipped configs resolve to is held in golden files under
   `src/test/resources/org/orecruncher/dsurround/configs`, the base game's config (`mcp.json`) and each profile:

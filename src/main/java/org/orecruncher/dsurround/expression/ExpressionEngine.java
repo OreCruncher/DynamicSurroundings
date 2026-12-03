@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 
 import javax.annotation.Nonnull;
 
@@ -34,6 +35,7 @@ import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.lib.scripting.ExecutionContext;
 import org.orecruncher.lib.scripting.IScriptLog;
 import org.orecruncher.lib.scripting.Script;
+import org.orecruncher.lib.scripting.ScriptDefinitions;
 import org.orecruncher.lib.scripting.engine.ScriptDialect;
 
 /**
@@ -65,6 +67,14 @@ public final class ExpressionEngine {
 		this.context.add(new PlayerVariables());
 		this.context.add(new SeasonVariables());
 		this.context.add(new WeatherVariables());
+	}
+
+	/**
+	 * The config files' script definitions (scripts.json): the constants and the conditions' functions, as def. names,
+	 * in place of those before
+	 */
+	public void defineScripts(@Nonnull final ScriptDefinitions definitions, @Nonnull final Consumer<String> problems) {
+		this.context.define(definitions, ScriptDefinitions.Section.CONDITIONS, problems);
 	}
 
 	/**

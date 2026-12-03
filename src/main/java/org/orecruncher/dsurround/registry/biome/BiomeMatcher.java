@@ -33,6 +33,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.orecruncher.dsurround.registry.config.BiomeConfig;
 import org.orecruncher.lib.scripting.ArgType;
 import org.orecruncher.lib.scripting.ConstantVariable;
+import org.orecruncher.lib.scripting.ScriptDefinitions;
 import org.orecruncher.lib.scripting.engine.ClassicValues;
 import org.orecruncher.lib.scripting.engine.ScriptDialect;
 import org.orecruncher.lib.scripting.engine.ScriptEngine;
@@ -68,6 +69,15 @@ public abstract class BiomeMatcher {
 		if (cfg.conditions == null)
 			cfg.conditions = "";
 		return new ConditionsImpl(cfg);
+	}
+
+	/**
+	 * The config files' script definitions (scripts.json): the constants and the biome rules' functions, as def.
+	 * names, in place of those before; before the rules are matched
+	 */
+	public static void defineScripts(@Nonnull final ScriptDefinitions definitions,
+			@Nonnull final java.util.function.Consumer<String> problems) {
+		definitions.defineIn(Rules.engine(), ScriptDefinitions.Section.BIOME, problems);
 	}
 
 	private static final class ConditionsImpl extends BiomeMatcher {
