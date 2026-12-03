@@ -447,7 +447,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   firespout's flames too. 1.12.2 has no streak drawer, so sparks and lava drops are small glowing puffs, and no
   snowflake particle: a snowspout throws the snow texture's own flakes (`SnowspoutFlake`, from the particle weather's
   `Snowflakes`), so a resource pack's snow is its snow too.
-- Options: World Actors (a switch and one a kind) and Scary Content (branched lightning is off while it is off),
+- Options: World Actors (a switch and one a kind) and Scary Content (off, branched lightning is off, and the configs'
+  scary sounds, which ask `global.allowScary` as 26.x's do: wolves howling, the growl underground, the heartbeat),
   in 26.x's groups. Bench: `scripts/bench/world-actors.json` (each kind summoned with a fixed seed; the waterspout and
   firespout over basins built on glass; the wisp at midnight in a swamp).
 

@@ -934,7 +934,7 @@ Biome [Taiga M/minecraft:mutated_taiga] (133):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:crow(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -963,7 +963,7 @@ Biome [Cold Taiga M/minecraft:mutated_taiga_cold] (158):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -1025,7 +1025,7 @@ Biome [Mega Taiga/minecraft:redwood_taiga] (32):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:crow(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -1059,7 +1059,7 @@ Biome [Mega Taiga Hills/minecraft:redwood_taiga_hills] (33):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:crow(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -1267,7 +1267,7 @@ Biome [Taiga/minecraft:taiga] (5):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:crow(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -1300,7 +1300,7 @@ Biome [Cold Taiga/minecraft:taiga_cold] (30):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -1324,7 +1324,7 @@ Biome [Cold Taiga Hills/minecraft:taiga_cold_hills] (31):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -1349,7 +1349,7 @@ Biome [TaigaHills/minecraft:taiga_hills] (19):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:crow(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -1398,13 +1398,13 @@ Biome [Underground/dsurround:fake_underground] (-201):
 + spot sounds [
 +   dsurround:rockfall(), v:1.0, p:1.0, t:SPOT, w:30
 +   dsurround:bigrockfall(), v:1.0, p:1.0, t:SPOT, w:15
-+   dsurround:monstergrowl(diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:monstergrowl(def.isScaryNight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Underground explicit set
 Biome [Player/dsurround:fake_player] (-202):
 + sounds [
-+   dsurround:heartbeat(player.isHurt && !player.isDead), v:1.0, p:1.0, t:PERIODIC
++   dsurround:heartbeat(player.isHurt && !player.isDead && global.allowScary), v:1.0, p:1.0, t:PERIODIC
 +   dsurround:tummy(player.isHungry && !player.isDead), v:1.0, p:1.0, t:PERIODIC, d:300+0
 +   dsurround:dimension.nether(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND
 + ]
@@ -2433,7 +2433,7 @@ Biome [Taiga M/minecraft:mutated_taiga] (133):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:crow(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -2463,7 +2463,7 @@ Biome [Cold Taiga M/minecraft:mutated_taiga_cold] (158):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -2528,7 +2528,7 @@ Biome [Mega Taiga/minecraft:redwood_taiga] (32):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:crow(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -2563,7 +2563,7 @@ Biome [Mega Taiga Hills/minecraft:redwood_taiga_hills] (33):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:crow(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -2780,7 +2780,7 @@ Biome [Taiga/minecraft:taiga] (5):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:crow(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -2814,7 +2814,7 @@ Biome [Cold Taiga/minecraft:taiga_cold] (30):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -2839,7 +2839,7 @@ Biome [Cold Taiga Hills/minecraft:taiga_cold_hills] (31):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -2865,7 +2865,7 @@ Biome [TaigaHills/minecraft:taiga_hills] (19):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:crow(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -2916,14 +2916,14 @@ Biome [Underground/dsurround:fake_underground] (-201): AURORA
 + spot sounds [
 +   dsurround:rockfall(), v:1.0, p:1.0, t:SPOT, w:30
 +   dsurround:bigrockfall(), v:1.0, p:1.0, t:SPOT, w:15
-+   dsurround:monstergrowl(diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:monstergrowl(def.isScaryNight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Underground explicit set
 +   Always display aurora
 Biome [Player/dsurround:fake_player] (-202): AURORA
 + sounds [
-+   dsurround:heartbeat(player.isHurt && !player.isDead), v:1.0, p:1.0, t:PERIODIC
++   dsurround:heartbeat(player.isHurt && !player.isDead && global.allowScary), v:1.0, p:1.0, t:PERIODIC
 +   dsurround:tummy(player.isHungry && !player.isDead), v:1.0, p:1.0, t:PERIODIC, d:300+0
 +   dsurround:dimension.nether(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND
 + ]
@@ -3963,7 +3963,7 @@ Biome [Taiga M/minecraft:mutated_taiga] (133):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:crow(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -3993,7 +3993,7 @@ Biome [Cold Taiga M/minecraft:mutated_taiga_cold] (158):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -4058,7 +4058,7 @@ Biome [Mega Taiga/minecraft:redwood_taiga] (32):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:crow(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -4093,7 +4093,7 @@ Biome [Mega Taiga Hills/minecraft:redwood_taiga_hills] (33):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:crow(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -4310,7 +4310,7 @@ Biome [Taiga/minecraft:taiga] (5):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:crow(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -4344,7 +4344,7 @@ Biome [Cold Taiga/minecraft:taiga_cold] (30):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -4369,7 +4369,7 @@ Biome [Cold Taiga Hills/minecraft:taiga_cold_hills] (31):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -4395,7 +4395,7 @@ Biome [TaigaHills/minecraft:taiga_hills] (19):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:crow(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -4446,14 +4446,14 @@ Biome [Underground/dsurround:fake_underground] (-201):
 + spot sounds [
 +   dsurround:rockfall(), v:1.0, p:1.0, t:SPOT, w:30
 +   dsurround:bigrockfall(), v:1.0, p:1.0, t:SPOT, w:15
-+   dsurround:monstergrowl(diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:monstergrowl(def.isScaryNight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Underground explicit set
 +   Turns off dust effects for all biomes
 Biome [Player/dsurround:fake_player] (-202):
 + sounds [
-+   dsurround:heartbeat(player.isHurt && !player.isDead), v:1.0, p:1.0, t:PERIODIC
++   dsurround:heartbeat(player.isHurt && !player.isDead && global.allowScary), v:1.0, p:1.0, t:PERIODIC
 +   dsurround:tummy(player.isHungry && !player.isDead), v:1.0, p:1.0, t:PERIODIC, d:300+0
 +   dsurround:dimension.nether(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND
 + ]
@@ -5450,7 +5450,7 @@ Biome [Taiga M/minecraft:mutated_taiga] (133):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:crow(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -5479,7 +5479,7 @@ Biome [Cold Taiga M/minecraft:mutated_taiga_cold] (158):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -5541,7 +5541,7 @@ Biome [Mega Taiga/minecraft:redwood_taiga] (32):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:crow(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -5575,7 +5575,7 @@ Biome [Mega Taiga Hills/minecraft:redwood_taiga_hills] (33):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:crow(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -5783,7 +5783,7 @@ Biome [Taiga/minecraft:taiga] (5):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:crow(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -5816,7 +5816,7 @@ Biome [Cold Taiga/minecraft:taiga_cold] (30):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -5840,7 +5840,7 @@ Biome [Cold Taiga Hills/minecraft:taiga_cold_hills] (31):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
@@ -5865,7 +5865,7 @@ Biome [TaigaHills/minecraft:taiga_hills] (19):
 + ]
 + spot sound chance:250
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:crow(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
@@ -5914,13 +5914,13 @@ Biome [Underground/dsurround:fake_underground] (-201):
 + spot sounds [
 +   dsurround:rockfall(), v:1.0, p:1.0, t:SPOT, w:30
 +   dsurround:bigrockfall(), v:1.0, p:1.0, t:SPOT, w:15
-+   dsurround:monstergrowl(diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:monstergrowl(def.isScaryNight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Underground explicit set
 Biome [Player/dsurround:fake_player] (-202):
 + sounds [
-+   dsurround:heartbeat(player.isHurt && !player.isDead), v:1.0, p:1.0, t:PERIODIC
++   dsurround:heartbeat(player.isHurt && !player.isDead && global.allowScary), v:1.0, p:1.0, t:PERIODIC
 +   dsurround:tummy(player.isHungry && !player.isDead), v:1.0, p:1.0, t:PERIODIC, d:300+0
 +   dsurround:dimension.nether(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND
 + ]

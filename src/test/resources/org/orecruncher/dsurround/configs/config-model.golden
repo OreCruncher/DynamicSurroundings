@@ -37,7 +37,7 @@ biome | biome.isForest && biome.isSpooky && !(biome.isDead || biome.isWasteland 
 biome | (biome.isForest || biome.isConiferous) && (biome.isSnowy || biome.isCold) && !(biome.isForest && biome.temperature >= 0.2 && biome.temperature <= 1.0 && !(biome.isDead || biome.isWasteland || biome.isSwamp)) | Silent forest, in cold woods that no other forest loop covers | precipitation null, dust null , aurora null, fog null  null, groundFog , reset null, spot chance null
   sound | dsurround:forest.silent | weather.isNotRaining && !diurnal.isNight | BACKGROUND | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
 biome | biome.isForest && !biome.isSwamp && (biome.isCold || biome.isSnowy || biome.isDead) | Wolf | precipitation null, dust null , aurora null, fog null  null, groundFog , reset null, spot chance null
-  sound | dsurround:wolf | weather.isNotRaining && diurnal.isNight | SPOT | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
+  sound | dsurround:wolf | weather.isNotRaining && diurnal.isNight && global.allowScary | SPOT | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
 biome | biome.isBeach && !(biome.isCold || biome.isSnowy) | Beach | precipitation null, dust null , aurora null, fog null  null, groundFog , reset null, spot chance null
   sound | dsurround:beach |  | BACKGROUND | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
   sound | dsurround:seagulls | diurnal.isDay | SPOT | category null, volume 1.0, pitch 1.0, weight 4, variable false, repeat 0+0, wind false, step false, title 
@@ -92,7 +92,7 @@ biome | biome.name == 'Underground' | Underground explicit set | precipitation n
   sound | dsurround:underground.deep | player.isInside && player.Y < 16 | BACKGROUND | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
   sound | dsurround:rockfall |  | SPOT | category null, volume 1.0, pitch 1.0, weight 30, variable false, repeat 0+0, wind false, step false, title 
   sound | dsurround:bigrockfall |  | SPOT | category null, volume 1.0, pitch 1.0, weight 15, variable false, repeat 0+0, wind false, step false, title 
-  sound | dsurround:monstergrowl | diurnal.isNight | SPOT | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
+  sound | dsurround:monstergrowl | def.isScaryNight() | SPOT | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
 biome | biome.name == 'UnderOCN' | Under Ocean explicit set | precipitation null, dust null , aurora null, fog null  null, groundFog , reset null, spot chance null
   sound | dsurround:underocean |  | BACKGROUND | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
 biome | biome.name == 'UnderDOCN' | Under Deep Ocean explicit set | precipitation null, dust null , aurora null, fog null  null, groundFog , reset null, spot chance null
@@ -111,7 +111,7 @@ biome | biome.name == 'Village' | Village explicit set | precipitation null, dus
   sound | dsurround:village.anvil | dim.id == 0 && !player.isInside && diurnal.isDay && weather.isNotRaining | PERIODIC | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 1200+2400, wind false, step false, title 
   sound | dsurround:village.dogbark | dim.id == 0 && !player.isInside && weather.isNotRaining | PERIODIC | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 200+200, wind false, step false, title 
 biome | biome.name == 'Player' | Player explicit set | precipitation null, dust null , aurora null, fog null  null, groundFog , reset null, spot chance null
-  sound | dsurround:heartbeat | player.isHurt && !player.isDead | PERIODIC | category player, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
+  sound | dsurround:heartbeat | player.isHurt && !player.isDead && global.allowScary | PERIODIC | category player, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
   sound | dsurround:tummy | player.isHungry && !player.isDead | PERIODIC | category player, volume 1.0, pitch 1.0, weight 10, variable false, repeat 300+0, wind false, step false, title 
   sound | dsurround:dimension.nether | dim.id == -1 | BACKGROUND | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
 biome | oneof(biome.id, 'minecraft:mesa', 'minecraft:mesa_clear_rock', 'minecraft:mesa_rock', 'minecraft:mutated_mesa', 'minecraft:mutated_mesa_clear_rock', 'minecraft:mutated_mesa_rock') | Mesa dust color specific override | precipitation null, dust true 215,125,47, aurora null, fog null  null, groundFog , reset null, spot chance null

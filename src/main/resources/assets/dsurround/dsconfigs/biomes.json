@@ -177,7 +177,7 @@
 		"acoustics": [
 			{
 				"factory": "dsurround:wolf",
-				"conditions": "weather.isNotRaining && diurnal.isNight",
+				"conditions": "weather.isNotRaining && diurnal.isNight && global.allowScary",
 				"type": "mood"
 			}
 		]
@@ -472,7 +472,7 @@
 			},
 			{
 				"factory": "dsurround:monstergrowl",
-				"conditions": "diurnal.isNight",
+				"conditions": "def.isScaryNight()",
 				"weight": 10,
 				"type": "mood"
 			}
@@ -563,7 +563,7 @@
 		"acoustics": [
 			{
 				"factory": "dsurround:heartbeat.cat_player.repeat0",
-				"conditions": "player.isHurt && !player.isDead",
+				"conditions": "player.isHurt && !player.isDead && global.allowScary",
 				"type": "periodic"
 			},
 			{

@@ -16,6 +16,8 @@
   => F T F F F F F F
 !weather.canWaterFreeze && weather.isNotRaining
   => T F F F T T T T
+def.isScaryNight()
+  => F T F F F F F F
 dim.id == -1
   => F F F F F F T F
 dim.id == 0 && !player.isInside && diurnal.isDay && weather.isNotRaining
@@ -36,7 +38,7 @@ diurnal.isNight
   => F T F F F F F F
 player.isHungry && !player.isDead
   => F F F F T F F F
-player.isHurt && !player.isDead
+player.isHurt && !player.isDead && global.allowScary
   => F F F F T F F F
 player.isInside && player.Y < 16
   => F F F F T F F F
@@ -61,6 +63,8 @@ weather.isNotRaining && diurnal.isDay && !(biome.isCold || biome.isSnowy)
 weather.isNotRaining && diurnal.isDay && !biome.isCold
   => T F F F T T F F
 weather.isNotRaining && diurnal.isNight
+  => F F F F F F F F
+weather.isNotRaining && diurnal.isNight && global.allowScary
   => F F F F F F F F
 # Each name alone, read as its kind, in each scene
 battle.hostileCount => 0 0 0 0 3 0 0 0
@@ -116,6 +120,8 @@ diurnal.isNight => F T F F F F F F
 diurnal.isSunrise => F F F T F F F F
 diurnal.isSunset => F F T F F F F F
 diurnal.moonPhaseFactor => 1 1 1 1 1 1 0 0
+global.allowLightning => T T T T T T T T
+global.allowScary => T T T T T T T T
 player.canRainOn => T F T T F T F F
 player.canSeeSky => T F T T F T F F
 player.food.level => 20 20 20 20 3 20 0 0

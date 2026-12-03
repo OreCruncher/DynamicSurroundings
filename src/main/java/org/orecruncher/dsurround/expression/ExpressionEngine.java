@@ -67,6 +67,7 @@ public final class ExpressionEngine implements IConditionEvaluator {
 		this.context.add(new BiomeVariables());
 		this.context.add(new DimensionVariables());
 		this.context.add(new DiurnalVariables());
+		this.context.add(new GlobalVariables());
 		this.context.add(new PlayerVariables());
 		this.context.add(new SeasonVariables());
 		this.context.add(new WeatherVariables());

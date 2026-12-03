@@ -82,13 +82,24 @@ public final class ShippedConfigs implements ConfigFiles.Sources {
      */
     public static void defineScripts() {
         List<String> problems = new ArrayList<>();
-        ScriptDefinitions definitions = ScriptDefinitionLoader.load(
-                ConfigFiles.find(ScriptDefinitionLoader.FILE_NAME, all(), null, problems::add), problems::add, message -> {
-                });
+        ScriptDefinitions definitions = scripts();
         BiomeMatcher.defineScripts(definitions, problems::add);
         ExpressionEngine.instance().defineScripts(definitions, problems::add);
         if (!problems.isEmpty())
             throw new IllegalStateException("The shipped scripts.json: " + problems);
+    }
+
+    /**
+     * Every shipped scripts.json's definitions, merged as the game merges them
+     */
+    public static ScriptDefinitions scripts() {
+        List<String> problems = new ArrayList<>();
+        ScriptDefinitions definitions = ScriptDefinitionLoader.load(
+                ConfigFiles.find(ScriptDefinitionLoader.FILE_NAME, all(), null, problems::add), problems::add, message -> {
+                });
+        if (!problems.isEmpty())
+            throw new IllegalStateException("The shipped scripts.json: " + problems);
+        return definitions;
     }
 
     /**

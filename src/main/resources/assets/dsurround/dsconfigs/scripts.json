@@ -30,6 +30,8 @@
 		"isMild": "weather.isNotRaining() && !weather.canWaterFreeze()",
 		"isMildDay": "def.isMild() && diurnal.isDay()",
 		"isMildNight": "def.isMild() && diurnal.isNight()",
+		"_scary": "Scary sounds (wolves howling, a growl underground) only while Scary Content is on",
+		"isScaryNight": "diurnal.isNight() && global.allowScary()",
 		"isHalloween": "platform.isCurrentDateInRangeOf(10, 31, 7)",
 		"halloweenFactor": "def.isHalloween() ? def.HALLOWEEN_FACTOR : 1"
 	}

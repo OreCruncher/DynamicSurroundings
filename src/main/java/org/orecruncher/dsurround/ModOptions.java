@@ -395,7 +395,7 @@ public final class ModOptions {
 		@Option("Allow Scary Content")
 		@DefaultValue("true")
 		@LangKey(ModOptions.PREFIX + ".scarycontent.AllowScaryContent")
-		@Comment("Enables content that is considered scary: branched lightning, and the world actors that are (apparitions, when they come)")
+		@Comment("Enables content that is considered scary: scary sounds (wolves howling at night, a growl underground, a heartbeat when hurt), branched lightning, and the world actors that are (apparitions, when they come)")
 		public static boolean allowScaryContent = true;
 	}
 

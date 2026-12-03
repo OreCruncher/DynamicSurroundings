@@ -80,6 +80,8 @@ public class ScriptCorpusTests {
 
         Scene(String name) {
             this.name = name;
+            // The settings scripts read, as they come: scary content and lightning on
+            this.set("global.allowScary", true).set("global.allowLightning", true);
         }
 
         Scene set(String variable, Object value) {
@@ -188,6 +190,13 @@ public class ScriptCorpusTests {
                 }
             }
         });
+        // The shipped scripts.json's conditions functions (def.isScaryNight()), with the platform functions they may
+        // use (def.isHalloween()), as the game's engine has them
+        context.configureScripting(new org.orecruncher.dsurround.runtime.PlatformFunctions());
+        context.define(org.orecruncher.dsurround.testing.ShippedConfigs.scripts(),
+                org.orecruncher.lib.scripting.ScriptDefinitions.Section.CONDITIONS, problem -> {
+                    throw new IllegalStateException(problem);
+                });
         return context;
     }
 

@@ -53,6 +53,8 @@ diurnal.isNight boolean
 diurnal.isSunrise boolean
 diurnal.isSunset boolean
 diurnal.moonPhaseFactor number
+global.allowLightning boolean
+global.allowScary boolean
 player.canRainOn boolean
 player.canSeeSky boolean
 player.food.level number
