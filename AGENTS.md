@@ -73,6 +73,16 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   The options kept their language keys (`LANG_RAIN + ".ParticleWeather"`), so the translations still find them; the
   new categories' names are in `en_us` only. Option paths written as text follow the classes: the bench scenarios'
   settings and `ShaderPackFeature`'s switches (`ShaderPackFeature.field`, nested groups as nested classes).
+- The config screen is one list whose categories fold open in place, as 26.x's (Cloth Config) does
+  (`client/gui/TreeConfigEntries`): `DynSurroundConfigGui` lays its elements out flat, a header then the options
+  then the subcategories, so Forge makes each option's own row; the list shows the rows of open sections only,
+  while saving, undo and defaults go through every row. A header's undo and reset act on its whole section. Its
+  own layout fits the longest label of all the options (Forge's centered one ran off the left edge). Options and
+  subcategories are in the class's order (OreLib 3.7.0); a config written before keeps the order of its sections.
+  The individual sound settings stay a screen of their own. 26.x's colors (its `ColorPalette`): groups goldenrod,
+  options wheat, and its tooltips (`ConfigTooltip`: the description in seashell, the default in tan, the range in
+  cornflower blue, a restart in red), drawn by the list, as Forge colors a line only with the chat colors; Forge's
+  own label and tooltip are turned off on each row by reflection (`ListEntryBase`'s `drawLabel`, `toolTip`).
 
 ## Mixin
 - Mixin is neither bundled nor tied to one mod: the player brings it with any mod that provides it (FermiumBooter,

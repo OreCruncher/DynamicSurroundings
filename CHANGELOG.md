@@ -21,6 +21,7 @@
 * Waterfall mist, as in the 26.x line (new option: Waterfall Mist, on): puffs that churn in the air where waterfalls land, fading softly into the rock
 * Water froth, as in the 26.x line (new option: Water Froth, on): foam on the water, carried along by the current, where waterfalls land and on every step where flowing water drops a block, the nearest steps with a gentle burble
 * The options are grouped as in the 26.x line: General, Sound System, Sound, Block Effects, Waterfalls, Fireflies, Entity Effects, Footstep Accents, Particle Tweaks, Weather (with Storms and Precipitation), Fog, Aurora (with Classic and Cinematic), Speech Bubbles, Profiles, Commands and Diagnostics. Existing settings carry over to their new places
+* The config screen is one list, as in the 26.x line: each group folds open in place instead of opening a screen of its own, and the options are in their order rather than alphabetical
 * The ripple and footprint style options are chosen by name (pixelated, lowres_square...) rather than a number, in the config screen and file; an existing config keeps its choice
 
 > ### DynamicSurroundings-1.12.2-4.0.1

@@ -68,8 +68,9 @@ public class DynSurroundConfigGui extends GuiConfigBase {
 		generateSoundList(this.soundCategory);
 		this.configElements.add(soundElement);
 
-		// Tack on the rest of the categories for configuration
-		// The 26.x line's groups in its order, this line's own (speech bubbles, profiles, commands) before diagnostics
+		// The categories as sections that fold open, as the 26.x line's screen has (TreeConfigEntries): its groups
+		// in its order, this line's own (speech bubbles, profiles, commands) before diagnostics. The individual sound
+		// settings, hundreds of rows, stay a screen of their own.
 		addConfigCategory(ModOptions.CATEGORY_GENERAL);
 		addConfigCategory(ModOptions.CATEGORY_SOUND_SYSTEM);
 		addConfigCategory(ModOptions.CATEGORY_SOUND);
@@ -89,8 +90,17 @@ public class DynSurroundConfigGui extends GuiConfigBase {
 	}
 
 	private void addConfigCategory(@Nonnull final String category) {
-		final ConfigCategory cat = this.config.getCategory(category);
-		this.configElements.add(new ConfigElement(cat));
+		TreeConfigEntries.addCategory(this.configElements, this.config.getCategory(category));
+	}
+
+	@Override
+	public void initGui() {
+		// The categories fold open in place (GuiConfig makes a plain list of its own until here)
+		if (!(this.entryList instanceof TreeConfigEntries) || this.needsRefresh) {
+			this.entryList = new TreeConfigEntries(this, this.mc);
+			this.needsRefresh = false;
+		}
+		super.initGui();
 	}
 
 	@Override

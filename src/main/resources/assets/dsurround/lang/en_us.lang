@@ -153,6 +153,11 @@ dsurround.cfg.fog.BiomeFog.tooltip=Enable biome specific fog density and color
 
 dsurround.cfg.general=General Options
 dsurround.cfg.general.tooltip=Miscellaneous settings
+dsurround.cfg.tooltip.defaultValue=Default value: %1$s
+dsurround.cfg.tooltip.range=Range: %1$s to %2$s
+dsurround.cfg.tooltip.minimum=Minimum: %1$s
+dsurround.cfg.tooltip.clientRestartRequired=CLIENT restart required
+dsurround.cfg.tooltip.worldRestartRequired=WORLD restart required
 
 dsurround.cfg.diagnostics=Diagnostics
 dsurround.cfg.diagnostics.tooltip=Options for diagnostics: logging and traces
