@@ -38,7 +38,26 @@ public class SoundMetadataConfig {
 	// sounds.json has it
 	@SerializedName("ds_volume_category")
 	public String volumeCategory = null;
+	// The old form: the lines the tooltip showed, each recording's name, author and license, recordings apart by an
+	// empty line. Still read from resource packs and configs (SoundCredit.fromLines)
 	@SerializedName("credits")
 	public List<String> credits = ImmutableList.of();
+	// The 26.x line's form, an object a recording, which the mod's sounds.json has (scripts/convert-sound-credits.py)
+	@SerializedName("ds_credits")
+	public List<CreditEntry> dsCredits = ImmutableList.of();
+
+	/**
+	 * A recording's credit, as the 26.x line's sounds.json writes it. Its website and license may be left out.
+	 */
+	public static class CreditEntry {
+		@SerializedName("name")
+		public String name = null;
+		@SerializedName("author")
+		public String author = null;
+		@SerializedName("website")
+		public String website = null;
+		@SerializedName("license")
+		public String license = null;
+	}
 
 }

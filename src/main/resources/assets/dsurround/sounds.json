@@ -20,9 +20,12 @@
 	"armor.light_walk": {
 		"category": "player",
 		"ds_volume_category": "footsteps",
-		"credits": [
-			"§aFoley",
-			"Samulis"
+		"ds_credits": [
+			{
+				"name": "Foley",
+				"author": "Samulis",
+				"website": "https://www.freesound.org/people/Samulis/"
+			}
 		],
 		"sounds": [
 			"dsurround:footsteps/armor/light_1",
@@ -33,9 +36,12 @@
 	"armor.light_run": {
 		"category": "player",
 		"ds_volume_category": "footsteps",
-		"credits": [
-			"§aFoley",
-			"Samulis"
+		"ds_credits": [
+			{
+				"name": "Foley",
+				"author": "Samulis",
+				"website": "https://www.freesound.org/people/Samulis/"
+			}
 		],
 		"sounds": [
 			"dsurround:footsteps/armor/light_1",
@@ -46,13 +52,18 @@
 	"armor.medium_walk": {
 		"category": "player",
 		"ds_volume_category": "footsteps",
-		"credits": [
-			"§aFoley",
-			"Samulis",
-			"",
-			"§achain drop",
-			"satanicupsman",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Foley",
+				"author": "Samulis",
+				"website": "https://www.freesound.org/people/Samulis/"
+			},
+			{
+				"name": "chain drop",
+				"author": "satanicupsman",
+				"website": "https://www.freesound.org/people/satanicupsman/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			"dsurround:footsteps/armor/medium_walk1",
@@ -115,10 +126,12 @@
 	"armor.heavy_walk": {
 		"category": "player",
 		"ds_volume_category": "footsteps",
-		"credits": [
-			"§aClanking Armor",
-			"LordSane",
-			"Attribution"
+		"ds_credits": [
+			{
+				"name": "Clanking Armor",
+				"author": "LordSane",
+				"license": "Attribution"
+			}
 		],
 		"sounds": [
 			"dsurround:footsteps/armor/heavy_walk1",
@@ -132,10 +145,12 @@
 	"armor.heavy_run": {
 		"category": "player",
 		"ds_volume_category": "footsteps",
-		"credits": [
-			"§aClanking Armor",
-			"LordSane",
-			"Attribution"
+		"ds_credits": [
+			{
+				"name": "Clanking Armor",
+				"author": "LordSane",
+				"license": "Attribution"
+			}
 		],
 		"sounds": [
 			"dsurround:footsteps/armor/heavy_run1",
@@ -934,10 +949,13 @@
 			"dsurround:ambient/weather/rain_calm3",
 			"dsurround:ambient/weather/rain_calm4"
 		],
-		"credits": [
-			"§aeven more rain.wav",
-			"mlaramie",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "even more rain.wav",
+				"author": "mlaramie",
+				"website": "https://freesound.org/people/mlaramie/",
+				"license": "Creative Commons 0"
+			}
 		]
 	},
 	"rain.leaves": {
@@ -978,30 +996,43 @@
 	},
 	"thunder": {
 		"category": "weather",
-		"credits": [
-			"§aThunder 1",
-			"Yoyodaman234",
-			"Creative Commons 0",
-			"",
-			"§aDonner1.wav",
-			"swuing",
-			"Creative Commons Attribution 4.0",
-			"",
-			"§aThunder - 1",
-			"bone666138",
-			"Creative Commons Attribution 4.0",
-			"",
-			"§aThunder - 2",
-			"bone666138",
-			"Creative Commons Attribution 4.0",
-			"",
-			"§aDistant Thunder.wav",
-			"sarson",
-			"Creative Commons 0",
-			"",
-			"§aNM-Mejor-Lado-Thunder-01.wav",
-			"aaronstar",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Thunder 1",
+				"author": "Yoyodaman234",
+				"website": "https://freesound.org/people/Yoyodaman234/",
+				"license": "Creative Commons 0"
+			},
+			{
+				"name": "Donner1.wav",
+				"author": "swuing",
+				"website": "https://freesound.org/people/swuing/",
+				"license": "Creative Commons Attribution 4.0"
+			},
+			{
+				"name": "Thunder - 1",
+				"author": "bone666138",
+				"website": "https://freesound.org/people/bone666138/",
+				"license": "Creative Commons Attribution 4.0"
+			},
+			{
+				"name": "Thunder - 2",
+				"author": "bone666138",
+				"website": "https://freesound.org/people/bone666138/",
+				"license": "Creative Commons Attribution 4.0"
+			},
+			{
+				"name": "Distant Thunder.wav",
+				"author": "sarson",
+				"website": "https://freesound.org/people/sarson/",
+				"license": "Creative Commons 0"
+			},
+			{
+				"name": "NM-Mejor-Lado-Thunder-01.wav",
+				"author": "aaronstar",
+				"website": "https://freesound.org/people/aaronstar/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			{
@@ -1040,10 +1071,13 @@
 			"dsurround:ambient/weather/dust5",
 			"dsurround:ambient/weather/dust6"
 		],
-		"credits": [
-			"§aDesert sand - Dune atmosphere",
-			"Vrymaa",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Desert sand - Dune atmosphere",
+				"author": "Vrymaa",
+				"website": "https://freesound.org/people/Vrymaa/",
+				"license": "Creative Commons 0"
+			}
 		]
 	},
 	"ice": {
@@ -1063,10 +1097,12 @@
 				"volume": 0.602
 			}
 		],
-		"credits": [
-			"§aPublic domain recording",
-			"Source not recorded",
-			"Public domain"
+		"ds_credits": [
+			{
+				"name": "Public domain recording",
+				"author": "Source not recorded",
+				"license": "Public domain"
+			}
 		]
 	},
 	"frog": {
@@ -1090,10 +1126,13 @@
 	"bullfrog": {
 		"category": "ambient",
 		"ds_volume_category": "animals",
-		"credits": [
-			"§aNight Crickets & Bullfrogs.wav",
-			"sunsinger",
-			"Creative Commons Attribution 3.0"
+		"ds_credits": [
+			{
+				"name": "Night Crickets & Bullfrogs.wav",
+				"author": "sunsinger",
+				"website": "https://freesound.org/people/sunsinger/",
+				"license": "Creative Commons Attribution 3.0"
+			}
 		],
 		"sounds": [
 			{
@@ -1117,10 +1156,13 @@
 	"wind": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§aWind blowing into some cactus spine, on the top of the mountain, in the desert of Atacama (Chile).",
-			"felix.blume",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Wind blowing into some cactus spine, on the top of the mountain, in the desert of Atacama (Chile).",
+				"author": "felix.blume",
+				"website": "https://freesound.org/people/felix.blume/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			{
@@ -1132,10 +1174,13 @@
 	"desert.wind": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§adesertwind1FINAL.wav",
-			"slugzilla",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "desertwind1FINAL.wav",
+				"author": "slugzilla",
+				"website": "https://freesound.org/people/slugzilla/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			{
@@ -1148,10 +1193,13 @@
 	"savanna.day": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§aMerlothPark_morning_ambiance.wav",
-			"reinsamba",
-			"Creative Commons Attribution 4.0"
+		"ds_credits": [
+			{
+				"name": "MerlothPark_morning_ambiance.wav",
+				"author": "reinsamba",
+				"website": "https://freesound.org/people/reinsamba/",
+				"license": "Creative Commons Attribution 4.0"
+			}
 		],
 		"sounds": [
 			{
@@ -1164,10 +1212,13 @@
 	"savanna.night": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§aMerlothPark_crickets2.WAV",
-			"reinsamba",
-			"Attribution"
+		"ds_credits": [
+			{
+				"name": "MerlothPark_crickets2.WAV",
+				"author": "reinsamba",
+				"website": "https://freesound.org/people/reinsamba/",
+				"license": "Attribution"
+			}
 		],
 		"sounds": [
 			{
@@ -1179,10 +1230,13 @@
 	"crickets": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§aSoft, Chilled Crickets Field Recording",
-			"rayjensen",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Soft, Chilled Crickets Field Recording",
+				"author": "rayjensen",
+				"website": "https://freesound.org/people/rayjensen/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			{
@@ -1201,19 +1255,25 @@
 				"volume": 0.977
 			}
 		],
-		"credits": [
-			"§aCrickets chirping in the Night at the Forest 001",
-			"Borgory",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Crickets chirping in the Night at the Forest 001",
+				"author": "Borgory",
+				"website": "https://freesound.org/people/Borgory/",
+				"license": "Creative Commons 0"
+			}
 		]
 	},
 	"plains": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§aCalm Morning Outdoor Ambience",
-			"blouhond",
-			"Attribution"
+		"ds_credits": [
+			{
+				"name": "Calm Morning Outdoor Ambience",
+				"author": "blouhond",
+				"website": "https://freesound.org/people/blouhond/",
+				"license": "Attribution"
+			}
 		],
 		"sounds": [
 			{
@@ -1225,10 +1285,13 @@
 	"forest": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§asfx_amb_forest_spring_afternoon-01.wav",
-			"bajko",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "sfx_amb_forest_spring_afternoon-01.wav",
+				"author": "bajko",
+				"website": "https://freesound.org/people/bajko/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			{
@@ -1248,19 +1311,25 @@
 				"volume": 0.966
 			}
 		],
-		"credits": [
-			"§aSussex Woodland & Meadow Bird Sounds, Evening.MP3",
-			"Vonora",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Sussex Woodland & Meadow Bird Sounds, Evening.MP3",
+				"author": "Vonora",
+				"website": "https://freesound.org/people/Vonora/",
+				"license": "Creative Commons 0"
+			}
 		]
 	},
 	"beach": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§aFiji Beach (Stereo)128kbps.mp3",
-			"c97059890",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Fiji Beach (Stereo)128kbps.mp3",
+				"author": "c97059890",
+				"website": "https://freesound.org/people/c97059890/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			{
@@ -1272,10 +1341,13 @@
 	"river": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§aunderwater ambience.wav",
-			"AlienXXX",
-			"Attribution"
+		"ds_credits": [
+			{
+				"name": "underwater ambience.wav",
+				"author": "AlienXXX",
+				"website": "https://freesound.org/people/AlienXXX/",
+				"license": "Attribution"
+			}
 		],
 		"sounds": [
 			{
@@ -1287,10 +1359,13 @@
 	"bog": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§arbh Mpls Bog birds.wav",
-			"RHumphries",
-			"Creative Commons Attribution 4.0"
+		"ds_credits": [
+			{
+				"name": "rbh Mpls Bog birds.wav",
+				"author": "RHumphries",
+				"website": "https://freesound.org/people/RHumphries/",
+				"license": "Creative Commons Attribution 4.0"
+			}
 		],
 		"sounds": [
 			{
@@ -1309,10 +1384,13 @@
 				"volume": 0.198
 			}
 		],
-		"credits": [
-			"§aForest Ambience.wav",
-			"CHRISFOPFILMS",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Forest Ambience.wav",
+				"author": "CHRISFOPFILMS",
+				"website": "https://freesound.org/people/CHRISFOPFILMS/",
+				"license": "Creative Commons 0"
+			}
 		]
 	},
 	"soulsand": {
@@ -1359,10 +1437,13 @@
 			"dsurround:ambient/birds/bird9",
 			"dsurround:ambient/birds/bird10"
 		],
-		"credits": [
-			"§aHappy birds",
-			"sphion",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Happy birds",
+				"author": "sphion",
+				"website": "https://freesound.org/people/sphion/",
+				"license": "Creative Commons 0"
+			}
 		]
 	},
 	"woodpecker": {
@@ -1384,23 +1465,31 @@
 			"dsurround:ambient/birds/red_shouldered_hawk2",
 			"dsurround:ambient/birds/red_shouldered_hawk3"
 		],
-		"credits": [
-			"§aHawkMP3VersionWinterJan22nd2017.mp3",
-			"kvgarlic",
-			"Creative Commons 0",
-			"",
-			"§aBird - Red-shouldered hawk",
-			"Vrymaa",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "HawkMP3VersionWinterJan22nd2017.mp3",
+				"author": "kvgarlic",
+				"website": "https://freesound.org/people/kvgarlic/",
+				"license": "Creative Commons 0"
+			},
+			{
+				"name": "Bird - Red-shouldered hawk",
+				"author": "Vrymaa",
+				"website": "https://freesound.org/people/Vrymaa/",
+				"license": "Creative Commons 0"
+			}
 		]
 	},
 	"crow": {
 		"category": "ambient",
 		"ds_volume_category": "animals",
-		"credits": [
-			"§aANML_M_Ext_Crow_Calls_Single1.wav",
-			"conleec",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "ANML_M_Ext_Crow_Calls_Single1.wav",
+				"author": "conleec",
+				"website": "https://freesound.org/people/conleec/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			"dsurround:ambient/birds/crow1",
@@ -1464,10 +1553,13 @@
 				"volume": 0.356
 			}
 		],
-		"credits": [
-			"§aGreat Horned Owl Duet at Canaveral Seashore",
-			"felix.blume",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Great Horned Owl Duet at Canaveral Seashore",
+				"author": "felix.blume",
+				"website": "https://freesound.org/people/felix.blume/",
+				"license": "Creative Commons 0"
+			}
 		]
 	},
 	"loon": {
@@ -1481,10 +1573,13 @@
 			"dsurround:ambient/birds/loon5",
 			"dsurround:ambient/birds/loon6"
 		],
-		"credits": [
-			"§aLoon / Diver call 3",
-			"nicStage",
-			"Creative Commons Attribution 4.0"
+		"ds_credits": [
+			{
+				"name": "Loon / Diver call 3",
+				"author": "nicStage",
+				"website": "https://freesound.org/people/nicStage/",
+				"license": "Creative Commons Attribution 4.0"
+			}
 		]
 	},
 	"nightingale": {
@@ -1504,10 +1599,13 @@
 			"dsurround:ambient/birds/nightingale11",
 			"dsurround:ambient/birds/nightingale12"
 		],
-		"credits": [
-			"§anightingale song 5.wav",
-			"reinsamba",
-			"Creative Commons Attribution 4.0"
+		"ds_credits": [
+			{
+				"name": "nightingale song 5.wav",
+				"author": "reinsamba",
+				"website": "https://freesound.org/people/reinsamba/",
+				"license": "Creative Commons Attribution 4.0"
+			}
 		]
 	},
 	"underground": {
@@ -1524,18 +1622,25 @@
 	"rockfall": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§aRockfall in mine.wav",
-			"Benboncan",
-			"Creative Commons Attribution 4.0",
-			"",
-			"§aRocks falling over rocks, over a steep hill, like a cliff.flac",
-			"gfrog",
-			"Creative Commons 0",
-			"",
-			"§aRocks.wav",
-			"adamgryu",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Rockfall in mine.wav",
+				"author": "Benboncan",
+				"website": "https://freesound.org/people/Benboncan/",
+				"license": "Creative Commons Attribution 4.0"
+			},
+			{
+				"name": "Rocks falling over rocks, over a steep hill, like a cliff.flac",
+				"author": "gfrog",
+				"website": "https://freesound.org/people/gfrog/",
+				"license": "Creative Commons 0"
+			},
+			{
+				"name": "Rocks.wav",
+				"author": "adamgryu",
+				"website": "https://freesound.org/people/adamgryu/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			{
@@ -1555,18 +1660,25 @@
 	"bigrockfall": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§aRockfall in mine.wav",
-			"Benboncan",
-			"Creative Commons Attribution 4.0",
-			"",
-			"§aRocks falling over rocks, over a steep hill, like a cliff.flac",
-			"gfrog",
-			"Creative Commons 0",
-			"",
-			"§aRocks.wav",
-			"adamgryu",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Rockfall in mine.wav",
+				"author": "Benboncan",
+				"website": "https://freesound.org/people/Benboncan/",
+				"license": "Creative Commons Attribution 4.0"
+			},
+			{
+				"name": "Rocks falling over rocks, over a steep hill, like a cliff.flac",
+				"author": "gfrog",
+				"website": "https://freesound.org/people/gfrog/",
+				"license": "Creative Commons 0"
+			},
+			{
+				"name": "Rocks.wav",
+				"author": "adamgryu",
+				"website": "https://freesound.org/people/adamgryu/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			{
@@ -1601,10 +1713,13 @@
 	"waterdrips": {
 		"category": "ambient",
 		"ds_volume_category": "block_ambience",
-		"credits": [
-			"§aDripping, Very Fast, A.wav",
-			"InspectorJ",
-			"Attribution"
+		"ds_credits": [
+			{
+				"name": "Dripping, Very Fast, A.wav",
+				"author": "InspectorJ",
+				"website": "https://freesound.org/people/InspectorJ/",
+				"license": "Attribution"
+			}
 		],
 		"sounds": [
 			"dsurround:ambient/droplets/drop1",
@@ -1654,23 +1769,31 @@
 				"volume": 0.26
 			}
 		],
-		"credits": [
-			"§aHerring Gull 1.wav",
-			"Canardo55",
-			"Creative Commons 0",
-			"",
-			"§aSeagull trill and whine",
-			"nigelcoop",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Herring Gull 1.wav",
+				"author": "Canardo55",
+				"website": "https://freesound.org/people/Canardo55/",
+				"license": "Creative Commons 0"
+			},
+			{
+				"name": "Seagull trill and whine",
+				"author": "nigelcoop",
+				"website": "https://freesound.org/people/nigelcoop/",
+				"license": "Creative Commons 0"
+			}
 		]
 	},
 	"coyote": {
 		"category": "ambient",
 		"ds_volume_category": "animals",
-		"credits": [
-			"§acoyote barks and howls",
-			"dkaufman",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "coyote barks and howls",
+				"author": "dkaufman",
+				"website": "https://freesound.org/people/dkaufman/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			"dsurround:ambient/coyote/coyote1",
@@ -1702,19 +1825,25 @@
 				"volume": 0.314
 			}
 		],
-		"credits": [
-			"§aCooper Creek 20160313_014852 solitary wolf howl very clear.wav",
-			"betchkal",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Cooper Creek 20160313_014852 solitary wolf howl very clear.wav",
+				"author": "betchkal",
+				"website": "https://freesound.org/people/betchkal/",
+				"license": "Creative Commons 0"
+			}
 		]
 	},
 	"underdeepocean": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§aunderwater ambience.wav",
-			"AlienXXX",
-			"Creative Commons Attribution 4.0"
+		"ds_credits": [
+			{
+				"name": "underwater ambience.wav",
+				"author": "AlienXXX",
+				"website": "https://freesound.org/people/AlienXXX/",
+				"license": "Creative Commons Attribution 4.0"
+			}
 		],
 		"sounds": [
 			{
@@ -1726,10 +1855,13 @@
 	"underocean": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§aunderwater ambience.wav",
-			"AlienXXX",
-			"Creative Commons Attribution 4.0"
+		"ds_credits": [
+			{
+				"name": "underwater ambience.wav",
+				"author": "AlienXXX",
+				"website": "https://freesound.org/people/AlienXXX/",
+				"license": "Creative Commons Attribution 4.0"
+			}
 		],
 		"sounds": [
 			{
@@ -1747,19 +1879,25 @@
 				"stream": true
 			}
 		],
-		"credits": [
-			"§aunderwater ambience.wav",
-			"AlienXXX",
-			"Creative Commons Attribution 4.0"
+		"ds_credits": [
+			{
+				"name": "underwater ambience.wav",
+				"author": "AlienXXX",
+				"website": "https://freesound.org/people/AlienXXX/",
+				"license": "Creative Commons Attribution 4.0"
+			}
 		]
 	},
 	"underwater": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§aUnderwaterDrowning01.wav",
-			"Abolla",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "UnderwaterDrowning01.wav",
+				"author": "Abolla",
+				"website": "https://freesound.org/people/Abolla/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			{
@@ -1797,10 +1935,13 @@
 				"volume": 0.226
 			}
 		],
-		"credits": [
-			"§aSounds in the Ocean",
-			"NOAA Fisheries",
-			"Public domain (U.S. government work)"
+		"ds_credits": [
+			{
+				"name": "Sounds in the Ocean",
+				"author": "NOAA Fisheries",
+				"website": "https://www.fisheries.noaa.gov/national/science-data/sounds-ocean",
+				"license": "Public domain (U.S. government work)"
+			}
 		]
 	},
 	"heartbeat": {
@@ -1808,10 +1949,13 @@
 		"sounds": [
 			"dsurround:ambient/steve/heartbeat"
 		],
-		"credits": [
-			"§aHeartbeat",
-			"acertingart",
-			"Creative Commons Attribution 4.0"
+		"ds_credits": [
+			{
+				"name": "Heartbeat",
+				"author": "acertingart",
+				"website": "https://freesound.org/people/acertingart/",
+				"license": "Creative Commons Attribution 4.0"
+			}
 		]
 	},
 	"tummy": {
@@ -1859,10 +2003,13 @@
 		"sounds": [
 			"dsurround:ambient/steve/jump1"
 		],
-		"credits": [
-			"§aSharp Exhale",
-			"sblitzer",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Sharp Exhale",
+				"author": "sblitzer",
+				"website": "https://freesound.org/people/sblitzer/",
+				"license": "Creative Commons 0"
+			}
 		]
 	},
 	"bees": {
@@ -1977,10 +2124,12 @@
 			"dsurround:ambient/book/newsprint1",
 			"dsurround:ambient/book/newsprint2"
 		],
-		"credits": [
-			"§aPublic domain recording",
-			"Source not recorded",
-			"Public domain"
+		"ds_credits": [
+			{
+				"name": "Public domain recording",
+				"author": "Source not recorded",
+				"license": "Public domain"
+			}
 		]
 	},
 	"pageflip": {
@@ -1990,10 +2139,12 @@
 			"dsurround:ambient/book/pageflip2",
 			"dsurround:ambient/book/pageflip3"
 		],
-		"credits": [
-			"§aPublic domain recording",
-			"Source not recorded",
-			"Public domain"
+		"ds_credits": [
+			{
+				"name": "Public domain recording",
+				"author": "Source not recorded",
+				"license": "Public domain"
+			}
 		]
 	},
 	"pageflipheavy": {
@@ -2003,10 +2154,12 @@
 			"dsurround:ambient/book/pageflipheavy2",
 			"dsurround:ambient/book/pageflipheavy3"
 		],
-		"credits": [
-			"§aPublic domain recording",
-			"Source not recorded",
-			"Public domain"
+		"ds_credits": [
+			{
+				"name": "Public domain recording",
+				"author": "Source not recorded",
+				"license": "Public domain"
+			}
 		]
 	},
 	"bookshelf": {
@@ -2109,10 +2262,13 @@
 	"waterfall.1": {
 		"category": "ambient",
 		"ds_volume_category": "block_ambience",
-		"credits": [
-			"§aWaterfall, Small, B.wav",
-			"InspectorJ",
-			"Creative Commons Attribution 4.0"
+		"ds_credits": [
+			{
+				"name": "Waterfall, Small, B.wav",
+				"author": "InspectorJ",
+				"website": "https://freesound.org/people/InspectorJ/",
+				"license": "Creative Commons Attribution 4.0"
+			}
 		],
 		"sounds": [
 			"dsurround:ambient/stream/waterfall1"
@@ -2121,10 +2277,13 @@
 	"waterfall.2": {
 		"category": "ambient",
 		"ds_volume_category": "block_ambience",
-		"credits": [
-			"§aWaterfall",
-			"Orpheuz",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Waterfall",
+				"author": "Orpheuz",
+				"website": "https://freesound.org/people/Orpheuz/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			"dsurround:ambient/stream/waterfall2"
@@ -2133,10 +2292,13 @@
 	"waterfall.3": {
 		"category": "ambient",
 		"ds_volume_category": "block_ambience",
-		"credits": [
-			"§aSmall Waterfall at the Mill",
-			"willstepp",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Small Waterfall at the Mill",
+				"author": "willstepp",
+				"website": "https://freesound.org/people/willstepp/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			"dsurround:ambient/stream/waterfall3"
@@ -2145,10 +2307,13 @@
 	"waterfall.4": {
 		"category": "ambient",
 		"ds_volume_category": "block_ambience",
-		"credits": [
-			"§aWaterfall, Large, A.wav",
-			"InspectorJ",
-			"Creative Commons Attribution 4.0"
+		"ds_credits": [
+			{
+				"name": "Waterfall, Large, A.wav",
+				"author": "InspectorJ",
+				"website": "https://freesound.org/people/InspectorJ/",
+				"license": "Creative Commons Attribution 4.0"
+			}
 		],
 		"sounds": [
 			{
@@ -2160,10 +2325,13 @@
 	"waterfall.5": {
 		"category": "ambient",
 		"ds_volume_category": "block_ambience",
-		"credits": [
-			"§aWaterfall, Large, A.wav",
-			"InspectorJ",
-			"Creative Commons Attribution 4.0"
+		"ds_credits": [
+			{
+				"name": "Waterfall, Large, A.wav",
+				"author": "InspectorJ",
+				"website": "https://freesound.org/people/InspectorJ/",
+				"license": "Creative Commons Attribution 4.0"
+			}
 		],
 		"sounds": [
 			{
@@ -2175,10 +2343,13 @@
 	"village.rooster": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§aVillage ambience rooster and light birds with wind .wav",
-			"Ramston",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Village ambience rooster and light birds with wind .wav",
+				"author": "Ramston",
+				"website": "https://freesound.org/people/Ramston/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			"dsurround:ambient/village/rooster1",
@@ -2189,10 +2360,13 @@
 	"village.anvil": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§aAnvil",
-			"MrAuralization",
-			"Attribution"
+		"ds_credits": [
+			{
+				"name": "Anvil",
+				"author": "MrAuralization",
+				"website": "https://freesound.org/people/MrAuralization/",
+				"license": "Attribution"
+			}
 		],
 		"sounds": [
 			{
@@ -2206,10 +2380,13 @@
 	"village.dogbark": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§aDogs Barking",
-			"darranambler",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Dogs Barking",
+				"author": "darranambler",
+				"website": "https://freesound.org/people/darranambler/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			"dsurround:ambient/village/dogbark1",
@@ -2223,10 +2400,13 @@
 	"dimension.nether": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§aCreepy Dungeon Ambience",
-			"DrMinky",
-			"Attribution"
+		"ds_credits": [
+			{
+				"name": "Creepy Dungeon Ambience",
+				"author": "DrMinky",
+				"website": "https://www.freesound.org/people/DrMinky/",
+				"license": "Attribution"
+			}
 		],
 		"sounds": [
 			{
@@ -2241,10 +2421,13 @@
 		"sounds": [
 			"dsurround:items/blunt_draw"
 		],
-		"credits": [
-			"§aPresence Footsteps",
-			"Hurricaaane (Ha3)",
-			"WTFPL v2"
+		"ds_credits": [
+			{
+				"name": "Presence Footsteps",
+				"author": "Hurricaaane (Ha3)",
+				"website": "https://github.com/Hurricaaane/Presence-Footsteps",
+				"license": "WTFPL v2"
+			}
 		]
 	},
 	"blunt.swing": {
@@ -2282,10 +2465,12 @@
 			"dsurround:items/bow_loose3",
 			"dsurround:items/bow_loose4"
 		],
-		"credits": [
-			"§aPublic domain recording",
-			"Source not recorded",
-			"Public domain"
+		"ds_credits": [
+			{
+				"name": "Public domain recording",
+				"author": "Source not recorded",
+				"license": "Public domain"
+			}
 		]
 	},
 	"bow.loose.skeleton": {
@@ -2297,10 +2482,12 @@
 			"dsurround:items/bow_loose3",
 			"dsurround:items/bow_loose4"
 		],
-		"credits": [
-			"§aPublic domain recording",
-			"Source not recorded",
-			"Public domain"
+		"ds_credits": [
+			{
+				"name": "Public domain recording",
+				"author": "Source not recorded",
+				"license": "Public domain"
+			}
 		]
 	},
 	"sword.equip": {
@@ -2308,10 +2495,13 @@
 		"sounds": [
 			"dsurround:items/sword_draw"
 		],
-		"credits": [
-			"§aPresence Footsteps",
-			"Hurricaaane (Ha3)",
-			"WTFPL v2"
+		"ds_credits": [
+			{
+				"name": "Presence Footsteps",
+				"author": "Hurricaaane (Ha3)",
+				"website": "https://github.com/Hurricaaane/Presence-Footsteps",
+				"license": "WTFPL v2"
+			}
 		]
 	},
 	"sword.swing": {
@@ -2345,10 +2535,13 @@
 			"dsurround:items/swoosh6",
 			"dsurround:items/swoosh7"
 		],
-		"credits": [
-			"§aSwing Whoosh.wav",
-			"yutface",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Swing Whoosh.wav",
+				"author": "yutface",
+				"website": "https://freesound.org/people/yutface/",
+				"license": "Creative Commons 0"
+			}
 		]
 	},
 	"utility.equip": {
@@ -2359,10 +2552,13 @@
 				"volume": 0.457
 			}
 		],
-		"credits": [
-			"§aZippo click sound",
-			"dawith (submitted by qubodup)",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Zippo click sound",
+				"author": "dawith (submitted by qubodup)",
+				"website": "https://opengameart.org/content/zippo-click-sound",
+				"license": "Creative Commons 0"
+			}
 		]
 	},
 	"shield.equip": {
@@ -2391,10 +2587,13 @@
 			"dsurround:items/potion_slosh3",
 			"dsurround:items/potion_slosh4"
 		],
-		"credits": [
-			"§aWater + glass bottle, sloshing 2",
-			"giddster",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Water + glass bottle, sloshing 2",
+				"author": "giddster",
+				"website": "https://freesound.org/people/giddster/",
+				"license": "Creative Commons 0"
+			}
 		]
 	},
 	"silence": {
@@ -2406,10 +2605,13 @@
 	"ocean": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§aocean waves surround me.wav",
-			"bohitomi",
-			"Creative Commons Attribution 4.0"
+		"ds_credits": [
+			{
+				"name": "ocean waves surround me.wav",
+				"author": "bohitomi",
+				"website": "https://freesound.org/people/bohitomi/",
+				"license": "Creative Commons Attribution 4.0"
+			}
 		],
 		"sounds": [
 			{
@@ -2422,10 +2624,13 @@
 	"forest.pine": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§aNord_Odal_Nyhus_04_juni_2011_open_forest_birds_insects_wind_through_large_pines.wav",
-			"nfsgit",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Nord_Odal_Nyhus_04_juni_2011_open_forest_birds_insects_wind_through_large_pines.wav",
+				"author": "nfsgit",
+				"website": "https://freesound.org/people/nfsgit/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			{
@@ -2437,10 +2642,13 @@
 	"forest.silent": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§aSilent forest",
-			"ZHRØ",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Silent forest",
+				"author": "ZHRØ",
+				"website": "https://freesound.org/people/ZHR%C3%98/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			{
@@ -2452,10 +2660,13 @@
 	"forest.sparse": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§a001_forrest.wav",
-			"joepsporck",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "001_forrest.wav",
+				"author": "joepsporck",
+				"website": "https://freesound.org/people/joepsporck/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			{
@@ -2467,10 +2678,13 @@
 	"jungle.sparse": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§aPeruvian Amazon birds frogs daytime",
-			"nonamethefish",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Peruvian Amazon birds frogs daytime",
+				"author": "nonamethefish",
+				"website": "https://freesound.org/people/nonamethefish/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			{
@@ -2494,10 +2708,13 @@
 	"wind.arctic": {
 		"category": "ambient",
 		"ds_volume_category": "biomes",
-		"credits": [
-			"§aHowling Wind Ambience",
-			"DBlover",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Howling Wind Ambience",
+				"author": "DBlover",
+				"website": "https://freesound.org/people/DBlover/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			{
@@ -2509,10 +2726,13 @@
 	"eagle": {
 		"category": "ambient",
 		"ds_volume_category": "animals",
-		"credits": [
-			"§aBald Eagle Calls / Chirps",
-			"Kinoton",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Bald Eagle Calls / Chirps",
+				"author": "Kinoton",
+				"website": "https://freesound.org/people/Kinoton/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			{
@@ -2532,10 +2752,13 @@
 	"turtledove": {
 		"category": "ambient",
 		"ds_volume_category": "animals",
-		"credits": [
-			"§aturtledove sounds",
-			"csengeri",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "turtledove sounds",
+				"author": "csengeri",
+				"website": "https://freesound.org/people/csengeri/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			{
@@ -2552,10 +2775,13 @@
 	"whale.right": {
 		"category": "ambient",
 		"ds_volume_category": "animals",
-		"credits": [
-			"§aSounds in the Ocean",
-			"NOAA Fisheries",
-			"Public domain (U.S. government work)"
+		"ds_credits": [
+			{
+				"name": "Sounds in the Ocean",
+				"author": "NOAA Fisheries",
+				"website": "https://www.fisheries.noaa.gov/national/science-data/sounds-ocean",
+				"license": "Public domain (U.S. government work)"
+			}
 		],
 		"sounds": [
 			{
@@ -2583,10 +2809,13 @@
 	"whale.minke": {
 		"category": "ambient",
 		"ds_volume_category": "animals",
-		"credits": [
-			"§aSounds in the Ocean",
-			"NOAA Fisheries",
-			"Public domain (U.S. government work)"
+		"ds_credits": [
+			{
+				"name": "Sounds in the Ocean",
+				"author": "NOAA Fisheries",
+				"website": "https://www.fisheries.noaa.gov/national/science-data/sounds-ocean",
+				"license": "Public domain (U.S. government work)"
+			}
 		],
 		"sounds": [
 			{
@@ -2610,10 +2839,13 @@
 	"seagulls.flock": {
 		"category": "ambient",
 		"ds_volume_category": "animals",
-		"credits": [
-			"§aSeagulls / gaviotas clean wildtrack",
-			"Soojay",
-			"Creative Commons 0"
+		"ds_credits": [
+			{
+				"name": "Seagulls / gaviotas clean wildtrack",
+				"author": "Soojay",
+				"website": "https://freesound.org/people/Soojay/",
+				"license": "Creative Commons 0"
+			}
 		],
 		"sounds": [
 			{
@@ -2648,10 +2880,13 @@
 	},
 	"rain.medium": {
 		"category": "weather",
-		"credits": [
-			"§aMedium rain",
-			"Ryding",
-			"Creative Commons Attribution 4.0"
+		"ds_credits": [
+			{
+				"name": "Medium rain",
+				"author": "Ryding",
+				"website": "https://freesound.org/people/Ryding/",
+				"license": "Creative Commons Attribution 4.0"
+			}
 		],
 		"sounds": [
 			"dsurround:ambient/weather/rain_medium1",

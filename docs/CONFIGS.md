@@ -59,6 +59,11 @@ file's name replaces an earlier one's.
 **1.12.2's own**, each as its old section: `footsteps.json` (`footsteps`, `primitiveAcoustics`, `forgeMappings`,
 `footprints`, `acoustics`, `variators`), `items.json`, `entities.json`, `biome_aliases.json`, `sound_metadata.json`.
 
+**Credits** (a `sounds.json`'s, or `sound_metadata.json`'s), shown in the individual sound settings' tooltip: the 26.x
+line's `ds_credits`, an object a recording, `{"name": ..., "author": ..., "website": ..., "license": ...}` (website
+and license may be left out). The old `credits` lines (name, author and license, recordings apart by an empty line)
+are still read; `python scripts/convert-sound-credits.py <your sounds.json>` converts them.
+
 **Block tags**: `tags/block/<path>.json`, `{"values": [...]}`, as before.
 
 ## Scripts

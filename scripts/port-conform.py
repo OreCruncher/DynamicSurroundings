@@ -13,7 +13,7 @@ For each FILE with one `// 26.x source:` marker (see port-status.py):
   - indents with four spaces, as 26.x does, where it had tabs;
   - lays out its imports as 26.x does (IntelliJ's order: the others, javax and java, the static ones; a static
     wildcard where 26.x has one for the same class);
-  - takes the source's line, as written, wherever ours says the same once spacing, `final` and a closing "Ported from
+  - takes the source's line, as written but at our indentation, wherever ours says the same once spacing, `final` and a closing "Ported from
     the 26.x line." are set aside, or where ours declares `T x = e` (`for (T x : e)`) and 26.x `var x = e`.
     It can be run again: a file already in place is only brought closer.
 
@@ -64,6 +64,12 @@ def same_but_var(ours, theirs):
     return False
 
 
+def keep_indent(ours, theirs):
+    """The source's line at our line's indentation: where ours nests differently (an adaptation's extra block, or
+    one less), the source's own indentation would put it at the wrong depth"""
+    return ours[:len(ours) - len(ours.lstrip())] + theirs.lstrip()
+
+
 def adopt_lines(ours, theirs):
     """Our lines, with the source's taken where they say the same"""
     a = [squeeze(l) for l in ours]
@@ -74,14 +80,15 @@ def adopt_lines(ours, theirs):
     for tag, i1, i2, j1, j2 in matcher.get_opcodes():
         if tag == "equal":
             for k in range(i2 - i1):
-                if out[i1 + k] != theirs[j1 + k]:
-                    out[i1 + k] = theirs[j1 + k]
+                line = keep_indent(ours[i1 + k], theirs[j1 + k])
+                if out[i1 + k] != line:
+                    out[i1 + k] = line
                     taken += 1
         elif tag == "replace":
             # Line by line within the block, where one is the other with var
             for k in range(min(i2 - i1, j2 - j1)):
                 if same_but_var(ours[i1 + k], theirs[j1 + k]):
-                    out[i1 + k] = theirs[j1 + k]
+                    out[i1 + k] = keep_indent(ours[i1 + k], theirs[j1 + k])
                     taken += 1
     return out, taken
 

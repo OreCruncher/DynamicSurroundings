@@ -26,27 +26,22 @@ package org.orecruncher.dsurround.client.gui;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
-import java.util.Map.Entry;
 
 import javax.annotation.Nonnull;
 
-import org.apache.commons.lang3.StringUtils;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.ModOptions;
-import org.orecruncher.dsurround.client.sound.SoundEngine;
-import org.orecruncher.dsurround.registry.RegistryManager;
-import org.orecruncher.dsurround.registry.sound.SoundRegistry;
+import org.orecruncher.dsurround.gui.sound.IndividualSoundControlScreen;
 import org.orecruncher.lib.ConfigProcessor;
 import org.orecruncher.lib.gui.GuiConfigBase;
 
 import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.common.config.ConfigCategory;
-import net.minecraftforge.common.config.ConfigElement;
 import net.minecraftforge.common.config.Configuration;
-import net.minecraftforge.common.config.Property;
+import net.minecraftforge.fml.client.config.DummyConfigElement.DummyCategoryElement;
+import net.minecraftforge.fml.client.config.GuiConfig;
+import net.minecraftforge.fml.client.config.GuiConfigEntries;
+import net.minecraftforge.fml.client.config.IConfigElement;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -55,22 +50,16 @@ public class DynSurroundConfigGui extends GuiConfigBase {
 
 	private final Configuration config = ModBase.config();
 
-	private final ConfigCategory soundCategory;
-
 	public DynSurroundConfigGui(final GuiScreen parentScreen) {
 		super(parentScreen, new ArrayList<>(), ModInfo.MOD_ID, false, false, ModInfo.MOD_NAME);
 		this.titleLine2 = this.config.getConfigFile().getAbsolutePath();
 
-		// Synthetic options for handling sound blocking and volume
-		this.soundCategory = new ConfigCategory("Individual Sound Configuration")
-				.setLanguageKey("dsurround.cfg.individual");
-		ConfigElement soundElement = new ConfigElement(this.soundCategory);
-		generateSoundList(this.soundCategory);
-		this.configElements.add(soundElement);
+		// The individual sound settings, a screen of their own (the 26.x line's): a button opening it
+		this.configElements.add(new DummyCategoryElement("Individual Sound Configuration", "dsurround.cfg.individual",
+				Collections.emptyList(), IndividualSoundsEntry.class));
 
 		// The categories as sections that fold open, as the 26.x line's screen has (TreeConfigEntries): its groups
-		// in its order, this line's own (speech bubbles, profiles, commands) before diagnostics. The individual sound
-		// settings, hundreds of rows, stay a screen of their own.
+		// in its order, this line's own (speech bubbles, profiles, commands) before diagnostics
 		addConfigCategory(ModOptions.CATEGORY_GENERAL);
 		addConfigCategory(ModOptions.CATEGORY_SOUND_SYSTEM);
 		addConfigCategory(ModOptions.CATEGORY_SOUND);
@@ -105,52 +94,32 @@ public class DynSurroundConfigGui extends GuiConfigBase {
 
 	@Override
 	protected void doFixups() {
-		saveSoundList();
 		this.config.save();
 		ConfigProcessor.process(this.config, ModOptions.class);
 	}
 
-	protected void saveSoundList() {
-		final List<String> soundVolumes = new ArrayList<>();
+	/**
+	 * The config screen's entry for the individual sound settings: a button opening their screen, made anew each
+	 * time, so what Cancel left behind isn't shown again. It edits and saves the settings itself.
+	 */
+	public static class IndividualSoundsEntry extends GuiConfigEntries.CategoryEntry {
 
-		for (final Entry<String, Property> entry : this.soundCategory.entrySet()) {
-			final String parms = entry.getValue().getString();
-			if (StringUtils.isEmpty(parms))
-				continue;
-			soundVolumes.add(entry.getKey() + " " + parms);
+		public IndividualSoundsEntry(@Nonnull final GuiConfig owningScreen, @Nonnull final GuiConfigEntries owningEntryList,
+				@Nonnull final IConfigElement configElement) {
+			super(owningScreen, owningEntryList, configElement);
 		}
 
-		final String[] results = soundVolumes.toArray(new String[0]);
-		this.config.getCategory(ModOptions.CATEGORY_SOUND).get(ModOptions.CONFIG_SOUND_SETTINGS).set(results);
-	}
+		@Override
+		protected GuiScreen buildChildScreen() {
+			return new IndividualSoundControlScreen(this.owningScreen, true);
+		}
 
-	protected void generateSoundList(final ConfigCategory cat) {
-		cat.setRequiresMcRestart(false);
-		cat.setRequiresWorldRestart(false);
-
-		final List<String> sounds = new ArrayList<>();
-		for (final Object resource : SoundEngine.instance().getSoundRegistry().getKeys())
-			sounds.add(resource.toString());
-		Collections.sort(sounds);
-
-		final SoundRegistry registry = RegistryManager.SOUND;
-		for (final String sound : sounds) {
-			final Property prop = new Property(sound, "", Property.Type.STRING);
-			prop.setDefaultValue("");
-			prop.setRequiresMcRestart(false);
-			prop.setRequiresWorldRestart(false);
-			prop.setConfigEntryClass(SoundConfigEntry.class);
-			final StringBuilder builder = new StringBuilder();
-			final ResourceLocation res = new ResourceLocation(sound);
-			if (registry.isSoundBlocked(res))
-				builder.append(GuiConstants.TOKEN_BLOCK).append(' ');
-			if (registry.isSoundCulled(res))
-				builder.append(GuiConstants.TOKEN_CULL).append(' ');
-			final float v = registry.getVolumeScale(res);
-			if (v != 1.0F)
-				builder.append((int) (v * 100F));
-			prop.setValue(builder.toString());
-			cat.put(sound, prop);
+		@Override
+		public boolean mousePressed(final int index, final int x, final int y, final int mouseEvent, final int relativeX,
+				final int relativeY) {
+			if (this.btnSelectCategory.mousePressed(this.mc, x, y))
+				this.childScreen = buildChildScreen();
+			return super.mousePressed(index, x, y, mouseEvent, relativeX, relativeY);
 		}
 	}
 

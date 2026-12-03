@@ -45,10 +45,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 /**
  * A config option's tooltip as the 26.x line's config screen has it (its ClothAPIFactory and ConfigElement): the
  * description, then the default value, the range and whether a restart is needed, each in its color, in a box drawn
- * as Forge draws its tooltips. Forge's own can only color a line with the chat colors.
+ * as Forge draws its tooltips. Forge's own can only color a line with the chat colors. The individual sound screen
+ * draws its tooltips with it too.
  */
 @SideOnly(Side.CLIENT)
-final class ConfigTooltip {
+public final class ConfigTooltip {
 
 	// The 26.x line's ColorPalette: SEASHELL, TAN, CORN_FLOWER_BLUE, RED
 	static final int DESCRIPTION_COLOR = 0xFFF5EE;
@@ -62,11 +63,11 @@ final class ConfigTooltip {
 	// Forge adds "[range: 16 ~ 64, default: 40]" to an option's comment; the tooltip says those on lines of their own
 	private static final Pattern FORGE_TAGS = Pattern.compile("\\s*\\[(range|default):[^\\]]*\\]");
 
-	static final class Line {
+	public static final class Line {
 		final String text;
 		final int color;
 
-		Line(@Nonnull final String text, final int color) {
+		public Line(@Nonnull final String text, final int color) {
 			this.text = text;
 			this.color = color;
 		}
@@ -168,7 +169,7 @@ final class ConfigTooltip {
 	/**
 	 * Draws the lines in a tooltip box beside the mouse, placed, wrapped and framed as Forge draws its tooltips.
 	 */
-	static void draw(@Nonnull final List<Line> lines, final int mouseX, final int mouseY, final int screenWidth,
+	public static void draw(@Nonnull final List<Line> lines, final int mouseX, final int mouseY, final int screenWidth,
 			final int screenHeight, @Nonnull final FontRenderer font) {
 		if (lines.isEmpty())
 			return;

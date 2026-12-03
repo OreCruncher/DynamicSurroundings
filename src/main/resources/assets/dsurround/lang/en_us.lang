@@ -20,16 +20,13 @@ dsurround.format.Sunrise=Sunrise
 dsurround.format.Sunset=Sunset
 dsurround.format.Daytime=Daytime
 dsurround.format.Nighttime=Nighttime
-dsurround.format.Play=Play
-dsurround.format.Stop=STOP
-dsurround.format.Block=Block
-dsurround.format.Cull=Cull
 
 # Keybindings
 dsurround.cfg.keybind.SelectionBox=Toggle SelectionBox
 dsurround.cfg.keybind.LightLevel=Toggle Light Level
 dsurround.cfg.keybind.ChunkBorders=Toggle Chunk Borders
 dsurround.cfg.keybind.AnimaniaBadges=Show Animania Mob Badges
+dsurround.cfg.keybind.IndividualSoundConfig=Individual Sound Configuration
 dsurround.cfg.keybind.msg.ON=§aON
 dsurround.cfg.keybind.msg.OFF=§cOFF
 dsurround.cfg.keybind.msg.Fencing=Block fencing %s
@@ -74,6 +71,44 @@ dsurround.msg.NewVersion=["§6Update Available: §9[",{"text":"§2%1$s §ev%2$s�
 # Configuration option strings
 dsurround.cfg.individual=Individual Sound Configuration
 dsurround.cfg.individual.tooltip=Options to configure sounds on an individual basis
+
+# The individual sound configuration screen (the 26.x line's)
+dsurround.text.config.soundconfiguration=Configure Sounds
+dsurround.text.config.soundconfiguration.tooltip=Configure individual sounds within the modpack: their volume, and whether they are culled or blocked
+dsurround.text.soundconfig.vanilla=Built in Vanilla Sound
+dsurround.text.soundconfig.cull=Cull
+dsurround.text.soundconfig.block=Block
+dsurround.text.soundconfig.default=Default
+dsurround.text.soundconfig.play=Play
+dsurround.text.soundconfig.stop=Stop
+dsurround.text.soundconfig.cull.help=Enabling Cull will limit the number of plays with the same resource ID from queueing over a short period of time, reducing the overall load of the sound engine as well as ears. Useful around mob farms. Will only apply to sounds played through the Minecraft sound engine.
+dsurround.text.soundconfig.block.help=Enabling Block will prevent sounds with the resource ID from playing. Blocking also applies to Dynamic Surroundings sounds. Will only apply to sounds played through the Minecraft sound engine.
+dsurround.text.soundconfig.default.help=The sound will play normally without being blocked or culled.
+dsurround.text.soundconfig.play.help=Play the sound with the volume scaled by the volume scaling factor, under its category's volume slider. Dynamic Surroundings' category volumes are not applied.
+dsurround.text.soundconfig.volume.help=Volume scaling factor applied when calculating the output volume of a sound. Increase to make quiet sounds louder; reduce to make loud sounds quieter. 100%% is normal volume.
+dsurround.text.soundconfig.reset.help=Put this sound's action and volume back to what they were when this screen was opened. Hold Ctrl to put them back to the mod's defaults instead.
+dsurround.text.soundconfig.search_hint=Search...
+dsurround.text.soundconfig.filter.search.tooltip=Type words to find sounds whose ID, mod or subtitle has them all. A regular expression is matched against the ID.
+dsurround.text.soundconfig.filter.clear=Clear
+dsurround.text.soundconfig.filter.clear.tooltip=Clear the search and show every sound again.
+dsurround.text.soundconfig.filter.mod.all=All Mods
+dsurround.text.soundconfig.filter.mod.tooltip=Show the sounds of one mod or resource pack.
+dsurround.text.soundconfig.filter.show.all=All Sounds
+dsurround.text.soundconfig.filter.show.all.tooltip=Show every sound, whatever its settings.
+dsurround.text.soundconfig.filter.show.changed=Changed
+dsurround.text.soundconfig.filter.show.changed.tooltip=Show the sounds whose action or volume differs from what the mod ships.
+dsurround.text.soundconfig.filter.show.blocked=Blocked
+dsurround.text.soundconfig.filter.show.blocked.tooltip=Show the blocked sounds.
+dsurround.text.soundconfig.filter.show.culled=Culled
+dsurround.text.soundconfig.filter.show.culled.tooltip=Show the culled sounds.
+dsurround.text.soundconfig.filter.show.volume=Volume Changed
+dsurround.text.soundconfig.filter.show.volume.tooltip=Show the sounds with a volume other than 100%%.
+dsurround.text.soundconfig.filter.category.all=All Categories
+dsurround.text.soundconfig.filter.category.tooltip=Show the sounds of one of the game's volume sliders, or of one of Dynamic Surroundings' category volumes (in gold).
+dsurround.text.soundconfig.filter.count=%s of %s sounds
+dsurround.text.soundconfig.filter.count.all=%s sounds
+dsurround.text.soundconfig.picker.title=Show the Sounds of a Mod
+dsurround.text.soundconfig.picker.choice=%s (%s)
 
 dsurround.cfg.asm.EnableWeather=Weather Control
 dsurround.cfg.asm.EnableWeather.tooltip=Enable/disable ASM transformations to permit weather (rain, snow, splash, dust storms, auroras)

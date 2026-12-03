@@ -26,10 +26,14 @@ package org.orecruncher.dsurround.client.keyboard;
 
 import org.lwjgl.input.Keyboard;
 import org.orecruncher.dsurround.ModInfo;
+import org.orecruncher.dsurround.gui.sound.IndividualSoundControlScreen;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.InputEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -39,11 +43,23 @@ public class KeyHandler {
 	private static final String SECTION_NAME = ModInfo.MOD_NAME;
 
 	public static KeyBinding ANIMANIA_BADGES;
+	// Opens the individual sound configuration, as the 26.x line's key binding does; unbound at first
+	public static KeyBinding INDIVIDUAL_SOUND_CONFIG;
 
 	public static void init() {
+		INDIVIDUAL_SOUND_CONFIG = new KeyBinding("dsurround.cfg.keybind.IndividualSoundConfig", Keyboard.KEY_NONE, SECTION_NAME);
+		ClientRegistry.registerKeyBinding(INDIVIDUAL_SOUND_CONFIG);
+
 		if (ModEnvironment.Animania.isLoaded()) {
 			ANIMANIA_BADGES = new KeyBinding("dsurround.cfg.keybind.AnimaniaBadges", Keyboard.KEY_NONE, SECTION_NAME);
 			ClientRegistry.registerKeyBinding(ANIMANIA_BADGES);
 		}
+	}
+
+	// Key presses reach here only while no screen is open, so the screen goes back to the game
+	@SubscribeEvent
+	public static void onKeyInput(final InputEvent.KeyInputEvent event) {
+		if (INDIVIDUAL_SOUND_CONFIG != null && INDIVIDUAL_SOUND_CONFIG.isPressed())
+			Minecraft.getMinecraft().displayGuiScreen(new IndividualSoundControlScreen(null, true));
 	}
 }

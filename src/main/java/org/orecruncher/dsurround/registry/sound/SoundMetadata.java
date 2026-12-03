@@ -43,13 +43,13 @@ public class SoundMetadata {
 	protected final SoundCategory category;
 	@Nullable
 	protected final VolumeCategory volumeCategory;
-	protected final List<String> credits;
+	protected final List<SoundCredit> credits;
 
 	protected SoundMetadata(@Nonnull final SoundMetadataConfig cfg) {
 		this.title = cfg.title;
 		this.category = MoreObjects.firstNonNull(translate(cfg.category), SoundCategory.NEUTRAL);
 		this.volumeCategory = volumeCategoryOf(cfg);
-		this.credits = ImmutableList.copyOf(cfg.credits);
+		this.credits = ImmutableList.copyOf(SoundCredit.of(cfg));
 	}
 
 	// The two categories once added to the game's enum, still read from resource packs and configs written for them:
@@ -94,7 +94,7 @@ public class SoundMetadata {
 		return this.volumeCategory;
 	}
 
-	public List<String> getCredits() {
+	public List<SoundCredit> getCredits() {
 		return this.credits;
 	}
 

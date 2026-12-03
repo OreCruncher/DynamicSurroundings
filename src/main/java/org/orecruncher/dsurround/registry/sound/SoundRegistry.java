@@ -46,11 +46,12 @@ import org.orecruncher.dsurround.client.sound.SoundEngine;
 import org.orecruncher.dsurround.client.sound.Sounds;
 import org.orecruncher.dsurround.client.sound.VolumeCategories;
 import org.orecruncher.dsurround.client.sound.VolumeCategory;
+import org.orecruncher.dsurround.config.IndividualSoundConfigEntry;
+import org.orecruncher.dsurround.config.SoundAction;
 import org.orecruncher.dsurround.registry.Registry;
 import org.orecruncher.dsurround.lib.RuleGuard;
 import org.orecruncher.dsurround.registry.config.ModConfiguration;
 import org.orecruncher.lib.compat.PositionedSoundUtil;
-import org.orecruncher.lib.math.MathStuff;
 
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -103,27 +104,17 @@ public final class SoundRegistry extends Registry {
 		bakeSoundRegistry();
 
 		for (final String line : ModOptions.soundOptions.soundSettings) {
-			final String[] parts = line.split(" ");
-			if (parts.length < 2) {
-				ModBase.log().warn("Missing tokens in sound settings? (%s)", line);
-			} else {
-				final ResourceLocation res = new ResourceLocation(parts[0]);
-				for (int i = 1; i < parts.length; i++) {
-					if ("cull".compareToIgnoreCase(parts[i]) == 0) {
-						this.soundCull.put(res, -ModOptions.soundSystem.cullInterval);
-					} else if ("block".compareToIgnoreCase(parts[i]) == 0) {
-						this.blockedSounds.add(res);
-					} else {
-						try {
-							final int volume = Integer.parseInt(parts[i]);
-							this.volumeControl.put(res,
-									MathStuff.clamp(volume / 100F, MIN_SOUNDFACTOR, MAX_SOUNDFACTOR));
-						} catch (final Throwable t) {
-							ModBase.log().warn("Unrecognized token %s (%s)", parts[i], line);
-						}
-					}
-				}
-			}
+			final IndividualSoundConfigEntry entry = IndividualSoundConfigEntry.parse(line,
+					problem -> ModBase.log().warn("%s", problem));
+			if (entry == null)
+				continue;
+			final ResourceLocation res = entry.soundEventId;
+			if (entry.action == SoundAction.CULL)
+				this.soundCull.put(res, -ModOptions.soundSystem.cullInterval);
+			else if (entry.action == SoundAction.BLOCK)
+				this.blockedSounds.add(res);
+			if (entry.volumeScale != IndividualSoundConfigEntry.DEFAULT_VOLUME)
+				this.volumeControl.put(res, entry.volumeScale / 100F);
 		}
 
 	}
@@ -217,6 +208,41 @@ public final class SoundRegistry extends Registry {
 	@Nullable
 	public SoundMetadata getSoundMetadata(@Nullable final ResourceLocation resource) {
 		return resource != null  ? this.soundMetadata.get(resource) : null;
+	}
+
+	/**
+	 * The category a sound plays in: its metadata's (the mod's sounds, and those a config gives metadata), else
+	 * worked out from its id. Ported from the 26.x line's SoundLibrary.getSoundCategory.
+	 */
+	@Nonnull
+	public SoundCategory getSoundCategory(@Nonnull final ResourceLocation sound) {
+		final SoundMetadata metadata = this.soundMetadata.get(sound);
+		return metadata != null ? metadata.getCategory() : estimateCategory(sound);
+	}
+
+	/**
+	 * A sound's likely category from its id, for a sound with no metadata. The 26.x line's, with 1.12.2's record
+	 * sounds (record.cat) on the Jukebox/Note Blocks slider.
+	 */
+	@Nonnull
+	public static SoundCategory estimateCategory(@Nonnull final ResourceLocation sound) {
+		final String path = sound.getResourcePath();
+		if (path.startsWith("music"))
+			return SoundCategory.MUSIC;
+		if (path.startsWith("record"))
+			return SoundCategory.RECORDS;
+		if (path.startsWith("footsteps."))
+			return SoundCategory.PLAYERS;
+		if (path.startsWith("block"))
+			return SoundCategory.BLOCKS;
+		if (path.startsWith("entity") && path.endsWith("step"))
+			return SoundCategory.NEUTRAL;
+		if (path.startsWith("entity"))
+			return SoundCategory.HOSTILE;
+		if (path.startsWith("weather"))
+			return SoundCategory.WEATHER;
+		// Including "ambient" sounds
+		return SoundCategory.AMBIENT;
 	}
 
 	private boolean isSoundCulledLogical(@Nonnull final ResourceLocation res) {

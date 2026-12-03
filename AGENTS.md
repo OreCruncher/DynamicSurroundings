@@ -393,6 +393,34 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   button moved into the slot after them, so the screen ends above Done. 26.3's record ducking slider isn't here (no
   record ducking in this line). `VolumeCategoriesTests` holds every shipped biome and block sound to a group.
 
+## Individual sound settings
+- 26.3's screen (`gui/sound`, as in 26.x): a row per sound the game knows (its id, Default/Cull/Block, Play, a 0 to
+  400% slider, Reset; Ctrl+Reset to the mod's defaults), a search box (words over the id, mod, title and the game's
+  subtitle; a regular expression over the id when the text has regex characters and compiles: `SoundFilter`,
+  tested), filters by mod (`ModPickerScreen`), state and category (the game's and the category volumes), and a
+  tooltip with the sound's mod, categories with their volumes, subtitle and credits. Opened from the config screen
+  (`DynSurroundConfigGui.IndividualSoundsEntry`, a fresh screen each time so Cancel discards), "Configure Sounds"
+  left of Done on Music & Sounds (`SoundConfigButton`), and a key binding, unbound (`KeyHandler`).
+- On 1.12.2's widgets, placed by hand: `initGui` runs again on a resize and on coming back from the mod picker, so
+  the list and search text are kept across it. The list draws only the rows in view (vanilla's draws every row each
+  frame). Typing always goes to the search box. Tooltips wait for the mouse to rest (`lib/gui/TooltipDelay`) and are
+  drawn by `ConfigTooltip`, for 26.x's colors.
+- Stored where it always was, a line per sound in `soundOptions.soundSettings` (`"id cull 80"`,
+  `IndividualSoundConfigEntry`, tested; `SoundRegistry` reads it with the same parser). A sound set to both cull and
+  block reads as blocked, as it played (26.x reads its old files' both as cull). Settings of sounds not registered
+  now (a mod taken out) are kept on saving. The mod's defaults (`SoundConfigDefaults`, Ctrl+Reset, the Changed
+  filter) are `soundSettings`' `@DefaultValue`, 1.12.2's own list, not 26.3's. Done saves the config and posts
+  Forge's config changed events itself (the registries reload on them), as the config screen's Done does.
+- Play goes through `MusicFader` (other sounds stopped, the music faded) with a `ConfigSoundInstance`, which plays in
+  the sound's category (metadata's, else `SoundRegistry.estimateCategory`'s guess from its id, as 26.x's), never
+  Master, so the slider moves a playing sound (the category's volume set again). `I18n.format` runs text through
+  `String.format`: a `%` in a translation is `%%` (`SoundScreenLangTests`).
+- Credits, in the tooltip as 26.x's (name, author, website, license): `sounds.json`'s `ds_credits`, an object a
+  recording (`SoundMetadataConfig.CreditEntry`, `registry/sound/SoundCredit`, tested), converted from the old
+  `credits` lines by `scripts/convert-sound-credits.py` (websites from the 26.x line's sounds.json, pass
+  `--fabric ../DynamicSurroundingsFabric-26.3-5.3.0` for 26.3's, else CREDITS.md's author links). The old lines are
+  still read, from resource packs and configs; `SoundCreditTests` fails a shipped sound credited the old way.
+
 ## Sound mappings
 - From the 26.x line's sound remapping: `soundMappings` in a config file (`{"soundEvent": ..., "sound": ...}`,
   `SoundMappingConfig`) plays a sound the game plays as another, in `SoundRegistry.soundPlay` (`PlaySoundEvent`), keeping
