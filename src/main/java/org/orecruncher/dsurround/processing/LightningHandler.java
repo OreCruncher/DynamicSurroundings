@@ -27,7 +27,7 @@ import org.orecruncher.dsurround.client.weather.Weather;
 import org.orecruncher.dsurround.effects.lightning.LightningRenderer;
 import org.orecruncher.dsurround.effects.lightning.Strike;
 import org.orecruncher.dsurround.effects.lightning.Strikes;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.random.IRandomizer;
@@ -396,12 +396,12 @@ public class LightningHandler extends EffectHandlerBase {
     }
 
     @SubscribeEvent
-    public void diagnostics(@Nonnull final DiagnosticEvent.Gather event) {
+    public void diagnostics(@Nonnull final CollectDiagnosticsEvent event) {
         String text = "Lightning: " + this.status;
         if (SKY_LIGHTNING.equals(this.status))
             text += String.format(" at %.2f", this.intensity);
         if (isActive())
             text += String.format(", %d strike(s), %d drawn", this.strikes.size(), this.drawn);
-        event.output.add(text);
+        event.add(CollectDiagnosticsEvent.Section.Systems, text);
     }
 }

@@ -30,6 +30,7 @@ import java.util.regex.Pattern;
 import javax.annotation.Nonnull;
 
 import org.apache.commons.lang3.StringUtils;
+import org.orecruncher.dsurround.lib.gui.ColorPalette;
 
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.GlStateManager;
@@ -52,10 +53,10 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public final class ConfigTooltip {
 
 	// The 26.x line's ColorPalette: SEASHELL, TAN, CORN_FLOWER_BLUE, RED
-	static final int DESCRIPTION_COLOR = 0xFFF5EE;
-	static final int DEFAULT_COLOR = 0xD2B48C;
-	static final int RANGE_COLOR = 0x6495ED;
-	static final int RESTART_COLOR = 0xFF0000;
+	static final int DESCRIPTION_COLOR = ColorPalette.SEASHELL;
+	static final int DEFAULT_COLOR = ColorPalette.TAN;
+	static final int RANGE_COLOR = ColorPalette.CORN_FLOWER_BLUE;
+	static final int RESTART_COLOR = ColorPalette.RED;
 
 	private static final int WIDTH = 300;
 	private static final String KEY = "dsurround.cfg.tooltip.";

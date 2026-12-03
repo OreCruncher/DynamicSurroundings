@@ -26,6 +26,7 @@ package org.orecruncher.dsurround.client.keyboard;
 
 import org.lwjgl.input.Keyboard;
 import org.orecruncher.dsurround.ModInfo;
+import org.orecruncher.dsurround.gui.overlay.OverlayManager;
 import org.orecruncher.dsurround.gui.sound.IndividualSoundControlScreen;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
 
@@ -45,10 +46,14 @@ public class KeyHandler {
 	public static KeyBinding ANIMANIA_BADGES;
 	// Opens the individual sound configuration, as the 26.x line's key binding does; unbound at first
 	public static KeyBinding INDIVIDUAL_SOUND_CONFIG;
+	// Cycles the diagnostics overlay through its pages, as the 26.x line's key binding does; unbound at first
+	public static KeyBinding DIAGNOSTIC_HUD;
 
 	public static void init() {
 		INDIVIDUAL_SOUND_CONFIG = new KeyBinding("dsurround.cfg.keybind.IndividualSoundConfig", Keyboard.KEY_NONE, SECTION_NAME);
 		ClientRegistry.registerKeyBinding(INDIVIDUAL_SOUND_CONFIG);
+		DIAGNOSTIC_HUD = new KeyBinding("dsurround.cfg.keybind.DiagnosticHud", Keyboard.KEY_NONE, SECTION_NAME);
+		ClientRegistry.registerKeyBinding(DIAGNOSTIC_HUD);
 
 		if (ModEnvironment.Animania.isLoaded()) {
 			ANIMANIA_BADGES = new KeyBinding("dsurround.cfg.keybind.AnimaniaBadges", Keyboard.KEY_NONE, SECTION_NAME);
@@ -61,5 +66,7 @@ public class KeyHandler {
 	public static void onKeyInput(final InputEvent.KeyInputEvent event) {
 		if (INDIVIDUAL_SOUND_CONFIG != null && INDIVIDUAL_SOUND_CONFIG.isPressed())
 			Minecraft.getMinecraft().displayGuiScreen(new IndividualSoundControlScreen(null, true));
+		if (DIAGNOSTIC_HUD != null && DIAGNOSTIC_HUD.isPressed())
+			OverlayManager.DIAGNOSTICS.toggleCollection();
 	}
 }

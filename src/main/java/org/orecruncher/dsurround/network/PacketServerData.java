@@ -31,8 +31,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
-import org.orecruncher.dsurround.client.handlers.DiagnosticHandler;
-import org.orecruncher.dsurround.client.handlers.EffectManager;
+import org.orecruncher.dsurround.gui.overlay.plugins.ServerStatsPlugin;
 
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.ints.Int2DoubleOpenHashMap;
@@ -122,8 +121,7 @@ public class PacketServerData implements IMessage {
 								getTpsFormatPrefix(tps1), entry.getDoubleValue(), tps1));
 					});
 					Collections.sort(data.subList(4, data.size()));
-					final DiagnosticHandler handler = EffectManager.instance().lookupService(DiagnosticHandler.class);
-					handler.setServerTPSReport(data);
+					ServerStatsPlugin.setReport(data);
 				});
 			}
 			return null;

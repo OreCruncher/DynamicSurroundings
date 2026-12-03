@@ -35,6 +35,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.gui.ColorPalette;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
@@ -69,8 +70,8 @@ public class TreeConfigEntries extends GuiConfigEntries {
 	private static final int MIN_CONTROL_WIDTH = 90;
 
 	// The 26.x line's config screen colors (its ColorPalette's GOLDENROD for groups, WHEAT for options)
-	private static final int GROUP_COLOR = 0xDAA520;
-	private static final int OPTION_COLOR = 0xF5DEB3;
+	private static final int GROUP_COLOR = ColorPalette.GOLDENROD;
+	private static final int OPTION_COLOR = ColorPalette.WHEAT;
 	private static final int INVALID_COLOR = 0xFF5555;
 
 	// Forge draws an option's label itself, gray with a color code; the list draws it instead, in the option color

@@ -33,7 +33,7 @@ import org.orecruncher.dsurround.client.sound.Sounds;
 import org.orecruncher.dsurround.client.renderer.weather.StormSplashRenderer;
 import org.orecruncher.dsurround.client.weather.RainSurfaceTally;
 import org.orecruncher.dsurround.client.weather.Weather;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.event.ThunderEvent;
 import org.orecruncher.dsurround.processing.LightningHandler;
 
@@ -86,12 +86,12 @@ public class WeatherHandler extends EffectHandlerBase {
 	}
 
 	@SubscribeEvent
-	public void diagnostic(@Nonnull final DiagnosticEvent.Gather event) {
-		event.output.add(Weather.diagnostic());
+	public void diagnostic(@Nonnull final CollectDiagnosticsEvent event) {
+		event.add(CollectDiagnosticsEvent.Section.Systems, Weather.diagnostic());
 		if (ModOptions.weatherOptions.storms.enableRainSurfaces) {
 			final String surfaces = StormSplashRenderer.RAIN_SURFACES.summary();
 			if (!surfaces.isEmpty())
-				event.output.add("Rain sounds on (last " + RainSurfaceTally.SIZE + "): " + surfaces);
+				event.add(CollectDiagnosticsEvent.Section.Systems, "Rain sounds on (last " + RainSurfaceTally.SIZE + "): " + surfaces);
 		}
 	}
 

@@ -429,6 +429,8 @@ public final class ScenarioRunner {
 				final ITextComponent said = new TextComponentString(String.format(Locale.ROOT, "Bench %d/%d: %s",
 						index + 1, total,
 						run.caption.equals(run.label) ? run.label : run.label + " (" + run.caption + ")"));
+				// Under the recording's line on screen, through the warm-up and the recording
+				Profiler.setCaption(run.caption);
 				Minecraft.getMinecraft().player.sendMessage(said);
 				Minecraft.getMinecraft().ingameGUI.setOverlayMessage(said, false);
 			}
@@ -773,6 +775,7 @@ public final class ScenarioRunner {
 		if (this.finished)
 			return;
 		this.finished = true;
+		Profiler.setCaption(null);
 		this.flySpeed = 0D;
 		Minecraft.getMinecraft().gameSettings.hideGUI = false;
 		if (this.baseline != null) {

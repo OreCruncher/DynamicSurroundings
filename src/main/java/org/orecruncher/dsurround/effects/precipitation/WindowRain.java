@@ -17,7 +17,6 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.event.world.WorldEvent;
@@ -30,7 +29,7 @@ import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilityDimensionInfo;
 import org.orecruncher.dsurround.capabilities.dimension.IDimensionInfo;
 import org.orecruncher.dsurround.client.weather.Weather;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.lib.random.Randomizer;
@@ -244,9 +243,8 @@ public final class WindowRain {
     }
 
     @SubscribeEvent
-    public static void diagnostics(@Nonnull final DiagnosticEvent.Gather event) {
+    public static void diagnostics(@Nonnull final CollectDiagnosticsEvent event) {
         if (isActive() && world != null)
-            event.output.add(TextFormatting.AQUA
-                    + String.format(Locale.ROOT, "Window streaks: %d", STREAKS.count()));
+            event.add(CollectDiagnosticsEvent.Section.Systems, String.format(Locale.ROOT, "Window streaks: %d", STREAKS.count()));
     }
 }

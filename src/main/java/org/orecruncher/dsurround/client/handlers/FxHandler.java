@@ -49,7 +49,7 @@ import org.orecruncher.dsurround.client.handlers.effects.VillagerChatEffect;
 import org.orecruncher.dsurround.effects.entity.WaterBobEffect;
 import org.orecruncher.dsurround.effects.entity.WaterSplashEffect;
 import org.orecruncher.dsurround.client.sound.ISoundInstance;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.lib.OutOfBandTimerEMA;
 import org.orecruncher.dsurround.registry.RegistryDataEvent;
 import org.orecruncher.dsurround.registry.effect.EffectRegistry;
@@ -194,7 +194,7 @@ public class FxHandler extends EffectHandlerBase {
 	@Override
 	public void onConnect() {
 		this.eventLibrary.register(new CraftingSoundEffect());
-		((DiagnosticHandler) EffectManager.instance().lookupService(DiagnosticHandler.class)).addTimer(this.compute);
+		EffectManager.instance().addTimer(this.compute);
 	}
 
 	@Override
@@ -203,7 +203,7 @@ public class FxHandler extends EffectHandlerBase {
 	}
 
 	@SubscribeEvent
-	public void diagnostic(@Nonnull final DiagnosticEvent.Gather event) {
+	public void diagnostic(@Nonnull final CollectDiagnosticsEvent event) {
 		final double range = ModOptions.entityEffects.entityEffectRange;
 		final BlockPos min = EnvironState.getPlayerPosition().add(-range, -range, -range);
 		final BlockPos max = EnvironState.getPlayerPosition().add(range, range, range);
@@ -211,7 +211,7 @@ public class FxHandler extends EffectHandlerBase {
 
 		final int count = EnvironState.getWorld().getEntitiesWithinAABBExcludingEntity(EnvironState.getPlayer(), box)
 				.size() + 1;
-		event.output.add("Effected Entities: " + count);
+		event.add(CollectDiagnosticsEvent.Section.Systems, "Effected Entities: " + count);
 	}
 
 }

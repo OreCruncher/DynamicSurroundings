@@ -60,9 +60,9 @@ import org.orecruncher.dsurround.client.fx.ParticleCollections;
 import org.orecruncher.dsurround.client.fx.particle.ParticleDripOverride;
 import org.orecruncher.dsurround.client.gui.HumDinger;
 import org.orecruncher.dsurround.client.handlers.EffectManager;
-import org.orecruncher.dsurround.client.hud.GuiHUDHandler;
-import org.orecruncher.dsurround.client.hud.InspectionHUD;
 import org.orecruncher.dsurround.client.keyboard.KeyHandler;
+import org.orecruncher.dsurround.gui.overlay.OverlayManager;
+import org.orecruncher.dsurround.gui.overlay.plugins.ServerStatsPlugin;
 import org.orecruncher.dsurround.client.renderer.AnimaniaBadge;
 import org.orecruncher.dsurround.client.renderer.weather.RenderWeather;
 import org.orecruncher.dsurround.client.sound.BackgroundMute;
@@ -112,7 +112,6 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 		super.eventBusRegistrations();
 
 		register(HumDinger.class);
-		register(InspectionHUD.class);
 		register(KeyHandler.class);
 		register(BackgroundMute.class);
 		register(RenderWeather.class);
@@ -165,6 +164,7 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 		ClientCommandHandler.instance.registerCommand(new CommandDSActor());
 		ClientCommandHandler.instance.registerCommand(new CommandDSDump());
 		FrameTimes.register();
+		OverlayManager.register();
 		ProfileFiles.prune(Profiler.folder(), Profiler.FILE_PREFIX, ProfileFiles.KEPT, ModBase.log());
 		// The development bench (scenario runs, /dsbench), in development runs only
 		BenchHook.start();
@@ -220,7 +220,6 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 	public void clientConnect(@Nonnull final ClientConnectedToServerEvent event) {
 		Scheduler.schedule(Side.CLIENT, () -> {
 			EffectManager.connect();
-			GuiHUDHandler.register();
 			Weather.register(ModBase.isInstalledOnServer());
 		});
 	}
@@ -229,7 +228,7 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 	public void clientDisconnect(@Nonnull final ClientDisconnectionFromServerEvent event) {
 		Scheduler.schedule(Side.CLIENT, () -> {
 			EffectManager.disconnect();
-			GuiHUDHandler.unregister();
+			ServerStatsPlugin.clear();
 			Weather.unregister();
 			// A wind held by /dsweather is for the world it was set in
 			WindService.wind().clearSet();

@@ -144,6 +144,13 @@ public final class WaterStepSounds {
 	}
 
 	/**
+	 * Whether the step's loop is one of those playing, for the diagnostics overlay's EFFECTS page
+	 */
+	public static boolean isPlaying(@Nonnull final ParticleWaterStep step) {
+		return SOUNDS.containsKey(step);
+	}
+
+	/**
 	 * For the diagnostics overlay: steps with froth, and how many are heard
 	 */
 	@Nonnull

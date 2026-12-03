@@ -24,8 +24,8 @@ import org.orecruncher.dsurround.effects.groundfog.GroundFogField;
 import org.orecruncher.dsurround.effects.groundfog.GroundFogVolume;
 import org.orecruncher.dsurround.effects.groundfog.IGroundFogSource;
 import org.orecruncher.dsurround.event.BlockUpdateEvent;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
 import org.orecruncher.dsurround.event.SectionLightEvent;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.registry.RegistryManager;
@@ -254,7 +254,7 @@ public class GroundFogHandler extends EffectHandlerBase {
     }
 
     @SubscribeEvent
-    public void diagnostics(@Nonnull final DiagnosticEvent.Gather event) {
+    public void diagnostics(@Nonnull final CollectDiagnosticsEvent event) {
         final String text;
         final GroundFogQuality quality = ModOptions.fogOptions.groundFogQuality;
         if (!ModOptions.fogOptions.enableGroundFog)
@@ -269,7 +269,7 @@ public class GroundFogHandler extends EffectHandlerBase {
                     this.field.height(middle, middle),
                     Float.isNaN(this.forced) ? "" : String.format(Locale.ROOT, " (set to %.0f%%)", this.forced * 100F));
         }
-        event.output.add(text);
+        event.add(CollectDiagnosticsEvent.Section.Systems, text);
     }
 
     /**

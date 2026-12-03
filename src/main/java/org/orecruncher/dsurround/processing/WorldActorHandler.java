@@ -32,7 +32,7 @@ import org.orecruncher.dsurround.effects.actors.Waterspout;
 import org.orecruncher.dsurround.effects.actors.Wisp;
 import org.orecruncher.dsurround.effects.actors.WispPath;
 import org.orecruncher.dsurround.effects.actors.WorldSeed;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
@@ -512,9 +512,9 @@ public class WorldActorHandler extends EffectHandlerBase {
     }
 
     @SubscribeEvent
-    public void diagnostics(@Nonnull final DiagnosticEvent.Gather event) {
+    public void diagnostics(@Nonnull final CollectDiagnosticsEvent event) {
         if (!this.actors.isEmpty())
-            event.output.add(String.format("World actors: %d (%s)", this.actors.size(),
+            event.add(CollectDiagnosticsEvent.Section.Systems, String.format("World actors: %d (%s)", this.actors.size(),
                     Arrays.stream(ActorKind.values()).filter(this::hasKind)
                             .map(kind -> kind.getName() + " " + this.count(kind)).collect(Collectors.joining(", "))));
     }

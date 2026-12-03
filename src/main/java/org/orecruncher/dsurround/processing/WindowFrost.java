@@ -12,7 +12,6 @@ import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
@@ -33,8 +32,8 @@ import org.orecruncher.dsurround.effects.frost.FrostRenderer;
 import org.orecruncher.dsurround.effects.frost.FrostTexture;
 import org.orecruncher.dsurround.effects.frost.IFrostWorld;
 import org.orecruncher.dsurround.event.BlockUpdateEvent;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
 import org.orecruncher.dsurround.event.SectionLightEvent;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.profiling.RenderTimers;
@@ -238,7 +237,7 @@ public final class WindowFrost {
     }
 
     @SubscribeEvent
-    public static void diagnostics(@Nonnull final DiagnosticEvent.Gather event) {
+    public static void diagnostics(@Nonnull final CollectDiagnosticsEvent event) {
         final String text;
         if (!ModOptions.weatherOptions.enableWindowFrost)
             text = "Window frost: off";
@@ -247,7 +246,7 @@ public final class WindowFrost {
         else
             text = String.format(Locale.ROOT, "Window frost: %d faces in %d sections, %d drawn%s", FIELD.faceCount(),
                     FIELD.sectionCount(), drawn, Float.isNaN(forced) ? "" : " (set by /dsweather)");
-        event.output.add(TextFormatting.AQUA + text);
+        event.add(CollectDiagnosticsEvent.Section.Systems, text);
     }
 
     /**

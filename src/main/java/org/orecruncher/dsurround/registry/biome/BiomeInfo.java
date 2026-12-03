@@ -140,6 +140,20 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 		return this.spotSounds.length;
 	}
 
+	/**
+	 * The sounds the config gives the biome of a type, for the diagnostics overlay's biome page
+	 */
+	@Nonnull
+	public List<SoundEffect> getSounds(@Nonnull final SoundType type) {
+		if (type == SoundType.SPOT)
+			return Arrays.asList(this.spotSounds);
+		return Arrays.stream(this.sounds).filter(s -> s.getSoundType() == type).collect(Collectors.toList());
+	}
+
+	public int getSpotSoundChance() {
+		return this.spotSoundChance;
+	}
+
 	public boolean isRiver() {
 		return this.isRiver;
 	}

@@ -57,11 +57,57 @@ public final class Profiler {
     // recording's slowdown lasted seconds
     static final int WARM_UP_SECONDS = 10;
 
+    /**
+     * Where a profile is
+     */
+    public enum State {
+        /**
+         * None is being made
+         */
+        IDLE,
+        /**
+         * Set up, waiting for the scene to settle before recording
+         */
+        WAITING,
+        /**
+         * Recording
+         */
+        RECORDING
+    }
+
     private static final AtomicBoolean BUSY = new AtomicBoolean();
-    // Past the warm-up, recording; set on the profile's thread, read on the render thread (the bench's screenshot)
-    private static volatile boolean recording;
+    // Set on the profile's thread, read on the render thread (ProfileOverlay, the bench's screenshot)
+    private static volatile State state = State.IDLE;
+    // When what it is doing now ends, by System.nanoTime
+    private static volatile long until;
+    // What is being recorded, in a few words, shown under the recording's line (ProfileOverlay): set by a bench run
+    @Nullable
+    private static volatile String caption;
 
     private Profiler() {
+    }
+
+    public static State state() {
+        return state;
+    }
+
+    /**
+     * What is being recorded, shown under the recording's line, or null for none
+     */
+    @Nullable
+    public static String caption() {
+        return caption;
+    }
+
+    public static void setCaption(@Nullable final String text) {
+        caption = text;
+    }
+
+    /**
+     * Seconds until it starts recording, while waiting, or until it is done, while recording
+     */
+    public static long secondsLeft() {
+        return Math.max(0L, (until - System.nanoTime() + 999_999_999L) / 1_000_000_000L);
     }
 
     /**
@@ -75,7 +121,7 @@ public final class Profiler {
      * Whether a profile is recording now, past its warm-up
      */
     public static boolean isRecording() {
-        return recording;
+        return state == State.RECORDING;
     }
 
     /**
@@ -149,11 +195,14 @@ public final class Profiler {
         }
 
         final Path file = folder().resolve(ProfileFiles.name(FILE_PREFIX, scene.commandName(), LocalDateTime.now()));
+        state = State.WAITING;
+        until = System.nanoTime() + settle * 1_000_000_000L;
         final Thread thread = new Thread(() -> {
             Path zip = null;
             try {
                 zip = record(scene, settle, file, seconds, environment);
             } finally {
+                state = State.IDLE;
                 final Path result = zip;
                 mc.addScheduledTask(() -> {
                     BUSY.set(false);
@@ -176,11 +225,12 @@ public final class Profiler {
             java.nio.file.Files.createDirectories(file.getParent());
             ProfileSources.warmUp(Duration.ofSeconds(settle));
             tell(new TextComponentTranslation(KEY + "recording", seconds));
-            recording = true;
+            state = State.RECORDING;
+            until = System.nanoTime() + seconds * 1_000_000_000L;
             try {
                 ProfileSources.record(file, Duration.ofSeconds(seconds), environment);
             } finally {
-                recording = false;
+                state = State.IDLE;
             }
             // A summary to paste where a player asks for help; the recording is still made without one
             String text = null;

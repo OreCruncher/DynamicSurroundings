@@ -107,6 +107,15 @@ public final class ExpressionEngine implements IConditionEvaluator {
 	}
 
 	/**
+	 * A script's value as text, for a caller that evaluates it often to keep (the diagnostics overlay's lines): it is
+	 * compiled once
+	 */
+	@Nonnull
+	public String evalAsString(@Nonnull final Script script) {
+		return this.context.evalAsString(script);
+	}
+
+	/**
 	 * The scripts that failed, compiling or evaluating
 	 */
 	@Nonnull

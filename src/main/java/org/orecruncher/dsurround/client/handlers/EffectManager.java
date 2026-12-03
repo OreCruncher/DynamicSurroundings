@@ -41,6 +41,8 @@ import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
+import org.orecruncher.dsurround.lib.gui.ColorPalette;
 import org.orecruncher.lib.collections.ObjectArray;
 import org.orecruncher.lib.math.TimerEMA;
 
@@ -67,6 +69,8 @@ public class EffectManager {
 	private final ObjectArray<EffectHandlerBase> effectHandlers = new ObjectArray<>();
 	private final Map<Class<? extends EffectHandlerBase>, EffectHandlerBase> services = new Reference2ObjectOpenHashMap<>();
 	private final TimerEMA computeTime = new TimerEMA("Processing");
+	// Work done outside the handlers' ticks, added as they connect
+	private final ObjectArray<TimerEMA> timers = new ObjectArray<>();
 	// Handlers whose failure has been logged since connecting, so a broken one isn't logged every tick
 	private final Set<String> reportedFailures = new HashSet<>();
 	private final BiConsumer<EffectHandlerBase, Throwable> onHandlerFailure = this::handlerFailed;
@@ -100,17 +104,41 @@ public class EffectManager {
 		register(new GroundFogHandler());
 		register(new WorldActorHandler());
 
-		// These two go last in order
+		// This goes last
 		register(SoundEffectHandler.INSTANCE);
-		register(new DiagnosticHandler());
 	}
 
 	private void onConnect() {
 		this.reportedFailures.clear();
+		this.timers.clear();
 		for (final EffectHandlerBase h : this.effectHandlers)
 			h.connect0();
 		MinecraftForge.EVENT_BUS.register(this);
-		((DiagnosticHandler) lookupService(DiagnosticHandler.class)).addTimer(this.computeTime);
+	}
+
+	/**
+	 * Adds a timer of work done outside the handlers' ticks (drawing, entity updates) to the diagnostics overlay's,
+	 * counted in the mod's impact. A handler adds its own as it connects.
+	 */
+	public void addTimer(@Nonnull final TimerEMA timer) {
+		this.timers.add(timer);
+	}
+
+	/**
+	 * The handlers' times on the diagnostics overlay, as the 26.x line's {@code Handlers} gives them: the whole tick,
+	 * each handler's, the work done outside them, and the mod's impact, all of them together
+	 */
+	@SubscribeEvent
+	public void gatherDiagnostics(@Nonnull final CollectDiagnosticsEvent event) {
+		event.add(this.computeTime);
+		for (final EffectHandlerBase h : this.effectHandlers)
+			event.add(h.getTimer());
+		double impact = this.computeTime.getMSecs();
+		for (final TimerEMA timer : this.timers) {
+			event.add(CollectDiagnosticsEvent.Section.Timers, timer.toString(), ColorPalette.LGRAY);
+			impact += timer.getMSecs();
+		}
+		event.add(CollectDiagnosticsEvent.Section.Timers, String.format("%s:%7.3fms", "Impact", impact), ColorPalette.YELLOW);
 	}
 
 	private void onDisconnect() {

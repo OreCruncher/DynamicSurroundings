@@ -175,6 +175,30 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Render timers: `RenderTimers.add(new RenderTimer(name))` beside what it times, `begin()`/`end()` around the drawing
   (the aurora, weather, speech bubbles, each particle collection; rain splashes per tick, CPU only). Handler ticks come
   from `EffectManager`'s loop, frames from Forge's render tick (`FrameTimes`).
+- While a profile waits and records, `ProfileOverlay` shows the time left at the top of the screen (`Profiler.state()`,
+  `secondsLeft()`), and under it a bench run's caption (`Profiler.setCaption`, through the warm-up too).
+
+## Diagnostics overlay
+- From the 26.x line (`gui/overlay`): the mod's own overlay, not the game's F3 screen (nothing of the mod's is on F3
+  any more). The Diagnostics Overlay key (unbound) cycles off, debug, biome, effects; hidden while F3 or F1 is up.
+  Lines are collected once a client tick, only while it shows. Neither needs debug logging (it did, with a restart).
+- Debug: `CollectDiagnosticsEvent` (`eventing`, a Forge event, a new one each tick) gathers lines by section
+  (Header, Environment, Systems, Particles, Emitters, Sounds down the left; Timers, Render, Survey, Misc, HeldItem,
+  BlockView, FluidView, EntityView down the right), each section in its color and every line in it unless it has its
+  own (RGB, `ColorPalette`; `DiagnosticsLayout`, tested). A handler or effect adds its lines with
+  `@SubscribeEvent ... (CollectDiagnosticsEvent event)` and `event.add(Section.Systems, text)`. The overlay's
+  plugins (`gui/overlay/plugins`): `ClientProfilerPlugin` (FPS, frame, client tick, TPS), `RuntimeDiagnosticsPlugin`
+  (the date, the environment scripts, bad scripts, the battle scanner), `RenderTimersPlugin`,
+  `SoundEngineDiagnosticsPlugin` (muted game categories and category volumes, the sounds playing), `ViewerPlugin`
+  (the held item; the block and fluid within 20 blocks and the entity under the crosshair, with their acoustics,
+  effects, sounds, tags and ore dictionary names: the old carrot-on-a-stick inspection panel's, which is gone) and
+  `ServerStatsPlugin` (the server's stats, Report Server Stats, this line's own). `EffectManager` adds the handlers'
+  timers, those added with `EffectManager.addTimer` (work outside the handlers' ticks) and the mod's impact.
+- Biome: the biome the player's sounds come from (and the one stood in, when a fake one), its traits and fog, its
+  sounds by type (green where their conditions hold now) and the config comments that matched it.
+- Effects: the particle systems running (`ParticleSystemHandler.forEachSystem`: waterfalls, steps, jets) boxed in the
+  world in their kind's color, labeled within 24 blocks (`ParticleSystem.getDiagnosticName`, `getDiagnosticColor`,
+  `describe`), drawn by `EffectSystemsRenderer` at `RenderWorldLastEvent` (26.x's are gizmos), with a legend.
 
 ## Bench (runClientBench)
 - `./gradlew runClientBench -Pscenario=scripts/bench/weather.json` runs a scenario unattended in `run-bench` (its own
@@ -285,7 +309,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   item) or `#<tag>`; a name without a namespace is `dsurround:`. A `tags` section in a config file
   (`"effects/floor_squeaks": [...]`) adds to them, for players' external config files. `TagResolver` does the paths,
   files and resolving with no game in it (tested); `TagRegistry` (`RegistryManager.TAGS.is(BlockTags.X, state)`)
-  holds the block states; the log gives each tag's count, and the inspection overlay a block's tags.
+  holds the block states; the log gives each tag's count, and the diagnostics overlay's block view a block's tags.
 - Floor squeaks (`footstepAccents.enableFloorSqueaks`, `FloorSqueakAccent`, from the 26.x line): one step in ten on the
   `floor_squeaks` tag (planks, wooden slabs and stairs) adds `floorsqueak`.
 - Wet steps (`footstepAccents.enableWetSurfaceAccents`, `WaterySurfaceAccent`, from the 26.x line, in place of the old rain splash):
@@ -333,7 +357,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   blocks out (41% within 2, median 3). Standing on a few blocks of glass, more sounds land on it, so its own rain
   doesn't come and go (5x5: 14% to 49% of the sounds, 17 dB of swing to 3). Not in the 26.x line yet: to evaluate there
   (its glass would pulse the same way, as vanilla's rain tick picks the spot).
-- The inspection overlay gives a block's surface and why, the diagnostics overlay what the last 64 rain sounds fell on
+- The diagnostics overlay gives a block's surface and why (block view), and what the last 64 rain sounds fell on
   (`RainSurfaceTally`). Wet steps use `RainSurface` too. Bench: `scripts/bench/rain-surfaces.json` (each material
   underfoot and as a roof, on and off), to listen to.
 

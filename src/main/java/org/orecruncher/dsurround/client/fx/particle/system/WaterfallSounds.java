@@ -243,6 +243,13 @@ public final class WaterfallSounds {
 	}
 
 	/**
+	 * Whether the waterfall's loop is one of those playing, for the diagnostics overlay's EFFECTS page
+	 */
+	public static boolean isPlaying(@Nonnull final ParticleWaterSplash waterfall) {
+		return SOUNDS.containsKey(waterfall);
+	}
+
+	/**
 	 * For the diagnostics overlay: waterfalls tracked, and how many are heard
 	 */
 	@Nonnull

@@ -12,7 +12,6 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.Entity;
-import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -28,7 +27,7 @@ import org.orecruncher.dsurround.effects.precipitation.SnowFlecks;
 import org.orecruncher.dsurround.effects.precipitation.Snowflakes;
 import org.orecruncher.dsurround.effects.precipitation.WindowRain;
 import org.orecruncher.dsurround.effects.precipitation.WorldColumns;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.dsurround.lib.random.IRandomizer;
 import org.orecruncher.dsurround.lib.random.Randomizer;
@@ -162,10 +161,10 @@ public final class ParticleWeather {
     }
 
     @SubscribeEvent
-    public static void diagnostics(@Nonnull final DiagnosticEvent.Gather event) {
+    public static void diagnostics(@Nonnull final CollectDiagnosticsEvent event) {
         if (!isActive() || INSTANCE.world == null)
             return;
-        event.output.add(TextFormatting.AQUA + String.format(Locale.ROOT, "Particle weather: %d drops, %d snow flecks",
+        event.add(CollectDiagnosticsEvent.Section.Systems, String.format(Locale.ROOT, "Particle weather: %d drops, %d snow flecks",
                 INSTANCE.field.count(), INSTANCE.flecks.count()));
     }
 

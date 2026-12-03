@@ -44,13 +44,13 @@ import org.orecruncher.dsurround.client.fx.particle.mote.ParticleCollectionRippl
 import org.orecruncher.dsurround.client.fx.particle.system.WaterStepSounds;
 import org.orecruncher.dsurround.client.fx.particle.system.WaterfallSounds;
 import org.orecruncher.dsurround.effects.particles.PointLights;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent.Section;
 import org.orecruncher.dsurround.registry.footstep.FootprintStyle;
 
 import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -159,16 +159,16 @@ public final class ParticleCollections {
 	}
 
 	@SubscribeEvent
-	public static void diagnostics(@Nonnull final DiagnosticEvent.Gather event) {
-		event.output.add(TextFormatting.AQUA + thePrints.toString());
-		event.output.add(TextFormatting.AQUA + theRipples.toString());
-		event.output.add(TextFormatting.AQUA + theSprays.toString());
-		event.output.add(TextFormatting.AQUA + theFireFlies.toString());
-		event.output.add(TextFormatting.AQUA + (PointLights.fireflyLightsOn() ? "Point lights: " + PointLights.drawn() + " drawn"
-				: "Point lights: off"));
-		event.output.add(TextFormatting.AQUA + WaterfallSounds.diagnostic());
-		event.output.add(TextFormatting.AQUA + WaterStepSounds.diagnostic());
-		event.output.add(TextFormatting.AQUA + "Water foam: " + FoamPatches.count() + ", rings " + WaterRings.count());
-		event.output.add(TextFormatting.AQUA + "Waterfall mist: " + MistPuffs.count() + (MistPuffs.isSoft() ? " (soft)" : " (plain)"));
+	public static void diagnostics(@Nonnull final CollectDiagnosticsEvent event) {
+		event.add(Section.Particles, thePrints.toString());
+		event.add(Section.Particles, theRipples.toString());
+		event.add(Section.Particles, theSprays.toString());
+		event.add(Section.Particles, theFireFlies.toString());
+		event.add(Section.Particles, PointLights.fireflyLightsOn() ? "Point lights: " + PointLights.drawn() + " drawn"
+				: "Point lights: off");
+		event.add(Section.Particles, "Water foam: " + FoamPatches.count() + ", rings " + WaterRings.count());
+		event.add(Section.Particles, "Waterfall mist: " + MistPuffs.count() + (MistPuffs.isSoft() ? " (soft)" : " (plain)"));
+		event.add(Section.Emitters, WaterfallSounds.diagnostic());
+		event.add(Section.Emitters, WaterStepSounds.diagnostic());
 	}
 }

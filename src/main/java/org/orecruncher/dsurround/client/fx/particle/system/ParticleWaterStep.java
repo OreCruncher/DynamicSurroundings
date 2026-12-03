@@ -25,12 +25,15 @@
 
 package org.orecruncher.dsurround.client.fx.particle.system;
 
+import java.util.function.Consumer;
+
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.fx.WaterfallColumn;
 import org.orecruncher.dsurround.client.fx.particle.FoamPatches;
 import org.orecruncher.dsurround.effects.particles.WaterFoam;
+import org.orecruncher.dsurround.lib.gui.ColorPalette;
 import org.orecruncher.dsurround.lib.random.Randomizer;
 import org.orecruncher.lib.WorldUtils;
 
@@ -118,4 +121,22 @@ public class ParticleWaterStep extends ParticleJet {
 			this.world.spawnParticle(EnumParticleTypes.WATER_SPLASH, x, this.location.getY() + 0.9D, z, 0D, 0.05D, 0D);
 		}
 	}
+
+	@Override
+	@Nonnull
+	public String getDiagnosticName() {
+		return "Water step";
+	}
+
+	@Override
+	public int getDiagnosticColor() {
+		return ColorPalette.CORN_FLOWER_BLUE;
+	}
+
+	@Override
+	public void describe(@Nonnull final Consumer<String> lines) {
+		super.describe(lines);
+		lines.accept(WaterStepSounds.isPlaying(this) ? "sound: playing" : "sound: none");
+	}
+
 }

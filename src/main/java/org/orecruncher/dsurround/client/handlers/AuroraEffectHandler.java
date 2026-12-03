@@ -34,7 +34,7 @@ import org.orecruncher.dsurround.client.aurora.AuroraFactory;
 import org.orecruncher.dsurround.client.aurora.AuroraUtils;
 import org.orecruncher.dsurround.client.aurora.IAurora;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.lib.OutOfBandTimerEMA;
 import org.orecruncher.lib.DiurnalUtils.DayCycle;
 import org.orecruncher.lib.math.TimerEMA;
@@ -62,7 +62,7 @@ public final class AuroraEffectHandler extends EffectHandlerBase {
 	@Override
 	public void onConnect() {
 		this.current = null;
-		((DiagnosticHandler) EffectManager.instance().lookupService(DiagnosticHandler.class)).addTimer(this.timer);
+		EffectManager.instance().addTimer(this.timer);
 	}
 
 	@Override
@@ -145,8 +145,8 @@ public final class AuroraEffectHandler extends EffectHandlerBase {
 	}
 
 	@SubscribeEvent
-	public void diagnostic(@Nonnull final DiagnosticEvent.Gather event) {
-		event.output.add("Aurora: " + (this.current == null ? "NONE" : this.current.toString()));
+	public void diagnostic(@Nonnull final CollectDiagnosticsEvent event) {
+		event.add(CollectDiagnosticsEvent.Section.Systems, "Aurora: " + (this.current == null ? "NONE" : this.current.toString()));
 	}
 
 }

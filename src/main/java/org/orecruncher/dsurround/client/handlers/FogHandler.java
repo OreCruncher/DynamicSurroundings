@@ -40,7 +40,7 @@ import org.orecruncher.dsurround.client.handlers.fog.HolisticFogRangeCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.MorningFogRangeCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.SeasonFogRangeCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.WeatherFogRangeCalculator;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.lib.OutOfBandTimerEMA;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
 import org.orecruncher.dsurround.registry.RegistryDataEvent;
@@ -152,18 +152,18 @@ public class FogHandler extends EffectHandlerBase {
 	}
 
 	@SubscribeEvent
-	public void diagnostics(final DiagnosticEvent.Gather event) {
-		event.output.add("Theme: " + this.theme.name());
+	public void diagnostics(final CollectDiagnosticsEvent event) {
+		event.add(CollectDiagnosticsEvent.Section.Systems, "Theme: " + this.theme.name());
 		if (doFog()) {
-			event.output.add("Fog Range: " + this.fogRange.toString());
-			event.output.add("Fog Color: " + this.fogColor.toString());
+			event.add(CollectDiagnosticsEvent.Section.Systems, "Fog Range: " + this.fogRange.toString());
+			event.add(CollectDiagnosticsEvent.Section.Systems, "Fog Color: " + this.fogColor.toString());
 		} else
-			event.output.add("FOG: IGNORED");
+			event.add(CollectDiagnosticsEvent.Section.Systems, "FOG: IGNORED");
 	}
 
 	@Override
 	public void onConnect() {
-		((DiagnosticHandler) EffectManager.instance().lookupService(DiagnosticHandler.class)).addTimer(this.timer);
+		EffectManager.instance().addTimer(this.timer);
 	}
 
 	@SubscribeEvent(priority = EventPriority.LOWEST)

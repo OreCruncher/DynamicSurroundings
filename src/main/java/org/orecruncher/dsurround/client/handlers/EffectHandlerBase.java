@@ -113,8 +113,11 @@ public abstract class EffectHandlerBase {
 		this.timer.update(nanos);
 	}
 
+	final TimerEMA getTimer() {
+		return this.timer;
+	}
+
 	final void connect0() {
-		((DiagnosticHandler) EffectManager.instance().lookupService(DiagnosticHandler.class)).addTimer(this.timer);
 		onConnect();
 		MinecraftForge.EVENT_BUS.register(this);
 	}

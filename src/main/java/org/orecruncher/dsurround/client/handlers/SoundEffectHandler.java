@@ -29,7 +29,7 @@ import javax.annotation.Nonnull;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.client.sound.*;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.registry.RegistryDataEvent;
 import org.orecruncher.dsurround.registry.sound.SoundRegistry;
 import org.orecruncher.lib.ReflectedField.IntegerField;
@@ -245,13 +245,13 @@ public class SoundEffectHandler extends EffectHandlerBase {
 	}
 
 	@SubscribeEvent
-	public void diagnostics(@Nonnull final DiagnosticEvent.Gather event) {
+	public void diagnostics(@Nonnull final CollectDiagnosticsEvent event) {
 		if (EnvironState.getWorld() instanceof WorldClient) {
-			event.output.add(String.format("Ambiance Timer: %d", ambienceTicks.get(EnvironState.getWorld())));
+			event.add(CollectDiagnosticsEvent.Section.Sounds, String.format("Ambiance Timer: %d", ambienceTicks.get(EnvironState.getWorld())));
 		}
-		this.emitters.values().forEach(emitter -> event.output.add("EMITTER: " + emitter.toString()));
-		this.pending.forEach(effect -> event.output
-				.add((effect.getTickAge() < 0 ? "DELAYED: " : "PENDING: ") + effect.getSound().toString()));
+		this.emitters.values().forEach(emitter -> event.add(CollectDiagnosticsEvent.Section.Emitters, emitter.toString()));
+		this.pending.forEach(effect -> event.add(CollectDiagnosticsEvent.Section.Sounds,
+				(effect.getTickAge() < 0 ? "DELAYED: " : "PENDING: ") + effect.getSound().toString()));
 	}
 
 }

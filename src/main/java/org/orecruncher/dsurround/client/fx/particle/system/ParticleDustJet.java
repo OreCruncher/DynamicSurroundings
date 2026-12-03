@@ -24,7 +24,10 @@
 
 package org.orecruncher.dsurround.client.fx.particle.system;
 
+import javax.annotation.Nonnull;
+
 import org.orecruncher.dsurround.client.fx.particle.ParticleDust;
+import org.orecruncher.dsurround.lib.gui.ColorPalette;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.particle.Particle;
@@ -49,6 +52,17 @@ public class ParticleDustJet extends ParticleJet {
 		final double z = this.posZ + RANDOM.nextGaussian() * 0.2D;
 		final Particle particle = new ParticleDust(this.world, x, this.posY, z, this.blockState).init();
 		addParticle(particle);
+	}
+
+	@Override
+	@Nonnull
+	public String getDiagnosticName() {
+		return "Dust jet";
+	}
+
+	@Override
+	public int getDiagnosticColor() {
+		return ColorPalette.TAN;
 	}
 
 }

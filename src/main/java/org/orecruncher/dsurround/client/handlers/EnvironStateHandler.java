@@ -24,11 +24,11 @@
 
 package org.orecruncher.dsurround.client.handlers;
 
-import java.util.List;
 
 import javax.annotation.Nonnull;
 
 import org.apache.commons.lang3.StringUtils;
+import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilityDimensionInfo;
 import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
@@ -38,8 +38,8 @@ import org.orecruncher.dsurround.capabilities.season.ISeasonInfo;
 import org.orecruncher.dsurround.capabilities.season.TemperatureRating;
 import org.orecruncher.dsurround.client.handlers.scanners.BattleScanner;
 import org.orecruncher.dsurround.client.handlers.scanners.CeilingCoverage;
+import org.orecruncher.dsurround.client.sound.SoundEngine;
 import org.orecruncher.dsurround.client.weather.Weather;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
 import org.orecruncher.dsurround.expression.ExpressionEngine;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.biome.BiomeInfo;
@@ -50,14 +50,16 @@ import org.orecruncher.lib.DiurnalUtils.DayCycle;
 import org.orecruncher.lib.MinecraftClock;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.MobEffects;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
+import net.minecraftforge.client.IRenderHandler;
+import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
@@ -347,35 +349,21 @@ public class EnvironStateHandler extends EffectHandlerBase {
 		this.reset();
 	}
 
-	// Use the new scripting system to pull out data to display
-	// for debug. Good for testing.
-	private final static String[] scripts = {
-		//@formatter:off
-		"'Dim: ' + dim.id + '/' + dim.name",
-		"'Biome: ' + biome.name + ' (' + biome.id + '); Temp ' + biome.temperature + '/' + biome.temperatureValue + ' rainfall: ' + biome.rainfall + ' traits: ' + biome.traits",
-		"'Weather: ' + IF(weather.isRaining,'rainfall: ' + weather.rainfall,'not raining') + IF(weather.isThundering,' thundering','') + ' Temp: ' + weather.temperature + '/' + weather.temperatureValue + ' ice: ' + IF(weather.canWaterFreeze, 'true', 'false') + ' ' + IF(weather.temperatureValue < 0.2, '(breath)', '')",
-		"'Season: ' + season.season + IF(diurnal.isNight,' night',' day') + IF(player.isInside,' inside',' outside') + ' celestialAngle: ' + diurnal.celestialAngle",
-		"'Player: Temp ' + player.temperature + '; health ' + player.health + '/' + player.maxHealth + '; food ' + player.food.level + '; saturation ' + player.food.saturation + IF(player.isHurt,' isHurt','') + IF(player.isHungry,' isHungry','') + ' pos: (' + player.X + ',' + player.Y + ',' + player.Z + ') light: ' + player.lightLevel",
-		"'Village: ' + player.inVillage"
-		//@formatter:on
-	};
-
-	@SubscribeEvent(priority = EventPriority.HIGHEST)
-	public void diagnostics(final DiagnosticEvent.Gather event) {
-
-		event.output.add(TextFormatting.GREEN + "Minecraft Date: " + EnvironState.getClock().toString());
-
-		for (final String s : scripts) {
-			final String result = ExpressionEngine.instance().eval(s).toString();
-			event.output.add(TextFormatting.YELLOW + result);
+	/**
+	 * Logs the classes behind the client's world, with debug logging on: another mod's in place of the game's
+	 */
+	@SubscribeEvent(priority = EventPriority.LOWEST)
+	public void worldLoad(@Nonnull final WorldEvent.Load event) {
+		if (ModOptions.diagnostics.enableDebugLogging && event.getWorld() instanceof WorldClient) {
+			final IRenderHandler handler = event.getWorld().provider.getWeatherRenderer();
+			ModBase.log().debug("World class     : %s", event.getWorld().getClass().getName());
+			ModBase.log().debug("World Provider  : %s", event.getWorld().provider.getClass().getName());
+			ModBase.log().debug("Weather Renderer: %s", handler != null ? handler.getClass().getName() : "VANILLA");
+			ModBase.log().debug("Entity Renderer : %s", Minecraft.getMinecraft().entityRenderer.getClass().getName());
+			ModBase.log().debug("Particle Manager: %s", Minecraft.getMinecraft().effectRenderer.getClass().getName());
+			ModBase.log().debug("Music Ticker    : %s", Minecraft.getMinecraft().getMusicTicker().getClass().getName());
+			ModBase.log().debug("Sound Manager   : %s", SoundEngine.instance().getSoundManager().getClass().getName());
 		}
-
-		final List<String> badScripts = ExpressionEngine.instance().getNaughtyList();
-		for (final String s : badScripts) {
-			event.output.add("BAD SCRIPT: " + s);
-		}
-
-		event.output.add(TextFormatting.RED + EnvironState.getBattleScanner().toString());
 	}
 
 }

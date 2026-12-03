@@ -24,6 +24,8 @@
 
 package org.orecruncher.dsurround.client.handlers;
 
+import java.util.function.Consumer;
+
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModOptions;
@@ -107,6 +109,16 @@ public class ParticleSystemHandler extends EffectHandlerBase {
 
 	public static void addSystem(@Nonnull final BlockPos pos, @Nonnull final ParticleSystem system) {
 		_instance.systems.put(pos.toImmutable(), system);
+	}
+
+	/**
+	 * Calls {@code consumer} with each system running, for the diagnostics overlay's EFFECTS page; none while not
+	 * connected. On the client thread.
+	 */
+	public static void forEachSystem(@Nonnull final Consumer<ParticleSystem> consumer) {
+		final ParticleSystemHandler handler = _instance;
+		if (handler != null)
+			handler.systems.values().forEach(consumer);
 	}
 
 }

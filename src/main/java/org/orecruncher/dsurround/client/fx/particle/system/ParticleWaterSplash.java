@@ -26,6 +26,8 @@
 
 package org.orecruncher.dsurround.client.fx.particle.system;
 
+import java.util.function.Consumer;
+
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModOptions;
@@ -36,6 +38,7 @@ import org.orecruncher.dsurround.client.fx.particle.FoamPatches;
 import org.orecruncher.dsurround.client.fx.particle.MistPuffs;
 import org.orecruncher.dsurround.client.fx.particle.WaterRings;
 import org.orecruncher.dsurround.effects.systems.WaterfallSpray;
+import org.orecruncher.dsurround.lib.gui.ColorPalette;
 import org.orecruncher.dsurround.lib.random.Randomizer;
 import org.orecruncher.lib.WorldUtils;
 import org.orecruncher.lib.chunk.ClientChunkCache;
@@ -175,4 +178,27 @@ public class ParticleWaterSplash extends ParticleJet {
 				break;
 		}
 	}
+
+	@Override
+	@Nonnull
+	public String getDiagnosticName() {
+		return "Waterfall";
+	}
+
+	@Override
+	public int getDiagnosticColor() {
+		return ColorPalette.TURQUOISE;
+	}
+
+	@Override
+	public void describe(@Nonnull final Consumer<String> lines) {
+		super.describe(lines);
+		lines.accept(WaterfallSounds.isPlaying(this) ? "sound: playing" : "sound: none");
+		lines.accept("splash limit " + this.particleLimit);
+		if (ModOptions.waterfallOptions.enableMist)
+			lines.accept("mist");
+		if (ModOptions.waterfallOptions.enableFroth)
+			lines.accept("foam");
+	}
+
 }

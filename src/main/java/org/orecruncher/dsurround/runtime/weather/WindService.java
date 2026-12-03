@@ -9,7 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -23,7 +22,7 @@ import org.orecruncher.dsurround.capabilities.season.ISeasonInfo;
 import org.orecruncher.dsurround.capabilities.season.PrecipitationType;
 import org.orecruncher.dsurround.client.weather.Weather;
 import org.orecruncher.dsurround.effects.precipitation.PrecipitationField;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.lib.random.IRandomizer;
 import org.orecruncher.dsurround.lib.random.Randomizer;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
@@ -155,9 +154,9 @@ public final class WindService {
     }
 
     @SubscribeEvent
-    public static void diagnostics(@Nonnull final DiagnosticEvent.Gather event) {
-        event.output.add(TextFormatting.AQUA + (still ? "Wind: none in this dimension"
+    public static void diagnostics(@Nonnull final CollectDiagnosticsEvent event) {
+        event.add(CollectDiagnosticsEvent.Section.Systems, still ? "Wind: none in this dimension"
                 : diagnosticText(WIND) + String.format(Locale.ROOT, " %d%%%s, loops x%.2f", percent,
-                        stormWind ? " storm" : "", loopScale)));
+                        stormWind ? " storm" : "", loopScale));
     }
 }
