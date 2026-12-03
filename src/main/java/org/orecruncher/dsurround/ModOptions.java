@@ -451,6 +451,12 @@ public final class ModOptions {
 		@Comment("Enable/disable rings on the water from a player or mob bobbing at the surface, and the wake of one moving through it")
 		public static boolean enableBobbingRings = true;
 
+		@Option("Enable Beach Waves")
+		@DefaultValue("true")
+		@LangKey(effects.PREFIX + ".BeachWaves")
+		@Comment("Enable/disable waves lapping on the shores of oceans and large lakes, bigger in a storm")
+		public static boolean enableBeachWaves = true;
+
 		@Option("Enable Water Froth")
 		@DefaultValue("true")
 		@LangKey(effects.PREFIX + ".WaterFroth")

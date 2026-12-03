@@ -466,6 +466,15 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   the entity effect range ring every 2 seconds sitting still, leave a wake ring every 1.2 blocks off the bow under way,
   and past 0.1 blocks a tick shed foam (1.7 times a patch's size) from both sides of the stern. Under the bobbing
   rings' option, as in 26.3; a rider makes no rings of its own.
+- Beach waves (`effects.enableBeachWaves`, on; 26.3's `processing/ShoreWaveHandler` and `effects/particles/ShoreFoam`,
+  tested): within 32 blocks, still water beside land at about its height with open water 14 blocks out behind it
+  (so not ponds or rivers) takes a wave every 6 seconds, a line of foam rolling up the shore and back, the pulse
+  sweeping along the coast with ripples so a straight beach doesn't come in all at once. The storm
+  (`Weather.getIntensityLevel()`) brings them every 4 seconds, further up the beach (1 to 2.5 blocks, a fifth of the
+  patches), thicker and bigger. Columns' tops are `getPrecipitationHeight` (26.x's motion blocking heightmap); 1.12.2
+  has no water-logging, so open water is still water. Half the columns at Decreased, none at Minimal. Drawn by
+  `FoamPatches` with the other foam (`FoamPatch`, 4096 at most): as a particle, the water covered the half of a wave
+  out on it.
 - Light (`effects/particles/WaterLight`): 1.12.2's water dims light 3 a block, so what was lit as the water block it
   is in came out gray. Foam and rings take the brighter of the block and the one above (as vanilla lights water's
   surface); mist the brightest of the block, above and beside (the open air, not a waterfall's dark column).

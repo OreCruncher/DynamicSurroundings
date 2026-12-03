@@ -32,7 +32,6 @@ import javax.annotation.Nullable;
 
 import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.ModInfo;
-import org.orecruncher.dsurround.effects.particles.WaterFoam;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.profiling.RenderTimers;
@@ -61,16 +60,17 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public final class FoamPatches {
 
-	// Patches at once, at most: a 10 block waterfall keeps some 45 (up to 5 every 4 ticks, each living 1 to 2.5 seconds)
-	static final int MAX_PATCHES = 2048;
+	// Patches at once, at most: a 10 block waterfall keeps some 45 (up to 5 every 4 ticks, each living 1 to 2.5 seconds),
+	// a long beach in a storm a thousand or more
+	static final int MAX_PATCHES = 4096;
 
 	private static final ResourceLocation FOAM_TEXTURE = new ResourceLocation(ModInfo.RESOURCE_ID,
 			"textures/particles/water_foam.png");
 	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Water Foam"));
-	private static final List<WaterFoam> PATCHES = new ArrayList<>();
+	private static final List<FoamPatch> PATCHES = new ArrayList<>();
 	// Once drawing fails, no foam is kept or drawn until the game restarts
 	private static final RenderFailSafe SAFE = new RenderFailSafe(
-			"Water foam couldn't be drawn; waterfalls have no foam until the game restarts");
+			"Water foam couldn't be drawn; waterfalls, boats and beaches have no foam until the game restarts");
 	@Nullable
 	private static World world;
 
@@ -80,7 +80,7 @@ public final class FoamPatches {
 	/**
 	 * Adds a patch, in the player's world; none past the most there can be
 	 */
-	public static void add(@Nonnull final WaterFoam patch) {
+	public static void add(@Nonnull final FoamPatch patch) {
 		final World current = Minecraft.getMinecraft().world;
 		if (current == null || patch.world() != current || SAFE.isFailed())
 			return;

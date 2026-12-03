@@ -17,6 +17,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.BlockFluidBase;
+import org.orecruncher.dsurround.client.fx.particle.FoamPatch;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.mc.Quaternionf;
 import org.orecruncher.dsurround.lib.mc.Quaternionfc;
@@ -39,7 +40,7 @@ import java.util.function.Consumer;
  * Uses the water_foam sprites (textures/particles/water_foam.png, six side by side): clusters of small bubbles, one
  * picked at random.
  */
-public class WaterFoam {
+public class WaterFoam implements FoamPatch {
 
     // How far above the water's surface it rests, so it isn't hidden by it
     private static final double LIFT = 0.02D;
