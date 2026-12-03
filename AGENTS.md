@@ -76,7 +76,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - The config screen is one list whose categories fold open in place, as 26.x's (Cloth Config) does
   (`client/gui/TreeConfigEntries`): `DynSurroundConfigGui` lays its elements out flat, a header then the options
   then the subcategories, so Forge makes each option's own row; the list shows the rows of open sections only,
-  while saving, undo and defaults go through every row. A header's undo and reset act on its whole section. Its
+  while saving, undo and defaults go through every row. A header's undo and reset act on its whole section. Option
+  labels are indented by their section's depth (the list draws them); the controls stay in one column. Its
   own layout fits the longest label of all the options (Forge's centered one ran off the left edge). Options and
   subcategories are in the class's order (OreLib 3.7.0); a config written before keeps the order of its sections.
   The individual sound settings stay a screen of their own. 26.x's colors (its `ColorPalette`): groups goldenrod,

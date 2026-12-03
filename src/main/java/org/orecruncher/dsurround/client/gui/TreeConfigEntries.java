@@ -168,7 +168,7 @@ public class TreeConfigEntries extends GuiConfigEntries {
 		}
 		// Changed and not yet saved in italics, as Forge marks it; a value that can't be taken in red
 		final String text = (entry.isChanged() ? TextFormatting.ITALIC.toString() : "") + label;
-		this.mc.fontRenderer.drawString(text, this.labelX, yPos + heightIn / 2 - this.mc.fontRenderer.FONT_HEIGHT / 2,
+		this.mc.fontRenderer.drawString(text, this.labelX + indentOf(entry), yPos + heightIn / 2 - this.mc.fontRenderer.FONT_HEIGHT / 2,
 				valid ? OPTION_COLOR : INVALID_COLOR);
 	}
 
@@ -213,7 +213,11 @@ public class TreeConfigEntries extends GuiConfigEntries {
 		final int margin = 6;
 		final int fixed = INDENT + 8 + 5 + 45 + 6; // header indent, label gap, control gap, buttons, scroll bar
 		final int available = this.width - 2 * margin;
+		// The label column fits the widest label with its indent (Forge's width leaves the indent out)
 		int labelWidth = this.maxLabelTextWidth;
+		for (final Map.Entry<IConfigEntry, String> label : this.labels.entrySet())
+			labelWidth = Math.max(labelWidth,
+					this.mc.fontRenderer.getStringWidth(label.getValue()) + indentOf(label.getKey()));
 		int control = CONTROL_WIDTH;
 		int left = (this.width - (fixed + labelWidth + control)) / 2;
 		if (left < margin) {
@@ -228,6 +232,12 @@ public class TreeConfigEntries extends GuiConfigEntries {
 		this.resetX = this.controlX + control + 5;
 		this.maxEntryRightBound = this.resetX + 40;
 		this.scrollBarX = this.maxEntryRightBound + 5;
+	}
+
+	// An option's label sits one step in from its section's header: a top section's at labelX, a subsection's further
+	private int indentOf(@Nonnull final IConfigEntry entry) {
+		final HeaderEntry header = this.parents.get(entry);
+		return header == null ? 0 : header.element.depth * INDENT;
 	}
 
 	private boolean isShown(@Nonnull final IConfigEntry entry) {
