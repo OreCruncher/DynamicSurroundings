@@ -73,8 +73,34 @@ public final class ConfigData implements Iterable<ModConfiguration> {
 	// Holder of the compressed bytes containing our configuration
 	private final byte[] crunchyBits;
 
-	private ConfigData(@Nonnull final byte[] theBits) {
+	// The configs read from the new layout's files (dsconfigs), which come before the old layout's
+	private final List<ModConfiguration> first;
+
+	private ConfigData(@Nonnull final byte[] theBits, @Nonnull final List<ModConfiguration> first) {
 		this.crunchyBits = theBits;
+		this.first = first;
+	}
+
+	/**
+	 * The configs in the 26.x line's layout (dsconfigs), translated (DsConfigLoader)
+	 */
+	@Nonnull
+	private static List<ModConfiguration> loadNewLayout() {
+		final java.util.function.Consumer<String> problems = message -> ModBase.log().warn("[Configs] %s", message);
+		try {
+			final org.orecruncher.dsurround.lib.resources.ConfigFiles.Sources sources = ModBase.proxy().isRunningAsServer()
+					? org.orecruncher.dsurround.lib.resources.GameConfigSources.classPath(problems)
+					: org.orecruncher.dsurround.lib.resources.GameConfigSources.client(problems);
+			final java.nio.file.Path folder = ModBase.dataDirectory() == null ? null
+					: ModBase.dataDirectory().toPath().resolve("configs");
+			final List<ModConfiguration> configs = org.orecruncher.dsurround.config.data.DsConfigLoader.load(sources,
+					folder, problems);
+			ModBase.log().info("[Configs] %d configs read from the dsconfigs files", configs.size());
+			return configs;
+		} catch (final Throwable t) {
+			ModBase.log().error("Unable to read the dsconfigs files", t);
+			return java.util.Collections.emptyList();
+		}
 	}
 
 	/**
@@ -260,14 +286,15 @@ public final class ConfigData implements Iterable<ModConfiguration> {
 		// dump(bits.toByteArray());
 
 		bits.trim();
-		return new ConfigData(bits.array);
+		return new ConfigData(bits.array, loadNewLayout());
 	}
 
 	@Override
 	@Nonnull
 	public Iterator<ModConfiguration> iterator() {
 		try {
-			return new MCFIterator(this.crunchyBits);
+			// The new layout's first, then the old's
+			return com.google.common.collect.Iterators.concat(this.first.iterator(), new MCFIterator(this.crunchyBits));
 		} catch (@Nonnull final Throwable t) {
 			ModBase.log().error("Unable to create ModConfiguration iterator", t);
 			return new Iterator<ModConfiguration>() {

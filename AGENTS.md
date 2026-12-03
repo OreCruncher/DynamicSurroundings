@@ -586,9 +586,22 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   (`ConfigFilesTests`, `ConfigReaderTests`).
 - `scripts.json` (`config/ScriptDefinitionLoader`, 26.x's): `constants`, `biome` and `conditions` sections, used as
   `def.NAME` / `def.name()`; read before the registries load (`RegistryManager.load`), the biome functions into the
-  biome rules' engine (`BiomeMatcher.defineScripts`), the conditions' into the conditions' (`ExpressionEngine`). The
-  other files (biomes, blocks, dimensions, sound factories and mappings, and 1.12.2's own) come next; until then the
-  old per-mod files (`data/<modid>.json`) are what the registries read.
+  biome rules' engine (`BiomeMatcher.defineScripts`), the conditions' into the conditions' (`ExpressionEngine`).
+- The other files are read by `config/data/DsConfigLoader` into the configs the registries already take
+  (`ModConfiguration`), ahead of the old layout's (`ConfigData`: the new first, then `data/<modid>.json`,
+  `configure.json`, the profiles and `externalScriptFiles`, still read as before):
+  `sound_factories.json` (a sound and how it plays, by location; a later one replaces), `biomes.json` (26.x's rule:
+  `biomeSelector`, `_comment`, `priority`, `clearSounds`, fog and ground fog, 1.12.2's `precipitation`, `dust`,
+  `dustColor`, `aurora`, `fog` and `spotSoundChance`, and `acoustics` naming factories, types `loop`, `mood`,
+  `periodic`; every file's rules together, by priority, then in order), `blocks.json` (`clearSounds`, `clearEffects`,
+  1.12.2's one-in-N `chance`), `dimensions.json` (`dimId` a number or a name), `sound_mappings.json` (1.12.2's
+  `sound`, or 26.x's default rule naming a factory), and 1.12.2's own: `footsteps.json` (footsteps,
+  primitiveAcoustics, forgeMappings, footprints, acoustics, variators), `items.json`, `entities.json`,
+  `biome_aliases.json`, `sound_metadata.json`, each as the old section. An acoustic takes what and how loud from its
+  factory (one not defined is the sound event of that id, as in 26.x), when and how from itself (`DsConfigLoaderTests`).
+- `ConfigModelTests` holds the shipped configs as the registries take them (`testing/ConfigModel`: each kind in
+  turn, a sound by what it means, defaults filled in) in `configs/config-model.golden`: the old files in the new
+  layout's order (mcp.json, then the other mods' alphabetically) and each profile; converted, they must give the same.
 
 ## Config results (for the config rework)
 - What the shipped configs resolve to is held in golden files under
