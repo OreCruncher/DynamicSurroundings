@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -28,9 +29,10 @@ import java.util.stream.Collectors;
 
 /**
  * A short summary of a recording, for players to paste where they ask for help (an issue, Discord) when sending the
- * recording itself is too much: what it was made on, the frames, what each effect cost, the client ticks and GC. In
- * English, for the mod's authors; kept to {@link #LIMIT} characters, a Discord message's worth, dropping the cheapest
- * effects if it must. Made from the finished recording, which holds nothing private, so neither can this. Uses
+ * recording itself is too much: what it was made on, the frames, what each effect cost, the client ticks, the block
+ * queries, GC, what stands aside and the settings that aren't as they come. In English, for the mod's authors; kept
+ * to {@link #LIMIT} characters, a Discord message's worth, dropping the cheapest effects and the last changed settings
+ * if it must. Made from the finished recording, which holds nothing private, so neither can this. Uses
  * {@code jdk.jfr}: only loaded once a recording has been made. Ported from the 26.x line.
  */
 final class ProfileSummary {
@@ -51,19 +53,37 @@ final class ProfileSummary {
     private final List<double[]> frames = new ArrayList<>();
     // Each effect's averages, as written once a second
     private final Map<String, List<double[]>> timers = new LinkedHashMap<>();
+    // The order the effects were added in, which their parts follow; empty for the order read
+    private final List<String> order = new ArrayList<>();
     // The effects timed once a tick rather than once a frame
     private final Set<String> perTick = new HashSet<>();
     // Each tick's handlers' time, ns
     private final Map<Long, Long> ticks = new TreeMap<>();
     private final Map<String, Long> handlerTotals = new HashMap<>();
     private final List<Double> pauses = new ArrayList<>();
+    private final List<String> standingAside = new ArrayList<>();
+    private final List<String> changed = new ArrayList<>();
+    // Block and biome queries: each kind's units and nanoseconds, added up over the seconds (see BlockQuerySamples)
+    private final Map<String, long[]> queries = new LinkedHashMap<>();
 
     /**
      * Reads a finished recording
      */
     @Nonnull
     static ProfileSummary of(@Nonnull final Path recording) throws IOException {
+        return of(recording, Collections.emptyList());
+    }
+
+    /**
+     * Reads a finished recording, its effects in {@code order} (the render timers', as they were added): a part
+     * ("- " name) is its effect's, the one before it, and the recording can't say which that was. Its events of one
+     * second share a timestamp, and a recording file hands those back in any order (a weather run's sheets came out
+     * before the weather). Effects not in the order come after, as read.
+     */
+    @Nonnull
+    static ProfileSummary of(@Nonnull final Path recording, @Nonnull final List<String> order) throws IOException {
         final ProfileSummary summary = new ProfileSummary();
+        summary.order.addAll(order);
         try (RecordingFile file = new RecordingFile(recording)) {
             while (file.hasMoreEvents())
                 summary.add(file.readEvent());
@@ -94,6 +114,20 @@ final class ProfileSummary {
             break;
         case "jdk.GCPhasePause":
             pause(event.getDuration().toNanos() / 1_000_000D);
+            break;
+        case "dsurround.BlockQueries":
+            query("scanner", "block", event.getLong("scannerBlocks"), event.getLong("scannerNanos"));
+            query("rays", "block", event.getLong("rayBlocks"), event.getLong("traceNanos"));
+            query("random", "sample", event.getLong("randomSamples"), event.getLong("randomNanos"));
+            query("biome", "", event.getLong("biomeLookups"), event.getLong("biomeNanos"));
+            query("temperature", "", event.getLong("temperatureLookups"), event.getLong("temperatureNanos"));
+            query("precipitation", "", event.getLong("precipitationLookups"), event.getLong("precipitationNanos"));
+            query("season temperature", "", event.getLong("seasonTemperatureLookups"), event.getLong("seasonTemperatureNanos"));
+            query("season precipitation", "", event.getLong("seasonPrecipitationLookups"), event.getLong("seasonPrecipitationNanos"));
+            break;
+        case "dsurround.Feature":
+            feature(named(event.getString("kind")), named(event.getString("name")), named(event.getString("state")),
+                    event.getBoolean("usual"));
             break;
         default:
             break;
@@ -134,6 +168,30 @@ final class ProfileSummary {
     }
 
     /**
+     * A second's queries of one kind, named with its unit ("block", or "" for a lookup)
+     */
+    void query(@Nonnull final String kind, @Nonnull final String unit, final long units, final long nanos) {
+        final long[] totals = this.queries.computeIfAbsent(unit.isEmpty() ? kind : kind + "/" + unit, k -> new long[2]);
+        totals[0] += units;
+        totals[1] += nanos;
+    }
+
+    void feature(@Nonnull final String kind, @Nonnull final String name, @Nonnull final String state, final boolean usual) {
+        if (usual)
+            return;
+        switch (kind) {
+        case ProfileFeature.CONFLICT:
+            this.standingAside.add(name + " (" + state + ")");
+            break;
+        case ProfileFeature.SETTING:
+            this.changed.add(name + "=" + state);
+            break;
+        default:
+            break;
+        }
+    }
+
+    /**
      * Drawing a frame, on the GPU and CPU, ms: the seconds' means; zeros without frames
      */
     private double[] drawing() {
@@ -169,7 +227,7 @@ final class ProfileSummary {
         String effect = "";
         double[] effectMeans = {0D, 0D};
         final int fps = fps();
-        for (var entry : this.timers.entrySet()) {
+        for (var entry : ordered()) {
             double gpu = 0D, cpu = 0D;
             for (var row : entry.getValue()) {
                 gpu += row[0];
@@ -196,6 +254,20 @@ final class ProfileSummary {
         effects.sort(Comparator.comparingDouble((Map.Entry<String, double[]> e) -> e.getValue()[0] + e.getValue()[1])
                 .reversed());
         return effects;
+    }
+
+    /**
+     * The effects' timers in {@link #order}, those not in it after, as read
+     */
+    @Nonnull
+    private List<Map.Entry<String, List<double[]>>> ordered() {
+        final List<Map.Entry<String, List<double[]>>> entries = new ArrayList<>(this.timers.entrySet());
+        // Stable: those not in the order keep theirs
+        entries.sort(Comparator.comparingInt(e -> {
+            final int at = this.order.indexOf(e.getKey());
+            return at < 0 ? Integer.MAX_VALUE : at;
+        }));
+        return entries;
     }
 
     /**
@@ -265,13 +337,21 @@ final class ProfileSummary {
                     totals[Math.min(totals.length - 1, (int) (totals.length * 0.95))], String.join(", ", top)));
         }
 
+        final List<String> queried = this.queries.entrySet().stream().filter(q -> q.getValue()[0] > 0)
+                .map(q -> f("%s %.0f", q.getKey(), (double) q.getValue()[1] / q.getValue()[0]))
+                .collect(Collectors.toList());
+        if (!queried.isEmpty())
+            lines.add("Queries (ns): " + String.join(", ", queried));
+
         if (!this.pauses.isEmpty()) {
             var sorted = this.pauses.stream().mapToDouble(Double::doubleValue).sorted().toArray();
             lines.add(f("GC: %d pauses, median %.1f ms, longest %.1f ms", sorted.length, sorted[sorted.length / 2],
                     sorted[sorted.length - 1]));
         }
+        if (!this.standingAside.isEmpty())
+            lines.add("Standing aside: " + String.join(", ", this.standingAside));
 
-        // The effects after what is above, as many as fit
+        // The effects after what is above, then the changed settings, each as many as fit
         final List<String> effects = effects().stream().map(entry -> {
             var ms = entry.getValue();
             return this.frames.isEmpty() ? f("%s %.2f/%.2f", entry.getKey(), ms[0], ms[1])
@@ -280,10 +360,13 @@ final class ProfileSummary {
         }).collect(Collectors.toList());
         final String effectsLine = fit(
                 "Effects (ms GPU/CPU" + (this.frames.isEmpty() ? "" : ", share of drawing") + "): ", effects,
-                LIMIT - length(lines) - 1);
+                LIMIT - length(lines) - 1 - minimum("Changed: ", this.changed));
         // After the frames, which they are shares of
         if (effectsLine != null)
             lines.add(Math.min(lines.size(), this.frames.isEmpty() ? 4 : 5), effectsLine);
+        final String changedLine = fit("Changed: ", this.changed, LIMIT - length(lines) - 1);
+        if (changedLine != null)
+            lines.add(changedLine);
         return String.join("\n", lines);
     }
 
@@ -305,6 +388,11 @@ final class ProfileSummary {
         for (final String line : lines)
             length += line.length() + 1;
         return Math.max(0, length - 1);
+    }
+
+    // The room a list's line needs at the least: its title and "+N more"
+    private static int minimum(@Nonnull final String title, @Nonnull final List<String> items) {
+        return items.isEmpty() ? 0 : title.length() + 12;
     }
 
     /**

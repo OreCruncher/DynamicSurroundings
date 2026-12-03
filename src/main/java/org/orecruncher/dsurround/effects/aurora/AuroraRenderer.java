@@ -5,6 +5,7 @@
 
 package org.orecruncher.dsurround.effects.aurora;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -13,14 +14,18 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.client.shader.Shaders;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
+import org.orecruncher.dsurround.profiling.AuroraSamples;
 import org.orecruncher.lib.gfx.OpenGlState;
 import org.orecruncher.lib.gfx.shaders.ShaderProgram;
 import org.orecruncher.lib.random.XorShiftRandom;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.nio.FloatBuffer;
 import java.util.Random;
 
 /**
@@ -49,6 +54,12 @@ public final class AuroraRenderer {
 
     private static final float[] BOTTOM = new float[3];
     private static final float[] TOP = new float[3];
+
+    // How much of the screen it covered, worked out only while /dsprofile records (AuroraSamples)
+    private static final AuroraCoverage COVERAGE = new AuroraCoverage();
+    private static final FloatBuffer PROJECTION = BufferUtils.createFloatBuffer(16);
+    private static final FloatBuffer MODEL_VIEW = BufferUtils.createFloatBuffer(16);
+    private static final float[] CLIP = new float[16];
 
     // Made on first use, on the render thread
     private static DynamicTexture noise;
@@ -107,7 +118,15 @@ public final class AuroraRenderer {
                 shader.set("NoiseSampler", 0);
         });
             try {
-                drawCurtains(aurora, time);
+                final AuroraCoverage coverage = AuroraSamples.isRecording() ? COVERAGE : null;
+                if (coverage != null)
+                    coverage.start(clipMatrix());
+                drawCurtains(aurora, time, coverage);
+                if (coverage != null) {
+                    final Minecraft mc = Minecraft.getMinecraft();
+                    AuroraSamples.drawn(aurora, strength, coverage.pixels(mc.displayWidth, mc.displayHeight),
+                            mc.displayWidth * mc.displayHeight);
+                }
             } finally {
                 program.unUse();
     }
@@ -121,7 +140,27 @@ public final class AuroraRenderer {
         }
     }
 
-    private static void drawCurtains(@Nonnull final Aurora aurora, final float time) {
+    /**
+     * From the quads' coordinates to clip space, as the curtains are drawn: the projection times the model view
+     */
+    @Nonnull
+    private static float[] clipMatrix() {
+        PROJECTION.clear();
+        MODEL_VIEW.clear();
+        GlStateManager.getFloat(GL11.GL_PROJECTION_MATRIX, PROJECTION);
+        GlStateManager.getFloat(GL11.GL_MODELVIEW_MATRIX, MODEL_VIEW);
+        for (int column = 0; column < 4; column++)
+            for (int row = 0; row < 4; row++) {
+                float sum = 0F;
+                for (int k = 0; k < 4; k++)
+                    sum += PROJECTION.get(k * 4 + row) * MODEL_VIEW.get(column * 4 + k);
+                CLIP[column * 4 + row] = sum;
+            }
+        return CLIP;
+    }
+
+    private static void drawCurtains(@Nonnull final Aurora aurora, final float time,
+            @Nullable final AuroraCoverage coverage) {
         final Tessellator tessellator = Tessellator.getInstance();
         final BufferBuilder buffer = tessellator.getBuffer();
         buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
@@ -147,6 +186,11 @@ public final class AuroraRenderer {
                 vertex(buffer, BOTTOM[0], BOTTOM[1], BOTTOM[2], u, 0F, a);
                 vertex(buffer, TOP[0], TOP[1], TOP[2], u, 1F, a);
                 vertex(buffer, ptx, pty, ptz, prevU, 1F, prevA);
+                if (coverage != null)
+                    coverage.quad(pbx * Aurora.SCALE, pby * Aurora.SCALE, pbz * Aurora.SCALE,
+                            BOTTOM[0] * Aurora.SCALE, BOTTOM[1] * Aurora.SCALE, BOTTOM[2] * Aurora.SCALE,
+                            TOP[0] * Aurora.SCALE, TOP[1] * Aurora.SCALE, TOP[2] * Aurora.SCALE,
+                            ptx * Aurora.SCALE, pty * Aurora.SCALE, ptz * Aurora.SCALE);
 
                 pbx = BOTTOM[0];
                 pby = BOTTOM[1];

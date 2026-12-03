@@ -164,6 +164,16 @@ public final class FlightRecording {
                 @Nonnull final Runnable start, @Nonnull final Runnable stop) {
             return new Source(type, write, false, start, stop);
         }
+
+        /**
+         * Written once a second from what its sampler counted since the last, and once more as the recording ends,
+         * for what was counted since
+         */
+        @Nonnull
+        public static Source sampled(@Nonnull final Class<? extends Event> type, @Nonnull final Runnable write,
+                @Nonnull final Runnable start, @Nonnull final Runnable stop) {
+            return new Source(type, write, true, start, stop);
+        }
     }
 
     /**

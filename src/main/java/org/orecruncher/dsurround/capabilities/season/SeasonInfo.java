@@ -32,6 +32,7 @@ import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.client.weather.Weather;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
+import org.orecruncher.dsurround.profiling.BlockQuerySamples;
 import org.orecruncher.dsurround.registry.biome.BiomeInfo;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
 import org.orecruncher.lib.Localization;
@@ -48,7 +49,8 @@ public class SeasonInfo implements ISeasonInfo {
 
 	protected static final float FREEZE_TEMP = 0.15F;
 	protected static final float BREATH_TEMP = 0.2F;
-	protected static final String noSeason = Localization.loadString("dsurround.season.noseason");
+	// Looked up when asked, not as the class loads: before the language is loaded (the tests) it would fail
+	private static final String NO_SEASON_KEY = "dsurround.season.noseason";
 
 	protected final World world;
 
@@ -83,7 +85,7 @@ public class SeasonInfo implements ISeasonInfo {
 	public String getSeasonString() {
 		final SeasonType season = getSeasonType();
 		if (season == SeasonType.NONE)
-			return noSeason;
+			return Localization.loadString(NO_SEASON_KEY);
 
 		final SeasonType.SubType sub = getSeasonSubType();
 		final String seasonStr = Localization.loadString("dsurround.season." + season.getValue());
@@ -109,15 +111,30 @@ public class SeasonInfo implements ISeasonInfo {
 		return ClientChunkCache.instance().getPrecipitationHeight(pos);
 	}
 
+	// The temperature and precipitation questions are timed here while /dsprofile records (BlockQuerySamples), as
+	// the 26.x line's season provider does, whatever the provider: Serene Seasons answers them with its own hooks.
+	// Providers answer them in floatTemperature and precipitationType
 	@Override
-	public float getFloatTemperature(@Nonnull final Biome biome, @Nonnull final BlockPos pos) {
-		return BiomeUtil.getBiomeData(biome).getFloatTemperature(pos);
+	public final float getFloatTemperature(@Nonnull final Biome biome, @Nonnull final BlockPos pos) {
+		final long began = BlockQuerySamples.SEASON_TEMPERATURE.begin();
+		final float temperature = floatTemperature(biome, pos);
+		BlockQuerySamples.SEASON_TEMPERATURE.end(began);
+		return temperature;
 	}
 
 	@Override
-	public float getTemperature(@Nonnull final BlockPos pos) {
-		final Biome biome = ClientChunkCache.instance().getBiome(pos);
-		return getFloatTemperature(biome, pos);
+	public final float getTemperature(@Nonnull final BlockPos pos) {
+		final long began = BlockQuerySamples.SEASON_TEMPERATURE.begin();
+		final float temperature = floatTemperature(ClientChunkCache.instance().getBiome(pos), pos);
+		BlockQuerySamples.SEASON_TEMPERATURE.end(began);
+		return temperature;
+	}
+
+	/**
+	 * The temperature at a place in its biome, as the season makes it
+	 */
+	protected float floatTemperature(@Nonnull final Biome biome, @Nonnull final BlockPos pos) {
+		return BiomeUtil.getBiomeData(biome).getFloatTemperature(pos);
 	}
 
 	/**
@@ -156,7 +173,18 @@ public class SeasonInfo implements ISeasonInfo {
 	 */
 	@Override
 	@Nonnull
-	public PrecipitationType getPrecipitationType(@Nonnull final BlockPos pos, @Nullable BiomeInfo biome) {
+	public final PrecipitationType getPrecipitationType(@Nonnull final BlockPos pos, @Nullable final BiomeInfo biome) {
+		final long began = BlockQuerySamples.SEASON_PRECIPITATION.begin();
+		final PrecipitationType type = precipitationType(pos, biome);
+		BlockQuerySamples.SEASON_PRECIPITATION.end(began);
+		return type;
+	}
+
+	/**
+	 * What falls at a place, as the season makes it
+	 */
+	@Nonnull
+	protected PrecipitationType precipitationType(@Nonnull final BlockPos pos, @Nullable BiomeInfo biome) {
 
 		if (biome == null)
 			biome = BiomeUtil.getBiomeData(ClientChunkCache.instance().getBiome(pos));
@@ -167,7 +195,7 @@ public class SeasonInfo implements ISeasonInfo {
 		if (doDust(biome))
 			return PrecipitationType.DUST;
 
-		return getFloatTemperature(biome.getBiome(), pos) < FREEZE_TEMP ? PrecipitationType.SNOW
+		return floatTemperature(biome.getBiome(), pos) < FREEZE_TEMP ? PrecipitationType.SNOW
 				: PrecipitationType.RAIN;
 	}
 

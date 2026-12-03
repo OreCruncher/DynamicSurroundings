@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 /**
  * /dsprofile: sets up a scene ({@link ProfileScene}), records the game with Java Flight Recorder while it shows, and
@@ -169,8 +170,11 @@ public final class Profiler {
 
         final Minecraft mc = Minecraft.getMinecraft();
         final ProfileEnvironment environment;
+        final List<ProfileFeature> features;
         try {
             environment = ProfileEnvironment.capture();
+            // The settings and what stands aside, as they are now: a bench run's settings are in by now
+            features = ProfileFeature.capture();
         } catch (final RuntimeException e) {
             BUSY.set(false);
             ModBase.log().error("Unable to capture the profile's environment", e);
@@ -200,7 +204,7 @@ public final class Profiler {
         final Thread thread = new Thread(() -> {
             Path zip = null;
             try {
-                zip = record(scene, settle, file, seconds, environment);
+                zip = record(scene, settle, file, seconds, environment, features);
             } finally {
                 state = State.IDLE;
                 final Path result = zip;
@@ -220,7 +224,7 @@ public final class Profiler {
      */
     @Nullable
     private static Path record(@Nonnull final ProfileScene scene, final int settle, @Nonnull final Path file,
-            final int seconds, @Nonnull final ProfileEnvironment environment) {
+            final int seconds, @Nonnull final ProfileEnvironment environment, @Nonnull final List<ProfileFeature> features) {
         try {
             java.nio.file.Files.createDirectories(file.getParent());
             ProfileSources.warmUp(Duration.ofSeconds(settle));
@@ -228,7 +232,7 @@ public final class Profiler {
             state = State.RECORDING;
             until = System.nanoTime() + seconds * 1_000_000_000L;
             try {
-                ProfileSources.record(file, Duration.ofSeconds(seconds), environment);
+                ProfileSources.record(file, Duration.ofSeconds(seconds), environment, features);
             } finally {
                 state = State.IDLE;
             }
@@ -236,7 +240,8 @@ public final class Profiler {
             String text = null;
             ProfileHeadline headline = null;
             try {
-                var summary = ProfileSummary.of(file);
+                var summary = ProfileSummary.of(file,
+                        RenderTimers.all().stream().map(RenderTimer::name).collect(Collectors.toList()));
                 text = summary.text(scene.commandName());
                 headline = summary.headline();
             } catch (final Exception e) {

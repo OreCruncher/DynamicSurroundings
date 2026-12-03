@@ -44,6 +44,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class ParticleSystemHandler extends EffectHandlerBase {
 
 	private static ParticleSystemHandler _instance = null;
+	private static int systemsAdded;
 
 	private final Object2ObjectOpenHashMap<BlockPos, ParticleSystem> systems = new Object2ObjectOpenHashMap<>();
 
@@ -109,6 +110,15 @@ public class ParticleSystemHandler extends EffectHandlerBase {
 
 	public static void addSystem(@Nonnull final BlockPos pos, @Nonnull final ParticleSystem system) {
 		_instance.systems.put(pos.toImmutable(), system);
+		systemsAdded++;
+	}
+
+	/**
+	 * Systems started so far, for a recording to count what a block's effects started (RandomBlockSamples); the
+	 * client thread only
+	 */
+	public static int systemsAdded() {
+		return systemsAdded;
 	}
 
 	/**

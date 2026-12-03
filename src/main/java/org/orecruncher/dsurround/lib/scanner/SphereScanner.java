@@ -82,6 +82,8 @@ public abstract class SphereScanner extends Scanner {
 	// This tick's budget, set up by processJobs()
 	private long deadline;
 	private int blocksLeft;
+	// Blocks read from chunk sections this tick
+	private int blocksRead;
 	private int untilClockCheck;
 
 	private int radius;
@@ -218,9 +220,11 @@ public abstract class SphereScanner extends Scanner {
 	}
 
 	private void processJobs(@Nonnull final World world) {
-		this.deadline = System.nanoTime() + TIME_BUDGET_NANOS;
+		final long start = System.nanoTime();
+		this.deadline = start + TIME_BUDGET_NANOS;
 		this.blocksLeft = MAX_BLOCKS_PER_TICK;
 		this.untilClockCheck = CLOCK_CHECK_INTERVAL;
+		this.blocksRead = 0;
 
 		while (this.blocksLeft > 0 && !this.jobs.isEmpty()) {
 			final ScanJob job = this.jobs.peekFirst();
@@ -228,6 +232,16 @@ public abstract class SphereScanner extends Scanner {
 			if (job.isDone())
 				this.jobs.pollFirst();
 		}
+
+		if (this.blocksRead > 0)
+			onTickWorked(System.nanoTime() - start, this.blocksRead);
+	}
+
+	/**
+	 * A tick that read blocks: its time, and the blocks read from chunk sections (each handed to {@link #blockScan}
+	 * if of interest). For a recording to count (the 26.x line's scanner's hook); nothing by default.
+	 */
+	protected void onTickWorked(final long nanos, final int blocksRead) {
 	}
 
 	/**
@@ -265,6 +279,7 @@ public abstract class SphereScanner extends Scanner {
 					break;
 				}
 				spend();
+				this.blocksRead++;
 
 				// A block that has left range since this job was queued is skipped
 				if (inRange == null || !inRange.contains(pos))

@@ -173,8 +173,21 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   recorded; Java 8 can't write a recording again without some events, so one that holds any other (another recording
   running at the same time) is deleted, not kept; then the player's folders are redacted.
 - Render timers: `RenderTimers.add(new RenderTimer(name))` beside what it times, `begin()`/`end()` around the drawing
-  (the aurora, weather, speech bubbles, each particle collection; rain splashes per tick, CPU only). Handler ticks come
-  from `EffectManager`'s loop, frames from Forge's render tick (`FrameTimes`).
+  (the aurora, each style apart, weather, speech bubbles, each particle collection; rain splashes per tick, CPU only).
+  A timer named `- Part` right after another is its part (`RenderWeather`'s `- Field`, per tick, `- Drops`,
+  `- Drops on the GPU`, `- Sheets`; the ground fog's passes): add it in the same place, or the summary takes it for
+  the part of whatever was added before it. Handler ticks come from `EffectManager`'s loop, frames from Forge's render
+  tick (`FrameTimes`).
+- The rest of 26.3's mod events, with its names and fields (`ProfileSources` is the table; `ProfilingSamplesTests`
+  holds every `*Event` class to a row): `Feature` (each `FeatureConflict` and `ShaderPackFeature`, and each option of
+  `ModOptions` and the profiles but text ones, with whether it is at its default; the summary's "Standing aside:" and
+  "Changed:"), `Particles` (each of the mod's particle classes and all others, ticked and drawn, timed by
+  `MixinParticleManager` only while recording, its hooks optional), `Aurora` (the classic one's shape and screen
+  coverage, `AuroraCoverage`), `RandomBlockSamples` (what both random samplers found by distance) and `BlockQueries`
+  (the always-on scan and the random samplers a block, the season provider's questions: the summary's "Queries";
+  26.x's sound traces and level oracle lookups have no counterpart, so stay 0). Not 26.x's `RealisticAurora` and
+  `EnhancedSounds` (no such features here). Each sampler uses nothing from `jdk.jfr` and costs nothing while nothing
+  records.
 - While a profile waits and records, `ProfileOverlay` shows the time left at the top of the screen (`Profiler.state()`,
   `secondsLeft()`), and under it a bench run's caption (`Profiler.setCaption`, through the warm-up too).
 

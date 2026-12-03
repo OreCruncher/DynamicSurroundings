@@ -100,13 +100,13 @@ public class SeasonInfoSereneSeasons extends SeasonInfo {
 	}
 
 	@Override
-	public float getFloatTemperature(@Nonnull final Biome biome, @Nonnull final BlockPos pos) {
+	protected float floatTemperature(@Nonnull final Biome biome, @Nonnull final BlockPos pos) {
 		return BiomeHooks.getFloatTemperature(this.world, biome, pos);
 	}
 
 	@Nonnull
     @Override
-	public PrecipitationType getPrecipitationType(@Nonnull final BlockPos pos, @Nullable BiomeInfo biome) {
+	protected PrecipitationType precipitationType(@Nonnull final BlockPos pos, @Nullable BiomeInfo biome) {
 
 		if (this.world == null)
 			return PrecipitationType.NONE;
@@ -130,7 +130,7 @@ public class SeasonInfoSereneSeasons extends SeasonInfo {
 			}
 		}
 
-		return super.getPrecipitationType(pos, biome);
+		return super.precipitationType(pos, biome);
 	}
 
 	public static boolean isWorldWhitelisted(@Nonnull final World world) {

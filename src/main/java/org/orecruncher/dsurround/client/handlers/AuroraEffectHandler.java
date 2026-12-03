@@ -30,6 +30,7 @@ import org.orecruncher.dsurround.profiling.RenderTimers;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.client.aurora.AuroraCinematic;
 import org.orecruncher.dsurround.client.aurora.AuroraFactory;
 import org.orecruncher.dsurround.client.aurora.AuroraUtils;
 import org.orecruncher.dsurround.client.aurora.IAurora;
@@ -128,17 +129,20 @@ public final class AuroraEffectHandler extends EffectHandlerBase {
 		this.nanos = 0;
 	}
 
+	// Each style timed apart, as the 26.x line's are: the cinematic one is a pass over the screen
 	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Aurora"));
+	private static final RenderTimer CINEMATIC_TIMER = RenderTimers.add(new RenderTimer("Aurora (cinematic)"));
 
 	@SubscribeEvent(priority = EventPriority.HIGH)
 	public void doRender(@Nonnull final RenderWorldLastEvent event) {
 		if (this.current != null) {
 			final long start = System.nanoTime();
-			RENDER_TIMER.begin();
+			final RenderTimer timer = this.current instanceof AuroraCinematic ? CINEMATIC_TIMER : RENDER_TIMER;
+			timer.begin();
 			try {
 				this.current.render(event.getPartialTicks());
 			} finally {
-				RENDER_TIMER.end();
+				timer.end();
 			}
 			this.nanos += System.nanoTime() - start;
 		}

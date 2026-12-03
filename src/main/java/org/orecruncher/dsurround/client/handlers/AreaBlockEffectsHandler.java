@@ -24,15 +24,20 @@
 
 package org.orecruncher.dsurround.client.handlers;
 
+import java.util.Arrays;
+
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.handlers.scanners.AlwaysOnBlockEffectScanner;
 import org.orecruncher.dsurround.client.handlers.scanners.ClientPlayerLocus;
 import org.orecruncher.dsurround.client.handlers.scanners.RandomBlockEffectScanner;
+import org.orecruncher.dsurround.profiling.BlockQuerySamples;
+import org.orecruncher.dsurround.profiling.RandomBlockSamples;
 import org.orecruncher.dsurround.proxy.ProxyClient;
 
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -56,6 +61,9 @@ public final class AreaBlockEffectsHandler extends EffectHandlerBase {
 	);
 	//@formatter:on
 
+	// Both samplers' counts for a recording, reused each tick
+	private final int[] counts = new int[RandomBlockSamples.SHELLS * RandomBlockSamples.KINDS];
+
 	// The range the chunk cache was last sized for (ProxyClient sizes it at startup)
 	protected int cacheRange = ProxyClient.chunkCacheRange();
 
@@ -78,8 +86,21 @@ public final class AreaBlockEffectsHandler extends EffectHandlerBase {
 		} else {
 			this.alwaysOn.setRange(range);
 		}
+		// While /dsprofile records: what both samplers find by distance, and their time a sample
+		final int[] counts = RandomBlockSamples.isRecording() ? this.counts : null;
+		if (counts != null)
+			Arrays.fill(counts, 0);
+		RandomBlockEffectScanner.beginCounts(counts, this.locus.getCenter());
+		final boolean timed = BlockQuerySamples.isRecording();
+		final long began = timed ? System.nanoTime() : 0;
 		this.nearEffects.update();
 		this.farEffects.update();
+		if (timed)
+			BlockQuerySamples.sampled(System.nanoTime() - began,
+					this.nearEffects.samplesPerTick() + this.farEffects.samplesPerTick());
+		RandomBlockEffectScanner.beginCounts(null, BlockPos.ORIGIN);
+		if (counts != null)
+			RandomBlockSamples.ticked(range, counts);
 		if (!resized)
 			this.alwaysOn.update();
 	}

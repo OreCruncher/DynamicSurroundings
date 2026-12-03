@@ -18,6 +18,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.client.renderer.weather.RenderWeather;
 import org.orecruncher.dsurround.effects.precipitation.DropRenderer;
 import org.orecruncher.dsurround.effects.precipitation.GpuDrops;
 import org.orecruncher.dsurround.effects.precipitation.Landings;
@@ -29,6 +30,7 @@ import org.orecruncher.dsurround.effects.precipitation.WindowRain;
 import org.orecruncher.dsurround.effects.precipitation.WorldColumns;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
+import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.lib.random.IRandomizer;
 import org.orecruncher.dsurround.lib.random.Randomizer;
 import org.orecruncher.dsurround.runtime.weather.WindService;
@@ -114,7 +116,14 @@ public final class ParticleWeather {
     public static void render(@Nonnull final EntityRenderer renderer, @Nonnull final World world,
             @Nonnull final Entity camera, final int tick, final float rainLevel, final float partialTicks) {
         INSTANCE.tickIfDue(world, camera, tick, rainLevel);
-        INSTANCE.draw(renderer, partialTicks);
+        final boolean onGpu = ModOptions.weatherOptions.precipitation.gpuDrops && INSTANCE.gpu.isAvailable();
+        final RenderTimer timer = onGpu ? RenderWeather.GPU_DROPS_TIMER : RenderWeather.DROPS_TIMER;
+        timer.begin();
+        try {
+            INSTANCE.draw(renderer, partialTicks);
+        } finally {
+            timer.end();
+        }
         }
 
     private void tickIfDue(@Nonnull final World world, @Nonnull final Entity camera, final int tick,
@@ -128,6 +137,15 @@ public final class ParticleWeather {
         }
         if (tick == this.lastTick)
             return;
+        RenderWeather.FIELD_TIMER.begin();
+        try {
+            tick(world, camera, tick, rainLevel);
+        } finally {
+            RenderWeather.FIELD_TIMER.end();
+        }
+    }
+
+    private void tick(@Nonnull final World world, @Nonnull final Entity camera, final int tick, final float rainLevel) {
         // They melt whether or not anything falls
         this.flecks.tick();
         // Ticks missed (the game paused, or the weather not drawn): the columns found then may be out of date
