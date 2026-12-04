@@ -22,11 +22,16 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/SteamEffectSystem.java @ 4924dfd187
+
 package org.orecruncher.dsurround.client.fx.particle.system;
+
+import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.client.fx.SteamJetEffect;
 import org.orecruncher.dsurround.client.fx.particle.ParticleSteamCloud;
 import org.orecruncher.dsurround.client.fx.particle.SteamClouds;
+import org.orecruncher.dsurround.lib.gui.ColorPalette;
 import org.orecruncher.lib.WorldUtils;
 
 import net.minecraft.world.World;
@@ -58,6 +63,17 @@ public class ParticleSteamJet extends ParticleJet {
 		final double x = this.posX + JITTER * (RANDOM.nextDouble() - RANDOM.nextDouble());
 		final double z = this.posZ + JITTER * (RANDOM.nextDouble() - RANDOM.nextDouble());
 		SteamClouds.add(new ParticleSteamCloud(this.world, x, this.posY, z, false));
+	}
+
+	@Override
+	@Nonnull
+	public String getDiagnosticName() {
+		return "Steam jet";
+	}
+
+	@Override
+	public int getDiagnosticColor() {
+		return ColorPalette.SEASHELL;
 	}
 
 }

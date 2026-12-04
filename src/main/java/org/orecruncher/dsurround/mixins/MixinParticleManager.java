@@ -21,18 +21,26 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinParticleEngine.java @ 2c52567582
+
 package org.orecruncher.dsurround.mixins;
 
 import org.orecruncher.dsurround.client.weather.wind.IWindBlown;
+import org.orecruncher.dsurround.profiling.ParticleSamples;
+import org.orecruncher.dsurround.profiling.RandomBlockSamples;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleManager;
+import net.minecraft.client.renderer.BufferBuilder;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.world.World;
 
@@ -40,6 +48,11 @@ import net.minecraft.world.World;
  * Marks the vanilla particles the wind carries as they are made: this is the only place a particle's type is known.
  * Smoke, large smoke, clouds and the poof of an explosion or a death, as the 26.x line's wind blown tag has them.
  * Particles handed straight to {@code addEffect} (the mod's own) have none, so are never marked here.
+ * <p>
+ * While /dsprofile records, also times each particle's tick and drawing ({@link ParticleSamples}), as the 26.x line's
+ * particle engine and group mixins do. Those hooks are optional ({@code require = 0}): a mod that rewrites the particle
+ * manager costs the recordings their particle times, nothing else. The drawing is a redirect, 1.12.2's Mixin having no
+ * wrapping of a call without MixinExtras, which not every provider brings.
  */
 @Mixin(ParticleManager.class)
 public abstract class MixinParticleManager {
@@ -54,6 +67,65 @@ public abstract class MixinParticleManager {
 		final Particle particle = cir.getReturnValue();
 		if (particle != null && this.world != null && isWindBlown(particleId))
 			IWindBlown.blow(particle, this.world, x, y, z);
+	}
+
+	// When the particle being ticked started, by System.nanoTime: the client thread ticks them one at a time
+	@Unique
+	private long dsurround$tickStart;
+
+	// For a recording's random block samples: what a block's effects spawned outright (RandomBlockSamples)
+	@Inject(method = "addEffect(Lnet/minecraft/client/particle/Particle;)V", at = @At("HEAD"), require = 0)
+	private void dsurround$countAdded(final Particle particle, final CallbackInfo ci) {
+		if (RandomBlockSamples.isRecording())
+			RandomBlockSamples.particleAdded();
+	}
+
+	@Inject(method = "updateEffects()V", at = @At("HEAD"), require = 0)
+	private void dsurround$countTick(final CallbackInfo ci) {
+		if (ParticleSamples.isRecording())
+			ParticleSamples.tick();
+	}
+
+	@Inject(method = "renderParticles(Lnet/minecraft/entity/Entity;F)V", at = @At("HEAD"), require = 0)
+	private void dsurround$countFrame(final Entity entity, final float partialTicks, final CallbackInfo ci) {
+		if (ParticleSamples.isRecording())
+			ParticleSamples.frame();
+	}
+
+	@Inject(method = "tickParticle(Lnet/minecraft/client/particle/Particle;)V",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/Particle;onUpdate()V"), require = 0)
+	private void dsurround$tickBegins(final Particle particle, final CallbackInfo ci) {
+		if (ParticleSamples.isRecording())
+			this.dsurround$tickStart = System.nanoTime();
+	}
+
+	@Inject(method = "tickParticle(Lnet/minecraft/client/particle/Particle;)V",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/Particle;onUpdate()V", shift = At.Shift.AFTER),
+			require = 0)
+	private void dsurround$tickEnds(final Particle particle, final CallbackInfo ci) {
+		final long start = this.dsurround$tickStart;
+		if (start != 0) {
+			this.dsurround$tickStart = 0;
+			ParticleSamples.ticked(particle, System.nanoTime() - start);
+		}
+	}
+
+	@Redirect(method = { "renderParticles(Lnet/minecraft/entity/Entity;F)V", "renderLitParticles(Lnet/minecraft/entity/Entity;F)V" },
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/Particle;renderParticle(Lnet/minecraft/client/renderer/BufferBuilder;Lnet/minecraft/entity/Entity;FFFFFF)V"),
+			require = 0)
+	private void dsurround$timeRender(final Particle particle, final BufferBuilder buffer, final Entity entity,
+			final float partialTicks, final float rotationX, final float rotationZ, final float rotationYZ,
+			final float rotationXY, final float rotationXZ) {
+		if (!ParticleSamples.isRecording()) {
+			particle.renderParticle(buffer, entity, partialTicks, rotationX, rotationZ, rotationYZ, rotationXY, rotationXZ);
+			return;
+		}
+		final long start = System.nanoTime();
+		try {
+			particle.renderParticle(buffer, entity, partialTicks, rotationX, rotationZ, rotationYZ, rotationXY, rotationXZ);
+		} finally {
+			ParticleSamples.extracted(particle, System.nanoTime() - start);
+		}
 	}
 
 	@Unique

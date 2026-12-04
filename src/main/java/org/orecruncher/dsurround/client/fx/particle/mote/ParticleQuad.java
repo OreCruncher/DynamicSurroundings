@@ -23,9 +23,10 @@
  */
 package org.orecruncher.dsurround.client.fx.particle.mote;
 
-import java.nio.ByteOrder;
 
 import javax.annotation.Nonnull;
+
+import org.orecruncher.dsurround.effects.QuadWriter;
 
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
@@ -35,12 +36,12 @@ import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
  * texture, color, lightmap, 7 ints a vertex), filled in a corner at a time and written to the buffer whole with
  * {@link BufferBuilder#addVertexData}. The same bytes {@code pos().tex().color().lightmap().endVertex()} write, without
  * their cost: each of those looks up the format's next element and switches on its type, which was most of the client
- * thread's time drawing waterfall spray and rain splashes. Render thread only.
+ * thread's time drawing waterfall spray and rain splashes. For particles drawn in the game's own particle pass, into its
+ * buffer; an effect drawing its own builds with a {@link QuadWriter}. Render thread only.
  */
 public final class ParticleQuad {
 
 	static final int INTS_PER_VERTEX = 7;
-	private static final boolean LITTLE_ENDIAN = ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN;
 	private static final int[] QUAD = new int[INTS_PER_VERTEX * 4];
 
 	private ParticleQuad() {
@@ -50,8 +51,7 @@ public final class ParticleQuad {
 	 * A color as {@code BufferBuilder.color(red, green, blue, alpha)} writes it, each 0 to 255
 	 */
 	public static int color(final int red, final int green, final int blue, final int alpha) {
-		return LITTLE_ENDIAN ? (red & 0xFF) | (green & 0xFF) << 8 | (blue & 0xFF) << 16 | alpha << 24
-				: red << 24 | (green & 0xFF) << 16 | (blue & 0xFF) << 8 | (alpha & 0xFF);
+		return QuadWriter.color(red, green, blue, alpha);
 	}
 
 	/**
@@ -59,7 +59,7 @@ public final class ParticleQuad {
 	 * then the sky's
 	 */
 	public static int light(final int sky, final int block) {
-		return LITTLE_ENDIAN ? (block & 0xFFFF) | sky << 16 : block << 16 | (sky & 0xFFFF);
+		return QuadWriter.light(sky, block);
 	}
 
 	/**

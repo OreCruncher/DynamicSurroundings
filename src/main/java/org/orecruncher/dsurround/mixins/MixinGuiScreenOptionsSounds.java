@@ -23,19 +23,49 @@
  */
 package org.orecruncher.dsurround.mixins;
 
+import org.orecruncher.dsurround.client.gui.CategoryVolumeSlider;
+import org.orecruncher.dsurround.client.gui.SoundConfigButton;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiScreenOptionsSounds;
 
-// Changes the slider height constant from 24 to 22 so that more sliders can fit
+/**
+ * The mod's category volumes (Footsteps, Biomes, Animals, Block Ambience) as sliders of their own after the game's,
+ * as the 26.x line has them (CategoryVolumeSlider), in place of the sound categories once added to the game's enum
+ * for its own sliders to show. The rows are 22 high instead of 24, so the screen still ends above Done. Left of
+ * Done, "Configure Sounds" opens the individual sound configuration (SoundConfigButton), as the 26.x line's footer has.
+ */
 @Mixin(GuiScreenOptionsSounds.class)
-public class MixinGuiScreenOptionsSounds extends GuiScreen {
+public abstract class MixinGuiScreenOptionsSounds extends GuiScreen {
 
 	@ModifyConstant(method = "initGui()V", constant = @Constant(intValue = 24))
-	public int getHeight(int v) {
-		return v == 24 ? 22 : v; // 24
+	public int dsurround$rowHeight(final int v) {
+		return v == 24 ? 22 : v;
+	}
+
+	@Inject(method = "initGui()V", at = @At("TAIL"))
+	private void dsurround$addCategoryVolumes(final CallbackInfo ci) {
+		CategoryVolumeSlider.addTo(this.buttonList, this.width, this.height);
+		SoundConfigButton.addTo(this.buttonList, this.width);
+	}
+
+	@Inject(method = "actionPerformed(Lnet/minecraft/client/gui/GuiButton;)V", at = @At("HEAD"), cancellable = true)
+	private void dsurround$configureSounds(final GuiButton button, final CallbackInfo ci) {
+		if (button.enabled && SoundConfigButton.pressed(button, this))
+			ci.cancel();
+	}
+
+	@Inject(method = "drawScreen(IIF)V", at = @At("TAIL"))
+	private void dsurround$drawTooltips(final int mouseX, final int mouseY, final float partialTicks,
+			final CallbackInfo ci) {
+		CategoryVolumeSlider.drawTooltip(this.buttonList, mouseX, mouseY, this.width, this.height);
+		SoundConfigButton.drawTooltip(this.buttonList, mouseX, mouseY, this.width, this.height);
 	}
 }

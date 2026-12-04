@@ -88,7 +88,7 @@ public class VillagerChatEffect extends EntityEffect {
 
 	@Override
 	public void update(@Nonnull final Entity subject) {
-		if (!ModOptions.speechbubbles.enableEntityChat)
+		if (!ModOptions.speechBubbles.enableEntityChat)
 			return;
 
 		// Children don't speak - makes them suspicious...

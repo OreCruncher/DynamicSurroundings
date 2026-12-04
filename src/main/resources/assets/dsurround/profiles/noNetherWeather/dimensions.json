@@ -1,0 +1,9 @@
+// Converted from profiles/noNetherWeather.json by scripts/convert-configs.py
+[
+	{
+		"dimId": -1,
+		"weather": false,
+		"fog": false,
+		"haze": false
+	}
+]

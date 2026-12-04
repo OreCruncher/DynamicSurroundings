@@ -25,10 +25,7 @@ package org.orecruncher.dsurround.registry.footstep;
 
 import javax.annotation.Nonnull;
 
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
-
-@SideOnly(Side.CLIENT)
+// Not client only: it is the type of a ModOptions field, which a dedicated server reads too
 public enum FootprintStyle {
 	//@formatter:off
 	SHOE,

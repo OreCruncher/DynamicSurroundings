@@ -1,5 +1,6 @@
 #version 120
 // This file is part of Dynamic Surroundings, licensed under the MIT License (MIT). Copyright (c) OreCruncher
+// 26.x source: common/src/main/resources/assets/dsurround/shaders/core/aurora.vsh @ de723b88da
 // Ported from the 26.x line (shaders/core/aurora.vsh).
 
 // Dynamic Surroundings aurora: one curtain. The texture coordinate's x runs along the curtain, its y up it (0 at its

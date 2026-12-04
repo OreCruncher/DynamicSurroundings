@@ -26,6 +26,7 @@ package org.orecruncher.dsurround.registry.footstep;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 import javax.annotation.Nonnull;
@@ -172,35 +173,27 @@ public final class FootstepsRegistry extends Registry {
 
 		this.defaultVariator = getVariator("default");
 		this.childVariator = getVariator("child");
-		this.playerVariator = getVariator(ModOptions.sound.firstPersonFootstepCadence ? "playerSlow" : "player");
+		this.playerVariator = getVariator(ModOptions.soundOptions.firstPersonFootstepCadence ? "playerSlow" : "player");
 		this.playerQuadrupedVariator = getVariator(
-				ModOptions.sound.firstPersonFootstepCadence ? "quadrupedSlow" : "quadruped");
+				ModOptions.soundOptions.firstPersonFootstepCadence ? "quadrupedSlow" : "quadruped");
 
-		// Generate a list of IBlockState objects for all blocks registered
-		// with Forge.
+		// The block states that have no acoustics from the configs or primitives, for
+		// the debug log only. Asking resolves each state into the block map's cache;
+		// done for every state in the game, it was a large part of the registry's load
+		// in a big pack, so without debug logging each state is resolved the first
+		// time something steps on it.
 		//@formatter:off
-		final Set<IBlockState> blockStates =
-			StreamSupport.stream(ForgeRegistries.BLOCKS.spliterator(), false)
-				.map(block -> block.getBlockState().getValidStates())
-				.flatMap(Collection::stream)
-				.collect(Collectors.toSet());
-		//@formatter:on
-
-		// Scan the block list looking for any block states that do not have sounds
-		// definitions supplied by configuration files or by primitives. This scan
-		// has the side effect of priming the caches.
-		//@formatter:off
-		this.missingAcoustics =
-			blockStates.stream()
+		this.missingAcoustics = ModOptions.diagnostics.enableDebugLogging
+			? allBlockStates()
 				.filter(bs -> !getBlockMap().hasAcoustics(bs))
-				.collect(Collectors.toSet());
+				.collect(Collectors.toSet())
+			: null;
 		//@formatter:on
 
 		// Identify any IBlockStates that could have footprints associated and
 		// register them if necessary.
 		//@formatter:off
-		blockStates
-			.stream()
+		allBlockStates()
 			.filter(bs -> bs.getMaterial().blocksMovement()	&& !hasFootprint(bs))
 			.filter(bs -> {
 				final SoundType sound = MCHelper.getSoundType(bs);
@@ -216,11 +209,21 @@ public final class FootstepsRegistry extends Registry {
 		//@formatter:on
 	}
 
+	/**
+	 * Every state of every block registered with Forge, streamed from the registry
+	 * (each block's states are distinct, so no set is needed).
+	 */
+	@Nonnull
+	private static Stream<IBlockState> allBlockStates() {
+		return StreamSupport.stream(ForgeRegistries.BLOCKS.spliterator(), false)
+				.map(block -> block.getBlockState().getValidStates()).flatMap(Collection::stream);
+	}
+
 	@Override
 	protected void complete() {
 		FacadeHelper.initialize();
-		if (ModOptions.logging.enableDebugLogging) {
-			if (this.missingAcoustics.size() > 0) {
+		if (this.missingAcoustics != null) {
+			if (!this.missingAcoustics.isEmpty()) {
 				ModBase.log().info("          >>>> MISSING ACOUSTIC ENTRIES <<<< ");
 				ModBase.log().info("Sounds for these states will default to their step sound");
 				ModBase.log().info("========================================================");
@@ -287,7 +290,7 @@ public final class FootstepsRegistry extends Registry {
 		if (entity.isChild()) {
 			var = this.childVariator;
 		} else if (entity instanceof EntityPlayer) {
-			var = ModOptions.sound.foostepsQuadruped ? this.playerQuadrupedVariator : this.playerVariator;
+			var = ModOptions.soundOptions.foostepsQuadruped ? this.playerQuadrupedVariator : this.playerVariator;
 		} else {
 			var = getVariator(info.variator);
 		}

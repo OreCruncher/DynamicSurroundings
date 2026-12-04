@@ -55,8 +55,8 @@ public final class DimensionInfo implements IDimensionInfoEx {
 	// Rain/weather tracking data. Some of the data is synchronized from the server.
 	private float intensity = 0.0F;
 	private float currentIntensity = 0.0F;
-	private float minIntensity = ModOptions.rain.defaultMinRainStrength;
-	private float maxIntensity = ModOptions.rain.defaultMaxRainStrength;
+	private float minIntensity = ModOptions.weatherOptions.storms.defaultMinRainStrength;
+	private float maxIntensity = ModOptions.weatherOptions.storms.defaultMaxRainStrength;
 	private int thunderTimer = 0;
 
 	// Attributes about the dimension. This is information is loaded from
@@ -71,8 +71,10 @@ public final class DimensionInfo implements IDimensionInfoEx {
 	protected boolean hasAuroras = false;
 	protected boolean hasWeather = false;
 	protected boolean hasFog = false;
+	protected boolean hasGroundFog = false;
 	protected boolean alwaysOutside = false;
 	protected boolean playBiomeSounds = true;
+	protected boolean worldActors = false;
 
 	public DimensionInfo() {
 		this.world = null;
@@ -92,10 +94,14 @@ public final class DimensionInfo implements IDimensionInfoEx {
 		this.cloudHeight = this.skyHeight;
 		this.spaceHeight = this.skyHeight + SPACE_HEIGHT_OFFSET;
 
+		// As the 26.x line: a dimension with sky light (the Nether's dimensions.json entry turns them on there)
+		this.worldActors = world.provider.hasSkyLight();
+
 		if (world.provider.isSurfaceWorld() && world.provider.hasSkyLight()) {
 			this.hasWeather = true;
 			this.hasAuroras = true;
 			this.hasFog = true;
+			this.hasGroundFog = true;
 		}
 
 		// Force sea level based on known world types that give heartburn
@@ -103,12 +109,12 @@ public final class DimensionInfo implements IDimensionInfoEx {
 
 		if (wt == WorldType.FLAT)
 			this.seaLevel = 0;
-		else if (this.dimensionId == 0 && ModOptions.biomes.worldSealevelOverride > 0)
-			this.seaLevel = ModOptions.biomes.worldSealevelOverride;
+		else if (this.dimensionId == 0 && ModOptions.generalOptions.worldSealevelOverride > 0)
+			this.seaLevel = ModOptions.generalOptions.worldSealevelOverride;
 
 		final String dim = Integer.toString(this.dimensionId);
-		for (int i = 0; i < ModOptions.biomes.dimensionBlacklist.length; i++)
-			if (dim.equals(ModOptions.biomes.dimensionBlacklist[i])) {
+		for (int i = 0; i < ModOptions.soundOptions.dimensionBlacklist.length; i++)
+			if (dim.equals(ModOptions.soundOptions.dimensionBlacklist[i])) {
 				this.playBiomeSounds = false;
 				break;
 			}
@@ -132,8 +138,12 @@ public final class DimensionInfo implements IDimensionInfoEx {
 				this.cloudHeight = this.hasHaze ? this.skyHeight / 2 : this.skyHeight;
 			if (entry.hasFog != null)
 				this.hasFog = entry.hasFog;
+			if (entry.hasGroundFog != null)
+				this.hasGroundFog = entry.hasGroundFog;
 			if (entry.alwaysOutside != null)
 				this.alwaysOutside = entry.alwaysOutside;
+			if (entry.worldActors != null)
+				this.worldActors = entry.worldActors;
 
 			this.spaceHeight = this.skyHeight + SPACE_HEIGHT_OFFSET;
 		}
@@ -192,6 +202,16 @@ public final class DimensionInfo implements IDimensionInfoEx {
 	@Override
 	public boolean hasFog() {
 		return this.hasFog;
+	}
+
+	@Override
+	public boolean hasGroundFog() {
+		return this.hasGroundFog;
+	}
+
+	@Override
+	public boolean worldActors() {
+		return this.worldActors;
 	}
 
 	@Override

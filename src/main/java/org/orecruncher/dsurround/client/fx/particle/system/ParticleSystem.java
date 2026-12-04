@@ -25,6 +25,7 @@
 package org.orecruncher.dsurround.client.fx.particle.system;
 
 import java.util.Random;
+import java.util.function.Consumer;
 
 import javax.annotation.Nonnull;
 
@@ -63,6 +64,32 @@ public abstract class ParticleSystem {
 	@Nonnull
 	public BlockPos getPos() {
 		return this.position;
+	}
+
+	// ---- For showing the systems in the world (the diagnostics overlay's EFFECTS page), as the 26.x line's effect
+	// systems do
+
+	/**
+	 * Its kind's name, as shown in diagnostics
+	 */
+	@Nonnull
+	public String getDiagnosticName() {
+		return getClass().getSimpleName();
+	}
+
+	/**
+	 * The color its kind is shown in, as RGB
+	 */
+	public int getDiagnosticColor() {
+		return 0xA0A0A0;
+	}
+
+	/**
+	 * Adds lines describing it, for showing next to it after its kind's name
+	 */
+	public void describe(@Nonnull final Consumer<String> lines) {
+		final BlockPos pos = getPos();
+		lines.accept(String.format("%d, %d, %d", pos.getX(), pos.getY(), pos.getZ()));
 	}
 
 	/*

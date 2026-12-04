@@ -21,6 +21,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/tags/BlockEffectTags.java @ d7ca43d0fa
+
 package org.orecruncher.dsurround.registry.tags;
 
 import java.util.ArrayList;
@@ -50,6 +52,17 @@ public final class BlockTags {
 	public static final String RAIN_ON_LEAVES = effects("rain_on_leaves");
 	public static final String RAIN_ON_WOOD = effects("rain_on_wood");
 	public static final String RAIN_ABSORBING = effects("rain_absorbing");
+
+	// A canopy the ground fog lies under, not on (leaves, huge mushrooms' caps)
+	public static final String FOG_CANOPY = effects("fog_canopy");
+
+	// The world actors': where dust devils and snowspouts start, what they and waterspouts catch up, and where wisps
+	// start (the 26.x line's BlockEffectTags)
+	public static final String DUST_SOURCES = effects("dust_sources");
+	public static final String DUST_DEVIL_DEBRIS = effects("dust_devil_debris");
+	public static final String SNOWSPOUT_SOURCES = effects("snowspout_sources");
+	public static final String WATERSPOUT_DEBRIS = effects("waterspout_debris");
+	public static final String WISP_GROUNDS = effects("wisp_grounds");
 
 	/**
 	 * Every tag the mod uses, whose files are read

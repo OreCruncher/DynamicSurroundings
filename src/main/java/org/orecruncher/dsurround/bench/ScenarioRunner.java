@@ -21,6 +21,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/bench/ScenarioRunner.java @ 4924dfd187
+
 package org.orecruncher.dsurround.bench;
 
 import java.io.IOException;
@@ -57,6 +59,7 @@ import com.google.gson.JsonObject;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
+import net.minecraft.client.gui.GuiGameOver;
 import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.tutorial.TutorialSteps;
@@ -109,6 +112,10 @@ public final class ScenarioRunner {
 	private static final int TICKS_PER_SECOND = 20;
 	// How long a screen other than the title screen stays up before the world is opened over it
 	private static final int OTHER_SCREEN_SECONDS = 5;
+	// Frames drawn with the HUD hidden before the screenshot is taken
+	private static final int SHOT_FRAMES = 3;
+	// Frames the game has drawn, counted on the render thread (the client thread)
+	private static long frames;
 	// How long the game may take to exit once a run is over, before it is ended
 	private static final int SHUTDOWN_GRACE_SECONDS = 60;
 	// How far around the player a scene's commands may build or summon
@@ -186,6 +193,12 @@ public final class ScenarioRunner {
 				if (this.runner != null)
 					this.runner.tick();
 			}
+
+			@SubscribeEvent
+			public void frame(final TickEvent.RenderTickEvent event) {
+				if (event.phase == TickEvent.Phase.END)
+					frames++;
+			}
 		});
 	}
 
@@ -227,6 +240,17 @@ public final class ScenarioRunner {
 		step("open the world", this::openWorld, 0);
 		step("wait for the world", () -> {
 			final Minecraft mc = Minecraft.getMinecraft();
+			// The player left dead by an earlier session (a scenario playing in survival): respawned, as the
+			// world was saved with them dead and opens on the game over screen
+			if (mc.currentScreen instanceof GuiGameOver && mc.player != null) {
+				ModBase.log().info("Bench: the player was dead; respawning");
+				mc.player.respawnPlayer();
+				mc.displayGuiScreen(null);
+				return false;
+			}
+			// A screen left up holds the run here: say which, every 10 seconds, so a timed out run says why
+			if (mc.currentScreen != null && this.stepTicks % (10 * TICKS_PER_SECOND) == 0)
+				ModBase.log().info("Bench: waiting for the world, %s showing", mc.currentScreen.getClass().getName());
 			return mc.player != null && mc.world != null && mc.getIntegratedServer() != null
 					&& mc.currentScreen == null;
 		}, OPEN_SECONDS * TICKS_PER_SECOND);
@@ -333,6 +357,9 @@ public final class ScenarioRunner {
 		mc.gameSettings.tutorialStep = TutorialSteps.NONE;
 		mc.gameSettings.saveOptions();
 
+		// Creative, whatever an earlier session left (a scenario that plays a scene in survival): a survival player
+		// drowns standing in a swamp, and is gone for the rest of the session. A scenario's setup can change it
+		command("gamemode creative @p");
 		for (final String command : this.scenario.setup)
 			command(command);
 
@@ -427,6 +454,8 @@ public final class ScenarioRunner {
 				final ITextComponent said = new TextComponentString(String.format(Locale.ROOT, "Bench %d/%d: %s",
 						index + 1, total,
 						run.caption.equals(run.label) ? run.label : run.label + " (" + run.caption + ")"));
+				// Under the recording's line on screen, through the warm-up and the recording
+				Profiler.setCaption(run.caption);
 				Minecraft.getMinecraft().player.sendMessage(said);
 				Minecraft.getMinecraft().ingameGUI.setOverlayMessage(said, false);
 			}
@@ -454,10 +483,14 @@ public final class ScenarioRunner {
 			if (this.scenario.screenshot && !arrival.shot && Profiler.isRecording()) {
 				if (arrival.shotTick == 0) {
 					arrival.shotTick = this.stepTicks;
+					arrival.shotFrame = frames;
 					mc.gameSettings.hideGUI = true;
 					for (final String command : scene.shotCommands)
 						command(command);
-				} else if (this.stepTicks >= arrival.shotTick + Math.max(2, scene.shotDelay)) {
+				} else if (this.stepTicks >= arrival.shotTick + Math.max(2, scene.shotDelay)
+						// And frames drawn since: a game behind runs up to ten ticks before drawing again (as the
+						// recording starts, it stalls), and the shot had the frame from before the HUD was hidden
+						&& frames - arrival.shotFrame >= SHOT_FRAMES) {
 					screenshot(tag, result);
 					mc.gameSettings.hideGUI = false;
 					arrival.shot = true;
@@ -480,6 +513,8 @@ public final class ScenarioRunner {
 		@Nullable
 		ListenableFuture<Boolean> loaded;
 		int shotTick;
+		// Frames drawn when the HUD was hidden for the shot
+		long shotFrame;
 		boolean shot;
 		volatile boolean recorded;
 	}
@@ -554,6 +589,11 @@ public final class ScenarioRunner {
 	private void screenshot(@Nonnull final String tag, @Nonnull final JsonObject result) {
 		final Minecraft mc = Minecraft.getMinecraft();
 		final String name = tag + ".png";
+		// The game draws its HUD under any screen, hidden or not: one up now is in the shot
+		if (mc.currentScreen != null) {
+			ModBase.log().info("Bench: %s is showing as the screenshot is taken", mc.currentScreen.getClass().getName());
+			result.addProperty("screenOverShot", mc.currentScreen.getClass().getName());
+		}
 		// Written to <results>/screenshots
 		ScreenShotHelper.saveScreenshot(this.results.toFile(), name, mc.displayWidth, mc.displayHeight,
 				mc.getFramebuffer());
@@ -771,6 +811,7 @@ public final class ScenarioRunner {
 		if (this.finished)
 			return;
 		this.finished = true;
+		Profiler.setCaption(null);
 		this.flySpeed = 0D;
 		Minecraft.getMinecraft().gameSettings.hideGUI = false;
 		if (this.baseline != null) {

@@ -102,7 +102,7 @@ public class EntitySwingEffect extends EntityEffect {
 	@Override
 	public void update(@Nonnull final Entity subject) {
 
-		if (!ModOptions.sound.enableSwingSounds)
+		if (!ModOptions.entityEffects.enableSwingEffect)
 			return;
 
 		final EntityLivingBase entity = (EntityLivingBase) subject;

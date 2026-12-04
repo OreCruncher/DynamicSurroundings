@@ -21,6 +21,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/platform/FeatureConflict.java @ ba1ae7c5e6
+
 package org.orecruncher.dsurround.lib.compat;
 
 import java.util.Arrays;

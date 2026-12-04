@@ -124,7 +124,7 @@ public final class TagRegistry extends Registry {
 	}
 
 	/**
-	 * The tags a block state is in, by name, for the inspection overlay
+	 * The tags a block state is in, by name, for the diagnostics overlay's block view
 	 */
 	@Nonnull
 	public List<String> tagsOf(@Nonnull final IBlockState state) {

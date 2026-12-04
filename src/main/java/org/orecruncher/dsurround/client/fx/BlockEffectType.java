@@ -65,7 +65,7 @@ public enum BlockEffectType {
 	FIREFLY("firefly", FireFlyEffect.class) {
 		@Override
 		public boolean isEnabled() {
-			return ModOptions.effects.enableFireflies;
+			return ModOptions.fireflyOptions.enableFireflies;
 		}
 	},
 
@@ -75,37 +75,37 @@ public enum BlockEffectType {
 	STEAM_JET("steam", SteamJetEffect.class) {
 		@Override
 		public boolean isEnabled() {
-			return ModOptions.effects.enableSteamJets;
+			return ModOptions.blockEffects.steamColumnEnabled;
 		}
 	},
 	FIRE_JET("fire", FireJetEffect.class) {
 		@Override
 		public boolean isEnabled() {
-			return ModOptions.effects.enableFireJets;
+			return ModOptions.blockEffects.enableFlameJets;
 		}
 	},
 	BUBBLE_JET("bubble", BubbleJetEffect.class) {
 		@Override
 		public boolean isEnabled() {
-			return ModOptions.effects.enableBubbleJets;
+			return ModOptions.blockEffects.bubbleColumnEnabled;
 		}
 	},
 	DUST_JET("dust", DustJetEffect.class) {
 		@Override
 		public boolean isEnabled() {
-			return ModOptions.effects.enableDustJets;
+			return ModOptions.blockEffects.enableDustJets;
 		}
 	},
 	FOUNTAIN_JET("fountain", FountainJetEffect.class) {
 		@Override
 		public boolean isEnabled() {
-			return ModOptions.effects.enableFountainJets;
+			return ModOptions.blockEffects.enableFountainJets;
 		}
 	},
 	SPLASH_JET("splash", WaterSplashJetEffect.class) {
 		@Override
 		public boolean isEnabled() {
-			return ModOptions.effects.enableWaterSplash;
+			return ModOptions.waterfallOptions.enableWaterfalls;
 		}
 	};
 

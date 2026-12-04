@@ -1,0 +1,48 @@
+// Converted from data/galacticraftcore.json by scripts/convert-configs.py
+[
+	{
+		"biomeSelector": "MATCH('(?i)(.*space.*)', biome.name)",
+		"_comment": "Galacticraft Space",
+		"clearSounds": true
+	},
+	{
+		"biomeSelector": "MATCH('(?i)(.*moon.*)', biome.name)",
+		"_comment": "Galacticraft Moon",
+		"clearSounds": true
+	},
+	{
+		"biomeSelector": "MATCH('(?i)(.*mars flat.*)', biome.name)",
+		"_comment": "Galacticraft Mars",
+		"dust": true,
+		"dustColor": "131,100,89",
+		"fog": true,
+		"fogColor": "217,173,112",
+		"fogDensity": 0.2,
+		"clearSounds": true,
+		"acoustics": [
+			{
+				"factory": "dsurround:wind.vol0_4.random60"
+			}
+		]
+	},
+	{
+		"biomeSelector": "MATCH('(?i)(.*asteroids.*)', biome.name)",
+		"_comment": "Galacticraft Asteroids",
+		"clearSounds": true
+	},
+	{
+		"biomeSelector": "MATCH('(?i)(.*venus.*)', biome.name)",
+		"_comment": "Galacticraft Venus",
+		"dust": true,
+		"dustColor": "89,87,87",
+		"fog": true,
+		"fogColor": "255,211,92",
+		"fogDensity": 0.4,
+		"clearSounds": true,
+		"acoustics": [
+			{
+				"factory": "dsurround:wind.vol1_2"
+			}
+		]
+	}
+]

@@ -1,0 +1,9 @@
+// Converted from data/geolosys.json by scripts/convert-configs.py
+{
+	"footsteps": {
+		"geolosys:ore": "ore",
+		"geolosys:ore_vanilla": "ore",
+		"geolosys:ore_sample": "sandstone",
+		"geolosys:ore_sample_vanilla": "sandstone"
+	}
+}

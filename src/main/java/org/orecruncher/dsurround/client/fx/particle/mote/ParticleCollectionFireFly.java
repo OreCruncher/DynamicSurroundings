@@ -29,7 +29,7 @@ import javax.annotation.Nonnull;
 import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.ModOptions;
-import org.orecruncher.dsurround.client.fx.light.PointLights;
+import org.orecruncher.dsurround.effects.particles.PointLights;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.lib.gfx.OpenGlUtil;
 
@@ -80,7 +80,7 @@ public class ParticleCollectionFireFly extends ParticleCollection {
 
 			preRender();
 
-			if (ModOptions.effects.enableFireflyGlow) {
+			if (ModOptions.fireflyOptions.enableGlow) {
 				bindTexture(GLOW_TEXTURE);
 				buffer.begin(GL11.GL_QUADS, getVertexFormat());
 				for (int i = 0; i < this.myParticles.size(); i++)

@@ -82,6 +82,14 @@ public final class ModConfiguration {
 	@SerializedName("tags")
 	public Map<String, List<String>> tags = ImmutableMap.of();
 
+	// Sounds the game plays that are played as others instead, see SoundRegistry
+	@SerializedName("soundMappings")
+	public List<SoundMappingConfig> soundMappings = ImmutableList.of();
+
+	// The sound factories (sound_factories.json), by location, for what plays one as it goes: the world actors. Only
+	// the new layout has them
+	public transient Map<String, org.orecruncher.dsurround.config.data.SoundFactoryConfig> soundFactories = ImmutableMap.of();
+
 	public static class ForgeEntry {
 		@SerializedName("acousticProfile")
 		public String acousticProfile = null;

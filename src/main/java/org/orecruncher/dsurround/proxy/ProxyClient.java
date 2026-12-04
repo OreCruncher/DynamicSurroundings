@@ -28,12 +28,16 @@ import java.util.Arrays;
 import java.util.function.Predicate;
 
 import org.orecruncher.dsurround.client.gui.MissingMixinException;
-import org.orecruncher.dsurround.client.weather.particle.ParticleWeather;
+import org.orecruncher.dsurround.effects.particles.PointLights;
+import org.orecruncher.dsurround.effects.precipitation.WindowRain;
 import org.orecruncher.dsurround.launch.MixinSetup;
-import org.orecruncher.dsurround.client.weather.frost.WindowFrost;
-import org.orecruncher.dsurround.client.weather.streaks.WindowRain;
+import org.orecruncher.dsurround.client.fx.particle.FoamPatches;
+import org.orecruncher.dsurround.client.fx.particle.MistPuffs;
+import org.orecruncher.dsurround.client.fx.particle.WaterRings;
 import org.orecruncher.dsurround.client.fx.particle.SteamClouds;
-import org.orecruncher.dsurround.client.weather.wind.WindService;
+import org.orecruncher.dsurround.processing.ParticleWeather;
+import org.orecruncher.dsurround.processing.WindowFrost;
+import org.orecruncher.dsurround.runtime.weather.WindService;
 
 import javax.annotation.Nonnull;
 
@@ -44,6 +48,7 @@ import org.orecruncher.dsurround.profiling.BenchHook;
 import org.orecruncher.dsurround.profiling.FrameTimes;
 import org.orecruncher.dsurround.commands.CommandDSProfile;
 import org.orecruncher.dsurround.commands.CommandDSDump;
+import org.orecruncher.dsurround.commands.CommandDSActor;
 import org.orecruncher.dsurround.commands.CommandDSWeather;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
@@ -52,13 +57,12 @@ import org.orecruncher.dsurround.capabilities.CapabilityEntityFXData;
 import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
 import org.orecruncher.dsurround.capabilities.CapabilitySpeechData;
 import org.orecruncher.dsurround.client.fx.ParticleCollections;
-import org.orecruncher.dsurround.client.fx.light.PointLights;
 import org.orecruncher.dsurround.client.fx.particle.ParticleDripOverride;
 import org.orecruncher.dsurround.client.gui.HumDinger;
 import org.orecruncher.dsurround.client.handlers.EffectManager;
-import org.orecruncher.dsurround.client.hud.GuiHUDHandler;
-import org.orecruncher.dsurround.client.hud.InspectionHUD;
 import org.orecruncher.dsurround.client.keyboard.KeyHandler;
+import org.orecruncher.dsurround.gui.overlay.OverlayManager;
+import org.orecruncher.dsurround.gui.overlay.plugins.ServerStatsPlugin;
 import org.orecruncher.dsurround.client.renderer.AnimaniaBadge;
 import org.orecruncher.dsurround.client.renderer.weather.RenderWeather;
 import org.orecruncher.dsurround.client.sound.BackgroundMute;
@@ -108,7 +112,6 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 		super.eventBusRegistrations();
 
 		register(HumDinger.class);
-		register(InspectionHUD.class);
 		register(KeyHandler.class);
 		register(BackgroundMute.class);
 		register(RenderWeather.class);
@@ -117,6 +120,9 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 		register(WindowFrost.class);
 		register(WindowRain.class);
 		register(SteamClouds.class);
+		register(FoamPatches.class);
+		register(MistPuffs.class);
+		register(WaterRings.class);
 		register(Weather.class);
 		register(WorldEventDetector.class);
 		register(ParticleCollections.class);
@@ -155,13 +161,15 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 		ClientCommandHandler.instance.registerCommand(new CommandCalc());
 		ClientCommandHandler.instance.registerCommand(new CommandDSProfile());
 		ClientCommandHandler.instance.registerCommand(new CommandDSWeather());
+		ClientCommandHandler.instance.registerCommand(new CommandDSActor());
 		ClientCommandHandler.instance.registerCommand(new CommandDSDump());
 		FrameTimes.register();
+		OverlayManager.register();
 		ProfileFiles.prune(Profiler.folder(), Profiler.FILE_PREFIX, ProfileFiles.KEPT, ModBase.log());
 		// The development bench (scenario runs, /dsbench), in development runs only
 		BenchHook.start();
 
-		if (ModOptions.effects.disableWaterSuspendParticle)
+		if (ModOptions.particleTweaks.disableWaterSuspendParticle)
 			Minecraft.getMinecraft().effectRenderer.registerParticle(EnumParticleTypes.SUSPENDED.getParticleID(), null);
 
 		if (ModEnvironment.AmbientSounds.isLoaded())
@@ -197,7 +205,7 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 	 * neighbors through it, footsteps the blocks under the feet), and 32 at least
 	 */
 	public static int chunkCacheRange() {
-		return Math.max(32, Math.max(ModOptions.effects.blockEffectRange, ModOptions.effects.entityEffectRange)) + 2;
+		return Math.max(32, Math.max(ModOptions.blockEffects.blockEffectRange, ModOptions.entityEffects.entityEffectRange)) + 2;
 	}
 
 	/**
@@ -205,14 +213,13 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 	 * Called again when that changes.
 	 */
 	public static void sizeChunkCache() {
-		ClientChunkCache.initialize(chunkCacheRange(), !ModOptions.general.enableClientChunkCaching);
+		ClientChunkCache.initialize(chunkCacheRange(), !ModOptions.generalOptions.enableClientChunkCaching);
 	}
 
 	@Override
 	public void clientConnect(@Nonnull final ClientConnectedToServerEvent event) {
 		Scheduler.schedule(Side.CLIENT, () -> {
 			EffectManager.connect();
-			GuiHUDHandler.register();
 			Weather.register(ModBase.isInstalledOnServer());
 		});
 	}
@@ -221,7 +228,7 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 	public void clientDisconnect(@Nonnull final ClientDisconnectionFromServerEvent event) {
 		Scheduler.schedule(Side.CLIENT, () -> {
 			EffectManager.disconnect();
-			GuiHUDHandler.unregister();
+			ServerStatsPlugin.clear();
 			Weather.unregister();
 			// A wind held by /dsweather is for the world it was set in
 			WindService.wind().clearSet();

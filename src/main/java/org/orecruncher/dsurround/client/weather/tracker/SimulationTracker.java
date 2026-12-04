@@ -86,12 +86,12 @@ public class SimulationTracker extends Tracker {
 
 	@Override
 	public boolean backgroundThunderPossible() {
-		if (!ModOptions.rain.allowBackgroundThunder)
+		if (!ModOptions.weatherOptions.storms.allowBackgroundThunder)
 			return false;
 
 		final int dimId = EnvironState.getDimensionId();
 		return dimId != -1 && dimId != 1 && isThundering()
-				&& getIntensityLevel() >= ModOptions.rain.stormThunderThreshold;
+				&& getIntensityLevel() >= ModOptions.weatherOptions.storms.stormThunderThreshold;
 	}
 
 	@Override
@@ -118,12 +118,12 @@ public class SimulationTracker extends Tracker {
 			this.random = new XorShiftRandom(generateSeed());
 
 			final float result;
-			final float delta = ModOptions.rain.defaultMaxRainStrength - ModOptions.rain.defaultMinRainStrength;
+			final float delta = ModOptions.weatherOptions.storms.defaultMaxRainStrength - ModOptions.weatherOptions.storms.defaultMinRainStrength;
 			if (delta <= 0.0F) {
-				result = ModOptions.rain.defaultMinRainStrength;
+				result = ModOptions.weatherOptions.storms.defaultMinRainStrength;
 			} else {
 				final float mid = delta / 2.0F;
-				result = ModOptions.rain.defaultMinRainStrength
+				result = ModOptions.weatherOptions.storms.defaultMinRainStrength
 						+ (this.random.nextFloat() + this.random.nextFloat()) * mid;
 			}
 

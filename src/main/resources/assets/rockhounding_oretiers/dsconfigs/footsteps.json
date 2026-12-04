@@ -1,0 +1,6 @@
+// Converted from data/rockhounding_oretiers.json by scripts/convert-configs.py
+{
+	"footsteps": {
+		"rockhounding_oretiers:peat_drier": "woodutility"
+	}
+}

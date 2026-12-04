@@ -36,7 +36,13 @@ public final class Shaders {
 	public static final ShaderProgram AURORA_COMPOSITE;
 	public static final ShaderProgram DROPS;
 	public static final ShaderProgram FROST;
+	public static final ShaderProgram GROUND_FOG;
+	public static final ShaderProgram GROUND_FOG_SMOOTH;
+	public static final ShaderProgram GROUND_FOG_COMPOSITE;
+	public static final ShaderProgram LIGHTNING_CHANNEL;
+	public static final ShaderProgram LIGHTNING_GLOW;
 	public static final ShaderProgram POINT_LIGHT;
+	public static final ShaderProgram SOFT_PARTICLE;
 
 	static {
 
@@ -50,8 +56,20 @@ public final class Shaders {
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/drops.frag"));
 		FROST = register("Window Frost", new ResourceLocation(ModInfo.MOD_ID, "shaders/frost.vert"),
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/frost.frag"));
+		GROUND_FOG = register("Ground Fog", new ResourceLocation(ModInfo.MOD_ID, "shaders/ground_fog.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/ground_fog_volume.frag"));
+		GROUND_FOG_SMOOTH = register("Ground Fog Smoothing", new ResourceLocation(ModInfo.MOD_ID, "shaders/ground_fog.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/ground_fog_smooth.frag"));
+		GROUND_FOG_COMPOSITE = register("Ground Fog Composite", new ResourceLocation(ModInfo.MOD_ID, "shaders/ground_fog.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/ground_fog_composite.frag"));
+		LIGHTNING_CHANNEL = register("Lightning", new ResourceLocation(ModInfo.MOD_ID, "shaders/lightning.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/lightning_channel.frag"));
+		LIGHTNING_GLOW = register("Lightning Cloud Glow", new ResourceLocation(ModInfo.MOD_ID, "shaders/lightning.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/lightning_glow.frag"));
 		POINT_LIGHT = register("Point Lights", new ResourceLocation(ModInfo.MOD_ID, "shaders/point_light.vert"),
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/point_light.frag"));
+		SOFT_PARTICLE = register("Soft Particles", new ResourceLocation(ModInfo.MOD_ID, "shaders/soft_particle.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/soft_particle.frag"));
 	}
 
 	public static boolean areShadersSupported() {

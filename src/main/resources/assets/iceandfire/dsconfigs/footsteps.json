@@ -1,0 +1,22 @@
+// Converted from data/iceandfire.json by scripts/convert-configs.py
+{
+	"footsteps": {
+		"iceandfire:dragon_ice": "ice",
+		"iceandfire:frozen_grass_path": "ice,grass",
+		"iceandfire:frozen_splinters": "ice,wood",
+		"iceandfire:frozen_cobblestone": "ice,stone",
+		"iceandfire:frozen_stone": "ice,stone",
+		"iceandfire:frozen_grass": "ice,grass",
+		"iceandfire:frozen_dirt": "ice,dirt",
+		"iceandfire:dragon_ice_spikes": "ice",
+		"iceandfire:chared_stone": "sandstone",
+		"iceandfire:chared_grass_path": "grass,sand",
+		"iceandfire:chared_cobblestone": "sandstone",
+		"iceandfire:chared_dirt": "dirt,sand",
+		"iceandfire:chared_grass": "grass,sand",
+		"iceandfire:nest": "obsidian,gravel",
+		"iceandfire:jar_empty": "glass",
+		"iceandfire:jar_pixie": "glass",
+		"iceandfire:frozen_gravel": "ice,gravel"
+	}
+}

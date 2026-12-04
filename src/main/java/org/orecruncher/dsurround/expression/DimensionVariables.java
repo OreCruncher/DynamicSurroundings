@@ -23,19 +23,18 @@
 package org.orecruncher.dsurround.expression;
 
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
-import org.orecruncher.lib.expression.Dynamic;
-import org.orecruncher.lib.expression.DynamicVariantList;
 
 import net.minecraft.world.World;
 
-public class DimensionVariables extends DynamicVariantList {
+public class DimensionVariables extends Variables {
 
 	public DimensionVariables() {
-		add(new Dynamic.DynamicNumber("dim.id", () -> (float) EnvironState.getDimensionId()));
-		add(new Dynamic.DynamicString("dim.name", () -> EnvironState.getDimensionName()));
-		add(new Dynamic.DynamicBoolean("dim.hasSky", () -> {
+		super("dim");
+		number("dim.id", () -> (float) EnvironState.getDimensionId());
+		string("dim.name", () -> EnvironState.getDimensionName());
+		bool("dim.hasSky", () -> {
 			final World world = EnvironState.getWorld();
 			return world != null && world.provider.hasSkyLight();
-		}));
+		});
 	}
 }

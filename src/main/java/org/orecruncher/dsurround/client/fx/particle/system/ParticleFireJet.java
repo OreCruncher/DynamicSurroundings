@@ -24,9 +24,12 @@
 
 package org.orecruncher.dsurround.client.fx.particle.system;
 
-import org.orecruncher.dsurround.client.weather.wind.IWindBlown;
+import javax.annotation.Nonnull;
+
 import org.orecruncher.dsurround.client.handlers.SoundEffectHandler;
 import org.orecruncher.dsurround.client.sound.Sounds;
+import org.orecruncher.dsurround.client.weather.wind.IWindBlown;
+import org.orecruncher.dsurround.lib.gui.ColorPalette;
 import org.orecruncher.lib.ReflectedField.FloatField;
 
 import net.minecraft.client.particle.IParticleFactory;
@@ -87,4 +90,16 @@ public class ParticleFireJet extends ParticleJet {
 			addParticle(particle);
 		}
 	}
+
+	@Override
+	@Nonnull
+	public String getDiagnosticName() {
+		return "Fire jet";
+	}
+
+	@Override
+	public int getDiagnosticColor() {
+		return ColorPalette.ORANGE;
+	}
+
 }

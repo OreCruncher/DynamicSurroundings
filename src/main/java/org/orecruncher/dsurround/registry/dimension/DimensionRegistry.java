@@ -56,7 +56,7 @@ public final class DimensionRegistry extends Registry {
 
 	@Override
 	protected void complete() {
-		if (ModOptions.logging.enableDebugLogging) {
+		if (ModOptions.diagnostics.enableDebugLogging) {
 			ModBase.log().info("*** DIMENSION REGISTRY (cache) ***");
 			this.cache.stream().map(Object::toString).forEach(ModBase.log()::info);
 		}

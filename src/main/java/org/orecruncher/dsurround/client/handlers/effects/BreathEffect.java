@@ -73,7 +73,7 @@ public class BreathEffect extends EntityEffect {
 
 	@Override
 	public void update(@Nonnull final Entity subject) {
-		if (!ModOptions.effects.showBreath)
+		if (!ModOptions.entityEffects.enableBreathEffect)
 			return;
 
 		if (isBreathVisible(subject)) {

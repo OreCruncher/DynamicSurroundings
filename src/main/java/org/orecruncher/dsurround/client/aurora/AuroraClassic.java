@@ -26,6 +26,8 @@ package org.orecruncher.dsurround.client.aurora;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.effects.aurora.Aurora;
+import org.orecruncher.dsurround.effects.aurora.AuroraRenderer;
 
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -52,7 +54,7 @@ public final class AuroraClassic implements IAurora {
 	 */
 	AuroraClassic(final long seed, @Nonnull final AuroraLifeTracker tracker) {
 		this.seed = seed;
-		this.aurora = Aurora.create(seed, ModOptions.aurora.maxBands);
+		this.aurora = Aurora.create(seed, ModOptions.auroraOptions.classic.maxBands);
 		this.tracker = tracker;
 	}
 

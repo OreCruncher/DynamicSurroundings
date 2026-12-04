@@ -1,0 +1,13 @@
+// Converted from data/aquaculture.json by scripts/convert-configs.py
+{
+	"CRYSTAL": [
+		"aquaculture:neptunium_boots",
+		"aquaculture:neptunium_leggings",
+		"aquaculture:neptunium_chestplate",
+		"aquaculture:neptunium_helmet"
+	],
+	"TOOL": [
+		"com.teammetallurgy.aquaculture.items.ItemAquacultureFishingRod",
+		"com.teammetallurgy.aquaculture.items.ItemAdminFishingRod"
+	]
+}

@@ -1,0 +1,10 @@
+// Converted from data/arsmagica2.json by scripts/convert-configs.py
+{
+	"footsteps": {
+		"arsmagica2:witchwood_leaves": "leaves",
+		"arsmagica2:frost": "ice",
+		"arsmagica2:mana_battery": "composite",
+		"arsmagica2:particle_emitter": "glass",
+		"arsmagica2:flicker_habitat": "glass"
+	}
+}

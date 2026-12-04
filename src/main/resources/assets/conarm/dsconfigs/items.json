@@ -1,0 +1,13 @@
+// Converted from data/conarm.json by scripts/convert-configs.py
+{
+	"LEATHER": [
+		"c4.conarm.common.items.ItemBase",
+		"c4.conarm.common.items.AccessoryBase"
+	],
+	"PLATE": [
+		"conarm:helmet",
+		"conarm:chestplate",
+		"conarm:leggings",
+		"conarm:boots"
+	]
+}

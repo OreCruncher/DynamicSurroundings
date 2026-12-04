@@ -21,6 +21,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/GroundWetness.java @ 4c5af1d9c9
+
 package org.orecruncher.dsurround.client.weather;
 
 import javax.annotation.Nonnull;
@@ -28,7 +30,7 @@ import javax.annotation.Nonnull;
 import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
 import org.orecruncher.dsurround.capabilities.season.ISeasonInfo;
 import org.orecruncher.dsurround.capabilities.season.PrecipitationType;
-import org.orecruncher.dsurround.client.weather.wind.Shelter;
+import org.orecruncher.dsurround.runtime.weather.Shelter;
 
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;

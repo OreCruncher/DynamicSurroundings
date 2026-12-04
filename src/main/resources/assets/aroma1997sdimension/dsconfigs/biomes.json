@@ -1,0 +1,16 @@
+// Converted from data/aroma1997sdimension.json by scripts/convert-configs.py
+[
+	{
+		"biomeSelector": "biome.name == 'Mining Biome'",
+		"_comment": "Aroma1997's Mining Biome",
+		"dust": false,
+		"aurora": true,
+		"fog": false,
+		"clearSounds": "true",
+		"acoustics": [
+			{
+				"factory": "dsurround:wind.vol0_2"
+			}
+		]
+	}
+]

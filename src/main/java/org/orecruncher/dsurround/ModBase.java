@@ -31,6 +31,7 @@ import javax.annotation.Nonnull;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
+import org.orecruncher.dsurround.config.LegacySoundLevels;
 import org.orecruncher.dsurround.proxy.IProxy;
 import org.orecruncher.lib.VersionChecker;
 import org.orecruncher.lib.VersionHelper;
@@ -151,11 +152,16 @@ public class ModBase {
 		config = new Configuration(new File(dataDirectory, ModInfo.MOD_ID + ".cfg"), ModInfo.VERSION);
 
 		config.load();
+		// Before 4.1.0 the Footsteps and Biomes volumes were the game's sliders, in its options.txt
+		final boolean volumesSaved = config.hasCategory(ModOptions.CATEGORY_SOUND_VOLUMES);
 		ModOptions.load(config);
+		if (!volumesSaved && LegacySoundLevels.migrate(config,
+				new File(event.getModConfigurationDirectory().getParentFile(), "options.txt")))
+			ModOptions.load(config);
 		config.save();
 
-		logger.setDebug(ModOptions.logging.enableDebugLogging);
-		logger.setTraceMask(ModOptions.logging.debugFlagMask);
+		logger.setDebug(ModOptions.diagnostics.enableDebugLogging);
+		logger.setTraceMask(ModOptions.diagnostics.traceMask);
 
 		proxy.preInit(event);
 	}
@@ -224,7 +230,7 @@ public class ModBase {
 	public void playerLogin(final PlayerLoggedInEvent event) {
 		// Only to whoever can act on it: the host in single player or LAN, operators on a server. Every player joining
 		// was told the server's mod had an update
-		if (ModOptions.logging.enableVersionChecking && runsTheServer(event.player))
+		if (ModOptions.generalOptions.enableModUpdateChatMessage && runsTheServer(event.player))
 			VersionChecker.doCheck(event, ModInfo.MOD_ID);
 	}
 

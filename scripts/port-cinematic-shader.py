@@ -1,3 +1,4 @@
+# 26.x source: common/src/main/resources/assets/dsurround/shaders/core/aurora_cinematic.fsh @ 283d004e67
 """Makes 1.12.2's GLSL 1.20 aurora_cinematic.frag from the 26.x line's aurora_cinematic.fsh (and its include).
 
 usage: python scripts/port-cinematic-shader.py <26.x shaders folder> <out file>

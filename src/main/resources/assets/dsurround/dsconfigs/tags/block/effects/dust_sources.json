@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:sand",
+    "minecraft:dirt[variant=coarse_dirt]",
+    "minecraft:hardened_clay",
+    "minecraft:stained_hardened_clay",
+    "ore:sand"
+  ]
+}

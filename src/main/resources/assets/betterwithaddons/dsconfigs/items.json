@@ -1,0 +1,9 @@
+// Converted from data/betterwithaddons.json by scripts/convert-configs.py
+{
+	"PLATE": [
+		"betterwithaddons:helmet_samurai",
+		"betterwithaddons:chest_samurai",
+		"betterwithaddons:legs_samurai",
+		"betterwithaddons:boots_samurai"
+	]
+}

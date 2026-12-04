@@ -1,0 +1,21 @@
+// Converted from data/railcraft.json by scripts/convert-configs.py
+{
+	"footsteps": {
+		"railcraft:track_flex_abandoned": "NOT_EMITTER",
+		"railcraft:track_flex_abandoned+foliage": "rails",
+		"railcraft:track_flex_electric": "NOT_EMITTER",
+		"railcraft:track_flex_electric+foliage": "rails",
+		"railcraft:track_flex_high_speed": "NOT_EMITTER",
+		"railcraft:track_flex_high_speed+foliage": "rails",
+		"railcraft:track_flex_hs_electric": "NOT_EMITTER",
+		"railcraft:track_flex_hs_electric+foliage": "rails",
+		"railcraft:track_flex_reinforced": "NOT_EMITTER",
+		"railcraft:track_flex_reinforced+foliage": "rails",
+		"railcraft:track_flex_strap_iron": "NOT_EMITTER",
+		"railcraft:track_flex_strap_iron+foliage": "rails",
+		"railcraft:track_outfitted": "NOT_EMITTER",
+		"railcraft:track_outfitted+foliage": "rails",
+		"railcraft:generic[_meta_=7]": "gravel",
+		"railcraft:anvil": "metalcompressed,hardmetal"
+	}
+}

@@ -22,13 +22,24 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/WaterfallEffect.java @ 47af0a0588
+
 package org.orecruncher.dsurround.client.fx.particle.system;
+
+import java.util.function.Consumer;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.fx.ParticleCollections;
 import org.orecruncher.dsurround.client.fx.WaterfallColumn;
 import org.orecruncher.dsurround.client.fx.WaterSplashJetEffect;
+import org.orecruncher.dsurround.client.fx.particle.FoamPatches;
+import org.orecruncher.dsurround.client.fx.particle.MistPuffs;
+import org.orecruncher.dsurround.client.fx.particle.WaterRings;
+import org.orecruncher.dsurround.effects.systems.WaterfallSpray;
+import org.orecruncher.dsurround.lib.gui.ColorPalette;
+import org.orecruncher.dsurround.lib.random.Randomizer;
 import org.orecruncher.lib.WorldUtils;
 import org.orecruncher.lib.chunk.ClientChunkCache;
 import org.orecruncher.lib.math.MathStuff;
@@ -52,6 +63,8 @@ public class ParticleWaterSplash extends ParticleJet {
 
 	// Splashes live this many times a rain splash's life, as the 26.x line's
 	static final int SPLASH_LIFE = 2;
+	// A still water surface is drawn at 8/9 of the block's height: the mist rises from there, as the 26.x line's
+	private static final double WATER_SURFACE_HEIGHT = 8D / 9D;
 
 	private static final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 	private final BlockPos location;
@@ -124,10 +137,26 @@ public class ParticleWaterSplash extends ParticleJet {
 
 	@Override
 	protected void spawnJetParticle() {
-		if (!ParticleCollections.canFitWaterSpray())
-			return;
 		final Entity camera = Minecraft.getMinecraft().getRenderViewEntity();
 		final double distanceSq = camera == null ? 0D : camera.getDistanceSq(this.posX, this.posY, this.posZ);
+		// Mist, foam and rings where it lands, as the 26.x line's waterfalls have: none at Minimal, as there are no splashes
+		// then, nor past the splashes' range; half as much far off or at Decreased
+		if (SETTINGS.particleSetting < 2 && distanceSq <= WaterfallSplashes.PARTICLE_RANGE_SQ) {
+			final boolean far = distanceSq > WaterfallSplashes.PARTICLE_FULL_DISTANCE_SQ;
+			if (ModOptions.waterfallOptions.enableMist)
+				WaterfallSpray.addMist(this.world, this.location.getX() + 0.5D, this.location.getY() + WATER_SURFACE_HEIGHT,
+						this.location.getZ() + 0.5D, this.strength, SETTINGS.particleSetting, far, Randomizer.current(),
+						MistPuffs::add);
+			if (ModOptions.waterfallOptions.enableFroth)
+				WaterfallSpray.addFoam(this.world, this.location, this.strength, SETTINGS.particleSetting, far,
+						Randomizer.current(), FoamPatches::add);
+			if (ModOptions.waterfallOptions.enableRings)
+				WaterfallSpray.addRings(this.world, this.location, this.strength, SETTINGS.particleSetting, far,
+						camera == null ? this.posX : camera.posX, camera == null ? this.posZ : camera.posZ,
+						Randomizer.current(), WaterRings::add);
+		}
+		if (!ParticleCollections.canFitWaterSpray())
+			return;
 		final int splashCount = WaterfallSplashes.byDistance(
 				WaterfallSplashes.count(this.particleLimit, SETTINGS.particleSetting, RANDOM.nextInt(Integer.MAX_VALUE)),
 				distanceSq);
@@ -149,4 +178,27 @@ public class ParticleWaterSplash extends ParticleJet {
 				break;
 		}
 	}
+
+	@Override
+	@Nonnull
+	public String getDiagnosticName() {
+		return "Waterfall";
+	}
+
+	@Override
+	public int getDiagnosticColor() {
+		return ColorPalette.TURQUOISE;
+	}
+
+	@Override
+	public void describe(@Nonnull final Consumer<String> lines) {
+		super.describe(lines);
+		lines.accept(WaterfallSounds.isPlaying(this) ? "sound: playing" : "sound: none");
+		lines.accept("splash limit " + this.particleLimit);
+		if (ModOptions.waterfallOptions.enableMist)
+			lines.accept("mist");
+		if (ModOptions.waterfallOptions.enableFroth)
+			lines.accept("foam");
+	}
+
 }

@@ -42,8 +42,8 @@
   },
   "runs": [
     {"label": "fireflies-default", "scene": "field"},
-    {"label": "fireflies-nolights", "scene": "field", "settings": {"effects.enableFireflyLight": false}},
-    {"label": "fireflies-noglow", "scene": "field", "settings": {"effects.enableFireflyGlow": false}},
-    {"label": "fireflies-off", "scene": "field", "settings": {"effects.enableFireflies": false}}
+    {"label": "fireflies-nolights", "scene": "field", "settings": {"fireflyOptions.enableLight": false}},
+    {"label": "fireflies-noglow", "scene": "field", "settings": {"fireflyOptions.enableGlow": false}},
+    {"label": "fireflies-off", "scene": "field", "settings": {"fireflyOptions.enableFireflies": false}}
   ]
 }

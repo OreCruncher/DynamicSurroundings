@@ -1,0 +1,38 @@
+// Constants and functions for scripts (config/ScriptDefinitionLoader, OreLib's ScriptDefinitions), as the 26.x
+// line's scripts.json. Scripts use them under "def.": def.NETHER_WISP_CHANCE, def.isFairDay(). Names are written here
+// without it.
+// - "constants": true or false, a number, or a string; every script sees them
+// - "biome": expressions for biome rules (biomeSelector), of biome types such as SPOOKY (Forge's biome dictionary
+//   types, which this line's biome rules read where the 26.x line has its own biome traits)
+// - "conditions": expressions for every other script (conditions, chances), of diurnal, weather, player and the rest
+// A function takes no arguments, may use the constants and the other functions of its section, and nothing defined in
+// code can be replaced. Modpacks add their own in config/dsurround/configs/<namespace>/scripts.json or a resource pack;
+// a later file's definition of a name replaces ours.
+{
+	"constants": {
+		"_netherWisps": "No night in the Nether, so its chance holds all the time",
+		"NETHER_WISP_CHANCE": 0.1,
+		"HALLOWEEN_FACTOR": 3
+	},
+	"biome": {
+		"_oceans": "Forge gives deep oceans OCEAN as well",
+		"isAnyOcean": "OCEAN",
+		"isOtherDimension": "NETHER || END",
+		"_arid": "The 26.x line's deserts and badlands: mesas, and sandy, hot, dry land that isn't a beach; Forge types the Bryce mesa (mutated_mesa) only hot, dry and mountainous",
+		"isArid": "MESA || (SANDY && HOT && DRY && !BEACH) || biome.id == 'minecraft:mutated_mesa'",
+		"_haunted": "The 26.x line's SPOOKY && !UNDERGROUND: 1.12.2 has no underground biomes",
+		"isHaunted": "SPOOKY"
+	},
+	"conditions": {
+		"_weather": "Fair is not raining; mild is fair and warm enough that water doesn't freeze (insects, frogs)",
+		"isFairDay": "weather.isNotRaining() && diurnal.isDay()",
+		"isFairNight": "weather.isNotRaining() && diurnal.isNight()",
+		"isMild": "weather.isNotRaining() && !weather.canWaterFreeze()",
+		"isMildDay": "def.isMild() && diurnal.isDay()",
+		"isMildNight": "def.isMild() && diurnal.isNight()",
+		"_scary": "Scary sounds (wolves howling, a growl underground) only while Scary Content is on",
+		"isScaryNight": "diurnal.isNight() && global.allowScary()",
+		"isHalloween": "platform.isCurrentDateInRangeOf(10, 31, 7)",
+		"halloweenFactor": "def.isHalloween() ? def.HALLOWEEN_FACTOR : 1"
+	}
+}

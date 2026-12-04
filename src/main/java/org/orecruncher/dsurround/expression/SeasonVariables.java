@@ -24,26 +24,25 @@ package org.orecruncher.dsurround.expression;
 
 import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
-import org.orecruncher.lib.expression.Dynamic;
-import org.orecruncher.lib.expression.DynamicVariantList;
 
 import net.minecraft.world.World;
 
-public class SeasonVariables extends DynamicVariantList {
+public class SeasonVariables extends Variables {
 
 	public SeasonVariables() {
-		add(new Dynamic.DynamicString("season.season", () -> {
+		super("season");
+		string("season.season", () -> {
 			final World world = EnvironState.getWorld();
 			return CapabilitySeasonInfo.getCapability(world).getSeasonString();
-		}));
-		add(new Dynamic.DynamicString("season.type", () -> {
+		});
+		string("season.type", () -> {
 			final World world = EnvironState.getWorld();
 			return CapabilitySeasonInfo.getCapability(world).getSeasonType().getValue();
-		}));
-		add(new Dynamic.DynamicString("season.subtype", () -> {
+		});
+		string("season.subtype", () -> {
 			final World world = EnvironState.getWorld();
 			return CapabilitySeasonInfo.getCapability(world).getSeasonSubType().getValue();
-		}));
+		});
 	}
 
 }

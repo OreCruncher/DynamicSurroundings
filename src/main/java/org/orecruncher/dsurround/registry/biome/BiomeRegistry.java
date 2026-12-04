@@ -102,7 +102,7 @@ public final class BiomeRegistry extends Registry {
 		this.biomeAliases.clear();
 		this.theFakes.clear();
 
-		for (final String entry : ModOptions.biomes.biomeAliases) {
+		for (final String entry : ModOptions.generalOptions.biomeAliases) {
 			final String[] parts = StringUtils.split(entry, "=");
 			if (parts.length == 2) {
 				this.biomeAliases.put(parts[0], parts[1]);
@@ -180,12 +180,12 @@ public final class BiomeRegistry extends Registry {
 	 * jungles', the savannas', Traverse's, a pack's own) took it away: no wind in a thunderstorm there. Not in the
 	 * Nether, the End or the mod's own fake biomes (underground, the clouds...).
 	 */
-	private static void addStormWind(@Nonnull final List<BiomeInfo> infoList) {
+	static void addStormWind(@Nonnull final List<BiomeInfo> infoList) {
 		final SoundConfig config = new SoundConfig();
 		config.sound = "dsurround:wind";
 		config.conditions = "weather.isStormWind";
 		config.followsWind = true;
-		if (RegistryManager.SOUND.isSoundBlocked(new ResourceLocation(config.sound)))
+		if (RegistryManager.SOUND != null && RegistryManager.SOUND.isSoundBlocked(new ResourceLocation(config.sound)))
 			return;
 		final SoundEffect wind = new SoundEffect.Builder(config).build();
 		wind.compileConditions("the storm wind");
@@ -200,7 +200,7 @@ public final class BiomeRegistry extends Registry {
 
 	@Override
 	protected void complete() {
-		if (ModOptions.logging.enableDebugLogging) {
+		if (ModOptions.diagnostics.enableDebugLogging) {
 			ModBase.log().info("*** BIOME REGISTRY ***");
 			getCombinedStream().stream().sorted().map(Object::toString).forEach(ModBase.log()::info);
 		}
@@ -299,7 +299,7 @@ public final class BiomeRegistry extends Registry {
 		this.biomeAliases.put(alias, biome);
 	}
 
-	private List<BiomeInfo> getCombinedStream() {
+	List<BiomeInfo> getCombinedStream() {
 		final ArrayList<BiomeInfo> infos = new ArrayList<>();
 
 		for (final Biome b : ForgeRegistries.BIOMES.getValuesCollection()) {

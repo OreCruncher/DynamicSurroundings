@@ -1,0 +1,82 @@
+# Dynamic Surroundings config files (1.12.2, 4.1.0 and later)
+
+Dynamic Surroundings reads its data (biome sounds and fog, block sounds and effects, dimensions, footsteps...) from
+JSON files laid out as in the 26.x line. Old-style files still work (see the end).
+
+## Where the files go
+- In a mod or resource pack: `assets/<namespace>/dsconfigs/<file>`. The namespace is the mod the file is for: its
+  files are read only when that mod is installed. A resource pack in the player's `resourcepacks` folder may use any
+  namespace.
+- In the game's config folder: `config/dsurround/configs/<namespace>/<file>`, for installed mods' namespaces.
+- Order: Dynamic Surroundings' own namespace (`dsurround`) first, then the others alphabetically, each from the lowest
+  resource pack to the highest; then the config folder. A later file adds to or replaces what an earlier one set.
+- Files may have `//` comments. A bad entry is left out and named in the log; the rest of its file is kept. Keys
+  starting with `_` are comments.
+
+## The files
+**`biomes.json`**: a list of biome rules, every file's together, applied in order of `priority` (default 0; a higher
+one later, so it wins), then in the order read.
+- `biomeSelector`: a script choosing the biomes (`biome.isSwamp && !biome.isCold`, or the bare `SWAMP && !COLD`)
+- `_comment`: shown in the biome dump
+- `clearSounds`: forget the sounds earlier rules gave
+- `precipitation`, `dust`, `aurora`, `fog`: true or false; `dustColor`, `fogColor` (`"#406040"` or `"64,96,64"`),
+  `fogDensity` (a number), `groundFog` (`none`, `light`, `normal`, `medium`, `heavy`)
+- `spotSoundChance`: one in this many ticks a spot sound plays
+- `acoustics`: the sounds, each `{"factory": ..., "conditions": ..., "weight": ..., "type": ...}`: `factory` names a
+  sound factory (below) or a sound event; `conditions` a script (default always); `weight` (default 10) how often
+  among the others; `type` `loop` (the default), `mood` (an occasional spot sound) or `periodic`
+
+**`blocks.json`**: a list of block rules.
+- `blocks`: block names (`minecraft:planks`, with states `minecraft:log[variant=oak]`), `ore:<name>`, or `#<tag>`
+- `clearSounds`, `clearEffects`: forget what earlier rules gave these blocks
+- `chance`: one in this many ticks a block's sound plays
+- `acoustics`: as for biomes
+- `effects`: each `{"effect": "fire", "conditions": ..., "chance": 1800}`
+
+**`sound_factories.json`**: a list of sounds and how they play, named by `location`, which acoustics name.
+`soundEvent` (required), `location` (default: the sound event's id), `volume`, `pitch`, `category`, `title`,
+`variable` (varied pitch), `repeatDelay`, `repeatDelayRandom`, `followsWind`. A later factory of a location replaces
+an earlier one. An acoustic naming no factory plays the sound event of that name as it is.
+
+**`dimensions.json`**: a list of `{"dimId": ..., ...}`, `dimId` a number or a name, with `seaLevel`, `skyHeight`,
+`cloudHeight`, `haze`, `aurora`, `weather`, `fog`, `groundFog`, `alwaysOutside`.
+
+**`sound_mappings.json`**: a list of `{"soundEvent": "minecraft:entity.arrow.shoot", "sound": "dsurround:bow.loose"}`:
+the game's sound played as another. The 26.x line's `"rules": [{"factory": ...}]` form is read too (the rule without
+`blocks`).
+
+**`scripts.json`**: constants and functions for scripts, used as `def.NAME`:
+```
+{
+  "constants":  { "WET_RAIN": 0.8 },
+  "biome":      { "isWetland": "SWAMP || (biome.isWet && biome.rainfall >= def.WET_RAIN)" },
+  "conditions": { "isCalmNight": "diurnal.isNight && !weather.isRaining" }
+}
+```
+`biome` functions are for `biomeSelector`, `conditions` functions for every other script; constants for both. A later
+file's name replaces an earlier one's.
+
+**1.12.2's own**, each as its old section: `footsteps.json` (`footsteps`, `primitiveAcoustics`, `forgeMappings`,
+`footprints`, `acoustics`, `variators`), `items.json`, `entities.json`, `biome_aliases.json`, `sound_metadata.json`.
+
+**Credits** (a `sounds.json`'s, or `sound_metadata.json`'s), shown in the individual sound settings' tooltip: the 26.x
+line's `ds_credits`, an object a recording, `{"name": ..., "author": ..., "website": ..., "license": ...}` (website
+and license may be left out). The old `credits` lines (name, author and license, recordings apart by an empty line)
+are still read; `python scripts/convert-sound-credits.py <your sounds.json>` converts them.
+
+**Block tags**: `tags/block/<path>.json`, `{"values": [...]}`, as before.
+
+## Scripts
+Scripts are written as before: `&&`, `||`, `!`, comparisons (`==` or `=`, `!=` or `<>`), arithmetic and `%`, text in
+single quotes, and the functions `IF`, `NOT`, `MATCH`, `ONEOF`, `MIN`, `MAX`, `CLAMP`, `ROUND`, `SIN` (degrees)... Also
+read now: `condition ? a : b`, a minus sign before a name, double quotes, the 26.x line's `lib.*` and `math.*`
+functions, and names with or without `()` (`weather.isRaining()`). A misspelled name is reported with the nearest known
+one.
+
+## Old-style files
+Files in the old layout (`assets/dsurround/data/<modid>.json` in a resource pack with a `manifest.json`, and the files
+listed in the `externalScriptFiles` option) are still read, after the new ones, as they always were. To convert them,
+`scripts/convert-configs.py` in the mod's repository writes the new files:
+```
+python scripts/convert-configs.py --out mypack/assets mypack/assets/dsurround/data/*.json
+```

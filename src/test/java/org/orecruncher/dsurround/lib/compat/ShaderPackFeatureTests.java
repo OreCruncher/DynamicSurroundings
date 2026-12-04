@@ -30,14 +30,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.lang.reflect.Field;
 
 import org.junit.jupiter.api.Test;
-import org.orecruncher.dsurround.ModOptions;
 
 public class ShaderPackFeatureTests {
 
 	private static Field switchOf(final ShaderPackFeature feature) throws ReflectiveOperationException {
-		final String[] path = feature.option().split("\\.");
-		assertEquals(2, path.length, feature.option());
-		return Class.forName(ModOptions.class.getName() + "$" + path[0]).getField(path[1]);
+		return ShaderPackFeature.field(feature.option());
 	}
 
 	@Test

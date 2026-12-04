@@ -52,10 +52,13 @@ import java.util.stream.Stream;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
 import org.orecruncher.dsurround.client.fx.BlockEffectType;
+import org.orecruncher.dsurround.client.sound.VolumeCategory;
 import org.orecruncher.dsurround.expression.ExpressionEngine;
 import org.orecruncher.dsurround.registry.acoustics.EventType;
 import org.orecruncher.dsurround.registry.biome.BiomeMatcher;
-import org.orecruncher.lib.expression.Script;
+import org.orecruncher.dsurround.registry.biome.GroundFogDensity;
+import org.orecruncher.dsurround.testing.ShippedConfigs;
+import org.orecruncher.lib.scripting.Script;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
@@ -67,7 +70,9 @@ import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 
 import net.minecraft.init.Bootstrap;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
+import net.minecraft.util.SoundEvent;
 
 /**
  * The config files the mod ships ({@code dsurround/data/*.json}, the profiles), checked as the game reads them, with
@@ -78,13 +83,12 @@ import net.minecraft.util.SoundCategory;
 public class ShippedConfigTests {
 
 	static {
-		// The biome rules' scripts know the vanilla biomes by name
+		// The biome rules' scripts know the vanilla biomes by name, and the shipped scripts.json's def. names
 		Bootstrap.register();
+		org.orecruncher.dsurround.testing.ShippedConfigs.defineScripts();
 	}
 
 	private static final String OURS = "dsurround:";
-	// Sound categories DS adds (MixinSoundCategory), which no mixin adds here
-	private static final Set<String> OUR_CATEGORIES = new HashSet<>(Arrays.asList("ds_footsteps", "ds_biome"));
 
 	private static Path assets() {
 		try {
@@ -95,19 +99,59 @@ public class ShippedConfigTests {
 	}
 
 	/**
-	 * Every config file shipped: the mods' data files, and the profiles but for their index
+	 * Every config file shipped in the new layout: each namespace's dsconfigs/*.json (not its tags)
 	 */
-	private static List<Path> configFiles() throws IOException {
+	private static List<Path> newFiles() throws IOException {
 		final List<Path> files = new ArrayList<>();
-		try (Stream<Path> data = Files.list(assets().resolve("dsurround/data"))) {
-			data.filter(p -> p.toString().endsWith(".json")).sorted().forEach(files::add);
+		try (Stream<Path> namespaces = Files.list(ShippedConfigs.ASSETS)) {
+			for (final Path ns : namespaces.sorted().collect(Collectors.toList())) {
+				final Path folder = ns.resolve("dsconfigs");
+				if (!Files.isDirectory(folder))
+					continue;
+				try (Stream<Path> list = Files.list(folder)) {
+					list.filter(p -> p.toString().endsWith(".json")).sorted().forEach(files::add);
+				}
+			}
 		}
-		try (Stream<Path> profiles = Files.list(assets().resolve("profiles"))) {
-			profiles.filter(p -> p.toString().endsWith(".json") && !p.getFileName().toString().startsWith("_"))
-					.sorted().forEach(files::add);
-		}
-		assertTrue(files.size() > 90, "the config files weren't found: " + files.size());
+		for (final String profile : ShippedConfigs.profiles())
+			try (Stream<Path> list = Files.list(ShippedConfigs.ASSETS.resolve("dsurround/profiles").resolve(profile))) {
+				list.filter(p -> p.toString().endsWith(".json")).sorted().forEach(files::add);
+			}
+		assertTrue(files.size() > 150, "the files weren't found: " + files.size());
 		return files;
+	}
+
+	/**
+	 * What each kind of new layout file is read as (DsConfigLoader)
+	 */
+	private static final Map<String, Type> KINDS = new LinkedHashMap<>();
+
+	static {
+		KINDS.put("biomes.json", new com.google.gson.reflect.TypeToken<List<org.orecruncher.dsurround.config.data.BiomeConfigRule>>() {
+		}.getType());
+		KINDS.put("blocks.json", new com.google.gson.reflect.TypeToken<List<org.orecruncher.dsurround.config.data.BlockConfigRule>>() {
+		}.getType());
+		KINDS.put("dimensions.json", new com.google.gson.reflect.TypeToken<List<DimensionConfig>>() {
+		}.getType());
+		KINDS.put("sound_factories.json", new com.google.gson.reflect.TypeToken<List<org.orecruncher.dsurround.config.data.SoundFactoryConfig>>() {
+		}.getType());
+		KINDS.put("sound_mappings.json", new com.google.gson.reflect.TypeToken<List<org.orecruncher.dsurround.config.data.SoundMappingConfigRule>>() {
+		}.getType());
+		KINDS.put("footsteps.json", ModConfiguration.class);
+		KINDS.put("items.json", new com.google.gson.reflect.TypeToken<Map<String, List<String>>>() {
+		}.getType());
+		KINDS.put("entities.json", new com.google.gson.reflect.TypeToken<Map<String, EntityConfig>>() {
+		}.getType());
+		KINDS.put("biome_aliases.json", new com.google.gson.reflect.TypeToken<Map<String, String>>() {
+		}.getType());
+		KINDS.put("sound_metadata.json", new com.google.gson.reflect.TypeToken<Map<String, SoundMetadataConfig>>() {
+		}.getType());
+	}
+
+	private static JsonElement lenient(final String text) throws IOException {
+		final JsonReader reader = new JsonReader(new StringReader(text));
+		reader.setLenient(true);
+		return TypeAdapters.JSON_ELEMENT.read(reader);
 	}
 
 	private static String read(final Path file) throws IOException {
@@ -129,15 +173,16 @@ public class ShippedConfigTests {
 	/**
 	 * The files that read as configs; {@link #everyFileReadsAsAConfig} reports those that don't
 	 */
-	private static Map<String, ModConfiguration> configs() throws IOException {
+	static Map<String, ModConfiguration> configs() throws IOException {
 		final Map<String, ModConfiguration> configs = new LinkedHashMap<>();
-		for (final Path file : configFiles()) {
-			try {
-				configs.put(name(file), new Gson().fromJson(read(file), ModConfiguration.class));
-			} catch (final RuntimeException notAConfig) {
-				// Reported by everyFileReadsAsAConfig
-			}
-		}
+		// The new layout's, as the game reads them, named by what they came from
+		for (final ModConfiguration c : ShippedConfigs.all().load(problem -> {
+		}))
+			configs.put(c.source + " #" + configs.size(), c);
+		for (final String profile : ShippedConfigs.profiles())
+			for (final ModConfiguration c : ShippedConfigs.profile(profile).load(problem -> {
+			}))
+				configs.put("profile " + profile + " " + c.source + " #" + configs.size(), c);
 		return configs;
 	}
 
@@ -148,13 +193,10 @@ public class ShippedConfigTests {
 	@Test
 	public void everyFileReadsAsAConfig() throws IOException {
 		final List<String> problems = new ArrayList<>();
-		for (final Path file : configFiles()) {
-			try {
-				new Gson().fromJson(read(file), ModConfiguration.class);
-			} catch (final RuntimeException t) {
-				problems.add(name(file) + ": " + t.getMessage());
-			}
-		}
+		// The new layout's: each entry of each file read, with nothing left out
+		ShippedConfigs.all().load(problems::add);
+		for (final String profile : ShippedConfigs.profiles())
+			ShippedConfigs.profile(profile).load(problem -> problems.add("profile " + profile + ": " + problem));
 		assertNone(problems, "files the game leaves out whole, as they don't read as a config");
 	}
 
@@ -171,58 +213,21 @@ public class ShippedConfigTests {
 
 	@Test
 	public void theFilesAreFound() throws IOException {
-		assertFalse(configs().get("data/mcp.json").biomes.isEmpty());
-	}
-
-	@Test
-	public void everyFileIsStrictJson() throws IOException {
-		final List<String> problems = new ArrayList<>();
-		for (final Path file : configFiles()) {
-			try {
-				if (!strict(read(file)).isJsonObject())
-					problems.add(name(file) + ": not an object");
-			} catch (final Throwable t) {
-				problems.add(name(file) + ": " + t.getMessage());
-			}
-		}
-		assertNone(problems, "files that aren't strict JSON (Gson reads them leniently, guessing at what was meant)");
-	}
-
-	/**
-	 * ConfigData trims each line and runs them together: a // comment would swallow the rest of its file
-	 */
-	@Test
-	public void everyFileReadsTheSameAfterTheLoadersSqueeze() throws IOException {
-		final Gson gson = new Gson();
-		final List<String> problems = new ArrayList<>();
-		for (final Path file : configFiles()) {
-			final String text = read(file);
-			final String squeezed = squeeze(text);
-			try {
-				final String direct = gson.toJson(gson.fromJson(text, ModConfiguration.class));
-				final String loaded = gson.toJson(gson.fromJson(squeezed, ModConfiguration.class));
-				if (!direct.equals(loaded))
-					problems.add(name(file));
-			} catch (final Throwable t) {
-				problems.add(name(file) + ": " + t.getMessage());
-			}
-		}
-		assertNone(problems, "files that read differently once the loader has squeezed them");
-	}
-
-	/**
-	 * As ConfigData.copy: each line trimmed, the empty ones dropped, the rest run together
-	 */
-	private static String squeeze(final String text) {
-		return Stream.of(text.split("\r?\n")).map(String::trim).filter(s -> !s.isEmpty())
-				.collect(Collectors.joining());
+		assertTrue(configs().values().stream().anyMatch(c -> "biomes.json".equals(c.source) && c.biomes.size() > 50));
 	}
 
 	@Test
 	public void noFileNamesASettingThatIsntThere() throws IOException {
 		final List<String> problems = new ArrayList<>();
-		for (final Path file : configFiles())
-			checkKeys(strict(read(file)), ModConfiguration.class, name(file), problems);
+		for (final Path file : newFiles()) {
+			final Type kind = KINDS.get(file.getFileName().toString());
+			if (file.getFileName().toString().equals("scripts.json"))
+				continue;
+			if (kind == null)
+				problems.add(name(file) + ": not a kind of config file (" + String.join(", ", KINDS.keySet()) + ", scripts.json)");
+			else
+				checkKeys(lenient(read(file)), kind, name(file), problems);
+		}
 		assertNone(problems, "names no config class has, which Gson drops without a word");
 	}
 
@@ -309,8 +314,8 @@ public class ShippedConfigTests {
 		if (StringUtils.isBlank(conditions))
 			return;
 		final Script script = ExpressionEngine.instance().compile(conditions);
-		if (!script.isCompiled())
-			problems.add(where + ": [" + conditions + "]: " + script.getError());
+		ExpressionEngine.instance().compileProblem(script)
+				.ifPresent(problem -> problems.add(where + ": [" + conditions + "]: " + problem));
 	}
 
 	@Test
@@ -322,8 +327,7 @@ public class ShippedConfigTests {
 				if (sound.soundType != null && Stream.of(SoundType.values())
 						.noneMatch(t -> t.name().equals(sound.soundType.toUpperCase(Locale.ROOT))))
 					problems.add(cfg.getKey() + ": sound " + sound.sound + ": sound type \"" + sound.soundType + "\"");
-				if (sound.soundCategory != null && SoundCategory.getByName(sound.soundCategory) == null
-						&& !OUR_CATEGORIES.contains(sound.soundCategory))
+				if (sound.soundCategory != null && SoundCategory.getByName(sound.soundCategory) == null)
 					problems.add(
 							cfg.getKey() + ": sound " + sound.sound + ": category \"" + sound.soundCategory + "\"");
 			}
@@ -364,6 +368,11 @@ public class ShippedConfigTests {
 				if (sound.sound != null && sound.sound.startsWith(OURS)
 						&& !defined.contains(sound.sound.substring(OURS.length())))
 					problems.add(cfg.getKey() + ": sound \"" + sound.sound + "\"");
+			for (final SoundMappingConfig mapping : c.soundMappings)
+				if (mapping.sound != null && mapping.sound.startsWith(OURS)
+						&& !defined.contains(mapping.sound.substring(OURS.length())))
+					problems.add(cfg.getKey() + ": sound mapping for " + mapping.soundEvent + ": sound \""
+							+ mapping.sound + "\"");
 			for (final Map.Entry<String, JsonElement> acoustic : c.acoustics.entrySet()) {
 				if (!acoustic.getValue().isJsonObject())
 					continue;
@@ -381,6 +390,36 @@ public class ShippedConfigTests {
 			}
 		}
 		assertNone(problems, "sounds of ours named that sounds.json doesn't define (they play nothing)");
+	}
+
+	/**
+	 * A sound mapping's problems: no event or sound named, or a vanilla event 1.12.2 doesn't have (26.x's names differ:
+	 * its thunder is entity.lightning_bolt.thunder). Mods' events can't be checked here.
+	 */
+	private static void checkMapping(final SoundMappingConfig mapping, final String where,
+			final List<String> problems) {
+		if (StringUtils.isBlank(mapping.soundEvent)) {
+			problems.add(where + ": a sound mapping names no soundEvent");
+			return;
+		}
+		if (StringUtils.isBlank(mapping.sound))
+			problems.add(where + ": sound mapping for " + mapping.soundEvent + " names no sound");
+		final ResourceLocation event = new ResourceLocation(mapping.soundEvent);
+		if ("minecraft".equals(event.getResourceDomain()) && !SoundEvent.REGISTRY.containsKey(event))
+			problems.add(where + ": sound mapping for \"" + mapping.soundEvent + "\", which isn't a vanilla sound");
+	}
+
+	@Test
+	public void everySoundMappingNamesAKnownEvent() throws IOException {
+		final List<String> problems = new ArrayList<>();
+		int count = 0;
+		for (final Map.Entry<String, ModConfiguration> cfg : configs().entrySet())
+			for (final SoundMappingConfig mapping : cfg.getValue().soundMappings) {
+				checkMapping(mapping, cfg.getKey(), problems);
+				count++;
+			}
+		assertTrue(count > 0, "no sound mappings were found");
+		assertNone(problems, "sound mappings that map nothing");
 	}
 
 	/**
@@ -414,17 +453,82 @@ public class ShippedConfigTests {
 	}
 
 	@Test
-	public void aCommentLineIsCaughtByTheSqueeze() {
-		final Gson gson = new Gson();
-		final String text = "{\n  // the biomes\n  \"biomeAlias\": {\"a\": \"b\"}\n}";
-		final String direct = gson.toJson(gson.fromJson(text, ModConfiguration.class));
-		boolean caught;
-		try {
-			caught = !direct.equals(gson.toJson(gson.fromJson(squeeze(text), ModConfiguration.class)));
-		} catch (final RuntimeException swallowedTheRest) {
-			caught = true;
+	public void aWrongSoundMappingIsCaught() {
+		final List<String> problems = new ArrayList<>();
+		final SoundMappingConfig right = new SoundMappingConfig();
+		right.soundEvent = "minecraft:entity.lightning.thunder";
+		right.sound = "dsurround:thunder";
+		checkMapping(right, "test", problems);
+		assertTrue(problems.isEmpty(), problems.toString());
+		final SoundMappingConfig wrong = new SoundMappingConfig();
+		wrong.soundEvent = "minecraft:entity.lightning_bolt.thunder";
+		wrong.sound = "dsurround:thunder";
+		checkMapping(wrong, "test", problems);
+		assertEquals(1, problems.size(), problems.toString());
+	}
+
+	@Test
+	public void everyWorldActorIsKnownAndItsScriptsCompile() throws IOException {
+		final List<String> problems = new ArrayList<>();
+		for (final Map.Entry<String, ModConfiguration> cfg : configs().entrySet())
+			for (final BiomeConfig biome : cfg.getValue().biomes)
+				actors(biome, cfg.getKey(), problems);
+		assertNone(problems, "world actors that are unknown, with a chance outside 0 to 1, or scripts that don't compile (left out)");
+	}
+
+	@Test
+	public void aWrongWorldActorIsCaught() {
+		final BiomeConfig biome = new BiomeConfig();
+		biome.actors = new com.google.gson.Gson().fromJson("[{\"actor\": \"dsurround:tumbleweed\"},"
+				+ " {\"actor\": \"dsurround:dust_devil\", \"chance\": 2},"
+				+ " {\"actor\": \"dsurround:dust_devil\", \"conditions\": \"weather.isRainy()\"},"
+				+ " {\"actor\": \"dsurround:waterspout\", \"chance\": \"weather.isRaining() ? 0.06 : 0.01\"}]",
+				new com.google.gson.reflect.TypeToken<List<org.orecruncher.dsurround.config.data.ActorConfig>>() {
+				}.getType());
+		final List<String> problems = new ArrayList<>();
+		actors(biome, "test", problems);
+		assertEquals(3, problems.size(), problems.toString());
+	}
+
+	private static void actors(final BiomeConfig biome, final String where, final List<String> problems) {
+		for (final org.orecruncher.dsurround.config.data.ActorConfig actor : biome.actors) {
+			final String at = where + ": [" + biome.conditions + "]: ";
+			final String problem = actor.problem();
+			if (problem != null) {
+				problems.add(at + problem);
+				continue;
+			}
+			if (org.orecruncher.dsurround.config.ActorKind.byId(new net.minecraft.util.ResourceLocation(actor.actor)) == null)
+				problems.add(at + "unknown world actor " + actor.actor);
+			compiles(actor.conditions, at + actor.actor + "'s conditions", problems);
+			if (org.orecruncher.dsurround.config.data.ActorConfig.constant(actor.chance()) == null)
+				compiles(actor.chance(), at + actor.actor + "'s chance", problems);
 		}
-		assertTrue(caught, "a comment line went unnoticed");
+	}
+
+	@Test
+	public void everyGroundFogIsKnown() throws IOException {
+		final List<String> problems = new ArrayList<>();
+		for (final Map.Entry<String, ModConfiguration> cfg : configs().entrySet())
+			for (final BiomeConfig biome : cfg.getValue().biomes)
+				groundFog(biome, cfg.getKey(), problems);
+		assertNone(problems, "ground fog densities that aren't none, light, normal, medium or heavy (the rule's is ignored)");
+	}
+
+	@Test
+	public void anUnknownGroundFogIsCaught() {
+		final BiomeConfig biome = new BiomeConfig();
+		biome.groundFog = "thick";
+		final List<String> problems = new ArrayList<>();
+		groundFog(biome, "test", problems);
+		biome.groundFog = "Heavy";
+		groundFog(biome, "test", problems);
+		assertEquals(1, problems.size(), problems.toString());
+	}
+
+	private static void groundFog(final BiomeConfig biome, final String where, final List<String> problems) {
+		if (biome.groundFog != null && GroundFogDensity.of(biome.groundFog) == null)
+			problems.add(where + ": [" + biome.conditions + "]: groundFog \"" + biome.groundFog + "\"");
 	}
 
 	@Test
@@ -466,5 +570,20 @@ public class ShippedConfigTests {
 			}
 		}
 		assertNone(problems, "sounds whose file isn't in the jar");
+	}
+
+	@Test
+	public void everySoundOfOursHasTheGamesCategoryAndAKnownVolumeCategory() throws IOException {
+		// The game's sound categories only (the two DS added to its enum are gone), and a category volume by its name
+		final JsonObject sounds = strict(read(assets().resolve("sounds.json"))).getAsJsonObject();
+		final List<String> problems = new ArrayList<>();
+		for (final Map.Entry<String, JsonElement> event : sounds.entrySet()) {
+			final JsonObject o = event.getValue().getAsJsonObject();
+			if (o.has("category") && SoundCategory.getByName(o.get("category").getAsString()) == null)
+				problems.add(event.getKey() + ": category " + o.get("category").getAsString());
+			if (o.has("ds_volume_category") && VolumeCategory.byName(o.get("ds_volume_category").getAsString()) == null)
+				problems.add(event.getKey() + ": ds_volume_category " + o.get("ds_volume_category").getAsString());
+		}
+		assertNone(problems, "sounds with a category the game or the category volumes don't have");
 	}
 }

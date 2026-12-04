@@ -272,7 +272,7 @@ whether LPs can be monetized on the various streaming services.
      <li>Made from footstep sounds of <a href="https://github.com/Hurricaaane/Presence-Footsteps">Presence Footsteps</a> by Hurricaaane (Ha3) | License: <a href="https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1290546-presence-footsteps-an-overly-complicated-sound">WTFPL v2</a> | Modified: altered</li> 
 </ul>
 
-*dsurround:ice / dsurround:pageflip / dsurround:pageflipheavy / dsurround:newsprint / dsurround:bow.loose*
+*dsurround:ice / dsurround:pageflip / dsurround:pageflipheavy / dsurround:newsprint / dsurround:bow.loose / dsurround:bow.loose.skeleton*
 
 <ul>
      <li>S: Public domain recordings; the original sources weren't recorded when they were added | License: Public domain</li> 

@@ -26,7 +26,6 @@ package org.orecruncher.dsurround.client.sound;
 
 import java.nio.IntBuffer;
 import java.util.Collection;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
@@ -44,7 +43,7 @@ import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.ModOptions.Trace;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.lib.ReflectedField.ObjectField;
 import org.orecruncher.lib.ThreadGuard;
@@ -59,7 +58,6 @@ import net.minecraft.client.audio.SoundManager;
 import net.minecraft.client.audio.SoundRegistry;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.client.event.sound.SoundEvent.SoundSourceEvent;
 import net.minecraftforge.client.event.sound.SoundSetupEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -104,7 +102,7 @@ public final class SoundEngine {
 	// Protection for bad behaved mods...
 	private final ThreadGuard guard = new ThreadGuard(ModBase.log(), Side.CLIENT, "SoundManager")
 			.setAction(ModBase.isDeveloperMode() ? Action.EXCEPTION
-					: ModOptions.logging.enableDebugLogging ? Action.LOG : Action.NONE);
+					: ModOptions.diagnostics.enableDebugLogging ? Action.LOG : Action.NONE);
 
 	private final Set<ISoundInstance> queuedSounds = new ReferenceOpenHashSet<>(256);
 
@@ -399,28 +397,28 @@ public final class SoundEngine {
 	}
 
 	/**
-	 * Event handler for the diagnostic event.
-	 *
-	 * @param event Event that has been raised.
+	 * The sound system's lines on the diagnostics overlay: how many sounds play and are tracked, and each sound
+	 * playing, with how many of it. Asked by {@code SoundEngineDiagnosticsPlugin}.
 	 */
-	@SubscribeEvent(priority = EventPriority.LOW)
-	public void diagnostics(final DiagnosticEvent.Gather event) {
+	public void diagnostics(@Nonnull final CollectDiagnosticsEvent event) {
+		event.add(CollectDiagnosticsEvent.Section.Sounds, "SoundSystem: " + currentSoundCount() + "/" + maxSounds);
+		event.add(CollectDiagnosticsEvent.Section.Sounds, "Tracking   : " + this.queuedSounds.size());
 
-		event.output.add(TextFormatting.AQUA + "SoundSystem: " + currentSoundCount() + "/" + maxSounds);
-		event.output.add(TextFormatting.AQUA + "Tracking   : " + this.queuedSounds.size());
+		final Map<String, ISound> playing = getPlayingSounds();
+		if (playing.isEmpty()) {
+			event.add(CollectDiagnosticsEvent.Section.Sounds, "No sounds playing");
+			return;
+		}
 
 		//@formatter:off
-		final List<String> results =
-			getPlayingSounds().values().stream()
-				.map(s -> s.getSound().getSoundLocation())
-				.collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
-				.entrySet().stream()
-				.map(e -> TextFormatting.GOLD + e.getKey().toString() + ": " + e.getValue())
-				.sorted()
-				.collect(Collectors.toList());
+		playing.values().stream()
+			.map(s -> s.getSound().getSoundLocation())
+			.collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
+			.entrySet().stream()
+			.map(e -> e.getKey().toString() + ": " + e.getValue())
+			.sorted()
+			.forEach(line -> event.add(CollectDiagnosticsEvent.Section.Sounds, line));
 		//@formatter:on
-
-		event.output.addAll(results);
 	}
 
 	public static float getVolume(@Nullable final SoundCategory category) {
@@ -432,7 +430,7 @@ public final class SoundEngine {
 
 	private static boolean fadeMusic(@Nonnull final ISound sound) {
 		return (sound.getCategory() == SoundCategory.MUSIC && !(sound instanceof ConfigSoundInstance
-				|| (sound instanceof TrackingSoundInstance && ModOptions.sound.enableBattleMusic)));
+				|| (sound instanceof TrackingSoundInstance && ModOptions.soundOptions.enableBattleMusic)));
 	}
 
 	// SOUND may not be initialized if Forge did not initialized Minecraft fully.
@@ -443,7 +441,11 @@ public final class SoundEngine {
 			return 1F;
 		try {
 			final float fade = fadeMusic(sound) ? MusicFader.getMusicScaling() : 1.0F;
-			return RegistryManager.SOUND.getVolumeScale(sound) * fade;
+			// The sound's own scale (the individual sound settings) times its category volume (Footsteps, Biomes,
+			// Animals, Block Ambience), as the 26.x line's SoundVolumeEvaluator: a config sound, played from the
+			// settings screen, already carries its slider's
+			final float category = sound instanceof ConfigSoundInstance ? 1F : VolumeCategories.scale(sound);
+			return RegistryManager.SOUND.getVolumeScale(sound) * category * fade;
 		} catch (final Throwable ignore) {
 		}
 		return 1F;
@@ -497,10 +499,10 @@ public final class SoundEngine {
 			e.printStackTrace();
 		}
 
-		int normalChannelCount = ModOptions.sound.normalSoundChannelCount;
-		int streamChannelCount = ModOptions.sound.streamingSoundChannelCount;
+		int normalChannelCount = ModOptions.soundSystem.normalSoundChannelCount;
+		int streamChannelCount = ModOptions.soundSystem.streamingChannels;
 
-		if (ModOptions.sound.autoConfigureChannels && totalChannels > 64) {
+		if (ModOptions.soundSystem.autoConfigureChannels && totalChannels > 64) {
 			totalChannels -= 32;
 			streamChannelCount = Math.min(totalChannels / 8, MAX_STREAM_CHANNELS);
 			normalChannelCount = totalChannels - streamChannelCount;
@@ -514,10 +516,10 @@ public final class SoundEngine {
 		maxSounds = SoundSystemConfig.getNumberNormalChannels() + SoundSystemConfig.getNumberStreamingChannels();
 
 		// Setup sound buffering
-		if (ModOptions.sound.streamBufferCount != 0)
-			SoundSystemConfig.setNumberStreamingBuffers(ModOptions.sound.streamBufferCount);
-		if (ModOptions.sound.streamBufferSize != 0)
-			SoundSystemConfig.setStreamingBufferSize(ModOptions.sound.streamBufferSize * 1024);
+		if (ModOptions.soundSystem.streamBufferCount != 0)
+			SoundSystemConfig.setNumberStreamingBuffers(ModOptions.soundSystem.streamBufferCount);
+		if (ModOptions.soundSystem.streamBufferSize != 0)
+			SoundSystemConfig.setStreamingBufferSize(ModOptions.soundSystem.streamBufferSize * 1024);
 		ModBase.log().info("Stream buffers: %d x %d", SoundSystemConfig.getNumberStreamingBuffers(),
 				SoundSystemConfig.getStreamingBufferSize());
 

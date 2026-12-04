@@ -1,0 +1,27 @@
+// Converted from data/galacticraftcore.json by scripts/convert-configs.py
+[
+	{
+		"name": "Space Station",
+		"seaLevel": 0
+	},
+	{
+		"name": "Moon",
+		"seaLevel": 0
+	},
+	{
+		"name": "Mars",
+		"seaLevel": 0,
+		"fog": true,
+		"weather": true
+	},
+	{
+		"name": "Asteroids",
+		"seaLevel": 0
+	},
+	{
+		"name": "Venus",
+		"seaLevel": 0,
+		"fog": true,
+		"weather": true
+	}
+]

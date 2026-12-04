@@ -21,6 +21,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/scanner/ScanJob.java @ 4924dfd187
+
 package org.orecruncher.dsurround.lib.scanner;
 
 import java.util.Arrays;

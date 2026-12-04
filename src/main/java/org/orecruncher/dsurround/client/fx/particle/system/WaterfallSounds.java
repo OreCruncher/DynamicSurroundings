@@ -22,6 +22,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/WaterfallSounds.java @ 4924dfd187
+
 package org.orecruncher.dsurround.client.fx.particle.system;
 
 import java.util.ArrayList;
@@ -222,7 +224,7 @@ public final class WaterfallSounds {
 	private static void choose(@Nonnull final Vec3d listener) {
 		final List<ParticleWaterSplash> heard = chooseHeard(WATERFALLS, ParticleWaterSplash::getStrength,
 				w -> w.distanceSq(listener), SOUND_INSTANCE_CAP, w -> rangeSq(w.getStrength()),
-				ModOptions.effects.waterfallCutoff);
+				ModOptions.waterfallOptions.waterfallCutoff);
 		final Set<ParticleWaterSplash> keep = new ReferenceOpenHashSet<>(heard);
 		SOUNDS.entrySet().removeIf(e -> {
 			if (keep.contains(e.getKey()))
@@ -238,6 +240,13 @@ public final class WaterfallSounds {
 				SOUNDS.put(w, emitter);
 			}
 		}
+	}
+
+	/**
+	 * Whether the waterfall's loop is one of those playing, for the diagnostics overlay's EFFECTS page
+	 */
+	public static boolean isPlaying(@Nonnull final ParticleWaterSplash waterfall) {
+		return SOUNDS.containsKey(waterfall);
 	}
 
 	/**

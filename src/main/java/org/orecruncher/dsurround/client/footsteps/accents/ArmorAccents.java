@@ -72,7 +72,7 @@ public class ArmorAccents implements IFootstepAccentProvider {
 	public void provide(@Nonnull final EntityLivingBase entity, @Nullable final BlockPos pos,
 			@Nonnull final ObjectArray<IAcoustic> in) {
 
-		if (!ModOptions.sound.enableArmorSounds)
+		if (!ModOptions.footstepAccents.enableArmorAccents)
 			return;
 
 		final ItemStack armor;

@@ -27,7 +27,6 @@ package org.orecruncher.dsurround.client.sound;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.registry.RegistryManager;
-import org.orecruncher.dsurround.registry.sound.SoundMetadata;
 
 import com.google.common.base.MoreObjects;
 
@@ -55,9 +54,9 @@ public class ConfigSoundInstance extends SoundInstance {
 		this.repeatDelay = 0;
 		this.attenuationType = ISound.AttenuationType.NONE;
 
-		final SoundMetadata data = RegistryManager.SOUND.getSoundMetadata(this.positionedSoundLocation);
-		if (data != null)
-			this.category = data.getCategory();
+		// Its metadata's category, else the one its id suggests, as the 26.x line plays it: never Master, which the
+		// sound manager can't change the volume of while the sound plays
+		this.category = RegistryManager.SOUND.getSoundCategory(this.positionedSoundLocation);
 	}
 
 	@Override

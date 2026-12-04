@@ -1,0 +1,9 @@
+// Converted from data/immersiveengineering.json by scripts/convert-configs.py
+{
+	"footsteps": {
+		"immersiveengineering:metal_decoration1[type=steel_fence]": "hardmetal",
+		"immersiveengineering:metal_decoration1[type=steel_fence]+bigger": "hardmetal",
+		"immersiveengineering:metal_decoration1[type=aluminum_fence]": "hardmetal",
+		"immersiveengineering:metal_decoration1[type=aluminum_fence]+bigger": "hardmetal"
+	}
+}

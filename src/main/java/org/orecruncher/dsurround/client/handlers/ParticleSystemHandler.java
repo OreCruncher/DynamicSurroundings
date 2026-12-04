@@ -24,10 +24,13 @@
 
 package org.orecruncher.dsurround.client.handlers;
 
+import java.util.function.Consumer;
+
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.fx.particle.system.ParticleSystem;
+import org.orecruncher.dsurround.client.fx.particle.system.WaterStepSounds;
 import org.orecruncher.dsurround.client.fx.particle.system.WaterfallSounds;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 
@@ -41,6 +44,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class ParticleSystemHandler extends EffectHandlerBase {
 
 	private static ParticleSystemHandler _instance = null;
+	private static int systemsAdded;
 
 	private final Object2ObjectOpenHashMap<BlockPos, ParticleSystem> systems = new Object2ObjectOpenHashMap<>();
 
@@ -57,7 +61,7 @@ public class ParticleSystemHandler extends EffectHandlerBase {
 	public void process(@Nonnull final EntityPlayer player) {
 		// The sphere the always-on scanner starts them in (ScanSphere: center to center), so one goes where it came:
 		// out of a cube of the range, a system started off to the side of the player outlived it by up to 16 blocks
-		final int range = ModOptions.effects.blockEffectRange;
+		final int range = ModOptions.blockEffects.blockEffectRange;
 		final long rangeSq = (long) range * range;
 		final BlockPos center = EnvironState.getPlayerPosition();
 
@@ -72,6 +76,7 @@ public class ParticleSystemHandler extends EffectHandlerBase {
 		});
 		// The waterfalls' sounds, chosen from the splashes still alive
 		WaterfallSounds.update(player);
+		WaterStepSounds.update(player);
 	}
 
 	static boolean outOfRange(@Nonnull final BlockPos pos, @Nonnull final BlockPos center, final long rangeSq) {
@@ -86,12 +91,14 @@ public class ParticleSystemHandler extends EffectHandlerBase {
 		_instance = this;
 		this.systems.clear();
 		WaterfallSounds.clear();
+		WaterStepSounds.clear();
 	}
 
 	@Override
 	public void onDisconnect() {
 		this.systems.clear();
 		WaterfallSounds.clear();
+		WaterStepSounds.clear();
 		_instance = null;
 	}
 
@@ -103,6 +110,25 @@ public class ParticleSystemHandler extends EffectHandlerBase {
 
 	public static void addSystem(@Nonnull final BlockPos pos, @Nonnull final ParticleSystem system) {
 		_instance.systems.put(pos.toImmutable(), system);
+		systemsAdded++;
+	}
+
+	/**
+	 * Systems started so far, for a recording to count what a block's effects started (RandomBlockSamples); the
+	 * client thread only
+	 */
+	public static int systemsAdded() {
+		return systemsAdded;
+	}
+
+	/**
+	 * Calls {@code consumer} with each system running, for the diagnostics overlay's EFFECTS page; none while not
+	 * connected. On the client thread.
+	 */
+	public static void forEachSystem(@Nonnull final Consumer<ParticleSystem> consumer) {
+		final ParticleSystemHandler handler = _instance;
+		if (handler != null)
+			handler.systems.values().forEach(consumer);
 	}
 
 }

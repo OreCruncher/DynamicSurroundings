@@ -38,7 +38,7 @@ public class BackgroundMute {
 	@SubscribeEvent
 	public static void clientTick(final TickEvent.ClientTickEvent event) {
 		// Make sure that the display is created. OpenEye says that sometimes it isn't.
-		if (ModOptions.sound.muteWhenBackground && Display.isCreated()) {
+		if (ModOptions.soundSystem.muteWhenBackground && Display.isCreated()) {
 			final boolean active = Display.isActive();
 			final boolean muted = SoundEngine.instance().isMuted();
 			if (active && muted) {

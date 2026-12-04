@@ -22,12 +22,16 @@
  */
 
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/RainMix.java @ 283d004e67
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/StormSounds.java @ d7ca43d0fa
+
 package org.orecruncher.dsurround.client.weather;
 
 import javax.annotation.Nullable;
 
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.MathHelper;
+
+import org.orecruncher.dsurround.lib.mc.Mth;
 
 /**
  * How one rain sound is played, from the 26.x line's (its RainMix and StormSounds): the mod's calm rain, louder as the
@@ -136,7 +140,7 @@ public final class RainMix {
 	 * The calm rain's volume at a storm's strength, as a share of vanilla's
 	 */
 	static float calmShare(final float rainLevel) {
-		final float t = MathHelper.clamp(rainLevel, 0F, 1F);
+		final float t = Mth.clamp(rainLevel, 0F, 1F);
 		return QUIETEST + (1F - QUIETEST) * t;
 	}
 
@@ -163,7 +167,7 @@ public final class RainMix {
 	}
 
 	private static float smoothStep(final float from, final float to, final float x) {
-		final float t = MathHelper.clamp((x - from) / (to - from), 0F, 1F);
+		final float t = Mth.clamp((x - from) / (to - from), 0F, 1F);
 		return t * t * (3F - 2F * t);
 	}
 }

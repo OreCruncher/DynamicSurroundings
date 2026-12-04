@@ -27,6 +27,7 @@ package org.orecruncher.dsurround.client.sound;
 import java.util.Random;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
 import org.orecruncher.lib.random.XorShiftRandom;
@@ -55,6 +56,10 @@ public class SoundInstance extends PositionedSound implements ISoundInstance {
 	protected float volumeThrottle = 1.0F;
 	protected SoundState state = SoundState.NONE;
 	protected boolean canQueue;
+
+	// The category volume the mod put it in as it played it (its footsteps), else none: VolumeCategories looks it up
+	@Nullable
+	protected VolumeCategory volumeCategory;
 
 	SoundInstance(@Nonnull final SoundEvent event, @Nonnull final SoundCategory cat) {
 		this(event.getSoundName(), cat);
@@ -196,6 +201,15 @@ public class SoundInstance extends PositionedSound implements ISoundInstance {
 
 	public static AttenuationType noAttenuation() {
 		return ModEnvironment.SoundPhysics.isLoaded() ? AttenuationType.LINEAR : AttenuationType.NONE;
+	}
+
+	@Nullable
+	public VolumeCategory getVolumeCategory() {
+		return this.volumeCategory;
+	}
+
+	public void setVolumeCategory(@Nullable final VolumeCategory category) {
+		this.volumeCategory = category;
 	}
 
 }

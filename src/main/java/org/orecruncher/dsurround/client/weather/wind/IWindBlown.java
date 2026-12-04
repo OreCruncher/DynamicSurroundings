@@ -26,6 +26,7 @@ package org.orecruncher.dsurround.client.weather.wind;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.runtime.weather.Shelter;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
@@ -52,7 +53,7 @@ public interface IWindBlown {
 	 */
 	static void blow(@Nonnull final Particle particle, @Nonnull final World world, final double x, final double y,
 			final double z) {
-		if (!ModOptions.effects.windBlowsParticles || !Minecraft.getMinecraft().isCallingFromMinecraftThread())
+		if (!ModOptions.particleTweaks.windBlowsParticles || !Minecraft.getMinecraft().isCallingFromMinecraftThread())
 			return;
 		final float exposure = Shelter.exposure(world, new BlockPos(x, y, z));
 		if (exposure > 0F)

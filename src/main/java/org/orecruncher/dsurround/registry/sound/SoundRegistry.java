@@ -23,6 +23,9 @@
 
 package org.orecruncher.dsurround.registry.sound;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -33,16 +36,22 @@ import javax.annotation.Nullable;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.ModOptions.Trace;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.client.sound.ConfigSoundInstance;
+import org.orecruncher.dsurround.client.sound.FootstepSounds;
 import org.orecruncher.dsurround.client.sound.SoundBuilder;
 import org.orecruncher.dsurround.client.sound.SoundConfigProcessor;
 import org.orecruncher.dsurround.client.sound.SoundEngine;
 import org.orecruncher.dsurround.client.sound.Sounds;
+import org.orecruncher.dsurround.client.sound.VolumeCategories;
+import org.orecruncher.dsurround.client.sound.VolumeCategory;
+import org.orecruncher.dsurround.config.IndividualSoundConfigEntry;
+import org.orecruncher.dsurround.config.SoundAction;
 import org.orecruncher.dsurround.registry.Registry;
+import org.orecruncher.dsurround.lib.RuleGuard;
 import org.orecruncher.dsurround.registry.config.ModConfiguration;
 import org.orecruncher.lib.compat.PositionedSoundUtil;
-import org.orecruncher.lib.math.MathStuff;
 
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -64,8 +73,8 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public final class SoundRegistry extends Registry {
 
 	// Mod added categories
-	public static final SoundCategory FOOTSTEPS = SoundCategory.valueOf("DS_FOOTSTEPS");
-	public static final SoundCategory BIOME = SoundCategory.valueOf("DS_BIOME");
+
+	private static final ResourceLocation THUNDER = new ResourceLocation("minecraft:entity.lightning.thunder");
 
 	public static final float MIN_SOUNDFACTOR = 0F;
 	public static final float MAX_SOUNDFACTOR = 4F;
@@ -76,7 +85,9 @@ public final class SoundRegistry extends Registry {
 	private final Object2FloatOpenHashMap<ResourceLocation> volumeControl = new Object2FloatOpenHashMap<>(32);
 	private final Map<ResourceLocation, SoundMetadata> soundMetadata = new Object2ObjectOpenHashMap<>();
 	private final Map<ResourceLocation, SoundEvent> myRegistry = new Object2ObjectOpenHashMap<>();
-	private final Object2ObjectOpenHashMap<ResourceLocation, SoundEvent> replacements = new Object2ObjectOpenHashMap<>();
+	private final SoundMappings soundMappings = new SoundMappings();
+	// The sound factories, for what plays one as it goes (the world actors); a later config's replaces
+	private final Map<ResourceLocation, SoundFactory> soundFactories = new Object2ObjectOpenHashMap<>();
 
 	public SoundRegistry() {
 		super("Sound Registry");
@@ -90,39 +101,23 @@ public final class SoundRegistry extends Registry {
 		this.volumeControl.clear();
 		this.soundMetadata.clear();
 		this.myRegistry.clear();
-		this.replacements.clear();
+		this.soundMappings.clear();
+		this.soundFactories.clear();
 
 		bakeSoundRegistry();
 
-		for (final String line : ModOptions.sound.soundSettings) {
-			final String[] parts = line.split(" ");
-			if (parts.length < 2) {
-				ModBase.log().warn("Missing tokens in sound settings? (%s)", line);
-			} else {
-				final ResourceLocation res = new ResourceLocation(parts[0]);
-				for (int i = 1; i < parts.length; i++) {
-					if ("cull".compareToIgnoreCase(parts[i]) == 0) {
-						this.soundCull.put(res, -ModOptions.sound.soundCullingThreshold);
-					} else if ("block".compareToIgnoreCase(parts[i]) == 0) {
-						this.blockedSounds.add(res);
-					} else {
-						try {
-							final int volume = Integer.parseInt(parts[i]);
-							this.volumeControl.put(res,
-									MathStuff.clamp(volume / 100F, MIN_SOUNDFACTOR, MAX_SOUNDFACTOR));
-						} catch (final Throwable t) {
-							ModBase.log().warn("Unrecognized token %s (%s)", parts[i], line);
-						}
-					}
-				}
-			}
-		}
-
-		final ResourceLocation bowLooseResource = new ResourceLocation(ModInfo.MOD_ID, "bow.loose");
-		if (!isSoundBlocked(bowLooseResource)) {
-			final SoundEvent bowLoose = getSound(bowLooseResource);
-			this.replacements.put(new ResourceLocation("minecraft:entity.arrow.shoot"), bowLoose);
-			this.replacements.put(new ResourceLocation("minecraft:entity.skeleton.shoot"), bowLoose);
+		for (final String line : ModOptions.soundOptions.soundSettings) {
+			final IndividualSoundConfigEntry entry = IndividualSoundConfigEntry.parse(line,
+					problem -> ModBase.log().warn("%s", problem));
+			if (entry == null)
+				continue;
+			final ResourceLocation res = entry.soundEventId;
+			if (entry.action == SoundAction.CULL)
+				this.soundCull.put(res, -ModOptions.soundSystem.cullInterval);
+			else if (entry.action == SoundAction.BLOCK)
+				this.blockedSounds.add(res);
+			if (entry.volumeScale != IndividualSoundConfigEntry.DEFAULT_VOLUME)
+				this.volumeControl.put(res, entry.volumeScale / 100F);
 		}
 
 	}
@@ -137,11 +132,50 @@ public final class SoundRegistry extends Registry {
 				)
 		);
 		//@formatter:on
+
+		RuleGuard.forEach(cfg.soundMappings, this.soundMappings::add,
+				(m, t) -> ModBase.log().warn("Skipping sound mapping for %s in %s: %s", m.soundEvent, cfg.source,
+						t.getMessage()));
+
+		RuleGuard.forEach(cfg.soundFactories.entrySet(), e -> {
+			final ResourceLocation location = new ResourceLocation(e.getKey());
+			this.soundFactories.put(location, new SoundFactory(location, e.getValue()));
+		}, (e, t) -> ModBase.log().warn("Skipping sound factory %s in %s: %s", e.getKey(), cfg.source, t.getMessage()));
+	}
+
+	/**
+	 * A sound factory by its location (sound_factories.json), or null if there is none
+	 */
+	@Nullable
+	public SoundFactory getSoundFactory(@Nonnull final ResourceLocation location) {
+		return this.soundFactories.get(location);
 	}
 
 	@Override
 	protected void complete() {
+		// A mapping to a sound the game doesn't have would play nothing in place of the sound
+		final List<ResourceLocation> missing = new ArrayList<>();
+		this.soundMappings.all().forEach((event, sound) -> {
+			if (!this.myRegistry.containsKey(sound)) {
+				ModBase.log().warn("[%s] Sound mapping for %s names sound %s, which isn't registered; not mapped",
+						getName(), event, sound);
+				missing.add(event);
+			}
+		});
+		missing.forEach(this.soundMappings::remove);
+
+		// The category volumes: the sounds the metadata tags, and every block's step sound for the footsteps
+		final Map<ResourceLocation, VolumeCategory> tagged = new HashMap<>();
+		this.soundMetadata.forEach((sound, meta) -> {
+			if (meta.getVolumeCategory() != null)
+				tagged.put(sound, meta.getVolumeCategory());
+		});
+		VolumeCategories.rebuild(tagged);
+		FootstepSounds.rebuild(tagged.entrySet().stream().filter(e -> e.getValue() == VolumeCategory.FOOTSTEPS)
+				.map(Map.Entry::getKey).collect(Collectors.toList()));
+
 		ModBase.log().info("[%s] %d sound events in private registry", getName(), this.myRegistry.size());
+		ModBase.log().info("[%s] %d sound mappings", getName(), this.soundMappings.size());
 	}
 
 	private void bakeSoundRegistry() {
@@ -192,8 +226,43 @@ public final class SoundRegistry extends Registry {
 		return resource != null  ? this.soundMetadata.get(resource) : null;
 	}
 
+	/**
+	 * The category a sound plays in: its metadata's (the mod's sounds, and those a config gives metadata), else
+	 * worked out from its id. Ported from the 26.x line's SoundLibrary.getSoundCategory.
+	 */
+	@Nonnull
+	public SoundCategory getSoundCategory(@Nonnull final ResourceLocation sound) {
+		final SoundMetadata metadata = this.soundMetadata.get(sound);
+		return metadata != null ? metadata.getCategory() : estimateCategory(sound);
+	}
+
+	/**
+	 * A sound's likely category from its id, for a sound with no metadata. The 26.x line's, with 1.12.2's record
+	 * sounds (record.cat) on the Jukebox/Note Blocks slider.
+	 */
+	@Nonnull
+	public static SoundCategory estimateCategory(@Nonnull final ResourceLocation sound) {
+		final String path = sound.getResourcePath();
+		if (path.startsWith("music"))
+			return SoundCategory.MUSIC;
+		if (path.startsWith("record"))
+			return SoundCategory.RECORDS;
+		if (path.startsWith("footsteps."))
+			return SoundCategory.PLAYERS;
+		if (path.startsWith("block"))
+			return SoundCategory.BLOCKS;
+		if (path.startsWith("entity") && path.endsWith("step"))
+			return SoundCategory.NEUTRAL;
+		if (path.startsWith("entity"))
+			return SoundCategory.HOSTILE;
+		if (path.startsWith("weather"))
+			return SoundCategory.WEATHER;
+		// Including "ambient" sounds
+		return SoundCategory.AMBIENT;
+	}
+
 	private boolean isSoundCulledLogical(@Nonnull final ResourceLocation res) {
-		if (ModOptions.sound.soundCullingThreshold > 0) {
+		if (ModOptions.soundSystem.cullInterval > 0) {
 			// Get the last time the sound was seen
 			if (this.soundCull.containsKey(res)) {
 				final int lastOccurance = this.soundCull.getInt(res);
@@ -201,7 +270,7 @@ public final class SoundRegistry extends Registry {
 				// The tick counter starts over each connect, so a time ahead of it is from
 				// an earlier session
 				final int elapsed = currentTick - lastOccurance;
-				if (elapsed >= 0 && elapsed < ModOptions.sound.soundCullingThreshold) {
+				if (elapsed >= 0 && elapsed < ModOptions.soundSystem.cullInterval) {
 					return true;
 				} else {
 					// Set when it happened and fall through for remapping and stuff
@@ -231,27 +300,28 @@ public final class SoundRegistry extends Registry {
 			return;
 		}
 
-		// If it is Minecraft thunder handle the sound remapping to Dynamic Surroundings
-		// thunder and set the appropriate volume.
-		if ("entity.lightning.thunder".equals(e.getName())) {
-			final ResourceLocation thunderSound = Sounds.THUNDER.getSound().getSoundName();
-			if (!isSoundBlocked(thunderSound)) {
-				final PositionedSound sound = (PositionedSound) theSound;
-				if (PositionedSoundUtil.getVolume(sound) > 16) {
-					final BlockPos pos = new BlockPos(sound.getXPosF(), sound.getYPosF(), sound.getZPosF());
-					final ISound newSound = Sounds.THUNDER.createSoundAt(pos).setVolume(ModOptions.sound.thunderVolume);
-					e.setResultSound(newSound);
-				}
-				return;
+		// Check to see if the sound is mapped to another. Thunder has its own switch, as the 26.x line's
+		if (!(THUNDER.equals(soundResource) ? ModOptions.soundOptions.replaceThunderSounds : ModOptions.soundOptions.remapSounds))
+			return;
+		final ResourceLocation mapped = this.soundMappings.get(soundResource);
+		// A sound blocked in the sound settings isn't played in place of another: the original plays
+		if (mapped == null || isSoundBlocked(mapped) || !(theSound instanceof PositionedSound))
+			return;
+		final PositionedSound sound = (PositionedSound) theSound;
+
+		if (mapped.equals(Sounds.THUNDER.getSound().getSoundName())) {
+			// Our thunder at the Thunder Volume option's volume, for thunder heard from afar (vanilla's lightning
+			// plays it at 10000); quieter thunder is left alone
+			if (PositionedSoundUtil.getVolume(sound) > 16) {
+				final BlockPos pos = new BlockPos(sound.getXPosF(), sound.getYPosF(), sound.getZPosF());
+				e.setResultSound(Sounds.THUNDER.createSoundAt(pos).setVolume(ModOptions.soundOptions.thunderVolume));
+				ModBase.log().debug(Trace.SOUND_PLAY, "Sound mapping: %s played as %s", soundResource, mapped);
 			}
+			return;
 		}
 
-		// Check to see if the sound is going to be replaced with another sound
-		if (theSound instanceof PositionedSound) {
-			final SoundEvent rep = this.replacements.get(soundResource);
-			if (rep != null) {
-				e.setResultSound(SoundBuilder.builder(rep).from((PositionedSound) theSound).build());
-			}
-		}
+		// In the place of the sound it replaces: its position, volume, pitch and category
+		e.setResultSound(SoundBuilder.builder(getSound(mapped)).from(sound).build());
+		ModBase.log().debug(Trace.SOUND_PLAY, "Sound mapping: %s played as %s", soundResource, mapped);
 	}
 }

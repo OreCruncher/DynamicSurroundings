@@ -1,0 +1,15 @@
+// Converted from data/iceandfire.json by scripts/convert-configs.py
+[
+	{
+		"blocks": [
+			"iceandfire:pixie_house"
+		],
+		"effects": [
+			{
+				"effect": "firefly",
+				"conditions": "weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || biome.isCold || biome.isSnowy)",
+				"chance": 30
+			}
+		]
+	}
+]

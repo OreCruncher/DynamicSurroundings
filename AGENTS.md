@@ -6,16 +6,22 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 
 ## Build
 - RetroFuturaGradle 2.0.3 on Gradle 9.7 (from CleanroomMC's TemplateDevEnv, MIT; its notice is at the top of
-  `build.gradle` and `settings.gradle`). RFG is compiled for Java 25, so **Gradle runs on JDK 25**; the mod compiles
-  and runs on a Java 8 toolchain, which Gradle finds or downloads (foojay).
-  Git Bash: `JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-25.0.4.101-hotspot" ./gradlew build`
+  `build.gradle` and `settings.gradle`). RFG is compiled for Java 25, so **Gradle runs on JDK 25**; the mod runs (and
+  its tests run) on a Java 8 toolchain, and compiles with JDK 17 at `--release 8`, both found or downloaded by Gradle
+  (foojay). Git Bash: `JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-25.0.4.101-hotspot" ./gradlew build`
+- Newer syntax on Java 8 (Jabel 1.0.0, a javac plugin): `var`, switch expressions, text blocks and `instanceof`
+  patterns compile to Java 8 bytecode, so code from the 26.x line keeps them; records don't (Jabel can't), nor any
+  API past Java 8 (`--release 8` checks every call against Java 8's). `--release 8` is Java 8's API as first
+  published, without `jdk.jfr` (8u262), which comes from the Java 8 toolchain's `jre/lib/jfr.jar`. RFG's compiles of
+  Minecraft are left as they were. `ModernSyntaxTests` uses each form and checks the tests run on Java 8. Checked
+  2026-12-02: every class is version 52, and the refmap is the same as 4.0.1's.
 - Jar: `build/libs/dynamicsurroundings-forge-1.12.2-<version>.jar` (the `-dev` jar is not for players).
 - `runClient`: dev client (`run/`). `runObfClient`: the release jar from `run/obfuscated/mods`, beside the dev runs'
   Mixin provider (below), as a player installs it; use it to check anything about the jar or its manifest.
   `-PobfMods=<folder>` adds that folder's jars to its mods folder (`prepareObfModsFolder` syncs it before each run,
   taking out anything put there by hand). Try a mod that bundles its own Mixin this way, not with `-PbiomeMods`: on the
   dev class path its jar came before MixinBooter, its old Mixin was the one loaded, ours didn't apply, and the game
-  crashed (`SoundCategory.DS_FOOTSTEPS`); in a mods folder, sorted by name, the provider's comes first and both work
+  crashed (`SoundCategory.DS_FOOTSTEPS`, an enum constant DS no longer adds); in a mods folder, sorted by name, the provider's comes first and both work
   (SRParasites 1.10.9, with MixinBooter then).
 - Tests: `./gradlew test` (JUnit 5, `src/test`), plain unit tests with no game running (`ScanJobTests` checks the
   sphere scanner's jobs visit each block once). Minecraft's classes are on the class path, but nothing is bootstrapped;
@@ -38,12 +44,46 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Optional mods are `compileOnly` (deobfuscated with `rfg.deobf`); OreLib, required, is on the runtime class path.
   CurseMaven ids are in `gradle.properties`.
 - OreLib (https://github.com/OreCruncher/OreLib, the author's own library; clone in `C:\repos\OreLib`, its own
-  `AGENTS.md`): DS 4.0.0 requires 3.6.0.2 (`orelib_version`), from CurseForge (`orelib_file` 9955022). For an OreLib
+  `AGENTS.md`): DS 4.0.0 required 3.6.0.2; 4.1.0 requires 3.7.0 (`orelib_version`, the script engine), not released
+  yet (`orelib_file` empty; CI's `ORELIB_REF` is its branch, `OreCruncher/1.12.2-3.7.0`). For an OreLib
   not released yet, empty `orelib_file`: the build then uses the jar built in the checkout beside this one
   (`../OreLib/build/libs`; build it there first) and fails saying so if it's missing, and CI builds `ORELIB_REF`'s
   branch beside it. `-Porelib_jar=<path to an OreLib release jar>` picks another jar. `runObfClient` gets a local jar
-  copied into its mods folder (`copyOrelibToObfMods`).
+  copied into its mods folder (`copyOrelibToObfMods`). A local jar goes through `rfg.deobf`, which Gradle caches under a hash of
+  the jar: each OreLib rebuild gives a new path, so reload the Gradle project in IntelliJ after one (until then it
+  reads the old jar, and OreLib's new classes show as unresolved while Gradle builds).
 - Quitting a client from a script: `CloseMainWindow` doesn't reach the LWJGL 2 window; stop the process you launched.
+
+## Options (ModOptions)
+- `ModOptions` is read by OreLib's `ConfigProcessor` into a Forge `.cfg`: nested `@Category` classes are categories
+  and subcategories (`commands./ds`). Since OreLib 3.7.0 an option can be an enum, saved as the constant's name in lower
+  case with the names as its choices (the config screen cycles through them): the ripple and footprint styles, the
+  aurora's style and cinematic quality, the ground fog quality. Configs written before keep their choice (an ordinal
+  saved by an int option is read as one). Renaming a constant changes what is saved: a config with the old name gets
+  the default. An option moved or renamed takes `@MovedFrom` (old name, old category), so a config keeps its value.
+  The enums are types of `ModOptions` fields, which a dedicated server reads too: never `@SideOnly`.
+- Grouped as the 26.x line's `Configuration` (26.3): the classes take its group names (`generalOptions`,
+  `soundSystem`, `soundOptions`, `footstepAccents`, `blockEffects`, `waterfallOptions`, `fireflyOptions`,
+  `entityEffects`, `particleTweaks`, `weatherOptions` with `storms` and `precipitation`, `fogOptions`, `auroraOptions`
+  with `classic` and `cinematic`, `diagnostics`), and the fields its names where it has the same option
+  (`weatherOptions.precipitation.gpuDrops`); this line's own keep theirs, beside `speechBubbles`, `commands` and
+  `profiles`. The config file's categories are short (`blockeffects`, `weather.storms`); the config screen lists them
+  in 26.x's order (`DynSurroundConfigGui`). Every moved option has `@MovedFrom` its old category, and
+  `ModOptionsLayoutTests` reads each option of the old layout (`options/layout-before-groups.txt`) through the move.
+  The options kept their language keys (`LANG_RAIN + ".ParticleWeather"`), so the translations still find them; the
+  new categories' names are in `en_us` only. Option paths written as text follow the classes: the bench scenarios'
+  settings and `ShaderPackFeature`'s switches (`ShaderPackFeature.field`, nested groups as nested classes).
+- The config screen is one list whose categories fold open in place, as 26.x's (Cloth Config) does
+  (`client/gui/TreeConfigEntries`): `DynSurroundConfigGui` lays its elements out flat, a header then the options
+  then the subcategories, so Forge makes each option's own row; the list shows the rows of open sections only,
+  while saving, undo and defaults go through every row. A header's undo and reset act on its whole section. Option
+  labels are indented by their section's depth (the list draws them); the controls stay in one column. Its
+  own layout fits the longest label of all the options (Forge's centered one ran off the left edge). Options and
+  subcategories are in the class's order (OreLib 3.7.0); a config written before keeps the order of its sections.
+  The individual sound settings stay a screen of their own. 26.x's colors (its `ColorPalette`): groups goldenrod,
+  options wheat, and its tooltips (`ConfigTooltip`: the description in seashell, the default in tan, the range in
+  cornflower blue, a restart in red), drawn by the list, as Forge colors a line only with the chat colors; Forge's
+  own label and tooltip are turned off on each row by reflection (`ListEntryBase`'s `drawLabel`, `toolTip`).
 
 ## Mixin
 - Mixin is neither bundled nor tied to one mod: the player brings it with any mod that provides it (FermiumBooter,
@@ -70,6 +110,52 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   classes are all there by the main menu (`GuiScreenOptionsSounds` waits for its screen). The log has `Added mixin
   config mixins.dsurround.json`; MixinBooter also lists each mixin in `logs/mixinbooter.log`.
 
+## Following the 26.x line (scripts/port-status.py)
+- A file that follows one of the 26.x line's says which, and as of what, on a line of its own (in Java just above
+  `package`): `// 26.x source: common/src/main/java/.../runtime/weather/Wind.java @ 4924dfd187` (one line for each
+  file it follows; `#` in a script). The commit is the 26.x version ours matches: changes there after it haven't been
+  looked at. 143 files have one (code, tests, shaders, `port-cinematic-shader.py`), stamped 2026-12-02.
+- `python scripts/port-status.py report [--diff] [FILE...]` lists the files whose 26.x source's code has changed since
+  (comment-only commits, such as 26.x's license headers, left out), with the commits, on 26.x's `main` (released) and
+  its newest `OreCruncher/26.*` branch (in the works); `--diff` adds the diffs. The 26.x checkout is
+  `../DynamicSurroundingsFabric` (`--repo`).
+- Bring a change over, then `stamp FILE SOURCE --at <ref>` to move the marker up to it; a new port gets
+  `stamp FILE <26.x path or file name>`, which takes the 26.x version most like ours (`list` shows how alike).
+  Where ours is an adaptation (alike under 0.2) it takes the version there was when ours came over instead (the first
+  commit with "the 26.x line" in the file), so the report may list changes it already has: look, and stamp `--at`.
+- 26.x's history has 1.21.1's releases squashed into it (its `main`'s first parents up to the 26.2 merge, tagged
+  `1.21.1-*`): the script leaves them out, or a 1.21.1 version of a file passed for 26.x's.
+- `python scripts/port-conform.py FILE...` brings ported files into 26.x's layout and form, a feature at a time: its
+  package (our class name kept; references fixed), an SPDX header as 26.x's files have, naming this repository
+  (`// Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings`), four spaces, IntelliJ's import
+  order, and 26.x's
+  line as written wherever ours says the same (spacing, `final`, `var` for a declared type). Lines that say something
+  else stay ours. Then compare the classes' bytecode before and after (a `var` can narrow a type, `final` shows in a
+  field's flags); constants no longer folded where a local lost its `final` are the only difference expected, and an
+  access widened where a feature's files now sit in two packages. Done for the wind (2026-12-02: its diff lines
+  against 26.x 3021 to 749; main classes byte for byte the same) and the frost (3845 to 1602; `FrostRenderer.draw`
+  public for `processing/WindowFrost`, and its range squared no longer folded) and the particle weather (11579 to
+  4181; `DropRenderer`, its `Quads` and `View`, and `GpuDrops` public, as 26.x's renderer is, for
+  `processing/ParticleWeather`), the window streaks (2912 to 1851; `WindowRain` stays in `effects/precipitation`) and
+  the profiling (8476 to 5599; in place, `lib/profiling` kept apart from the mod's `profiling`; in `Redaction` a `var`
+  made a local an `ArrayList`, its `List` calls the same methods), the fireflies (2423 to 1190; the bytecode all the
+  same) and the aurora (3812 to 2696; the same). Compare nested classes (`Name$Inner`) too. A file that has to stay out of its source's package says why on a line
+  beside its marker, `// 26.x package: not followed (<why>)`, and the script leaves it there: where it works on
+  another class's package-private parts that 26.x keeps package-private, rather than opening them up. Where 26.x's
+  own class is public (its renderer), widening ours matches it. Run it again after
+  editing a conformed file: a conformed file (SPDX header) keeps 26.x's form, the rest the repository's (tabs, long
+  header). Only files a change conforms get the SPDX header, not the whole repository at once, so a pull request
+  doesn't touch every file; a file changed for something else (an import a move renamed) keeps its long header.
+- Ported code uses 26.x's names, so its bodies read as 26.x's: `lib/mc/Mth` and `lib/mc/RandomSource` are newer
+  Minecraft's (`Mth`'s answers are 26.x's, its sine table looked up as 26.x does; `RandomSource.create(seed)` is a
+  `java.util.Random`, the generator and number-making of 26.x's `LegacyRandomSource`, so a seeded test sees 26.x's
+  numbers; `RandomSource.of(random)` takes 1.12.2's own), and `lib/random` (`Randomizer`, `IRandomizer`, `Mixers`)
+  is 26.x's, in the same package, over OreLib's `XorShiftRandom`. A port takes `Mth.TWO_PI`, `Mth.lerp`,
+  `Mixers.splitMix64` as 26.x does, not copies of its own; `Randomizer.forThisThread()` for a loop on the client
+  thread, `Randomizer.current()` to keep. The scanners (`SphereScanner` and the random block scanners) still take
+  1.12.2's `Random`, from the scanner classes 26.x doesn't have. `port-status.py` still sets `MathHelper`/`Mth` and
+  `Random`/`RandomSource` aside, for files not moved over.
+
 ## Profiling (/dsprofile)
 - `/dsprofile [general|aurora|weather] [10-600 seconds]` (client command, two minutes by default) records the game with
   Java Flight Recorder into `config/dsurround/profiles/dsurround-<scene>-<time>.zip` (the `.jfr` and a short summary,
@@ -81,12 +167,51 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   doesn't, and the command then says so. Nothing touches `jdk.jfr` until `JfrSupport.isAvailable()` says it is there.
 - `lib/profiling` is the generic part, with nothing from the mod in it (the recorder `FlightRecording`, `Redaction`,
   `ProfileFiles`, `RenderTimer` with `ARB_timer_query` GPU timestamps); `profiling` is the mod's (events, `Profiler`,
-  `ProfileSources`, `ProfileSummary`, scenes). Privacy: only `FlightRecording.ALLOWED` and the mod's events are
+  `ProfileSources`, `ProfileSummary`, scenes). The split is kept where 26.x's layout differs (its `ProfileRecording`
+  and `Redaction` are in `profiling`, `RenderTimer` and `RenderTimers` in `effects`, `TimerEMA` in `lib/math`): those
+  files say so beside their markers (`// 26.x package: not followed`), and are in 26.x's form otherwise. Privacy: only `FlightRecording.ALLOWED` and the mod's events are
   recorded; Java 8 can't write a recording again without some events, so one that holds any other (another recording
   running at the same time) is deleted, not kept; then the player's folders are redacted.
 - Render timers: `RenderTimers.add(new RenderTimer(name))` beside what it times, `begin()`/`end()` around the drawing
-  (the aurora, weather, speech bubbles, each particle collection; rain splashes per tick, CPU only). Handler ticks come
-  from `EffectManager`'s loop, frames from Forge's render tick (`FrameTimes`).
+  (the aurora, each style apart, weather, speech bubbles, each particle collection; rain splashes per tick, CPU only).
+  A timer named `- Part` right after another is its part (`RenderWeather`'s `- Field`, per tick, `- Drops`,
+  `- Drops on the GPU`, `- Sheets`; the ground fog's passes): add it in the same place, or the summary takes it for
+  the part of whatever was added before it. Handler ticks come from `EffectManager`'s loop, frames from Forge's render
+  tick (`FrameTimes`).
+- The rest of 26.3's mod events, with its names and fields (`ProfileSources` is the table; `ProfilingSamplesTests`
+  holds every `*Event` class to a row): `Feature` (each `FeatureConflict` and `ShaderPackFeature`, and each option of
+  `ModOptions` and the profiles but text ones, with whether it is at its default; the summary's "Standing aside:" and
+  "Changed:"), `Particles` (each of the mod's particle classes and all others, ticked and drawn, timed by
+  `MixinParticleManager` only while recording, its hooks optional), `Aurora` (the classic one's shape and screen
+  coverage, `AuroraCoverage`), `RandomBlockSamples` (what both random samplers found by distance) and `BlockQueries`
+  (the always-on scan and the random samplers a block, the season provider's questions: the summary's "Queries";
+  26.x's sound traces and level oracle lookups have no counterpart, so stay 0). Not 26.x's `RealisticAurora` and
+  `EnhancedSounds` (no such features here). Each sampler uses nothing from `jdk.jfr` and costs nothing while nothing
+  records.
+- While a profile waits and records, `ProfileOverlay` shows the time left at the top of the screen (`Profiler.state()`,
+  `secondsLeft()`), and under it a bench run's caption (`Profiler.setCaption`, through the warm-up too).
+
+## Diagnostics overlay
+- From the 26.x line (`gui/overlay`): the mod's own overlay, not the game's F3 screen (nothing of the mod's is on F3
+  any more). The Diagnostics Overlay key (unbound) cycles off, debug, biome, effects; hidden while F3 or F1 is up.
+  Lines are collected once a client tick, only while it shows. Neither needs debug logging (it did, with a restart).
+- Debug: `CollectDiagnosticsEvent` (`eventing`, a Forge event, a new one each tick) gathers lines by section
+  (Header, Environment, Systems, Particles, Emitters, Sounds down the left; Timers, Render, Survey, Misc, HeldItem,
+  BlockView, FluidView, EntityView down the right), each section in its color and every line in it unless it has its
+  own (RGB, `ColorPalette`; `DiagnosticsLayout`, tested). A handler or effect adds its lines with
+  `@SubscribeEvent ... (CollectDiagnosticsEvent event)` and `event.add(Section.Systems, text)`. The overlay's
+  plugins (`gui/overlay/plugins`): `ClientProfilerPlugin` (FPS, frame, client tick, TPS), `RuntimeDiagnosticsPlugin`
+  (the date, the environment scripts, bad scripts, the battle scanner), `RenderTimersPlugin`,
+  `SoundEngineDiagnosticsPlugin` (muted game categories and category volumes, the sounds playing), `ViewerPlugin`
+  (the held item; the block and fluid within 20 blocks and the entity under the crosshair, with their acoustics,
+  effects, sounds, tags and ore dictionary names: the old carrot-on-a-stick inspection panel's, which is gone) and
+  `ServerStatsPlugin` (the server's stats, Report Server Stats, this line's own). `EffectManager` adds the handlers'
+  timers, those added with `EffectManager.addTimer` (work outside the handlers' ticks) and the mod's impact.
+- Biome: the biome the player's sounds come from (and the one stood in, when a fake one), its traits and fog, its
+  sounds by type (green where their conditions hold now) and the config comments that matched it.
+- Effects: the particle systems running (`ParticleSystemHandler.forEachSystem`: waterfalls, steps, jets) boxed in the
+  world in their kind's color, labeled within 24 blocks (`ParticleSystem.getDiagnosticName`, `getDiagnosticColor`,
+  `describe`), drawn by `EffectSystemsRenderer` at `RenderWorldLastEvent` (26.x's are gizmos), with a legend.
 
 ## Bench (runClientBench)
 - `./gradlew runClientBench -Pscenario=scripts/bench/weather.json` runs a scenario unattended in `run-bench` (its own
@@ -97,32 +222,34 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - `org.orecruncher.dsurround.bench` is development only, started by reflection from `profiling/BenchHook`. RFG's dev
   runs load the `jar` task's output (the -dev jar), so the package is left out of the jar only when no run task is
   asked for, and `checkReleaseJar` (part of `build`) fails a release jar holding it: build releases without a run task.
-- Settings are `ModOptions` paths (`aurora.maxBands`), set in memory on the Forge properties behind them and synced by
+- Settings are `ModOptions` paths (`auroraOptions.classic.maxBands`), set in memory on the Forge properties behind them and synced by
   `ConfigProcessor`; nothing is saved. Commands run "as the player" go through the real player (the bench world has
   cheats on), so `/ds` works; others through a sender that keeps their messages.
-- Turn the display's timeout off for a bench and back on after (it runs minutes with no input).
+- Turn the display's timeout off for a bench and back on after (it runs minutes with no input); `scripts/bench-chain.py`
+  (every measuring scenario, the 26.x line's) does both. `BENCHMARKS.md` holds the baselines.
 
 ## Auroras
-- Two styles (`aurora.auroraStyle`): classic (`client/aurora/Aurora`, `AuroraRenderer`, `shaders/aurora_classic.*`:
+- Two styles (`auroraOptions.style`): classic (`effects/aurora/Aurora`, `AuroraRenderer`, `shaders/aurora_classic.*`:
   curtains as quads, 0.012 ms of GPU at 1920x1080) and cinematic (`CinematicAurora*`, `AuroraNight`,
   `shaders/aurora_cinematic.*` and `aurora_composite.*`: a pass over the screen, 2.2 ms fast, 6.6 ms fancy), both ported
   from the 26.x line. Both are drawn after the world on the far plane, tested less-or-equal against the depth buffer,
-  so they show only where the sky is.
+  so they show only where the sky is. The ported classes are in `effects/aurora` as in 26.x; 1.12.2's own (the
+  `IAurora` styles `AuroraClassic` and `AuroraCinematic`, `AuroraFactory`, `AuroraLifeTracker`) stay in `client/aurora`.
 - `aurora_cinematic.frag` is made from the 26.x line's shader by `scripts/port-cinematic-shader.py` (GLSL 1.20,
   uniforms for its block; the near point at z -1, as 26.x has reverse-Z): change the script, not the shader, and run it
   again when 26.x's shader changes. Bench: `scripts/bench/aurora.json` (classic), `aurora-cinematic.json`.
 
 ## Particle weather
-- `rain.particleWeather` (on by default, as in the 26.x line): rain and snow as single drops and flakes, ported from the 26.x line
-  (`client/weather/particle`: `PrecipitationField`, `PrecipitationColumns`, `PackedDrops`, `Snowflakes`, `Wind`, with
-  their tests). Run from `RenderWeather`: ticked by the first frame of each client tick, drawn every frame; the dust is
+- `weatherOptions.precipitation.enableParticlePrecipitation` (on by default, as in the 26.x line): rain and snow as single drops and flakes, ported from the 26.x line
+  (`effects/precipitation`: `PrecipitationField`, `PrecipitationColumns`, `PackedDrops`, `Snowflakes`, with their tests;
+  `ParticleWeather` in `processing`, where 26.x's `PrecipitationHandler` is; the wind in `runtime/weather`). Run from `RenderWeather`: ticked by the first frame of each client tick (the drops' step on a thread of its own, started each tick and finished at the next, as 26.x's: on the client thread it was 0.5-0.6 ms a tick), drawn every frame; the dust is
   still the sheets of `StormRenderer` (`dustOnly`). Off under an OptiFine shader pack. The drops are blown by the scene's wind (below).
 - It came over off, as an experiment, and was turned on once the landings were in. A config written before keeps
   the value saved in it (Forge writes every option out), so players who had it off stay with the sheets.
 - Landings (`Landings`, from 26.3's): where a snowflake lands it leaves a fleck (`SnowFlecks`, tested) that lies flat
   as the flake it fell as, then shrinks and fades (30 to 70 ticks; 1024 at most), not on water, snow or magma. One the
   field says was blown in below its column's top is followed on (`RayWalk`, 8 blocks, 32 a tick with the rain's) to
-  what it hits: the side of a wall, leaves or a trunk, where it sticks (`rain.snowOnSides`), or the ground under
+  what it hits: the side of a wall, leaves or a trunk, where it sticks (`weatherOptions.precipitation.enableSnowOnSides`), or the ground under
   cover. A rain drop blown into a window starts a streak (`WindowRain.blownIntoWindow`). 26.3's splashes, smoke and
   damp spots aren't here (the splashes are still `StormSplashRenderer`'s). Drawn by `DropRenderer` on the CPU each
   frame, in GPU mode too, after the drops with the snow texture. Bench: `scripts/bench/snow-flecks.json` (Ice Plains, a
@@ -130,10 +257,11 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   remembered per world: a new scenario needs its own, or it runs where the old one was.
 
 ## Wind
-- `client/weather/wind`, ported from the 26.x line: `WindService` ticks the one `Wind` every client tick, particle
+- `runtime/weather` (26.x's package, `port-conform.py`; `IWindBlown`, a mixin's interface 26.x has no file for, is
+  still in `client/weather/wind`), ported from the 26.x line: `WindService` ticks the one `Wind` every client tick, particle
   weather or not (the storm's strength, harder in thunder and dust, its direction from the day; still air where the
   dimension has no weather), and publishes it through `SceneWind`; its line is on the diagnostics overlay.
-- Particles drift with it (`effects.windBlowsParticles`) as far as they are out in the weather (`Shelter.exposure`:
+- Particles drift with it (`particleTweaks.windBlowsParticles`) as far as they are out in the weather (`Shelter.exposure`:
   sky light, and a roof under the precipitation height; leaves, fences, walls, panes and ladders aren't roofs; the
   inside check, `CeilingCoverage`, takes the same roofs, `Shelter.isRoof`, as 26.x's does).
   `MixinParticle` adds the drift to a marked particle's move; `MixinParticleManager` marks vanilla smoke, large smoke,
@@ -151,7 +279,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   snowy open land; not the Nether, the End or the fake biomes) the wind loop while it blows. It is added once every
   rule is in: as the first rule in `mcp.json`, a later rule that starts a biome's sounds over (jungles, savannas,
   Traverse's, a pack's own) took it away.
-- Drawn by `GpuDrops` (`rain.particleWeatherOnGpu`, on): the drops uploaded to a vertex buffer once a tick, four vertices
+- Drawn by `GpuDrops` (`weatherOptions.precipitation.gpuDrops`, on): the drops uploaded to a vertex buffer once a tick, four vertices
   a drop, and `shaders/drops.vert` making each frame's quads (OpenGL 2.1: the 26.x line's texel buffers need 3.1), or
   without shaders by `DropRenderer` on the CPU, whose math the shader follows: change both. Vanilla turns particles
   with `ActiveRenderInfo`'s left (X, 0, Z) and up (YZ, XZ, XY); the other order shears the flakes.
@@ -159,7 +287,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   frame, the sheets 0.13, the CPU-built drops 0.32.
 
 ## Window frost
-- `client/weather/frost`, ported from the 26.x line (`rain.windowFrost`, on; needs shaders, off under an OptiFine
+- `effects/frost` (and `processing/WindowFrost`, where 26.x's `WindowFrostHandler` is), ported from the 26.x line
+  (`weatherOptions.enableWindowFrost`, on; needs shaders, off under an OptiFine
   shader pack): `FrostFaces` finds the outsides of glass, `FrostField` keeps them a section at a time near the player,
   `FrostConditions` says how much (cold, time of day, sun on the glass), `FrostTexture` makes the pattern at run time,
   `FrostRenderer` and `shaders/frost.*` draw it. `WindowFrost` runs it: ticked on the client tick, drawn from
@@ -173,12 +302,13 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   in Ice Plains at noon: as it comes, held at 100% and at 40%).
 
 ## Window streaks
-- `client/weather/streaks`, ported from the 26.x line (`rain.windowStreaks`, on): `RainOnWindows` (from 26.3's
+- `effects/precipitation`, ported from the 26.x line (`weatherOptions.precipitation.enableWindowStreaks`, on): `RainOnWindows` (from 26.3's
   `Landings.seedWindows`) starts drops on the windward side of windows near the camera, `WindowStreaks` runs them down
   the glass, dripping off the bottom edge as vanilla's dripping water. It needs no falling drops, so it runs with the
   sheets as well as particle weather; with particle weather, drops blown into a window start streaks too (above). `WindowRain` ticks and draws
-  them, untextured and without a shader, after the frost and before the rain.
-- `RayWalk` follows a line through collision boxes and fluid surfaces over an `IBlockAccess` (1.12.2's ray trace is on
+  them, untextured and without a shader, after the frost and before the rain; it follows 26.x's
+  `PrecipitationHandler` but stays beside `WindowStreaks`, whose arrays it reads (package-private, as in 26.x).
+- `lib/block/RayWalk` (26.x's place) follows a line through collision boxes and fluid surfaces over an `IBlockAccess` (1.12.2's ray trace is on
   `World` only, and tests use a fake). Bench: `scripts/bench/window-streaks.json` (a glass wall
   in a thunderstorm, `/dsweather wind speed 200` and `direction E`, with the sheets and with particle weather).
 
@@ -193,10 +323,10 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   item) or `#<tag>`; a name without a namespace is `dsurround:`. A `tags` section in a config file
   (`"effects/floor_squeaks": [...]`) adds to them, for players' external config files. `TagResolver` does the paths,
   files and resolving with no game in it (tested); `TagRegistry` (`RegistryManager.TAGS.is(BlockTags.X, state)`)
-  holds the block states; the log gives each tag's count, and the inspection overlay a block's tags.
-- Floor squeaks (`sound.enableFloorSqueaks`, `FloorSqueakAccent`, from the 26.x line): one step in ten on the
+  holds the block states; the log gives each tag's count, and the diagnostics overlay's block view a block's tags.
+- Floor squeaks (`footstepAccents.enableFloorSqueaks`, `FloorSqueakAccent`, from the 26.x line): one step in ten on the
   `floor_squeaks` tag (planks, wooden slabs and stairs) adds `floorsqueak`.
-- Wet steps (`sound.enablePuddleSound`, `WaterySurfaceAccent`, from the 26.x line, in place of the old rain splash):
+- Wet steps (`footstepAccents.enableWetSurfaceAccents`, `WaterySurfaceAccent`, from the 26.x line, in place of the old rain splash):
   a lily pad (`watery_step`) splashes, shallow water over the feet a thinned splash, and ground in the rain by how
   soaked it is (`client/weather/GroundWetness`: rain strength times `Shelter.exposure`, where the season says rain):
   `tracks_mud_when_wet` ground (grass, dirt) squelches (`_WETMUD`), hard ground a light slap (`_WETSLAP`: 1.12.2 has no
@@ -207,7 +337,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   loud as the step and not twice as loud, and heard further (16 blocks x the volume).
 
 ## Footsteps
-- `client/footsteps`: a `Generator` (`GeneratorQP` on four legs) per living entity within `effects.entityEffectRange`
+- `client/footsteps`: a `Generator` (`GeneratorQP` on four legs) per living entity within `entityEffects.entityEffectRange`
   (32), run from `FxHandler`'s `LivingUpdateEvent`, so inside the entity's own update: `EntityFootprintEffect` catches
   what it throws (a mod's block under the feet that can't answer), logs it once per entity type and turns that
   entity's footsteps off, where it crashed the game ("Ticking entity").
@@ -216,9 +346,13 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   more than 1.2 times its delay late, which any late tick did, and stalled while the entity rode or slept.
 - `FacadeHelper` scans every block for facade blocks once, as the footsteps registry completes (it ran at the first
   footstep of a session, a stall then).
+- A block state's acoustics are resolved the first time something steps on it (`BlockAcousticMap`'s cache, on the
+  client thread only). `FootstepsRegistry.postInit` resolved every state in the game to find those with none, which
+  only the debug log reports, a large part of the load in a big pack: it does so only with `diagnostics.enableDebugLogging`
+  (from roidrole's Tainted Forces Utils mixin for 3.6.x).
 
 ## Rain on surfaces
-- `rain.enableRainSurfaces` (on), ported from the 26.x line: each rain sound (`StormSplashRenderer.playSplashSound`, on
+- `weatherOptions.storms.enableRainSurfaces` (on), ported from the 26.x line: each rain sound (`StormSplashRenderer.playSplashSound`, on
   the block under the splash it picks) sounds like what it lands on. `client/weather/RainSurface` sorts the block: hot
   or water, then the `rain_on_metal`, `rain_on_glass`, `rain_on_leaves`, `rain_on_wood` and `rain_absorbing` tags, then
   the sound type (a mod's own by its step sound; leaves step as plants in 1.12.2, so they are by tag), else hard. Each
@@ -231,13 +365,13 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   `weather.rain.above` on a roof above) from 0.5, full at 0.9; each at vanilla's volume for where it plays (0.2 in the
   open, 0.1 on a roof above, at half the pitch). Vanilla's recordings are some 19 dB louder than the calm and medium
   rain, so a drizzle patters, a steady rain hisses and a downpour roars. It was one sound at the storm's volume (0.05
-  to 1, swaying with noise), which `rain.useVanillaRainSound` and dust still are.
+  to 1, swaying with noise), which `weatherOptions.storms.useVanillaRainSound` and dust still are.
 - Where a rain sound plays (`RainSoundSpots`, `StormSplashRenderer.findSoundSpot`): not on one of the tick's splashes,
   as vanilla (8% within 2 blocks, median 6) but in a column of its own, any way round and mostly near: `12 * roll^2`
   blocks out (41% within 2, median 3). Standing on a few blocks of glass, more sounds land on it, so its own rain
   doesn't come and go (5x5: 14% to 49% of the sounds, 17 dB of swing to 3). Not in the 26.x line yet: to evaluate there
   (its glass would pulse the same way, as vanilla's rain tick picks the spot).
-- The inspection overlay gives a block's surface and why, the diagnostics overlay what the last 64 rain sounds fell on
+- The diagnostics overlay gives a block's surface and why (block view), and what the last 64 rain sounds fell on
   (`RainSurfaceTally`). Wet steps use `RainSurface` too. Bench: `scripts/bench/rain-surfaces.json` (each material
   underfoot and as a roof, on and off), to listen to.
 
@@ -263,8 +397,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   and wasteland's, and none in wooded hills (26.x has hill wind only where it is windswept); the sparse jungle loop for a jungle that isn't dense (the jungle edge: every other 1.12.2 jungle is
   DENSE); eagles beside hawks; turtledoves in woods; the deep underground below Y 16. The creature spots the 26.x line
   never had (insect buzz, bison, elephants, primates, crocodiles, rattlesnakes) and the wolf rule are this line's.
-  Not brought: 26.x's fog changes and actors.
-- Still to come: electric arcs, the skeleton's bow, the log and organic footsteps.
+  Not brought: 26.x's fog changes (its world actors are under World actors, below).
+- Still to come: electric arcs, the log and organic footsteps.
 
 ## Looping streams
 - Biome loops have no repeat delay, so the game passes the loop to paulscode, whose stream thread loops the file; not
@@ -275,6 +409,103 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - With the loop seamless, a file whose ends don't meet clicks. `ambient/outside/ocean.ogg` (26.x's) did, its right
   channel jumping 0.037 at the seam, ten times its usual step: its last second is now crossfaded (equal power) into
   its start and cut from its end (22.0 to 21.0 s, the level unchanged), made in 26.3's branch and copied here.
+
+## Category volumes
+- From the 26.x line's (26.3: `VolumeCategory`, `VolumeCategories`, `FootstepSounds`, in `client/sound`): Footsteps,
+  Biomes, Animals and Block Ambience (`soundOptions.categoryVolumes`, 0 to 400 percent), each multiplying the game's
+  slider a sound plays under, applied in `SoundEngine.getVolumeScale` (every sound the game plays passes through it),
+  the result clamped to 1. A sound is in one by its mark (`SoundInstance.setVolumeCategory`: every sound of the mod's
+  footsteps, accents included), by `"ds_volume_category"` in `sounds.json` or a config's sound metadata, or, for the
+  game's and other mods' steps, by name (every block state's step sound, `entity.*.step`). A group at 0 isn't played
+  (`SoundEffectHandler`; the biome loops fade out), and the mod's footsteps aren't worked out.
+- They took the place of `DS_FOOTSTEPS` and `DS_BIOME`, added to the game's `SoundCategory` with `EnumHelper` (its own
+  sliders showed them, saved in `options.txt`): gone, with their mixin. `ds_biome` and `ds_footsteps` in a resource
+  pack's or config's sound metadata are still read, as Ambient or Players in the matching group. `LegacySoundLevels`
+  carries the old sliders over from `options.txt` once, while the config has no category volumes (the game drops the
+  keys at its next save): Footsteps at 0 brought the game's steps back, so it becomes Footstep Sounds off.
+- Footstep Sounds (`soundOptions.enableFootstepSounds`, on): the mod's footsteps in place of the game's (muted through
+  the next step distance, `Generator`), or the game's own; the Footsteps volume scales either. The mod's footsteps play
+  under the stepping entity's own category (Players, Hostile, Friendly Creatures), as the game's do.
+- Sliders on the game's Music & Sounds screen (`CategoryVolumeSlider`, from `MixinGuiScreenOptionsSounds`): after the
+  game's, gold, "OFF" at 0, the option's tooltip, saved when let go; the rows 22 high instead of 24 and the subtitles
+  button moved into the slot after them, so the screen ends above Done. 26.3's record ducking slider isn't here (no
+  record ducking in this line). `VolumeCategoriesTests` holds every shipped biome and block sound to a group.
+
+## Individual sound settings
+- 26.3's screen (`gui/sound`, as in 26.x): a row per sound the game knows (its id, Default/Cull/Block, Play, a 0 to
+  400% slider, Reset; Ctrl+Reset to the mod's defaults), a search box (words over the id, mod, title and the game's
+  subtitle; a regular expression over the id when the text has regex characters and compiles: `SoundFilter`,
+  tested), filters by mod (`ModPickerScreen`), state and category (the game's and the category volumes), and a
+  tooltip with the sound's mod, categories with their volumes, subtitle and credits. Opened from the config screen
+  (`DynSurroundConfigGui.IndividualSoundsEntry`, a fresh screen each time so Cancel discards), "Configure Sounds"
+  left of Done on Music & Sounds (`SoundConfigButton`), and a key binding, unbound (`KeyHandler`).
+- On 1.12.2's widgets, placed by hand: `initGui` runs again on a resize and on coming back from the mod picker, so
+  the list and search text are kept across it. The list draws only the rows in view (vanilla's draws every row each
+  frame). Typing always goes to the search box. Tooltips wait for the mouse to rest (`lib/gui/TooltipDelay`) and are
+  drawn by `ConfigTooltip`, for 26.x's colors.
+- Stored where it always was, a line per sound in `soundOptions.soundSettings` (`"id cull 80"`,
+  `IndividualSoundConfigEntry`, tested; `SoundRegistry` reads it with the same parser). A sound set to both cull and
+  block reads as blocked, as it played (26.x reads its old files' both as cull). Settings of sounds not registered
+  now (a mod taken out) are kept on saving. The mod's defaults (`SoundConfigDefaults`, Ctrl+Reset, the Changed
+  filter) are `soundSettings`' `@DefaultValue`, 1.12.2's own list, not 26.3's. Done saves the config and posts
+  Forge's config changed events itself (the registries reload on them), as the config screen's Done does.
+- Play goes through `MusicFader` (other sounds stopped, the music faded) with a `ConfigSoundInstance`, which plays in
+  the sound's category (metadata's, else `SoundRegistry.estimateCategory`'s guess from its id, as 26.x's), never
+  Master, so the slider moves a playing sound (the category's volume set again). `I18n.format` runs text through
+  `String.format`: a `%` in a translation is `%%` (`SoundScreenLangTests`).
+- Credits, in the tooltip as 26.x's (name, author, website, license): `sounds.json`'s `ds_credits`, an object a
+  recording (`SoundMetadataConfig.CreditEntry`, `registry/sound/SoundCredit`, tested), converted from the old
+  `credits` lines by `scripts/convert-sound-credits.py` (websites from the 26.x line's sounds.json, pass
+  `--fabric ../DynamicSurroundingsFabric-26.3-5.3.0` for 26.3's, else CREDITS.md's author links). The old lines are
+  still read, from resource packs and configs; `SoundCreditTests` fails a shipped sound credited the old way.
+
+## World actors
+- From the 26.x line (`effects/actors`, `processing/WorldActorHandler`, `/dsactor [kind] [seed]`, `CommandDSActor`):
+  things that move through the world on their own, client side, no entities: dust devils and snowspouts
+  (`GroundVortex`), waterspouts, firespouts (`VortexActor` along a `VortexPath`) and wisps (`Wisp`, `WispPath`).
+  Apparitions aren't here yet: `ActorKind` names them (so a config giving them reads cleanly), the handler has no row.
+- Where and when: `ActorSpawns` (128-block cells, 1200-tick slots, a chance each, tested) from a seed every player in a
+  world shares. 1.12.2 sends clients no world seed, so `WorldSeed` hashes the world's spawn point with the dimension
+  (tested): nothing from the server, `/setworldspawn` reshuffles them. Whether one starts is the biome's `actors` in
+  `biomes.json` (`actor`, `conditions`, `chance` a number 0 to 1 or a script; a later rule's replaces, 0 takes it
+  away; `ActorConfig`, held by `BiomeInfo`, checked by `ShippedConfigTests`) and the ground (the five block tags
+  `dust_sources`, `dust_devil_debris`, `snowspout_sources`, `waterspout_debris`, `wisp_grounds`, in 1.12.2's blocks).
+  `dimensions.json`'s `worldActors` switches a dimension (one with sky light if not given; the Nether's entry on).
+- The rules use `scripts.json`'s `def.` names (`isArid`, `isAnyOcean`, `isFairDay`, `isMildNight`, `isHaunted`...,
+  the first shipped `scripts.json`), written in Forge's biome types: 26.x's `UNDERGROUND` and `ICY` aren't types
+  (a rule naming one doesn't compile), and Forge types the Bryce mesa only hot, dry and mountainous, so `isArid` names
+  it. The tests define the shipped `scripts.json` as the game does (`ShippedConfigs.defineScripts`).
+  `platform.isCurrentDateInRangeOf` (`PlatformFunctions`, tested) is there for 26.x's Halloween boost.
+- Sounds are `sound_factories.json`'s `dsurround:actor/<kind>`, kept for run time (`SoundRegistry.getSoundFactory`,
+  `SoundFactory.createAtLocation`) with 26.x's pitch ranges; dust devils and snowspouts play DS's `dust` (1.12.2 has no
+  `block.sand.idle`).
+- Drawn: the dust, snow, spray, smoke and flames are soft puffs with the waterfall mist (`MistPuffs`, by texture and
+  blend: fire added; the dust sprites a strip, smoothed), the debris the game's block particles (`VortexDebris`), the
+  wisps' lights the firefly glow added, lighting the ground with the firefly lights (`PointLights`, their option), the
+  firespout's flames too. 1.12.2 has no streak drawer, so sparks and lava drops are small glowing puffs, and no
+  snowflake particle: a snowspout throws the snow texture's own flakes (`SnowspoutFlake`, from the particle weather's
+  `Snowflakes`), so a resource pack's snow is its snow too.
+- Options: World Actors (a switch and one a kind) and Scary Content (off, branched lightning is off, and the configs'
+  scary sounds, which ask `global.allowScary` as 26.x's do: wolves howling, the growl underground, the heartbeat),
+  in 26.x's groups. Bench: `scripts/bench/world-actors.json` (each kind summoned with a fixed seed; the waterspout and
+  firespout over basins built on glass; the wisp at midnight in a swamp).
+
+## Sound mappings
+- From the 26.x line's sound remapping: `soundMappings` in a config file (`{"soundEvent": ..., "sound": ...}`,
+  `SoundMappingConfig`) plays a sound the game plays as another, in `SoundRegistry.soundPlay` (`PlaySoundEvent`), keeping
+  the original's position, volume, pitch and category. One sound a mapping, without 26.x's `rules` and `blocks`: those
+  pick by the block underfoot, for its footsteps, which here are acoustics. Configs load ours first (`mcp.json`), then
+  mods', the profiles, a player's: a later mapping for an event replaces an earlier one, an empty `sound` removes it
+  (`SoundMappings`, tested). A target that isn't registered is dropped at `complete()`; one blocked in the sound
+  settings leaves the original playing. 1.12.2's event names differ from 26.x's (`entity.lightning.thunder`):
+  `ShippedConfigTests` checks vanilla ones against the game's registry.
+- Thunder (`soundOptions.replaceThunderSounds`; the rest `soundOptions.remapSounds`): a mapping to `dsurround:thunder` plays
+  `Sounds.THUNDER` at `soundOptions.thunderVolume`, only for thunder louder than 16 (vanilla's lightning plays 10000).
+  The bows: `entity.arrow.shoot` to `bow.loose`, `entity.skeleton.shoot` to `bow.loose.skeleton` (26.x's: the same
+  recordings, hostile, apart in the sound settings), each with vanilla's subtitle, which the replaced sound's was.
+  26.x's factory pitches (0.9 to 1.1, 0.8 to 1.2) aren't needed: the pitch is vanilla's, as random.
+- With `diagnostics.traceMask` 1 (`Trace.SOUND_PLAY`) the log has "Sound mapping: X played as Y". Bench:
+  `scripts/bench/sound-remap.json`. A mob summoned with NBT skips its spawn setup (no bow): give it `HandItems`.
 
 ## Stopped sounds
 - Vanilla's `SoundManager.stopAllSounds` (a disconnect, a world or dimension change, the config screen's sound preview)
@@ -309,10 +540,10 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - The dump's `typesAdded` and `typeSources` columns show what was worked out and from what.
 
 ## Effect ranges
-- Two, as the 26.x line: `effects.blockEffectRange` (40) for always-on block effects (the always-on sphere scanner, and
+- Two, as the 26.x line: `blockEffects.blockEffectRange` (40) for always-on block effects (the always-on sphere scanner, and
   particle systems expire outside that same sphere: out of a cube, one started off to the side outlived it by up to
-  16 blocks) and `effects.entityEffectRange` (32) for entity effects (`FxHandler`, badges); 16 to 64. They were one `specialEffectRange` (24): a config that has it keeps its value for both
-  (`ModOptions.migrateEffectRange`, before the options are read). The client chunk cache reaches past both, 32 at
+  16 blocks) and `entityEffects.entityEffectRange` (32) for entity effects (`FxHandler`, badges); 16 to 64. They were one `specialEffectRange` (24): a config that has it keeps its value for both
+  (`@MovedFrom("Special Effect Range")` on each, OreLib 3.7.0's `ConfigProcessor`; `ModOptionsMigrationTests`). The client chunk cache reaches past both, 32 at
   least (`ProxyClient.chunkCacheRange`); rain splashes, which took half the old range, land within a fixed 12.
 
 ## Random block effects
@@ -323,7 +554,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   Minimal (`startsEffects`; their particles skipped the option); its sounds play either way.
 
 ## Waterfalls
-- From the 26.x line's waterfall effect, without its mist, foam and rings: the `splash` block effect (water, Streams'
+- From the 26.x line's waterfall effect, with its mist, foam and rings (below): the `splash` block effect (water, Streams'
   rivers, the Betweenlands' waters in the configs) starts a `ParticleWaterSplash` where `WaterfallColumn` says falling
   water lands (falling liquid directly above, room to spread sideways, a source or solid top below: any flowing water
   above counted before, so a pool's bottom beside moving water made one). Vanilla water says it is falling (level 8
@@ -335,19 +566,125 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   its `sounds.json` volume above 1, as the game sets it, plus 4: `waterfall.4` is 1.5 and `waterfall.5` 2, so big falls
   carry to 24 and 32 blocks, no louder close by), those with the most impact
   (loudness squared over distance squared), tiers moved down to the new strength so each sounds as it did; every splash
-  had a loop of its own before. `effects.waterfallCutoff` keeps its old scale (strength + 2). The diagnostics overlay
+  had a loop of its own before. `waterfallOptions.waterfallCutoff` keeps its old scale (strength + 2). The diagnostics overlay
   has the counts.
+- Foam (`waterfallOptions.enableFroth`, on), 26.3's (`effects/particles/WaterFoam`, `effects/systems/WaterfallSpray`'s foam
+  part, with their tests): each splash spawn (every 4 ticks) throws 2 plus a third of the drop's patches onto the water
+  beside the landing, half at Decreased or past 16 blocks, none at Minimal or past 64. A patch rides the surface and its
+  slope, is steered by the current (the surface and flow worked out once a block for half a second and shared), turns,
+  grows and fades, in the biome's water color 85% toward white. Water is vanilla's (`BlockLiquid.getBlockLiquidHeight`, in
+  the block: `getLiquidHeight` is the world height, which once put every patch 70 blocks up, fading unseen; and
+  the flow from `getSlopeAngle`, as its `getFlow` isn't public) or a Forge fluid block of water
+  (`getFluidHeightForRender`, `getFlowVector`). Drawn after the water by `FoamPatches`, as the steam is: 1.12.2 draws
+  particles before its water, which covered them. 26.x's six sprites are one strip (`textures/particles/water_foam.png`),
+  the mod's own. Tilted with JOML's quaternion maths: `lib/mc/Quaternionf` and `Vector3f` are the part 26.x uses, by
+  JOML's names (1.12.2 has no JOML), checked by 26.x's `WaterFoamTests`.
+- Two changes from 26.3's foam, seen in game (both to take to 26.3): it lies on the surface as 1.12.2 draws it
+  (`WaterFoam.drawnCorner`, BlockFluidRenderer's corner rule: the four blocks around a corner, full where any has water
+  above; the patch at its spot between the four), where 26.x's height at the block's middle and slope from the blocks
+  either side came out nearly level down a cascade (stone beside each step) while the water ran steeply down; and
+  once off the water it isn't carried on while it fades (it sailed half a block out from an edge): over a drop it
+  falls, at a bank it stops. Mods' Forge fluids keep 26.x's surface. Tested in `WaterFoamFlowTests`.
+- Steps (with the foam, 26.3's `WaterStepEffectSystem`): where flowing water drops a single block
+  (`WaterfallColumn.isStep`: falling water with non-falling water above it, landing on something; a drop of two or more
+  is a waterfall, so the two never overlap), the splash block effect starts a `ParticleWaterStep`: every 4 ticks 2 foam
+  patches around its foot (1 at Decreased, none at Minimal or past 64 blocks), a vanilla splash a quarter of the time,
+  rechecked every half second. Every step down a slope has its own, which is what fills out a cascade: foam at the
+  waterfalls alone looked wrong on one. `WaterStepSounds` loops `waterfall.1` (pitch 0.8 to 1.2) at the 6 steps nearest
+  the player within 16 blocks, chosen every 10 ticks; Waterfall Cutoff silences them as a waterfall one block high.
+  Settled water is 1.12.2's still `minecraft:water` (keeping its level), the block the splash effect is on.
+- Mist (`waterfallOptions.enableMist`, on), 26.3's (`effects/particles/WaterfallMist` on `SoftPuffParticle`,
+  `WaterfallSpray`'s mist part, with their tests): 4 puffs each splash spawn (half at Decreased or past 16 blocks), churned
+  around a ring about the landing (the air the falling water drives), wobbling, rising, drifting with `SceneWind`.
+  Drawn soft by `MistPuffs` after the water: `shaders/soft_particle.*` (26.3's, GLSL 1.20) fades a puff within 0.4
+  blocks of what is behind it, against `lib/SceneDepth`, the frame's depth copied once and shared with `PointLights`;
+  plain without shaders or under an OptiFine shader pack (the overlay's "Waterfall mist: N (soft)"). That depth has
+  no water in it, so puffs start on the surface, not under it as 26.3's do (its vanilla style's placement). Only the
+  Mist style: 26.3's Vanilla style uses newer Minecraft's geyser sprites. Sprites: `textures/particles/waterfall_mist.png`.
+- Rings (26.3's `effects/WaterRippleHandler`: `createRing`, `createWakeRing`, `stillSurface`; `effects/particles/WaterRippleParticle`),
+  the base for waterfall, entity and boat rings: drawn after the water by `WaterRings`, in the rain ripples' style
+  (`RippleStyle`, the rain's option) but always spreading (the pixelated style's frames over a ring's life), from 0.6
+  alpha (26.3's 0.9 read too strong on 1.12.2's water). Each kind has its option (26.3 turns all off with a ripple
+  style 1.12.2 hasn't); 1.12.2's rain ripples are still its motes. Waterfall rings (`waterfallOptions.enableRings`,
+  2 each splash spawn, on still water open above) only on the camera's side of the fall: water leaves no depth, so
+  the falling water can't hide what is behind it, and rings there seemed to hover in front of it. The same goes for
+  foam behind a fall; filtering it didn't help (it drifts round), so it is as 26.3's.
+- Entity rings (`effects/entity`, 26.3's, with their tests): `WaterSplashEffect` (`entityEffects.enableSplashRings`), three
+  shrinking rings where a living entity half a block wide or more falls into still water; `WaterBobEffect`
+  (`entityEffects.enableBobbingRings`), a ring at the bottom of each bob at the surface and, moving, a wake ring every half
+  block. 1.12.2 `EntityEffect`s on every living entity (`FxHandler`, within `entityEffects.entityEffectRange`), checking
+  their option each tick; motion from positions, as the client doesn't move other entities. None at Minimal.
+- Boats (`processing/BoatRingHandler`, 26.3's, an `EffectHandlerBase` ticked by `EffectManager`; tested): boats within
+  the entity effect range ring every 2 seconds sitting still, leave a wake ring every 1.2 blocks off the bow under way,
+  and past 0.1 blocks a tick shed foam (1.7 times a patch's size) from both sides of the stern. Under the bobbing
+  rings' option, as in 26.3; a rider makes no rings of its own.
+- Beach waves (`blockEffects.enableBeachWaves`, on; 26.3's `processing/ShoreWaveHandler` and `effects/particles/ShoreFoam`,
+  tested): within 32 blocks, still water beside land at about its height with open water 14 blocks out behind it
+  (so not ponds or rivers) takes a wave every 6 seconds, a line of foam rolling up the shore and back, the pulse
+  sweeping along the coast with ripples so a straight beach doesn't come in all at once. The storm
+  (`Weather.getIntensityLevel()`) brings them every 4 seconds, further up the beach (1 to 2.5 blocks, a fifth of the
+  patches), thicker and bigger. Columns' tops are `getPrecipitationHeight` (26.x's motion blocking heightmap); 1.12.2
+  has no water-logging, so open water is still water. Half the columns at Decreased, none at Minimal. Drawn by
+  `FoamPatches` with the other foam (`FoamPatch`, 4096 at most): as a particle, the water covered the half of a wave
+  out on it.
+- Light (`effects/particles/WaterLight`): 1.12.2's water dims light 3 a block, so what was lit as the water block it
+  is in came out gray. Foam and rings take the brighter of the block and the one above (as vanilla lights water's
+  surface); mist the brightest of the block, above and beside (the open air, not a waterfall's dark column).
+
+## Lightning
+- `weatherOptions.storms.enableLightning` (Branched Lightning, on), from the 26.x line: `effects/lightning` (`BoltGenerator`,
+  `BoltShape`, `Strike`, `Strikes`, `CloudGlow`, tested; `BoltShape.Channel` a class, as Jabel can't do records) and
+  `processing/LightningHandler`. In a thunderstorm (`getThunderStrength`, stronger with `Weather.getIntensityLevel()`)
+  strikes come in the sky up to 0.3 a second: bolts to the ground, spider lightning under the cloud base, flashes in
+  the cloud, mostly from upwind (`WindService`), 64 blocks out and as far as 85% of the projection's far plane (the
+  render distance times the square root of 2: past it they'd be cut off), the sky flashing for those within 160, each
+  with thunder (`Sounds.THUNDER`, no attenuation, from its way, delayed at the speed of sound, quieter and lower far
+  off). That thunder takes the background thunder's place (`WeatherHandler` leaves `ThunderEvent`s unplayed while
+  `LightningHandler.takesThunder()`). The game's bolts, found in `World.weatherEffects` each tick, are drawn as strikes
+  too, `MixinRenderLightningBolt` leaving out vanilla's; their seed (`boltVertex`) is each client's own in 1.12.2.
+- Drawn by `LightningRenderer` at `RenderWorldLastEvent`: ribbons facing the camera (`shaders/lightning.vert`,
+  `lightning_channel.frag`, white core) and the cloud lit around each strike (`lightning_glow.frag`, a 128 noise
+  texture), added (`ONE, ONE`), depth tested less-or-equal without writing, faded by `GL_FOG_END` (`Strikes.visibility`).
+  26.x's one shader with a define is two programs here. Not 26.x's clouds lit from inside (1.12.2 has its own clouds),
+  nor its shader-pack path: under an OptiFine shader pack (`ShaderPackFeature.LIGHTNING`), without shaders, or with
+  Weather2, the game's bolts and the background thunder are as before. 1.12.2 has no Hide Lightning Flashes option.
+- `/dsweather lightning <ground|spider|sheet>` strikes ahead, whatever the weather.
+
+## Ground fog
+- `fogOptions.enableGroundFog` (on, needs shaders, off under an OptiFine shader pack), `fogOptions.groundFogQuality` (fast, fancy,
+  fabulous: the share of the screen the march is drawn at and its steps), from the 26.x line: `effects/groundfog`
+  (`GroundFogField`, `GroundFogConditions`, `GroundFogFrame`, `IGroundFogSource`, tested) and `processing/GroundFogHandler`.
+  Biomes get it from `groundFog` in the biome configs (`registry/biome/GroundFogDensity`: none, light 0.3, normal 0.47,
+  medium 0.64, heavy 0.8; swamps medium, spooky biomes heavy, in `mcp.json`), dimensions from `groundFog` in theirs
+  (guessed true for a surface world with sky light). The ground is the precipitation height, down through the
+  `fog_canopy` tag (leaves, `ore:treeLeaves`, huge mushrooms), so mist lies under trees. `GroundFogConditions`' sun
+  angles are 1.12.2's (its day curve differs slightly from 26.x's). `/dsweather groundfog 0-100|clear` holds it.
+- Drawn by `GroundFogVolume` at `RenderWorldLastEvent` (LOW priority, after the other effects drawn then, so foam and
+  rings are in the mist): three GLSL 1.20 passes (`shaders/ground_fog_volume.frag`, `_smooth`, `_composite`, sharing a
+  marked block `GroundFogVolumeTests` holds the same), the march at a share of the screen into a framebuffer, smoothed,
+  composited "over". 26.x's float distance target is gone: the smoothing and composite work the distance out again
+  from `SceneDepth`. The frame's values are a `vec4` array (`GroundFogFrame`, one vector more than 26.x's: the game's
+  fog range); the inverse matrix is moved to the eye (1.12.2's camera matrix puts it above the viewer's feet). The
+  grid is a texture of our own (linear, clamped, BGRA); the lightmap is the game's on unit 1; the noise is
+  `effects/NoiseTexture` (shared with the lightning). Without safe framebuffers (OptiFine's fast render) the march is
+  drawn straight over the scene at full size.
+- Set up the framebuffers before binding any texture: `Framebuffer.setFramebufferFilter` binds its texture on the
+  active unit, then none, which left the noise unbound (every read 0, the mist a tenth as thick: found comparing with
+  26.3 in a swamp); making or sizing one unbinds the main framebuffer, which the depth copy reads.
+- Light changes: `WorldEventDetector` gathers vanilla's `notifyLightSet` (a block at a time) by section and posts a
+  `SectionLightEvent` once a client tick; the fog field and window frost (`FrostField.lightChanged`) look again there.
 
 ## Fireflies
-- From the 26.x line (`client/fx/firefly`, tested): each flashes in one of three rhythms (`FireflyFlash`), dark most of
+- From the 26.x line (`effects/particles`, tested; `MoteFireFly` stays among the motes, whose package-private parts
+  it shares): each flashes in one of three rhythms (`FireflyFlash`), dark most of
   its life and not drawn then, and wanders (`WanderingFlight`), steering around blocks with a collision box rather than
   bumping into them, dipping before a flash and rising while lit. `MoteFireFly` is vanilla's end rod sparkle in
   yellow-green, lit by its own flash; `ParticleCollectionFireFly` draws a halo (`textures/particles/firefly_glow.png`,
-  `effects.enableFireflyGlow`) under each lit one. The spawn chance is still 1.12.2's (1 in 50 samples).
-- Point lights (`client/fx/light`, `effects.enableFireflyLight`): each lit firefly records a light as it is drawn
+  `fireflyOptions.enableGlow`) under each lit one. The spawn chance is still 1.12.2's (1 in 50 samples).
+- Point lights (`effects/particles`, `fireflyOptions.enableLight`): each lit firefly records a light as it is drawn
   (`PointLightList`, relative to the camera; the nearest 64 drawn, fading from the 48th), and `PointLights` draws them at
-  `RenderWorldLastEvent`: the main framebuffer's depth copied into a texture (`glCopyTexSubImage2D`; a blit into a
-  texture of its own format measured no faster), then a quad a light, added (`ONE, ONE`), by `shaders/point_light.*`
+  `RenderWorldLastEvent`: the main framebuffer's depth copied into a texture (`lib/SceneDepth`, once a frame, shared with
+  the mist: `glCopyTexSubImage2D`; a blit into a texture of its own format measured no faster), then a quad a light, added (`ONE, ONE`), by `shaders/point_light.*`
   (GLSL 1.20 from 26.x's, `gl_ProjectionMatrixInverse` for the view position). Each quad sits at the depth of its
   sphere's far side, tested `GL_GREATER`, so pixels beyond the light's reach are dropped before shading: 1.12.2 doesn't
   cull particles, and in the bench field some 200 fireflies are lit at once, several close enough that their quads
@@ -378,6 +715,14 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   their old waterfall scene, flooded by then, the player under water among far more spray than the stage it is now
   gives): the spray collection 0.43 to 0.11 ms of CPU a frame, the splashes 0.14 to 0.04; frames 640 to 660
   and 1160 to 1250 fps. Vanilla's `lightmap(sky, block)` writes the block light first.
+- Effects that draw a pass of their own build it with `effects/QuadWriter` (26.x's, PARTICLE or POSITION_TEX_COLOR):
+  a corner a call into an int array, copied once into a direct buffer and handed over with Forge's `putBulkData`
+  (`QuadWriterTests` holds it to BufferBuilder's bytes). The foam, mist puffs (world actors' too), rings, steam,
+  streaks, frost (built once a tick), classic aurora, lightning, point lights and the weather sheets; particles in the
+  game's own pass (motes, cave dust, vortex debris) use `ParticleQuad`. The drops keep `DropRenderer.Quads`: through a
+  QuadWriter they built 13-38% slower in game (2026-12-03), though the writing alone measured as fast or faster. Left
+  element by element, being a quad or a few lines: the cinematic aurora, the ground fog's passes, speech bubbles and
+  the effects overlay's boxes.
 
 ## Fail-safes (from the 26.x line)
 - Handlers: `EffectManager` ticks each through `HandlerGuard.tick`, so one that throws (a mod's block or entity it
@@ -390,12 +735,82 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   ore dictionary mappings, variators), so a bad entry costs only itself, not the rest of its file.
 - All three rethrow `VirtualMachineError` (out of memory, stack overflow).
 
+## Config files (26.3's layout)
+- The shipped configs are in the 26.x line's layout: `assets/<namespace>/dsconfigs/*.json` (ours `dsurround`, each
+  other mod's under its own namespace, read only when it is installed), converted from the old per-mod files
+  (`data/<modid>.json`, `mcp.json` as ours) by `scripts/convert-configs.py`, which pack makers can run on theirs
+  (`--out <pack>/assets <files>`). A sound with settings becomes a factory named from them
+  (`dsurround:wind.vol0_2.pitch1_5.follows_wind`); one without names its sound event. Old-layout files from resource
+  packs and `externalScriptFiles` are still read, after the new ones. `docs/CONFIGS.md` is the guide for pack makers.
+- The profiles (options that switch on a set of rules: `profiles/_index.json`) are folders of new-layout files
+  (`profiles/<name>/biomes.json`...), converted with `--flat`; `Profiles.configs` reads an enabled one's as
+  DsConfigLoader reads a namespace's, and `ConfigData` puts them where the profiles always came (after resource packs'
+  old files, before the external ones) as JSON (`ProfilesTests`: the same through that).
+- A color (`fogColor`, `dustColor`) is "r,g,b" or the 26.x line's "#RRGGBB" (`BiomeColorTests`).
+- `lib/resources/ConfigFiles` finds a config file's copies as the 26.x line does: `assets/<namespace>/dsconfigs/
+  <file>` in jars and resource packs (ours first, then alphabetically, each from the lowest pack; an uninstalled mod's
+  namespace only from a player's own pack), then `config/dsurround/configs/<namespace>/<file>` (installed mods' only).
+  `GameConfigSources`: the client's resource manager, or the class path on a dedicated server (1.12.2 can't list a
+  pack's folders, so each namespace is asked for the file). `config/data/ConfigReader` reads lenient JSON (`//`
+  comments), a list file's entries each on its own (a bad one is left out, named). Tested with fakes
+  (`ConfigFilesTests`, `ConfigReaderTests`).
+- `scripts.json` (`config/ScriptDefinitionLoader`, 26.x's): `constants`, `biome` and `conditions` sections, used as
+  `def.NAME` / `def.name()`; read before the registries load (`RegistryManager.load`), the biome functions into the
+  biome rules' engine (`BiomeMatcher.defineScripts`), the conditions' into the conditions' (`ExpressionEngine`).
+- The other files are read by `config/data/DsConfigLoader` into the configs the registries already take
+  (`ModConfiguration`), ahead of the old layout's (`ConfigData`: the new first, then `data/<modid>.json`,
+  `configure.json`, the profiles and `externalScriptFiles`, still read as before):
+  `sound_factories.json` (a sound and how it plays, by location; a later one replaces), `biomes.json` (26.x's rule:
+  `biomeSelector`, `_comment`, `priority`, `clearSounds`, fog and ground fog, 1.12.2's `precipitation`, `dust`,
+  `dustColor`, `aurora`, `fog` and `spotSoundChance`, and `acoustics` naming factories, types `loop`, `mood`,
+  `periodic`; every file's rules together, by priority, then in order), `blocks.json` (`clearSounds`, `clearEffects`,
+  1.12.2's one-in-N `chance`), `dimensions.json` (`dimId` a number or a name), `sound_mappings.json` (1.12.2's
+  `sound`, or 26.x's default rule naming a factory), and 1.12.2's own: `footsteps.json` (footsteps,
+  primitiveAcoustics, forgeMappings, footprints, acoustics, variators), `items.json`, `entities.json`,
+  `biome_aliases.json`, `sound_metadata.json`, each as the old section. An acoustic takes what and how loud from its
+  factory (one not defined is the sound event of that id, as in 26.x), when and how from itself (`DsConfigLoaderTests`).
+- `ConfigModelTests` holds the shipped configs as the registries take them (`testing/ConfigModel`: each kind in
+  turn, a sound by what it means, defaults filled in) in `configs/config-model.golden`, written from the old files
+  before they were converted; the dsconfigs files give the same (`testing/ShippedConfigs` reads them as the game
+  does). `ShippedConfigTests` checks them: each entry read, no key a file kind's class lacks (`KINDS`), no file of an
+  unknown kind, scripts compiling, names known; the profiles' folders too. No shipped file is in the old layout, so
+  its strict JSON and line squeeze checks are gone.
+
+## Config results (for the config rework)
+- What the shipped configs resolve to is held in golden files under
+  `src/test/resources/org/orecruncher/dsurround/configs`, the base game's config (`mcp.json`) and each profile:
+  every biome as `BiomeInfo.toString` dumps it (`BiomeResultsTests`: the real `BiomeMatcher` and `BiomeInfo.update` in
+  the registry's order, then the storm wind; traits sorted, as they come from a set), each block rule's profile
+  (`BlockStateRegistry.init`) and each dimension's merged config (`DimensionRegistry.init`,
+  `BlockAndDimensionResultsTests`). `testing/GameStandIn` stands in for the game: the vanilla registries, deobfuscated
+  names, a sound registry not set up (no sound is blocked); the registries' mixin-held storage is passed over. Moving the configs to 26.3's layout must leave them
+  the same.
+
 ## Scripts (conditions)
-- Conditions run through OreLib's `ExpressionCache` (`expression/ExpressionEngine`). Sounds and block effects keep
-  the compiled `Script` (`SoundEffect.matches`, `BlockEffect.conditionsMet`), compiled as the config loads
-  (`compileConditions`): one that doesn't compile is logged once, naming the biome rule or block it is in, with
-  OreLib's reason (an unknown name gets the nearest known one suggested). Biome rule conditions (`BiomeMatcher`) are
-  compiled then too ("Skipping biome entry ...").
+- Conditions run on OreLib's script engine (`lib/scripting`, from the 26.x line, OreLib 3.7.0) in its classic
+  dialect: the language configs and resource packs are written in, kept (`=`, `<>`, `%`, single quotes, `!` as strong
+  as `+`, values compared by the left side's kind at a float's precision, `IF`, `MATCH`, `ONEOF`, `SIN` in
+  degrees...), with the 26.x line's additions (`?:`, `-name`, double quotes, `lib.*`, `math.*`); a name reads with or
+  without empty parentheses (`weather.isRaining()`). OreLib's notes have the details.
+- `expression/ExpressionEngine` holds the conditions' `ExecutionContext`: the variable sets (`expression/*Variables`,
+  on `Variables`, which keeps each name's kind for the tests and diagnostics), `check(Script)` (a blank script is
+  true), `reportIfBroken` as a config loads (`compileProblem`), and the diagnostics' lines and "BAD SCRIPT" list.
+  Sounds and block effects keep their `Script` (`SoundEffect.matches`, `BlockEffect.conditionsMet`).
+- Biome rules (`registry/biome/BiomeMatcher`) have an engine of their own, read per biome as the configs load:
+  `biome.name`, `.id`, `.modid`, `.rainfall`, `.temperature` (a number here), `.isFake`, each biome dictionary type as
+  `biome.isMountain` and as the bare `MOUNTAIN` (the 26.x line's form; a mod's type named as a function is left
+  bare-less), `biomeType.<vanilla biome>`, `biome.isLike('minecraft:desert')`. A rule that is empty, doesn't compile or
+  fails on a biome is skipped whole, as before. `/calc` (`CommandCalc`) evaluates on the engine without game names.
+- What scripts answer is held to the older engine's (OreLib's `ExpressionCompatibilityTests` and
+  `ScriptCompatibilityTests` hold the language): `ScriptCorpusTests` (`registry/config`) and golden files under
+  `src/test/resources/org/orecruncher/dsurround/scripts`: every variable name and kind (`variables.golden`), the
+  biomes each shipped biome rule, each biome dictionary type and each other rule name matches, vanilla and fake
+  (`biome-selectors.golden`; `~fake:X` is one whose climate is the player's own biome's), and each shipped sound and
+  effect condition in eight scenes, and each name's value there (`conditions.golden`); and that each bare type
+  matches as `biome.is` does. Written by the older engine; the new one gives the same but for `biome.isFake == TRUE`,
+  which never matched before (it compared 'true' with 'TRUE' as text). `testing/Golden` writes a missing file and
+  fails; `./gradlew test -PregenerateGolden` writes them again, to review as a diff. Recorded as it is:
+  `biome.isLike('minecraft:desert')` matches the Nether and the jungles too.
 
 ## Other mods
 - Features that stand aside are in two tables (`lib/compat`, from the 26.x line), not decided at their call sites:
@@ -414,7 +829,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   another each tick (#580).
 - Futurepack sets blocks in a client world of its own from its own thread while loading: `WorldEventDetector` passes on
   only the player's world's block updates, on the game's thread (#806).
-- "Suppress Potion Particles" (`player.suppressPotionParticles`) drops the client player's own potion particles
+- "Suppress Potion Particles" (`particleTweaks.suppressPotionParticles`) drops the client player's own potion particles
   (`MixinEntityLivingBase`, at `updatePotionEffects`' spawn): it set vanilla's ambient flag, which only thinned them (#567).
 - Rain intensity (`WeatherGenerator`, on the server) follows each dimension's own rain and thunder strength, not
   its `WorldInfo`: other dimensions' `DerivedWorldInfo` answers with the overworld's weather, so the Betweenlands' own
