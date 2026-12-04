@@ -31,6 +31,7 @@ import java.util.Random;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.runtime.weather.SceneWind;
 import org.orecruncher.dsurround.runtime.weather.Shelter;
@@ -40,8 +41,6 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
-import net.minecraft.client.renderer.BufferBuilder;
-import net.minecraft.entity.Entity;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -165,15 +164,34 @@ public class ParticleSteamCloud extends Particle {
 		this.motionZ *= DRAG;
 	}
 
-	@Override
-	public void renderParticle(@Nonnull final BufferBuilder buffer, @Nonnull final Entity entity,
-			final float partialTicks, final float rotationX, final float rotationZ, final float rotationYZ,
-			final float rotationXY, final float rotationXZ) {
+	/**
+	 * Writes its quad, as vanilla's {@code Particle.renderParticle} works it out (its sprite of the particle sheet,
+	 * facing the camera, relative to {@code Particle.interpPos}; the turn's arguments in vanilla's order), the corners
+	 * whole: SteamClouds draws it in a pass of its own
+	 */
+	public void render(@Nonnull final QuadWriter quads, final float partialTicks, final float rotationX,
+			final float rotationZ, final float rotationYZ, final float rotationXY, final float rotationXZ) {
 		// Set each frame, so it grows and fades smoothly rather than stepping once a tick
 		final float life = Mth.clamp((this.particleAge + partialTicks) / this.particleMaxAge, 0F, 1F);
 		this.particleScale = this.startScale * (1F + GROWTH * life);
 		this.particleAlpha = this.peakAlpha * fade(life, FADE_IN, FADE_OUT);
-		super.renderParticle(buffer, entity, partialTicks, rotationX, rotationZ, rotationYZ, rotationXY, rotationXZ);
+
+		final float u0 = this.particleTextureIndexX / 16.0F;
+		final float u1 = u0 + 0.0624375F;
+		final float v0 = this.particleTextureIndexY / 16.0F;
+		final float v1 = v0 + 0.0624375F;
+		final float size = 0.1F * this.particleScale;
+		final float x = (float) (this.prevPosX + (this.posX - this.prevPosX) * partialTicks - interpPosX);
+		final float y = (float) (this.prevPosY + (this.posY - this.prevPosY) * partialTicks - interpPosY);
+		final float z = (float) (this.prevPosZ + (this.posZ - this.prevPosZ) * partialTicks - interpPosZ);
+		final int color = QuadWriter.color(this.particleRed, this.particleGreen, this.particleBlue, this.particleAlpha);
+		final int light = QuadWriter.packedLight(this.getBrightnessForRender(partialTicks));
+		final float ax = rotationX * size, az = rotationZ * size, ayz = rotationYZ * size, axy = rotationXY * size,
+				axz = rotationXZ * size;
+		quads.vertex(x - ax - axy, y - az, z - ayz - axz, u1, v1, color, light);
+		quads.vertex(x - ax + axy, y + az, z - ayz + axz, u1, v0, color, light);
+		quads.vertex(x + ax + axy, y + az, z + ayz + axz, u0, v0, color, light);
+		quads.vertex(x + ax - axy, y - az, z + ayz - axz, u0, v1, color, light);
 	}
 
 	/**

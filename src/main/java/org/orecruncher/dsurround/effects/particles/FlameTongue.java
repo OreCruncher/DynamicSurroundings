@@ -5,12 +5,12 @@
 
 package org.orecruncher.dsurround.effects.particles;
 
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.client.fx.particle.MistPuffs;
+import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.mc.RandomSource;
 import org.orecruncher.dsurround.runtime.weather.SceneWind;
@@ -157,10 +157,10 @@ public class FlameTongue extends SoftPuffParticle {
     }
 
     @Override
-    public void render(BufferBuilder buffer, float partialTick, double camX, double camY, double camZ,
+    public void render(QuadWriter quads, float partialTick, double camX, double camY, double camZ,
                        float leftX, float leftY, float leftZ, float upX, float upY, float upZ) {
         this.setColor(colorAt(this.lifeFraction(partialTick), this.palette));
-        super.render(buffer, partialTick, camX, camY, camZ, leftX, leftY, leftZ, upX, upY, upZ);
+        super.render(quads, partialTick, camX, camY, camZ, leftX, leftY, leftZ, upX, upY, upZ);
 
         if (this.carriesLight && this.peakAlpha > 0F && PointLights.isAvailable())
             this.castLight(partialTick, camX, camY, camZ);

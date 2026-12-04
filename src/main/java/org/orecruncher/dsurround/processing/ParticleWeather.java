@@ -38,6 +38,8 @@ import org.orecruncher.dsurround.runtime.weather.WindService;
 import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 /**
  * Particle weather: rain and snow drawn as single drops and flakes around the player, in place of vanilla's sheets,
@@ -66,6 +68,15 @@ public final class ParticleWeather {
     // Where a rain drop blown in meets a window: it runs down the glass
     private static final Landings.WindowHit WINDOWS = WindowRain::blownIntoWindow;
 
+    // The drops' ticks run here, while frames are drawn: started each tick and finished at the next (see
+    // PrecipitationField.start), as the 26.x line's; one thread, so a step never overlaps the next, and only it uses
+    // its random numbers. On the client thread, the step was most of the field's 0.5-0.6 ms a tick.
+    private static final Executor STEPPER = Executors.newSingleThreadExecutor(task -> {
+        final Thread thread = new Thread(task, "Dynamic Surroundings Precipitation");
+        thread.setDaemon(true);
+        return thread;
+    });
+
     private static final ParticleWeather INSTANCE = new ParticleWeather();
 
     private final PrecipitationField field = new PrecipitationField(MAX_DROPS);
@@ -73,6 +84,8 @@ public final class ParticleWeather {
     private final Snowflakes snowflakes = new Snowflakes();
     private final SnowFlecks flecks = new SnowFlecks(MAX_SNOW_FLECKS);
     private final Landings landings = new Landings();
+    // The step's own, used only on its thread
+    private final IRandomizer stepRandom = Randomizer.create(System.nanoTime());
     private final DropRenderer.Quads fleckQuads = new DropRenderer.Quads();
     private final DropRenderer.Quads rain = new DropRenderer.Quads();
     private final DropRenderer.Quads snow = new DropRenderer.Quads();
@@ -129,9 +142,10 @@ public final class ParticleWeather {
     private void tickIfDue(@Nonnull final World world, @Nonnull final Entity camera, final int tick,
             final float rainLevel) {
         if (world != this.world) {
+            // The step under way, if any, waited out first
+            this.field.clear();
             this.world = world;
             this.columns.setWorld(world);
-            this.field.clear();
             this.flecks.clear();
             this.lastTick = Integer.MIN_VALUE;
         }
@@ -156,13 +170,17 @@ public final class ParticleWeather {
             this.field.idle();
             return;
         }
-        // On this thread, as the drops step here
+        // The drops' last tick, made while the frames since were drawn: its drops are drawn from now on, and its
+        // landings land. The drops run a tick behind the world, which nobody sees.
+        if (this.field.finish(this.columns))
+            this.uploadDue = true;
         final IRandomizer random = Randomizer.forThisThread();
-        this.field.tick(this.columns, camera.posX, camera.posY + camera.getEyeHeight(), camera.posZ, rainLevel,
-                density(Minecraft.getMinecraft().gameSettings.particleSetting), WindService.wind(), random);
-        this.uploadDue = true;
-        this.landings.land(world, this.field, this.flecks, Minecraft.getMinecraft().gameSettings.particleSetting,
+        final int particles = Minecraft.getMinecraft().gameSettings.particleSetting;
+        this.landings.land(world, this.field, this.flecks, particles,
                 ModOptions.weatherOptions.precipitation.enableSnowOnSides, WindowRain.isActive() ? WINDOWS : null, random);
+        // Last: once started, the drops being stepped are the step's until the next tick
+        this.field.start(this.columns, camera.posX, camera.posY + camera.getEyeHeight(), camera.posZ, rainLevel,
+                density(particles), WindService.wind(), this.stepRandom, STEPPER);
     }
 
     /**
@@ -171,9 +189,9 @@ public final class ParticleWeather {
     @SubscribeEvent
     public static void onWorldUnload(@Nonnull final WorldEvent.Unload event) {
         if (event.getWorld() == INSTANCE.world) {
+            INSTANCE.field.clear();
             INSTANCE.world = null;
             INSTANCE.columns.setWorld(null);
-            INSTANCE.field.clear();
             INSTANCE.flecks.clear();
         }
     }

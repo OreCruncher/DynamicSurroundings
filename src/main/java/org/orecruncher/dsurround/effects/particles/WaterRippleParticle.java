@@ -5,10 +5,10 @@
 
 package org.orecruncher.dsurround.effects.particles;
 
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.orecruncher.dsurround.client.fx.particle.mote.RippleStyle;
+import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
 import org.orecruncher.lib.Color;
@@ -148,7 +148,7 @@ public class WaterRippleParticle {
     /**
      * Writes its quad, relative to the camera, flat on the water, in the particles' vertex format
      */
-    public void render(BufferBuilder buffer, float tickDelta, double camX, double camY, double camZ) {
+    public void render(QuadWriter quads, float tickDelta, double camX, double camY, double camZ) {
         float alpha = alphaForAge(this.age, this.lifetime, tickDelta);
         double y = Mth.lerp(tickDelta, this.yo, this.y);
         double x = Mth.lerp(tickDelta, this.xo, this.x) - camX;
@@ -176,12 +176,13 @@ public class WaterRippleParticle {
 
         // The quad's size grows a step a tick; between ticks it is blended, so it spreads smoothly
         float size = this.quadSize + this.growthRate * tickDelta;
-        int sky = this.light >> 16 & 65535;
-        int block = this.light & 65535;
-        buffer.pos(x - size, y, z + size).tex(u1, 1F).color(red, green, blue, alpha).lightmap(sky, block).endVertex();
-        buffer.pos(x + size, y, z + size).tex(u1, 0F).color(red, green, blue, alpha).lightmap(sky, block).endVertex();
-        buffer.pos(x + size, y, z - size).tex(u0, 0F).color(red, green, blue, alpha).lightmap(sky, block).endVertex();
-        buffer.pos(x - size, y, z - size).tex(u0, 1F).color(red, green, blue, alpha).lightmap(sky, block).endVertex();
+        int color = QuadWriter.color(red, green, blue, alpha);
+        int light = QuadWriter.packedLight(this.light);
+        float fy = (float) y;
+        quads.vertex((float) (x - size), fy, (float) (z + size), u1, 1F, color, light);
+        quads.vertex((float) (x + size), fy, (float) (z + size), u1, 0F, color, light);
+        quads.vertex((float) (x + size), fy, (float) (z - size), u0, 0F, color, light);
+        quads.vertex((float) (x - size), fy, (float) (z - size), u0, 1F, color, light);
     }
 
     /**

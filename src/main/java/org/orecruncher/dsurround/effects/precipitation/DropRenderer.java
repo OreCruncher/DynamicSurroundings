@@ -70,7 +70,10 @@ public final class DropRenderer {
     private static final boolean LITTLE_ENDIAN = ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN;
 
     /**
-     * Quads written into memory, to be handed to the tessellator
+     * Quads written into memory, to be handed to the tessellator. The drops' own rather than a QuadWriter: thousands
+     * of them a frame, and through a QuadWriter (either way it was tried, into a direct buffer or an array copied over)
+     * building them took 13-38% more CPU in game, back to back with this (2026-12-03, particle weather's plains and
+     * tundra with the drops built on the CPU), though the QuadWriter's writing alone measured as fast or faster
      */
     public static final class Quads {
         private ByteBuffer bytes = GLAllocation.createDirectByteBuffer(QUAD_INTS * 4 * 1024);

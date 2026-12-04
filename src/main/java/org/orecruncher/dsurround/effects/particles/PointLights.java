@@ -6,11 +6,8 @@
 package org.orecruncher.dsurround.effects.particles;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.client.shader.Framebuffer;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -19,6 +16,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.shader.Shaders;
+import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.lib.SceneDepth;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
@@ -59,6 +57,7 @@ public final class PointLights {
     private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Point Lights"));
     private static final PointLightList LIGHTS = new PointLightList();
     private static long lastAdded;
+    private static final QuadWriter QUADS = new QuadWriter(QuadWriter.Format.POSITION_TEX_COLOR);
     private static final RenderFailSafe SAFE = new RenderFailSafe(
             "Point lights couldn't be drawn; fireflies won't light their surroundings");
     private static int drawn;
@@ -144,9 +143,8 @@ public final class PointLights {
             program.set("DepthSampler", 0);
             program.set("ScreenSize", (float) width, (float) height);
 
-            final Tessellator tessellator = Tessellator.getInstance();
-            final BufferBuilder buffer = tessellator.getBuffer();
-            buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
+            final QuadWriter buffer = QUADS;
+            buffer.begin(count);
             final float[] lights = LIGHTS.lights;
             for (int l = 0; l < count; l++) {
                 final int i = l * PointLightList.STRIDE;
@@ -158,13 +156,14 @@ public final class PointLights {
                 // All four at the center; the vertex shader spreads them out. Each corner is given at the light's
                 // radius, which is how the shader knows it
                 final float radius = lights[i + 7];
-                buffer.pos(x, y, z).tex(-radius, -radius).color(r, g, b, a).endVertex();
-                buffer.pos(x, y, z).tex(radius, -radius).color(r, g, b, a).endVertex();
-                buffer.pos(x, y, z).tex(radius, radius).color(r, g, b, a).endVertex();
-                buffer.pos(x, y, z).tex(-radius, radius).color(r, g, b, a).endVertex();
+                final int color = QuadWriter.color(r, g, b, a);
+                buffer.vertex(x, y, z, -radius, -radius, color);
+                buffer.vertex(x, y, z, radius, -radius, color);
+                buffer.vertex(x, y, z, radius, radius, color);
+                buffer.vertex(x, y, z, -radius, radius, color);
                 drawn++;
             }
-            tessellator.draw();
+            buffer.draw();
             program.unUse();
         } catch (final Throwable t) {
             SAFE.failed(t);

@@ -7,11 +7,8 @@
 package org.orecruncher.dsurround.effects.precipitation;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumParticleTypes;
@@ -29,6 +26,7 @@ import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilityDimensionInfo;
 import org.orecruncher.dsurround.capabilities.dimension.IDimensionInfo;
 import org.orecruncher.dsurround.client.weather.Weather;
+import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
@@ -66,6 +64,7 @@ public final class WindowRain {
 
     private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Window Streaks"));
     private static final WindowStreaks STREAKS = new WindowStreaks(MAX_WINDOW_STREAKS);
+    private static final QuadWriter QUADS = new QuadWriter(QuadWriter.Format.PARTICLE);
     private static final RainOnWindows SEEDER = new RainOnWindows();
     private static final WorldColumns COLUMNS = new WorldColumns();
     @Nullable
@@ -158,12 +157,10 @@ public final class WindowRain {
             GlStateManager.alphaFunc(GL11.GL_GREATER, 0.003921569F);
             GlStateManager.color(1F, 1F, 1F, 1F);
 
-            final Tessellator tessellator = Tessellator.getInstance();
-            final BufferBuilder buffer = tessellator.getBuffer();
-            buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP);
-            build(STREAKS, buffer, manager.viewerPosX, manager.viewerPosY, manager.viewerPosZ, partialTicks,
+            QUADS.begin(STREAKS.count());
+            build(STREAKS, QUADS, manager.viewerPosX, manager.viewerPosY, manager.viewerPosZ, partialTicks,
                     RainColor.USUAL);
-            tessellator.draw();
+            QUADS.draw();
 
             GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
             GlStateManager.disableBlend();
@@ -180,7 +177,7 @@ public final class WindowRain {
      * Writes the drops running down windows as particle quads around the camera: a bead, and above it the wet trail it
      * has left, fading toward its top, untextured in the rain's color
      */
-    static void build(@Nonnull final WindowStreaks streaks, @Nonnull final BufferBuilder buffer, final double camX,
+    static void build(@Nonnull final WindowStreaks streaks, @Nonnull final QuadWriter buffer, final double camX,
             final double camY, final double camZ, final float partialTick, @Nonnull final RainColor rainColor) {
         final float rangeSq = DRAW_RANGE * DRAW_RANGE;
         for (int i = 0; i < streaks.count; i++) {
@@ -196,24 +193,27 @@ public final class WindowRain {
                     + (streaks.trailTop[i] - streaks.prevTrailTop[i]) * partialTick - camY);
             final float half = STREAK_BEAD_MIN_HALF_SIZE + STREAK_BEAD_HALF_SIZE_RANGE * streaks.size[i];
             final byte face = streaks.face[i];
-            final int sky = streaks.light[i] >> 16 & 0xFFFF, block = streaks.light[i] & 0xFFFF;
+            final int light = QuadWriter.packedLight(streaks.light[i]);
             final float a = STREAK_BEAD_ALPHA * fade;
+            final int bead = QuadWriter.color(rainColor.red, rainColor.green, rainColor.blue, a);
 
             // The bead
-            corner(buffer, face, x, y, z, -half, -half, rainColor, a, sky, block);
-            corner(buffer, face, x, y, z, half, -half, rainColor, a, sky, block);
-            corner(buffer, face, x, y, z, half, half, rainColor, a, sky, block);
-            corner(buffer, face, x, y, z, -half, half, rainColor, a, sky, block);
+            corner(buffer, face, x, y, z, -half, -half, bead, light);
+            corner(buffer, face, x, y, z, half, -half, bead, light);
+            corner(buffer, face, x, y, z, half, half, bead, light);
+            corner(buffer, face, x, y, z, -half, half, bead, light);
 
             // The trail above it, narrower and fainter, fading out toward its top
             final float trail = (float) (trailTop - y) - half;
             if (trail > 0F) {
                 final float width = half * STREAK_TRAIL_WIDTH;
-                final float trailAlpha = a * STREAK_TRAIL_ALPHA;
-                corner(buffer, face, x, y, z, -width, half, rainColor, trailAlpha, sky, block);
-                corner(buffer, face, x, y, z, width, half, rainColor, trailAlpha, sky, block);
-                corner(buffer, face, x, y, z, width, half + trail, rainColor, 0F, sky, block);
-                corner(buffer, face, x, y, z, -width, half + trail, rainColor, 0F, sky, block);
+                final int trailColor = QuadWriter.color(rainColor.red, rainColor.green, rainColor.blue,
+                        a * STREAK_TRAIL_ALPHA);
+                final int clear = QuadWriter.color(rainColor.red, rainColor.green, rainColor.blue, 0F);
+                corner(buffer, face, x, y, z, -width, half, trailColor, light);
+                corner(buffer, face, x, y, z, width, half, trailColor, light);
+                corner(buffer, face, x, y, z, width, half + trail, clear, light);
+                corner(buffer, face, x, y, z, -width, half + trail, clear, light);
         }
         }
     }
@@ -222,12 +222,10 @@ public final class WindowRain {
      * Writes a corner of something on the side of a window, offset from its center by (u, v) in the plane of the
      * glass: z and y on a west or east side, x and y on a north or south side
      */
-    private static void corner(@Nonnull final BufferBuilder buffer, final byte face, final double x, final double y,
-            final double z, final float u, final float v, @Nonnull final RainColor color, final float alpha,
-            final int sky, final int block) {
+    private static void corner(@Nonnull final QuadWriter buffer, final byte face, final double x, final double y,
+            final double z, final float u, final float v, final int color, final int light) {
         final boolean alongZ = face == WindowStreaks.FACE_WEST || face == WindowStreaks.FACE_EAST;
-        buffer.pos(alongZ ? x : x + u, y + v, alongZ ? z + u : z).tex(0D, 0D)
-                .color(color.red, color.green, color.blue, alpha).lightmap(sky, block).endVertex();
+        buffer.vertex((float) (alongZ ? x : x + u), (float) (y + v), (float) (alongZ ? z + u : z), 0F, 0F, color, light);
     }
 
     private static void clear() {

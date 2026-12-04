@@ -5,11 +5,11 @@
 
 package org.orecruncher.dsurround.effects.particles;
 
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.client.fx.particle.MistPuffs;
+import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.mc.RandomSource;
 
@@ -180,17 +180,17 @@ public class WispGlow extends SoftPuffParticle {
     }
 
     @Override
-    public void render(BufferBuilder buffer, float partialTick, double camX, double camY, double camZ,
+    public void render(QuadWriter quads, float partialTick, double camX, double camY, double camZ,
                        float leftX, float leftY, float leftZ, float upX, float upY, float upZ) {
         var shown = Mth.lerp(partialTick, this.lastBrightness, this.brightness);
         if (shown < MIN_VISIBLE)
             return;
         if (this.mote) {
-            this.draw(buffer, partialTick, camX, camY, camZ, leftX, leftY, leftZ, upX, upY, upZ, MOTE_SIZE, MOTE_ALPHA * shown, 0F);
+            this.draw(quads, partialTick, camX, camY, camZ, leftX, leftY, leftZ, upX, upY, upZ, MOTE_SIZE, MOTE_ALPHA * shown, 0F);
             return;
         }
-        this.draw(buffer, partialTick, camX, camY, camZ, leftX, leftY, leftZ, upX, upY, upZ, HALO_SIZE, HALO_ALPHA * shown, 0F);
-        this.draw(buffer, partialTick, camX, camY, camZ, leftX, leftY, leftZ, upX, upY, upZ, CORE_SIZE, CORE_ALPHA * shown, CORE_WHITE);
+        this.draw(quads, partialTick, camX, camY, camZ, leftX, leftY, leftZ, upX, upY, upZ, HALO_SIZE, HALO_ALPHA * shown, 0F);
+        this.draw(quads, partialTick, camX, camY, camZ, leftX, leftY, leftZ, upX, upY, upZ, CORE_SIZE, CORE_ALPHA * shown, CORE_WHITE);
         if (PointLights.fireflyLightsOn())
             PointLights.add(
                     (float) (Mth.lerp(partialTick, this.xo, this.x) - camX),
@@ -199,13 +199,13 @@ public class WispGlow extends SoftPuffParticle {
                     this.red, this.green, this.blue, LIGHT_STRENGTH * shown, LIGHT_RADIUS);
     }
 
-    private void draw(BufferBuilder buffer, float partialTick, double camX, double camY, double camZ,
+    private void draw(QuadWriter quads, float partialTick, double camX, double camY, double camZ,
                       float leftX, float leftY, float leftZ, float upX, float upY, float upZ, float size, float alpha, float white) {
         this.drawSize = size / 2F;
         this.peakAlpha = alpha;
         this.rCol = Mth.lerp(white, this.red, 1F);
         this.gCol = Mth.lerp(white, this.green, 1F);
         this.bCol = Mth.lerp(white, this.blue, 1F);
-        super.render(buffer, partialTick, camX, camY, camZ, leftX, leftY, leftZ, upX, upY, upZ);
+        super.render(quads, partialTick, camX, camY, camZ, leftX, leftY, leftZ, upX, upY, upZ);
     }
 }

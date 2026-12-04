@@ -35,6 +35,7 @@ import javax.annotation.Nullable;
 import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.client.shader.Shaders;
+import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.effects.particles.SoftPuffParticle;
 import org.orecruncher.dsurround.effects.particles.WaterfallMist;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
@@ -46,12 +47,9 @@ import org.orecruncher.lib.gfx.shaders.ShaderProgram;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ActiveRenderInfo;
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.client.shader.Framebuffer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
@@ -88,6 +86,7 @@ public final class MistPuffs {
 	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Waterfall Mist"));
 	// By texture and blend (alpha, or added for fire), each kept in the order the puffs came
 	private static final Map<Group, List<SoftPuffParticle>> PUFFS = new LinkedHashMap<>();
+	private static final QuadWriter QUADS = new QuadWriter(QuadWriter.Format.PARTICLE);
 	private static int count;
 	// Textures drawn smoothed (linear filtering): small sprites seen big, whose texels would show
 	private static final java.util.Set<ResourceLocation> SMOOTHED = new java.util.HashSet<>();
@@ -240,8 +239,6 @@ public final class MistPuffs {
 					upZ = ActiveRenderInfo.getRotationXY();
 			final float partialTicks = event.getPartialTicks();
 			final RenderManager view = mc.getRenderManager();
-			final Tessellator tessellator = Tessellator.getInstance();
-			final BufferBuilder buffer = tessellator.getBuffer();
 			for (final Map.Entry<Group, List<SoftPuffParticle>> group : PUFFS.entrySet()) {
 				final List<SoftPuffParticle> puffs = group.getValue();
 				if (puffs.isEmpty())
@@ -256,11 +253,11 @@ public final class MistPuffs {
 				else
 					GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
 							GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-				buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP);
+				QUADS.begin(puffs.size());
 				for (int i = 0; i < puffs.size(); i++)
-					puffs.get(i).render(buffer, partialTicks, view.viewerPosX, view.viewerPosY, view.viewerPosZ, leftX,
+					puffs.get(i).render(QUADS, partialTicks, view.viewerPosX, view.viewerPosY, view.viewerPosZ, leftX,
 							0F, leftZ, upX, upY, upZ);
-				tessellator.draw();
+				QUADS.draw();
 			}
 			if (soft)
 				program.unUse();

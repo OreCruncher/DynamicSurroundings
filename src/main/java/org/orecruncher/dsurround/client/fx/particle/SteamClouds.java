@@ -31,16 +31,14 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.lwjgl.opengl.GL11;
+import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.profiling.RenderTimers;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ActiveRenderInfo;
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
@@ -65,6 +63,7 @@ public final class SteamClouds {
 	private static final ResourceLocation PARTICLE_TEXTURES = new ResourceLocation("textures/particle/particles.png");
 	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Steam"));
 	private static final List<ParticleSteamCloud> PUFFS = new ArrayList<>();
+	private static final QuadWriter QUADS = new QuadWriter(QuadWriter.Format.PARTICLE);
 	// Once drawing fails, no steam is kept or drawn until the game restarts
 	private static final RenderFailSafe SAFE = new RenderFailSafe(
 			"Steam couldn't be drawn; steam jets show no clouds until the game restarts");
@@ -136,12 +135,10 @@ public final class SteamClouds {
 			final float rotYZ = ActiveRenderInfo.getRotationYZ();
 			final float rotXY = ActiveRenderInfo.getRotationXY();
 			final float rotXZ = ActiveRenderInfo.getRotationXZ();
-			final Tessellator tessellator = Tessellator.getInstance();
-			final BufferBuilder buffer = tessellator.getBuffer();
-			buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP);
+			QUADS.begin(PUFFS.size());
 			for (int i = 0; i < PUFFS.size(); i++)
-				PUFFS.get(i).renderParticle(buffer, camera, partialTicks, rotX, rotXZ, rotZ, rotYZ, rotXY);
-			tessellator.draw();
+				PUFFS.get(i).render(QUADS, partialTicks, rotX, rotXZ, rotZ, rotYZ, rotXY);
+			QUADS.draw();
 		} catch (final Throwable t) {
 			SAFE.failed(t, PUFFS::clear);
 		} finally {

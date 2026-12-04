@@ -105,6 +105,7 @@ public final class WindowFrost {
         final boolean isForced = !Float.isNaN(forced);
         if (!isForced && FrostConditions.coldness(FROST_WORLD.temperature(pos) - WARM_MARGIN) <= 0F) {
             FIELD.clear();
+            RENDERER.clearQuads();
             return;
         }
 
@@ -118,6 +119,9 @@ public final class WindowFrost {
         // Set by /dsweather: shown as it is set, without growing or melting into it
         if (isForced)
             FIELD.forEachFace(face -> face.show(held));
+        // The frost changes once a tick: its quads are built for the frames until the next
+        final Entity viewer = mc.getRenderViewEntity() == null ? player : mc.getRenderViewEntity();
+        RENDERER.prepare(FIELD, viewer.posX, viewer.posY + viewer.getEyeHeight(), viewer.posZ);
     }
 
     /**
@@ -165,7 +169,7 @@ public final class WindowFrost {
                     GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
             GlStateManager.color(1F, 1F, 1F, 1F);
 
-            drawn = RENDERER.draw(FIELD, manager.viewerPosX, manager.viewerPosY, manager.viewerPosZ);
+            drawn = RENDERER.draw(manager.viewerPosX, manager.viewerPosY, manager.viewerPosZ);
 
             GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
                     GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE,
@@ -200,6 +204,7 @@ public final class WindowFrost {
 
     private static void clear() {
         FIELD.clear();
+        RENDERER.clearQuads();
         world = null;
         FROST_WORLD.world = null;
     }
@@ -238,7 +243,7 @@ public final class WindowFrost {
 
     @SubscribeEvent
     public static void diagnostics(@Nonnull final CollectDiagnosticsEvent event) {
-        final String text;
+        String text;
         if (!ModOptions.weatherOptions.enableWindowFrost)
             text = "Window frost: off";
         else if (!isActive())

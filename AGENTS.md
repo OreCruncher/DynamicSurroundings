@@ -242,7 +242,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 ## Particle weather
 - `weatherOptions.precipitation.enableParticlePrecipitation` (on by default, as in the 26.x line): rain and snow as single drops and flakes, ported from the 26.x line
   (`effects/precipitation`: `PrecipitationField`, `PrecipitationColumns`, `PackedDrops`, `Snowflakes`, with their tests;
-  `ParticleWeather` in `processing`, where 26.x's `PrecipitationHandler` is; the wind in `runtime/weather`). Run from `RenderWeather`: ticked by the first frame of each client tick, drawn every frame; the dust is
+  `ParticleWeather` in `processing`, where 26.x's `PrecipitationHandler` is; the wind in `runtime/weather`). Run from `RenderWeather`: ticked by the first frame of each client tick (the drops' step on a thread of its own, started each tick and finished at the next, as 26.x's: on the client thread it was 0.5-0.6 ms a tick), drawn every frame; the dust is
   still the sheets of `StormRenderer` (`dustOnly`). Off under an OptiFine shader pack. The drops are blown by the scene's wind (below).
 - It came over off, as an experiment, and was turned on once the landings were in. A config written before keeps
   the value saved in it (Forge writes every option out), so players who had it off stay with the sheets.
@@ -715,6 +715,14 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   their old waterfall scene, flooded by then, the player under water among far more spray than the stage it is now
   gives): the spray collection 0.43 to 0.11 ms of CPU a frame, the splashes 0.14 to 0.04; frames 640 to 660
   and 1160 to 1250 fps. Vanilla's `lightmap(sky, block)` writes the block light first.
+- Effects that draw a pass of their own build it with `effects/QuadWriter` (26.x's, PARTICLE or POSITION_TEX_COLOR):
+  a corner a call into an int array, copied once into a direct buffer and handed over with Forge's `putBulkData`
+  (`QuadWriterTests` holds it to BufferBuilder's bytes). The foam, mist puffs (world actors' too), rings, steam,
+  streaks, frost (built once a tick), classic aurora, lightning, point lights and the weather sheets; particles in the
+  game's own pass (motes, cave dust, vortex debris) use `ParticleQuad`. The drops keep `DropRenderer.Quads`: through a
+  QuadWriter they built 13-38% slower in game (2026-12-03), though the writing alone measured as fast or faster. Left
+  element by element, being a quad or a few lines: the cinematic aurora, the ground fog's passes, speech bubbles and
+  the effects overlay's boxes.
 
 ## Fail-safes (from the 26.x line)
 - Handlers: `EffectManager` ticks each through `HandlerGuard.tick`, so one that throws (a mod's block or entity it

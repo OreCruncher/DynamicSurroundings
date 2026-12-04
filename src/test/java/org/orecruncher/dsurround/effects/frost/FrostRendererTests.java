@@ -7,6 +7,7 @@ package org.orecruncher.dsurround.effects.frost;
 
 import net.minecraft.util.EnumFacing;
 import org.junit.jupiter.api.Test;
+import org.orecruncher.dsurround.effects.QuadWriter;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -73,5 +74,41 @@ public class FrostRendererTests {
     public void frostGathersAtTheBottom() {
         var face = smallWindow(0.4F);
         assertTrue(FrostRenderer.grown(face, 0.5F, 65.1F) > FrostRenderer.grown(face, 0.5F, 65.9F));
+    }
+
+    private static float floatAt(QuadWriter quads, int vertex, int element) {
+        return quads.vertices().getFloat(vertex * QuadWriter.Format.PARTICLE.vertexSize() + element * 4);
+    }
+
+    private static int intAt(QuadWriter quads, int vertex, int element) {
+        return quads.vertices().getInt(vertex * QuadWriter.Format.PARTICLE.vertexSize() + element * 4);
+    }
+
+    @Test
+    public void aFaceFrostingIsAGridAndAFrostedOneAQuad() {
+        var partly = new QuadWriter(QuadWriter.Format.PARTICLE);
+        FrostRenderer.drawFace(partly, smallWindow(0.5F), 0, 64, 0);
+        // A block's face in cells of a quarter block each way
+        assertEquals(16, partly.quadCount());
+
+        var frosted = new QuadWriter(QuadWriter.Format.PARTICLE);
+        FrostRenderer.drawFace(frosted, smallWindow(1F), 0, 64, 0);
+        assertEquals(1, frosted.quadCount());
+    }
+
+    @Test
+    public void quadsAreBuiltFromTheOrigin() {
+        var near = new QuadWriter(QuadWriter.Format.PARTICLE);
+        FrostRenderer.drawFace(near, smallWindow(1F), 0, 64, 0);
+        var far = new QuadWriter(QuadWriter.Format.PARTICLE);
+        FrostRenderer.drawFace(far, smallWindow(1F), -10, 60, 5);
+        for (int corner = 0; corner < 4; corner++) {
+            assertEquals(floatAt(near, corner, 0) + 10F, floatAt(far, corner, 0), 1.0E-5F);
+            assertEquals(floatAt(near, corner, 1) + 4F, floatAt(far, corner, 1), 1.0E-5F);
+            assertEquals(floatAt(near, corner, 2) - 5F, floatAt(far, corner, 2), 1.0E-5F);
+            // The texture is laid in the world's coordinates, wherever the origin is
+            assertEquals(intAt(near, corner, 3), intAt(far, corner, 3));
+            assertEquals(intAt(near, corner, 4), intAt(far, corner, 4));
+        }
     }
 }

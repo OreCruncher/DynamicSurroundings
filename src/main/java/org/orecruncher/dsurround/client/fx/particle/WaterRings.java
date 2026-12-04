@@ -32,17 +32,15 @@ import javax.annotation.Nullable;
 
 import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.client.fx.particle.mote.RippleStyle;
+import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.effects.particles.WaterRippleParticle;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.profiling.RenderTimers;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.world.World;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -65,6 +63,7 @@ public final class WaterRings {
 
 	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Water Rings"));
 	private static final List<WaterRippleParticle> RINGS = new ArrayList<>();
+	private static final QuadWriter QUADS = new QuadWriter(QuadWriter.Format.PARTICLE);
 	// Once drawing fails, no rings are kept or drawn until the game restarts
 	private static final RenderFailSafe SAFE = new RenderFailSafe(
 			"Water rings couldn't be drawn; there are none until the game restarts");
@@ -130,8 +129,6 @@ public final class WaterRings {
 
 			final float partialTicks = event.getPartialTicks();
 			final RenderManager view = mc.getRenderManager();
-			final Tessellator tessellator = Tessellator.getInstance();
-			final BufferBuilder buffer = tessellator.getBuffer();
 			// A draw for each style there are rings in (almost always one: the style changes only in the options)
 			for (final RippleStyle style : RippleStyle.values()) {
 				boolean begun = false;
@@ -141,13 +138,13 @@ public final class WaterRings {
 						continue;
 					if (!begun) {
 						mc.getTextureManager().bindTexture(style.getTexture());
-						buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP);
+						QUADS.begin(RINGS.size());
 						begun = true;
 					}
-					ring.render(buffer, partialTicks, view.viewerPosX, view.viewerPosY, view.viewerPosZ);
+					ring.render(QUADS, partialTicks, view.viewerPosX, view.viewerPosY, view.viewerPosZ);
 				}
 				if (begun)
-					tessellator.draw();
+					QUADS.draw();
 			}
 		} catch (final Throwable t) {
 			SAFE.failed(t, RINGS::clear);

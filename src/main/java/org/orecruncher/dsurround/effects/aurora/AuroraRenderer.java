@@ -6,17 +6,15 @@
 package org.orecruncher.dsurround.effects.aurora;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.client.shader.Shaders;
+import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.profiling.AuroraSamples;
 import org.orecruncher.lib.gfx.OpenGlState;
@@ -64,6 +62,8 @@ public final class AuroraRenderer {
     // Made on first use, on the render thread
     private static DynamicTexture noise;
     // Once drawing fails, no aurora is drawn again until the game restarts
+    // The curtains, built every frame as they ripple
+    private static final QuadWriter QUADS = new QuadWriter(QuadWriter.Format.POSITION_TEX_COLOR);
     private static final RenderFailSafe SAFE = new RenderFailSafe(
             "The aurora couldn't be drawn; auroras are off until the game restarts");
 
@@ -161,9 +161,8 @@ public final class AuroraRenderer {
 
     private static void drawCurtains(@Nonnull final Aurora aurora, final float time,
             @Nullable final AuroraCoverage coverage) {
-        final Tessellator tessellator = Tessellator.getInstance();
-        final BufferBuilder buffer = tessellator.getBuffer();
-        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
+        final QuadWriter buffer = QUADS;
+        buffer.begin(aurora.bands * SEGMENTS);
         // Farthest curtain first; with additive blending the order doesn't change the result, but it's tidy
         for (int band = aurora.bands - 1; band >= 0; band--) {
             var bandAlpha = aurora.bandBrightness(band);
@@ -202,13 +201,12 @@ public final class AuroraRenderer {
                 prevA = a;
             }
         }
-        tessellator.draw();
+        buffer.draw();
     }
 
-    private static void vertex(@Nonnull final BufferBuilder buffer, final float x, final float y, final float z,
+    private static void vertex(@Nonnull final QuadWriter buffer, final float x, final float y, final float z,
             final float u, final float v, final float alpha) {
-        buffer.pos(x * Aurora.SCALE, y * Aurora.SCALE, z * Aurora.SCALE).tex(u, v).color(1F, 1F, 1F, alpha)
-                .endVertex();
+        buffer.vertex(x * Aurora.SCALE, y * Aurora.SCALE, z * Aurora.SCALE, u, v, QuadWriter.color(1F, 1F, 1F, alpha));
     }
 
     /**

@@ -250,6 +250,7 @@ public final class GroundFogField {
     private void prepare() {
         this.version++;
         int size = this.size;
+        boolean anyMist = false;
         // Heights and thicknesses as found, in the area's order
         for (int j = 0; j < size; j++) {
             int rowStart = Math.floorMod(this.originZ + j, size) * size;
@@ -263,7 +264,18 @@ public final class GroundFogField {
                 this.height[k] = this.slotHeight[slot];
                 this.scratch[k] = this.slotDensity[slot];
                 this.light[k] = this.slotLight[slot];
+                anyMist |= this.slotDensity[slot] > 0F;
             }
+        }
+
+        // No column with any mist (a biome without it, where the time of day would have it): nothing is drawn, so the
+        // shape isn't worked out. Flying over such land, it was worked out again every block, 0.2 ms a tick. A column
+        // that gains mist is a change, and brings the whole of this back.
+        if (!anyMist) {
+            Arrays.fill(this.density, 0F);
+            this.peak = 0F;
+            this.foggyCells = 0;
+            return;
         }
 
         // A column standing well above all around it is an obstacle: the mist is at the height around it

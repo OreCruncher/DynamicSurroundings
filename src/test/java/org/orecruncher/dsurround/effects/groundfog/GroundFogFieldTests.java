@@ -109,6 +109,31 @@ public class GroundFogFieldTests {
     }
 
     @Test
+    void landWithoutMistIsEmptyAndMistComingIntoTheAreaIsWhole() {
+        // No column with mist: the shape isn't worked out. Walking toward mist, the first columns with some bring back
+        // the whole of it, as a field that started there has it
+        var ground = new Ground(190).column(196, 0, 70).column(193, 2, 66);
+        var field = new GroundFogField(8);
+        field.update(ground, 200.5, 0.5, Float.NaN);
+        assertTrue(field.isEmpty());
+        assertEquals(0F, field.peak());
+        for (double x = 199.5; x >= 195.5; x--)
+            field.update(ground, x, 0.5, Float.NaN);
+        assertFalse(field.isEmpty());
+
+        var fresh = new GroundFogField(8);
+        fresh.update(ground, 195.5, 0.5, Float.NaN);
+        assertEquals(fresh.foggyCells(), field.foggyCells());
+        assertEquals(fresh.peak(), field.peak(), 1e-6F);
+        for (int j = 0; j < field.size(); j++)
+            for (int i = 0; i < field.size(); i++) {
+                assertEquals(fresh.density(i, j), field.density(i, j), 1e-6F);
+                assertEquals(fresh.height(i, j), field.height(i, j), 1e-6F);
+                assertEquals(fresh.smoothHeight(i, j), field.smoothHeight(i, j), 1e-6F);
+            }
+    }
+
+    @Test
     void aPostOrTrunkStandsInTheMist() {
         // Regression: a tree trunk raised a spike in the mist. A single tall column, or a 2 by 2 trunk, is well above
         // most of the columns around it, so the mist is at the ground's height there

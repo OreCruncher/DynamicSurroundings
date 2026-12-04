@@ -12,6 +12,8 @@ import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import org.orecruncher.dsurround.client.fx.particle.mote.ParticleQuad;
+import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.effects.actors.VortexPath;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.mc.RandomSource;
@@ -115,29 +117,35 @@ public class VortexDebris extends ParticleDigging {
     @Override
     public void renderParticle(BufferBuilder buffer, Entity entityIn, float partialTicks, float rotationX, float rotationZ,
                                float rotationYZ, float rotationXY, float rotationXZ) {
-        if (!this.scrap || this.particleTexture == null) {
-            super.renderParticle(buffer, entityIn, partialTicks, rotationX, rotationZ, rotationYZ, rotationXY, rotationXZ);
-            return;
+        // As the game draws a block particle (ParticleDigging), but a quad at a time (ParticleQuad); a scrap shows its
+        // own part of the texture
+        float u0, u1, v0, v1;
+        if (this.particleTexture == null) {
+            u0 = (this.particleTextureIndexX + this.particleTextureJitterX / 4F) / 16F;
+            u1 = u0 + 0.015609375F;
+            v0 = (this.particleTextureIndexY + this.particleTextureJitterY / 4F) / 16F;
+            v1 = v0 + 0.015609375F;
+        } else if (this.scrap) {
+            u0 = this.particleTexture.getInterpolatedU(this.scrapU * 16F);
+            u1 = this.particleTexture.getInterpolatedU((this.scrapU + SCRAP_TEXTURE) * 16F);
+            v0 = this.particleTexture.getInterpolatedV(this.scrapV * 16F);
+            v1 = this.particleTexture.getInterpolatedV((this.scrapV + SCRAP_TEXTURE) * 16F);
+        } else {
+            u0 = this.particleTexture.getInterpolatedU(this.particleTextureJitterX / 4F * 16F);
+            u1 = this.particleTexture.getInterpolatedU((this.particleTextureJitterX + 1F) / 4F * 16F);
+            v0 = this.particleTexture.getInterpolatedV(this.particleTextureJitterY / 4F * 16F);
+            v1 = this.particleTexture.getInterpolatedV((this.particleTextureJitterY + 1F) / 4F * 16F);
         }
-        // As the game draws a block particle, but of a scrap's part of the texture
-        float u0 = this.particleTexture.getInterpolatedU(this.scrapU * 16F);
-        float u1 = this.particleTexture.getInterpolatedU((this.scrapU + SCRAP_TEXTURE) * 16F);
-        float v0 = this.particleTexture.getInterpolatedV(this.scrapV * 16F);
-        float v1 = this.particleTexture.getInterpolatedV((this.scrapV + SCRAP_TEXTURE) * 16F);
         float size = 0.1F * this.particleScale;
         float x = (float) (this.prevPosX + (this.posX - this.prevPosX) * partialTicks - interpPosX);
         float y = (float) (this.prevPosY + (this.posY - this.prevPosY) * partialTicks - interpPosY);
         float z = (float) (this.prevPosZ + (this.posZ - this.prevPosZ) * partialTicks - interpPosZ);
-        int light = this.getBrightnessForRender(partialTicks);
-        int sky = light >> 16 & 65535;
-        int block = light & 65535;
-        buffer.pos(x - rotationX * size - rotationXY * size, y - rotationZ * size, z - rotationYZ * size - rotationXZ * size)
-                .tex(u0, v1).color(this.particleRed, this.particleGreen, this.particleBlue, 1F).lightmap(sky, block).endVertex();
-        buffer.pos(x - rotationX * size + rotationXY * size, y + rotationZ * size, z - rotationYZ * size + rotationXZ * size)
-                .tex(u0, v0).color(this.particleRed, this.particleGreen, this.particleBlue, 1F).lightmap(sky, block).endVertex();
-        buffer.pos(x + rotationX * size + rotationXY * size, y + rotationZ * size, z + rotationYZ * size + rotationXZ * size)
-                .tex(u1, v0).color(this.particleRed, this.particleGreen, this.particleBlue, 1F).lightmap(sky, block).endVertex();
-        buffer.pos(x + rotationX * size - rotationXY * size, y - rotationZ * size, z + rotationYZ * size - rotationXZ * size)
-                .tex(u1, v1).color(this.particleRed, this.particleGreen, this.particleBlue, 1F).lightmap(sky, block).endVertex();
+        int color = QuadWriter.color(this.particleRed, this.particleGreen, this.particleBlue, 1F);
+        int light = QuadWriter.packedLight(this.getBrightnessForRender(partialTicks));
+        ParticleQuad.vertex(0, x - rotationX * size - rotationXY * size, y - rotationZ * size, z - rotationYZ * size - rotationXZ * size, u0, v1, color, light);
+        ParticleQuad.vertex(1, x - rotationX * size + rotationXY * size, y + rotationZ * size, z - rotationYZ * size + rotationXZ * size, u0, v0, color, light);
+        ParticleQuad.vertex(2, x + rotationX * size + rotationXY * size, y + rotationZ * size, z + rotationYZ * size + rotationXZ * size, u1, v0, color, light);
+        ParticleQuad.vertex(3, x + rotationX * size - rotationXY * size, y - rotationZ * size, z + rotationYZ * size - rotationXZ * size, u1, v1, color, light);
+        ParticleQuad.draw(buffer);
     }
 }

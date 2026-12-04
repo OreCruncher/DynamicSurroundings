@@ -32,17 +32,16 @@ import javax.annotation.Nullable;
 
 import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.ModInfo;
+import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.profiling.RenderTimers;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -68,11 +67,18 @@ public final class FoamPatches {
 			"textures/particles/water_foam.png");
 	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Water Foam"));
 	private static final List<FoamPatch> PATCHES = new ArrayList<>();
+	private static final QuadWriter QUADS = new QuadWriter(QuadWriter.Format.PARTICLE);
 	// Once drawing fails, no foam is kept or drawn until the game restarts
 	private static final RenderFailSafe SAFE = new RenderFailSafe(
 			"Water foam couldn't be drawn; waterfalls, boats and beaches have no foam until the game restarts");
 	@Nullable
 	private static World world;
+	// The camera's look this frame, for leaving out patches behind it; not in third person
+	private static boolean culling;
+	private static double lookX, lookY, lookZ;
+	// How far a patch's corners reach from its middle, at most: a patch drawn 1.7 times its size beside a boat is
+	// under a block and a half across
+	private static final double MOST_REACH = 2D;
 
 	private FoamPatches() {
 	}
@@ -114,6 +120,14 @@ public final class FoamPatches {
 		});
 	}
 
+	/**
+	 * Whether a patch, its middle at this place relative to the camera, is wholly behind the camera this frame, so
+	 * isn't drawn: on a long beach in a storm, half the shore's patches are
+	 */
+	public static boolean isBehind(final double x, final double y, final double z) {
+		return culling && x * lookX + y * lookY + z * lookZ < -MOST_REACH;
+	}
+
 	@SubscribeEvent
 	public static void onRenderWorldLast(@Nonnull final RenderWorldLastEvent event) {
 		final Minecraft mc = Minecraft.getMinecraft();
@@ -134,12 +148,17 @@ public final class FoamPatches {
 
 			final float partialTicks = event.getPartialTicks();
 			final RenderManager view = mc.getRenderManager();
-			final Tessellator tessellator = Tessellator.getInstance();
-			final BufferBuilder buffer = tessellator.getBuffer();
-			buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP);
+			culling = mc.gameSettings.thirdPersonView == 0;
+			if (culling) {
+				final Vec3d look = mc.getRenderViewEntity().getLook(partialTicks);
+				lookX = look.x;
+				lookY = look.y;
+				lookZ = look.z;
+			}
+			QUADS.begin(PATCHES.size());
 			for (int i = 0; i < PATCHES.size(); i++)
-				PATCHES.get(i).render(buffer, partialTicks, view.viewerPosX, view.viewerPosY, view.viewerPosZ);
-			tessellator.draw();
+				PATCHES.get(i).render(QUADS, partialTicks, view.viewerPosX, view.viewerPosY, view.viewerPosZ);
+			QUADS.draw();
 		} catch (final Throwable t) {
 			SAFE.failed(t, PATCHES::clear);
 		} finally {

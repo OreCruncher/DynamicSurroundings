@@ -5,15 +5,13 @@
 
 package org.orecruncher.dsurround.effects.lightning;
 
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.client.shader.Shaders;
 import org.orecruncher.dsurround.effects.NoiseTexture;
+import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.dsurround.lib.mc.Mth;
@@ -30,7 +28,7 @@ import java.util.List;
  * weather, tested against the depth of what is in front without writing any, so the land hides a strike and the sky
  * doesn't.
  * <p>
- * 26.x's renderer, through 1.12.2's Tessellator and two programs (OpenGL 2.1, GLSL 1.20), one for the channels and one
+ * 26.x's renderer, through a QuadWriter and two programs (OpenGL 2.1, GLSL 1.20), one for the channels and one
  * for the glow, where 26.x's one shader has a define. Without its parts for a shader pack: under an OptiFine shader pack
  * the game's own bolts are drawn instead. The depth test is less or equal, as 1.12.2's depth isn't reversed.
  */
@@ -75,6 +73,8 @@ public final class LightningRenderer {
     @Nullable
     private static DynamicTexture noise;
     // Once drawing fails, the game's own bolts are drawn and there is no lightning in the sky until the game restarts
+    // Each pass's quads: the channels', then the glow's
+    private static final QuadWriter QUADS = new QuadWriter(QuadWriter.Format.POSITION_TEX_COLOR);
     private static final RenderFailSafe SAFE = new RenderFailSafe(
             "Lightning couldn't be drawn; lightning is the game's own until the game restarts");
 
@@ -104,7 +104,6 @@ public final class LightningRenderer {
             return 0;
         int drawn = 0;
         RENDER_TIMER.begin();
-        final Tessellator tessellator = Tessellator.getInstance();
         try {
             GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);
             GlStateManager.enableDepth();
@@ -117,22 +116,22 @@ public final class LightningRenderer {
             // Light, added to what is there
             GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE,
                     GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE);
-            final BufferBuilder buffer = tessellator.getBuffer();
+            final QuadWriter buffer = QUADS;
 
             final ShaderProgram channels = Shaders.LIGHTNING_CHANNEL;
             channels.use();
-            buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
+            buffer.begin();
             drawn += drawChannels(buffer, strikes, camX, camY, camZ, nowTicks, fogEnd);
-            tessellator.draw();
+            buffer.draw();
             channels.unUse();
 
             final ShaderProgram glow = Shaders.LIGHTNING_GLOW;
             GlStateManager.bindTexture(noiseTexture().getGlTextureId());
             glow.use();
             glow.set("NoiseSampler", 0);
-            buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
+            buffer.begin();
             drawn += drawGlow(buffer, strikes, camX, camY, camZ, nowTicks, fogEnd);
-            tessellator.draw();
+            buffer.draw();
             glow.unUse();
         } catch (final Throwable t) {
             SAFE.failed(t);
@@ -151,7 +150,7 @@ public final class LightningRenderer {
         return drawn;
     }
 
-    private static int drawChannels(BufferBuilder quads, List<Strike> strikes, double camX, double camY, double camZ,
+    private static int drawChannels(QuadWriter quads, List<Strike> strikes, double camX, double camY, double camZ,
                                     double nowTicks, float fogEnd) {
         int drawn = 0;
         for (var strike : strikes) {
@@ -172,7 +171,7 @@ public final class LightningRenderer {
         return drawn;
     }
 
-    private static int drawGlow(BufferBuilder quads, List<Strike> strikes, double camX, double camY, double camZ,
+    private static int drawGlow(QuadWriter quads, List<Strike> strikes, double camX, double camY, double camZ,
                                 double nowTicks, float fogEnd) {
         int drawn = 0;
         for (var strike : strikes) {
@@ -204,19 +203,20 @@ public final class LightningRenderer {
      * cloud deck does. UV0 is where in it a corner is, from its middle, -1 to 1 each way, with the patch's noise cell
      * times {@link #NOISE_CELL_STEP} added to x for the shader to take back out (see lightning_glow.frag).
      */
-    private static void cloudPatch(BufferBuilder quads, float cx, float cy, float cz, float r, int noiseCell, float alpha) {
+    private static void cloudPatch(QuadWriter quads, float cx, float cy, float cz, float r, int noiseCell, float alpha) {
         float cell = noiseCell * NOISE_CELL_STEP;
-        quads.pos(cx - r, cy, cz - r).tex(cell - 1F, -1F).color(GLOW_R, GLOW_G, GLOW_B, alpha).endVertex();
-        quads.pos(cx + r, cy, cz - r).tex(cell + 1F, -1F).color(GLOW_R, GLOW_G, GLOW_B, alpha).endVertex();
-        quads.pos(cx + r, cy, cz + r).tex(cell + 1F, 1F).color(GLOW_R, GLOW_G, GLOW_B, alpha).endVertex();
-        quads.pos(cx - r, cy, cz + r).tex(cell - 1F, 1F).color(GLOW_R, GLOW_G, GLOW_B, alpha).endVertex();
+        int color = QuadWriter.color(GLOW_R, GLOW_G, GLOW_B, alpha);
+        quads.vertex(cx - r, cy, cz - r, cell - 1F, -1F, color);
+        quads.vertex(cx + r, cy, cz - r, cell + 1F, -1F, color);
+        quads.vertex(cx + r, cy, cz + r, cell + 1F, 1F, color);
+        quads.vertex(cx - r, cy, cz + r, cell - 1F, 1F, color);
     }
 
     /**
      * One channel as a ribbon: at each point, out to either side across the channel and the line of sight, so it
      * faces the camera however the channel turns. Positions are from the camera.
      */
-    private static void ribbon(BufferBuilder quads, Strike strike, BoltShape.Channel channel, float ox, float oy, float oz,
+    private static void ribbon(QuadWriter quads, Strike strike, BoltShape.Channel channel, float ox, float oy, float oz,
                                float age, float seen) {
         int n = channel.size();
         if (n < 2)
@@ -230,6 +230,7 @@ public final class LightningRenderer {
 
         float sideX = 0F, sideY = 0F, sideZ = 1F;
         float prevLx = 0F, prevLy = 0F, prevLz = 0F, prevRx = 0F, prevRy = 0F, prevRz = 0F, prevA = 0F;
+        int prevColor = 0;
         for (int i = 0; i < n; i++) {
             float px = ox + channel.x(i), py = oy + channel.y(i), pz = oz + channel.z(i);
             // Which way the channel runs here
@@ -254,11 +255,13 @@ public final class LightningRenderer {
             float lx = px - sideX * half, ly = py - sideY * half, lz = pz - sideZ * half;
             float rx = px + sideX * half, ry = py + sideY * half, rz = pz + sideZ * half;
             float alpha = alpha(light);
+            // Packed once a point, each shared by the quads either side of it
+            int color = QuadWriter.color(CHANNEL_R, CHANNEL_G, CHANNEL_B, alpha);
             if (i > 0 && (prevA > 0F || alpha > 0F)) {
-                quads.pos(prevLx, prevLy, prevLz).tex(0F, -1F).color(CHANNEL_R, CHANNEL_G, CHANNEL_B, prevA).endVertex();
-                quads.pos(prevRx, prevRy, prevRz).tex(0F, 1F).color(CHANNEL_R, CHANNEL_G, CHANNEL_B, prevA).endVertex();
-                quads.pos(rx, ry, rz).tex(0F, 1F).color(CHANNEL_R, CHANNEL_G, CHANNEL_B, alpha).endVertex();
-                quads.pos(lx, ly, lz).tex(0F, -1F).color(CHANNEL_R, CHANNEL_G, CHANNEL_B, alpha).endVertex();
+                quads.vertex(prevLx, prevLy, prevLz, 0F, -1F, prevColor);
+                quads.vertex(prevRx, prevRy, prevRz, 0F, 1F, prevColor);
+                quads.vertex(rx, ry, rz, 0F, 1F, color);
+                quads.vertex(lx, ly, lz, 0F, -1F, color);
             }
             prevLx = lx;
             prevLy = ly;
@@ -267,6 +270,7 @@ public final class LightningRenderer {
             prevRy = ry;
             prevRz = rz;
             prevA = alpha;
+            prevColor = color;
         }
     }
 

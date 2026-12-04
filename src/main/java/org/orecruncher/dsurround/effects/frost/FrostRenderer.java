@@ -5,15 +5,14 @@
 
 package org.orecruncher.dsurround.effects.frost;
 
-import net.minecraft.client.renderer.BufferBuilder;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.EnumFacing;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.ARBShaderObjects;
 import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.client.shader.Shaders;
+import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.lib.gfx.shaders.ShaderProgram;
@@ -27,6 +26,11 @@ import javax.annotation.Nonnull;
  * edges, where frost starts, and its bottom, where it gathers, than in its middle. The shader ({@code frost.vert} and
  * {@code frost.frag}) shows the texels of the {@link FrostTexture} that have frosted by then. Positions are relative to
  * the camera. Render thread only.
+ * <p>
+ * The quads are built once a client tick ({@link #prepare}), when the frost changes, relative to a block near the
+ * player, and each frame moves them to the camera: a face partly frosted is up to 16 quads, and built every frame, one
+ * vertex element at a time, a wall of them cost 0.2-0.37 ms of CPU a frame. Written with a {@link QuadWriter}; the
+ * 26.x line's builds them every frame.
  */
 public final class FrostRenderer {
 
@@ -44,8 +48,17 @@ public final class FrostRenderer {
     // The frost's color, before light: a little blue
     static final float RED = 0.88F, GREEN = 0.94F, BLUE = 1F;
 
+    // The particle format: position, texture, color, lightmap
+    // As BufferBuilder.color(float...) writes them: each scaled to 255 and cut to a whole number
+    private static final int RED_BYTE = (int) (RED * 255F), GREEN_BYTE = (int) (GREEN * 255F),
+            BLUE_BYTE = (int) (BLUE * 255F);
+
     private final RenderFailSafe safe = new RenderFailSafe("Window frost couldn't be drawn; it is off from now on");
     private int fog = -1, sampler, lightmap;
+    // The quads built by prepare, relative to the origin
+    private final QuadWriter quads = new QuadWriter(QuadWriter.Format.PARTICLE);
+    private int faces;
+    private int originX, originY, originZ;
 
     /**
      * Whether the frost can be drawn: shaders work here, its shader compiled, and drawing it hasn't failed
@@ -55,13 +68,36 @@ public final class FrostRenderer {
     }
 
     /**
-     * Draws the frost around the camera, with the frost texture bound to the first texture unit, the lightmap to the
-     * second, and the blend and depth set
+     * Builds the quads of the faces within range of a viewer, for the frames until the next call: after the frost has
+     * changed, once a client tick
+     */
+    public void prepare(@Nonnull final FrostField field, final double viewerX, final double viewerY,
+            final double viewerZ) {
+        this.originX = Mth.floor(viewerX);
+        this.originY = Mth.floor(viewerY);
+        this.originZ = Mth.floor(viewerZ);
+        this.quads.begin();
+        this.faces = build(field, this.quads, viewerX, viewerY, viewerZ, this.originX, this.originY, this.originZ);
+    }
+
+    /**
+     * Forgets the quads built: nothing is drawn until the next {@link #prepare}
+     */
+    public void clearQuads() {
+        this.quads.begin();
+        this.faces = 0;
+    }
+
+    /**
+     * Draws the quads built by {@link #prepare} around the camera, with the frost texture bound to the first texture
+     * unit, the lightmap to the second, and the blend and depth set
      *
      * @return how many faces were drawn
      */
     @SideOnly(Side.CLIENT)
-    public int draw(@Nonnull final FrostField field, final double camX, final double camY, final double camZ) {
+    public int draw(final double camX, final double camY, final double camZ) {
+        if (this.quads.isEmpty())
+            return 0;
         final ShaderProgram program = Shaders.FROST;
         try {
             program.use();
@@ -70,13 +106,12 @@ public final class FrostRenderer {
             ARBShaderObjects.glUniform4fARB(this.fog, fogMode(), 0F, 0F, 0F);
             ARBShaderObjects.glUniform1iARB(this.sampler, 0);
             ARBShaderObjects.glUniform1iARB(this.lightmap, 1);
-            final Tessellator tessellator = Tessellator.getInstance();
-            final BufferBuilder buffer = tessellator.getBuffer();
-            buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP);
-            final int drawn = build(field, buffer, camX, camY, camZ);
-            tessellator.draw();
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(this.originX - camX, this.originY - camY, this.originZ - camZ);
+            this.quads.draw();
+            GlStateManager.popMatrix();
             program.unUse();
-            return drawn;
+            return this.faces;
         } catch (final Throwable t) {
             this.safe.failed(t);
             return 0;
@@ -106,30 +141,30 @@ public final class FrostRenderer {
     }
 
     /**
-     * Writes the frost's quads around the camera, in the particle format, to be drawn with the frost's shader and
-     * texture
+     * Writes the quads of the faces within range of a viewer, relative to an origin, in the particle format, to be
+     * drawn with the frost's shader and texture
      *
      * @return how many faces were written
      */
-    static int build(@Nonnull final FrostField field, @Nonnull final BufferBuilder buffer, final double camX,
-            final double camY, final double camZ) {
+    static int build(@Nonnull final FrostField field, @Nonnull final QuadWriter out, final double viewerX,
+            final double viewerY, final double viewerZ, final int originX, final int originY, final int originZ) {
         float range = FrostField.RANGE;
         float rangeSq = range * range;
         int[] drawn = {0};
         field.forEachFace(face -> {
             if (face.shown < MIN_SHOWN)
                 return;
-            final double dx = face.x + 0.5D - camX, dy = face.y + 0.5D - camY, dz = face.z + 0.5D - camZ;
+            final double dx = face.x + 0.5D - viewerX, dy = face.y + 0.5D - viewerY, dz = face.z + 0.5D - viewerZ;
             if (dx * dx + dy * dy + dz * dz > rangeSq)
                 return;
-            drawFace(buffer, face, camX, camY, camZ);
+            drawFace(out, face, originX, originY, originZ);
             drawn[0]++;
         });
         return drawn[0];
     }
 
-    private static void drawFace(@Nonnull final BufferBuilder buffer, @Nonnull final FrostFace face,
-            final double camX, final double camY, final double camZ) {
+    static void drawFace(@Nonnull final QuadWriter buffer, @Nonnull final FrostFace face,
+            final int baseX, final int baseY, final int baseZ) {
         // Fully frosted, the frost is the same all over, so one quad does: a window frosts fully on cold nights
         boolean uniform = isUniform(face);
         final int cellsU = uniform ? 1 : Math.max(1, Mth.ceil((float) (face.u1 - face.u0) / CELL));
@@ -145,31 +180,31 @@ public final class FrostRenderer {
         int planeBlock = alongX ? face.z : face.x;
         final float offsetU = shift(planeBlock, face.side.getHorizontalIndex());
         final float offsetV = shift(planeBlock, face.side.getHorizontalIndex() + 4);
-        final int sky = face.light >> 16 & 0xFFFF, block = face.light & 0xFFFF;
+        final int light = QuadWriter.packedLight(face.light);
 
         for (int j = 0; j < cellsV; j++) {
             float va = face.v0 + j * stepV, vb = va + stepV;
             for (int i = 0; i < cellsU; i++) {
                 final double ua = face.u0 + i * stepU, ub = ua + stepU;
-                corner(buffer, face, alongX, ua, va, originU, originV, offsetU, offsetV, camX, camY, camZ, sky, block);
-                corner(buffer, face, alongX, ub, va, originU, originV, offsetU, offsetV, camX, camY, camZ, sky, block);
-                corner(buffer, face, alongX, ub, vb, originU, originV, offsetU, offsetV, camX, camY, camZ, sky, block);
-                corner(buffer, face, alongX, ua, vb, originU, originV, offsetU, offsetV, camX, camY, camZ, sky, block);
+                corner(buffer, face, alongX, ua, va, originU, originV, offsetU, offsetV, baseX, baseY, baseZ, light);
+                corner(buffer, face, alongX, ub, va, originU, originV, offsetU, offsetV, baseX, baseY, baseZ, light);
+                corner(buffer, face, alongX, ub, vb, originU, originV, offsetU, offsetV, baseX, baseY, baseZ, light);
+                corner(buffer, face, alongX, ua, vb, originU, originV, offsetU, offsetV, baseX, baseY, baseZ, light);
             }
         }
     }
 
-    private static void corner(@Nonnull final BufferBuilder buffer, @Nonnull final FrostFace face,
+    private static void corner(@Nonnull final QuadWriter buffer, @Nonnull final FrostFace face,
             final boolean alongX, final double u, final float v, final float originU, final float originV,
-            final float offsetU, final float offsetV, final double camX, final double camY, final double camZ,
-            final int sky, final int block) {
-        final double x = (alongX ? u : face.plane) - camX;
-        final double y = v - camY;
-        final double z = (alongX ? face.plane : u) - camZ;
+            final float offsetU, final float offsetV, final int baseX, final int baseY, final int baseZ,
+            final int light) {
+        final double x = (alongX ? u : face.plane) - baseX;
+        final double y = v - baseY;
+        final double z = (alongX ? face.plane : u) - baseZ;
         final float texU = (float) (u - originU) / TEXTURE_BLOCKS + offsetU;
         float texV = (originV - v) / TEXTURE_BLOCKS + offsetV;
-        buffer.pos(x, y, z).tex(texU, texV).color(RED, GREEN, BLUE, grown(face, u, v)).lightmap(sky, block)
-                .endVertex();
+        final int color = QuadWriter.color(RED_BYTE, GREEN_BYTE, BLUE_BYTE, (int) (grown(face, u, v) * 255F));
+        buffer.vertex((float) x, (float) y, (float) z, texU, texV, color, light);
     }
 
     /**

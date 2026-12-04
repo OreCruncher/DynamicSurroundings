@@ -7,11 +7,11 @@ package org.orecruncher.dsurround.effects.particles;
 
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.orecruncher.dsurround.client.fx.particle.MistPuffs;
+import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.mc.RandomSource;
 
@@ -88,13 +88,13 @@ public class LavaDroplet extends SoftPuffParticle {
     }
 
     @Override
-    public void render(BufferBuilder buffer, float partialTick, double camX, double camY, double camZ,
+    public void render(QuadWriter quads, float partialTick, double camX, double camY, double camZ,
                        float leftX, float leftY, float leftZ, float upX, float upY, float upZ) {
         float[] color = colorAt(this.lifeFraction(partialTick));
         this.rCol = color[0];
         this.gCol = color[1];
         this.bCol = color[2];
-        super.render(buffer, partialTick, camX, camY, camZ, leftX, leftY, leftZ, upX, upY, upZ);
+        super.render(quads, partialTick, camX, camY, camZ, leftX, leftY, leftZ, upX, upY, upZ);
     }
 
     // Reused for the colour as it is drawn: particles are drawn on the render thread only

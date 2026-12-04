@@ -25,11 +25,9 @@
 package org.orecruncher.dsurround.client.renderer.weather;
 
 import java.util.Random;
-import java.util.function.Function;
 
 import javax.annotation.Nonnull;
 
-import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.capabilities.CapabilityDimensionInfo;
 import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
 import org.orecruncher.dsurround.capabilities.dimension.IDimensionInfo;
@@ -38,6 +36,7 @@ import org.orecruncher.dsurround.capabilities.season.PrecipitationType;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.client.weather.Weather;
 import org.orecruncher.dsurround.client.weather.compat.RandomThings;
+import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.registry.biome.BiomeInfo;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
 import org.orecruncher.lib.Color;
@@ -48,9 +47,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.EntityRenderer;
 import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
@@ -158,34 +155,42 @@ public class StormRenderer {
 		}
 	}
 
+	// The sheets' quads, relative to the camera, a draw for each texture in turn: written a quad at a time, the
+	// columns were 8 BufferBuilder calls a corner
+	private static final QuadWriter QUADS = new QuadWriter(QuadWriter.Format.PARTICLE);
 	private static ResourceLocation effectTexture = null;
-	private static boolean isDrawing = false;
-	private static BufferBuilder worldrenderer = null;
+	private static double viewX, viewY, viewZ;
 
 	private static void setupForRender(@Nonnull final ResourceLocation r) {
 		if (effectTexture != r) {
-			if (worldrenderer == null) {
-				worldrenderer = Tessellator.getInstance().getBuffer();
+			if (effectTexture == null) {
 				final RenderManager manager = Minecraft.getMinecraft().getRenderManager();
-				worldrenderer.setTranslation(-manager.viewerPosX, -manager.viewerPosY, -manager.viewerPosZ);
+				viewX = manager.viewerPosX;
+				viewY = manager.viewerPosY;
+				viewZ = manager.viewerPosZ;
+			} else {
+				QUADS.draw();
 			}
-			if (isDrawing)
-				Tessellator.getInstance().draw();
 			effectTexture = r;
 			Minecraft.getMinecraft().getTextureManager().bindTexture(r);
-			worldrenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP);
-			isDrawing = true;
+			QUADS.begin();
 		}
 	}
 
 	private static void closeRender() {
-		if (isDrawing)
-			Tessellator.getInstance().draw();
-		if (worldrenderer != null)
-			worldrenderer.setTranslation(0.0D, 0.0D, 0.0D);
-		isDrawing = false;
+		if (effectTexture != null)
+			QUADS.draw();
+		QUADS.begin();
 		effectTexture = null;
-		worldrenderer = null;
+	}
+
+	/**
+	 * A corner of a sheet, at a place in the world (as vanilla's weather writes it, through BufferBuilder's translation
+	 * to the camera)
+	 */
+	private static void corner(final double x, final double y, final double z, final double u, final double v,
+			final int color, final int light) {
+		QUADS.vertex((float) (x - viewX), (float) (y - viewY), (float) (z - viewZ), (float) u, (float) v, color, light);
 	}
 
 	/**
@@ -273,17 +278,13 @@ public class StormRenderer {
 							/ 32.0D * (3.0D + this.random.nextDouble());
 
 					final float alpha = ((1.0F - f3 * f3) * 0.5F + 0.5F) * alphaRatio;
-					final int slX16 = combinedLight >> 16 & 65535;
-					final int blX16 = combinedLight & 65535;
+					final int color = QuadWriter.color(1.0F, 1.0F, 1.0F, alpha);
+					final int light = QuadWriter.packedLight(combinedLight);
 
-					worldrenderer.pos(gridX - rainX + 0.5D, k2, gridZ - rainY + 0.5D).tex(0.0D, k2 * 0.25D + d5)
-							.color(1.0F, 1.0F, 1.0F, alpha).lightmap(slX16, blX16).endVertex();
-					worldrenderer.pos(gridX + rainX + 0.5D, k2, gridZ + rainY + 0.5D).tex(1.0D, k2 * 0.25D + d5)
-							.color(1.0F, 1.0F, 1.0F, alpha).lightmap(slX16, blX16).endVertex();
-					worldrenderer.pos(gridX + rainX + 0.5D, l2, gridZ + rainY + 0.5D).tex(1.0D, l2 * 0.25D + d5)
-							.color(1.0F, 1.0F, 1.0F, alpha).lightmap(slX16, blX16).endVertex();
-					worldrenderer.pos(gridX - rainX + 0.5D, l2, gridZ - rainY + 0.5D).tex(0.0D, l2 * 0.25D + d5)
-							.color(1.0F, 1.0F, 1.0F, alpha).lightmap(slX16, blX16).endVertex();
+					corner(gridX - rainX + 0.5D, k2, gridZ - rainY + 0.5D, 0.0D, k2 * 0.25D + d5, color, light);
+					corner(gridX + rainX + 0.5D, k2, gridZ + rainY + 0.5D, 1.0D, k2 * 0.25D + d5, color, light);
+					corner(gridX + rainX + 0.5D, l2, gridZ + rainY + 0.5D, 1.0D, l2 * 0.25D + d5, color, light);
+					corner(gridX - rainX + 0.5D, l2, gridZ - rainY + 0.5D, 0.0D, l2 * 0.25D + d5, color, light);
 				} else {
 
 					final Color color;
@@ -313,21 +314,13 @@ public class StormRenderer {
 
 					final float alpha = ((1.0F - f3 * f3) * 0.3F + 0.5F) * alphaRatio;
 					final int cl = (combinedLight * 3 + 15728880) / 4;
-					final int slX16 = cl >> 16 & 65535;
-					final int blX16 = cl & 65535;
+					final int packed = QuadWriter.color(color.red, color.green, color.blue, alpha);
+					final int light = QuadWriter.light(cl >> 16 & 65535, cl & 65535);
 
-					worldrenderer.pos(gridX - rainX + 0.5D, k2, gridZ - rainY + 0.5D)
-							.tex(0.0D + d9, k2 * 0.25D + d8 + d10).color(color.red, color.green, color.blue, alpha)
-							.lightmap(slX16, blX16).endVertex();
-					worldrenderer.pos(gridX + rainX + 0.5D, k2, gridZ + rainY + 0.5D)
-							.tex(1.0D + d9, k2 * 0.25D + d8 + d10).color(color.red, color.green, color.blue, alpha)
-							.lightmap(slX16, blX16).endVertex();
-					worldrenderer.pos(gridX + rainX + 0.5D, l2, gridZ + rainY + 0.5D)
-							.tex(1.0D + d9, l2 * 0.25D + d8 + d10).color(color.red, color.green, color.blue, alpha)
-							.lightmap(slX16, blX16).endVertex();
-					worldrenderer.pos(gridX - rainX + 0.5D, l2, gridZ - rainY + 0.5D)
-							.tex(0.0D + d9, l2 * 0.25D + d8 + d10).color(color.red, color.green, color.blue, alpha)
-							.lightmap(slX16, blX16).endVertex();
+					corner(gridX - rainX + 0.5D, k2, gridZ - rainY + 0.5D, 0.0D + d9, k2 * 0.25D + d8 + d10, packed, light);
+					corner(gridX + rainX + 0.5D, k2, gridZ + rainY + 0.5D, 1.0D + d9, k2 * 0.25D + d8 + d10, packed, light);
+					corner(gridX + rainX + 0.5D, l2, gridZ + rainY + 0.5D, 1.0D + d9, l2 * 0.25D + d8 + d10, packed, light);
+					corner(gridX - rainX + 0.5D, l2, gridZ - rainY + 0.5D, 0.0D + d9, l2 * 0.25D + d8 + d10, packed, light);
 				}
 			}
 		}

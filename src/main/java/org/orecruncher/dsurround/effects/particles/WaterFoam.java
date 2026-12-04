@@ -10,7 +10,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockLiquid;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -18,6 +17,8 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.BlockFluidBase;
 import org.orecruncher.dsurround.client.fx.particle.FoamPatch;
+import org.orecruncher.dsurround.client.fx.particle.FoamPatches;
+import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.mc.Quaternionf;
 import org.orecruncher.dsurround.lib.mc.Quaternionfc;
@@ -528,32 +529,33 @@ public class WaterFoam implements FoamPatch {
      * Writes its quad, relative to the camera at {@code camX}, {@code camY}, {@code camZ}, in the particles' vertex
      * format (position, texture, color, light)
      */
-    public void render(BufferBuilder buffer, float partialTick, double camX, double camY, double camZ) {
+    public void render(QuadWriter quads, float partialTick, double camX, double camY, double camZ) {
         // Set each frame, so the fades are smooth rather than stepping once a tick
         float life = this.lifeFraction(partialTick);
         float fade = Math.min(life / FADE_IN, (1F - life) / FADE_OUT);
         this.alpha = this.peakAlpha * Mth.clamp(fade, 0F, 1F);
 
-        var rotation = blend(this.oOrientation, this.orientation, partialTick, this.rotation);
-        float size = this.getQuadSize(partialTick);
         double px = Mth.lerp(partialTick, this.xo, this.x) - camX;
         double py = Mth.lerp(partialTick, this.yo, this.y) - camY;
         double pz = Mth.lerp(partialTick, this.zo, this.z) - camZ;
+        if (FoamPatches.isBehind(px, py, pz))
+            return;
+        var rotation = blend(this.oOrientation, this.orientation, partialTick, this.rotation);
+        float size = this.getQuadSize(partialTick);
         float u0 = (float) this.sprite / SPRITES;
         float u1 = (this.sprite + 1F) / SPRITES;
-        int sky = this.light >> 16 & 65535;
-        int block = this.light & 65535;
-        this.vertex(buffer, rotation, px, py, pz, size, 1F, -1F, u1, 1F, sky, block);
-        this.vertex(buffer, rotation, px, py, pz, size, 1F, 1F, u1, 0F, sky, block);
-        this.vertex(buffer, rotation, px, py, pz, size, -1F, 1F, u0, 0F, sky, block);
-        this.vertex(buffer, rotation, px, py, pz, size, -1F, -1F, u0, 1F, sky, block);
+        int color = QuadWriter.color(this.rCol, this.gCol, this.bCol, this.alpha);
+        int light = QuadWriter.packedLight(this.light);
+        this.vertex(quads, rotation, px, py, pz, size, 1F, -1F, u1, 1F, color, light);
+        this.vertex(quads, rotation, px, py, pz, size, 1F, 1F, u1, 0F, color, light);
+        this.vertex(quads, rotation, px, py, pz, size, -1F, 1F, u0, 0F, color, light);
+        this.vertex(quads, rotation, px, py, pz, size, -1F, -1F, u0, 1F, color, light);
     }
 
-    private void vertex(BufferBuilder buffer, Quaternionf rotation, double px, double py, double pz, float size,
-                        float cx, float cy, float u, float v, int sky, int block) {
+    private void vertex(QuadWriter quads, Quaternionf rotation, double px, double py, double pz, float size,
+                        float cx, float cy, float u, float v, int color, int light) {
         var c = rotation.transform(this.corner.set(cx * size, cy * size, 0F));
-        buffer.pos(px + c.x, py + c.y, pz + c.z).tex(u, v).color(this.rCol, this.gCol, this.bCol, this.alpha)
-                .lightmap(sky, block).endVertex();
+        quads.vertex((float) (px + c.x), (float) (py + c.y), (float) (pz + c.z), u, v, color, light);
     }
 
     /**

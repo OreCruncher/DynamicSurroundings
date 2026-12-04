@@ -26,7 +26,8 @@ package org.orecruncher.dsurround.client.fx.particle;
 
 import javax.annotation.Nonnull;
 
-import net.minecraft.client.renderer.BufferBuilder;
+import org.orecruncher.dsurround.effects.QuadWriter;
+
 import net.minecraft.world.World;
 
 /**
@@ -46,5 +47,5 @@ public interface FoamPatch {
 	 * Writes its quad, relative to the camera, in the particles' vertex format (position, texture, color, light), with
 	 * the foam's sprite strip bound
 	 */
-	void render(@Nonnull BufferBuilder buffer, float partialTick, double camX, double camY, double camZ);
+	void render(@Nonnull QuadWriter quads, float partialTick, double camX, double camY, double camZ);
 }

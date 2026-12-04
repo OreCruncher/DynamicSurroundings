@@ -5,9 +5,9 @@
 
 package org.orecruncher.dsurround.effects.particles;
 
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.mc.RandomSource;
 
@@ -160,7 +160,7 @@ public abstract class SoftPuffParticle {
      * Writes its quad, facing the camera at {@code camX}, {@code camY}, {@code camZ} (its left and up given as vanilla
      * turns particles), turned by its roll, in the particles' vertex format (position, texture, color, light)
      */
-    public void render(BufferBuilder buffer, float partialTick, double camX, double camY, double camZ,
+    public void render(QuadWriter quads, float partialTick, double camX, double camY, double camZ,
                        float leftX, float leftY, float leftZ, float upX, float upY, float upZ) {
         // Set each frame, so the fades are smooth rather than stepping once a tick
         var fade = fade(this.lifeFraction(partialTick), this.fadeIn, this.fadeOut);
@@ -181,12 +181,13 @@ public abstract class SoftPuffParticle {
         double py = Mth.lerp(partialTick, this.yo, this.y) - camY;
         double pz = Mth.lerp(partialTick, this.zo, this.z) - camZ;
         float u0 = this.u0(), u1 = this.u1(), v0 = this.v0(), v1 = this.v1();
-        int sky = this.light >> 16 & 65535;
-        int block = this.light & 65535;
-        this.vertex(buffer, px - lx - ux, py - ly - uy, pz - lz - uz, u1, v1, sky, block);
-        this.vertex(buffer, px - lx + ux, py - ly + uy, pz - lz + uz, u1, v0, sky, block);
-        this.vertex(buffer, px + lx + ux, py + ly + uy, pz + lz + uz, u0, v0, sky, block);
-        this.vertex(buffer, px + lx - ux, py + ly - uy, pz + lz - uz, u0, v1, sky, block);
+        // Packed once for the quad's four corners (QuadWriter)
+        int color = QuadWriter.color(this.rCol, this.gCol, this.bCol, this.alpha);
+        int light = QuadWriter.packedLight(this.light);
+        quads.vertex((float) (px - lx - ux), (float) (py - ly - uy), (float) (pz - lz - uz), u1, v1, color, light);
+        quads.vertex((float) (px - lx + ux), (float) (py - ly + uy), (float) (pz - lz + uz), u1, v0, color, light);
+        quads.vertex((float) (px + lx + ux), (float) (py + ly + uy), (float) (pz + lz + uz), u0, v0, color, light);
+        quads.vertex((float) (px + lx - ux), (float) (py + ly - uy), (float) (pz + lz - uz), u0, v1, color, light);
     }
 
     /**
@@ -207,10 +208,6 @@ public abstract class SoftPuffParticle {
 
     protected float v1() {
         return 1F;
-    }
-
-    private void vertex(BufferBuilder buffer, double x, double y, double z, float u, float v, int sky, int block) {
-        buffer.pos(x, y, z).tex(u, v).color(this.rCol, this.gCol, this.bCol, this.alpha).lightmap(sky, block).endVertex();
     }
 
     /**
