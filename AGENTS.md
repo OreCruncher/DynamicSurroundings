@@ -705,7 +705,9 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   (GLSL 1.20 from 26.x's, `gl_ProjectionMatrixInverse` for the view position). Each quad sits at the depth of its
   sphere's far side, tested `GL_GREATER`, so pixels beyond the light's reach are dropped before shading: 1.12.2 doesn't
   cull particles, and in the bench field some 200 fireflies are lit at once, several close enough that their quads
-  cover the screen; that test halved the lights' GPU time (0.44 to 0.22 ms). 1.12.2's translucent blocks leave no
+  cover the screen; that test halved the lights' GPU time (0.44 to 0.22 ms). 26.3's one pass for every light (each pixel reading
+  the depth once, then each light's share from a uniform array, under a quad over the lights' screen area) was
+  brought over and measured slower (2026-12-04: 0.40 ms against 0.22), so it isn't here (`PointLights`' notes). 1.12.2's translucent blocks leave no
   depth, so the light falls on what is under water or behind glass. Off without shaders or under an OptiFine shader
   pack. The old Albedo light hook (commented out) is gone.
 - Each lit firefly's quad is written whole (`ParticleQuad`, below): element by element, building them was the
