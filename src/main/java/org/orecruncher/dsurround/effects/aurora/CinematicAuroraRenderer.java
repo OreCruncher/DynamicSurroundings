@@ -18,13 +18,16 @@ import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.ARBShaderObjects;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.vector.Matrix4f;
+import org.orecruncher.dsurround.client.handlers.AuroraEffectHandler;
 import org.orecruncher.dsurround.client.shader.Shaders;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
+import org.orecruncher.dsurround.lib.SceneDepth;
 import org.orecruncher.lib.gfx.OpenGlState;
 import org.orecruncher.lib.gfx.OpenGlUtil;
 import org.orecruncher.lib.gfx.shaders.ShaderProgram;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.nio.FloatBuffer;
 
 /**
@@ -34,8 +37,11 @@ import java.nio.FloatBuffer;
  * <p>
  * Fancy draws it straight onto the screen, on the far plane, tested less-or-equal against the depth buffer, so it shows
  * only where nothing but the sky was drawn. Fast draws it at half the screen's size each way, to a framebuffer of its
- * own, then lays it over the screen with the composite shader the same way: a quarter of the pixels to march. Under
- * OptiFine, whose framebuffers aren't safe to use, Fast draws as Fancy does. The render thread only.
+ * own, then lays it over the screen with the composite shader the same way: a quarter of the pixels to march. Fast
+ * leaves out the pixels where the world hides the sky, as the depth test does at Fancy, from the frame's depth
+ * (SceneDepth): 1.19 to 1.08 ms in the bench's tundra, where clouds and a hill cover a little of the aurora; more
+ * where trees or mountains hide the sky. Under OptiFine, whose framebuffers
+ * aren't safe to use, Fast draws as Fancy does. The render thread only.
  */
 @SideOnly(Side.CLIENT)
 public final class CinematicAuroraRenderer {
@@ -45,11 +51,23 @@ public final class CinematicAuroraRenderer {
 
     // Where Fast draws it, made on first use
     private static Framebuffer reduced;
+    // The unit the frame's depth is bound to at Fast (the noise is on the first, the lightmap the second)
+    private static final int DEPTH_UNIT = 2;
+    // The frame being drawn, for the depth copy shared with other effects
+    @Nullable
+    private static Object frame;
     // Once drawing fails, no cinematic aurora is drawn again until the game restarts (the classic one is)
     private static final RenderFailSafe SAFE = new RenderFailSafe(
             "The cinematic aurora couldn't be drawn; the classic one is drawn instead");
 
     private CinematicAuroraRenderer() {
+    }
+
+    /**
+     * The frame now being drawn: something new each frame and the same through it (its RenderWorldLastEvent)
+     */
+    public static void frame(@Nonnull final Object current) {
+        frame = current;
     }
 
     /**
@@ -105,31 +123,60 @@ public final class CinematicAuroraRenderer {
 
             if (half) {
                 final Framebuffer target = reduced(width, height);
-                target.framebufferClear();
-                target.bindFramebuffer(true);
-                GlStateManager.disableDepth();
-                march(frame, inverse);
-                mc.getFramebuffer().bindFramebuffer(true);
-                GlStateManager.enableDepth();
-                GlStateManager.depthFunc(GL11.GL_LEQUAL);
-                composite(target);
+                final Framebuffer screen = mc.getFramebuffer();
+                AuroraEffectHandler.CINEMATIC_RIBBONS_TIMER.begin();
+                try {
+                    // Copied while the screen's framebuffer is bound, before the target is
+                    final boolean cull = CinematicAuroraRenderer.frame != null;
+                    if (cull) {
+                        GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit + DEPTH_UNIT);
+                        SceneDepth.bind(CinematicAuroraRenderer.frame, screen.framebufferWidth, screen.framebufferHeight);
+                        GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);
+                    }
+                    target.framebufferClear();
+                    target.bindFramebuffer(true);
+                    GlStateManager.disableDepth();
+                    march(frame, inverse, cull ? screen : null);
+                } finally {
+                    AuroraEffectHandler.CINEMATIC_RIBBONS_TIMER.end();
+                }
+                AuroraEffectHandler.CINEMATIC_LAID_OVER_TIMER.begin();
+                try {
+                    mc.getFramebuffer().bindFramebuffer(true);
+                    GlStateManager.enableDepth();
+                    GlStateManager.depthFunc(GL11.GL_LEQUAL);
+                    composite(target);
+                } finally {
+                    AuroraEffectHandler.CINEMATIC_LAID_OVER_TIMER.end();
+                }
             } else {
                 GlStateManager.enableDepth();
                 GlStateManager.depthFunc(GL11.GL_LEQUAL);
-                march(frame, inverse);
+                AuroraEffectHandler.CINEMATIC_RIBBONS_TIMER.begin();
+                try {
+                    march(frame, inverse, null);
+                } finally {
+                    AuroraEffectHandler.CINEMATIC_RIBBONS_TIMER.end();
+                }
             }
         } catch (final Throwable t) {
             SAFE.failed(t, half ? () -> mc.getFramebuffer().bindFramebuffer(true) : null);
         } finally {
+            if (half) {
+                GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit + DEPTH_UNIT);
+                GlStateManager.bindTexture(0);
+                GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);
+            }
             if (fog)
                 GlStateManager.enableFog();
             OpenGlState.pop(glState);
         }
     }
 
-    // The pass over the whole of what is bound: the ribbons' light, marched along each pixel's line of sight
-    private static void march(@Nonnull final CinematicAuroraFrame frame, @Nonnull final Matrix4f inverse)
-            throws Exception {
+    // The pass over the whole of what is bound: the ribbons' light, marched along each pixel's line of sight; with the
+    // screen's framebuffer given (Fast), leaving out the pixels where its depth, bound to DEPTH_UNIT, shows no sky
+    private static void march(@Nonnull final CinematicAuroraFrame frame, @Nonnull final Matrix4f inverse,
+            @Nullable final Framebuffer depthOf) throws Exception {
         final ShaderProgram program = Shaders.AURORA_CINEMATIC;
         GlStateManager.bindTexture(AuroraRenderer.noiseTexture().getGlTextureId());
         program.use();
@@ -148,6 +195,10 @@ public final class CinematicAuroraRenderer {
             vectors(id, "RibbonLight", frame.light, 0, CinematicAurora.MAX_RIBBONS);
             vectors(id, "RibbonCurl", frame.curl, 0, CinematicAurora.MAX_RIBBONS);
             program.set("NoiseSampler", 0);
+            program.set("DepthSampler", DEPTH_UNIT);
+            program.set("DepthCull", depthOf != null ? 1F : 0F);
+            if (depthOf != null)
+                program.set("DepthTexel", 1F / depthOf.framebufferWidth, 1F / depthOf.framebufferHeight);
             quad();
         } finally {
             program.unUse();

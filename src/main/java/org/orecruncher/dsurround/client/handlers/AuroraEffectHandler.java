@@ -26,6 +26,7 @@ package org.orecruncher.dsurround.client.handlers;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.effects.aurora.CinematicAuroraRenderer;
 import org.orecruncher.dsurround.profiling.RenderTimers;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.ModBase;
@@ -132,12 +133,18 @@ public final class AuroraEffectHandler extends EffectHandlerBase {
 	// Each style timed apart, as the 26.x line's are: the cinematic one is a pass over the screen
 	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Aurora"));
 	private static final RenderTimer CINEMATIC_TIMER = RenderTimers.add(new RenderTimer("Aurora (cinematic)"));
+	// Its parts (CinematicAuroraRenderer): the ribbons marched (at Fast, the half size target cleared first), and at
+	// Fast that laid over the screen. Added here, right after the timer they are parts of
+	public static final RenderTimer CINEMATIC_RIBBONS_TIMER = RenderTimers.add(new RenderTimer("- Ribbons"));
+	public static final RenderTimer CINEMATIC_LAID_OVER_TIMER = RenderTimers.add(new RenderTimer("- Laid over"));
 
 	@SubscribeEvent(priority = EventPriority.HIGH)
 	public void doRender(@Nonnull final RenderWorldLastEvent event) {
 		if (this.current != null) {
 			final long start = System.nanoTime();
 			final RenderTimer timer = this.current instanceof AuroraCinematic ? CINEMATIC_TIMER : RENDER_TIMER;
+			// The frame, for the depth copy the cinematic one's Fast quality shares (SceneDepth)
+			CinematicAuroraRenderer.frame(event);
 			timer.begin();
 			try {
 				this.current.render(event.getPartialTicks());
