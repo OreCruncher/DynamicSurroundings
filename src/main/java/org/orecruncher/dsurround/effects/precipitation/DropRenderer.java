@@ -12,9 +12,11 @@ import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
+import org.orecruncher.dsurround.effects.ViewSides;
 import org.orecruncher.dsurround.lib.mc.Mth;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.IntBuffer;
@@ -152,9 +154,21 @@ public final class DropRenderer {
         final float leftX, leftY, leftZ, upX, upY, upZ, lookX, lookY, lookZ;
         // How far behind the position the camera can be (third person), so drops between are kept
         final float behind;
+        // The edges of the view, to leave out what is past them; null to leave out only what is behind
+        @Nullable
+        final ViewSides sides;
 
         public View(final double x, final double y, final double z, final float leftX, final float leftY, final float leftZ,
                 final float upX, final float upY, final float upZ, final float behind) {
+            this(x, y, z, leftX, leftY, leftZ, upX, upY, upZ, behind, null);
+        }
+
+        /**
+         * @param sides the edges of the view the world is drawn with ({@link ViewSides#ofDrawing}); null to leave out only
+         *              what is behind
+         */
+        public View(final double x, final double y, final double z, final float leftX, final float leftY, final float leftZ,
+                final float upX, final float upY, final float upZ, final float behind, @Nullable final ViewSides sides) {
             this.x = x;
             this.y = y;
             this.z = z;
@@ -169,10 +183,16 @@ public final class DropRenderer {
             this.lookY = leftZ * upX - leftX * upZ;
             this.lookZ = leftX * upY - leftY * upX;
             this.behind = behind;
+            this.sides = sides;
         }
 
+        /**
+         * Whether anything of a drop, relative to the position, can be in view: it reaches no further than
+         * {@code margin} from where it is
+         */
         boolean sees(final float px, final float py, final float pz, final float margin) {
-            return px * this.lookX + py * this.lookY + pz * this.lookZ >= -(margin + this.behind);
+            return px * this.lookX + py * this.lookY + pz * this.lookZ >= -(margin + this.behind)
+                    && (this.sides == null || this.sides.contain(px, py, pz, margin));
         }
     }
 
@@ -288,6 +308,8 @@ public final class DropRenderer {
     public static void build(@Nonnull final SnowFlecks flecks, @Nonnull final Quads quads, @Nonnull final View view,
             final float partialTick, @Nonnull final List<Snowflakes.Flake> snowflakes, final int largest) {
         quads.begin(flecks.count);
+        // As far as the largest fleck's corners reach
+        final float reach = (SNOW_MIN_HALF_SIZE + SNOW_HALF_SIZE_RANGE) * SQRT_OF_TWO;
         for (int i = 0; i < flecks.count; i++) {
             float remaining = flecks.remaining(i, partialTick);
             if (remaining <= 0F)
@@ -295,6 +317,8 @@ public final class DropRenderer {
             final float x = (float) (flecks.x[i] - view.x);
             final float y = (float) (flecks.y[i] - view.y);
             final float z = (float) (flecks.z[i] - view.z);
+            if (!view.sees(x, y, z, reach))
+                continue;
             float half = (SNOW_MIN_HALF_SIZE + SNOW_HALF_SIZE_RANGE * flecks.size[i]) * SnowFlecks.sizeFor(remaining);
             float u0 = 0F, v0 = 0F, u1 = 0F, v1 = 0F;
             if (!snowflakes.isEmpty()) {

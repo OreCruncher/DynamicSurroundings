@@ -32,6 +32,7 @@ import javax.annotation.Nullable;
 
 import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.effects.QuadWriter;
+import org.orecruncher.dsurround.effects.ViewSides;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.profiling.RenderTimers;
@@ -135,9 +136,14 @@ public final class SteamClouds {
 			final float rotYZ = ActiveRenderInfo.getRotationYZ();
 			final float rotXY = ActiveRenderInfo.getRotationXY();
 			final float rotXZ = ActiveRenderInfo.getRotationXZ();
+			// Puffs past the edges of the view are left out (the game's particle pass draws its own whole)
+			final ViewSides sides = ViewSides.ofDrawing();
 			QUADS.begin(PUFFS.size());
-			for (int i = 0; i < PUFFS.size(); i++)
-				PUFFS.get(i).render(QUADS, partialTicks, rotX, rotXZ, rotZ, rotYZ, rotXY);
+			for (int i = 0; i < PUFFS.size(); i++) {
+				final ParticleSteamCloud puff = PUFFS.get(i);
+				if (puff.inView(sides, partialTicks))
+					puff.render(QUADS, partialTicks, rotX, rotXZ, rotZ, rotYZ, rotXY);
+			}
 			QUADS.draw();
 		} catch (final Throwable t) {
 			SAFE.failed(t, PUFFS::clear);

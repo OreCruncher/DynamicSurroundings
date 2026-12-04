@@ -33,6 +33,7 @@ import javax.annotation.Nullable;
 import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.client.fx.particle.mote.RippleStyle;
 import org.orecruncher.dsurround.effects.QuadWriter;
+import org.orecruncher.dsurround.effects.ViewSides;
 import org.orecruncher.dsurround.effects.particles.WaterRippleParticle;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
@@ -129,12 +130,15 @@ public final class WaterRings {
 
 			final float partialTicks = event.getPartialTicks();
 			final RenderManager view = mc.getRenderManager();
+			// Rings past the edges of the view are left out
+			final ViewSides sides = ViewSides.ofDrawing();
 			// A draw for each style there are rings in (almost always one: the style changes only in the options)
 			for (final RippleStyle style : RippleStyle.values()) {
 				boolean begun = false;
 				for (int i = 0; i < RINGS.size(); i++) {
 					final WaterRippleParticle ring = RINGS.get(i);
-					if (ring.style() != style)
+					if (ring.style() != style
+							|| !ring.inView(sides, partialTicks, view.viewerPosX, view.viewerPosY, view.viewerPosZ))
 						continue;
 					if (!begun) {
 						mc.getTextureManager().bindTexture(style.getTexture());

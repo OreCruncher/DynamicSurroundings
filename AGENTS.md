@@ -291,6 +291,17 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   with `ActiveRenderInfo`'s left (X, 0, Z) and up (YZ, XZ, XY); the other order shears the flakes.
 - Bench: `scripts/bench/particle-weather.json` (sheets, CPU, GPU). At 1920x1080 the GPU drops cost 0.05 ms of CPU a
   frame, the sheets 0.13, the CPU-built drops 0.32.
+- Culled to the view's edges (26.3's, b8cc8697): `effects/ViewSides`, the view's four side planes from OpenGL's
+  projection and modelview as the world is drawn (relative to the viewer's feet, as `RenderManager.viewerPos`), each
+  pushed out by a drop's reach and a slack of 5% of its distance. The CPU-built drops and the flecks (in GPU mode too)
+  and the window streaks leave out what is off screen; the GPU drops are uploaded whole. Measured 2026-12-04 (CPU ms a
+  frame): the CPU drops 0.26 to 0.23 in the plains, 0.33 to 0.25 in the tundra; the flecks in GPU mode 0.10 to 0.06;
+  snow-flecks' weather 0.13 to 0.09.
+- The effects drawn in passes of their own cull with it too (not in 26.x, whose particles the game culls): the mist
+  puffs, world actors' included (`SoftPuffParticle.inView`, but those that light their surroundings, the wisps' and
+  firespouts' lights, `lightsSurroundings`, whose light reaches past their quad), the steam and the water rings.
+  Dust devils' mist 0.10 to 0.06 ms of CPU (12 devils 0.28 to 0.16, GPU 0.16 to 0.14), a waterfall's 0.08 to 0.04
+  (GPU 0.21 to 0.16); steam in view all the time, no change.
 
 ## Window frost
 - `effects/frost` (and `processing/WindowFrost`, where 26.x's `WindowFrostHandler` is), ported from the 26.x line

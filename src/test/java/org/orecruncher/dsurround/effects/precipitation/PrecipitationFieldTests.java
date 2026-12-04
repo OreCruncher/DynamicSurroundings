@@ -6,6 +6,7 @@
 package org.orecruncher.dsurround.effects.precipitation;
 
 import org.junit.jupiter.api.Test;
+import org.orecruncher.dsurround.effects.ViewSides;
 import org.orecruncher.dsurround.lib.mc.JavaRandomSource;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.mc.RandomSource;
@@ -951,6 +952,46 @@ public class PrecipitationFieldTests {
         assertTrue(view.sees(4F, 0F, 0F, margin), "beside");
         assertTrue(view.sees(0F, 0F, margin - 0.1F, margin), "just behind: a streak could reach into view");
         assertFalse(view.sees(0F, 0F, 5F, margin), "well behind");
+    }
+
+    // A perspective projection as OpenGL keeps it (column by column): 90 degrees up and down, square, near 0.05
+    private static float[] perspective90() {
+        final float near = 0.05F, far = 256F;
+        final float[] m = new float[16];
+        m[0] = 1F;
+        m[5] = 1F;
+        m[10] = -(far + near) / (far - near);
+        m[11] = -1F;
+        m[14] = -2F * far * near / (far - near);
+        return m;
+    }
+
+    // The camera turned to look along +x (a quarter turn about y), its eye 1.6 above the position
+    private static float[] lookingEastFromTheEye() {
+        // A view matrix maps the world into the camera's: east (+x) to forward (-z), north (-z) to left (-x)
+        return new float[]{0F, 0F, -1F, 0F, 0F, 1F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, -1.6F, 0F, 1F};
+    }
+
+    @Test
+    public void dropsPastTheEdgesOfTheViewAreNotDrawn() {
+        final ViewSides sides = ViewSides.of(perspective90(), lookingEastFromTheEye());
+        assertNotNull(sides);
+        // Ahead, at the eye's height, and just inside the 45 degree edges
+        assertTrue(sides.contain(10F, 1.6F, 0F, 0F), "ahead");
+        assertTrue(sides.contain(10F, 1.6F, 9F, 0F), "inside the right edge");
+        assertTrue(sides.contain(10F, 11F, 0F, 0F), "inside the top edge");
+        // Well past the edges, beyond the slack
+        assertFalse(sides.contain(10F, 1.6F, 14F, 0F), "past the right edge");
+        assertFalse(sides.contain(10F, 1.6F, -14F, 0F), "past the left edge");
+        assertFalse(sides.contain(10F, 16F, 0F, 0F), "past the top edge");
+        assertFalse(sides.contain(10F, -13F, 0F, 0F), "past the bottom edge");
+        assertFalse(sides.contain(-10F, 1.6F, 0F, 0F), "behind");
+        // Past an edge by less than it reaches
+        assertTrue(sides.contain(10F, 1.6F, 14F, 3F), "reaching into view");
+
+        final DropRenderer.View view = new DropRenderer.View(0, 0, 0, 0F, 0F, -1F, 0F, 1F, 0F, 0F, sides);
+        assertTrue(view.sees(10F, 1.6F, 0F, 0.1F));
+        assertFalse(view.sees(10F, 1.6F, 14F, 0.1F));
     }
 
     @Test

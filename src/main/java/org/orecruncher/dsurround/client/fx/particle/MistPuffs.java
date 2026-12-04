@@ -36,6 +36,7 @@ import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.client.shader.Shaders;
 import org.orecruncher.dsurround.effects.QuadWriter;
+import org.orecruncher.dsurround.effects.ViewSides;
 import org.orecruncher.dsurround.effects.particles.SoftPuffParticle;
 import org.orecruncher.dsurround.effects.particles.WaterfallMist;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
@@ -239,6 +240,9 @@ public final class MistPuffs {
 					upZ = ActiveRenderInfo.getRotationXY();
 			final float partialTicks = event.getPartialTicks();
 			final RenderManager view = mc.getRenderManager();
+			// Puffs past the edges of the view are left out (the game's particles are drawn whole, but these are
+			// drawn here, and a dust devil's are many)
+			final ViewSides sides = ViewSides.ofDrawing();
 			for (final Map.Entry<Group, List<SoftPuffParticle>> group : PUFFS.entrySet()) {
 				final List<SoftPuffParticle> puffs = group.getValue();
 				if (puffs.isEmpty())
@@ -254,9 +258,12 @@ public final class MistPuffs {
 					GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
 							GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
 				QUADS.begin(puffs.size());
-				for (int i = 0; i < puffs.size(); i++)
-					puffs.get(i).render(QUADS, partialTicks, view.viewerPosX, view.viewerPosY, view.viewerPosZ, leftX,
-							0F, leftZ, upX, upY, upZ);
+				for (int i = 0; i < puffs.size(); i++) {
+					final SoftPuffParticle puff = puffs.get(i);
+					if (puff.inView(sides, partialTicks, view.viewerPosX, view.viewerPosY, view.viewerPosZ))
+						puff.render(QUADS, partialTicks, view.viewerPosX, view.viewerPosY, view.viewerPosZ, leftX, 0F,
+								leftZ, upX, upY, upZ);
+				}
 				QUADS.draw();
 			}
 			if (soft)

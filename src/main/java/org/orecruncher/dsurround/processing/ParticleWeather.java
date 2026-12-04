@@ -17,6 +17,7 @@ import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import org.orecruncher.dsurround.effects.ViewSides;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.renderer.weather.RenderWeather;
 import org.orecruncher.dsurround.effects.precipitation.DropRenderer;
@@ -221,7 +222,7 @@ public final class ParticleWeather {
                 // As vanilla turns particles: left is (X, 0, Z), up is (YZ, XZ, XY)
                 manager.viewerPosZ, ActiveRenderInfo.getRotationX(), 0F, ActiveRenderInfo.getRotationZ(),
                 ActiveRenderInfo.getRotationYZ(), ActiveRenderInfo.getRotationXZ(), ActiveRenderInfo.getRotationXY(),
-                mc.gameSettings.thirdPersonView != 0 ? 4F : 0F);
+                mc.gameSettings.thirdPersonView != 0 ? 4F : 0F, ViewSides.ofDrawing());
         final List<Snowflakes.Flake> flakes = this.snowflakes.flakes(mc.getResourceManager());
         final boolean onGpu = ModOptions.weatherOptions.precipitation.gpuDrops && this.gpu.isAvailable();
         DropRenderer.build(this.flecks, this.fleckQuads, view, partialTicks, flakes, this.snowflakes.largest());

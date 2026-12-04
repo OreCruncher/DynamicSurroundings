@@ -180,6 +180,12 @@ public class WispGlow extends SoftPuffParticle {
     }
 
     @Override
+    protected boolean lightsSurroundings() {
+        // Its light, and its halo, larger than its quad's size
+        return true;
+    }
+
+    @Override
     public void render(QuadWriter quads, float partialTick, double camX, double camY, double camZ,
                        float leftX, float leftY, float leftZ, float upX, float upY, float upZ) {
         var shown = Mth.lerp(partialTick, this.lastBrightness, this.brightness);

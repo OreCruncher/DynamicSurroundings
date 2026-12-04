@@ -8,8 +8,11 @@ package org.orecruncher.dsurround.effects.particles;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.orecruncher.dsurround.effects.QuadWriter;
+import org.orecruncher.dsurround.effects.ViewSides;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.mc.RandomSource;
+
+import javax.annotation.Nullable;
 
 /**
  * A soft puff of mist or steam: drawn soft (see {@link org.orecruncher.dsurround.client.fx.particle.MistPuffs}) so it
@@ -154,6 +157,29 @@ public abstract class SoftPuffParticle {
 
     public float getQuadSize(float partialTick) {
         return this.startSize * (1F + this.growth * this.lifeFraction(partialTick));
+    }
+
+    /**
+     * Whether any of its quad can be in view this frame, relative to the camera at {@code camX}, {@code camY},
+     * {@code camZ}: drawn in a pass of its own, not the game's particle engine, it is culled here (26.x's engine culls
+     * its particles). One that lights its surroundings is always drawn: its light can reach into view.
+     *
+     * @param sides the edges of the view; null to draw everything
+     */
+    public boolean inView(@Nullable ViewSides sides, float partialTick, double camX, double camY, double camZ) {
+        if (sides == null || this.lightsSurroundings())
+            return true;
+        return sides.contain((float) (Mth.lerp(partialTick, this.xo, this.x) - camX),
+                (float) (Mth.lerp(partialTick, this.yo, this.y) - camY),
+                (float) (Mth.lerp(partialTick, this.zo, this.z) - camZ),
+                this.getQuadSize(partialTick) * Mth.SQRT_OF_TWO);
+    }
+
+    /**
+     * Whether it casts a light as it is drawn ({@code PointLights}), so is drawn though out of view
+     */
+    protected boolean lightsSurroundings() {
+        return false;
     }
 
     /**

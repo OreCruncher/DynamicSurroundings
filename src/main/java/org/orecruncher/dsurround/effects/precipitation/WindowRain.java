@@ -22,6 +22,7 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
+import org.orecruncher.dsurround.effects.ViewSides;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilityDimensionInfo;
 import org.orecruncher.dsurround.capabilities.dimension.IDimensionInfo;
@@ -159,7 +160,7 @@ public final class WindowRain {
 
             QUADS.begin(STREAKS.count());
             build(STREAKS, QUADS, manager.viewerPosX, manager.viewerPosY, manager.viewerPosZ, partialTicks,
-                    RainColor.USUAL);
+                    RainColor.USUAL, ViewSides.ofDrawing());
             QUADS.draw();
 
             GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
@@ -178,7 +179,8 @@ public final class WindowRain {
      * has left, fading toward its top, untextured in the rain's color
      */
     static void build(@Nonnull final WindowStreaks streaks, @Nonnull final QuadWriter buffer, final double camX,
-            final double camY, final double camZ, final float partialTick, @Nonnull final RainColor rainColor) {
+            final double camY, final double camZ, final float partialTick, @Nonnull final RainColor rainColor,
+            @Nullable final ViewSides sides) {
         final float rangeSq = DRAW_RANGE * DRAW_RANGE;
         for (int i = 0; i < streaks.count; i++) {
             final float fade = streaks.fade(i, partialTick);
@@ -192,6 +194,10 @@ public final class WindowRain {
             final float trailTop = (float) (streaks.prevTrailTop[i]
                     + (streaks.trailTop[i] - streaks.prevTrailTop[i]) * partialTick - camY);
             final float half = STREAK_BEAD_MIN_HALF_SIZE + STREAK_BEAD_HALF_SIZE_RANGE * streaks.size[i];
+            // The bead's corners, and the trail above it, in view (26.x's)
+            if (sides != null && !sides.contain((float) x, (float) y, (float) z,
+                    half * Mth.SQRT_OF_TWO + Math.max(0F, trailTop - (float) y)))
+                continue;
             final byte face = streaks.face[i];
             final int light = QuadWriter.packedLight(streaks.light[i]);
             final float a = STREAK_BEAD_ALPHA * fade;

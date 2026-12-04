@@ -29,9 +29,11 @@ package org.orecruncher.dsurround.client.fx.particle;
 import java.util.Random;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.effects.QuadWriter;
+import org.orecruncher.dsurround.effects.ViewSides;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.runtime.weather.SceneWind;
 import org.orecruncher.dsurround.runtime.weather.Shelter;
@@ -169,6 +171,16 @@ public class ParticleSteamCloud extends Particle {
 	 * facing the camera, relative to {@code Particle.interpPos}; the turn's arguments in vanilla's order), the corners
 	 * whole: SteamClouds draws it in a pass of its own
 	 */
+	public boolean inView(@Nullable final ViewSides sides, final float partialTicks) {
+		if (sides == null)
+			return true;
+		final float life = Mth.clamp((this.particleAge + partialTicks) / this.particleMaxAge, 0F, 1F);
+		final float size = 0.1F * this.startScale * (1F + GROWTH * life);
+		return sides.contain((float) (this.prevPosX + (this.posX - this.prevPosX) * partialTicks - interpPosX),
+				(float) (this.prevPosY + (this.posY - this.prevPosY) * partialTicks - interpPosY),
+				(float) (this.prevPosZ + (this.posZ - this.prevPosZ) * partialTicks - interpPosZ), size * Mth.SQRT_OF_TWO);
+	}
+
 	public void render(@Nonnull final QuadWriter quads, final float partialTicks, final float rotationX,
 			final float rotationZ, final float rotationYZ, final float rotationXY, final float rotationXZ) {
 		// Set each frame, so it grows and fades smoothly rather than stepping once a tick

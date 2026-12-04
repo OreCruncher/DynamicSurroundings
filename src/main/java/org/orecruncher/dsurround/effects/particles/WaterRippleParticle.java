@@ -9,9 +9,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.orecruncher.dsurround.client.fx.particle.mote.RippleStyle;
 import org.orecruncher.dsurround.effects.QuadWriter;
+import org.orecruncher.dsurround.effects.ViewSides;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
 import org.orecruncher.lib.Color;
+
+import javax.annotation.Nullable;
 
 /**
  * A ring spreading on the water where something strikes it or moves through it (a waterfall, a body falling in, a
@@ -148,6 +151,21 @@ public class WaterRippleParticle {
     /**
      * Writes its quad, relative to the camera, flat on the water, in the particles' vertex format
      */
+    /**
+     * Whether any of its quad can be in view this frame, relative to the camera: drawn in a pass of its own
+     * (WaterRings), not the game's particle engine, which culls 26.x's
+     *
+     * @param sides the edges of the view; null to draw everything
+     */
+    public boolean inView(@Nullable ViewSides sides, float tickDelta, double camX, double camY, double camZ) {
+        if (sides == null)
+            return true;
+        float size = this.quadSize + this.growthRate * tickDelta;
+        return sides.contain((float) (Mth.lerp(tickDelta, this.xo, this.x) - camX),
+                (float) (Mth.lerp(tickDelta, this.yo, this.y) - camY),
+                (float) (Mth.lerp(tickDelta, this.zo, this.z) - camZ), size * Mth.SQRT_OF_TWO + (float) UNDERSIDE_DROP);
+    }
+
     public void render(QuadWriter quads, float tickDelta, double camX, double camY, double camZ) {
         float alpha = alphaForAge(this.age, this.lifetime, tickDelta);
         double y = Mth.lerp(tickDelta, this.yo, this.y);

@@ -166,6 +166,11 @@ public class FlameTongue extends SoftPuffParticle {
             this.castLight(partialTick, camX, camY, camZ);
     }
 
+    @Override
+    protected boolean lightsSurroundings() {
+        return this.carriesLight;
+    }
+
     /**
      * How bright it is now next to its brightest, for its light: fading in and out with it, and flickering with it
      */
