@@ -23,6 +23,15 @@ script at the top.
   port-status.py list
         every marker, with how alike the two files are at the marker's commit (1 is the same code once comments,
         imports, packages and a few name changes between the lines are set aside).
+  port-status.py verify [--since DATE] [--below SHARE] [FILE...]
+        what a marker claims: for each 26.x commit that changed its source's code up to the marker's commit (since
+        our file came over, or DATE), the names that commit added (on its added lines, not on its removed ones) and
+        how many of them our file has. A commit whose names are mostly missing (under SHARE, 0.5) may never have come
+        over, though the marker says it did: a stamp takes the most alike version, which can be past work left out
+        (26.3's culling of the drops to the view's edges, and its point lights in one pass, hid that way). Names that
+        are only 26.x's API (a Vulkan pass, a newer Minecraft's class) show too; look, then bring the change over, or
+        say why not with a line in our file, `// 26.x not taken: <commit> <why>`, which verify then passes over.
+        stamp runs it on the file it stamps.
 
 --repo names the 26.x checkout (default: ../DynamicSurroundingsFabric beside this repository).
 """
@@ -39,6 +48,8 @@ SCAN = ("src", "scripts")
 EXTENSIONS = (".java", ".frag", ".vert", ".glsl", ".py")
 MARKER = re.compile(r"^(?://|#) 26\.x source: (\S+) @ ([0-9a-f]{7,40})\s*$", re.M)
 SHA_LENGTH = 10
+# verify: a claimed commit whose added names our file has fewer of than this share is listed
+VERIFY_BELOW = 0.5
 # Below this, the most alike version of a source is chance: the version there was when ours was made is taken
 CLOSE = 0.2
 
@@ -305,6 +316,10 @@ def cmd_stamp(args):
         score, sha, path, how = best_version(args.repo, rel, source, ref)
     write_marker(rel, path, sha)
     print(f"{rel}: {path} @ {sha[:SHA_LENGTH]} ({how}, alike {score:.2f})")
+    lines = verify(args.repo, rel, VERIFY_BELOW)
+    if lines:
+        print("the marker claims changes the file may not have (bring them over, or `// 26.x not taken: <commit> <why>`):")
+        print("\n".join(lines))
 
 
 def cmd_list(args):
@@ -312,6 +327,92 @@ def cmd_list(args):
         text = show(args.repo, sha, path)
         score = "missing" if text is None else f"{alike(shingles(read(rel)), shingles(text)):.2f}"
         print(f"{score:>7}  {rel}\n         {path} @ {sha}")
+
+
+IDENT = re.compile(r"\b[A-Za-z_]\w{5,}\b")
+NOT_TAKEN = re.compile(r"26\.x not taken: ([0-9a-f]{7,40})")
+# Words of the languages, not names a change adds
+COMMON = set("""return private public protected static final double float boolean import package include sampler2D
+uniform texture vec2 vec3 vec4 mat4 ivec2 int void class extends implements this super null true false while break
+continue switch default assert throws throw interface record String Override Nonnull Nullable layout varying""".split())
+
+
+def added_names(diff):
+    plus, minus = set(), set()
+    for line in diff.splitlines():
+        if line.startswith(("+++", "---")):
+            continue
+        body = line[1:].lstrip()
+        if body.startswith(("//", "*", "/*", "#")) and not body.startswith(("#define", "#include")):
+            continue
+        if line.startswith("+"):
+            plus |= set(IDENT.findall(body))
+        elif line.startswith("-"):
+            minus |= set(IDENT.findall(body))
+    names = set()
+    for n in plus - minus - COMMON:
+        for a, b in SAME:
+            n = b if n == a else n
+        names.add(n)
+    return names
+
+
+def claimed(repo, rel, path, sha, since):
+    """The commits that changed path's code up to sha (followed through renames), after since (a unix time), with the
+    path each had: newest first"""
+    out = git(repo, "log", "--follow", "--format=@%H %ct %as %s", "--name-only", sha, "--not", f"--glob={OTHER_LINES}",
+              "--", path)
+    found, head = [], None
+    for line in out.splitlines():
+        if line.startswith("@"):
+            head = line[1:].split(" ", 3)
+        elif line.strip() and head:
+            if int(head[1]) > since and code_changed(repo, head[0], [line.strip()]):
+                found.append((head[0], head[2], head[3], line.strip()))
+            head = None
+    return found
+
+
+def verify(repo, rel, below, since=None):
+    """The lines verify prints for one of our files: the commits its markers claim whose added names it mostly lacks"""
+    text = read(rel)
+    have = set(IDENT.findall(text))
+    for a, b in SAME:
+        if a in have:
+            have.add(b)
+    passed = {m.group(1) for m in NOT_TAKEN.finditer(text)}
+    lines = []
+    for m in MARKER.finditer(text):
+        path, sha = m.group(1), m.group(2)
+        if cat(repo, f"{sha}^{{commit}}") is None:
+            lines.append(f"  {path} @ {sha}: commit not in the 26.x repository (fetch?)")
+            continue
+        start = since if since is not None else made(rel) - 45 * 86400
+        for c, date, subject, at in claimed(repo, rel, path, sha, start):
+            if any(c.startswith(p) or p.startswith(c[:len(p)]) for p in passed):
+                continue
+            names = added_names(git(repo, "show", c, "--format=", "-U0", "--", at))
+            if len(names) < 4:
+                continue
+            share = len(names & have) / len(names)
+            if share < below:
+                missing = " ".join(sorted(names - have)[:10])
+                lines.append(f"  {share:4.0%} of {len(names):3d}  {c[:SHA_LENGTH]} {date} {subject[:70]}\n"
+                             f"              missing: {missing}")
+    return lines
+
+
+def cmd_verify(args):
+    since = int(time.mktime(time.strptime(args.since, "%Y-%m-%d"))) if args.since else None
+    flagged = 0
+    for rel in sorted({rel for rel, _, _ in markers(args.files)}):
+        lines = verify(args.repo, rel, args.below, since)
+        if lines:
+            flagged += 1
+            print(rel)
+            print("\n".join(lines))
+            print()
+    print(f"{flagged} file(s) whose markers claim changes they may not have")
 
 
 def cmd_report(args):
@@ -365,10 +466,14 @@ def main():
     s.add_argument("--ref", help="the branch to look for the best matching version on (default: the newest 26.*)")
     li = sub.add_parser("list")
     li.add_argument("files", nargs="*")
+    v = sub.add_parser("verify")
+    v.add_argument("--since", help="look at commits after this date (YYYY-MM-DD) rather than since the file came over")
+    v.add_argument("--below", type=float, default=VERIFY_BELOW)
+    v.add_argument("files", nargs="*")
     args = p.parse_args()
     if not os.path.isdir(os.path.join(args.repo, ".git")) and not os.path.isfile(os.path.join(args.repo, ".git")):
         sys.exit(f"{args.repo}: not a git checkout (--repo)")
-    {"report": cmd_report, "stamp": cmd_stamp, "list": cmd_list}[args.cmd](args)
+    {"report": cmd_report, "stamp": cmd_stamp, "list": cmd_list, "verify": cmd_verify}[args.cmd](args)
 
 
 if __name__ == "__main__":

@@ -119,6 +119,12 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   (comment-only commits, such as 26.x's license headers, left out), with the commits, on 26.x's `main` (released) and
   its newest `OreCruncher/26.*` branch (in the works); `--diff` adds the diffs. The 26.x checkout is
   `../DynamicSurroundingsFabric` (`--repo`).
+- `python scripts/port-status.py verify [FILE...]` checks what each marker claims: the 26.x commits up to it whose
+  added names our file mostly lacks (under half), which may never have come over. A stamp takes the most alike
+  version, which can be past work left out: 26.3's culling of the drops to the view's edges and its one-pass point
+  lights hid behind markers set by the 2026-12-02 conforming. Run it after stamping (stamp runs it on its file);
+  bring a listed change over, or say why not in the file (`// 26.x not taken: <commit> <why>`), which it passes over.
+  Most of what it lists is 26.x's API (Vulkan passes, newer Minecraft's classes); look at each anyway.
 - Bring a change over, then `stamp FILE SOURCE --at <ref>` to move the marker up to it; a new port gets
   `stamp FILE <26.x path or file name>`, which takes the 26.x version most like ours (`list` shows how alike).
   Where ours is an adaptation (alike under 0.2) it takes the version there was when ours came over instead (the first
@@ -663,7 +669,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   rings are in the mist): three GLSL 1.20 passes (`shaders/ground_fog_volume.frag`, `_smooth`, `_composite`, sharing a
   marked block `GroundFogVolumeTests` holds the same), the march at a share of the screen into a framebuffer, smoothed,
   composited "over". 26.x's float distance target is gone: the smoothing and composite work the distance out again
-  from `SceneDepth`. The frame's values are a `vec4` array (`GroundFogFrame`, one vector more than 26.x's: the game's
+  from `SceneDepth`. Bringing it over (packed in a byte target, 2026-12-04) measured no faster: see `GroundFogVolume`. The frame's values are a `vec4` array (`GroundFogFrame`, one vector more than 26.x's: the game's
   fog range); the inverse matrix is moved to the eye (1.12.2's camera matrix puts it above the viewer's feet). The
   grid is a texture of our own (linear, clamped, BGRA); the lightmap is the game's on unit 1; the noise is
   `effects/NoiseTexture` (shared with the lightning). Without safe framebuffers (OptiFine's fast render) the march is

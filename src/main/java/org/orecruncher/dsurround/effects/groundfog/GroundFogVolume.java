@@ -56,7 +56,11 @@ import java.nio.IntBuffer;
  * <p>
  * 26.x's renderer on OpenGL 2.1 (GLSL 1.20): the frame's values a uniform array, not a block; how far each pixel looked
  * worked out again from the depth by the smoothing and the composite, where 26.x's march writes it to a float target
- * beside the mist (OpenGL 2.1 has neither float targets nor more than one to count on); the depth is
+ * beside the mist. 26.x's target was brought over and measured (2026-12-04, the bench's swamp): the distance packed in
+ * 24 bits of a byte target beside the mist (no float targets on OpenGL 2.1), a second attachment drawn with
+ * glDrawBuffers. The smoothing and composite came out 0.016 ms faster at Fast, nothing at Fancy, and with a branch
+ * to fall back to the depth where two targets can't be drawn, nothing at all (the driver ran both sides): their time
+ * against 26.3's isn't these reads. The depth is
  * {@link SceneDepth}'s copy, which 1.12.2's water isn't in (the ground's height takes in liquids, so mist over water
  * still lies on its surface); the lightmap is the game's, on its texture unit. Drawn at the end of the world, after
  * the weather. Where framebuffers can't be used (OptiFine's fast render), the march is drawn straight over the scene at
