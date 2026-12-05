@@ -298,7 +298,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   frame): the CPU drops 0.26 to 0.23 in the plains, 0.33 to 0.25 in the tundra; the flecks in GPU mode 0.10 to 0.06;
   snow-flecks' weather 0.13 to 0.09.
 - The effects drawn in passes of their own cull with it too (not in 26.x, whose particles the game culls): the mist
-  puffs, world actors' included (`SoftPuffParticle.inView`, but those that light their surroundings, the wisps' and
+  puffs, the fireflies (their dots and halos, not their lights), world actors' included (`SoftPuffParticle.inView`, but those that light their surroundings, the wisps' and
   firespouts' lights, `lightsSurroundings`, whose light reaches past their quad), the steam and the water rings.
   Dust devils' mist 0.10 to 0.06 ms of CPU (12 devils 0.28 to 0.16, GPU 0.16 to 0.14), a waterfall's 0.08 to 0.04
   (GPU 0.21 to 0.16); steam in view all the time, no change.
@@ -715,6 +715,9 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   halo (`textures/particles/firefly_glow.png`, `fireflyOptions.enableGlow`) under each lit one. The spawn chance is
   still 1.12.2's (1 in 50 samples). Drawing every body, not only the lit ones, measured some 0.02-0.03 ms more CPU a
   frame in `fireflies.json` (2026-12-05: 0.175 to about 0.19 by default, within the runs' spread), GPU the same.
+  Since culled to the view's edges (`MoteFireFly.inView`, `ViewSides`, the halo's reach; their lights are added for
+  all, as a light reaches into view): the particles 0.12 ms by default, 0.07 without lights, below the sparkle's
+  0.175 and 0.099 as measured in the same slow state of the machine.
 - Point lights (`effects/particles`, `fireflyOptions.enableLight`): each lit firefly records a light as it is drawn
   (`PointLightList`, relative to the camera; the nearest 64 drawn, fading from the 48th), and `PointLights` draws them at
   `RenderWorldLastEvent`: the main framebuffer's depth copied into a texture (`lib/SceneDepth`, once a frame, shared with

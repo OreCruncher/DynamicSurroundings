@@ -14,14 +14,17 @@ import net.minecraft.entity.Entity;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import org.orecruncher.dsurround.effects.ViewSides;
 import org.orecruncher.dsurround.effects.particles.FireflyDot;
 import org.orecruncher.dsurround.effects.particles.FireflyFlash;
 import org.orecruncher.dsurround.effects.particles.PointLights;
 import org.orecruncher.dsurround.effects.particles.WanderingFlight;
+import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.random.IRandomizer;
 import org.orecruncher.dsurround.lib.random.Randomizer;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 /**
  * A firefly, from the 26.x line: dark most of the time, flashing in the rhythm of its kind ({@link FireflyFlash}) as
@@ -161,6 +164,17 @@ public class MoteFireFly extends MoteMotionBase {
         final int color = ParticleQuad.color(this.red, this.green, this.blue, (int) (HALO_ALPHA * glow * 255F));
         quad(buffer, partialTicks, this.size * HALO_SCALE, 0F, 1F, 0F, 1F, color, block, rotX, rotZ, rotYZ, rotXY,
                 rotXZ);
+    }
+
+    /**
+     * Whether its halo, and so the firefly itself, can be seen: inside the edges of the view. 1.12.2 draws every
+     * particle; its light is added whether or not (it can reach into view)
+     *
+     * @param sides the edges of the view; null to draw everything
+     */
+    public boolean inView(@Nullable final ViewSides sides, final float partialTicks) {
+        return sides == null || sides.contain(renderX(partialTicks), renderY(partialTicks), renderZ(partialTicks),
+                Math.max(this.size * HALO_SCALE, this.dotSize) * Mth.SQRT_OF_TWO);
     }
 
     /**
