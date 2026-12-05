@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/block/RayWalk.java @ a5871807c2
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/block/RayWalk.java @ a5871807c2
+// 26.x not taken: afda7be0c7 skipping air sections is for 26.x's sound traces; RayWalk here follows a few blocks at most (landings, streaks)
 
 package org.orecruncher.dsurround.lib.block;
 

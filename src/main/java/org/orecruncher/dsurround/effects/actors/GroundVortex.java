@@ -2,6 +2,7 @@
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/actors/GroundVortex.java @ d3c3c351
+// 26.x not taken: 97b2504f84 newer Minecraft's codecs and classes; this is that port, in 1.12.2's
 
 package org.orecruncher.dsurround.effects.actors;
 

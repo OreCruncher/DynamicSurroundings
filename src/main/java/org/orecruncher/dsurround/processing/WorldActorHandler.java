@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/WorldActorHandler.java @ d3c3c351
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/WorldActorHandler.java @ d3c3c351
+// 26.x not taken: abc49fff87 apparitions aren't in this line yet
+// 26.x not taken: 17e35a5747 apparitions aren't in this line yet
 
 package org.orecruncher.dsurround.processing;
 

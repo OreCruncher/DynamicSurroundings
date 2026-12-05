@@ -22,6 +22,7 @@
  */
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/config/biome/biometraits/BiomeTraits.java @ 4924dfd187
+// 26.x not taken: c18f8fe18b 26.x's biome definitions; traits here are Forge's biome dictionary types (BiomeTraits)
 
 package org.orecruncher.dsurround.registry.biome.traits;
 

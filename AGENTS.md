@@ -271,7 +271,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   sky light, and a roof under the precipitation height; leaves, fences, walls, panes and ladders aren't roofs; the
   inside check, `CeilingCoverage`, takes the same roofs, `Shelter.isRoof`, as 26.x's does).
   `MixinParticle` adds the drift to a marked particle's move; `MixinParticleManager` marks vanilla smoke, large smoke,
-  clouds and poofs; `IWindBlown.blow` marks ours (frost breath, fire-jet flames); steam (`ParticleSteamCloud`, 26.x's `SteamPuff`'s motion: it rises, sways and grows) knows its drag and takes `SceneWind.push` itself. `ParticleDust` overrides
+  clouds and poofs; `IWindBlown.blow` marks ours (frost breath, fire-jet flames); both hooks are optional and guarded (`WindFailSafe`, 26.x's: a throw logs once and stops the drift until a restart); steam (`ParticleSteamCloud`, 26.x's `SteamPuff`'s motion: it rises, sways and grows) knows its drag and takes `SceneWind.push` itself. `ParticleDust` overrides
   `move`, so it never drifts (cave dust, mostly sheltered anyway).
 - `/dsweather wind [speed 0-300 | direction <degrees|N..NW> | clear]` (`CommandDSWeather`, a client command) holds the
   wind for testing, speed as a percent of a full storm's, as 26.3's does; `/dsweather clear` or disconnecting lets it
@@ -624,7 +624,9 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   alpha (26.3's 0.9 read too strong on 1.12.2's water). Each kind has its option (26.3 turns all off with a ripple
   style 1.12.2 hasn't); 1.12.2's rain ripples are still its motes. Waterfall rings (`waterfallOptions.enableRings`,
   2 each splash spawn, on still water open above) only on the camera's side of the fall: water leaves no depth, so
-  the falling water can't hide what is behind it, and rings there seemed to hover in front of it. The same goes for
+  the falling water can't hide what is behind it, and rings there seemed to hover in front of it. The spray (`MoteWaterSpray`)
+  ends where it comes down into water, leaving a rain ripple on still water open above (26.3's spray ripples, there
+  the game's water drops'), under the same option. The same goes for
   foam behind a fall; filtering it didn't help (it drifts round), so it is as 26.3's.
 - Entity rings (`effects/entity`, 26.3's, with their tests): `WaterSplashEffect` (`entityEffects.enableSplashRings`), three
   shrinking rings where a living entity half a block wide or more falls into still water; `WaterBobEffect`

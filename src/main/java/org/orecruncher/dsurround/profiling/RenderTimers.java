@@ -2,6 +2,10 @@
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/RenderTimers.java @ d4e4bbe6c4
+// 26.x not taken: 2c52567582 26.x's particle layer timers and realistic aurora; particles are timed by MixinParticleManager here
+// 26.x not taken: 1345f070d1 26.x's dynamic clouds aren't in this line
+// 26.x not taken: 2e383ee09e 26.x's platform API; the environment is read from 1.12.2's
+// 26.x not taken: 1aab600b5e 26.x's platform API; the environment is read from 1.12.2's
 // 26.x package: not followed (the mod's list of render timers, kept with its profiling here; 26.x keeps it in effects)
 
 package org.orecruncher.dsurround.profiling;

@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/ProfileRecording.java @ 23d6611341
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/ProfileRecording.java @ 23d6611341
+// 26.x not taken: 8d13bb4f8b only allowed events are kept: FlightRecording.ALLOWED here
+// 26.x not taken: 16342951a7 the unfinished file and redaction are FlightRecording's and ProfileFiles' here
+// 26.x not taken: a5871807c2 block queries are timed (BlockQuerySamples), registered through FlightRecording here
+// 26.x not taken: b9a6b6aead enhanced sound processing isn't in this line
+// 26.x not taken: 5205b1f63e the JFR warm-up is ProfileSources.warmUp here; the drops' copy an array at a time is PrecipitationField's
+// 26.x not taken: 2e383ee09e 26.x's platform API; the environment is read from 1.12.2's
+// 26.x not taken: 1aab600b5e 26.x's platform API; the environment is read from 1.12.2's
 
 package org.orecruncher.dsurround.profiling;
 

@@ -2,6 +2,8 @@
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
 // 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/aurora/CinematicAuroraTests.java @ faaeabb880
+// 26.x not taken: faaeabb880 the cinematic shader's loop is capped by MAX_RIBBONS, its arrays' size, in the made shader; the block query lookups are tested in ProfilingSamplesTests
+// 26.x not taken: a582f73782 newer Minecraft's API; the cinematic aurora's tests are in 1.12.2's
 
 package org.orecruncher.dsurround.effects.aurora;
 

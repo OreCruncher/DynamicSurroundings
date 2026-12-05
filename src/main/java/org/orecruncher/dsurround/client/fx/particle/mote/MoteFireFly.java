@@ -2,6 +2,9 @@
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/FireflyParticle.java @ 2c52567582
+// 26.x not taken: 2c52567582 26.x's particle layer timers and realistic aurora; particles are timed by MixinParticleManager here
+// 26.x not taken: bc471c30c7 firefly bushes and the game's firefly dot are newer Minecraft's; ours stay the end rod's sparkle, unseen while dark
+// 26.x not taken: 1ff1dc3929 Iris and Distant Horizons are newer Minecraft's
 // 26.x package: not followed (a 1.12.2 mote: its collection and the mote classes share package-private parts)
 
 package org.orecruncher.dsurround.client.fx.particle.mote;

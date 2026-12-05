@@ -2,6 +2,24 @@
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
 // 26.x source: common/src/test/java/org/orecruncher/dsurround/profiling/ProfilingTests.java @ faaeabb880
+// 26.x not taken: faaeabb880 the cinematic shader's loop is capped by MAX_RIBBONS, its arrays' size, in the made shader; the block query lookups are tested in ProfilingSamplesTests
+// 26.x not taken: 7deba129a6 lookups are timed through BlockQuerySamples.Lookup here (ProfilingSamplesTests)
+// 26.x not taken: 23d6611341 the sources' table is ProfileSources.sources() here (ProfilingSamplesTests holds every event to a row)
+// 26.x not taken: 2b24c26e64 the season provider's questions are timed here (BlockQuerySamples.SEASON_*)
+// 26.x not taken: a5871807c2 block queries are timed (BlockQuerySamples), registered through FlightRecording here
+// 26.x not taken: 79daa1c5c1 the mods come from Forge's Loader here
+// 26.x not taken: 2c52567582 26.x's particle layer timers and realistic aurora; particles are timed by MixinParticleManager here
+// 26.x not taken: dbc7e367b5 its two flaky tests are enhanced sounds' and feature order, neither here
+// 26.x not taken: aa96596bdd enhanced sound processing isn't in this line
+// 26.x not taken: b9a6b6aead enhanced sound processing isn't in this line
+// 26.x not taken: 5205b1f63e the JFR warm-up is ProfileSources.warmUp here; the drops' copy an array at a time is PrecipitationField's
+// 26.x not taken: bc0a44b9cb the per-tick timers are marked in the summary, which is 26.x's script
+// 26.x not taken: a469ef76a3 newer Minecraft's API; the aurora's samples are AuroraSamples here
+// 26.x not taken: 2ba736fe38 frames are recorded (FramesEvent); the weather's build ahead isn't here (ParticleWeather's note)
+// 26.x not taken: b68f3f9e4a the random block samples are here (RandomBlockSamples); the one sampler isn't (RandomBlockEffectScanner's note)
+// 26.x not taken: d60f61c04d handler ticks are recorded by EffectManager here; optional hooks' status is FeatureConflict's
+// 26.x not taken: 2e383ee09e 26.x's platform API; the environment is read from 1.12.2's
+// 26.x not taken: 1aab600b5e 26.x's platform API; the environment is read from 1.12.2's
 // 26.x package: not followed (lib/profiling holds the generic part of the profiling, nothing from the mod in it)
 
 package org.orecruncher.dsurround.lib.profiling;

@@ -2,6 +2,8 @@
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
 // 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/lightning/LightningRendererTests.java @ d3c3c35165
+// 26.x not taken: 2b82943634 shader sources shared through includes, which this line's GLSL 1.20 shaders don't use
+// 26.x not taken: 7edbb63d59 no shader-pack lightning here
 
 package org.orecruncher.dsurround.effects.lightning;
 

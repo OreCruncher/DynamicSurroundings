@@ -22,6 +22,9 @@
  * THE SOFTWARE.
  */
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/platform/FeatureConflict.java @ ba1ae7c5e6
+// 26.x not taken: ba1ae7c5e6 async particles, soft particles and Sound Physics Perfected are newer Minecraft's mods
+// 26.x not taken: 1ff1dc3929 Iris and Distant Horizons are newer Minecraft's
+// 26.x not taken: 5e51b75e91 burning mobs' flames aren't in this line
 
 package org.orecruncher.dsurround.lib.compat;
 

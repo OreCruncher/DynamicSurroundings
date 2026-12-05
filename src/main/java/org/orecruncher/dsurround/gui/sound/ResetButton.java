@@ -2,6 +2,7 @@
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/gui/sound/ResetButton.java @ d3c3c351
+// 26.x not taken: 52aad4a29d newer Minecraft's widgets; the screen is on 1.12.2's
 
 package org.orecruncher.dsurround.gui.sound;
 

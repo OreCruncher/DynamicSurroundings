@@ -22,6 +22,7 @@
  */
 
 // 26.x source: common/src/test/java/org/orecruncher/dsurround/processing/accents/WaterySurfaceAccentTests.java @ 8676383eb9
+// 26.x not taken: 4c5af1d9c9 1.12.2 has no sound filters: the slap's high-pass is baked into footsteps/wet_slap
 
 package org.orecruncher.dsurround.client.footsteps.accents;
 

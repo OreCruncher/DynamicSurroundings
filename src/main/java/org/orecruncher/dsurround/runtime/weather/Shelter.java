@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/Shelter.java @ de723b88da
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/Shelter.java @ de723b88da
+// 26.x not taken: de723b88da 26.3 rebuilt blocksMotion; 1.12.2's material blocksMovement is the original (a cobweb doesn't block)
 
 package org.orecruncher.dsurround.runtime.weather;
 

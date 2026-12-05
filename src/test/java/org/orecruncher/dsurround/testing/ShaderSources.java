@@ -2,6 +2,7 @@
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
 // 26.x source: common/src/test/java/org/orecruncher/dsurround/testing/ShaderSources.java @ d3c3c35165
+// 26.x not taken: 16342951a7 shader includes and defines, which this line's GLSL 1.20 shaders don't use
 
 package org.orecruncher.dsurround.testing;
 

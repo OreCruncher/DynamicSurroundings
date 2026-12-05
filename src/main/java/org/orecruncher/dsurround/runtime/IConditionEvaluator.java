@@ -2,6 +2,7 @@
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/IConditionEvaluator.java @ d3c3c351
+// 26.x not taken: 58ab964d77 script definitions are defined through ExpressionEngine.defineScripts here
 
 package org.orecruncher.dsurround.runtime;
 

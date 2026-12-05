@@ -2,6 +2,7 @@
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/variables/GlobalVariables.java @ d3c3c351
+// 26.x not taken: 472e125339 the creative music options aren't in this line
 // 26.x package: not followed (this line's variable sets are in expression, on its Variables)
 
 package org.orecruncher.dsurround.expression;

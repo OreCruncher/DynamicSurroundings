@@ -21,7 +21,11 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinParticleEngine.java @ 2c52567582
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinParticleEngine.java @ 2c52567582
+// 26.x not taken: bc471c30c7 firefly bushes and the game's firefly dot are newer Minecraft's; ours stay the end rod's sparkle, unseen while dark
+// 26.x not taken: b0cf66b9db a guard for newer Minecraft's particle batches
+// 26.x not taken: 6fe94f7bdb its guards are WindFailSafe here (IWindBlown.blow, MixinParticle)
+// 26.x not taken: 47c0556cf7 wind blown particles are marked by id here: 1.12.2 has no particle tags
 
 package org.orecruncher.dsurround.mixins;
 
@@ -60,7 +64,7 @@ public abstract class MixinParticleManager {
 	@Shadow
 	protected World world;
 
-	@Inject(method = "spawnEffectParticle(IDDDDDD[I)Lnet/minecraft/client/particle/Particle;", at = @At("RETURN"))
+	@Inject(method = "spawnEffectParticle(IDDDDDD[I)Lnet/minecraft/client/particle/Particle;", at = @At("RETURN"), require = 0)
 	private void dsurround$markWindBlown(final int particleId, final double x, final double y, final double z,
 			final double dx, final double dy, final double dz, final int[] parameters,
 			final CallbackInfoReturnable<Particle> cir) {

@@ -24,9 +24,13 @@
 
 package org.orecruncher.dsurround.client.fx.particle.mote;
 
+import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.client.fx.ParticleCollections;
+import org.orecruncher.dsurround.effects.WaterRippleHandler;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
 import org.orecruncher.lib.Color;
 
+import net.minecraft.block.material.Material;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraft.world.World;
@@ -41,6 +45,9 @@ public class MoteWaterSpray extends MoteMotionBase {
 	protected final float texU1, texU2;
 	protected final float texV1, texV2;
 	protected final float f4;
+
+	// What MoteWaterRipple takes off the height it is given
+	private static final double RIPPLE_RAISE = 0.2D;
 
 	public MoteWaterSpray(final World world, final double x, final double y, final double z, final double dX,
 			final double dY, final double dZ) {
@@ -91,6 +98,24 @@ public class MoteWaterSpray extends MoteMotionBase {
 		drawQuad(buffer);
 	}
 
+
+	/**
+	 * Coming down into water ends it, as a solid block does; on still water open above, it leaves a ripple there (with
+	 * the waterfall rings' option), as the 26.x line's spray does (26.3's water drop particles, 47af0a05). Rising out
+	 * of the splash it passes up through the water it starts in.
+	 */
+	@Override
+	protected boolean hasCollided() {
+		if (super.hasCollided())
+			return true;
+		if (this.motionY >= 0D || this.world.getBlockState(this.position).getMaterial() != Material.WATER)
+			return false;
+		if (ModOptions.waterfallOptions.enableRings)
+			WaterRippleHandler.stillSurface(this.world, this.posX, this.posY, this.posZ).ifPresent(
+					// The ripple takes its height 0.2 above the surface, as the rain's does (MoteWaterRipple)
+					surface -> ParticleCollections.addWaterRipple(this.world, this.posX, surface + RIPPLE_RAISE, this.posZ));
+		return true;
+	}
 
 	/**
 	 * Lives {@code times} times as long

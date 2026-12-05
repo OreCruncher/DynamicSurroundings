@@ -2,6 +2,7 @@
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/gui/sound/IndividualSoundControlListEntry.java @ d3c3c351
+// 26.x not taken: b7451e7d97 newer Minecraft's widgets and config; the category volumes are VolumeCategories here
 
 package org.orecruncher.dsurround.gui.sound;
 

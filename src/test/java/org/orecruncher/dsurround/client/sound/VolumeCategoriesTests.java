@@ -22,6 +22,8 @@
  * THE SOFTWARE.
  */
 // 26.x source: common/src/test/java/org/orecruncher/dsurround/sound/VolumeCategoriesTests.java @ 79527712
+// 26.x not taken: b7451e7d97 newer Minecraft's widgets and config; the category volumes are VolumeCategories here
+// 26.x not taken: ba3079e617 newer Minecraft's sounds and config; the Footsteps volume is here (VolumeCategories)
 // 26.x source: common/src/test/java/org/orecruncher/dsurround/sound/FootstepSoundsTests.java @ 79527712
 package org.orecruncher.dsurround.client.sound;
 

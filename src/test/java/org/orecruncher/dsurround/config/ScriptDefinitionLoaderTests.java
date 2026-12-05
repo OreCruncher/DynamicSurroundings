@@ -2,6 +2,9 @@
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
 // 26.x source: common/src/test/java/org/orecruncher/dsurround/config/ScriptDefinitionLoaderTests.java @ d3c3c35165
+// 26.x not taken: 79221595c1 the shipped scripts.json names the repeated conditions here too (isFairDay, isMildNight...)
+// 26.x not taken: 48e34397ec rainbows aren't in this line
+// 26.x not taken: 58ab964d77 script definitions are defined through ExpressionEngine.defineScripts here
 
 package org.orecruncher.dsurround.config;
 

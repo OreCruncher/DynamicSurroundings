@@ -22,6 +22,9 @@
  * THE SOFTWARE.
  */
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/compat/ShaderPackFeature.java @ abd369f0db
+// 26.x not taken: 48e34397ec rainbows aren't in this line
+// 26.x not taken: 17e35a5747 apparitions aren't in this line yet
+// 26.x not taken: f8271f30fc switches for features this line hasn't (realistic auroras, clouds, burning flames, soft particles); a pack's are logged as it comes into use
 
 package org.orecruncher.dsurround.lib.compat;
 

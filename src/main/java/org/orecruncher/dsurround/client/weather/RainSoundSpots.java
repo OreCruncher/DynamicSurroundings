@@ -22,6 +22,7 @@
  */
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/RainSoundSpots.java @ dbc5ebf25b
+// 26.x not taken: dbc5ebf25b 26.x's RainSoundSpots is the port of this line's; the open-or-roof rule is applied at the spot here too
 
 package org.orecruncher.dsurround.client.weather;
 
