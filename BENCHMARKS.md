@@ -253,6 +253,30 @@ A field of poppies at night.
 
 The lights are nearly all of the fireflies' cost: 0.24 ms of GPU. The glow costs nothing measurable.
 
+2026-12-05, after 26.3's dot (each firefly the lit pixel of `firefly.png`, its body seen between flashes) and culling
+to the view's edges (`fireflies-20261205-081149`):
+
+| Run | Frame GPU ms | Point Lights GPU/CPU | Fireflies (particles) CPU |
+|---|---|---|---|
+| default | 1.036 | 0.231 / 0.032 \* | 0.121 |
+| no lights | 0.818 | - | 0.066 |
+| no glow | 1.026 | 0.233 / 0.025 | 0.126 |
+| off | 0.786 | - | - |
+
+\* The second repeat's: in the first, a single 288 ms hitch in the point lights' timer raised its CPU mean to 0.161
+(its running average at the end was 0.032). The lights' code didn't change.
+
+The machine's speed drifted between that day's runs (the off run's frame CPU from 0.91 to 1.14 ms with nothing of
+the fireflies running), so the changes are compared in the same slow state:
+
+| Fireflies (particles) CPU, default / no lights | Sparkle, lit only | Dot, every body | Dot, culled |
+|---|---|---|---|
+| 2026-12-05 runs | 0.175 / 0.099 | 0.17-0.21 / 0.11-0.14 | 0.121 / 0.066 |
+
+Drawing every body, not only the lit ones, cost some 0.02-0.03 ms; leaving out what is off screen saves more than
+that. The GPU's frame time didn't move: a dot covers a few pixels. The render timer is named `Particles: firefly`
+since (it was `Particles: particles`, after vanilla's texture).
+
 ### Crowd (`crowd.json`)
 
 48 cows, sheep and pigs wandering a fenced pen of snow over snowy plains. Wandering mobs make repeats differ, and
