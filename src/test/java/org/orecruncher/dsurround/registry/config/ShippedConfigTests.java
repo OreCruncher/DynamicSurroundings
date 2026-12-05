@@ -296,13 +296,23 @@ public class ShippedConfigTests {
 		final List<String> problems = new ArrayList<>();
 		for (final Map.Entry<String, ModConfiguration> cfg : configs().entrySet()) {
 			final ModConfiguration c = cfg.getValue();
-			for (final BiomeConfig biome : c.biomes)
-				for (final SoundConfig sound : biome.sounds)
+			for (final BiomeConfig biome : c.biomes) {
+				// The mood sound chance and a loop's volume are scripts too (the calls and loops by the time of day)
+				if (biome.moodSoundChance != null)
+					compiles(biome.moodSoundChance, cfg.getKey() + ": [" + biome.conditions + "]'s mood sound chance",
+							problems);
+				for (final SoundConfig sound : biome.sounds) {
 					compiles(sound.conditions, cfg.getKey() + ": sound " + sound.sound, problems);
+					compiles(sound.volumeScript, cfg.getKey() + ": sound " + sound.sound + "'s volume", problems);
+				}
+			}
 			for (final BlockConfig block : c.blocks) {
-				for (final SoundConfig sound : block.sounds)
+				for (final SoundConfig sound : block.sounds) {
 					compiles(sound.conditions, cfg.getKey() + ": sound " + sound.sound + " of " + block.blocks,
 							problems);
+					compiles(sound.volumeScript, cfg.getKey() + ": sound " + sound.sound + " of " + block.blocks
+							+ "'s volume", problems);
+				}
 				for (final EffectConfig effect : block.effects)
 					compiles(effect.conditions, cfg.getKey() + ": " + effect.effect + " of " + block.blocks, problems);
 			}

@@ -12,10 +12,18 @@
   => T F T F F T F T
 !weather.canWaterFreeze && diurnal.isDay
   => T F F F T T F F
-!weather.canWaterFreeze && diurnal.isNight
-  => F T F F F F F F
 !weather.canWaterFreeze && weather.isNotRaining
   => T F F F T T T T
+!weather.canWaterFreeze() && def.hasDayCycle()
+  => T T T F T T F F
+def.hasDayCycle()
+  => T T T T T T F F
+def.isFairDaylight()
+  => T F F T T T T T
+def.isFairNightOrTwilight()
+  => F F F T F F F F
+def.isMildDayOrNight()
+  => T F F F T T F F
 def.isScaryNight()
   => F T F F F F F F
 dim.id == -1
@@ -34,8 +42,6 @@ diurnal.isDay
   => T F F F T T F F
 diurnal.isDay && weather.isNotRaining
   => T F F F T T F F
-diurnal.isNight
-  => F T F F F F F F
 player.isHungry && !player.isDead
   => F F F F T F F F
 player.isHurt && !player.isDead && global.allowScary

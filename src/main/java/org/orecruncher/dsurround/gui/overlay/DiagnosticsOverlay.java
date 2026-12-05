@@ -184,7 +184,7 @@ public final class DiagnosticsOverlay extends AbstractOverlay {
         for (var soundType : SoundType.values()) {
             var title = soundType.getName().toUpperCase();
             if (soundType == SoundType.SPOT)
-                title += " (1 in " + info.getSpotSoundChance() + ")";
+                title += " (" + info.describeSpotSoundChance() + ")";
             this.addToTextOutput(DiagnosticsLayout.UNDERLINE + title, BIOME_DIAGNOSTIC_TITLE_COLOR);
             var sounds = info.getSounds(soundType);
             if (sounds.isEmpty()) {

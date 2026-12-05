@@ -79,6 +79,9 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 	private int repeatDelay;
 	private String soundTitle = StringUtils.EMPTY;
 	private boolean followsWind;
+	// A background sound's volume now, 0 to 1 (an acoustic's volume script, the 26.x line's); none is always full
+	private String volumeScript;
+	private Script volumeCompiled;
 
 	protected SoundEffect(final ResourceLocation resource, final SoundCategory category) {
 		this(resource, category, 1.0F, 1.0F, 0, false);
@@ -153,6 +156,35 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 	protected SoundEffect setFollowsWind(final boolean flag) {
 		this.followsWind = flag;
 		return this;
+	}
+
+	protected SoundEffect setVolumeScript(@Nullable final String script) {
+		this.volumeScript = script == null || script.trim().isEmpty() ? null : script;
+		this.volumeCompiled = null;
+		return this;
+	}
+
+	/**
+	 * Its volume now from its volume script, 0 to 1: always 1 without one. A script that gives no number, or not a
+	 * finite one, gives 0: a mistake silences the sound rather than playing it at full volume, as the 26.x line's
+	 */
+	public float volumeScale() {
+		if (this.volumeScript == null)
+			return 1F;
+		final Object value = ExpressionEngine.instance().eval(compiledVolume());
+		if (value instanceof Number) {
+			final double v = ((Number) value).doubleValue();
+			if (!Double.isNaN(v) && !Double.isInfinite(v))
+				return (float) Math.max(0D, Math.min(1D, v));
+		}
+		return 0F;
+	}
+
+	@Nonnull
+	private Script compiledVolume() {
+		if (this.volumeCompiled == null)
+			this.volumeCompiled = ExpressionEngine.instance().compile(this.volumeScript);
+		return this.volumeCompiled;
 	}
 
 	/**
@@ -299,6 +331,8 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 	 */
 	public void compileConditions(@Nonnull final String where) {
 		ExpressionEngine.instance().reportIfBroken(compiledConditions(), where);
+		if (this.volumeScript != null)
+			ExpressionEngine.instance().reportIfBroken(compiledVolume(), where);
 	}
 
 	@Override
@@ -307,6 +341,8 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 		builder.append(this.soundName);
 		builder.append('(').append(this.conditions).append(')');
 		builder.append(", v:").append(this.volume);
+		if (this.volumeScript != null)
+			builder.append(" x ").append(this.volumeScript);
 		builder.append(", p:").append(this.pitch);
 		builder.append(", t:").append(this.type);
 		if (this.type == SoundType.SPOT)
@@ -341,6 +377,7 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 			setRepeatDelayRandom(record.repeatDelayRandom == null ? 0 : record.repeatDelayRandom);
 			setSoundTitle(record.title != null ? record.title : StringUtils.EMPTY);
 			setFollowsWind(record.followsWind != null && record.followsWind);
+			setVolumeScript(record.volumeScript);
 
 			SoundType t = null;
 			if (record.soundType != null)
@@ -378,6 +415,11 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 
 		public Builder setFollowsWind(final boolean flag) {
 			this.effect.setFollowsWind(flag);
+			return this;
+		}
+
+		public Builder setVolumeScript(@Nullable final String script) {
+			this.effect.setVolumeScript(script);
 			return this;
 		}
 

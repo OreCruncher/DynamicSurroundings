@@ -211,6 +211,7 @@ public final class DsConfigLoader {
         b.fogDensity = rule.fogDensity;
         b.groundFog = rule.groundFog;
         b.spotSoundChance = rule.spotSoundChance;
+        b.moodSoundChance = ScriptValue.text(rule.moodSoundChance);
         List<SoundConfig> sounds = new ArrayList<>();
         for (AcousticConfig a : rule.acoustics)
             sounds.add(sound(a, factories));
@@ -265,6 +266,7 @@ public final class DsConfigLoader {
         if (a.conditions != null)
             s.conditions = a.conditions;
         s.weight = a.weight;
+        s.volumeScript = a.volume();
         if (a.type != null)
             s.soundType = type(a.type);
         return s;

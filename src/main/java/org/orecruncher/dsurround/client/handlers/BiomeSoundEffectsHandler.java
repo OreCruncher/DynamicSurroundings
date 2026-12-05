@@ -64,14 +64,24 @@ public class BiomeSoundEffectsHandler extends EffectHandlerBase {
 	}
 
 	private void getBiomeSounds(@Nonnull final Object2FloatOpenHashMap<SoundEffect> result) {
-		// Need to collect sounds from all the applicable biomes
-		// along with their weights.
+		// Need to collect sounds from all the applicable biomes along with their weights, and each sound's weight
+		// times its own volume now (an acoustic's volume script: the day's and night's loops crossing at dusk and
+		// dawn, as the 26.x line's)
+		final Object2FloatOpenHashMap<SoundEffect> heard = new Object2FloatOpenHashMap<>();
+		heard.defaultReturnValue(0);
 		this.biomes.getBiomes().reference2FloatEntrySet()
-				.forEach(e -> e.getKey().findSoundMatches().forEach(fx -> result.addTo(fx, e.getFloatValue())));
+				.forEach(e -> e.getKey().findSoundMatches().forEach(fx -> {
+					result.addTo(fx, e.getFloatValue());
+					final float own = fx.volumeScale();
+					if (own > 0F)
+						heard.addTo(fx, e.getFloatValue() * own);
+				}));
 
-		// Scale the volumes in the resulting list based on the weights
+		// Scale the volumes in the resulting list based on the weights, then by the sound's own volume (over the
+		// biomes it comes from, by their weights); at 0 it isn't playing
 		final float area = this.biomes.getBiomeArea();
-		result.replaceAll((fx, v) -> 0.1F + 0.9F * (v / area));
+		result.replaceAll((fx, v) -> v > 0F ? (0.1F + 0.9F * (v / area)) * (heard.getFloat(fx) / v) : 0F);
+		result.object2FloatEntrySet().removeIf(e -> e.getFloatValue() <= 0F);
 
 		// Wind loops rise and fall with the wind, and swell as gusts pass (WindSounds); where the air is still there is
 		// no wind to hear
@@ -102,7 +112,11 @@ public class BiomeSoundEffectsHandler extends EffectHandlerBase {
 			if (EnvironState.inVillage())
 				RegistryManager.BIOME.VILLAGE_INFO.findSoundMatches(playerSounds);
 
-			playerSounds.forEach(fx -> sounds.put(fx, 1.0F));
+			playerSounds.forEach(fx -> {
+				final float own = fx.volumeScale();
+				if (own > 0F)
+					sounds.put(fx, own);
+			});
 
 			if (doBiomeSounds()) {
 				final BiomeInfo playerBiome = EnvironState.getPlayerBiome();

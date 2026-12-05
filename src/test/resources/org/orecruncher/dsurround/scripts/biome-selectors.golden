@@ -95,6 +95,8 @@ biome.isNether
   => minecraft:hell
 biome.isOcean
   => minecraft:deep_ocean minecraft:frozen_ocean minecraft:ocean
+biome.isPlains && !(biome.isHot || biome.isCold || biome.isSnowy || biome.isForest)
+  => minecraft:mutated_plains minecraft:plains
 biome.isPlains && !(biome.isSnowy || biome.isHot || biome.isForest)
   => minecraft:mutated_plains minecraft:plains
 biome.isPlains && !biome.isSnowy
@@ -187,6 +189,8 @@ def.isAnyOcean() && !(COLD || SNOWY)
   => minecraft:deep_ocean minecraft:ocean
 def.isArid() && !LUSH
   => minecraft:desert minecraft:desert_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mutated_desert minecraft:mutated_mesa
+def.isOpenLand()
+  => minecraft:beaches minecraft:birch_forest minecraft:birch_forest_hills minecraft:cold_beach minecraft:desert minecraft:desert_hills minecraft:extreme_hills minecraft:extreme_hills_with_trees minecraft:forest minecraft:forest_hills minecraft:ice_flats minecraft:ice_mountains minecraft:jungle minecraft:jungle_edge minecraft:jungle_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mushroom_island minecraft:mushroom_island_shore minecraft:mutated_birch_forest minecraft:mutated_birch_forest_hills minecraft:mutated_desert minecraft:mutated_extreme_hills minecraft:mutated_extreme_hills_with_trees minecraft:mutated_forest minecraft:mutated_ice_flats minecraft:mutated_jungle minecraft:mutated_jungle_edge minecraft:mutated_mesa minecraft:mutated_mesa_clear_rock minecraft:mutated_mesa_rock minecraft:mutated_plains minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_roofed_forest minecraft:mutated_savanna minecraft:mutated_savanna_rock minecraft:mutated_swampland minecraft:mutated_taiga minecraft:mutated_taiga_cold minecraft:plains minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:roofed_forest minecraft:savanna minecraft:savanna_rock minecraft:smaller_extreme_hills minecraft:stone_beach minecraft:swampland minecraft:taiga minecraft:taiga_cold minecraft:taiga_cold_hills minecraft:taiga_hills minecraft:void
 match('.*Dreadlands.*', biome.name)
   => (none)
 oneof(biome.id, 'minecraft:mesa', 'minecraft:mesa_clear_rock', 'minecraft:mesa_rock', 'minecraft:mutated_mesa', 'minecraft:mutated_mesa_clear_rock', 'minecraft:mutated_mesa_rock')

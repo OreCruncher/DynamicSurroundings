@@ -65,11 +65,13 @@
 		"acoustics": [
 			{
 				"factory": "dsurround:savanna.day",
-				"conditions": "diurnal.isDay"
+				"conditions": "def.hasDayCycle()",
+				"volume": "def.dayShare()"
 			},
 			{
 				"factory": "dsurround:savanna.night",
-				"conditions": "diurnal.isNight"
+				"conditions": "def.hasDayCycle()",
+				"volume": "def.nightShare()"
 			}
 		]
 	},
@@ -90,11 +92,13 @@
 		"acoustics": [
 			{
 				"factory": "dsurround:plains",
-				"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isDay"
+				"conditions": "def.isMildDayOrNight()",
+				"volume": "def.dayShare()"
 			},
 			{
 				"factory": "dsurround:crickets",
-				"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isNight"
+				"conditions": "def.isMildDayOrNight()",
+				"volume": "def.nightShare()"
 			}
 		]
 	},
@@ -115,11 +119,13 @@
 		"acoustics": [
 			{
 				"factory": "dsurround:forest",
-				"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isDay"
+				"conditions": "def.isMildDayOrNight()",
+				"volume": "def.dayShare()"
 			},
 			{
 				"factory": "dsurround:crickets",
-				"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isNight"
+				"conditions": "def.isMildDayOrNight()",
+				"volume": "def.nightShare()"
 			}
 		]
 	},
@@ -129,11 +135,13 @@
 		"acoustics": [
 			{
 				"factory": "dsurround:forest.sparse",
-				"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isDay"
+				"conditions": "def.isMildDayOrNight()",
+				"volume": "def.dayShare()"
 			},
 			{
 				"factory": "dsurround:crickets",
-				"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isNight"
+				"conditions": "def.isMildDayOrNight()",
+				"volume": "def.nightShare()"
 			}
 		]
 	},
@@ -143,7 +151,8 @@
 		"acoustics": [
 			{
 				"factory": "dsurround:forest.pine",
-				"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isDay"
+				"conditions": "def.isMildDayOrNight()",
+				"volume": "def.dayShare()"
 			}
 		]
 	},
@@ -153,11 +162,13 @@
 		"acoustics": [
 			{
 				"factory": "dsurround:deep_forest",
-				"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isDay"
+				"conditions": "def.isMildDayOrNight()",
+				"volume": "def.dayShare()"
 			},
 			{
 				"factory": "dsurround:deep_crickets",
-				"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isNight"
+				"conditions": "def.isMildDayOrNight()",
+				"volume": "def.nightShare()"
 			}
 		]
 	},
@@ -170,6 +181,11 @@
 				"conditions": "weather.isNotRaining && !diurnal.isNight"
 			}
 		]
+	},
+	{
+		"biomeSelector": "def.isOpenLand()",
+		"_comment": "Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)",
+		"moodSoundChance": "def.callChance()"
 	},
 	{
 		"biomeSelector": "biome.isForest && !biome.isSwamp && (biome.isCold || biome.isSnowy || biome.isDead)",
@@ -262,11 +278,13 @@
 		"acoustics": [
 			{
 				"factory": "dsurround:bog",
-				"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isDay"
+				"conditions": "def.isMildDayOrNight()",
+				"volume": "def.dayShare()"
 			},
 			{
 				"factory": "dsurround:crickets",
-				"conditions": "!weather.canWaterFreeze && diurnal.isNight"
+				"conditions": "!weather.canWaterFreeze() && def.hasDayCycle()",
+				"volume": "def.nightShare()"
 			}
 		]
 	},
@@ -333,6 +351,7 @@
 			{
 				"factory": "dsurround:coyote",
 				"conditions": "weather.isNotRaining && diurnal.isNight",
+				"weight": 4,
 				"type": "mood"
 			}
 		]
@@ -343,7 +362,7 @@
 		"acoustics": [
 			{
 				"factory": "dsurround:crow",
-				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"conditions": "def.isFairDaylight()",
 				"type": "mood"
 			}
 		]
@@ -354,7 +373,7 @@
 		"acoustics": [
 			{
 				"factory": "dsurround:owl",
-				"conditions": "weather.isNotRaining && diurnal.isNight",
+				"conditions": "def.isFairNightOrTwilight()",
 				"type": "mood"
 			}
 		]
@@ -365,12 +384,23 @@
 		"acoustics": [
 			{
 				"factory": "dsurround:bird",
-				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"conditions": "def.isFairDaylight()",
 				"type": "mood"
 			},
 			{
 				"factory": "dsurround:nightingale",
-				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"conditions": "def.isFairDaylight()",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isPlains && !(biome.isHot || biome.isCold || biome.isSnowy || biome.isForest)",
+		"_comment": "Songbirds on plains, as common there as crows",
+		"acoustics": [
+			{
+				"factory": "dsurround:bird",
+				"conditions": "def.isFairDaylight()",
 				"type": "mood"
 			}
 		]
@@ -388,18 +418,18 @@
 	},
 	{
 		"biomeSelector": "!(biome.isMushroom || biome.isDead || biome.isSwamp || biome.isJungle || biome.isWasteland || biome.isOcean || biome.isSnowy || biome.isNether || biome.isEnd || biome.isFake)",
-		"_comment": "Raptors",
+		"_comment": "Raptors: hawks and eagles, as often as each other, and rarer than the common birds",
 		"acoustics": [
 			{
 				"factory": "dsurround:raptor",
 				"conditions": "weather.isNotRaining && diurnal.isDay",
-				"weight": 5,
+				"weight": 2,
 				"type": "mood"
 			},
 			{
 				"factory": "dsurround:eagle",
 				"conditions": "weather.isNotRaining && diurnal.isDay",
-				"weight": 5,
+				"weight": 2,
 				"type": "mood"
 			}
 		]

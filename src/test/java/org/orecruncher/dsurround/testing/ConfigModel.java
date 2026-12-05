@@ -37,7 +37,8 @@ public final class ConfigModel {
             out.add("biome | " + b.conditions + " | " + str(b.comment) + " | precipitation " + b.hasPrecipitation
                     + ", dust " + b.hasDust + " " + str(b.dustColor) + ", aurora " + b.hasAurora + ", fog " + b.hasFog
                     + " " + str(b.fogColor) + " " + b.fogDensity + ", groundFog " + str(b.groundFog) + ", reset "
-                    + b.soundReset + ", spot chance " + b.spotSoundChance);
+                    + b.soundReset + ", spot chance " + b.spotSoundChance
+                    + (b.moodSoundChance != null ? ", mood chance " + b.moodSoundChance : ""));
             for (SoundConfig s : b.sounds)
                 out.add("  sound | " + sound(s));
         }, lines);
@@ -94,6 +95,6 @@ public final class ConfigModel {
                 + (s.weight == null ? 10 : s.weight) + ", variable " + (s.variable != null && s.variable) + ", repeat "
                 + (s.repeatDelay == null ? 0 : s.repeatDelay) + "+" + (s.repeatDelayRandom == null ? 0 : s.repeatDelayRandom)
                 + ", wind " + (s.followsWind != null && s.followsWind) + ", step " + (s.step != null && s.step)
-                + ", title " + str(s.title);
+                + ", title " + str(s.title) + (s.volumeScript != null ? ", volume script " + s.volumeScript : "");
     }
 }

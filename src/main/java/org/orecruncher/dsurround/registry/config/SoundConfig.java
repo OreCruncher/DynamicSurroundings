@@ -57,5 +57,8 @@ public class SoundConfig {
 	// A wind loop: its volume follows the wind (see WindSounds)
 	@SerializedName("followsWind")
 	public Boolean followsWind = null;
+	// A background sound's volume now, 0 to 1, a script (the 26.x line's acoustic volume): times its volume
+	@SerializedName("volumeScript")
+	public String volumeScript = null;
 
 }

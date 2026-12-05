@@ -52,6 +52,7 @@ import org.orecruncher.lib.Color;
 import org.orecruncher.lib.MyUtils;
 import org.orecruncher.lib.WeightTable;
 import org.orecruncher.lib.collections.ObjectArray;
+import org.orecruncher.lib.scripting.Script;
 
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
@@ -92,6 +93,9 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 	protected SoundEffect[] sounds = NO_SOUNDS;
 	protected SoundEffect[] spotSounds = NO_SOUNDS;
 	protected int spotSoundChance = DEFAULT_SPOT_CHANCE;
+	// The 26.x line's mood sound chance, the chance a try plays a spot sound, in place of spotSoundChance when given
+	@Nullable
+	private Script moodSoundChance;
 
 	protected final List<String> comments = Lists.newArrayList();
 
@@ -152,6 +156,30 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 
 	public int getSpotSoundChance() {
 		return this.spotSoundChance;
+	}
+
+	/**
+	 * How often a spot sound plays, for the diagnostics overlay: "1 in 250", or the mood sound chance's script and
+	 * what it gives now
+	 */
+	@Nonnull
+	public String describeSpotSoundChance() {
+		if (this.moodSoundChance == null)
+			return "1 in " + this.spotSoundChance;
+		final double chance = moodSoundChance();
+		return String.format("%s = %.4f%s", this.moodSoundChance.asString(), chance,
+				chance > 0 ? String.format(", 1 in %.0f", 1D / chance) : "");
+	}
+
+	// The mood sound chance now: 0 where the script gives no number
+	private double moodSoundChance() {
+		final Object value = ExpressionEngine.instance().eval(this.moodSoundChance);
+		if (value instanceof Number) {
+			final double chance = ((Number) value).doubleValue();
+			if (!Double.isNaN(chance))
+				return chance;
+		}
+		return 0D;
 	}
 
 	public boolean isRiver() {
@@ -285,6 +313,7 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 
 	void setSpotSoundChance(final int chance) {
 		this.spotSoundChance = chance;
+		this.moodSoundChance = null;
 	}
 
 	void addSound(final SoundEffect sound) {
@@ -353,16 +382,23 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 
 	@Nullable
 	public SoundEffect getSpotSound(@Nonnull final Random random) {
-		// A chance of 0 or less plays none (nextInt would throw every time)
-		return this.spotSounds != NO_SOUNDS && this.spotSoundChance > 0 && random.nextInt(this.spotSoundChance) == 0
-				? new WeightTable<>(this.spotSounds).next()
-				: null;
+		if (this.spotSounds == NO_SOUNDS)
+			return null;
+		if (this.moodSoundChance != null) {
+			if (!(random.nextDouble() < moodSoundChance()))
+				return null;
+		} else if (this.spotSoundChance <= 0 || random.nextInt(this.spotSoundChance) != 0) {
+			// A chance of 0 or less plays none (nextInt would throw every time)
+			return null;
+		}
+		return new WeightTable<>(this.spotSounds).next();
 	}
 
 	void resetSounds() {
 		this.sounds = NO_SOUNDS;
 		this.spotSounds = NO_SOUNDS;
 		this.spotSoundChance = DEFAULT_SPOT_CHANCE;
+		this.moodSoundChance = null;
 	}
 
 	public boolean isBiomeType(@Nonnull final BiomeDictionary.Type type) {
@@ -436,6 +472,10 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 
 		final String where = entry.comment != null ? "biome rule '" + entry.comment + "'"
 				: "the biome rule with conditions '" + entry.conditions + "'";
+		if (entry.moodSoundChance != null) {
+			this.moodSoundChance = ExpressionEngine.instance().compile(entry.moodSoundChance);
+			ExpressionEngine.instance().reportIfBroken(this.moodSoundChance, where);
+		}
 		for (final ActorConfig actor : entry.actors)
 			updateActor(actor, where);
 
@@ -547,7 +587,8 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 					.append(this.actors.stream().map(ActorEntry::toString).collect(Collectors.joining(", ")));
 
 		if (this.spotSounds.length > 0) {
-			builder.append("\n+ spot sound chance:").append(this.spotSoundChance);
+			builder.append("\n+ spot sound chance:")
+					.append(this.moodSoundChance != null ? this.moodSoundChance.asString() : this.spotSoundChance);
 			builder.append("\n+ spot sounds [\n");
 			builder.append(
 					Arrays.stream(this.spotSounds).map(c -> "+   " + c.toString()).collect(Collectors.joining("\n")));

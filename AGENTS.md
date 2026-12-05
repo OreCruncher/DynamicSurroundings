@@ -415,6 +415,16 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   DENSE); eagles beside hawks; turtledoves in woods; the deep underground below Y 16. The creature spots the 26.x line
   never had (insect buzz, bison, elephants, primates, crocodiles, rattlesnakes) and the wolf rule are this line's.
   Not brought: 26.x's fog changes (its world actors are under World actors, below).
+- Times of day, from the 26.x line (2e143e91, #174; 165297c8), in `scripts.json` and `biomes.json`: the day's and
+  night's loops (forests, plains, savanna, bog, crickets) play through sunset and sunrise at volumes that cross
+  (`def.dayShare()`, `def.nightShare()`: square roots, as loud together as either alone), where there were some 48 s of
+  silence; and the open land's calls come by `def.callChance()` (the default 1 in 250 a try, times 0.7 at midday, 0.4 at
+  night, 2 in the dawn chorus, 1.3 at dusk). The twilight constants are this line's day cycle's (`DiurnalUtils`: the
+  sun's brightness factor from 0.6 to 0.1, celestial angle 0.242 to 0.282 and 0.718 to 0.758 in clear weather), not
+  26.x's 79 to 94 degrees, and the dusk rise moved with them; `TimeOfDaySoundsTests` holds both. An acoustic's
+  `volume` (number or script, `SoundEffect.volumeScale`, 0 at a mistake) scales a loop's share by the biomes it comes
+  from, re-read every 4 ticks, the loop not playing at 0; a biome rule's `moodSoundChance` (26.x's, the chance a try
+  plays a spot sound) replaces `spotSoundChance`'s 1 in N, and the other way round for a later rule.
 - Still to come: electric arcs, the log and organic footsteps.
 
 ## Looping streams

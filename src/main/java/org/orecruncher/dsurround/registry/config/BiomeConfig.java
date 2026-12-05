@@ -58,6 +58,9 @@ public final class BiomeConfig {
 	public Boolean soundReset = null;
 	@SerializedName("spotSoundChance")
 	public Integer spotSoundChance = null;
+	// The 26.x line's mood sound chance: a script giving the chance a try plays a spot sound, 0 to 1
+	@SerializedName("moodSoundChance")
+	public String moodSoundChance = null;
 	@SerializedName("sounds")
 	public List<SoundConfig> sounds = ImmutableList.of();
 	// World actors the biome gives (biomes.json's actors); the old per-mod files have none

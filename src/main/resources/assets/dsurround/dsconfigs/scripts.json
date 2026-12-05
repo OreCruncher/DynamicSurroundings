@@ -12,7 +12,18 @@
 	"constants": {
 		"_netherWisps": "No night in the Nether, so its chance holds all the time",
 		"NETHER_WISP_CHANCE": 0.1,
-		"HALLOWEEN_FACTOR": 3
+		"HALLOWEEN_FACTOR": 3,
+		"_twilight": "Sunset and sunrise as shares of the day from noon (diurnal.celestialAngle), where the day cycle (diurnal.isSunset, isSunrise) has them in clear weather: the sun's brightness from 0.6 down to 0.1, 87 to 102 degrees from noon, and back",
+		"SUNSET_FROM": 0.2420,
+		"SUNSET_TO": 0.2820,
+		"SUNRISE_FROM": 0.7180,
+		"SUNRISE_TO": 0.7580,
+		"_calls": "How often animal calls come: the default chance a try (every 4 ticks, a call in 50 s), times a share for the time of day. Fewer at midday and at night, most in the dawn chorus, a smaller rise at dusk",
+		"CALL_CHANCE": 0.004,
+		"CALLS_MIDDAY": 0.7,
+		"CALLS_NIGHT": 0.4,
+		"CALLS_DAWN": 2.0,
+		"CALLS_DUSK": 1.3
 	},
 	"biome": {
 		"_oceans": "Forge gives deep oceans OCEAN as well",
@@ -21,7 +32,9 @@
 		"_arid": "The 26.x line's deserts and badlands: mesas, and sandy, hot, dry land that isn't a beach; Forge types the Bryce mesa (mutated_mesa) only hot, dry and mountainous",
 		"isArid": "MESA || (SANDY && HOT && DRY && !BEACH) || biome.id == 'minecraft:mutated_mesa'",
 		"_haunted": "The 26.x line's SPOOKY && !UNDERGROUND: 1.12.2 has no underground biomes",
-		"isHaunted": "SPOOKY"
+		"isHaunted": "SPOOKY",
+		"_openLand": "Where animals call: not the sea, rivers, the Nether or the End, nor the fake biomes (underground, underwater, the player's)",
+		"isOpenLand": "!(OCEAN || RIVER || def.isOtherDimension() || biome.isFake)"
 	},
 	"conditions": {
 		"_weather": "Fair is not raining; mild is fair and warm enough that water doesn't freeze (insects, frogs)",
@@ -30,6 +43,20 @@
 		"isMild": "weather.isNotRaining() && !weather.canWaterFreeze()",
 		"isMildDay": "def.isMild() && diurnal.isDay()",
 		"isMildNight": "def.isMild() && diurnal.isNight()",
+		"isFairDaylight": "weather.isNotRaining() && !diurnal.isNight()",
+		"_crossfade": "Day and night loops cross through sunset and sunrise, as the day's birds and insects give way to the night's: conditions without the time of day, and the volume from dayShare or nightShare. Their square roots keep the two together as loud as either alone",
+		"hasDayCycle": "diurnal.isDay() || diurnal.isNight() || diurnal.isSunrise() || diurnal.isSunset()",
+		"isFairDayOrNight": "weather.isNotRaining() && def.hasDayCycle()",
+		"isMildDayOrNight": "def.isMild() && def.hasDayCycle()",
+		"isFairNightOrTwilight": "weather.isNotRaining() && def.hasDayCycle() && !diurnal.isDay()",
+		"nightness": "diurnal.celestialAngle() < 0.5 ? lib.smoothStep(def.SUNSET_FROM, def.SUNSET_TO, diurnal.celestialAngle()) : 1 - lib.smoothStep(def.SUNRISE_FROM, def.SUNRISE_TO, diurnal.celestialAngle())",
+		"dayShare": "math.sqrt(1 - def.nightness())",
+		"nightShare": "math.sqrt(def.nightness())",
+		"_callChance": "The dawn chorus from the start of sunrise to well into the morning, the dusk rise over sunset; between them midday's share, and night's as the night comes in",
+		"dawnChorus": "lib.smoothStep(0.70, 0.76, diurnal.celestialAngle()) * (1 - lib.smoothStep(0.80, 0.90, diurnal.celestialAngle()))",
+		"duskRise": "lib.smoothStep(0.19, 0.24, diurnal.celestialAngle()) * (1 - lib.smoothStep(0.26, 0.30, diurnal.celestialAngle()))",
+		"callShare": "def.CALLS_MIDDAY + (def.CALLS_NIGHT - def.CALLS_MIDDAY) * def.nightness() + (def.CALLS_DAWN - def.CALLS_MIDDAY) * def.dawnChorus() + (def.CALLS_DUSK - def.CALLS_MIDDAY) * def.duskRise()",
+		"callChance": "def.CALL_CHANCE * def.callShare()",
 		"_scary": "Scary sounds (wolves howling, a growl underground) only while Scary Content is on",
 		"isScaryNight": "diurnal.isNight() && global.allowScary()",
 		"isHalloween": "platform.isCurrentDateInRangeOf(10, 31, 7)",

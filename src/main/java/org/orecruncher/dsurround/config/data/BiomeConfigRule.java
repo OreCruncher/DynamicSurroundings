@@ -4,6 +4,7 @@
 package org.orecruncher.dsurround.config.data;
 
 import com.google.common.collect.ImmutableList;
+import com.google.gson.JsonElement;
 import com.google.gson.annotations.SerializedName;
 
 import java.util.List;
@@ -39,9 +40,13 @@ public final class BiomeConfigRule {
     public Float fogDensity = null;
     @SerializedName("groundFog")
     public String groundFog = null;
-    // One in this many ticks a spot sound plays
+    // 1.12.2's: a spot (mood) sound plays one time in this many, tried every 4 ticks
     @SerializedName("spotSoundChance")
     public Integer spotSoundChance = null;
+    // The 26.x line's: the chance a try plays one, 0 to 1, a number or a script (the animal calls by the time of day);
+    // takes the place of spotSoundChance, as a later rule's spotSoundChance takes its place
+    @SerializedName("moodSoundChance")
+    public JsonElement moodSoundChance = null;
     @SerializedName("acoustics")
     public List<AcousticConfig> acoustics = ImmutableList.of();
     // World actors (dust devils and the like) the biome gives, as the 26.x line's biomes.json has them

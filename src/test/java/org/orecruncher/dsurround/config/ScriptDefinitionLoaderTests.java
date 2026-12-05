@@ -5,6 +5,8 @@
 // 26.x not taken: 79221595c1 the shipped scripts.json names the repeated conditions here too (isFairDay, isMildNight...)
 // 26.x not taken: 48e34397ec rainbows aren't in this line
 // 26.x not taken: 58ab964d77 script definitions are defined through ExpressionEngine.defineScripts here
+// 26.x not taken: 2e143e9196 its test of the shipped crossfade is TimeOfDaySoundsTests here
+// 26.x not taken: 165297c86c its test of the shipped call chance is TimeOfDaySoundsTests here
 
 package org.orecruncher.dsurround.config;
 
