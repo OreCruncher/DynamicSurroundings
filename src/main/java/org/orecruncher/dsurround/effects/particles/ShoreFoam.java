@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/ShoreFoam.java @ d3c3c35165
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/ShoreFoam.java @ d3c3c35165
+// 26.x not taken: 3ec0ad5e9e the names missing are newer Minecraft's (Camera, ClientLevel, Heightmap, sprites): this is that port, in 1.12.2's
 
 package org.orecruncher.dsurround.effects.particles;
 

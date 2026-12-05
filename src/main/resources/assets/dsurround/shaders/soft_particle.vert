@@ -1,6 +1,7 @@
 #version 120
 // This file is part of Dynamic Surroundings, licensed under the MIT License (MIT). Copyright (c) OreCruncher
 // 26.x source: common/src/main/resources/assets/dsurround/shaders/core/soft_particle.vsh @ d3c3c35165
+// 26.x not taken: de723b88da newer Minecraft's rendering API
 //
 // Soft particles (MistPuffs, soft_particle.frag), ported from the 26.x line: vanilla's particle vertex, in GLSL 1.20,
 // with the light worked out as vanilla's lightmap texture matrix does.

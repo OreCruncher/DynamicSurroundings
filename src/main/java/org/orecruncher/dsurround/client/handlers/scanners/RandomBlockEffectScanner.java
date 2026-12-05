@@ -22,7 +22,8 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/RandomBlockSampler.java @ 4924dfd187
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/RandomBlockSampler.java @ 4924dfd187
+// 26.x not taken: b68f3f9e4a one sampler for all distances fixed two running a block's effects at once; here ParticleSystemHandler keys effects by position, so they can't, and the tail past 32 blocks isn't in this line
 
 package org.orecruncher.dsurround.client.handlers.scanners;
 

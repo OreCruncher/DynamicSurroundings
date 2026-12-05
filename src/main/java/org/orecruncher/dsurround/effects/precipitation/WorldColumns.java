@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/LevelColumns.java @ 46d109768d
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/LevelColumns.java @ 46d109768d
+// 26.x not taken: 8d3af9cfde 1.12.2's precipitation height stops at any block whose material blocks movement, so rain doesn't fall through machines as it did in 26.x
+// 26.x not taken: ab54749d00 runoff under cover isn't here (Landings)
 
 package org.orecruncher.dsurround.effects.precipitation;
 

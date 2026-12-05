@@ -1,6 +1,7 @@
 #version 120
 // This file is part of Dynamic Surroundings, licensed under the MIT License (MIT). Copyright (c) OreCruncher
 // 26.x source: common/src/main/resources/assets/dsurround/shaders/core/precipitation_gpu.vsh @ aa0cd52f73
+// 26.x not taken: d4e4bbe6c4 the dust is still StormRenderer's sheets in this line
 //
 // Particle rain and snow made on the GPU (GpuDrops): the drops are uploaded once a tick, four vertices each carrying
 // the drop's record and which corner it is, and this makes each frame's quad from them, for the frame's camera and

@@ -2,6 +2,7 @@
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/ShoreWaveHandler.java @ d3c3c35165
+// 26.x not taken: 7952771201 1.12.2 has no seagrass or water-logging: still water is open water
 
 package org.orecruncher.dsurround.processing;
 

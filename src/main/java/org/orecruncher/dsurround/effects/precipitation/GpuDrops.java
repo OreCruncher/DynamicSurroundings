@@ -2,6 +2,7 @@
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PrecipitationRenderer.java @ aa0cd52f73
+// 26.x not taken: b8cc8697bf the GPU drops are uploaded whole, as 26.3's are; its view culling is for the quads built on the CPU (DropRenderer, ViewSides)
 
 package org.orecruncher.dsurround.effects.precipitation;
 

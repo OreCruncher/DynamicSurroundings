@@ -2,6 +2,8 @@
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/WaterfallMist.java @ d3c3c35165
+// 26.x not taken: e901bb1066 the Vanilla mist style uses newer Minecraft's geyser sprites; only the Mist style is here
+// 26.x not taken: 8833bc01eb the Vanilla mist style isn't here (above)
 
 package org.orecruncher.dsurround.effects.particles;
 

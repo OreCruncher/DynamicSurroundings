@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PackedDrops.java @ aa0cd52f73
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PackedDrops.java @ aa0cd52f73
+// 26.x not taken: 701d35d678 the pack's version and texel padding are for 26.x's texel buffers; GpuDrops uploads once a tick, after packIfStale
 
 package org.orecruncher.dsurround.effects.precipitation;
 

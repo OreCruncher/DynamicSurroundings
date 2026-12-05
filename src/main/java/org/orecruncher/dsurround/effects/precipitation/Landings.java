@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/Landings.java @ abd369f0db
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/Landings.java @ abd369f0db
+// 26.x not taken: ba1ae7c5e6 damp spots aren't in this line
+// 26.x not taken: ab54749d00 26.3's landing splashes and runoff under cover aren't here; the splashes are StormSplashRenderer's
 
 package org.orecruncher.dsurround.effects.precipitation;
 

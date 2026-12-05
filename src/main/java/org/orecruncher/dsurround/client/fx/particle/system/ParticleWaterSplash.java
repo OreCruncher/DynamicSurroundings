@@ -22,7 +22,8 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/WaterfallEffect.java @ 47af0a0588
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/WaterfallEffect.java @ 47af0a0588
+// 26.x not taken: a3d402e9e5 the splashes thinned by distance are here under this line's names (WaterfallSplashes.byDistance)
 
 package org.orecruncher.dsurround.client.fx.particle.system;
 

@@ -1,6 +1,8 @@
 #version 120
 // This file is part of Dynamic Surroundings, licensed under the MIT License (MIT). Copyright (c) OreCruncher
 // 26.x source: common/src/main/resources/assets/dsurround/shaders/core/soft_particle.fsh @ d3c3c35165
+// 26.x not taken: af058cb2d9 Improved Transparency is newer Minecraft's; 1.12.2 has none
+// 26.x not taken: de723b88da newer Minecraft's rendering API
 //
 // Soft particles (MistPuffs), ported from the 26.x line: a particle fades out as it nears whatever is behind it, so
 // where it passes into the terrain it blends away instead of being cut off in a hard line. The scene's depth is a copy

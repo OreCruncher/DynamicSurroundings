@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/PrecipitationHandler.java @ a67fcb1f85
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/PrecipitationHandler.java @ a67fcb1f85
+// 26.x not taken: aa0cd52f73 GPU dust, flecks and streaks and dust storms aren't here; light is packed whole and columns are asked again as the ground changes already, and the drops' one buffer is reused across worlds
+// 26.x not taken: d4e4bbe6c4 the dust is still StormRenderer's sheets in this line
+// 26.x not taken: 6f9c6e1c96 optional hooks' status is FeatureConflict's here
+// 26.x not taken: de723b88da newer Minecraft's rendering API; drawn from RenderWeather
+// 26.x not taken: 18d035ce5a damp spots aren't here; the drops' timers are
+// 26.x not taken: 06f925dd43 Fabulous graphics' weather target is newer Minecraft's
+// 26.x not taken: 701d35d678 GpuDrops is ParticleWeather's here
+// 26.x not taken: 9b75fb4bca the drops' step on a thread of its own is ParticleWeather's here
 // 26.x package: not followed (draws from WindowStreaks' package-private arrays, which 26.x's renderer reads in this package)
 
 package org.orecruncher.dsurround.effects.precipitation;
