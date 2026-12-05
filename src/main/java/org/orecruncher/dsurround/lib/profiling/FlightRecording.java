@@ -196,12 +196,17 @@ public final class FlightRecording {
                 recording.setName("Dynamic Surroundings");
                 recording.setToDisk(true);
                 enable(recording, sources);
-                // Counting from nothing before the recording starts: its periodic writes can come as soon as it does,
-                // and one before the samplers started took what they had counted before it
+                // Those written once a second count from nothing before the recording starts: its periodic writes can
+                // come as soon as it does, and one before they started took what they had counted before it. Those
+                // that write as things happen start once it runs, or their first events are lost
                 for (final Source source : sources)
-                    source.start.run();
+                    if (source.write != null)
+                        source.start.run();
                 recording.start();
                 newStringEpoch();
+                for (final Source source : sources)
+                    if (source.write == null)
+                        source.start.run();
                 onStart.run();
                 Thread.sleep(length.toMillis());
                 stop(sources);
