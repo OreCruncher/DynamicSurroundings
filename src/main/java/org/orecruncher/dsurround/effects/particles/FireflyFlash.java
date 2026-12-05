@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/FireflyFlash.java @ 4924dfd187
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/FireflyFlash.java @ bc471c30c7
 
 package org.orecruncher.dsurround.effects.particles;
 
@@ -21,6 +21,9 @@ import javax.annotation.Nonnull;
  * A firefly lives for a few flashes, and until its last has faded. Times are in ticks.
  */
 public final class FireflyFlash {
+
+    // Ticks the body takes to fade in as the firefly appears, and out at the end of its life
+    static final int BODY_FADE_TICKS = 20;
 
     /**
      * A kind of flashing: pulses in each flash, ticks between the pulses of a flash, ticks for a pulse to reach full
@@ -142,6 +145,17 @@ public final class FireflyFlash {
             return 0F;
         final float brightness = pulse(age - this.pulseStarts[last]);
         return last == 0 ? brightness : Math.max(brightness, pulse(age - this.pulseStarts[last - 1]));
+    }
+
+    /**
+     * How much of its body is seen, lit or not, 0 to 1: it is seen between flashes, as the game's fireflies are,
+     * fading in over its first {@link #BODY_FADE_TICKS} and out over its last (at most a quarter of its life each).
+     *
+     * @param age ticks since it appeared, including the part of a tick for smooth drawing
+     */
+    public float bodyAlpha(float age) {
+        var fade = Math.max(1F, Math.min(BODY_FADE_TICKS, this.lifetime / 4F));
+        return Math.max(0F, Math.min(1F, Math.min(age, this.lifetime - age) / fade));
     }
 
     /**

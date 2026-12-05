@@ -43,6 +43,7 @@ import org.orecruncher.dsurround.client.fx.particle.mote.ParticleCollectionFootp
 import org.orecruncher.dsurround.client.fx.particle.mote.ParticleCollectionRipples;
 import org.orecruncher.dsurround.client.fx.particle.system.WaterStepSounds;
 import org.orecruncher.dsurround.client.fx.particle.system.WaterfallSounds;
+import org.orecruncher.dsurround.effects.particles.FireflyDot;
 import org.orecruncher.dsurround.effects.particles.PointLights;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent.Section;
@@ -66,7 +67,8 @@ public final class ParticleCollections {
 			"textures/particles/rainsplash.png");
 	private static final ResourceLocation FOOTPRINT_TEXTURE = new ResourceLocation(ModInfo.RESOURCE_ID,
 			"textures/particles/footprint.png");
-	private static final ResourceLocation FIREFLY_TEXTURE = new ResourceLocation("textures/particle/particles.png");
+	// The lit part of it is drawn as the firefly (FireflyDot)
+	private static final ResourceLocation FIREFLY_TEXTURE = FireflyDot.TEXTURE;
 
 	private final static CollectionHelper theRipples = new CollectionHelper("Rain Ripples",
 			ParticleCollectionRipples.FACTORY, RIPPLE_TEXTURE);

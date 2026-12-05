@@ -705,11 +705,16 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 
 ## Fireflies
 - From the 26.x line (`effects/particles`, tested; `MoteFireFly` stays among the motes, whose package-private parts
-  it shares): each flashes in one of three rhythms (`FireflyFlash`), dark most of
-  its life and not drawn then, and wanders (`WanderingFlight`), steering around blocks with a collision box rather than
-  bumping into them, dipping before a flash and rising while lit. `MoteFireFly` is vanilla's end rod sparkle in
-  yellow-green, lit by its own flash; `ParticleCollectionFireFly` draws a halo (`textures/particles/firefly_glow.png`,
-  `fireflyOptions.enableGlow`) under each lit one. The spawn chance is still 1.12.2's (1 in 50 samples).
+  it shares): each flashes in one of three rhythms (`FireflyFlash`), dark most of its life, and wanders
+  (`WanderingFlight`), steering around blocks with a collision box rather than bumping into them, dipping before a
+  flash and rising while lit. `MoteFireFly` is 26.3's dot (bc471c30, 8babd978): the lit part of
+  `textures/particles/firefly.png` (ours, 8 by 8 with one white pixel, as newer Minecraft's: 1.12.2 has none), found
+  by `FireflyDot` so a resource pack's is centered too, at newer Minecraft's size (a particle's size x 0.75 x 1.5 x the
+  lit share, some 3 to 6 cm). Its body is seen between flashes (`FireflyFlash.bodyAlpha`, 0.8, a muted yellow-green
+  lit by the world) and takes the light's color and its own light as it flashes. `ParticleCollectionFireFly` draws a
+  halo (`textures/particles/firefly_glow.png`, `fireflyOptions.enableGlow`) under each lit one. The spawn chance is
+  still 1.12.2's (1 in 50 samples). Drawing every body, not only the lit ones, measured some 0.02-0.03 ms more CPU a
+  frame in `fireflies.json` (2026-12-05: 0.175 to about 0.19 by default, within the runs' spread), GPU the same.
 - Point lights (`effects/particles`, `fireflyOptions.enableLight`): each lit firefly records a light as it is drawn
   (`PointLightList`, relative to the camera; the nearest 64 drawn, fading from the 48th), and `PointLights` draws them at
   `RenderWorldLastEvent`: the main framebuffer's depth copied into a texture (`lib/SceneDepth`, once a frame, shared with

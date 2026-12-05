@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/particles/FireflyFlashTests.java @ 4924dfd187
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/particles/FireflyFlashTests.java @ bc471c30c7
 
 package org.orecruncher.dsurround.effects.particles;
 
@@ -16,6 +16,22 @@ import static org.junit.jupiter.api.Assertions.*;
  * Tests for when fireflies flash, from the 26.x line's
  */
 public class FireflyFlashTests {
+
+    @Test
+    void theBodyIsSeenBetweenFlashesAndFadesAtEitherEnd() {
+        for (int seed = 0; seed < 50; seed++) {
+            var flash = new FireflyFlash(Randomizer.create(seed));
+            var life = flash.lifetime();
+            assertEquals(0F, flash.bodyAlpha(0F), 1e-6F);
+            assertEquals(0F, flash.bodyAlpha(life), 1e-6F);
+            // Fully seen through the middle of its life, flashing or not
+            for (float age = FireflyFlash.BODY_FADE_TICKS; age <= life - FireflyFlash.BODY_FADE_TICKS; age += 1F)
+                assertEquals(1F, flash.bodyAlpha(age), 1e-6F, "seed " + seed + " age " + age);
+            // Fading in, then out
+            assertTrue(flash.bodyAlpha(5F) < flash.bodyAlpha(10F));
+            assertTrue(flash.bodyAlpha(life - 5F) < flash.bodyAlpha(life - 10F));
+        }
+    }
 
     private static final int SEEDS = 200;
 
