@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/PrecipitationHandler.java @ a67fcb1f85
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/PrecipitationHandler.java @ a67fcb1f85
+// 26.x not taken: 2ba736fe38 building the quads off the render thread ahead of the frame: with the GPU drops (the default) the weather is 0.04-0.08 ms a frame on the render thread, not worth the threading (2026-12-04)
+// 26.x not taken: 238543d7e1 the quads' own thread (above); the drops' step has its own
+// 26.x not taken: 2874e3ddf1 the camera for the quads' thread (above)
+// 26.x not taken: c959c1cc47 flecks and streaks on the GPU: 0.03-0.06 ms of CPU in snow after the culling, not worth a buffer and shader of their own (2026-12-04)
 // 26.x not taken: aa0cd52f73 GPU dust, flecks and streaks and dust storms aren't here; light is packed whole and columns are asked again as the ground changes already, and the drops' one buffer is reused across worlds
 // 26.x not taken: d4e4bbe6c4 the dust is still StormRenderer's sheets in this line
 // 26.x not taken: 6f9c6e1c96 optional hooks' status is FeatureConflict's here
