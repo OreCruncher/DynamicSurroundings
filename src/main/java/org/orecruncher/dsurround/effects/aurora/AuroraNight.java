@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/aurora/RealisticAurora.java @ c2276834bf
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/aurora/RealisticAurora.java @ c2276834bf
+// 26.x not taken: c2276834bf the near arcs are the realistic aurora's, which the cinematic one doesn't draw
+// 26.x not taken: 5ac36f5ed1 the color character is the realistic aurora's (above)
 
 package org.orecruncher.dsurround.effects.aurora;
 

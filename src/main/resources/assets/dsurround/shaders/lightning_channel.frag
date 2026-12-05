@@ -1,6 +1,7 @@
 #version 120
 // This file is part of Dynamic Surroundings, licensed under the MIT License (MIT). Copyright (c) OreCruncher
 // 26.x source: common/src/main/resources/assets/dsurround/shaders/core/lightning.fsh @ d3c3c35165
+// 26.x not taken: cfed72ab50 the cloud half (NoiseSampler) is lightning_glow.frag here, a program of its own
 //
 // Dynamic Surroundings lightning's channels (see LightningRenderer), from the 26.x line's lightning.fsh with CORE
 // defined: light falls off from the middle of a ribbon to nothing at its edge, with a white hot core along its middle.

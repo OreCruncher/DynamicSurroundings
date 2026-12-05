@@ -1,6 +1,7 @@
 #version 120
 // This file is part of Dynamic Surroundings, licensed under the MIT License (MIT). Copyright (c) OreCruncher
-// 26.x source: common/src/main/resources/assets/dsurround/shaders/core/aurora_cinematic.vsh @ a582f73782
+// 26.x source: common/src/main/resources/assets/dsurround/shaders/core/aurora_cinematic.vsh @ a582f73782
+// 26.x not taken: 1aab600b5e 26.x's screen triangle from gl_VertexID and its matrices (GLSL 3.30); a quad here
 // Ported from the 26.x line (shaders/core/aurora_cinematic.vsh).
 
 // Dynamic Surroundings cinematic aurora: a quad over the whole of what it draws to, its corners given in clip space

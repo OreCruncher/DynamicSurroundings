@@ -21,7 +21,7 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinParticleEngine.java @ 2c52567582
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinLightningBoltRenderer.java @ 4924dfd187
 
 package org.orecruncher.dsurround.mixins;
 

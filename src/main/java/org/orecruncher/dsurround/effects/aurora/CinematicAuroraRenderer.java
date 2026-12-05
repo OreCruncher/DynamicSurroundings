@@ -2,6 +2,11 @@
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/aurora/CinematicAuroraRenderer.java @ 2b82943634
+// 26.x not taken: a582f73782 the names missing are 26.x's passes, pipelines and bind groups; the aurora's passes and qualities are here in GL 2.1
+// 26.x not taken: 2c52567582 the realistic aurora's samples: that style isn't in this line
+// 26.x not taken: b8f560f175 ScreenPasses is 26.x's render passes (a screen triangle from the vertex index); the passes here are GL 2.1 quads, which a triangle would save next to nothing over
+// 26.x not taken: de723b88da newer Minecraft's rendering API
+// 26.x not taken: a469ef76a3 newer Minecraft's rendering API
 
 package org.orecruncher.dsurround.effects.aurora;
 

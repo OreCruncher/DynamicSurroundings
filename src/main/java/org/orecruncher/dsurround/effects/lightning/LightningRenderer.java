@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/lightning/LightningRenderer.java @ d3c3c35165
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/lightning/LightningRenderer.java @ d3c3c35165
+// 26.x not taken: 6f9c6e1c96 the strikes packed for shader packs: no shader-pack path here (ShaderPackFeature.LIGHTNING keeps vanilla's)
+// 26.x not taken: de723b88da newer Minecraft's rendering API
+// 26.x not taken: f65dbd623e the thinner bolts' constants are here; the glow rings are the shader-pack path's
 
 package org.orecruncher.dsurround.effects.lightning;
 

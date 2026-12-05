@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/aurora/AuroraRenderer.java @ e870e2d239
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/aurora/AuroraRenderer.java @ e870e2d239
+// 26.x not taken: de723b88da newer Minecraft's rendering API
+// 26.x not taken: a469ef76a3 newer Minecraft's rendering API
 
 package org.orecruncher.dsurround.effects.aurora;
 

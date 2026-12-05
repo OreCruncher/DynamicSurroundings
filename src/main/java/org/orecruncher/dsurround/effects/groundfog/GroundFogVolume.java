@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/groundfog/GroundFogVolume.java @ d3c3c35165
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/groundfog/GroundFogVolume.java @ d3c3c35165
+// 26.x not taken: b8f560f175 ScreenPasses is 26.x's render passes (a screen triangle from the vertex index); the passes here are GL 2.1 quads, which a triangle would save next to nothing over
+// 26.x not taken: de723b88da newer Minecraft's rendering API
+// 26.x not taken: d4a4db3073 26.x's matrices for Vulkan; here gl_ProjectionMatrixInverse, moved to the eye
+// 26.x not taken: a469ef76a3 newer Minecraft's rendering API
+// 26.x not taken: 49a920d08e NativeImage is newer Minecraft's; the texture is made with OpenGL here
 
 package org.orecruncher.dsurround.effects.groundfog;
 

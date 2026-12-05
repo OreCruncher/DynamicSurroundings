@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/WindowFrostHandler.java @ b3818813f3
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/WindowFrostHandler.java @ b3818813f3
+// 26.x not taken: de723b88da newer Minecraft's rendering API; drawn from RenderWeather
 
 package org.orecruncher.dsurround.processing;
 

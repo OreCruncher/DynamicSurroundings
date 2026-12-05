@@ -2,6 +2,7 @@
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/NoiseTexture.java @ d3c3c35165
+// 26.x not taken: 49a920d08e NativeImage is newer Minecraft's; the texture is made with OpenGL here
 
 package org.orecruncher.dsurround.effects;
 
