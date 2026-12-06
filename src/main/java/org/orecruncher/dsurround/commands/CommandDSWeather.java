@@ -107,11 +107,7 @@ public final class CommandDSWeather extends CommandBase {
 		final Wind wind = WindService.wind();
 		final String message;
 		if (args.length == 1 && CLEAR.equalsIgnoreCase(args[0])) {
-			wind.clearSet();
-			WindowFrost.clearForced();
-			final GroundFogHandler fog = GroundFogHandler.instance();
-			if (fog != null)
-				fog.clearForced();
+			releaseHolds();
 			message = Localization.format("dsurround.msg.dsweather.clear");
 		} else if (args.length == 1 && FROST.equalsIgnoreCase(args[0])) {
 			final float frost = WindowFrost.forced();
@@ -165,6 +161,18 @@ public final class CommandDSWeather extends CommandBase {
 	}
 
 	@Nonnull
+	/**
+	 * Lets every hold go (the wind, the frost, the ground fog), as /dsweather clear does: the bench does it as each
+	 * run starts, so one scene's holds don't carry into the next
+	 */
+	public static void releaseHolds() {
+		WindService.wind().clearSet();
+		WindowFrost.clearForced();
+		final GroundFogHandler fog = GroundFogHandler.instance();
+		if (fog != null)
+			fog.clearForced();
+	}
+
 	private static String clear(@Nonnull final Wind wind) {
 		if (!wind.isSet())
 			return Localization.format("dsurround.msg.dsweather.wind.clear.notset");

@@ -54,7 +54,9 @@ Every measuring scenario, one after another, unattended (as `BENCHMARKS.md`'s ba
   `auroraOptions.classic.maxBands`, `blockEffects.blockEffectRange`). Each is set on the Forge config property behind the field, in memory,
   and `ConfigProcessor` brings the fields in step, as the config screen does; nothing is written to the config file. A
   setting needing the game restarted (`@RestartRequired(server = true)`) is refused up front. Before each run, every
-  setting any run sets is put back to what it was when the session started, and again at the end. Some settings are
+  setting any run sets is put back to what it was when the session started, and again at the end. `/dsweather` holds
+  (the wind, frost, ground fog) are let go before each run too: a scene's `dsweather groundfog 100` carried into the
+  runs after it. Some settings are
   only read when something starts (an aurora picks its renderer as it appears): compare those across scenarios, not
   runs.
 - **Setting sets**: `"settingSets": {"off": {...}}` names a group of settings once; a run applies it with

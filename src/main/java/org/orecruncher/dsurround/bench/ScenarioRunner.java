@@ -50,6 +50,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.commands.CommandDSWeather;
 import org.orecruncher.dsurround.profiling.ProfileScene;
 import org.orecruncher.dsurround.profiling.Profiler;
 
@@ -396,6 +397,9 @@ public final class ScenarioRunner {
 		step(tag + ": settings", () -> {
 			BenchSettings.apply(this.baseline);
 			BenchSettings.apply(run.settings);
+			// The last scene's /dsweather holds go with it: a ground fog held at 100% carried into the runs after it
+			// (the fog's field then asked no biomes), as a wind or frost held would
+			CommandDSWeather.releaseHolds();
 			result.addProperty("started", LocalDateTime.now().toString());
 			// In the manifest from the start, so a run that fails says how far it got
 			this.runResults.add(result);
