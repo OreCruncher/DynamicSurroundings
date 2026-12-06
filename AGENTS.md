@@ -196,8 +196,10 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   "Changed:"), `Particles` (each of the mod's particle classes and all others, ticked and drawn, timed by
   `MixinParticleManager` only while recording, its hooks optional), `Aurora` (the classic one's shape and screen
   coverage, `AuroraCoverage`), `RandomBlockSamples` (what both random samplers found by distance) and `BlockQueries`
-  (the always-on scan and the random samplers a block, the season provider's questions: the summary's "Queries";
-  26.x's sound traces and level oracle lookups have no counterpart, so stay 0). Not 26.x's `RealisticAurora` and
+  (the always-on scan and the random samplers a block, the season provider's questions, biome lookups through
+  `BiomeUtil.biomeAt`, and this line's own biome surveys, the scanner's and the fog's 41 by 41 columns, a survey at a
+  time: the summary's "Queries"; 26.x's sound traces and its temperature and precipitation lookups have no
+  counterpart, so stay 0; `scripts/bench/biome-queries.json`). Not 26.x's `RealisticAurora` and
   `EnhancedSounds` (no such features here). Each sampler uses nothing from `jdk.jfr` and costs nothing while nothing
   records.
 - While a profile waits and records, `ProfileOverlay` shows the time left at the top of the screen (`Profiler.state()`,

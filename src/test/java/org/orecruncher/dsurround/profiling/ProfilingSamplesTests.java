@@ -431,6 +431,11 @@ public class ProfilingSamplesTests {
                 BlockQuerySamples.SEASON_TEMPERATURE.add(700);
                 BlockQuerySamples.SEASON_PRECIPITATION.add(300);
                 BlockQuerySamples.SEASON_PRECIPITATION.add(500);
+                BlockQuerySamples.BIOME.add(60);
+                BlockQuerySamples.BIOME.add(40);
+                BlockQuerySamples.BIOME.add(50);
+                BlockQuerySamples.surveyed(90_000, 1681);
+                BlockQuerySamples.surveyed(80_000, 1681);
                 BlockQueriesEvent.write(BlockQuerySamples.take());
             } finally {
                 BlockQuerySamples.stop();
@@ -460,9 +465,14 @@ public class ProfilingSamplesTests {
         assertEquals(700, event.getLong("seasonTemperatureNanos"));
         assertEquals(2, event.getLong("seasonPrecipitationLookups"));
         assertEquals(800, event.getLong("seasonPrecipitationNanos"));
+        assertEquals(3, event.getLong("biomeLookups"));
+        assertEquals(150, event.getLong("biomeNanos"));
+        assertEquals(2, event.getInt("biomeSurveys"));
+        assertEquals(3362, event.getLong("biomeSurveyColumns"));
+        assertEquals(170_000, event.getLong("biomeSurveyNanos"));
         // What this line hasn't: none
         assertEquals(0, event.getInt("traceCalculations"));
-        assertEquals(0, event.getLong("biomeLookups"));
+        assertEquals(0, event.getLong("temperatureLookups"));
     }
 
     @Test

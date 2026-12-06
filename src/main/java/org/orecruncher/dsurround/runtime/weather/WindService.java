@@ -132,7 +132,7 @@ public final class WindService {
      */
     private static boolean isDusty(@Nonnull final World world, @Nonnull final BlockPos pos) {
         final ISeasonInfo season = CapabilitySeasonInfo.getCapability(world);
-        return season.getPrecipitationType(pos, BiomeUtil.getBiomeData(world.getBiome(pos))) == PrecipitationType.DUST;
+        return season.getPrecipitationType(pos, BiomeUtil.getBiomeData(BiomeUtil.biomeAt(world, pos))) == PrecipitationType.DUST;
     }
 
     @SubscribeEvent

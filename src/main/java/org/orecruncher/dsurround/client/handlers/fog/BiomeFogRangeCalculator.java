@@ -27,6 +27,7 @@ import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.client.weather.Weather;
+import org.orecruncher.dsurround.profiling.BlockQuerySamples;
 import org.orecruncher.dsurround.registry.biome.BiomeInfo;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
 import org.orecruncher.lib.chunk.ClientChunkCache;
@@ -99,6 +100,8 @@ public class BiomeFogRangeCalculator extends VanillaFogRangeCalculator {
 		ctx.rain = rainStr;
 		ctx.doScan = false;
 
+		final boolean timed = BlockQuerySamples.isRecording();
+		final long began = timed ? System.nanoTime() : 0;
 		for (int x = -DISTANCE; x <= DISTANCE; ++x) {
 			for (int z = -DISTANCE; z <= DISTANCE; ++z) {
 				pos.setPos(playerX + x, 0, playerZ + z);
@@ -121,6 +124,9 @@ public class BiomeFogRangeCalculator extends VanillaFogRangeCalculator {
 				weightBiomeFog += weightPart;
 			}
 		}
+
+		if (timed)
+			BlockQuerySamples.surveyed(System.nanoTime() - began, (DISTANCE * 2 + 1) * (DISTANCE * 2 + 1));
 
 		final float weightMixed = (DISTANCE * 2 + 1) * (DISTANCE * 2 + 1);
 		final float weightDefault = weightMixed - weightBiomeFog;

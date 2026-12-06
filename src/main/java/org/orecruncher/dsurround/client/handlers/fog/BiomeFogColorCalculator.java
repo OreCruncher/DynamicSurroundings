@@ -28,6 +28,7 @@ import javax.annotation.Nonnull;
 import net.minecraft.potion.PotionEffect;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.client.weather.Weather;
+import org.orecruncher.dsurround.profiling.BlockQuerySamples;
 import org.orecruncher.dsurround.registry.biome.BiomeInfo;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
 import org.orecruncher.lib.Color;
@@ -86,6 +87,8 @@ public class BiomeFogColorCalculator extends VanillaFogColorCalculator {
 			this.biomeFogColor = new Color(0, 0, 0);
 			this.weightBiomeFog = 0;
 
+			final boolean timed = BlockQuerySamples.isRecording();
+			final long began = timed ? System.nanoTime() : 0;
 			for (int x = -distance; x <= distance; ++x) {
 				for (int z = -distance; z <= distance; ++z) {
 					pos.setPos(playerX + x, 0, playerZ + z);
@@ -111,6 +114,8 @@ public class BiomeFogColorCalculator extends VanillaFogColorCalculator {
 					}
 				}
 			}
+			if (timed)
+				BlockQuerySamples.surveyed(System.nanoTime() - began, (distance * 2 + 1) * (distance * 2 + 1));
 		}
 
 		// If we have nothing then just return whatever Vanilla wanted

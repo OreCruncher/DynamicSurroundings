@@ -58,7 +58,7 @@ public final class WorldColumns implements IColumnSource {
         // Random Things' rain shield keeps the rain off around it
         if (RandomThings.shouldRain(this.world, this.pos.setPos(x, 0, z)))
             return PrecipitationKind.NONE;
-        final BiomeInfo biome = BiomeUtil.getBiomeData(ClientChunkCache.instance().getBiome(this.pos));
+        final BiomeInfo biome = BiomeUtil.getBiomeData(BiomeUtil.biomeAt(ClientChunkCache.instance(), this.pos));
         final PrecipitationType type = this.season.getPrecipitationType(this.pos.setPos(x, y, z), biome);
         if (type == PrecipitationType.RAIN)
             return PrecipitationKind.RAIN;

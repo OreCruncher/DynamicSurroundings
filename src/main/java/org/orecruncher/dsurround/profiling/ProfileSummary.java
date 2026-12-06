@@ -124,6 +124,7 @@ final class ProfileSummary {
             query("precipitation", "", event.getLong("precipitationLookups"), event.getLong("precipitationNanos"));
             query("season temperature", "", event.getLong("seasonTemperatureLookups"), event.getLong("seasonTemperatureNanos"));
             query("season precipitation", "", event.getLong("seasonPrecipitationLookups"), event.getLong("seasonPrecipitationNanos"));
+            query("biome survey", "column", event.getLong("biomeSurveyColumns"), event.getLong("biomeSurveyNanos"));
             break;
         case "dsurround.Feature":
             feature(named(event.getString("kind")), named(event.getString("name")), named(event.getString("state")),

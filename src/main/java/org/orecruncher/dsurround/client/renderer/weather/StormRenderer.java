@@ -132,7 +132,7 @@ public class StormRenderer {
 				if (RandomThings.shouldRain(world, this.mutable))
 					continue;
 
-				final BiomeInfo biome = BiomeUtil.getBiomeData(ClientChunkCache.instance().getBiome(this.mutable));
+				final BiomeInfo biome = BiomeUtil.getBiomeData(BiomeUtil.biomeAt(ClientChunkCache.instance(), this.mutable));
 
 				final int precipHeight = season.getPrecipitationHeight(this.mutable).getY();
 				final int k2 = Math.max(c.playerY - range, precipHeight);

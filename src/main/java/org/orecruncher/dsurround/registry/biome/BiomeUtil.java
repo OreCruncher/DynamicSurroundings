@@ -32,6 +32,7 @@ import javax.annotation.Nullable;
 
 import org.apache.commons.lang3.StringUtils;
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.profiling.BlockQuerySamples;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.lib.Color;
 import org.orecruncher.lib.ReflectedField;
@@ -46,6 +47,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeColorHelper;
@@ -97,6 +99,17 @@ public final class BiomeUtil {
 	 * is first met. Read and written on the client thread only.
 	 */
 	private static final Reference2ObjectOpenHashMap<Biome, BiomeInfo> DATA = new Reference2ObjectOpenHashMap<>(256);
+
+	/**
+	 * The biome at a place, the lookup counted for /dsprofile (BlockQuerySamples.BIOME)
+	 */
+	@Nonnull
+	public static Biome biomeAt(@Nonnull final IBlockAccess access, @Nonnull final BlockPos pos) {
+		final long began = BlockQuerySamples.BIOME.begin();
+		final Biome biome = access.getBiome(pos);
+		BlockQuerySamples.BIOME.end(began);
+		return biome;
+	}
 
 	@Nonnull
 	public static BiomeInfo getBiomeData(@Nonnull final Biome biome) {

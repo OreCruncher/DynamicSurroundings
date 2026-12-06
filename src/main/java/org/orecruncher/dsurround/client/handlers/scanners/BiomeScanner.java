@@ -24,6 +24,7 @@
 package org.orecruncher.dsurround.client.handlers.scanners;
 
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
+import org.orecruncher.dsurround.profiling.BlockQuerySamples;
 import org.orecruncher.dsurround.registry.biome.BiomeInfo;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
 import org.orecruncher.lib.chunk.ClientChunkCache;
@@ -76,6 +77,8 @@ public final class BiomeScanner implements ITickable {
 				this.weights.put(EnvironState.getPlayerBiome(), 1);
 			} else {
 				final IBlockAccessEx provider = ClientChunkCache.instance();
+				final boolean timed = BlockQuerySamples.isRecording();
+				final long began = timed ? System.nanoTime() : 0;
 				for (int dX = -BIOME_SURVEY_RANGE; dX <= BIOME_SURVEY_RANGE; dX++)
 					for (int dZ = -BIOME_SURVEY_RANGE; dZ <= BIOME_SURVEY_RANGE; dZ++) {
 						this.mutable.setPos(this.surveyedPosition.getX() + dX, 0, this.surveyedPosition.getZ() + dZ);
@@ -85,6 +88,8 @@ public final class BiomeScanner implements ITickable {
 					}
 
 				this.biomeArea = MAX_BIOME_AREA;
+				if (timed)
+					BlockQuerySamples.surveyed(System.nanoTime() - began, MAX_BIOME_AREA);
 			}
 		}
 	}

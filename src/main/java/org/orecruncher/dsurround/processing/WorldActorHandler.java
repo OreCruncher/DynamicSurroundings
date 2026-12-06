@@ -399,7 +399,7 @@ public class WorldActorHandler extends EffectHandlerBase {
 
     private static Biome biomeAt(Type<?> type, World level, double x, double z) {
         int bx = Mth.floor(x), bz = Mth.floor(z);
-        return level.getBiome(new BlockPos(bx, type.ground.y(level, bx, bz), bz));
+        return BiomeUtil.biomeAt(level, new BlockPos(bx, type.ground.y(level, bx, bz), bz));
     }
 
     private static PathMaker<VortexPath> vortex(VortexPath.Shape shape) {

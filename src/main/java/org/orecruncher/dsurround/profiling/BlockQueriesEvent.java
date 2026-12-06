@@ -101,6 +101,18 @@ public final class BlockQueriesEvent extends Event {
     @Description("Their time, in nanoseconds")
     long seasonPrecipitationNanos;
 
+    @Label("Biome Surveys")
+    @Description("Biome surveys (the biome scanner's, the fog's range and color): squares of columns read as the player moves")
+    int biomeSurveys;
+
+    @Label("Biome Survey Columns")
+    @Description("Columns those surveys read")
+    long biomeSurveyColumns;
+
+    @Label("Biome Survey Time")
+    @Description("The surveys' time, each column's biome and what the survey does with it, in nanoseconds")
+    long biomeSurveyNanos;
+
     static void write(BlockQuerySamples.Second second) {
         var event = new BlockQueriesEvent();
         event.scannerTicks = (int) second.scanner.batches;
@@ -123,6 +135,9 @@ public final class BlockQueriesEvent extends Event {
         event.seasonTemperatureNanos = second.seasonTemperature.nanos;
         event.seasonPrecipitationLookups = second.seasonPrecipitation.units;
         event.seasonPrecipitationNanos = second.seasonPrecipitation.nanos;
+        event.biomeSurveys = (int) second.biomeSurvey.batches;
+        event.biomeSurveyColumns = second.biomeSurvey.units;
+        event.biomeSurveyNanos = second.biomeSurvey.nanos;
         event.commit();
     }
 }

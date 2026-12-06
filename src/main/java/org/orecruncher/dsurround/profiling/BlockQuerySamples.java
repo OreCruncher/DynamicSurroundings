@@ -18,10 +18,17 @@ import java.util.concurrent.atomic.LongAdder;
  *     hooking the world's lookups, or a block's own.</li>
  *     <li>The season provider's temperature and precipitation questions, whichever provider answers: Serene Seasons'
  *     own hooks, or the biome's without it. Slow here is the seasons mod.</li>
+ *     <li>Biome lookups (the world's, or the chunk cache's), one call each: the weather's columns, the ground fog,
+ *     the wind's dust, world actors and window frost. Not those inside the season provider's questions, counted
+ *     there, as 26.x's temperature and precipitation lookups take their biome untimed. Slow here is a mod hooking
+ *     the world's or a chunk's biome.</li>
+ *     <li>Biome surveys (this line's own: 26.x's survey reads biome cells, a few dozen a survey): the biome scanner
+ *     and the fog's range and color, each a square of 41 by 41 columns read when the player moves a block, timed a
+ *     survey at a time, a column's biome and what the survey does with it.</li>
  * </ul>
- * 26.x's sound traces (enhanced sound processing) and its level oracle's biome, temperature and precipitation lookups
- * have no counterpart in this line: those fields stay 0. Work is timed in batches (a tick's scan), never a block at a
- * time, but for the season provider's questions, which are one call each. While nothing records, nothing is counted
+ * 26.x's sound traces (enhanced sound processing) and its level oracle's temperature and precipitation lookups have
+ * no counterpart in this line: those fields stay 0. Work is timed in batches (a tick's scan, a survey), never a block
+ * at a time, but for lookups, which are one call each. While nothing records, nothing is counted
  * and nobody reads the clock. Uses nothing from {@code jdk.jfr}.
  */
 public final class BlockQuerySamples {
@@ -117,9 +124,10 @@ public final class BlockQuerySamples {
         final Taken precipitation;
         final Taken seasonTemperature;
         final Taken seasonPrecipitation;
+        final Taken biomeSurvey;
 
         Second(Taken scanner, Taken rays, long raysTraced, Taken random, Taken biome, Taken temperature,
-               Taken precipitation, Taken seasonTemperature, Taken seasonPrecipitation) {
+               Taken precipitation, Taken seasonTemperature, Taken seasonPrecipitation, Taken biomeSurvey) {
             this.scanner = scanner;
             this.rays = rays;
             this.raysTraced = raysTraced;
@@ -129,6 +137,7 @@ public final class BlockQuerySamples {
             this.precipitation = precipitation;
             this.seasonTemperature = seasonTemperature;
             this.seasonPrecipitation = seasonPrecipitation;
+            this.biomeSurvey = biomeSurvey;
         }
     }
 
@@ -136,7 +145,10 @@ public final class BlockQuerySamples {
     private static final Work RAYS = new Work();
     private static final LongAdder RAYS_TRACED = new LongAdder();
     private static final Work RANDOM = new Work();
-    private static final Lookup BIOME = new Lookup();
+    /**
+     * Biome lookups, one call each, outside the surveys and the season provider's questions
+     */
+    public static final Lookup BIOME = new Lookup();
     private static final Lookup TEMPERATURE = new Lookup();
     private static final Lookup PRECIPITATION = new Lookup();
     /**
@@ -147,6 +159,7 @@ public final class BlockQuerySamples {
      * The season provider's precipitation questions: what falls, if anything
      */
     public static final Lookup SEASON_PRECIPITATION = new Lookup();
+    private static final Work BIOME_SURVEY = new Work();
 
     private static volatile boolean recording;
 
@@ -175,9 +188,17 @@ public final class BlockQuerySamples {
         RANDOM.add(nanos, samples);
     }
 
+    /**
+     * A biome survey: its time and the columns it read
+     */
+    public static void surveyed(long nanos, int columns) {
+        BIOME_SURVEY.add(nanos, columns);
+    }
+
     static Second take() {
         return new Second(SCANNER.take(), RAYS.take(), RAYS_TRACED.sumThenReset(), RANDOM.take(), BIOME.take(),
-                TEMPERATURE.take(), PRECIPITATION.take(), SEASON_TEMPERATURE.take(), SEASON_PRECIPITATION.take());
+                TEMPERATURE.take(), PRECIPITATION.take(), SEASON_TEMPERATURE.take(), SEASON_PRECIPITATION.take(),
+                BIOME_SURVEY.take());
     }
 
     /**

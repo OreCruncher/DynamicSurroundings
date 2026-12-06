@@ -317,7 +317,7 @@ public class GroundFogHandler extends EffectHandlerBase {
         @Override
         public float density(final int x, final int y, final int z) {
             assert this.level != null;
-            return BiomeUtil.getBiomeData(this.level.getBiome(this.pos.setPos(x, y, z))).getGroundFog().getIntensity();
+            return BiomeUtil.getBiomeData(BiomeUtil.biomeAt(this.level, this.pos.setPos(x, y, z))).getGroundFog().getIntensity();
         }
 
         @Override
