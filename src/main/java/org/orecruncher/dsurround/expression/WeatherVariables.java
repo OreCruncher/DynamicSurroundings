@@ -26,6 +26,7 @@ import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
 import org.orecruncher.dsurround.capabilities.season.ISeasonInfo;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.client.weather.Weather;
+import org.orecruncher.dsurround.runtime.weather.RainbowState;
 import org.orecruncher.dsurround.runtime.weather.WindService;
 
 import net.minecraft.world.World;
@@ -44,6 +45,8 @@ public class WeatherVariables extends Variables {
 		bool("weather.isStormWind", () -> WindService.isStormWind());
 		bool("weather.isWindy", () -> WindService.isWindy());
 		number("weather.windSpeed", () -> (float) WindService.percentOfFullStorm());
+		// A rainbow showing (or fading), from the 26.x line
+		bool("weather.isRainbow", () -> RainbowState.current().isShowing());
 		number("weather.temperatureValue", () -> {
 			final World world = EnvironState.getWorld();
 			final ISeasonInfo season = CapabilitySeasonInfo.getCapability(world);

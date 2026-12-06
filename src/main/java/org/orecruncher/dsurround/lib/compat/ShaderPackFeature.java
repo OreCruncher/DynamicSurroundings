@@ -62,7 +62,12 @@ public enum ShaderPackFeature {
 	/**
 	 * The pack draws the sky and clouds its own way; vanilla's clouds are left to it
 	 */
-	DYNAMIC_CLOUDS("Dynamic clouds", "weatherOptions.sky.enableDynamicClouds");
+	DYNAMIC_CLOUDS("Dynamic clouds", "weatherOptions.sky.enableDynamicClouds"),
+	/**
+	 * Drawn over the sky, which the pack draws its own way
+	 */
+	RAINBOWS("Rainbows", "weatherOptions.sky.enableRainbows"),
+	HALOS("Halos", "weatherOptions.sky.enableHalos");
 
 	private final String feature;
 	private final String option;

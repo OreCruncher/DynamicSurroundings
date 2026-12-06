@@ -170,6 +170,7 @@ season.type => 'noseason' 'noseason' 'noseason' 'noseason' 'noseason' 'noseason'
 weather.canWaterFreeze => F F F T F F F F
 weather.isNotRaining => T F F T T T T T
 weather.isNotThundering => T T F T T T T T
+weather.isRainbow => F F F F F F F F
 weather.isRaining => F T T F F F F F
 weather.isStormWind => F F T F F F F F
 weather.isThundering => F F T F F F F F

@@ -33,6 +33,7 @@ import org.orecruncher.dsurround.client.fx.particle.mote.RippleStyle;
 import org.orecruncher.dsurround.config.AuroraQuality;
 import org.orecruncher.dsurround.config.AuroraStyle;
 import org.orecruncher.dsurround.config.GroundFogQuality;
+import org.orecruncher.dsurround.config.SkyStyle;
 import org.orecruncher.dsurround.registry.config.Profiles;
 import org.orecruncher.dsurround.registry.footstep.FootprintStyle;
 import org.orecruncher.lib.ConfigProcessor;
@@ -816,14 +817,46 @@ public final class ModOptions {
 
 		@Category("sky")
 		@LangKey(ModOptions.PREFIX + ".weather.sky")
-		@Comment("Options for the sky: its clouds")
+		@Comment("Options for the sky: its clouds, rainbows and halos")
 		public static class sky {
 
 			@Option("Enable Dynamic Clouds")
-			@DefaultValue("false")
+			@DefaultValue("true")
 			@LangKey(LANG_RAIN + ".DynamicClouds")
 			@Comment("Clouds that change with the weather: scattered puffs that build up through fair afternoons, a low dark deck in a storm, towering in a thunderstorm. Drawn in place of vanilla's clouds (needs shaders; not with a shader pack). Experimental")
-			public static boolean enableDynamicClouds = false;
+			public static boolean enableDynamicClouds = true;
+
+			@Option("Sky Style")
+			@DefaultValue("blocky")
+			@LangKey(LANG_RAIN + ".SkyStyle")
+			@Comment("How rainbows, moonbows and halos look: blocky, flat stripes stepping in blocks to suit the game, or realistic, their colors worked out from how light passes through raindrops and ice")
+			public static SkyStyle skyStyle = SkyStyle.BLOCKY;
+
+			@Option("Enable Rainbows")
+			@DefaultValue("true")
+			@LangKey(LANG_RAIN + ".Rainbows")
+			@Comment("As rain eases off with the sun low, a rainbow can show in the sky opposite the sun; after a strong storm, a fainter second bow outside it. By a full moon, a pale moonbow (needs shaders; not with a shader pack). Experimental")
+			public static boolean enableRainbows = true;
+
+			@Option("Rainbow Chance")
+			@DefaultValue("50")
+			@RangeInt(min = 0, max = 100)
+			@LangKey(LANG_RAIN + ".RainbowChance")
+			@Comment("How likely rain clearing with the sun low is to leave a rainbow, as a percent")
+			public static int rainbowChance = 50;
+
+			@Option("Enable Halos")
+			@DefaultValue("true")
+			@LangKey(LANG_RAIN + ".Halos")
+			@Comment("In cold biomes, under a clear sky, ice in the air can ring the sun with a halo, with a bright sun dog either side of it (needs shaders; not with a shader pack). Experimental")
+			public static boolean enableHalos = true;
+
+			@Option("Halo Chance")
+			@DefaultValue("25")
+			@RangeInt(min = 0, max = 100)
+			@LangKey(LANG_RAIN + ".HaloChance")
+			@Comment("How likely a quarter of a day of cold fair weather is to have a halo, as a percent")
+			public static int haloChance = 25;
 		}
 	}
 

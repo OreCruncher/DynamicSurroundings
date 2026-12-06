@@ -40,6 +40,7 @@ import org.orecruncher.dsurround.effects.lightning.Strike;
 import org.orecruncher.dsurround.processing.CloudHandler;
 import org.orecruncher.dsurround.processing.GroundFogHandler;
 import org.orecruncher.dsurround.processing.LightningHandler;
+import org.orecruncher.dsurround.processing.RainbowHandler;
 import org.orecruncher.dsurround.processing.WindowFrost;
 import org.orecruncher.dsurround.runtime.weather.CloudCover;
 import org.orecruncher.dsurround.runtime.weather.Wind;
@@ -76,6 +77,8 @@ public final class CommandDSWeather extends CommandBase {
 	private static final String LIGHTNING = "lightning";
 	private static final String GROUND_FOG = "groundfog";
 	private static final String CLOUDS = "clouds";
+	private static final String RAINBOW = "rainbow";
+	private static final String PRIMARY = "primary";
 	// The thickest clouds can be set, in blocks, as the 26.x line's
 	private static final int MAX_CLOUD_THICKNESS = 120;
 	// A full storm's wind is 100: thunderstorms and dust storms blow harder
@@ -93,7 +96,8 @@ public final class CommandDSWeather extends CommandBase {
 		return "/" + COMMAND + " wind [speed 0-" + MAX_WIND_PERCENT + " | direction <0-360|"
 				+ String.join("|", Wind.compassPoints()) + "> | clear] | /" + COMMAND + " frost [0-100 | clear] | /"
 				+ COMMAND + " lightning <ground|spider|sheet> | /" + COMMAND + " groundfog [0-100 | clear] | /"
-				+ COMMAND + " clouds [0-100 [thickness 1-" + MAX_CLOUD_THICKNESS + "] | clear] | /" + COMMAND + " clear";
+				+ COMMAND + " clouds [0-100 [thickness 1-" + MAX_CLOUD_THICKNESS + "] | clear] | /" + COMMAND
+				+ " rainbow [0-100 [primary] | clear] | /" + COMMAND + " clear";
 	}
 
 	@Override
@@ -129,6 +133,8 @@ public final class CommandDSWeather extends CommandBase {
 			message = Localization.format("dsurround.msg.dsweather.frost", percent);
 		} else if (args.length >= 1 && args.length <= 2 && GROUND_FOG.equalsIgnoreCase(args[0])) {
 			message = groundFog(args.length == 2 ? args[1] : null);
+		} else if (args.length >= 1 && args.length <= 3 && RAINBOW.equalsIgnoreCase(args[0])) {
+			message = rainbow(args.length >= 2 ? args[1] : null, args.length == 3 ? args[2] : null, sender);
 		} else if (args.length >= 1 && args.length <= 3 && CLOUDS.equalsIgnoreCase(args[0])) {
 			message = clouds(args.length >= 2 ? args[1] : null, args.length == 3 ? args[2] : null);
 		} else if (args.length == 2 && LIGHTNING.equalsIgnoreCase(args[0])) {
@@ -181,6 +187,9 @@ public final class CommandDSWeather extends CommandBase {
 		final CloudHandler clouds = CloudHandler.instance();
 		if (clouds != null && clouds.forced() != null)
 			clouds.clearForced();
+		final RainbowHandler rainbows = RainbowHandler.instance();
+		if (rainbows != null)
+			rainbows.clearHeld();
 	}
 
 	private static String clear(@Nonnull final Wind wind) {
@@ -203,12 +212,15 @@ public final class CommandDSWeather extends CommandBase {
 	public List<String> getTabCompletions(@Nonnull final MinecraftServer server, @Nonnull final ICommandSender sender,
 			@Nonnull final String[] args, @Nullable final BlockPos targetPos) {
 		if (args.length == 1)
-			return getListOfStringsMatchingLastWord(args, WIND, FROST, LIGHTNING, GROUND_FOG, CLOUDS, CLEAR);
+			return getListOfStringsMatchingLastWord(args, WIND, FROST, LIGHTNING, GROUND_FOG, CLOUDS, RAINBOW, CLEAR);
 		if (args.length == 2 && FROST.equalsIgnoreCase(args[0]))
 			return getListOfStringsMatchingLastWord(args, CLEAR);
 		if (args.length == 2 && WIND.equalsIgnoreCase(args[0]))
 			return getListOfStringsMatchingLastWord(args, SPEED, DIRECTION, CLEAR);
-		if (args.length == 2 && (GROUND_FOG.equalsIgnoreCase(args[0]) || CLOUDS.equalsIgnoreCase(args[0])))
+		if (args.length == 3 && RAINBOW.equalsIgnoreCase(args[0]))
+			return getListOfStringsMatchingLastWord(args, PRIMARY);
+		if (args.length == 2 && (GROUND_FOG.equalsIgnoreCase(args[0]) || CLOUDS.equalsIgnoreCase(args[0])
+				|| RAINBOW.equalsIgnoreCase(args[0])))
 			return getListOfStringsMatchingLastWord(args, CLEAR);
 		if (args.length == 2 && LIGHTNING.equalsIgnoreCase(args[0]))
 			return getListOfStringsMatchingLastWord(args, "ground", "spider", "sheet");
@@ -276,5 +288,31 @@ public final class CommandDSWeather extends CommandBase {
 		final String off = clouds.isActive() ? "" : ".later";
 		return thick < 0 ? Localization.format("dsurround.msg.dsweather.clouds" + off, percent)
 				: Localization.format("dsurround.msg.dsweather.clouds.thickness" + off, percent, thick);
+	}
+
+	/**
+	 * /dsweather rainbow: why there is or isn't one; a rainbow held at a strength (0 to 100), with the secondary bow
+	 * unless "primary", whatever the weather; or clear to let the weather decide again, as the 26.x line's
+	 */
+	@Nonnull
+	private static String rainbow(@Nullable final String strength, @Nullable final String primary,
+			@Nonnull final ICommandSender sender) throws CommandException {
+		final RainbowHandler rainbows = RainbowHandler.instance();
+		if (rainbows == null)
+			return Localization.format("dsurround.msg.dsweather.rainbow.status", "none");
+		if (strength == null) {
+			final Float held = rainbows.held();
+			return held == null ? Localization.format("dsurround.msg.dsweather.rainbow.status", rainbows.status())
+					: Localization.format("dsurround.msg.dsweather.rainbow.status.held", Math.round(held * 100F));
+		}
+		if (CLEAR.equalsIgnoreCase(strength) && primary == null)
+			return Localization.format(rainbows.clearHeld() ? "dsurround.msg.dsweather.rainbow.clear"
+					: "dsurround.msg.dsweather.rainbow.clear.notset");
+		if (primary != null && !PRIMARY.equalsIgnoreCase(primary))
+			throw new WrongUsageException("/" + COMMAND + " rainbow [0-100 [primary] | clear]");
+		final int percent = parseInt(strength, 0, 100);
+		rainbows.hold(percent / 100F, primary == null);
+		return Localization.format(primary == null ? "dsurround.msg.dsweather.rainbow" : "dsurround.msg.dsweather.rainbow.primary",
+				percent);
 	}
 }

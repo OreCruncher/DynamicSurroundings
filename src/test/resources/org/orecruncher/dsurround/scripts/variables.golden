@@ -95,6 +95,7 @@ season.type string
 weather.canWaterFreeze boolean
 weather.isNotRaining boolean
 weather.isNotThundering boolean
+weather.isRainbow boolean
 weather.isRaining boolean
 weather.isStormWind boolean
 weather.isThundering boolean

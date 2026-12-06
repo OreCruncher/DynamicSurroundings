@@ -503,7 +503,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   `BenchSettings`). Read as the screen opens or the command runs, not held.
 - `dsconfigs/presets.json`: 26.3's themes in this line's options (its header lists what 26.x has that this line
   hasn't); the branched lightning switch is a weather effect here, the dust and fountain jets world details; dynamic
-  clouds are on in Atmosphere and High, off in Defaults, Medium and Low (off as the mod comes here).
+  clouds are on as the mod comes, and Low turns them off, as in 26.x.
   `ConfigPresetTests`, `PresetsTests`: every value applies, Medium and Defaults change nothing on a fresh config,
   Defaults puts back whatever a feature preset set, the themes don't overlap, quality and ranges are the performance
   presets' only, every preset and group has its text, and a modpack's file adds, replaces, hides and can't reach Scary
@@ -743,7 +743,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - `/dsweather lightning <ground|spider|sheet>` strikes ahead, whatever the weather.
 
 ## Dynamic clouds
-- `weatherOptions.sky.enableDynamicClouds` (off, experimental; needs shaders, off under an OptiFine shader pack and with
+- `weatherOptions.sky.enableDynamicClouds` (on, experimental, as in 26.x; needs shaders, off under an OptiFine shader pack and with
   Weather2, `FeatureConflict.DYNAMIC_CLOUDS`), from the 26.x line's: blocky clouds that follow the weather, in place of
   vanilla's. `effects/clouds` (`CloudNoise`, `CloudField`, `CloudMesh`, `CloudSections`, `CloudLights`, tested;
   `runtime/weather/CloudCover`, tested) ported as they are but for Java 8 (records to classes, `ByteBuffer`'s relative
@@ -763,6 +763,28 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Per dimension `dynamicClouds` (`dimensions.json`; a surface world if not given, where vanilla draws clouds).
   `/dsweather clouds [0-100 [thickness 1-120] | clear]` holds them. Timers `Clouds` and `- Field` (per tick); the
   diagnostics overlay has their line. Bench: `scripts/bench/clouds.json` (fair, overcast, towers; each against vanilla's).
+
+## Rainbows and halos
+- From the 26.x line's (`weatherOptions.sky`: `enableRainbows`, `rainbowChance` 50, `enableHalos`, `haloChance` 25,
+  `skyStyle` blocky or realistic; on, experimental, as in 26.x). Rainbows (`effects/rainbow`: `RainbowSpectrum`, the
+  bow's colors from optics, `RainbowConditions`, `RainbowFrame`, tested; `processing/RainbowHandler`): as the storm's
+  intensity (`Weather.getIntensityLevel()`) eases below 0.3 after one of 0.1 or more, with the sun up and below 43
+  degrees (51 with the secondary bow, after a storm past 0.625, this line's heavy rain), each clearing a chance of one
+  from its game time slot, the same for every player; a moonbow by a full or nearly full moon low at night; dimmed by
+  a gray sky (`RainbowFrame.skyLight`, the world's sky color). Halos and sun dogs (`effects/halo`: `HaloConditions`,
+  `HaloFrame`, tested; `processing/HaloHandler`): where it would snow, not snowing, each quarter day of the day clock
+  a chance, fading as the dynamic clouds spread (`CloudHandler.cover()`; vanilla's say nothing). Both only in a surface
+  world, not from inside a fluid, dimmed as the GL fog closes in (`processing/SkyEffects`, 26.x's aurora's limits).
+- Drawn at `RenderWorldLastEvent` as the cinematic aurora: a quad on the far plane, tested less-or-equal against the
+  depth (`effects/SkyPass`, shared), so the world and the clouds hide them, the light laid "over" the sky
+  (premultiplied); the screen turned back into the sky with GL's projection and modelview (`InvViewProj`), the frames'
+  other values as uniforms. `shaders/rainbow.vert` (both), `rainbow.frag`, `halo.frag` (GLSL 1.20 from 26.x's; the
+  near point at z -1). The spectrum is worked out on another thread the first time and kept as a `DynamicTexture`.
+  26.x draws them in its sky pass, before the world; here the rain and particles, drawn before, lie under them, and
+  translucent blocks leave no depth, so a far-off water surface lets them through, as the aurora.
+- `/dsweather rainbow [0-100 [primary] | clear]` holds one; `weather.isRainbow` for the scripts (`RainbowState`); timers
+  `Rainbow`, `Halo`; off under a shader pack (`ShaderPackFeature`). Presets: Atmosphere on, Vanilla+ off, Defaults on.
+  Bench: `scripts/bench/rainbow.json` (both bows, the primary, Blocky, off).
 
 ## Ground fog
 - `fogOptions.enableGroundFog` (on, needs shaders, off under an OptiFine shader pack), `fogOptions.groundFogQuality` (fast, fancy,

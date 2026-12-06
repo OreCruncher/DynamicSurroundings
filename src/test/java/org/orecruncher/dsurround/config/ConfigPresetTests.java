@@ -126,13 +126,13 @@ public class ConfigPresetTests {
     void setsEachTypeOfValue() {
         final Configuration config = fresh();
         final ConfigPreset preset = preset("{\"id\": \"a\", \"values\": {"
-                + "\"weatherOptions.sky.enableDynamicClouds\": true, "
+                + "\"entityEffects.enableJumpSound\": true, "
                 + "\"blockEffects.blockEffectRange\": 50, "
                 + "\"weatherOptions.storms.stormThunderThreshold\": 0.5, "
                 + "\"fogOptions.groundFogQuality\": \"FAST\", "
                 + "\"blockEffects.waterRippleStyle\": \"circle\"}}");
         assertTrue(preset.apply(config).isEmpty());
-        assertEquals("true", value(config, "weatherOptions.sky.enableDynamicClouds"));
+        assertEquals("true", value(config, "entityEffects.enableJumpSound"));
         assertEquals("50", value(config, "blockEffects.blockEffectRange"));
         assertEquals(0.5D, Double.parseDouble(value(config, "weatherOptions.storms.stormThunderThreshold")), 1e-9D);
         // A choice as the option saves it, whatever case the preset wrote it in
@@ -153,11 +153,11 @@ public class ConfigPresetTests {
         final Configuration config = fresh();
         final List<String> problems = preset("{\"id\": \"a\", \"values\": {"
                 + "\"no.such\": true, "
-                + "\"weatherOptions.sky.enableDynamicClouds\": 3, "
+                + "\"entityEffects.enableJumpSound\": 3, "
                 + "\"fogOptions.groundFogQuality\": \"blurry\", "
                 + "\"blockEffects.blockEffectRange\": 50.5}}").apply(config);
         assertEquals(4, problems.size(), problems::toString);
-        assertEquals("false", value(config, "weatherOptions.sky.enableDynamicClouds"));
+        assertEquals("false", value(config, "entityEffects.enableJumpSound"));
         assertEquals("fancy", value(config, "fogOptions.groundFogQuality"));
     }
 
@@ -174,22 +174,22 @@ public class ConfigPresetTests {
         final Configuration config = fresh();
         final ConfigPreset preset = preset("{\"id\": \"a\", \"values\": {"
                 + "\"blockEffects.blockEffectRange\": 40, "
-                + "\"weatherOptions.sky.enableDynamicClouds\": true, "
+                + "\"entityEffects.enableJumpSound\": true, "
                 + "\"fogOptions.groundFogQuality\": \"FANCY\", "
                 + "\"no.such\": true}}");
         final List<ConfigPreset.Change> changes = preset.changes(config);
         assertEquals(1, changes.size());
-        assertEquals("weatherOptions.sky.enableDynamicClouds", changes.get(0).path);
+        assertEquals("entityEffects.enableJumpSound", changes.get(0).path);
         assertEquals("false", changes.get(0).from);
         assertEquals("true", changes.get(0).to);
-        assertEquals("sky", changes.get(0).option.category.getName());
+        assertEquals("entityeffects", changes.get(0).option.category.getName());
     }
 
     @Test
     void theCurrentValuesPutTheSettingsBack() {
         final Configuration config = fresh();
         final ConfigPreset preset = preset("{\"id\": \"a\", \"values\": {"
-                + "\"blockEffects.blockEffectRange\": 50, \"weatherOptions.sky.enableDynamicClouds\": true, "
+                + "\"blockEffects.blockEffectRange\": 50, \"entityEffects.enableJumpSound\": true, "
                 + "\"fogOptions.groundFogQuality\": \"FAST\"}}");
         final ConfigPreset before = preset.current(config);
         preset.apply(config);

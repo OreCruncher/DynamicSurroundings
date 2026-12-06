@@ -22,6 +22,10 @@ public class Vector3f {
         this.z = z;
     }
 
+    public Vector3f(float d) {
+        this(d, d, d);
+    }
+
     public Vector3f(Vector3f v) {
         this(v.x, v.y, v.z);
     }
@@ -44,6 +48,27 @@ public class Vector3f {
         this.x -= v.x;
         this.y -= v.y;
         this.z -= v.z;
+        return this;
+    }
+
+    public Vector3f negate() {
+        return this.set(-this.x, -this.y, -this.z);
+    }
+
+    public Vector3f mul(float scalar) {
+        this.x *= scalar;
+        this.y *= scalar;
+        this.z *= scalar;
+        return this;
+    }
+
+    /**
+     * Multiplied component by component with {@code v}, in place
+     */
+    public Vector3f mul(Vector3f v) {
+        this.x *= v.x;
+        this.y *= v.y;
+        this.z *= v.z;
         return this;
     }
 

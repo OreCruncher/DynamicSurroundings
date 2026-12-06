@@ -135,6 +135,13 @@ public final class Mth {
 	/**
 	 * From {@code p0} at 0 to {@code p1} at 1 (not held between them)
 	 */
+	/**
+	 * Moves a value toward a target by at most a step, as newer Minecraft's Mth.approach
+	 */
+	public static float approach(final float value, final float target, final float step) {
+		return value < target ? Math.min(value + step, target) : Math.max(value - step, target);
+	}
+
 	public static float lerp(final float delta, final float p0, final float p1) {
 		return p0 + delta * (p1 - p0);
 	}

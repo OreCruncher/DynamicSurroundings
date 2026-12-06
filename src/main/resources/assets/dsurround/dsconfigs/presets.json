@@ -10,15 +10,14 @@
 // world. The options fall into four themes, a preset to turn each on:
 //   Combat & RPG (RPG): pop-offs, crit words, swing and jump sounds, footprints, projectile trails
 //   Weather & sky (Atmosphere): particle rain and snow, window streaks and frost, ground fog, clouds, branched
-//     lightning, fog, auroras, world actors, wind on particles, rain ripples, thunder and rain on surfaces
+//     lightning, fog, auroras, rainbows and halos, world actors, wind on particles, rain ripples, thunder and rain on surfaces
 //   World details (World): steam, bubble, dust and fountain jets, flame jets, waterfalls, fireflies, breath, water rings
 //   Sound polish: ambience, remapped sounds, footstep accents, rain on surfaces
 // 26.x's options this line hasn't (bow pull, burning flames, death mist, skull flames, the toolbar sound, tracked
-// footprints, animal breath, brush steps, storm simulation, dust storms, after-rain drips, rainbows, halos, steam and
-// mist styles, the target portrait, apparitions, precipitation density and range) are left out; this line's own
+// footprints, animal breath, brush steps, storm simulation, dust storms, after-rain drips, steam and mist styles, the
+// target portrait, apparitions, precipitation density and range) are left out; this line's own
 // branched lightning switch is a weather effect here (26.x's is Scary Content's), and its dust and fountain jets world
-// details. Dynamic clouds are off as the mod comes here (they are experimental): Atmosphere and High turn them on,
-// Defaults and Medium off.
+// details. Dynamic clouds are on as the mod comes, as in 26.x: Low turns them off.
 // Left out on purpose: Scary Content (a comfort choice no preset turns back on), ranges and quality (the performance
 // presets'), technical settings, and anything that needs a restart.
 // The performance presets (Low, Medium, High) set quality and ranges, and the costliest details: waterfall mist, froth
@@ -44,6 +43,8 @@
       "weatherOptions.enableWindowFrost": false,
       "fogOptions.enableGroundFog": false,
       "weatherOptions.sky.enableDynamicClouds": false,
+      "weatherOptions.sky.enableRainbows": false,
+      "weatherOptions.sky.enableHalos": false,
       "weatherOptions.storms.enableLightning": false,
       "soundOptions.replaceThunderSounds": false,
       "fogOptions.enableFogEffects": false,
@@ -86,6 +87,8 @@
       "weatherOptions.enableWindowFrost": true,
       "fogOptions.enableGroundFog": true,
       "weatherOptions.sky.enableDynamicClouds": true,
+      "weatherOptions.sky.enableRainbows": true,
+      "weatherOptions.sky.enableHalos": true,
       "weatherOptions.storms.enableLightning": true,
       "weatherOptions.storms.enableRainSurfaces": true,
       "soundOptions.replaceThunderSounds": true,
@@ -140,7 +143,7 @@
     }
   },
   {
-    // Every feature a preset covers as the mod comes, the jump sound and dynamic clouds off: puts back whatever feature
+    // Every feature a preset covers as the mod comes, the jump sound off: puts back whatever feature
     // presets did. Performance settings are Medium's
     "id": "defaults",
     "values": {
@@ -157,7 +160,9 @@
       "weatherOptions.precipitation.enableWindowStreaks": true,
       "weatherOptions.enableWindowFrost": true,
       "fogOptions.enableGroundFog": true,
-      "weatherOptions.sky.enableDynamicClouds": false,
+      "weatherOptions.sky.enableDynamicClouds": true,
+      "weatherOptions.sky.enableRainbows": true,
+      "weatherOptions.sky.enableHalos": true,
       "weatherOptions.storms.enableLightning": true,
       "soundOptions.replaceThunderSounds": true,
       "fogOptions.enableFogEffects": true,
@@ -228,7 +233,7 @@
       "waterfallOptions.enableMist": true,
       "waterfallOptions.enableFroth": true,
       "waterfallOptions.enableRings": true,
-      "weatherOptions.sky.enableDynamicClouds": false,
+      "weatherOptions.sky.enableDynamicClouds": true,
       "flameJetOptions.enableLight": true,
       "fireflyOptions.enableLight": true
     }

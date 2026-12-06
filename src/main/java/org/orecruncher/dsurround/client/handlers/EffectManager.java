@@ -34,7 +34,9 @@ import javax.annotation.Nonnull;
 import org.orecruncher.dsurround.processing.BoatRingHandler;
 import org.orecruncher.dsurround.processing.CloudHandler;
 import org.orecruncher.dsurround.processing.GroundFogHandler;
+import org.orecruncher.dsurround.processing.HaloHandler;
 import org.orecruncher.dsurround.processing.LightningHandler;
+import org.orecruncher.dsurround.processing.RainbowHandler;
 import org.orecruncher.dsurround.processing.WorldActorHandler;
 import org.orecruncher.dsurround.processing.ShoreWaveHandler;
 import org.orecruncher.dsurround.profiling.HandlerTicks;
@@ -103,6 +105,9 @@ public class EffectManager {
 		register(new ShoreWaveHandler());
 		// Before the lightning, which lights the clouds from inside
 		register(new CloudHandler());
+		register(new RainbowHandler());
+		// After the clouds, whose coverage it reads
+		register(new HaloHandler());
 		register(new LightningHandler());
 		register(new GroundFogHandler());
 		register(new WorldActorHandler());
