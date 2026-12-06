@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/Landings.java @ abd369f0db
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/Landings.java @ eb1c0a3480
 // 26.x not taken: ba1ae7c5e6 damp spots aren't in this line
 // 26.x not taken: ab54749d00 26.3's landing splashes and runoff under cover aren't here; the splashes are StormSplashRenderer's
 
@@ -59,7 +59,7 @@ public final class Landings {
      * Where rain drops and snowflakes landed in the field's last tick. A snowflake leaves a fleck that melts away,
      * except on water, on something hot or on snow, where it wouldn't show; one blown in from the side lands where it
      * was blowing (see {@link #snowBlownIn}). A rain drop blown against a window goes to {@code windows}. Follows the
-     * Particles option, as vanilla's splashes do: half the landings at Decreased, none at Minimal.
+     * Particles option, as vanilla's splashes do: every other landing at Decreased, none at Minimal.
      *
      * @param particleSetting the Particles option: 0 all, 1 decreased, 2 minimal
      * @param snowOnSides     whether snow blown against the side of something sticks to it
@@ -70,9 +70,10 @@ public final class Landings {
             @Nullable final WindowHit windows, @Nonnull final RandomSource random) {
         if (particleSetting >= 2)
             return;
-        final int landings = particleSetting == 1 ? field.landings() / 2 : field.landings();
+        final int landings = field.landings();
+        final int step = landingStep(particleSetting);
         int traces = 0;
-        for (int i = 0; i < landings; i++) {
+        for (int i = 0; i < landings; i += step) {
             double x = field.landingX(i);
             double z = field.landingZ(i);
             final boolean snow = field.landingIsSnow(i);
@@ -93,6 +94,17 @@ public final class Landings {
                         field.landingLight(i), flecks, random);
             }
         }
+    }
+
+    /**
+     * Every how many landings one is followed on: every other one with particles Decreased. Taken across the whole list,
+     * not its first half: those blown in come last (the world answers for them after the step), and a first half left
+     * them all out, so no snow stuck to walls and no rain ran down windows.
+     *
+     * @param particleSetting the Particles option: 0 all, 1 decreased, 2 minimal
+     */
+    static int landingStep(final int particleSetting) {
+        return particleSetting == 1 ? 2 : 1;
     }
 
     /**

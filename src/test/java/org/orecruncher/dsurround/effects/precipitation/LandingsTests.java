@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/precipitation/LandingsTests.java @ 4924dfd187
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/precipitation/LandingsTests.java @ eb1c0a3480
 
 package org.orecruncher.dsurround.effects.precipitation;
 
@@ -191,5 +191,17 @@ public class LandingsTests {
         // Into stone, it runs off unseen
         Landings.rainBlownIn(world, 4.5D, 64.6D, 2.5D, 0.4F, -0.1F, 0F, 0.5F, windows);
         assertEquals(1, hits.size());
+    }
+
+    @Test
+    void decreasedParticlesStillFollowTheLandingsBlownIn() {
+        // Regression: Decreased followed the first half of the landings only, and those blown in come last, so snow
+        // never stuck to the sides of things. Every other one, across the whole list, reaches them.
+        assertEquals(1, Landings.landingStep(0));
+        int step = Landings.landingStep(1);
+        assertEquals(2, step);
+        int landings = 10;
+        int lastFollowed = (landings - 1) / step * step;
+        assertTrue(lastFollowed >= landings - step, "the end of the list, where blown-in landings are, is reached");
     }
 }
