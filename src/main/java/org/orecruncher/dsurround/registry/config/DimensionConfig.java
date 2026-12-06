@@ -53,6 +53,10 @@ public class DimensionConfig {
 	// Whether world actors (dust devils and the like) appear in it; a dimension with sky light if not given
 	@SerializedName("worldActors")
 	public Boolean worldActors = null;
+	// Whether the mod's dynamic clouds are drawn in it, in place of vanilla's; a surface world (where vanilla draws
+	// clouds) if not given
+	@SerializedName("dynamicClouds")
+	public Boolean dynamicClouds = null;
 
 	@Override
 	@Nonnull
@@ -82,6 +86,8 @@ public class DimensionConfig {
 			builder.append("alwaysOutside: ").append(this.alwaysOutside.booleanValue()).append(" ");
 		if (this.worldActors != null)
 			builder.append("worldActors: ").append(this.worldActors.booleanValue()).append(" ");
+		if (this.dynamicClouds != null)
+			builder.append("dynamicClouds: ").append(this.dynamicClouds.booleanValue()).append(" ");
 		return builder.toString();
 	}
 

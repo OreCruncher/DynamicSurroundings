@@ -57,6 +57,12 @@ public interface IDimensionInfo extends INBTSerializable<NBTTagCompound> {
 	 */
 	boolean worldActors();
 
+	/**
+	 * Whether the mod's dynamic clouds are drawn in it (dynamicClouds in the dimension configs; a surface world, where
+	 * vanilla draws clouds, if not given)
+	 */
+	boolean dynamicClouds();
+
 	boolean playBiomeSounds();
 
 	boolean alwaysOutside();

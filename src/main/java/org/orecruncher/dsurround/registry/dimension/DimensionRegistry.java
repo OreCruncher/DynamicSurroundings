@@ -102,6 +102,12 @@ public final class DimensionRegistry extends Registry {
 				data.hasFog = entry.hasFog;
 			if (entry.alwaysOutside != null)
 				data.alwaysOutside = entry.alwaysOutside;
+			if (entry.hasGroundFog != null)
+				data.hasGroundFog = entry.hasGroundFog;
+			if (entry.worldActors != null)
+				data.worldActors = entry.worldActors;
+			if (entry.dynamicClouds != null)
+				data.dynamicClouds = entry.dynamicClouds;
 		}
 	}
 

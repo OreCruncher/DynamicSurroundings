@@ -37,9 +37,11 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.effects.lightning.Strike;
+import org.orecruncher.dsurround.processing.CloudHandler;
 import org.orecruncher.dsurround.processing.GroundFogHandler;
 import org.orecruncher.dsurround.processing.LightningHandler;
 import org.orecruncher.dsurround.processing.WindowFrost;
+import org.orecruncher.dsurround.runtime.weather.CloudCover;
 import org.orecruncher.dsurround.runtime.weather.Wind;
 import org.orecruncher.dsurround.runtime.weather.WindService;
 import org.orecruncher.lib.Localization;
@@ -73,6 +75,9 @@ public final class CommandDSWeather extends CommandBase {
 	private static final String FROST = "frost";
 	private static final String LIGHTNING = "lightning";
 	private static final String GROUND_FOG = "groundfog";
+	private static final String CLOUDS = "clouds";
+	// The thickest clouds can be set, in blocks, as the 26.x line's
+	private static final int MAX_CLOUD_THICKNESS = 120;
 	// A full storm's wind is 100: thunderstorms and dust storms blow harder
 	private static final int MAX_WIND_PERCENT = 300;
 
@@ -88,7 +93,7 @@ public final class CommandDSWeather extends CommandBase {
 		return "/" + COMMAND + " wind [speed 0-" + MAX_WIND_PERCENT + " | direction <0-360|"
 				+ String.join("|", Wind.compassPoints()) + "> | clear] | /" + COMMAND + " frost [0-100 | clear] | /"
 				+ COMMAND + " lightning <ground|spider|sheet> | /" + COMMAND + " groundfog [0-100 | clear] | /"
-				+ COMMAND + " clear";
+				+ COMMAND + " clouds [0-100 [thickness 1-" + MAX_CLOUD_THICKNESS + "] | clear] | /" + COMMAND + " clear";
 	}
 
 	@Override
@@ -124,6 +129,8 @@ public final class CommandDSWeather extends CommandBase {
 			message = Localization.format("dsurround.msg.dsweather.frost", percent);
 		} else if (args.length >= 1 && args.length <= 2 && GROUND_FOG.equalsIgnoreCase(args[0])) {
 			message = groundFog(args.length == 2 ? args[1] : null);
+		} else if (args.length >= 1 && args.length <= 3 && CLOUDS.equalsIgnoreCase(args[0])) {
+			message = clouds(args.length >= 2 ? args[1] : null, args.length == 3 ? args[2] : null);
 		} else if (args.length == 2 && LIGHTNING.equalsIgnoreCase(args[0])) {
 			final Strike.Kind kind = strikeKind(args[1]);
 			if (kind == null)
@@ -162,7 +169,7 @@ public final class CommandDSWeather extends CommandBase {
 
 	@Nonnull
 	/**
-	 * Lets every hold go (the wind, the frost, the ground fog), as /dsweather clear does: the bench does it as each
+	 * Lets every hold go (the wind, the frost, the ground fog, the clouds), as /dsweather clear does: the bench does it as each
 	 * run starts, so one scene's holds don't carry into the next
 	 */
 	public static void releaseHolds() {
@@ -171,6 +178,9 @@ public final class CommandDSWeather extends CommandBase {
 		final GroundFogHandler fog = GroundFogHandler.instance();
 		if (fog != null)
 			fog.clearForced();
+		final CloudHandler clouds = CloudHandler.instance();
+		if (clouds != null && clouds.forced() != null)
+			clouds.clearForced();
 	}
 
 	private static String clear(@Nonnull final Wind wind) {
@@ -193,12 +203,12 @@ public final class CommandDSWeather extends CommandBase {
 	public List<String> getTabCompletions(@Nonnull final MinecraftServer server, @Nonnull final ICommandSender sender,
 			@Nonnull final String[] args, @Nullable final BlockPos targetPos) {
 		if (args.length == 1)
-			return getListOfStringsMatchingLastWord(args, WIND, FROST, LIGHTNING, GROUND_FOG, CLEAR);
+			return getListOfStringsMatchingLastWord(args, WIND, FROST, LIGHTNING, GROUND_FOG, CLOUDS, CLEAR);
 		if (args.length == 2 && FROST.equalsIgnoreCase(args[0]))
 			return getListOfStringsMatchingLastWord(args, CLEAR);
 		if (args.length == 2 && WIND.equalsIgnoreCase(args[0]))
 			return getListOfStringsMatchingLastWord(args, SPEED, DIRECTION, CLEAR);
-		if (args.length == 2 && GROUND_FOG.equalsIgnoreCase(args[0]))
+		if (args.length == 2 && (GROUND_FOG.equalsIgnoreCase(args[0]) || CLOUDS.equalsIgnoreCase(args[0])))
 			return getListOfStringsMatchingLastWord(args, CLEAR);
 		if (args.length == 2 && LIGHTNING.equalsIgnoreCase(args[0]))
 			return getListOfStringsMatchingLastWord(args, "ground", "spider", "sheet");
@@ -235,5 +245,36 @@ public final class CommandDSWeather extends CommandBase {
 		final int percent = parseInt(arg, 0, 100);
 		fog.setForced(percent / 100F);
 		return Localization.format("dsurround.msg.dsweather.groundfog", percent);
+	}
+
+	/**
+	 * /dsweather clouds: what the clouds are like, a coverage (0 to 100) and optionally the thickness of the thickest
+	 * (1 to 120 blocks) held until clear, or clear for the weather's again, as the 26.x line's
+	 */
+	@Nonnull
+	private static String clouds(@Nullable final String coverage, @Nullable final String thickness) throws CommandException {
+		final CloudHandler clouds = CloudHandler.instance();
+		if (clouds == null)
+			return Localization.format("dsurround.msg.dsweather.clouds.off");
+		if (coverage == null) {
+			if (!clouds.isLit())
+				return Localization.format("dsurround.msg.dsweather.clouds.off");
+			final CloudCover cover = clouds.cover();
+			return Localization.format(clouds.forced() == null ? "dsurround.msg.dsweather.clouds.status"
+					: "dsurround.msg.dsweather.clouds.status.set", Math.round(cover.coverage() * 100F),
+					Math.round(cover.minThickness()), Math.round(cover.maxThickness()), Math.round(cover.baseDrop()));
+		}
+		if (CLEAR.equalsIgnoreCase(coverage) && thickness == null) {
+			if (clouds.forced() == null)
+				return Localization.format("dsurround.msg.dsweather.clouds.clear.notset");
+			clouds.clearForced();
+			return Localization.format("dsurround.msg.dsweather.clouds.clear");
+		}
+		final int percent = parseInt(coverage, 0, 100);
+		final int thick = thickness == null ? -1 : parseInt(thickness, 1, MAX_CLOUD_THICKNESS);
+		clouds.setForced(percent / 100F, thick < 0 ? Float.NaN : thick);
+		final String off = clouds.isActive() ? "" : ".later";
+		return thick < 0 ? Localization.format("dsurround.msg.dsweather.clouds" + off, percent)
+				: Localization.format("dsurround.msg.dsweather.clouds.thickness" + off, percent, thick);
 	}
 }

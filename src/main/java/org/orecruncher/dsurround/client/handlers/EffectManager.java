@@ -32,6 +32,7 @@ import java.util.function.BiConsumer;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.processing.BoatRingHandler;
+import org.orecruncher.dsurround.processing.CloudHandler;
 import org.orecruncher.dsurround.processing.GroundFogHandler;
 import org.orecruncher.dsurround.processing.LightningHandler;
 import org.orecruncher.dsurround.processing.WorldActorHandler;
@@ -100,6 +101,8 @@ public class EffectManager {
 		register(new FxHandler());
 		register(new BoatRingHandler());
 		register(new ShoreWaveHandler());
+		// Before the lightning, which lights the clouds from inside
+		register(new CloudHandler());
 		register(new LightningHandler());
 		register(new GroundFogHandler());
 		register(new WorldActorHandler());

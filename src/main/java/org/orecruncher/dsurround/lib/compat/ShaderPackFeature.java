@@ -58,7 +58,11 @@ public enum ShaderPackFeature {
 	/**
 	 * A pass over the screen of ours, which a pack's own drawing of the world doesn't take
 	 */
-	GROUND_FOG("Ground fog", "fogOptions.enableGroundFog");
+	GROUND_FOG("Ground fog", "fogOptions.enableGroundFog"),
+	/**
+	 * The pack draws the sky and clouds its own way; vanilla's clouds are left to it
+	 */
+	DYNAMIC_CLOUDS("Dynamic clouds", "weatherOptions.sky.enableDynamicClouds");
 
 	private final String feature;
 	private final String option;

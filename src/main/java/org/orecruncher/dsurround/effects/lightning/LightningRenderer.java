@@ -100,9 +100,12 @@ public final class LightningRenderer {
      * @param nowTicks the game time, in ticks, with the part of a tick
      * @param fogEnd   where the fog is thickest, in blocks, for how much of a far strike shows (see
      *                 {@link Strikes#visibility})
+     * @param drawGlow whether the cloud's glow is drawn as patches: not where the mod's clouds are, which it lights
+     *                 from inside (the 26.x line's)
      * @return how many strikes were drawn, for the diagnostics
      */
-    public static int draw(List<Strike> strikes, double camX, double camY, double camZ, double nowTicks, float fogEnd) {
+    public static int draw(List<Strike> strikes, double camX, double camY, double camZ, double nowTicks, float fogEnd,
+                           boolean drawGlow) {
         if (strikes.isEmpty() || !isUsable())
             return 0;
         int drawn = 0;
@@ -128,14 +131,21 @@ public final class LightningRenderer {
             buffer.draw();
             channels.unUse();
 
-            final ShaderProgram glow = Shaders.LIGHTNING_GLOW;
-            GlStateManager.bindTexture(noiseTexture().getGlTextureId());
-            glow.use();
-            glow.set("NoiseSampler", 0);
-            buffer.begin();
-            drawn += drawGlow(buffer, strikes, camX, camY, camZ, nowTicks, fogEnd);
-            buffer.draw();
-            glow.unUse();
+            if (drawGlow) {
+                final ShaderProgram glow = Shaders.LIGHTNING_GLOW;
+                GlStateManager.bindTexture(noiseTexture().getGlTextureId());
+                glow.use();
+                glow.set("NoiseSampler", 0);
+                buffer.begin();
+                drawn += drawGlow(buffer, strikes, camX, camY, camZ, nowTicks, fogEnd);
+                buffer.draw();
+                glow.unUse();
+            } else {
+                // Flashes in the cloud are only glow, lighting the clouds from inside now: counted as such
+                for (var strike : strikes)
+                    if (strike.shape() == null && !strike.isDone(strike.age(nowTicks)) && strike.age(nowTicks) >= 0F)
+                        drawn++;
+            }
         } catch (final Throwable t) {
             SAFE.failed(t);
             drawn = 0;

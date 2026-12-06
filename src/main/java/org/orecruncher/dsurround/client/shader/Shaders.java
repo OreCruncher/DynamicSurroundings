@@ -34,6 +34,7 @@ public final class Shaders {
 	public static final ShaderProgram AURORA;
 	public static final ShaderProgram AURORA_CINEMATIC;
 	public static final ShaderProgram AURORA_COMPOSITE;
+	public static final ShaderProgram CLOUDS;
 	public static final ShaderProgram DROPS;
 	public static final ShaderProgram FROST;
 	public static final ShaderProgram GROUND_FOG;
@@ -52,6 +53,8 @@ public final class Shaders {
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/aurora_cinematic.frag"));
 		AURORA_COMPOSITE = register("Aurora Composite", new ResourceLocation(ModInfo.MOD_ID, "shaders/aurora_composite.vert"),
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/aurora_composite.frag"));
+		CLOUDS = register("Dynamic Clouds", new ResourceLocation(ModInfo.MOD_ID, "shaders/clouds.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/clouds.frag"));
 		DROPS = register("Particle Weather", new ResourceLocation(ModInfo.MOD_ID, "shaders/drops.vert"),
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/drops.frag"));
 		FROST = register("Window Frost", new ResourceLocation(ModInfo.MOD_ID, "shaders/frost.vert"),

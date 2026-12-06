@@ -33,6 +33,38 @@ public class Vector3f {
         return this;
     }
 
+    public Vector3f add(Vector3f v) {
+        this.x += v.x;
+        this.y += v.y;
+        this.z += v.z;
+        return this;
+    }
+
+    public Vector3f sub(Vector3f v) {
+        this.x -= v.x;
+        this.y -= v.y;
+        this.z -= v.z;
+        return this;
+    }
+
+    public Vector3f div(float scalar) {
+        this.x /= scalar;
+        this.y /= scalar;
+        this.z /= scalar;
+        return this;
+    }
+
+    /**
+     * Crossed with {@code v}, in place
+     */
+    public Vector3f cross(Vector3f v) {
+        return this.set(this.y * v.z - this.z * v.y, this.z * v.x - this.x * v.z, this.x * v.y - this.y * v.x);
+    }
+
+    public float lengthSquared() {
+        return this.x * this.x + this.y * this.y + this.z * this.z;
+    }
+
     public float length() {
         return (float) Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
     }

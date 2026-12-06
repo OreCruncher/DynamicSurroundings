@@ -79,6 +79,7 @@ public final class ModOptions {
 	public static final String CATEGORY_WEATHER_STORMS = "weather.storms";
 	public static final String CATEGORY_SOUND_VOLUMES = "sound.categoryvolumes";
 	public static final String CATEGORY_WEATHER_PRECIPITATION = "weather.precipitation";
+	public static final String CATEGORY_WEATHER_SKY = "weather.sky";
 	public static final String CATEGORY_FOG = "fog";
 	public static final String CATEGORY_AURORA = "aurora";
 	public static final String CATEGORY_AURORA_CLASSIC = "aurora.classic";
@@ -811,6 +812,18 @@ public final class ModOptions {
 			@Comment("Enable lava particle rain splash effect on Netherrack and Magma blocks")
 			@MovedFrom(category = "rain")
 			public static boolean enableNetherrackMagmaSplashEffect = true;
+		}
+
+		@Category("sky")
+		@LangKey(ModOptions.PREFIX + ".weather.sky")
+		@Comment("Options for the sky: its clouds")
+		public static class sky {
+
+			@Option("Enable Dynamic Clouds")
+			@DefaultValue("false")
+			@LangKey(LANG_RAIN + ".DynamicClouds")
+			@Comment("Clouds that change with the weather: scattered puffs that build up through fair afternoons, a low dark deck in a storm, towering in a thunderstorm. Drawn in place of vanilla's clouds (needs shaders; not with a shader pack). Experimental")
+			public static boolean enableDynamicClouds = false;
 		}
 	}
 

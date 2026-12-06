@@ -64,7 +64,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   The enums are types of `ModOptions` fields, which a dedicated server reads too: never `@SideOnly`.
 - Grouped as the 26.x line's `Configuration` (26.3): the classes take its group names (`generalOptions`,
   `soundSystem`, `soundOptions`, `footstepAccents`, `blockEffects`, `waterfallOptions`, `flameJetOptions`, `fireflyOptions`,
-  `entityEffects`, `particleTweaks`, `weatherOptions` with `storms` and `precipitation`, `fogOptions`, `auroraOptions`
+  `entityEffects`, `particleTweaks`, `weatherOptions` with `storms`, `precipitation` and `sky`, `fogOptions`, `auroraOptions`
   with `classic` and `cinematic`, `diagnostics`), and the fields its names where it has the same option
   (`weatherOptions.precipitation.gpuDrops`); this line's own keep theirs, beside `speechBubbles`, `commands` and
   `profiles`. The config file's categories are short (`blockeffects`, `weather.storms`); the config screen lists them
@@ -716,10 +716,33 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Drawn by `LightningRenderer` at `RenderWorldLastEvent`: ribbons facing the camera (`shaders/lightning.vert`,
   `lightning_channel.frag`, white core) and the cloud lit around each strike (`lightning_glow.frag`, a 128 noise
   texture), added (`ONE, ONE`), depth tested less-or-equal without writing, faded by `GL_FOG_END` (`Strikes.visibility`).
-  26.x's one shader with a define is two programs here. Not 26.x's clouds lit from inside (1.12.2 has its own clouds),
-  nor its shader-pack path: under an OptiFine shader pack (`ShaderPackFeature.LIGHTNING`), without shaders, or with
+  26.x's one shader with a define is two programs here. With dynamic clouds drawn (below), the glow lights them from
+  inside instead (`CloudLights`, offered by `LightningHandler.lightClouds`) and strikes start from their base. Not its
+  shader-pack path: under an OptiFine shader pack (`ShaderPackFeature.LIGHTNING`), without shaders, or with
   Weather2, the game's bolts and the background thunder are as before. 1.12.2 has no Hide Lightning Flashes option.
 - `/dsweather lightning <ground|spider|sheet>` strikes ahead, whatever the weather.
+
+## Dynamic clouds
+- `weatherOptions.sky.enableDynamicClouds` (off, experimental; needs shaders, off under an OptiFine shader pack and with
+  Weather2, `FeatureConflict.DYNAMIC_CLOUDS`), from the 26.x line's: blocky clouds that follow the weather, in place of
+  vanilla's. `effects/clouds` (`CloudNoise`, `CloudField`, `CloudMesh`, `CloudSections`, `CloudLights`, tested;
+  `runtime/weather/CloudCover`, tested) ported as they are but for Java 8 (records to classes, `ByteBuffer`'s relative
+  bulk put); `CloudCover`'s sun angles are 1.12.2's day curve (`VanillaSun`), as the ground fog's.
+  `processing/CloudHandler` ticks them: the storm from `Weather.getIntensityLevel()` and the thunder, easing toward
+  them; each cell as cloudy as its biome's rainfall (`BiomeUtil.biomeAt`, by 4 by 4 squares, cached); drift and the
+  high streaks' heading from `UpperWind`; the grid out to the render distance (16 to 48 cells), past which the game's
+  fog for its clouds hides them.
+- Drawn through Forge's cloud renderer (`WorldProvider.setCloudRenderer`), which `RenderGlobal.renderClouds` calls in
+  place of vanilla's with its own projection (four times the render distance), camera and fog: `CloudHandler` sets it on
+  the dimension each tick while its clouds are drawn, takes it off otherwise (vanilla's come back), and stands aside for
+  another mod's (logged). No mixin. `CloudRenderer` (OpenGL 2.1): the sections in two vertex buffers, uploaded when they
+  change; the settled part's depth, then its color, then the changing part with no depth, premultiplied "over";
+  `shaders/clouds.vert`/`.frag` (GLSL 1.20 from 26.x's) fog across the ground with the fixed-function fog
+  (`gl_Fog`), fade before the grid's edge, and add up to 8 lightning lights. At the provider's cloud height, in vanilla's
+  cloud color, grayer as the sky closes. A drawing failure logs once and leaves vanilla's clouds (`RenderFailSafe`).
+- Per dimension `dynamicClouds` (`dimensions.json`; a surface world if not given, where vanilla draws clouds).
+  `/dsweather clouds [0-100 [thickness 1-120] | clear]` holds them. Timers `Clouds` and `- Field` (per tick); the
+  diagnostics overlay has their line. Bench: `scripts/bench/clouds.json` (fair, overcast, towers; each against vanilla's).
 
 ## Ground fog
 - `fogOptions.enableGroundFog` (on, needs shaders, off under an OptiFine shader pack), `fogOptions.groundFogQuality` (fast, fancy,

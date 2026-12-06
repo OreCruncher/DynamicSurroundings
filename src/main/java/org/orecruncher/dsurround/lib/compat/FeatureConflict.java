@@ -50,7 +50,11 @@ public enum FeatureConflict {
 	/**
 	 * With Weather2 the server leaves the rain to vanilla's, which Weather2 works from
 	 */
-	SERVER_RAIN("The server's rain intensity", ModEnvironment.Weather2);
+	SERVER_RAIN("The server's rain intensity", ModEnvironment.Weather2),
+	/**
+	 * Weather2 draws clouds of its own, as the 26.x line stands its clouds aside for Distant Horizons'
+	 */
+	DYNAMIC_CLOUDS("Dynamic clouds", ModEnvironment.Weather2);
 
 	private final String feature;
 	private final List<ModEnvironment> mods;

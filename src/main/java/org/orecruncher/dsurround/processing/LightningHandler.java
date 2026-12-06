@@ -29,6 +29,7 @@ import org.orecruncher.dsurround.client.handlers.SoundEffectHandler;
 import org.orecruncher.dsurround.client.sound.SoundInstance;
 import org.orecruncher.dsurround.client.sound.Sounds;
 import org.orecruncher.dsurround.client.weather.Weather;
+import org.orecruncher.dsurround.effects.clouds.CloudLights;
 import org.orecruncher.dsurround.effects.lightning.LightningRenderer;
 import org.orecruncher.dsurround.effects.lightning.Strike;
 import org.orecruncher.dsurround.effects.lightning.Strikes;
@@ -51,8 +52,9 @@ import java.util.List;
  * flashes hidden in the cloud), mostly from upwind, with the sky flashing for close ones and thunder heard from their
  * way, later and lower the farther they are; and the game's own bolts drawn as branched strikes in place of its own.
  * <p>
- * 26.x's, without its clouds, which its strikes light from inside: the glow is drawn under the cloud base whatever the
- * clouds. 1.12.2 has no Hide Lightning Flashes option, so strikes always flicker. While on, its thunder stands in for
+ * 26.x's: with the mod's dynamic clouds drawn, a strike's glow lights them from inside ({@link CloudLights}, offered
+ * to {@link CloudHandler} each frame) and strikes start from their base; otherwise the glow is drawn as patches under
+ * vanilla's cloud height. 1.12.2 has no Hide Lightning Flashes option, so strikes always flicker. While on, its thunder stands in for
  * the mod's background thunder ({@link #takesThunder}), which would sound a second, overhead. The game's bolts are found
  * in the world's weather effects as they come; each client makes its own bolt's seed in 1.12.2, so not everyone sees the
  * same shape.
@@ -76,6 +78,13 @@ public class LightningHandler extends EffectHandlerBase {
     // A flash in the cloud is heard this often; the rest are too far in the cloud to hear
     private static final float SHEET_THUNDER = 0.6F;
     private static final String SKY_LIGHTNING = "sky lightning";
+    /**
+     * The glow lighting the mod's clouds from inside: how far up into the cloud each patch of it is, in blocks; how
+     * much farther its light reaches than the patch would; and how bright it is against the patch
+     */
+    static final float DECK_DEPTH = 4F;
+    static final float DECK_REACH = 1.3F;
+    static final float DECK_LIGHT = 1.2F;
 
     @Nullable
     private static LightningHandler instance;
@@ -104,6 +113,17 @@ public class LightningHandler extends EffectHandlerBase {
     public LightningHandler() {
         super("Lightning");
         instance = this;
+        final CloudHandler clouds = CloudHandler.instance();
+        if (clouds != null)
+            clouds.setLightSource(this::lightClouds);
+    }
+
+    /**
+     * Whether the mod's clouds are drawn, for the lightning to light from inside
+     */
+    private static boolean cloudsLit() {
+        final CloudHandler clouds = CloudHandler.instance();
+        return clouds != null && clouds.isLit();
     }
 
     /**
@@ -247,8 +267,12 @@ public class LightningHandler extends EffectHandlerBase {
             return;
         final double camX = viewer.posX, camY = viewer.posY + viewer.getEyeHeight(), camZ = viewer.posZ;
         final boolean flicker = true;
-        // The cloud base: a dimension without clouds (only a bolt, or /dsweather, strikes there) has it above the player
-        float cloud = level.provider.isSurfaceWorld() ? level.provider.getCloudHeight() : Float.NaN;
+        // The base of the mod's clouds, which a storm lowers, or else of vanilla's; a dimension without clouds (only a
+        // bolt, or /dsweather, strikes there) has it above the player
+        final CloudHandler clouds = CloudHandler.instance();
+        float cloud = clouds != null ? clouds.cloudBase() : Float.NaN;
+        if (Float.isNaN(cloud))
+            cloud = level.provider.isSurfaceWorld() ? level.provider.getCloudHeight() : Float.NaN;
         if (Float.isNaN(cloud))
             cloud = (float) camY + MAX_HEIGHT;
         final double now = level.getTotalWorldTime();
@@ -352,7 +376,36 @@ public class LightningHandler extends EffectHandlerBase {
         final float fogEnd = GL11.glGetFloat(GL11.GL_FOG_END);
         final float partialTicks = event.getPartialTicks();
         this.drawn = LightningRenderer.draw(this.toDraw, mc.getRenderManager().viewerPosX, mc.getRenderManager().viewerPosY,
-                mc.getRenderManager().viewerPosZ, level.getTotalWorldTime() + partialTicks, fogEnd);
+                mc.getRenderManager().viewerPosZ, level.getTotalWorldTime() + partialTicks, fogEnd, !cloudsLit());
+    }
+
+    /**
+     * The glow of each strike as light inside the mod's clouds, where they are drawn: the cloud around a strike lights
+     * up from inside, its own shape and all, and a nearer cloud hides it. Asked for as the clouds are drawn, each frame.
+     */
+    private void lightClouds(CloudLights lights, float partialTick, double cameraX, double cameraY, double cameraZ) {
+        if (this.strikes.isEmpty() || !isActive())
+            return;
+        final World level = Minecraft.getMinecraft().world;
+        if (level == null)
+            return;
+        final double now = level.getTotalWorldTime() + partialTick;
+        // Seen through the fog as the glow drawn without the mod's clouds is: the clouds add it whatever their fog
+        final float reach = GL11.glGetFloat(GL11.GL_FOG_END);
+        for (final Active active : this.strikes) {
+            final Strike strike = active.strike;
+            final float age = strike.age(now);
+            if (age < 0F || strike.isDone(age))
+                continue;
+            final var glow = strike.glow();
+            final float seen = Strikes.visibility(strike.distance(), reach);
+            for (int p = 0; p < glow.count(); p++) {
+                final float power = strike.glowBrightness(p, age) * DECK_LIGHT * seen;
+                lights.add((float) (strike.x() + glow.x(p) - cameraX),
+                        (float) (strike.y() + glow.y(p) + DECK_DEPTH - cameraY),
+                        (float) (strike.z() + glow.z(p) - cameraZ), glow.radius(p) * DECK_REACH, power);
+            }
+        }
     }
 
     /**
