@@ -346,6 +346,52 @@ public final class DropRenderer {
     private static final float SQRT_OF_TWO = (float) Math.sqrt(2D);
 
     /**
+     * Writes the damp spots into {@code quads}, around the camera, to be drawn with the damp spot texture bound and a
+     * blend that darkens the ground by the spot's alpha, so its color plays no part. The fog then can't fade them as it
+     * fades a color, so the alpha is faded here, as the 26.x line's shader does: a spot deep in the fog darkens the
+     * fogged ground less, until it is lost in it.
+     *
+     * @param fogStart where the fog starts, in blocks from the camera
+     * @param fogEnd   where it is full; no further than {@code fogStart} for no fog
+     */
+    public static void build(@Nonnull final DampSpots spots, @Nonnull final Quads quads, @Nonnull final View view,
+            final float partialTick, final float fogStart, final float fogEnd) {
+        quads.begin(spots.count);
+        final boolean fogged = fogEnd > fogStart;
+        final int light = light(0xF000F0);
+        for (int i = 0; i < spots.count; i++) {
+            float a = spots.darkness(i, partialTick);
+            if (a <= 0F)
+                continue;
+            final float x = (float) (spots.x[i] - view.x);
+            final float y = (float) (spots.y[i] - view.y);
+            final float z = (float) (spots.z[i] - view.z);
+            // The corners, each a quarter turn from the last
+            final float cx = spots.cornerX[i], cz = spots.cornerZ[i];
+            if (!view.sees(x, y, z, Mth.sqrt(cx * cx + cz * cz)))
+                continue;
+            if (fogged) {
+                a *= 1F - smoothstep((Mth.sqrt(x * x + y * y + z * z) - fogStart) / (fogEnd - fogStart));
+                if (a <= 0F)
+                    continue;
+            }
+            final int color = color(1F, 1F, 1F, a);
+            quads.vertex(x + cx, y, z + cz, 0F, 0F, color, light);
+            quads.vertex(x - cz, y, z + cx, 0F, 1F, color, light);
+            quads.vertex(x - cx, y, z - cz, 1F, 1F, color, light);
+            quads.vertex(x + cz, y, z - cx, 1F, 0F, color, light);
+        }
+    }
+
+    /**
+     * GLSL's smoothstep from 0 to 1
+     */
+    static float smoothstep(final float t) {
+        final float c = Mth.clamp(t, 0F, 1F);
+        return c * c * (3F - 2F * c);
+    }
+
+    /**
      * Adds a corner of a fleck lying on a face, offset from its center by (u, v) in the plane of the face: x and z on
      * the top of a block, z and y on a west or east side, x and y on a north or south side
      */

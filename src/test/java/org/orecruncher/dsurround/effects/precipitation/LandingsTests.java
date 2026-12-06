@@ -31,7 +31,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for what particle weather leaves where it lands: flecks on the face a snowflake hit, on top of a slab, none on
- * water or snow, and rain blown into a window starting a streak. Partly ported from the 26.x line's tests. A small
+ * water or snow, damp spots where rain soaks in, splashes, ripples and smoke elsewhere, and rain blown into a window
+ * starting a streak. Partly ported from the 26.x line's tests. A small
  * world of real blocks stands in for the world.
  */
 public class LandingsTests {
@@ -43,6 +44,39 @@ public class LandingsTests {
     private static final IBlockState STONE = Blocks.STONE.getDefaultState();
     private static final IBlockState GLASS = Blocks.GLASS.getDefaultState();
     private static final int LIGHT = 0xF000F0;
+
+    /**
+     * What a rain drop made, by kind
+     */
+    private static final class Made implements Landings.Splashes {
+        final List<String> made = new ArrayList<>();
+        double lastY;
+
+        @Override
+        public void splash(final double x, final double surfaceY, final double z) {
+            this.made.add("splash");
+            this.lastY = surfaceY;
+        }
+
+        @Override
+        public void ripple(final double x, final double surfaceY, final double z) {
+            this.made.add("ripple");
+            this.lastY = surfaceY;
+        }
+
+        @Override
+        public void smoke(final double x, final double surfaceY, final double z) {
+            this.made.add("smoke");
+            this.lastY = surfaceY;
+        }
+
+        @Override
+        public void lava(final double x, final double surfaceY, final double z) {
+            this.made.add("lava");
+        }
+    }
+
+    private static final Made NO_SPLASHES = new Made();
 
     private static final class World implements IBlockAccess {
         private final Map<BlockPos, IBlockState> blocks = new HashMap<>();
@@ -185,12 +219,124 @@ public class LandingsTests {
             assertEquals(5D, at.x, 1e-9D);
             hits.add(side);
         };
-        Landings.rainBlownIn(world, 4.5D, 64.6D, 0.5D, 0.4F, -0.1F, 0F, 0.5F, windows);
+        new Landings().rainBlownIn(world, 4.5D, 64.6D, 0.5D, 0.4F, -0.1F, 0F, 0.5F, windows, null, NO_SPLASHES, RandomSource.create(3));
         assertEquals(1, hits.size());
         assertEquals(EnumFacing.WEST, hits.get(0));
         // Into stone, it runs off unseen
-        Landings.rainBlownIn(world, 4.5D, 64.6D, 2.5D, 0.4F, -0.1F, 0F, 0.5F, windows);
+        new Landings().rainBlownIn(world, 4.5D, 64.6D, 2.5D, 0.4F, -0.1F, 0F, 0.5F, windows, null, NO_SPLASHES, RandomSource.create(3));
         assertEquals(1, hits.size());
+    }
+
+    // Soft ground for the damp spots' tests, standing in for the rain_absorbing tag
+    private static Landings soaking() {
+        return new Landings(state -> state.getBlock() == Blocks.GRASS || state.getBlock() == Blocks.CARPET
+                || state.getBlock() == Blocks.SNOW_LAYER || state.getBlock() == Blocks.WATER);
+    }
+
+    @Test
+    public void rainOnSoftGroundLeavesADampSpot() {
+        final World world = new World().set(0, 63, 0, Blocks.GRASS.getDefaultState()).set(1, 63, 0, STONE);
+        final DampSpots spots = new DampSpots(10);
+        final Landings landings = soaking();
+        landings.rainLanded(world, 0.5D, 64, 0.5D, 0.5F, spots, NO_SPLASHES, RandomSource.create(4));
+        assertEquals(1, spots.count());
+        assertTrue(spots.y[0] > 64F && spots.y[0] < 64.01F, "just above the grass");
+        landings.rainLanded(world, 1.5D, 64, 0.5D, 0.5F, spots, NO_SPLASHES, RandomSource.create(4));
+        assertEquals(1, spots.count(), "stone doesn't soak it up");
+    }
+
+    @Test
+    public void aDampSpotLiesOnWhatIsDrawnThere() {
+        // A carpet, and a layer of snow, whose collision box has no height
+        final World world = new World().set(0, 63, 0, Blocks.CARPET.getDefaultState())
+                .set(1, 63, 0, Blocks.SNOW_LAYER.getDefaultState());
+        final DampSpots spots = new DampSpots(10);
+        final Landings landings = soaking();
+        landings.rainLanded(world, 0.5D, 64, 0.5D, 0.5F, spots, NO_SPLASHES, RandomSource.create(4));
+        landings.rainLanded(world, 1.5D, 64, 0.5D, 0.5F, spots, NO_SPLASHES, RandomSource.create(4));
+        assertEquals(2, spots.count());
+        assertTrue(spots.y[0] > 63.0625F && spots.y[0] < 63.08F, "on the carpet");
+        assertTrue(spots.y[1] > 63.125F && spots.y[1] < 63.14F, "on the snow");
+    }
+
+    @Test
+    public void noDampSpotOnWater() {
+        final World world = new World().set(0, 63, 0, Blocks.WATER.getDefaultState());
+        final DampSpots spots = new DampSpots(10);
+        soaking().rainLanded(world, 0.5D, 64, 0.5D, 0.5F, spots, NO_SPLASHES, RandomSource.create(4));
+        assertEquals(0, spots.count());
+    }
+
+    @Test
+    public void rainBlownInUnderCoverSoaksIntoTheGround() {
+        // Grass under a roof at y 66, the drop drifting in beneath it
+        final World world = new World().set(0, 63, 3, Blocks.GRASS.getDefaultState()).set(0, 66, 3, STONE);
+        final DampSpots spots = new DampSpots(10);
+        soaking().rainBlownIn(world, 0.5D, 65D, 3.5D, 0.01F, -0.1F, 0F, 0.5F, null, spots, NO_SPLASHES, RandomSource.create(5));
+        assertEquals(1, spots.count());
+        assertTrue(spots.y[0] > 64F && spots.y[0] < 64.01F);
+        // No more taken this tick: nothing
+        soaking().rainBlownIn(world, 0.5D, 65D, 3.5D, 0.01F, -0.1F, 0F, 0.5F, null, null, NO_SPLASHES, RandomSource.create(5));
+        assertEquals(1, spots.count());
+    }
+
+    @Test
+    public void drizzleDoesNotSplashAndBigDropsAlwaysDo() {
+        assertEquals(0F, Landings.splashChance(0F));
+        assertEquals(0F, Landings.splashChance(Landings.NO_SPLASH_BELOW));
+        assertEquals(1F, Landings.splashChance(Landings.ALWAYS_SPLASH_FROM));
+        assertEquals(1F, Landings.splashChance(1F));
+        float middle = Landings.splashChance((Landings.NO_SPLASH_BELOW + Landings.ALWAYS_SPLASH_FROM) / 2F);
+        assertTrue(middle > 0.4F && middle < 0.6F);
+    }
+
+    @Test
+    public void rainSplashesOnHardGroundAndNotOnSoft() {
+        final World world = new World().set(0, 63, 0, STONE).set(1, 63, 0, Blocks.GRASS.getDefaultState());
+        final DampSpots spots = new DampSpots(10);
+        final Made made = new Made();
+        final Landings landings = soaking();
+        landings.rainLanded(world, 0.5D, 64, 0.5D, 1F, spots, made, RandomSource.create(6));
+        assertEquals(1, made.made.size());
+        assertEquals("splash", made.made.get(0));
+        assertEquals(64D, made.lastY, 1e-9D, "on the stone's top");
+        landings.rainLanded(world, 1.5D, 64, 0.5D, 1F, spots, made, RandomSource.create(6));
+        assertEquals(1, made.made.size(), "the grass soaks it up");
+        assertEquals(1, spots.count());
+        // Soft ground with no more damp spots taken this tick: still no splash
+        landings.rainLanded(world, 1.5D, 64, 0.5D, 1F, null, made, RandomSource.create(6));
+        assertEquals(1, made.made.size());
+        // The smallest drops never splash
+        landings.rainLanded(world, 0.5D, 64, 0.5D, 0F, spots, made, RandomSource.create(6));
+        assertEquals(1, made.made.size());
+    }
+
+    @Test
+    public void rainRipplesStillWaterAndSmokesOnLava() {
+        final World world = new World().set(0, 63, 0, Blocks.WATER.getDefaultState())
+                .set(1, 63, 0, Blocks.LAVA.getDefaultState()).set(2, 63, 0, Blocks.MAGMA.getDefaultState());
+        final Made made = new Made();
+        final Landings landings = new Landings();
+        // Even the smallest drop rings still water, at its surface
+        landings.rainLanded(world, 0.5D, 64, 0.5D, 0F, null, made, RandomSource.create(7));
+        assertEquals("ripple", made.made.get(0));
+        assertTrue(made.lastY > 63.8D && made.lastY < 64D, "on the water's surface");
+        landings.rainLanded(world, 1.5D, 64, 0.5D, 0F, null, made, RandomSource.create(7));
+        assertTrue(made.made.contains("smoke"));
+        made.made.clear();
+        landings.rainLanded(world, 2.5D, 64, 0.5D, 0F, null, made, RandomSource.create(7));
+        assertTrue(made.made.contains("smoke"), "magma is hot");
+    }
+
+    @Test
+    public void rainBlownInUnderCoverSplashesOnHardGround() {
+        final World world = new World().set(0, 63, 3, STONE).set(0, 66, 3, STONE);
+        final Made made = new Made();
+        new Landings().rainBlownIn(world, 0.5D, 65D, 3.5D, 0.01F, -0.1F, 0F, 1F, null, null, made,
+                RandomSource.create(8));
+        assertEquals(1, made.made.size());
+        assertEquals("splash", made.made.get(0));
+        assertEquals(64D, made.lastY, 1e-6D);
     }
 
     @Test

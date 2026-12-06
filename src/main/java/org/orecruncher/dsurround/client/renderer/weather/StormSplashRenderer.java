@@ -42,6 +42,7 @@ import org.orecruncher.dsurround.client.weather.RainSoundSpots;
 import org.orecruncher.dsurround.client.weather.RainSurface;
 import org.orecruncher.dsurround.client.weather.RainSurfaceTally;
 import org.orecruncher.dsurround.client.weather.Weather;
+import org.orecruncher.dsurround.processing.ParticleWeather;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.client.weather.compat.RandomThings;
 import org.orecruncher.lib.WorldUtils;
@@ -255,7 +256,10 @@ public class StormSplashRenderer {
 				final double posY = blockPos.getY() + 0.1F + state.getBoundingBox(world, blockPos).maxY;
 				final double posZ = locZ + this.RANDOM.nextFloat();
 
-				spawnBlockParticle(state, hasDust, world, posX, posY, posZ);
+				// With particle weather its landings make the rain's splashes, ripples and damp spots, where its drops
+				// land (Landings); here only the spot for the rain's sound is picked
+				if (hasDust || !ParticleWeather.isActive())
+					spawnBlockParticle(state, hasDust, world, posX, posY, posZ);
 
 				if (this.RANDOM.nextInt(++particlesSpawned) == 0) {
 					spawnX = posX;

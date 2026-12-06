@@ -71,11 +71,12 @@ public final class RenderWeather extends IRenderHandler {
 	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Weather"));
 	// Its parts, as the 26.x line's precipitation's: right after it, which a recording's summary reads them as. The
 	// particle weather's field and landings, worked out on the first frame of each tick; its drops (and snow flecks)
-	// built and drawn on the CPU, or uploaded and drawn on the GPU; the sheets (the dust, or all of it without
-	// particle weather)
+	// built and drawn on the CPU, or uploaded and drawn on the GPU; its damp spots, built and drawn on the CPU; the
+	// sheets (the dust, or all of it without particle weather)
 	public static final RenderTimer FIELD_TIMER = RenderTimers.add(new RenderTimer("- Field", true, false));
 	public static final RenderTimer DROPS_TIMER = RenderTimers.add(new RenderTimer("- Drops"));
 	public static final RenderTimer GPU_DROPS_TIMER = RenderTimers.add(new RenderTimer("- Drops on the GPU"));
+	public static final RenderTimer DAMP_SPOTS_TIMER = RenderTimers.add(new RenderTimer("- Damp Spots"));
 	private static final RenderTimer SHEETS_TIMER = RenderTimers.add(new RenderTimer("- Sheets"));
 	// Rain splashes and their sounds are made on the tick, and only fill the particle manager
 	private static final RenderTimer SPLASH_TIMER = RenderTimers.add(new RenderTimer("Rain Splashes", true, false));

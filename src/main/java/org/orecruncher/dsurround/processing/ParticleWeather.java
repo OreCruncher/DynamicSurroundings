@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/PrecipitationHandler.java @ a67fcb1f85
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/PrecipitationHandler.java @ a67fcb1f85
+
+
 // 26.x not taken: 2ba736fe38 building the quads off the render thread ahead of the frame: with the GPU drops (the default) the weather is 0.04-0.08 ms a frame on the render thread, not worth the threading (2026-12-04)
 // 26.x not taken: 238543d7e1 the quads' own thread (above); the drops' step has its own
 // 26.x not taken: 2874e3ddf1 the camera for the quads' thread (above)
@@ -10,7 +12,6 @@
 // 26.x not taken: d4e4bbe6c4 the dust is still StormRenderer's sheets in this line
 // 26.x not taken: 6f9c6e1c96 optional hooks' status is FeatureConflict's here
 // 26.x not taken: de723b88da newer Minecraft's rendering API; drawn from RenderWeather
-// 26.x not taken: 18d035ce5a damp spots aren't here; the drops' timers are
 // 26.x not taken: 06f925dd43 Fabulous graphics' weather target is newer Minecraft's
 
 package org.orecruncher.dsurround.processing;
@@ -22,14 +23,20 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.EnumParticleTypes;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.orecruncher.dsurround.effects.ViewSides;
+import org.lwjgl.opengl.GL11;
+import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.client.fx.ParticleCollections;
 import org.orecruncher.dsurround.client.renderer.weather.RenderWeather;
+import org.orecruncher.dsurround.effects.precipitation.DampSpots;
 import org.orecruncher.dsurround.effects.precipitation.DropRenderer;
 import org.orecruncher.dsurround.effects.precipitation.GpuDrops;
 import org.orecruncher.dsurround.effects.precipitation.Landings;
@@ -44,7 +51,10 @@ import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.lib.random.IRandomizer;
 import org.orecruncher.dsurround.lib.random.Randomizer;
+import org.orecruncher.dsurround.registry.RegistryManager;
+import org.orecruncher.dsurround.registry.tags.BlockTags;
 import org.orecruncher.dsurround.runtime.weather.WindService;
+import org.orecruncher.lib.gfx.ParticleHelper;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -56,8 +66,9 @@ import java.util.concurrent.Executors;
  * Particle weather: rain and snow drawn as single drops and flakes around the player, in place of vanilla's sheets,
  * ported from the 26.x line ({@link PrecipitationField} and {@link DropRenderer}), blown by the scene's wind
  * ({@link WindService}). Where snow lands it leaves flecks that melt away, on the ground and, blown by the wind,
- * on the sides of walls and trees ({@link Landings}, {@link SnowFlecks}); rain blown against a window runs down it
- * ({@link WindowRain}). The splashes are still the storm splash renderer's. Dust is still drawn as sheets. Off under an OptiFine shader pack, which draws the weather its own way.
+ * on the sides of walls and trees ({@link Landings}, {@link SnowFlecks}); where rain soaks into soft ground it
+ * leaves damp spots that dry ({@link DampSpots}), and elsewhere splashes, ripples or smokes; rain blown against a
+ * window runs down it ({@link WindowRain}). The storm splash renderer then only places the rain's sounds. The splashes are still the storm splash renderer's. Dust is still drawn as sheets. Off under an OptiFine shader pack, which draws the weather its own way.
  * <p>
  * Run from the weather renderer, so it only runs where the mod draws the weather: the drops are ticked by the first
  * frame of each client tick (the renderer's tick count), then drawn every frame: uploaded once a tick for the GPU to
@@ -76,8 +87,38 @@ public final class ParticleWeather {
      * seconds.
      */
     static final int MAX_SNOW_FLECKS = 1024;
+    /**
+     * Damp spots at once, the 26.x line's at the default range. They last a few seconds, so this is a few seconds of a
+     * heavy rain's landings on soft ground.
+     */
+    static final int MAX_DAMP_SPOTS = 2048;
+    private static final ResourceLocation DAMP_SPOT_TEXTURE = new ResourceLocation(ModInfo.RESOURCE_ID,
+            "textures/particles/damp_spot.png");
     // Where a rain drop blown in meets a window: it runs down the glass
     private static final Landings.WindowHit WINDOWS = WindowRain::blownIntoWindow;
+    // What a rain drop makes where it lands: the motes and particles the storm splash renderer made, at the heights it
+    // made them (a splash a little over the surface; a ripple, which sinks 0.2 itself, on it)
+    private static final Landings.Splashes SPLASHES = new Landings.Splashes() {
+        @Override
+        public void splash(final double x, final double surfaceY, final double z) {
+            ParticleCollections.addRainSplash(Minecraft.getMinecraft().world, x, surfaceY + 0.1D, z);
+        }
+
+        @Override
+        public void ripple(final double x, final double surfaceY, final double z) {
+            ParticleCollections.addWaterRipple(Minecraft.getMinecraft().world, x, surfaceY + 0.2D, z);
+        }
+
+        @Override
+        public void smoke(final double x, final double surfaceY, final double z) {
+            ParticleHelper.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, x, surfaceY + 0.1D, z);
+        }
+
+        @Override
+        public void lava(final double x, final double surfaceY, final double z) {
+            ParticleHelper.spawnParticle(EnumParticleTypes.LAVA, x, surfaceY + 0.1D, z);
+        }
+    };
 
     // The drops' ticks run here, while frames are drawn: started each tick and finished at the next (see
     // PrecipitationField.start), as the 26.x line's; one thread, so a step never overlaps the next, and only it uses
@@ -94,10 +135,12 @@ public final class ParticleWeather {
     private final WorldColumns columns = new WorldColumns();
     private final Snowflakes snowflakes = new Snowflakes();
     private final SnowFlecks flecks = new SnowFlecks(MAX_SNOW_FLECKS);
-    private final Landings landings = new Landings();
+    private final DampSpots dampSpots = new DampSpots(MAX_DAMP_SPOTS);
+    private final Landings landings = new Landings(state -> RegistryManager.TAGS.is(BlockTags.RAIN_ABSORBING, state));
     // The step's own, used only on its thread
     private final IRandomizer stepRandom = Randomizer.create(System.nanoTime());
     private final DropRenderer.Quads fleckQuads = new DropRenderer.Quads();
+    private final DropRenderer.Quads spotQuads = new DropRenderer.Quads();
     private final DropRenderer.Quads rain = new DropRenderer.Quads();
     private final DropRenderer.Quads snow = new DropRenderer.Quads();
     private final GpuDrops gpu = new GpuDrops();
@@ -140,6 +183,15 @@ public final class ParticleWeather {
     public static void render(@Nonnull final EntityRenderer renderer, @Nonnull final World world,
             @Nonnull final Entity camera, final int tick, final float rainLevel, final float partialTicks) {
         INSTANCE.tickIfDue(world, camera, tick, rainLevel);
+        // Under the drops: the ground they darken
+        if (INSTANCE.dampSpots.count() > 0) {
+            RenderWeather.DAMP_SPOTS_TIMER.begin();
+            try {
+                INSTANCE.drawSpots(partialTicks);
+            } finally {
+                RenderWeather.DAMP_SPOTS_TIMER.end();
+            }
+        }
         final boolean onGpu = ModOptions.weatherOptions.precipitation.gpuDrops && INSTANCE.gpu.isAvailable();
         final RenderTimer timer = onGpu ? RenderWeather.GPU_DROPS_TIMER : RenderWeather.DROPS_TIMER;
         timer.begin();
@@ -158,6 +210,7 @@ public final class ParticleWeather {
             this.world = world;
             this.columns.setWorld(world);
             this.flecks.clear();
+            this.dampSpots.clear();
             this.lastTick = Integer.MIN_VALUE;
         }
         if (tick == this.lastTick)
@@ -171,8 +224,9 @@ public final class ParticleWeather {
     }
 
     private void tick(@Nonnull final World world, @Nonnull final Entity camera, final int tick, final float rainLevel) {
-        // They melt whether or not anything falls
+        // They melt and dry whether or not anything falls
         this.flecks.tick();
+        this.dampSpots.tick();
         // Ticks missed (the game paused, or the weather not drawn): the columns found then may be out of date
         if (tick != this.lastTick + 1)
             this.field.idle();
@@ -187,7 +241,7 @@ public final class ParticleWeather {
             this.uploadDue = true;
         final IRandomizer random = Randomizer.forThisThread();
         final int particles = Minecraft.getMinecraft().gameSettings.particleSetting;
-        this.landings.land(world, this.field, this.flecks, particles,
+        this.landings.land(world, this.field, this.flecks, this.dampSpots, SPLASHES, particles,
                 ModOptions.weatherOptions.precipitation.enableSnowOnSides, WindowRain.isActive() ? WINDOWS : null, random);
         // Last: once started, the drops being stepped are the step's until the next tick
         this.field.start(this.columns, camera.posX, camera.posY + camera.getEyeHeight(), camera.posZ, rainLevel,
@@ -204,6 +258,7 @@ public final class ParticleWeather {
             INSTANCE.world = null;
             INSTANCE.columns.setWorld(null);
             INSTANCE.flecks.clear();
+            INSTANCE.dampSpots.clear();
         }
     }
 
@@ -211,8 +266,8 @@ public final class ParticleWeather {
     public static void diagnostics(@Nonnull final CollectDiagnosticsEvent event) {
         if (!isActive() || INSTANCE.world == null)
             return;
-        event.add(CollectDiagnosticsEvent.Section.Systems, String.format(Locale.ROOT, "Particle weather: %d drops, %d snow flecks",
-                INSTANCE.field.count(), INSTANCE.flecks.count()));
+        event.add(CollectDiagnosticsEvent.Section.Systems, String.format(Locale.ROOT, "Particle weather: %d drops, %d damp spots, %d snow flecks",
+                INSTANCE.field.count(), INSTANCE.dampSpots.count(), INSTANCE.flecks.count()));
     }
 
     /**
@@ -223,16 +278,54 @@ public final class ParticleWeather {
         return particleSetting <= 0 ? 1F : particleSetting == 1 ? 0.5F : 0.25F;
     }
 
-    private void draw(@Nonnull final EntityRenderer renderer, final float partialTicks) {
-        if (this.field.count() == 0 && this.flecks.count() == 0)
-            return;
-        final Minecraft mc = Minecraft.getMinecraft();
+    /**
+     * Where the camera is and which way it faces, as the world is drawn
+     */
+    private static DropRenderer.View view(@Nonnull final Minecraft mc) {
         final RenderManager manager = mc.getRenderManager();
-        final DropRenderer.View view = new DropRenderer.View(manager.viewerPosX, manager.viewerPosY,
+        return new DropRenderer.View(manager.viewerPosX, manager.viewerPosY,
                 // As vanilla turns particles: left is (X, 0, Z), up is (YZ, XZ, XY)
                 manager.viewerPosZ, ActiveRenderInfo.getRotationX(), 0F, ActiveRenderInfo.getRotationZ(),
                 ActiveRenderInfo.getRotationYZ(), ActiveRenderInfo.getRotationXZ(), ActiveRenderInfo.getRotationXY(),
                 mc.gameSettings.thirdPersonView != 0 ? 4F : 0F, ViewSides.ofDrawing());
+    }
+
+    /**
+     * Draws the damp spots: each darkens the ground under it by its alpha (what is drawn there is scaled by one less
+     * it), so its color plays no part, as the 26.x line's blend. Faded by the fog as they are built.
+     */
+    private void drawSpots(final float partialTicks) {
+        final Minecraft mc = Minecraft.getMinecraft();
+        final boolean fog = GL11.glIsEnabled(GL11.GL_FOG);
+        DropRenderer.build(this.dampSpots, this.spotQuads, view(mc), partialTicks,
+                fog ? GL11.glGetFloat(GL11.GL_FOG_START) : 0F, fog ? GL11.glGetFloat(GL11.GL_FOG_END) : 0F);
+        if (this.spotQuads.count() == 0)
+            return;
+        GlStateManager.disableCull();
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.ZERO,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ZERO,
+                GlStateManager.DestFactor.ONE);
+        GlStateManager.alphaFunc(516, 0.003921569F);
+        GlStateManager.depthMask(false);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);
+        mc.getTextureManager().bindTexture(DAMP_SPOT_TEXTURE);
+        this.spotQuads.draw();
+        GlStateManager.depthMask(true);
+        GlStateManager.alphaFunc(516, 0.1F);
+        GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ZERO);
+        GlStateManager.disableBlend();
+        GlStateManager.enableCull();
+    }
+
+    private void draw(@Nonnull final EntityRenderer renderer, final float partialTicks) {
+        if (this.field.count() == 0 && this.flecks.count() == 0)
+            return;
+        final Minecraft mc = Minecraft.getMinecraft();
+        final DropRenderer.View view = view(mc);
         final List<Snowflakes.Flake> flakes = this.snowflakes.flakes(mc.getResourceManager());
         final boolean onGpu = ModOptions.weatherOptions.precipitation.gpuDrops && this.gpu.isAvailable();
         DropRenderer.build(this.flecks, this.fleckQuads, view, partialTicks, flakes, this.snowflakes.largest());

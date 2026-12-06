@@ -264,11 +264,24 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   as the flake it fell as, then shrinks and fades (30 to 70 ticks; 1024 at most), not on water, snow or magma. One the
   field says was blown in below its column's top is followed on (`RayWalk`, 8 blocks, 32 a tick with the rain's) to
   what it hits: the side of a wall, leaves or a trunk, where it sticks (`weatherOptions.precipitation.enableSnowOnSides`), or the ground under
-  cover. A rain drop blown into a window starts a streak (`WindowRain.blownIntoWindow`). 26.3's splashes, smoke and
-  damp spots aren't here (the splashes are still `StormSplashRenderer`'s). Drawn by `DropRenderer` on the CPU each
-  frame, in GPU mode too, after the drops with the snow texture. Bench: `scripts/bench/snow-flecks.json` (Ice Plains, a
+  cover. A rain drop blown into a window starts a streak (`WindowRain.blownIntoWindow`). Drawn by `DropRenderer` on
+  the CPU each frame, in GPU mode too, after the drops with the snow texture.
+- The rain's splashes are the landings' too, as 26.3's (`Landings.rainHit`, through `Landings.Splashes`): each drop
+  that lands, straight or blown in under cover, smokes on lava or magma, leaves a damp spot on soft ground (below),
+  ripples still water (every drop), splashes on other water, and on anything else splashes by its size (none under
+  0.15, always from 0.4: drizzle patters without splashing). The motes are this line's (`MoteRainSplash`,
+  `MoteWaterRipple`), and the netherrack and magma lava sparks keep their option. `StormSplashRenderer` then makes no
+  particles but the dust's; it still picks where the rain sounds play. With the sheets it makes the splashes as
+  before. Bench: `scripts/bench/snow-flecks.json` (Ice Plains, a
   stone floor and wall, wind east: the weather pass 0.18 ms of CPU with sides, 0.13 without). Bench scene names are
   remembered per world: a new scenario needs its own, or it runs where the old one was.
+- Damp spots (`DampSpots`, 26.3's, tested): a rain drop landing on the `rain_absorbing` tag (grass, dirt, sand, wool,
+  snow...; not water or magma), or blown in under cover onto it, leaves a flat square (`textures/particles/
+  damp_spot.png`) that darkens within 2 ticks and dries over 40 to 110, bigger and darker for bigger drops (2048 at
+  most, 16 more a tick at the default range), on the top of the block as drawn (`getBoundingBox`: a snow layer's
+  collision box has no height). Built on the CPU in GPU mode too (26.3's `GpuMarks` not taken, as the flecks), drawn
+  before the drops with a blend that darkens what is under them (`ZERO, ONE_MINUS_SRC_ALPHA`), so the fog can't fade
+  them: their alpha is faded by the fog range as they are built, as 26.x's shader does. Timer `- Damp Spots`.
 
 ## Wind
 - `runtime/weather` (26.x's package, `port-conform.py`; `IWindBlown`, a mixin's interface 26.x has no file for, is
