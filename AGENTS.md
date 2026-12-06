@@ -63,7 +63,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   the default. An option moved or renamed takes `@MovedFrom` (old name, old category), so a config keeps its value.
   The enums are types of `ModOptions` fields, which a dedicated server reads too: never `@SideOnly`.
 - Grouped as the 26.x line's `Configuration` (26.3): the classes take its group names (`generalOptions`,
-  `soundSystem`, `soundOptions`, `footstepAccents`, `blockEffects`, `waterfallOptions`, `fireflyOptions`,
+  `soundSystem`, `soundOptions`, `footstepAccents`, `blockEffects`, `waterfallOptions`, `flameJetOptions`, `fireflyOptions`,
   `entityEffects`, `particleTweaks`, `weatherOptions` with `storms` and `precipitation`, `fogOptions`, `auroraOptions`
   with `classic` and `cinematic`, `diagnostics`), and the fields its names where it has the same option
   (`weatherOptions.precipitation.gpuDrops`); this line's own keep theirs, beside `speechBubbles`, `commands` and
@@ -292,7 +292,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   sky light, and a roof under the precipitation height; leaves, fences, walls, panes and ladders aren't roofs; the
   inside check, `CeilingCoverage`, takes the same roofs, `Shelter.isRoof`, as 26.x's does).
   `MixinParticle` adds the drift to a marked particle's move; `MixinParticleManager` marks vanilla smoke, large smoke,
-  clouds and poofs; `IWindBlown.blow` marks ours (frost breath, fire-jet flames); both hooks are optional and guarded (`WindFailSafe`, 26.x's: a throw logs once and stops the drift until a restart); steam (`ParticleSteamCloud`, 26.x's `SteamPuff`'s motion: it rises, sways and grows) knows its drag and takes `SceneWind.push` itself. `ParticleDust` overrides
+  clouds and poofs; `IWindBlown.blow` marks ours (frost breath); both hooks are optional and guarded (`WindFailSafe`, 26.x's: a throw logs once and stops the drift until a restart); steam (`ParticleSteamCloud`, 26.x's `SteamPuff`'s motion: it rises, sways and grows) knows its drag and takes `SceneWind.push` itself. `ParticleDust` overrides
   `move`, so it never drifts (cave dust, mostly sheltered anyway).
 - `/dsweather wind [speed 0-300 | direction <degrees|N..NW> | clear]` (`CommandDSWeather`, a client command) holds the
   wind for testing, speed as a percent of a full storm's, as 26.3's does; `/dsweather clear` or disconnecting lets it
@@ -785,6 +785,21 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Drawn by `SteamClouds` at `RenderWorldLastEvent`, not with vanilla's particles: faded puffs can't write depth (each
   hid the ones behind it in blocky patches), and without it the water, drawn after the particles, covered every puff
   in front of it. Bench: `scripts/bench/steam.json` (a vent of nine jets, still and in wind).
+- A cauldron with water in it steams beside lava or magma too (26.3's water cauldron: `SteamJetEffect.isWaterCauldron`,
+  the `steam` effect on `minecraft:cauldron` in `blocks.json`): smaller, slower puffs from its water's surface, as
+  26.x's from a solid source.
+
+## Flame jets
+- From the 26.x line's (`flameJetOptions`: `enableFlameJets`, moved from `blockEffects` with `@MovedFrom`, and
+  `enableLight`): `ParticleFireJet` (26.x's `FlameJetEffect`) emits every other tick tongues of flame
+  (`FlameTongue.create`, the firespouts' flames: hot white-yellow cooling to red, the first of each batch lighting its
+  surroundings through `PointLights` when `enableLight`), sparks now and then (`FlameSpark`), smoke above
+  (`SmokePuff`), flaring up, burning and dying down (`effects/blocks/FlameJetBurn`, tested). One in three over lava
+  throws droplets of molten rock (`LavaDroplet`) and vanilla lava pops instead. The fire sound only for a jet of
+  strength 2 or more. Fewer with the Particles option lowered (half, a fifth). `FireJetEffect` (26.x's
+  `FlameJetProducer`): over lava as deep as the lava, over any other block given the `fire` effect from the top of its
+  box, 2 over a full top and 1 (smaller and lower) otherwise; air above only. Ripe nether wart (`age=3`, 1 in 200)
+  has the effect, as in 26.x; 1.12.2 has no lava cauldron.
 
 ## Mote particles
 - Motes (`client/fx/particle/mote`: water spray and rain splashes, ripples, footprints, fireflies) write each quad

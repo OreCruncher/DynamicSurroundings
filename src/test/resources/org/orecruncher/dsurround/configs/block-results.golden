@@ -2,6 +2,7 @@
 # and each profile; sorted by the block (states) the rule names
 ## mcp.json
 minecraft:bookshelf => chance:750; sounds [dsurround:bookshelf(), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
+minecraft:cauldron =>NO SOUNDS; effects [,type: steam conditions: []; chance:0 SteamJetEffect]
 minecraft:deadbush => chance:200; sounds [dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay && !(biome.isCold || biome.isSnowy)), v:1.0, p:1.0, t:BACKGROUND,dsurround:hiss(weather.isNotRaining && diurnal.isDay && !(biome.isCold || biome.isSnowy)), v:1.0, p:1.0, t:BACKGROUND,dsurround:insectcrawl(weather.isNotRaining && diurnal.isDay && !(biome.isCold || biome.isSnowy)), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:dirt =>NO SOUNDS; effects [type: dust conditions: []; chance:500 DustJetEffect,]
 minecraft:double_plant =>NO SOUNDS; effects [type: firefly conditions: [weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || weather.canWaterFreeze)]; chance:30 FireFlyEffect,]
@@ -11,6 +12,7 @@ minecraft:monster_egg => chance:600; sounds [dsurround:hiss(), v:1.0, p:1.0, t:B
 minecraft:nether_brick => chance:8000; sounds [dsurround:breathing(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:nether_brick_fence => chance:8000; sounds [dsurround:breathing(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:nether_brick_stairs => chance:8000; sounds [dsurround:breathing(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
+minecraft:nether_wart[age=3] =>NO SOUNDS; effects [type: fire conditions: []; chance:200 FireJetEffect,]
 minecraft:packed_ice => chance:10000; sounds [dsurround:ice(), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:red_flower =>NO SOUNDS; effects [type: firefly conditions: [weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || weather.canWaterFreeze)]; chance:30 FireFlyEffect,]
 minecraft:soul_sand => chance:8000; sounds [dsurround:soulsand(), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
@@ -20,6 +22,7 @@ minecraft:waterlily => chance:25; sounds [dsurround:frog(!player.isInside && !we
 minecraft:yellow_flower[type=dandelion] =>NO SOUNDS; effects [type: firefly conditions: [weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || weather.canWaterFreeze)]; chance:30 FireFlyEffect,]
 ## mcp.json + aurorasEverywhere.json
 minecraft:bookshelf => chance:750; sounds [dsurround:bookshelf(), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
+minecraft:cauldron =>NO SOUNDS; effects [,type: steam conditions: []; chance:0 SteamJetEffect]
 minecraft:deadbush => chance:200; sounds [dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay && !(biome.isCold || biome.isSnowy)), v:1.0, p:1.0, t:BACKGROUND,dsurround:hiss(weather.isNotRaining && diurnal.isDay && !(biome.isCold || biome.isSnowy)), v:1.0, p:1.0, t:BACKGROUND,dsurround:insectcrawl(weather.isNotRaining && diurnal.isDay && !(biome.isCold || biome.isSnowy)), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:dirt =>NO SOUNDS; effects [type: dust conditions: []; chance:500 DustJetEffect,]
 minecraft:double_plant =>NO SOUNDS; effects [type: firefly conditions: [weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || weather.canWaterFreeze)]; chance:30 FireFlyEffect,]
@@ -29,6 +32,7 @@ minecraft:monster_egg => chance:600; sounds [dsurround:hiss(), v:1.0, p:1.0, t:B
 minecraft:nether_brick => chance:8000; sounds [dsurround:breathing(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:nether_brick_fence => chance:8000; sounds [dsurround:breathing(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:nether_brick_stairs => chance:8000; sounds [dsurround:breathing(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
+minecraft:nether_wart[age=3] =>NO SOUNDS; effects [type: fire conditions: []; chance:200 FireJetEffect,]
 minecraft:packed_ice => chance:10000; sounds [dsurround:ice(), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:red_flower =>NO SOUNDS; effects [type: firefly conditions: [weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || weather.canWaterFreeze)]; chance:30 FireFlyEffect,]
 minecraft:soul_sand => chance:8000; sounds [dsurround:soulsand(), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
@@ -38,6 +42,7 @@ minecraft:waterlily => chance:25; sounds [dsurround:frog(!player.isInside && !we
 minecraft:yellow_flower[type=dandelion] =>NO SOUNDS; effects [type: firefly conditions: [weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || weather.canWaterFreeze)]; chance:30 FireFlyEffect,]
 ## mcp.json + noDustEffects.json
 minecraft:bookshelf => chance:750; sounds [dsurround:bookshelf(), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
+minecraft:cauldron =>NO SOUNDS; effects [,type: steam conditions: []; chance:0 SteamJetEffect]
 minecraft:deadbush => chance:200; sounds [dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay && !(biome.isCold || biome.isSnowy)), v:1.0, p:1.0, t:BACKGROUND,dsurround:hiss(weather.isNotRaining && diurnal.isDay && !(biome.isCold || biome.isSnowy)), v:1.0, p:1.0, t:BACKGROUND,dsurround:insectcrawl(weather.isNotRaining && diurnal.isDay && !(biome.isCold || biome.isSnowy)), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:dirt =>NO SOUNDS; effects [type: dust conditions: []; chance:500 DustJetEffect,]
 minecraft:double_plant =>NO SOUNDS; effects [type: firefly conditions: [weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || weather.canWaterFreeze)]; chance:30 FireFlyEffect,]
@@ -47,6 +52,7 @@ minecraft:monster_egg => chance:600; sounds [dsurround:hiss(), v:1.0, p:1.0, t:B
 minecraft:nether_brick => chance:8000; sounds [dsurround:breathing(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:nether_brick_fence => chance:8000; sounds [dsurround:breathing(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:nether_brick_stairs => chance:8000; sounds [dsurround:breathing(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
+minecraft:nether_wart[age=3] =>NO SOUNDS; effects [type: fire conditions: []; chance:200 FireJetEffect,]
 minecraft:packed_ice => chance:10000; sounds [dsurround:ice(), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:red_flower =>NO SOUNDS; effects [type: firefly conditions: [weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || weather.canWaterFreeze)]; chance:30 FireFlyEffect,]
 minecraft:soul_sand => chance:8000; sounds [dsurround:soulsand(), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
@@ -56,6 +62,7 @@ minecraft:waterlily => chance:25; sounds [dsurround:frog(!player.isInside && !we
 minecraft:yellow_flower[type=dandelion] =>NO SOUNDS; effects [type: firefly conditions: [weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || weather.canWaterFreeze)]; chance:30 FireFlyEffect,]
 ## mcp.json + noNetherWeather.json
 minecraft:bookshelf => chance:750; sounds [dsurround:bookshelf(), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
+minecraft:cauldron =>NO SOUNDS; effects [,type: steam conditions: []; chance:0 SteamJetEffect]
 minecraft:deadbush => chance:200; sounds [dsurround:rattlesnake(weather.isNotRaining && diurnal.isDay && !(biome.isCold || biome.isSnowy)), v:1.0, p:1.0, t:BACKGROUND,dsurround:hiss(weather.isNotRaining && diurnal.isDay && !(biome.isCold || biome.isSnowy)), v:1.0, p:1.0, t:BACKGROUND,dsurround:insectcrawl(weather.isNotRaining && diurnal.isDay && !(biome.isCold || biome.isSnowy)), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:dirt =>NO SOUNDS; effects [type: dust conditions: []; chance:500 DustJetEffect,]
 minecraft:double_plant =>NO SOUNDS; effects [type: firefly conditions: [weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || weather.canWaterFreeze)]; chance:30 FireFlyEffect,]
@@ -65,6 +72,7 @@ minecraft:monster_egg => chance:600; sounds [dsurround:hiss(), v:1.0, p:1.0, t:B
 minecraft:nether_brick => chance:8000; sounds [dsurround:breathing(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:nether_brick_fence => chance:8000; sounds [dsurround:breathing(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:nether_brick_stairs => chance:8000; sounds [dsurround:breathing(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
+minecraft:nether_wart[age=3] =>NO SOUNDS; effects [type: fire conditions: []; chance:200 FireJetEffect,]
 minecraft:packed_ice => chance:10000; sounds [dsurround:ice(), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:red_flower =>NO SOUNDS; effects [type: firefly conditions: [weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || weather.canWaterFreeze)]; chance:30 FireFlyEffect,]
 minecraft:soul_sand => chance:8000; sounds [dsurround:soulsand(), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS

@@ -58,7 +58,7 @@ effects|Enable Bobbing Rings|BOOLEAN|entityEffects.enableBobbingRings
 effects|Enable Beach Waves|BOOLEAN|blockEffects.enableBeachWaves
 effects|Enable Water Froth|BOOLEAN|waterfallOptions.enableFroth
 effects|Enable Steam|BOOLEAN|blockEffects.steamColumnEnabled
-effects|Enable FireJetEffect Jets|BOOLEAN|blockEffects.enableFlameJets
+effects|Enable FireJetEffect Jets|BOOLEAN|flameJetOptions.enableFlameJets
 effects|Enable Bubbles|BOOLEAN|blockEffects.bubbleColumnEnabled
 effects|Enable DustJetEffect Motes|BOOLEAN|blockEffects.enableDustJets
 effects|Enable FountainJetEffect|BOOLEAN|blockEffects.enableFountainJets

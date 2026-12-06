@@ -223,6 +223,10 @@ block | [minecraft:dirt] | reset null, effect reset null, chance null
   effect | dust |  | chance 500
 block | [minecraft:lava] | reset null, effect reset null, chance null
   effect | fire |  | chance 1800
+block | [minecraft:nether_wart[age=3]] | reset null, effect reset null, chance null
+  effect | fire |  | chance 200
+block | [minecraft:cauldron] | reset null, effect reset null, chance null
+  effect | steam |  | chance 0
 block | [minecraft:water] | reset null, effect reset null, chance null
   effect | bubble |  | chance 1800
   effect | steam |  | chance 0

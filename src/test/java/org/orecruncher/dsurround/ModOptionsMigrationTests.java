@@ -27,6 +27,7 @@ package org.orecruncher.dsurround;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -101,6 +102,15 @@ public class ModOptionsMigrationTests {
 		load("effects", "Special Effect Range", "20", "INTEGER", "effects", "Block Effect Range", "50", "INTEGER");
 		assertEquals(50, ModOptions.blockEffects.blockEffectRange);
 		assertEquals(20, ModOptions.entityEffects.entityEffectRange);
+	}
+
+	@Test
+	public void flameJetsTurnedOffInTheBlockEffectsStayOff() {
+		// Flame jets moved from the block effects to their own group, as the 26.x line's
+		final Configuration config = load("blockeffects", "Enable FireJetEffect Jets", "false", "BOOLEAN");
+		assertFalse(ModOptions.flameJetOptions.enableFlameJets);
+		assertTrue(ModOptions.flameJetOptions.enableLight);
+		assertFalse(config.getCategory(ModOptions.CATEGORY_BLOCK_EFFECTS).containsKey("Enable FireJetEffect Jets"));
 	}
 
 	@Test

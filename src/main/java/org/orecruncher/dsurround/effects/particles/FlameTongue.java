@@ -23,7 +23,7 @@ import org.orecruncher.dsurround.runtime.weather.Shelter;
  * gas is light, so it speeds up as it rises; it flickers, and leans with the wind out in the open. Lit by itself, not
  * the world: fire is as bright at night as by day.
  * <p>
- * In this line only the firespouts' flames ({@link FirespoutFlame}) are these: 1.12.2's flame jets keep their own.
+ * The flame jets' tongues, and the firespouts' ({@link FirespoutFlame}).
  */
 public class FlameTongue extends SoftPuffParticle {
 
@@ -102,6 +102,17 @@ public class FlameTongue extends SoftPuffParticle {
     // Whether it lights its surroundings, and how far
     protected final boolean carriesLight;
     private final float lightRadius;
+
+    /**
+     * A tongue of fire, added to those drawn
+     *
+     * @param scale        its size, 1 for a full jet's
+     * @param carriesLight whether it lights its surroundings
+     */
+    public static void create(World level, double x, double y, double z, double xd, double yd, double zd, float scale,
+                              boolean carriesLight, RandomSource random) {
+        add(new FlameTongue(level, x, y, z, xd, yd, zd, scale, carriesLight, FIRE, random));
+    }
 
     protected FlameTongue(World level, double x, double y, double z, double xd, double yd, double zd, float scale,
                           boolean carriesLight, Palette palette, RandomSource random) {

@@ -71,6 +71,7 @@ public final class ModOptions {
 	public static final String CATEGORY_FOOTSTEPS = "footsteps";
 	public static final String CATEGORY_BLOCK_EFFECTS = "blockeffects";
 	public static final String CATEGORY_WATERFALLS = "waterfalls";
+	public static final String CATEGORY_FLAME_JETS = "flamejets";
 	public static final String CATEGORY_FIREFLIES = "fireflies";
 	public static final String CATEGORY_ENTITY_EFFECTS = "entityeffects";
 	public static final String CATEGORY_PARTICLES = "particles";
@@ -447,13 +448,6 @@ public final class ModOptions {
 		@MovedFrom(category = "effects")
 		public static boolean steamColumnEnabled = true;
 
-		@Option("Enable FireJetEffect Jets")
-		@DefaultValue("true")
-		@LangKey(LANG_EFFECTS + ".Fire")
-		@Comment("Enable FireJetEffect Jets in lava")
-		@MovedFrom(category = "effects")
-		public static boolean enableFlameJets = true;
-
 		@Option("Enable Bubbles")
 		@DefaultValue("true")
 		@LangKey(LANG_EFFECTS + ".Bubble")
@@ -530,6 +524,26 @@ public final class ModOptions {
 		@Comment("Enable/disable rings spreading on still water where waterfalls land, in the rain ripples' style")
 		@MovedFrom(category = "effects")
 		public static boolean enableRings = true;
+	}
+
+	@Category(CATEGORY_FLAME_JETS)
+	@LangKey(ModOptions.PREFIX + ".flamejets")
+	@Comment("Options for flame jets")
+	public static class flameJetOptions {
+
+		@Option("Enable FireJetEffect Jets")
+		@DefaultValue("true")
+		@LangKey(LANG_EFFECTS + ".Fire")
+		@Comment("Enable/disable flame jets over lava and nether wart")
+		@MovedFrom(category = "effects")
+		@MovedFrom(category = "blockeffects")
+		public static boolean enableFlameJets = true;
+
+		@Option("Enable Flame Jet Light")
+		@DefaultValue("true")
+		@LangKey(LANG_EFFECTS + ".FlameJetLight")
+		@Comment("Enable/disable the flicker of flame jets' light on their surroundings (needs shaders; not with a shader pack)")
+		public static boolean enableLight = true;
 	}
 
 	@Category(CATEGORY_FIREFLIES)

@@ -22,6 +22,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/blocks/producers/FlameJetProducer.java @ 4924dfd187
+
 package org.orecruncher.dsurround.client.fx;
 
 import java.util.Random;
@@ -32,13 +34,21 @@ import org.orecruncher.dsurround.client.fx.particle.system.ParticleFireJet;
 import org.orecruncher.dsurround.client.fx.particle.system.ParticleJet;
 import org.orecruncher.lib.chunk.IBlockAccessEx;
 
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockLiquid;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * Starts flame jets ({@link ParticleFireJet}), as the 26.x line's producer: over lava, as strong as the lava is deep;
+ * over any other block the configs give the effect (nether wart), from the top of its shape, stronger over a full block
+ * than a small one. Only with open air above.
+ */
 @SideOnly(Side.CLIENT)
 public class FireJetEffect extends JetEffect {
 
@@ -55,33 +65,32 @@ public class FireJetEffect extends JetEffect {
 	@Override
 	public boolean canTrigger(@Nonnull final IBlockAccessEx provider, @Nonnull final IBlockState state,
 			@Nonnull final BlockPos pos, @Nonnull final Random random) {
-		if (state.getMaterial().isSolid() || state.getMaterial().isLiquid())
-			return provider.isAirBlock(pos.up()) && super.canTrigger(provider, state, pos, random);
-		return false;
+		return provider.isAirBlock(pos.up()) && super.canTrigger(provider, state, pos, random);
 	}
 
 	@Override
 	public void doEffect(@Nonnull final IBlockAccessEx provider, @Nonnull final IBlockState state,
 			@Nonnull final BlockPos pos, @Nonnull final Random random) {
-
-		final Material blockMaterial = state.getMaterial();
 		final int blockCount;
 		final float spawnHeight;
+		final boolean isNonLiquidBlock;
 
-		if (blockMaterial.isSolid()) {
-			blockCount = 2;
-			spawnHeight = pos.getY() + 1.1F;
-		} else if (blockMaterial.isLiquid()) {
-			blockCount = countBlocks(provider, pos, s -> s.getMaterial() == blockMaterial, -1);
-			spawnHeight = BlockLiquid.getLiquidHeight(state, provider, pos);
+		if (state.getMaterial().isLiquid()) {
+			blockCount = countBlocks(provider, pos, s -> s.getMaterial() == Material.LAVA, -1);
+			spawnHeight = BlockLiquid.getLiquidHeight(state, provider, pos) + 0.1F;
+			isNonLiquidBlock = false;
 		} else {
-			// Fail safe - shouldn't get here
-			return;
+			final AxisAlignedBB box = state.getBoundingBox(provider, pos);
+			if (box == Block.NULL_AABB || box.maxY <= 0D)
+				return;
+			spawnHeight = (float) (pos.getY() + box.maxY);
+			isNonLiquidBlock = true;
+			blockCount = state.isSideSolid(provider, pos, EnumFacing.UP) ? 2 : 1;
 		}
 
 		if (blockCount > 0) {
 			final ParticleJet effect = new ParticleFireJet(blockCount, provider.getWorld(), pos.getX() + 0.5D,
-					spawnHeight, pos.getZ() + 0.5D);
+					spawnHeight, pos.getZ() + 0.5D, isNonLiquidBlock);
 			addEffect(pos, effect);
 		}
 	}

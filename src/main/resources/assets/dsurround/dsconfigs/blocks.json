@@ -23,6 +23,30 @@
 		]
 	},
 	{
+		"_comment": "From the 26.x line: ripe nether wart smolders, now and then a small flame jet",
+		"blocks": [
+			"minecraft:nether_wart[age=3]"
+		],
+		"effects": [
+			{
+				"effect": "fire",
+				"chance": 200
+			}
+		]
+	},
+	{
+		"_comment": "From the 26.x line: a cauldron with water in it steams beside lava or magma",
+		"blocks": [
+			"minecraft:cauldron"
+		],
+		"effects": [
+			{
+				"effect": "steam",
+				"chance": 0
+			}
+		]
+	},
+	{
 		"blocks": [
 			"minecraft:water"
 		],

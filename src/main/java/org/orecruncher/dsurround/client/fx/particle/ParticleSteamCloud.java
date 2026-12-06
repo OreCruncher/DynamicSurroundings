@@ -99,7 +99,7 @@ public class ParticleSteamCloud extends Particle {
 	/**
 	 * A puff of steam.
 	 *
-	 * @param small from a small source (lava dripping onto something hot): a smaller, slower puff than a jet's
+	 * @param small from a small source (lava dripping onto something hot, a cauldron): a smaller, slower puff than a jet's from open water
 	 */
 	public ParticleSteamCloud(final World world, final double x, final double y, final double z, final boolean small) {
 		// The constructor without velocity: the one with it adds a random velocity of its own

@@ -81,7 +81,7 @@ public enum BlockEffectType {
 	FIRE_JET("fire", FireJetEffect.class) {
 		@Override
 		public boolean isEnabled() {
-			return ModOptions.blockEffects.enableFlameJets;
+			return ModOptions.flameJetOptions.enableFlameJets;
 		}
 	},
 	BUBBLE_JET("bubble", BubbleJetEffect.class) {

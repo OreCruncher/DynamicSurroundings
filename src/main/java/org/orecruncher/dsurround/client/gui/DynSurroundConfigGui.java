@@ -66,6 +66,7 @@ public class DynSurroundConfigGui extends GuiConfigBase {
 		addConfigCategory(ModOptions.CATEGORY_SCARY_CONTENT);
 		addConfigCategory(ModOptions.CATEGORY_BLOCK_EFFECTS);
 		addConfigCategory(ModOptions.CATEGORY_WATERFALLS);
+		addConfigCategory(ModOptions.CATEGORY_FLAME_JETS);
 		addConfigCategory(ModOptions.CATEGORY_FIREFLIES);
 		addConfigCategory(ModOptions.CATEGORY_ENTITY_EFFECTS);
 		addConfigCategory(ModOptions.CATEGORY_FOOTSTEPS);
