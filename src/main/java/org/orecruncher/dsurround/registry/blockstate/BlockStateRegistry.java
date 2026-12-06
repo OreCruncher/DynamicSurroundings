@@ -70,7 +70,7 @@ public final class BlockStateRegistry extends Registry {
 		this.registry = new Object2ObjectOpenHashMap<>();
 
 		// Wipe out any cached data
-		getBlockStates().forEach(state -> BlockStateUtil.setStateData(state, null));
+		BlockStateUtil.clear();
 		BlockStateUtil.setStateData(Blocks.AIR.getDefaultState(), BlockStateData.DEFAULT);
 	}
 
@@ -90,7 +90,7 @@ public final class BlockStateRegistry extends Registry {
 	protected void complete() {
 		ModBase.log().info("[%s] %d block states processed, %d registry entries", getName(), this.blockStates,
 				this.registry.size());
-		this.registry = null;
+		// Kept for the block states met later that weren't among those processed (resolve)
 	}
 
 	private Stream<IBlockState> getBlockStates() {
@@ -99,6 +99,15 @@ public final class BlockStateRegistry extends Registry {
 			.map(block -> block.getBlockState().getValidStates())
 			.flatMap(Collection::stream);
 		//@formatter:on
+	}
+
+	/**
+	 * A block state the registry didn't process (made after it loaded, or not among its block's valid states, as a
+	 * mod's own IBlockState): worked out from the rules as it is first met, and kept
+	 */
+	@Nonnull
+	public BlockStateData resolve(@Nonnull final IBlockState state) {
+		return get(state);
 	}
 
 	@Nonnull

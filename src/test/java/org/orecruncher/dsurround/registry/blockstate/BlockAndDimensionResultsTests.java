@@ -29,7 +29,7 @@ import java.util.stream.Stream;
 /**
  * What the shipped block and dimension rules give, held in golden files for the config rework (26.3's layout) to
  * give the same: the base game's config ({@code mcp.json}), then that and each profile, applied by the real registries
- * (BlockStateRegistry.init, DimensionRegistry.init; only the game's mixin that keeps a block state's data is passed
+ * (BlockStateRegistry.init, DimensionRegistry.init; only the map that keeps each block state's data is passed
  * over), each block's profile written as the game's dump writes it, each dimension's config as it merged.
  */
 public class BlockAndDimensionResultsTests {
