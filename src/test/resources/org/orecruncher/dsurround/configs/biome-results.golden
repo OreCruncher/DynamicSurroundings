@@ -17,7 +17,8 @@ Biome [Beach/minecraft:beaches] (16):
 + ]
 + comments:
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Beach
++   Beach: the surf on cold and snowy beaches too (the 26.x line's BEACH && !ICY: Forge has no icy)
++   Seagulls
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Birch Forest/minecraft:birch_forest] (27):
@@ -30,6 +31,7 @@ Biome [Birch Forest/minecraft:birch_forest] (27):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -44,6 +46,7 @@ Biome [Birch Forest/minecraft:birch_forest] (27):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -63,6 +66,7 @@ Biome [Birch Forest Hills/minecraft:birch_forest_hills] (28):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -77,6 +81,7 @@ Biome [Birch Forest Hills/minecraft:birch_forest_hills] (28):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -91,10 +96,12 @@ Biome [Cold Beach/minecraft:cold_beach] (26):
 + temp: 0.05 (cool) rain: 0.3 PRECIPITATION AURORA
 + sounds [
 +   dsurround:wind.arctic(), v:1.0, p:1.0, t:BACKGROUND
++   dsurround:beach(), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + comments:
 +   Arctic wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Beach: the surf on cold and snowy beaches too (the 26.x line's BEACH && !ICY: Forge has no icy)
 +   Display aurora
 Biome [Deep Ocean/minecraft:deep_ocean] (24):
 + <OCEAN WATER>
@@ -106,7 +113,7 @@ Biome [Deep Ocean/minecraft:deep_ocean] (24):
 + actors: dsurround:waterspout (chance weather.isRaining() ? 0.06 : 0.01, when !weather.canWaterFreeze())
 + comments:
 +   Ocean background
-+   Deep Ocean explicit set
++   Deep oceans, a mod's too (scripts.json)
 +   > Sound Reset
 +   Waterspouts over open sea: rare in fair weather, more often in a storm; none where the sea freezes
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
@@ -185,6 +192,7 @@ Biome [Extreme Hills+/minecraft:extreme_hills_with_trees] (34):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -199,6 +207,7 @@ Biome [Extreme Hills+/minecraft:extreme_hills_with_trees] (34):
 +   Wind for Mountain
 +   Sparse Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Coyote
 +   Crow
 +   Owl
@@ -216,6 +225,7 @@ Biome [Forest/minecraft:forest] (4):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -230,6 +240,7 @@ Biome [Forest/minecraft:forest] (4):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -249,6 +260,7 @@ Biome [ForestHills/minecraft:forest_hills] (18):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -263,6 +275,7 @@ Biome [ForestHills/minecraft:forest_hills] (18):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -274,7 +287,7 @@ Biome [ForestHills/minecraft:forest_hills] (18):
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [FrozenOcean/minecraft:frozen_ocean] (10):
 + <COLD OCEAN SNOWY WATER>
-+ temp: 0.0 (cool) rain: 0.5 PRECIPITATION AURORA
++ temp: 0.0 (cool) rain: 0.5 PRECIPITATION AURORA FOG fogColor:[r:220,g:219,b:223] fogDensity:0.55
 + sounds [
 +   dsurround:wind.arctic(), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:ocean(), v:1.0, p:1.0, t:BACKGROUND
@@ -282,6 +295,7 @@ Biome [FrozenOcean/minecraft:frozen_ocean] (10):
 + comments:
 +   Arctic wind
 +   Ocean background
++   Frozen ocean fog (the 26.x line's frozen oceans: #DCDBDF at its normal density, lighter than a swamp's)
 +   Display aurora
 Biome [FrozenRiver/minecraft:frozen_river] (11):
 + <COLD RIVER SNOWY WATER>
@@ -307,9 +321,14 @@ Biome [Ice Plains/minecraft:ice_flats] (12):
 +   dsurround:wind.arctic(), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + actors: dsurround:snowspout (chance 0.03, when def.isFairDay())
++ spot sound chance:def.callChance()
++ spot sounds [
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++ ]
 + comments:
 +   Arctic wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
 +   Display aurora
 +   Snowspouts on clear days: whirls of powder snow over snowy plains and frozen lakes
 Biome [Ice Mountains/minecraft:ice_mountains] (13):
@@ -322,12 +341,14 @@ Biome [Ice Mountains/minecraft:ice_mountains] (13):
 + spot sound chance:def.callChance()
 + spot sounds [
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Wind for Mountain
 +   Arctic wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Owl
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
 +   Display aurora
 Biome [Jungle/minecraft:jungle] (21):
 + <DENSE HOT JUNGLE WET>
@@ -357,6 +378,7 @@ Biome [JungleEdge/minecraft:jungle_edge] (23):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 + ]
@@ -364,6 +386,7 @@ Biome [JungleEdge/minecraft:jungle_edge] (23):
 +   Sparse and swampy Jungle (in 1.12.2 a jungle that isn't dense, as the jungle edge)
 +   > Sound Reset
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Woodpecker
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
@@ -492,7 +515,8 @@ Biome [MushroomIslandShore/minecraft:mushroom_island_shore] (15):
 + ]
 + comments:
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Beach
++   Beach: the surf on cold and snowy beaches too (the 26.x line's BEACH && !ICY: Forge has no icy)
++   Seagulls
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Birch Forest M/minecraft:mutated_birch_forest] (155):
 + <DENSE FOREST HILLS RARE>
@@ -504,6 +528,7 @@ Biome [Birch Forest M/minecraft:mutated_birch_forest] (155):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -518,6 +543,7 @@ Biome [Birch Forest M/minecraft:mutated_birch_forest] (155):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -537,6 +563,7 @@ Biome [Birch Forest Hills M/minecraft:mutated_birch_forest_hills] (156):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -551,6 +578,7 @@ Biome [Birch Forest Hills M/minecraft:mutated_birch_forest_hills] (156):
 +   Wind for Mountain
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Coyote
 +   Crow
 +   Owl
@@ -632,6 +660,7 @@ Biome [Flower Forest/minecraft:mutated_forest] (132):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -646,6 +675,7 @@ Biome [Flower Forest/minecraft:mutated_forest] (132):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -665,11 +695,13 @@ Biome [Ice Plains Spikes/minecraft:mutated_ice_flats] (140):
 + spot sound chance:def.callChance()
 + spot sounds [
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Arctic wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Owl
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
 +   Display aurora
 +   Snowspouts on clear days: whirls of powder snow over snowy plains and frozen lakes
 Biome [Jungle M/minecraft:mutated_jungle] (149):
@@ -806,6 +838,7 @@ Biome [Mega Spruce Taiga/minecraft:mutated_redwood_taiga] (160):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -820,6 +853,7 @@ Biome [Mega Spruce Taiga/minecraft:mutated_redwood_taiga] (160):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -839,6 +873,7 @@ Biome [Redwood Taiga Hills M/minecraft:mutated_redwood_taiga_hills] (161):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -853,6 +888,7 @@ Biome [Redwood Taiga Hills M/minecraft:mutated_redwood_taiga_hills] (161):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -864,7 +900,7 @@ Biome [Redwood Taiga Hills M/minecraft:mutated_redwood_taiga_hills] (161):
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Roofed Forest M/minecraft:mutated_roofed_forest] (157):
 + <DENSE FOREST MOUNTAIN RARE SPOOKY>
-+ temp: 0.7 (mild) rain: 0.8 PRECIPITATION groundFog:heavy
++ temp: 0.7 (mild) rain: 0.8 PRECIPITATION FOG fogColor:[r:192,g:216,b:255] fogDensity:0.4 groundFog:heavy
 + sounds [
 +   dsurround:wind(), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:deep_forest(def.isMildDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
@@ -872,6 +908,7 @@ Biome [Roofed Forest M/minecraft:mutated_roofed_forest] (157):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -886,7 +923,9 @@ Biome [Roofed Forest M/minecraft:mutated_roofed_forest] (157):
 +   Wind for Mountain
 +   Deep Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   The 26.x line's heavy ground fog in spooky biomes (roofed forest)
++   The 26.x line's fog in spooky biomes, at its medium density (a swamp's), in the game's own fog color (WorldProvider's 192,216,255, as 26.x leaves it: the default here is the swamp's green). Not Biomes O' Plenty's, which give their own fog
 +   Coyote
 +   Crow
 +   Owl
@@ -898,8 +937,8 @@ Biome [Savanna M/minecraft:mutated_savanna] (163):
 + <DRY HOT MOUNTAIN RARE SAVANNA SPARSE>
 + temp: 1.1 (warm) rain: 0.0
 + sounds [
-+   dsurround:savanna.day(def.hasDayCycle()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
-+   dsurround:savanna.night(def.hasDayCycle()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
@@ -922,8 +961,8 @@ Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
 + <DRY HILLS HOT RARE SAVANNA SPARSE>
 + temp: 1.0 (warm) rain: 0.0
 + sounds [
-+   dsurround:savanna.day(def.hasDayCycle()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
-+   dsurround:savanna.night(def.hasDayCycle()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
@@ -956,6 +995,8 @@ Biome [Swampland M/minecraft:mutated_swampland] (134):
 + spot sounds [
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:blackbird(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:15
++   dsurround:owl.barred(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Wind for Hills/Wasteland
@@ -964,6 +1005,7 @@ Biome [Swampland M/minecraft:mutated_swampland] (134):
 +   Basic Swamp Sounds
 +   Insect buzz
 +   Crow
++   Swamps: red-winged blackbirds by day, the usual call there; barred owls through the night
 +   Wisps over swamps on still nights: they start over water (or Biomes O' Plenty's mud)
 Biome [Taiga M/minecraft:mutated_taiga] (133):
 + <COLD CONIFEROUS FOREST MOUNTAIN RARE>
@@ -975,7 +1017,7 @@ Biome [Taiga M/minecraft:mutated_taiga] (133):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -983,18 +1025,22 @@ Biome [Taiga M/minecraft:mutated_taiga] (133):
 +   dsurround:raptor(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:eagle(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Wind for Mountain
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Coyote
 +   Crow
 +   Owl
 +   Woodpecker
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 Biome [Cold Taiga M/minecraft:mutated_taiga_cold] (158):
 + <COLD CONIFEROUS FOREST MOUNTAIN RARE SNOWY>
@@ -1005,19 +1051,23 @@ Biome [Cold Taiga M/minecraft:mutated_taiga_cold] (158):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Wind for Mountain
 +   Silent forest, in cold woods that no other forest loop covers
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Owl
 +   Woodpecker
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 Biome [Ocean/minecraft:ocean] (0):
 + <OCEAN WATER>
@@ -1071,7 +1121,7 @@ Biome [Mega Taiga/minecraft:redwood_taiga] (32):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -1081,11 +1131,13 @@ Biome [Mega Taiga/minecraft:redwood_taiga] (32):
 +   dsurround:eagle(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -1094,6 +1146,8 @@ Biome [Mega Taiga/minecraft:redwood_taiga] (32):
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Mega Taiga Hills/minecraft:redwood_taiga_hills] (33):
@@ -1106,7 +1160,7 @@ Biome [Mega Taiga Hills/minecraft:redwood_taiga_hills] (33):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -1116,11 +1170,13 @@ Biome [Mega Taiga Hills/minecraft:redwood_taiga_hills] (33):
 +   dsurround:eagle(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -1129,6 +1185,8 @@ Biome [Mega Taiga Hills/minecraft:redwood_taiga_hills] (33):
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [River/minecraft:river] (7):
@@ -1149,7 +1207,7 @@ Biome [River/minecraft:river] (7):
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Roofed Forest/minecraft:roofed_forest] (29):
 + <DENSE FOREST SPOOKY>
-+ temp: 0.7 (mild) rain: 0.8 PRECIPITATION groundFog:heavy
++ temp: 0.7 (mild) rain: 0.8 PRECIPITATION FOG fogColor:[r:192,g:216,b:255] fogDensity:0.4 groundFog:heavy
 + sounds [
 +   dsurround:deep_forest(def.isMildDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
 +   dsurround:deep_crickets(def.isMildDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
@@ -1157,6 +1215,7 @@ Biome [Roofed Forest/minecraft:roofed_forest] (29):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -1171,7 +1230,9 @@ Biome [Roofed Forest/minecraft:roofed_forest] (29):
 + comments:
 +   Deep Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   The 26.x line's heavy ground fog in spooky biomes (roofed forest)
++   The 26.x line's fog in spooky biomes, at its medium density (a swamp's), in the game's own fog color (WorldProvider's 192,216,255, as 26.x leaves it: the default here is the swamp's green). Not Biomes O' Plenty's, which give their own fog
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -1185,8 +1246,8 @@ Biome [Savanna/minecraft:savanna] (35):
 + <HOT PLAINS SAVANNA SPARSE>
 + temp: 1.2 (warm) rain: 0.0
 + sounds [
-+   dsurround:savanna.day(def.hasDayCycle()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
-+   dsurround:savanna.night(def.hasDayCycle()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
@@ -1214,8 +1275,8 @@ Biome [Savanna Plateau/minecraft:savanna_rock] (36):
 + <HOT PLAINS RARE SAVANNA SPARSE>
 + temp: 1.0 (warm) rain: 0.0
 + sounds [
-+   dsurround:savanna.day(def.hasDayCycle()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
-+   dsurround:savanna.night(def.hasDayCycle()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
@@ -1285,7 +1346,8 @@ Biome [Stone Beach/minecraft:stone_beach] (25):
 + ]
 + comments:
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Beach
++   Beach: the surf on cold and snowy beaches too (the 26.x line's BEACH && !ICY: Forge has no icy)
++   Seagulls
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Swampland/minecraft:swampland] (6):
@@ -1301,6 +1363,8 @@ Biome [Swampland/minecraft:swampland] (6):
 +   dsurround:crocodile(), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:blackbird(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:15
++   dsurround:owl.barred(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
@@ -1309,6 +1373,7 @@ Biome [Swampland/minecraft:swampland] (6):
 +   Crocodiles
 +   Insect buzz
 +   Crow
++   Swamps: red-winged blackbirds by day, the usual call there; barred owls through the night
 +   Wisps over swamps on still nights: they start over water (or Biomes O' Plenty's mud)
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Taiga/minecraft:taiga] (5):
@@ -1321,7 +1386,7 @@ Biome [Taiga/minecraft:taiga] (5):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -1331,11 +1396,13 @@ Biome [Taiga/minecraft:taiga] (5):
 +   dsurround:eagle(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -1344,6 +1411,8 @@ Biome [Taiga/minecraft:taiga] (5):
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Cold Taiga/minecraft:taiga_cold] (30):
@@ -1355,20 +1424,24 @@ Biome [Cold Taiga/minecraft:taiga_cold] (30):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Silent forest, in cold woods that no other forest loop covers
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Owl
 +   Woodpecker
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Cold Taiga Hills/minecraft:taiga_cold_hills] (31):
@@ -1380,20 +1453,24 @@ Biome [Cold Taiga Hills/minecraft:taiga_cold_hills] (31):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Silent forest, in cold woods that no other forest loop covers
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Owl
 +   Woodpecker
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [TaigaHills/minecraft:taiga_hills] (19):
@@ -1406,7 +1483,7 @@ Biome [TaigaHills/minecraft:taiga_hills] (19):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -1416,11 +1493,13 @@ Biome [TaigaHills/minecraft:taiga_hills] (19):
 +   dsurround:eagle(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -1429,6 +1508,8 @@ Biome [TaigaHills/minecraft:taiga_hills] (19):
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [The Void/minecraft:void] (127):
@@ -1450,8 +1531,8 @@ Biome [The Void/minecraft:void] (127):
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Underground/dsurround:fake_underground] (-201):
 + sounds [
-+   dsurround:underground(player.isInside && player.Y < 33 && player.Y >= 16), v:1.0, p:1.0, t:BACKGROUND
-+   dsurround:underground.deep(player.isInside && player.Y < 16), v:1.0, p:1.0, t:BACKGROUND
++   dsurround:underground(player.isInside && player.Y < 37), v:1.0 x math.sqrt(lib.smoothStep(12, 20, player.Y) * (1 - lib.smoothStep(29, 37, player.Y))), p:1.0, t:BACKGROUND
++   dsurround:underground.deep(player.isInside && player.Y < 20), v:1.0 x math.sqrt(1 - lib.smoothStep(12, 20, player.Y)), p:1.0, t:BACKGROUND
 + ]
 + spot sound chance:250
 + spot sounds [
@@ -1460,7 +1541,7 @@ Biome [Underground/dsurround:fake_underground] (-201):
 +   dsurround:monstergrowl(def.isScaryNight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
-+   Underground explicit set
++   Underground explicit set: the cave loop fades in from Y 37 to 29 (only quiet above it, down from sea level), and the deep underground crosses in from Y 20 to 12, as the 26.x line's does around Y 0
 Biome [Player/dsurround:fake_player] (-202):
 + sounds [
 +   dsurround:heartbeat(player.isHurt && !player.isDead && global.allowScary), v:1.0, p:1.0, t:PERIODIC
@@ -1532,7 +1613,8 @@ Biome [Beach/minecraft:beaches] (16):
 + ]
 + comments:
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Beach
++   Beach: the surf on cold and snowy beaches too (the 26.x line's BEACH && !ICY: Forge has no icy)
++   Seagulls
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Always display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
@@ -1546,6 +1628,7 @@ Biome [Birch Forest/minecraft:birch_forest] (27):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -1560,6 +1643,7 @@ Biome [Birch Forest/minecraft:birch_forest] (27):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -1580,6 +1664,7 @@ Biome [Birch Forest Hills/minecraft:birch_forest_hills] (28):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -1594,6 +1679,7 @@ Biome [Birch Forest Hills/minecraft:birch_forest_hills] (28):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -1609,10 +1695,12 @@ Biome [Cold Beach/minecraft:cold_beach] (26):
 + temp: 0.05 (cool) rain: 0.3 PRECIPITATION AURORA
 + sounds [
 +   dsurround:wind.arctic(), v:1.0, p:1.0, t:BACKGROUND
++   dsurround:beach(), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + comments:
 +   Arctic wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Beach: the surf on cold and snowy beaches too (the 26.x line's BEACH && !ICY: Forge has no icy)
 +   Display aurora
 +   Always display aurora
 Biome [Deep Ocean/minecraft:deep_ocean] (24):
@@ -1625,7 +1713,7 @@ Biome [Deep Ocean/minecraft:deep_ocean] (24):
 + actors: dsurround:waterspout (chance weather.isRaining() ? 0.06 : 0.01, when !weather.canWaterFreeze())
 + comments:
 +   Ocean background
-+   Deep Ocean explicit set
++   Deep oceans, a mod's too (scripts.json)
 +   > Sound Reset
 +   Waterspouts over open sea: rare in fair weather, more often in a storm; none where the sea freezes
 +   Always display aurora
@@ -1708,6 +1796,7 @@ Biome [Extreme Hills+/minecraft:extreme_hills_with_trees] (34):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -1722,6 +1811,7 @@ Biome [Extreme Hills+/minecraft:extreme_hills_with_trees] (34):
 +   Wind for Mountain
 +   Sparse Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Coyote
 +   Crow
 +   Owl
@@ -1740,6 +1830,7 @@ Biome [Forest/minecraft:forest] (4):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -1754,6 +1845,7 @@ Biome [Forest/minecraft:forest] (4):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -1774,6 +1866,7 @@ Biome [ForestHills/minecraft:forest_hills] (18):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -1788,6 +1881,7 @@ Biome [ForestHills/minecraft:forest_hills] (18):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -1800,7 +1894,7 @@ Biome [ForestHills/minecraft:forest_hills] (18):
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [FrozenOcean/minecraft:frozen_ocean] (10):
 + <COLD OCEAN SNOWY WATER>
-+ temp: 0.0 (cool) rain: 0.5 PRECIPITATION AURORA
++ temp: 0.0 (cool) rain: 0.5 PRECIPITATION AURORA FOG fogColor:[r:220,g:219,b:223] fogDensity:0.55
 + sounds [
 +   dsurround:wind.arctic(), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:ocean(), v:1.0, p:1.0, t:BACKGROUND
@@ -1808,6 +1902,7 @@ Biome [FrozenOcean/minecraft:frozen_ocean] (10):
 + comments:
 +   Arctic wind
 +   Ocean background
++   Frozen ocean fog (the 26.x line's frozen oceans: #DCDBDF at its normal density, lighter than a swamp's)
 +   Display aurora
 +   Always display aurora
 Biome [FrozenRiver/minecraft:frozen_river] (11):
@@ -1836,9 +1931,14 @@ Biome [Ice Plains/minecraft:ice_flats] (12):
 +   dsurround:wind.arctic(), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + actors: dsurround:snowspout (chance 0.03, when def.isFairDay())
++ spot sound chance:def.callChance()
++ spot sounds [
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++ ]
 + comments:
 +   Arctic wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
 +   Display aurora
 +   Snowspouts on clear days: whirls of powder snow over snowy plains and frozen lakes
 +   Always display aurora
@@ -1852,12 +1952,14 @@ Biome [Ice Mountains/minecraft:ice_mountains] (13):
 + spot sound chance:def.callChance()
 + spot sounds [
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Wind for Mountain
 +   Arctic wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Owl
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
 +   Display aurora
 +   Always display aurora
 Biome [Jungle/minecraft:jungle] (21):
@@ -1889,6 +1991,7 @@ Biome [JungleEdge/minecraft:jungle_edge] (23):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 + ]
@@ -1896,6 +1999,7 @@ Biome [JungleEdge/minecraft:jungle_edge] (23):
 +   Sparse and swampy Jungle (in 1.12.2 a jungle that isn't dense, as the jungle edge)
 +   > Sound Reset
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Woodpecker
 +   Always display aurora
@@ -2030,7 +2134,8 @@ Biome [MushroomIslandShore/minecraft:mushroom_island_shore] (15):
 + ]
 + comments:
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Beach
++   Beach: the surf on cold and snowy beaches too (the 26.x line's BEACH && !ICY: Forge has no icy)
++   Seagulls
 +   Always display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Birch Forest M/minecraft:mutated_birch_forest] (155):
@@ -2043,6 +2148,7 @@ Biome [Birch Forest M/minecraft:mutated_birch_forest] (155):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -2057,6 +2163,7 @@ Biome [Birch Forest M/minecraft:mutated_birch_forest] (155):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -2077,6 +2184,7 @@ Biome [Birch Forest Hills M/minecraft:mutated_birch_forest_hills] (156):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -2091,6 +2199,7 @@ Biome [Birch Forest Hills M/minecraft:mutated_birch_forest_hills] (156):
 +   Wind for Mountain
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Coyote
 +   Crow
 +   Owl
@@ -2176,6 +2285,7 @@ Biome [Flower Forest/minecraft:mutated_forest] (132):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -2190,6 +2300,7 @@ Biome [Flower Forest/minecraft:mutated_forest] (132):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -2210,11 +2321,13 @@ Biome [Ice Plains Spikes/minecraft:mutated_ice_flats] (140):
 + spot sound chance:def.callChance()
 + spot sounds [
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Arctic wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Owl
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
 +   Display aurora
 +   Snowspouts on clear days: whirls of powder snow over snowy plains and frozen lakes
 +   Always display aurora
@@ -2358,6 +2471,7 @@ Biome [Mega Spruce Taiga/minecraft:mutated_redwood_taiga] (160):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -2372,6 +2486,7 @@ Biome [Mega Spruce Taiga/minecraft:mutated_redwood_taiga] (160):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -2392,6 +2507,7 @@ Biome [Redwood Taiga Hills M/minecraft:mutated_redwood_taiga_hills] (161):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -2406,6 +2522,7 @@ Biome [Redwood Taiga Hills M/minecraft:mutated_redwood_taiga_hills] (161):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -2418,7 +2535,7 @@ Biome [Redwood Taiga Hills M/minecraft:mutated_redwood_taiga_hills] (161):
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Roofed Forest M/minecraft:mutated_roofed_forest] (157):
 + <DENSE FOREST MOUNTAIN RARE SPOOKY>
-+ temp: 0.7 (mild) rain: 0.8 PRECIPITATION AURORA groundFog:heavy
++ temp: 0.7 (mild) rain: 0.8 PRECIPITATION AURORA FOG fogColor:[r:192,g:216,b:255] fogDensity:0.4 groundFog:heavy
 + sounds [
 +   dsurround:wind(), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:deep_forest(def.isMildDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
@@ -2426,6 +2543,7 @@ Biome [Roofed Forest M/minecraft:mutated_roofed_forest] (157):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -2440,7 +2558,9 @@ Biome [Roofed Forest M/minecraft:mutated_roofed_forest] (157):
 +   Wind for Mountain
 +   Deep Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   The 26.x line's heavy ground fog in spooky biomes (roofed forest)
++   The 26.x line's fog in spooky biomes, at its medium density (a swamp's), in the game's own fog color (WorldProvider's 192,216,255, as 26.x leaves it: the default here is the swamp's green). Not Biomes O' Plenty's, which give their own fog
 +   Coyote
 +   Crow
 +   Owl
@@ -2453,8 +2573,8 @@ Biome [Savanna M/minecraft:mutated_savanna] (163):
 + <DRY HOT MOUNTAIN RARE SAVANNA SPARSE>
 + temp: 1.1 (warm) rain: 0.0 AURORA
 + sounds [
-+   dsurround:savanna.day(def.hasDayCycle()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
-+   dsurround:savanna.night(def.hasDayCycle()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
@@ -2478,8 +2598,8 @@ Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
 + <DRY HILLS HOT RARE SAVANNA SPARSE>
 + temp: 1.0 (warm) rain: 0.0 AURORA
 + sounds [
-+   dsurround:savanna.day(def.hasDayCycle()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
-+   dsurround:savanna.night(def.hasDayCycle()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
@@ -2513,6 +2633,8 @@ Biome [Swampland M/minecraft:mutated_swampland] (134):
 + spot sounds [
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:blackbird(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:15
++   dsurround:owl.barred(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Wind for Hills/Wasteland
@@ -2521,6 +2643,7 @@ Biome [Swampland M/minecraft:mutated_swampland] (134):
 +   Basic Swamp Sounds
 +   Insect buzz
 +   Crow
++   Swamps: red-winged blackbirds by day, the usual call there; barred owls through the night
 +   Wisps over swamps on still nights: they start over water (or Biomes O' Plenty's mud)
 +   Always display aurora
 Biome [Taiga M/minecraft:mutated_taiga] (133):
@@ -2533,7 +2656,7 @@ Biome [Taiga M/minecraft:mutated_taiga] (133):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -2541,18 +2664,22 @@ Biome [Taiga M/minecraft:mutated_taiga] (133):
 +   dsurround:raptor(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:eagle(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Wind for Mountain
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Coyote
 +   Crow
 +   Owl
 +   Woodpecker
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Always display aurora
 Biome [Cold Taiga M/minecraft:mutated_taiga_cold] (158):
@@ -2564,19 +2691,23 @@ Biome [Cold Taiga M/minecraft:mutated_taiga_cold] (158):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Wind for Mountain
 +   Silent forest, in cold woods that no other forest loop covers
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Owl
 +   Woodpecker
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Always display aurora
 Biome [Ocean/minecraft:ocean] (0):
@@ -2633,7 +2764,7 @@ Biome [Mega Taiga/minecraft:redwood_taiga] (32):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -2643,11 +2774,13 @@ Biome [Mega Taiga/minecraft:redwood_taiga] (32):
 +   dsurround:eagle(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -2656,6 +2789,8 @@ Biome [Mega Taiga/minecraft:redwood_taiga] (32):
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Always display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
@@ -2669,7 +2804,7 @@ Biome [Mega Taiga Hills/minecraft:redwood_taiga_hills] (33):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -2679,11 +2814,13 @@ Biome [Mega Taiga Hills/minecraft:redwood_taiga_hills] (33):
 +   dsurround:eagle(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -2692,6 +2829,8 @@ Biome [Mega Taiga Hills/minecraft:redwood_taiga_hills] (33):
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Always display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
@@ -2714,7 +2853,7 @@ Biome [River/minecraft:river] (7):
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Roofed Forest/minecraft:roofed_forest] (29):
 + <DENSE FOREST SPOOKY>
-+ temp: 0.7 (mild) rain: 0.8 PRECIPITATION AURORA groundFog:heavy
++ temp: 0.7 (mild) rain: 0.8 PRECIPITATION AURORA FOG fogColor:[r:192,g:216,b:255] fogDensity:0.4 groundFog:heavy
 + sounds [
 +   dsurround:deep_forest(def.isMildDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
 +   dsurround:deep_crickets(def.isMildDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
@@ -2722,6 +2861,7 @@ Biome [Roofed Forest/minecraft:roofed_forest] (29):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -2736,7 +2876,9 @@ Biome [Roofed Forest/minecraft:roofed_forest] (29):
 + comments:
 +   Deep Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   The 26.x line's heavy ground fog in spooky biomes (roofed forest)
++   The 26.x line's fog in spooky biomes, at its medium density (a swamp's), in the game's own fog color (WorldProvider's 192,216,255, as 26.x leaves it: the default here is the swamp's green). Not Biomes O' Plenty's, which give their own fog
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -2751,8 +2893,8 @@ Biome [Savanna/minecraft:savanna] (35):
 + <HOT PLAINS SAVANNA SPARSE>
 + temp: 1.2 (warm) rain: 0.0 AURORA
 + sounds [
-+   dsurround:savanna.day(def.hasDayCycle()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
-+   dsurround:savanna.night(def.hasDayCycle()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
@@ -2781,8 +2923,8 @@ Biome [Savanna Plateau/minecraft:savanna_rock] (36):
 + <HOT PLAINS RARE SAVANNA SPARSE>
 + temp: 1.0 (warm) rain: 0.0 AURORA
 + sounds [
-+   dsurround:savanna.day(def.hasDayCycle()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
-+   dsurround:savanna.night(def.hasDayCycle()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
@@ -2855,7 +2997,8 @@ Biome [Stone Beach/minecraft:stone_beach] (25):
 + ]
 + comments:
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Beach
++   Beach: the surf on cold and snowy beaches too (the 26.x line's BEACH && !ICY: Forge has no icy)
++   Seagulls
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Always display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
@@ -2872,6 +3015,8 @@ Biome [Swampland/minecraft:swampland] (6):
 +   dsurround:crocodile(), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:blackbird(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:15
++   dsurround:owl.barred(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
@@ -2880,6 +3025,7 @@ Biome [Swampland/minecraft:swampland] (6):
 +   Crocodiles
 +   Insect buzz
 +   Crow
++   Swamps: red-winged blackbirds by day, the usual call there; barred owls through the night
 +   Wisps over swamps on still nights: they start over water (or Biomes O' Plenty's mud)
 +   Always display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
@@ -2893,7 +3039,7 @@ Biome [Taiga/minecraft:taiga] (5):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -2903,11 +3049,13 @@ Biome [Taiga/minecraft:taiga] (5):
 +   dsurround:eagle(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -2916,6 +3064,8 @@ Biome [Taiga/minecraft:taiga] (5):
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Always display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
@@ -2928,20 +3078,24 @@ Biome [Cold Taiga/minecraft:taiga_cold] (30):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Silent forest, in cold woods that no other forest loop covers
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Owl
 +   Woodpecker
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Always display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
@@ -2954,20 +3108,24 @@ Biome [Cold Taiga Hills/minecraft:taiga_cold_hills] (31):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Silent forest, in cold woods that no other forest loop covers
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Owl
 +   Woodpecker
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Always display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
@@ -2981,7 +3139,7 @@ Biome [TaigaHills/minecraft:taiga_hills] (19):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -2991,11 +3149,13 @@ Biome [TaigaHills/minecraft:taiga_hills] (19):
 +   dsurround:eagle(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -3004,6 +3164,8 @@ Biome [TaigaHills/minecraft:taiga_hills] (19):
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Always display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
@@ -3027,8 +3189,8 @@ Biome [The Void/minecraft:void] (127):
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Underground/dsurround:fake_underground] (-201): AURORA
 + sounds [
-+   dsurround:underground(player.isInside && player.Y < 33 && player.Y >= 16), v:1.0, p:1.0, t:BACKGROUND
-+   dsurround:underground.deep(player.isInside && player.Y < 16), v:1.0, p:1.0, t:BACKGROUND
++   dsurround:underground(player.isInside && player.Y < 37), v:1.0 x math.sqrt(lib.smoothStep(12, 20, player.Y) * (1 - lib.smoothStep(29, 37, player.Y))), p:1.0, t:BACKGROUND
++   dsurround:underground.deep(player.isInside && player.Y < 20), v:1.0 x math.sqrt(1 - lib.smoothStep(12, 20, player.Y)), p:1.0, t:BACKGROUND
 + ]
 + spot sound chance:250
 + spot sounds [
@@ -3037,7 +3199,7 @@ Biome [Underground/dsurround:fake_underground] (-201): AURORA
 +   dsurround:monstergrowl(def.isScaryNight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
-+   Underground explicit set
++   Underground explicit set: the cave loop fades in from Y 37 to 29 (only quiet above it, down from sea level), and the deep underground crosses in from Y 20 to 12, as the 26.x line's does around Y 0
 +   Always display aurora
 Biome [Player/dsurround:fake_player] (-202): AURORA
 + sounds [
@@ -3121,7 +3283,8 @@ Biome [Beach/minecraft:beaches] (16):
 + ]
 + comments:
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Beach
++   Beach: the surf on cold and snowy beaches too (the 26.x line's BEACH && !ICY: Forge has no icy)
++   Seagulls
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Turns off dust effects for all biomes
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
@@ -3135,6 +3298,7 @@ Biome [Birch Forest/minecraft:birch_forest] (27):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -3149,6 +3313,7 @@ Biome [Birch Forest/minecraft:birch_forest] (27):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -3169,6 +3334,7 @@ Biome [Birch Forest Hills/minecraft:birch_forest_hills] (28):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -3183,6 +3349,7 @@ Biome [Birch Forest Hills/minecraft:birch_forest_hills] (28):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -3198,10 +3365,12 @@ Biome [Cold Beach/minecraft:cold_beach] (26):
 + temp: 0.05 (cool) rain: 0.3 PRECIPITATION AURORA
 + sounds [
 +   dsurround:wind.arctic(), v:1.0, p:1.0, t:BACKGROUND
++   dsurround:beach(), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + comments:
 +   Arctic wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Beach: the surf on cold and snowy beaches too (the 26.x line's BEACH && !ICY: Forge has no icy)
 +   Display aurora
 +   Turns off dust effects for all biomes
 Biome [Deep Ocean/minecraft:deep_ocean] (24):
@@ -3214,7 +3383,7 @@ Biome [Deep Ocean/minecraft:deep_ocean] (24):
 + actors: dsurround:waterspout (chance weather.isRaining() ? 0.06 : 0.01, when !weather.canWaterFreeze())
 + comments:
 +   Ocean background
-+   Deep Ocean explicit set
++   Deep oceans, a mod's too (scripts.json)
 +   > Sound Reset
 +   Waterspouts over open sea: rare in fair weather, more often in a storm; none where the sea freezes
 +   Turns off dust effects for all biomes
@@ -3297,6 +3466,7 @@ Biome [Extreme Hills+/minecraft:extreme_hills_with_trees] (34):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -3311,6 +3481,7 @@ Biome [Extreme Hills+/minecraft:extreme_hills_with_trees] (34):
 +   Wind for Mountain
 +   Sparse Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Coyote
 +   Crow
 +   Owl
@@ -3329,6 +3500,7 @@ Biome [Forest/minecraft:forest] (4):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -3343,6 +3515,7 @@ Biome [Forest/minecraft:forest] (4):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -3363,6 +3536,7 @@ Biome [ForestHills/minecraft:forest_hills] (18):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -3377,6 +3551,7 @@ Biome [ForestHills/minecraft:forest_hills] (18):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -3389,7 +3564,7 @@ Biome [ForestHills/minecraft:forest_hills] (18):
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [FrozenOcean/minecraft:frozen_ocean] (10):
 + <COLD OCEAN SNOWY WATER>
-+ temp: 0.0 (cool) rain: 0.5 PRECIPITATION AURORA
++ temp: 0.0 (cool) rain: 0.5 PRECIPITATION AURORA FOG fogColor:[r:220,g:219,b:223] fogDensity:0.55
 + sounds [
 +   dsurround:wind.arctic(), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:ocean(), v:1.0, p:1.0, t:BACKGROUND
@@ -3397,6 +3572,7 @@ Biome [FrozenOcean/minecraft:frozen_ocean] (10):
 + comments:
 +   Arctic wind
 +   Ocean background
++   Frozen ocean fog (the 26.x line's frozen oceans: #DCDBDF at its normal density, lighter than a swamp's)
 +   Display aurora
 +   Turns off dust effects for all biomes
 Biome [FrozenRiver/minecraft:frozen_river] (11):
@@ -3425,9 +3601,14 @@ Biome [Ice Plains/minecraft:ice_flats] (12):
 +   dsurround:wind.arctic(), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + actors: dsurround:snowspout (chance 0.03, when def.isFairDay())
++ spot sound chance:def.callChance()
++ spot sounds [
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++ ]
 + comments:
 +   Arctic wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
 +   Display aurora
 +   Snowspouts on clear days: whirls of powder snow over snowy plains and frozen lakes
 +   Turns off dust effects for all biomes
@@ -3441,12 +3622,14 @@ Biome [Ice Mountains/minecraft:ice_mountains] (13):
 + spot sound chance:def.callChance()
 + spot sounds [
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Wind for Mountain
 +   Arctic wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Owl
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
 +   Display aurora
 +   Turns off dust effects for all biomes
 Biome [Jungle/minecraft:jungle] (21):
@@ -3478,6 +3661,7 @@ Biome [JungleEdge/minecraft:jungle_edge] (23):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 + ]
@@ -3485,6 +3669,7 @@ Biome [JungleEdge/minecraft:jungle_edge] (23):
 +   Sparse and swampy Jungle (in 1.12.2 a jungle that isn't dense, as the jungle edge)
 +   > Sound Reset
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Woodpecker
 +   Turns off dust effects for all biomes
@@ -3619,7 +3804,8 @@ Biome [MushroomIslandShore/minecraft:mushroom_island_shore] (15):
 + ]
 + comments:
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Beach
++   Beach: the surf on cold and snowy beaches too (the 26.x line's BEACH && !ICY: Forge has no icy)
++   Seagulls
 +   Turns off dust effects for all biomes
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Birch Forest M/minecraft:mutated_birch_forest] (155):
@@ -3632,6 +3818,7 @@ Biome [Birch Forest M/minecraft:mutated_birch_forest] (155):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -3646,6 +3833,7 @@ Biome [Birch Forest M/minecraft:mutated_birch_forest] (155):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -3666,6 +3854,7 @@ Biome [Birch Forest Hills M/minecraft:mutated_birch_forest_hills] (156):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -3680,6 +3869,7 @@ Biome [Birch Forest Hills M/minecraft:mutated_birch_forest_hills] (156):
 +   Wind for Mountain
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Coyote
 +   Crow
 +   Owl
@@ -3765,6 +3955,7 @@ Biome [Flower Forest/minecraft:mutated_forest] (132):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -3779,6 +3970,7 @@ Biome [Flower Forest/minecraft:mutated_forest] (132):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -3799,11 +3991,13 @@ Biome [Ice Plains Spikes/minecraft:mutated_ice_flats] (140):
 + spot sound chance:def.callChance()
 + spot sounds [
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Arctic wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Owl
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
 +   Display aurora
 +   Snowspouts on clear days: whirls of powder snow over snowy plains and frozen lakes
 +   Turns off dust effects for all biomes
@@ -3947,6 +4141,7 @@ Biome [Mega Spruce Taiga/minecraft:mutated_redwood_taiga] (160):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -3961,6 +4156,7 @@ Biome [Mega Spruce Taiga/minecraft:mutated_redwood_taiga] (160):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -3981,6 +4177,7 @@ Biome [Redwood Taiga Hills M/minecraft:mutated_redwood_taiga_hills] (161):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -3995,6 +4192,7 @@ Biome [Redwood Taiga Hills M/minecraft:mutated_redwood_taiga_hills] (161):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -4007,7 +4205,7 @@ Biome [Redwood Taiga Hills M/minecraft:mutated_redwood_taiga_hills] (161):
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Roofed Forest M/minecraft:mutated_roofed_forest] (157):
 + <DENSE FOREST MOUNTAIN RARE SPOOKY>
-+ temp: 0.7 (mild) rain: 0.8 PRECIPITATION groundFog:heavy
++ temp: 0.7 (mild) rain: 0.8 PRECIPITATION FOG fogColor:[r:192,g:216,b:255] fogDensity:0.4 groundFog:heavy
 + sounds [
 +   dsurround:wind(), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:deep_forest(def.isMildDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
@@ -4015,6 +4213,7 @@ Biome [Roofed Forest M/minecraft:mutated_roofed_forest] (157):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -4029,7 +4228,9 @@ Biome [Roofed Forest M/minecraft:mutated_roofed_forest] (157):
 +   Wind for Mountain
 +   Deep Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   The 26.x line's heavy ground fog in spooky biomes (roofed forest)
++   The 26.x line's fog in spooky biomes, at its medium density (a swamp's), in the game's own fog color (WorldProvider's 192,216,255, as 26.x leaves it: the default here is the swamp's green). Not Biomes O' Plenty's, which give their own fog
 +   Coyote
 +   Crow
 +   Owl
@@ -4042,8 +4243,8 @@ Biome [Savanna M/minecraft:mutated_savanna] (163):
 + <DRY HOT MOUNTAIN RARE SAVANNA SPARSE>
 + temp: 1.1 (warm) rain: 0.0
 + sounds [
-+   dsurround:savanna.day(def.hasDayCycle()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
-+   dsurround:savanna.night(def.hasDayCycle()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
@@ -4067,8 +4268,8 @@ Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
 + <DRY HILLS HOT RARE SAVANNA SPARSE>
 + temp: 1.0 (warm) rain: 0.0
 + sounds [
-+   dsurround:savanna.day(def.hasDayCycle()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
-+   dsurround:savanna.night(def.hasDayCycle()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
@@ -4102,6 +4303,8 @@ Biome [Swampland M/minecraft:mutated_swampland] (134):
 + spot sounds [
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:blackbird(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:15
++   dsurround:owl.barred(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Wind for Hills/Wasteland
@@ -4110,6 +4313,7 @@ Biome [Swampland M/minecraft:mutated_swampland] (134):
 +   Basic Swamp Sounds
 +   Insect buzz
 +   Crow
++   Swamps: red-winged blackbirds by day, the usual call there; barred owls through the night
 +   Wisps over swamps on still nights: they start over water (or Biomes O' Plenty's mud)
 +   Turns off dust effects for all biomes
 Biome [Taiga M/minecraft:mutated_taiga] (133):
@@ -4122,7 +4326,7 @@ Biome [Taiga M/minecraft:mutated_taiga] (133):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -4130,18 +4334,22 @@ Biome [Taiga M/minecraft:mutated_taiga] (133):
 +   dsurround:raptor(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:eagle(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Wind for Mountain
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Coyote
 +   Crow
 +   Owl
 +   Woodpecker
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Turns off dust effects for all biomes
 Biome [Cold Taiga M/minecraft:mutated_taiga_cold] (158):
@@ -4153,19 +4361,23 @@ Biome [Cold Taiga M/minecraft:mutated_taiga_cold] (158):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Wind for Mountain
 +   Silent forest, in cold woods that no other forest loop covers
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Owl
 +   Woodpecker
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Turns off dust effects for all biomes
 Biome [Ocean/minecraft:ocean] (0):
@@ -4222,7 +4434,7 @@ Biome [Mega Taiga/minecraft:redwood_taiga] (32):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -4232,11 +4444,13 @@ Biome [Mega Taiga/minecraft:redwood_taiga] (32):
 +   dsurround:eagle(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -4245,6 +4459,8 @@ Biome [Mega Taiga/minecraft:redwood_taiga] (32):
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Turns off dust effects for all biomes
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
@@ -4258,7 +4474,7 @@ Biome [Mega Taiga Hills/minecraft:redwood_taiga_hills] (33):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -4268,11 +4484,13 @@ Biome [Mega Taiga Hills/minecraft:redwood_taiga_hills] (33):
 +   dsurround:eagle(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -4281,6 +4499,8 @@ Biome [Mega Taiga Hills/minecraft:redwood_taiga_hills] (33):
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Turns off dust effects for all biomes
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
@@ -4303,7 +4523,7 @@ Biome [River/minecraft:river] (7):
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Roofed Forest/minecraft:roofed_forest] (29):
 + <DENSE FOREST SPOOKY>
-+ temp: 0.7 (mild) rain: 0.8 PRECIPITATION groundFog:heavy
++ temp: 0.7 (mild) rain: 0.8 PRECIPITATION FOG fogColor:[r:192,g:216,b:255] fogDensity:0.4 groundFog:heavy
 + sounds [
 +   dsurround:deep_forest(def.isMildDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
 +   dsurround:deep_crickets(def.isMildDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
@@ -4311,6 +4531,7 @@ Biome [Roofed Forest/minecraft:roofed_forest] (29):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -4325,7 +4546,9 @@ Biome [Roofed Forest/minecraft:roofed_forest] (29):
 + comments:
 +   Deep Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   The 26.x line's heavy ground fog in spooky biomes (roofed forest)
++   The 26.x line's fog in spooky biomes, at its medium density (a swamp's), in the game's own fog color (WorldProvider's 192,216,255, as 26.x leaves it: the default here is the swamp's green). Not Biomes O' Plenty's, which give their own fog
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -4340,8 +4563,8 @@ Biome [Savanna/minecraft:savanna] (35):
 + <HOT PLAINS SAVANNA SPARSE>
 + temp: 1.2 (warm) rain: 0.0
 + sounds [
-+   dsurround:savanna.day(def.hasDayCycle()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
-+   dsurround:savanna.night(def.hasDayCycle()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
@@ -4370,8 +4593,8 @@ Biome [Savanna Plateau/minecraft:savanna_rock] (36):
 + <HOT PLAINS RARE SAVANNA SPARSE>
 + temp: 1.0 (warm) rain: 0.0
 + sounds [
-+   dsurround:savanna.day(def.hasDayCycle()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
-+   dsurround:savanna.night(def.hasDayCycle()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
@@ -4444,7 +4667,8 @@ Biome [Stone Beach/minecraft:stone_beach] (25):
 + ]
 + comments:
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Beach
++   Beach: the surf on cold and snowy beaches too (the 26.x line's BEACH && !ICY: Forge has no icy)
++   Seagulls
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Turns off dust effects for all biomes
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
@@ -4461,6 +4685,8 @@ Biome [Swampland/minecraft:swampland] (6):
 +   dsurround:crocodile(), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:blackbird(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:15
++   dsurround:owl.barred(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
@@ -4469,6 +4695,7 @@ Biome [Swampland/minecraft:swampland] (6):
 +   Crocodiles
 +   Insect buzz
 +   Crow
++   Swamps: red-winged blackbirds by day, the usual call there; barred owls through the night
 +   Wisps over swamps on still nights: they start over water (or Biomes O' Plenty's mud)
 +   Turns off dust effects for all biomes
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
@@ -4482,7 +4709,7 @@ Biome [Taiga/minecraft:taiga] (5):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -4492,11 +4719,13 @@ Biome [Taiga/minecraft:taiga] (5):
 +   dsurround:eagle(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -4505,6 +4734,8 @@ Biome [Taiga/minecraft:taiga] (5):
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Turns off dust effects for all biomes
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
@@ -4517,20 +4748,24 @@ Biome [Cold Taiga/minecraft:taiga_cold] (30):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Silent forest, in cold woods that no other forest loop covers
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Owl
 +   Woodpecker
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Turns off dust effects for all biomes
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
@@ -4543,20 +4778,24 @@ Biome [Cold Taiga Hills/minecraft:taiga_cold_hills] (31):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Silent forest, in cold woods that no other forest loop covers
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Owl
 +   Woodpecker
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Turns off dust effects for all biomes
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
@@ -4570,7 +4809,7 @@ Biome [TaigaHills/minecraft:taiga_hills] (19):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -4580,11 +4819,13 @@ Biome [TaigaHills/minecraft:taiga_hills] (19):
 +   dsurround:eagle(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -4593,6 +4834,8 @@ Biome [TaigaHills/minecraft:taiga_hills] (19):
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Turns off dust effects for all biomes
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
@@ -4616,8 +4859,8 @@ Biome [The Void/minecraft:void] (127):
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Underground/dsurround:fake_underground] (-201):
 + sounds [
-+   dsurround:underground(player.isInside && player.Y < 33 && player.Y >= 16), v:1.0, p:1.0, t:BACKGROUND
-+   dsurround:underground.deep(player.isInside && player.Y < 16), v:1.0, p:1.0, t:BACKGROUND
++   dsurround:underground(player.isInside && player.Y < 37), v:1.0 x math.sqrt(lib.smoothStep(12, 20, player.Y) * (1 - lib.smoothStep(29, 37, player.Y))), p:1.0, t:BACKGROUND
++   dsurround:underground.deep(player.isInside && player.Y < 20), v:1.0 x math.sqrt(1 - lib.smoothStep(12, 20, player.Y)), p:1.0, t:BACKGROUND
 + ]
 + spot sound chance:250
 + spot sounds [
@@ -4626,7 +4869,7 @@ Biome [Underground/dsurround:fake_underground] (-201):
 +   dsurround:monstergrowl(def.isScaryNight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
-+   Underground explicit set
++   Underground explicit set: the cave loop fades in from Y 37 to 29 (only quiet above it, down from sea level), and the deep underground crosses in from Y 20 to 12, as the 26.x line's does around Y 0
 +   Turns off dust effects for all biomes
 Biome [Player/dsurround:fake_player] (-202):
 + sounds [
@@ -4710,7 +4953,8 @@ Biome [Beach/minecraft:beaches] (16):
 + ]
 + comments:
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Beach
++   Beach: the surf on cold and snowy beaches too (the 26.x line's BEACH && !ICY: Forge has no icy)
++   Seagulls
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Birch Forest/minecraft:birch_forest] (27):
@@ -4723,6 +4967,7 @@ Biome [Birch Forest/minecraft:birch_forest] (27):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -4737,6 +4982,7 @@ Biome [Birch Forest/minecraft:birch_forest] (27):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -4756,6 +5002,7 @@ Biome [Birch Forest Hills/minecraft:birch_forest_hills] (28):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -4770,6 +5017,7 @@ Biome [Birch Forest Hills/minecraft:birch_forest_hills] (28):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -4784,10 +5032,12 @@ Biome [Cold Beach/minecraft:cold_beach] (26):
 + temp: 0.05 (cool) rain: 0.3 PRECIPITATION AURORA
 + sounds [
 +   dsurround:wind.arctic(), v:1.0, p:1.0, t:BACKGROUND
++   dsurround:beach(), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + comments:
 +   Arctic wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Beach: the surf on cold and snowy beaches too (the 26.x line's BEACH && !ICY: Forge has no icy)
 +   Display aurora
 Biome [Deep Ocean/minecraft:deep_ocean] (24):
 + <OCEAN WATER>
@@ -4799,7 +5049,7 @@ Biome [Deep Ocean/minecraft:deep_ocean] (24):
 + actors: dsurround:waterspout (chance weather.isRaining() ? 0.06 : 0.01, when !weather.canWaterFreeze())
 + comments:
 +   Ocean background
-+   Deep Ocean explicit set
++   Deep oceans, a mod's too (scripts.json)
 +   > Sound Reset
 +   Waterspouts over open sea: rare in fair weather, more often in a storm; none where the sea freezes
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
@@ -4878,6 +5128,7 @@ Biome [Extreme Hills+/minecraft:extreme_hills_with_trees] (34):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -4892,6 +5143,7 @@ Biome [Extreme Hills+/minecraft:extreme_hills_with_trees] (34):
 +   Wind for Mountain
 +   Sparse Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Coyote
 +   Crow
 +   Owl
@@ -4909,6 +5161,7 @@ Biome [Forest/minecraft:forest] (4):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -4923,6 +5176,7 @@ Biome [Forest/minecraft:forest] (4):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -4942,6 +5196,7 @@ Biome [ForestHills/minecraft:forest_hills] (18):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -4956,6 +5211,7 @@ Biome [ForestHills/minecraft:forest_hills] (18):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -4967,7 +5223,7 @@ Biome [ForestHills/minecraft:forest_hills] (18):
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [FrozenOcean/minecraft:frozen_ocean] (10):
 + <COLD OCEAN SNOWY WATER>
-+ temp: 0.0 (cool) rain: 0.5 PRECIPITATION AURORA
++ temp: 0.0 (cool) rain: 0.5 PRECIPITATION AURORA FOG fogColor:[r:220,g:219,b:223] fogDensity:0.55
 + sounds [
 +   dsurround:wind.arctic(), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:ocean(), v:1.0, p:1.0, t:BACKGROUND
@@ -4975,6 +5231,7 @@ Biome [FrozenOcean/minecraft:frozen_ocean] (10):
 + comments:
 +   Arctic wind
 +   Ocean background
++   Frozen ocean fog (the 26.x line's frozen oceans: #DCDBDF at its normal density, lighter than a swamp's)
 +   Display aurora
 Biome [FrozenRiver/minecraft:frozen_river] (11):
 + <COLD RIVER SNOWY WATER>
@@ -5000,9 +5257,14 @@ Biome [Ice Plains/minecraft:ice_flats] (12):
 +   dsurround:wind.arctic(), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + actors: dsurround:snowspout (chance 0.03, when def.isFairDay())
++ spot sound chance:def.callChance()
++ spot sounds [
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++ ]
 + comments:
 +   Arctic wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
 +   Display aurora
 +   Snowspouts on clear days: whirls of powder snow over snowy plains and frozen lakes
 Biome [Ice Mountains/minecraft:ice_mountains] (13):
@@ -5015,12 +5277,14 @@ Biome [Ice Mountains/minecraft:ice_mountains] (13):
 + spot sound chance:def.callChance()
 + spot sounds [
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Wind for Mountain
 +   Arctic wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Owl
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
 +   Display aurora
 Biome [Jungle/minecraft:jungle] (21):
 + <DENSE HOT JUNGLE WET>
@@ -5050,6 +5314,7 @@ Biome [JungleEdge/minecraft:jungle_edge] (23):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 + ]
@@ -5057,6 +5322,7 @@ Biome [JungleEdge/minecraft:jungle_edge] (23):
 +   Sparse and swampy Jungle (in 1.12.2 a jungle that isn't dense, as the jungle edge)
 +   > Sound Reset
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Woodpecker
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
@@ -5185,7 +5451,8 @@ Biome [MushroomIslandShore/minecraft:mushroom_island_shore] (15):
 + ]
 + comments:
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Beach
++   Beach: the surf on cold and snowy beaches too (the 26.x line's BEACH && !ICY: Forge has no icy)
++   Seagulls
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Birch Forest M/minecraft:mutated_birch_forest] (155):
 + <DENSE FOREST HILLS RARE>
@@ -5197,6 +5464,7 @@ Biome [Birch Forest M/minecraft:mutated_birch_forest] (155):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -5211,6 +5479,7 @@ Biome [Birch Forest M/minecraft:mutated_birch_forest] (155):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -5230,6 +5499,7 @@ Biome [Birch Forest Hills M/minecraft:mutated_birch_forest_hills] (156):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -5244,6 +5514,7 @@ Biome [Birch Forest Hills M/minecraft:mutated_birch_forest_hills] (156):
 +   Wind for Mountain
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Coyote
 +   Crow
 +   Owl
@@ -5325,6 +5596,7 @@ Biome [Flower Forest/minecraft:mutated_forest] (132):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -5339,6 +5611,7 @@ Biome [Flower Forest/minecraft:mutated_forest] (132):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -5358,11 +5631,13 @@ Biome [Ice Plains Spikes/minecraft:mutated_ice_flats] (140):
 + spot sound chance:def.callChance()
 + spot sounds [
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Arctic wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Owl
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
 +   Display aurora
 +   Snowspouts on clear days: whirls of powder snow over snowy plains and frozen lakes
 Biome [Jungle M/minecraft:mutated_jungle] (149):
@@ -5499,6 +5774,7 @@ Biome [Mega Spruce Taiga/minecraft:mutated_redwood_taiga] (160):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -5513,6 +5789,7 @@ Biome [Mega Spruce Taiga/minecraft:mutated_redwood_taiga] (160):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -5532,6 +5809,7 @@ Biome [Redwood Taiga Hills M/minecraft:mutated_redwood_taiga_hills] (161):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -5546,6 +5824,7 @@ Biome [Redwood Taiga Hills M/minecraft:mutated_redwood_taiga_hills] (161):
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -5557,7 +5836,7 @@ Biome [Redwood Taiga Hills M/minecraft:mutated_redwood_taiga_hills] (161):
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Roofed Forest M/minecraft:mutated_roofed_forest] (157):
 + <DENSE FOREST MOUNTAIN RARE SPOOKY>
-+ temp: 0.7 (mild) rain: 0.8 PRECIPITATION groundFog:heavy
++ temp: 0.7 (mild) rain: 0.8 PRECIPITATION FOG fogColor:[r:192,g:216,b:255] fogDensity:0.4 groundFog:heavy
 + sounds [
 +   dsurround:wind(), v:1.0, p:1.0, t:BACKGROUND
 +   dsurround:deep_forest(def.isMildDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
@@ -5565,6 +5844,7 @@ Biome [Roofed Forest M/minecraft:mutated_roofed_forest] (157):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -5579,7 +5859,9 @@ Biome [Roofed Forest M/minecraft:mutated_roofed_forest] (157):
 +   Wind for Mountain
 +   Deep Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   The 26.x line's heavy ground fog in spooky biomes (roofed forest)
++   The 26.x line's fog in spooky biomes, at its medium density (a swamp's), in the game's own fog color (WorldProvider's 192,216,255, as 26.x leaves it: the default here is the swamp's green). Not Biomes O' Plenty's, which give their own fog
 +   Coyote
 +   Crow
 +   Owl
@@ -5591,8 +5873,8 @@ Biome [Savanna M/minecraft:mutated_savanna] (163):
 + <DRY HOT MOUNTAIN RARE SAVANNA SPARSE>
 + temp: 1.1 (warm) rain: 0.0
 + sounds [
-+   dsurround:savanna.day(def.hasDayCycle()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
-+   dsurround:savanna.night(def.hasDayCycle()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
@@ -5615,8 +5897,8 @@ Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
 + <DRY HILLS HOT RARE SAVANNA SPARSE>
 + temp: 1.0 (warm) rain: 0.0
 + sounds [
-+   dsurround:savanna.day(def.hasDayCycle()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
-+   dsurround:savanna.night(def.hasDayCycle()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
@@ -5649,6 +5931,8 @@ Biome [Swampland M/minecraft:mutated_swampland] (134):
 + spot sounds [
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:blackbird(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:15
++   dsurround:owl.barred(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Wind for Hills/Wasteland
@@ -5657,6 +5941,7 @@ Biome [Swampland M/minecraft:mutated_swampland] (134):
 +   Basic Swamp Sounds
 +   Insect buzz
 +   Crow
++   Swamps: red-winged blackbirds by day, the usual call there; barred owls through the night
 +   Wisps over swamps on still nights: they start over water (or Biomes O' Plenty's mud)
 Biome [Taiga M/minecraft:mutated_taiga] (133):
 + <COLD CONIFEROUS FOREST MOUNTAIN RARE>
@@ -5668,7 +5953,7 @@ Biome [Taiga M/minecraft:mutated_taiga] (133):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -5676,18 +5961,22 @@ Biome [Taiga M/minecraft:mutated_taiga] (133):
 +   dsurround:raptor(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:eagle(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Wind for Mountain
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Coyote
 +   Crow
 +   Owl
 +   Woodpecker
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 Biome [Cold Taiga M/minecraft:mutated_taiga_cold] (158):
 + <COLD CONIFEROUS FOREST MOUNTAIN RARE SNOWY>
@@ -5698,19 +5987,23 @@ Biome [Cold Taiga M/minecraft:mutated_taiga_cold] (158):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Wind for Mountain
 +   Silent forest, in cold woods that no other forest loop covers
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Owl
 +   Woodpecker
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 Biome [Ocean/minecraft:ocean] (0):
 + <OCEAN WATER>
@@ -5764,7 +6057,7 @@ Biome [Mega Taiga/minecraft:redwood_taiga] (32):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -5774,11 +6067,13 @@ Biome [Mega Taiga/minecraft:redwood_taiga] (32):
 +   dsurround:eagle(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -5787,6 +6082,8 @@ Biome [Mega Taiga/minecraft:redwood_taiga] (32):
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Mega Taiga Hills/minecraft:redwood_taiga_hills] (33):
@@ -5799,7 +6096,7 @@ Biome [Mega Taiga Hills/minecraft:redwood_taiga_hills] (33):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -5809,11 +6106,13 @@ Biome [Mega Taiga Hills/minecraft:redwood_taiga_hills] (33):
 +   dsurround:eagle(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -5822,6 +6121,8 @@ Biome [Mega Taiga Hills/minecraft:redwood_taiga_hills] (33):
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [River/minecraft:river] (7):
@@ -5842,7 +6143,7 @@ Biome [River/minecraft:river] (7):
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Roofed Forest/minecraft:roofed_forest] (29):
 + <DENSE FOREST SPOOKY>
-+ temp: 0.7 (mild) rain: 0.8 PRECIPITATION groundFog:heavy
++ temp: 0.7 (mild) rain: 0.8 PRECIPITATION FOG fogColor:[r:192,g:216,b:255] fogDensity:0.4 groundFog:heavy
 + sounds [
 +   dsurround:deep_forest(def.isMildDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
 +   dsurround:deep_crickets(def.isMildDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
@@ -5850,6 +6151,7 @@ Biome [Roofed Forest/minecraft:roofed_forest] (29):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -5864,7 +6166,9 @@ Biome [Roofed Forest/minecraft:roofed_forest] (29):
 + comments:
 +   Deep Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Wolf
 +   The 26.x line's heavy ground fog in spooky biomes (roofed forest)
++   The 26.x line's fog in spooky biomes, at its medium density (a swamp's), in the game's own fog color (WorldProvider's 192,216,255, as 26.x leaves it: the default here is the swamp's green). Not Biomes O' Plenty's, which give their own fog
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -5878,8 +6182,8 @@ Biome [Savanna/minecraft:savanna] (35):
 + <HOT PLAINS SAVANNA SPARSE>
 + temp: 1.2 (warm) rain: 0.0
 + sounds [
-+   dsurround:savanna.day(def.hasDayCycle()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
-+   dsurround:savanna.night(def.hasDayCycle()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
@@ -5907,8 +6211,8 @@ Biome [Savanna Plateau/minecraft:savanna_rock] (36):
 + <HOT PLAINS RARE SAVANNA SPARSE>
 + temp: 1.0 (warm) rain: 0.0
 + sounds [
-+   dsurround:savanna.day(def.hasDayCycle()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
-+   dsurround:savanna.night(def.hasDayCycle()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
++   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
 +   dsurround:wind(weather.isStormWind), v:1.0, p:1.0, t:BACKGROUND
 + ]
 + actors: dsurround:dust_devil (chance 0.1, when def.isFairDay())
@@ -5978,7 +6282,8 @@ Biome [Stone Beach/minecraft:stone_beach] (25):
 + ]
 + comments:
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Beach
++   Beach: the surf on cold and snowy beaches too (the 26.x line's BEACH && !ICY: Forge has no icy)
++   Seagulls
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Swampland/minecraft:swampland] (6):
@@ -5994,6 +6299,8 @@ Biome [Swampland/minecraft:swampland] (6):
 +   dsurround:crocodile(), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:blackbird(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:15
++   dsurround:owl.barred(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
@@ -6002,6 +6309,7 @@ Biome [Swampland/minecraft:swampland] (6):
 +   Crocodiles
 +   Insect buzz
 +   Crow
++   Swamps: red-winged blackbirds by day, the usual call there; barred owls through the night
 +   Wisps over swamps on still nights: they start over water (or Biomes O' Plenty's mud)
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Taiga/minecraft:taiga] (5):
@@ -6014,7 +6322,7 @@ Biome [Taiga/minecraft:taiga] (5):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -6024,11 +6332,13 @@ Biome [Taiga/minecraft:taiga] (5):
 +   dsurround:eagle(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -6037,6 +6347,8 @@ Biome [Taiga/minecraft:taiga] (5):
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Cold Taiga/minecraft:taiga_cold] (30):
@@ -6048,20 +6360,24 @@ Biome [Cold Taiga/minecraft:taiga_cold] (30):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Silent forest, in cold woods that no other forest loop covers
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Owl
 +   Woodpecker
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Cold Taiga Hills/minecraft:taiga_cold_hills] (31):
@@ -6073,20 +6389,24 @@ Biome [Cold Taiga Hills/minecraft:taiga_cold_hills] (31):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:owl(def.isFairNightOrTwilight()), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:woodpecker(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Silent forest, in cold woods that no other forest loop covers
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Owl
 +   Woodpecker
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [TaigaHills/minecraft:taiga_hills] (19):
@@ -6099,7 +6419,7 @@ Biome [TaigaHills/minecraft:taiga_hills] (19):
 + ]
 + spot sound chance:def.callChance()
 + spot sounds [
-+   dsurround:wolf(weather.isNotRaining && diurnal.isNight && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:wolf(def.isFairNight() && global.allowScary), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:insectbuzz(!weather.canWaterFreeze && weather.isNotRaining), v:1.0, p:1.0, t:SPOT, w:7
 +   dsurround:coyote(weather.isNotRaining && diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:4
 +   dsurround:crow(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
@@ -6109,11 +6429,13 @@ Biome [TaigaHills/minecraft:taiga_hills] (19):
 +   dsurround:eagle(weather.isNotRaining && diurnal.isDay), v:1.0, p:1.0, t:SPOT, w:2
 +   dsurround:loon(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
 +   dsurround:turtledove(weather.isNotRaining && !diurnal.isNight), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:raven(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
++   dsurround:chickadee(def.isFairDaylight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
 +   Basic Forest w/Crickets
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
-+   Wolf
++   Wolves in snowy and cold woods too
 +   Insect buzz
 +   Coyote
 +   Crow
@@ -6122,6 +6444,8 @@ Biome [TaigaHills/minecraft:taiga_hills] (19):
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Loon
 +   Turtledove
++   Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'
++   Chickadees in snowy and cold woods
 +   Display aurora
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [The Void/minecraft:void] (127):
@@ -6143,8 +6467,8 @@ Biome [The Void/minecraft:void] (127):
 +   Storm wind, where the biome has no wind of its own: as loud as the wind blows
 Biome [Underground/dsurround:fake_underground] (-201):
 + sounds [
-+   dsurround:underground(player.isInside && player.Y < 33 && player.Y >= 16), v:1.0, p:1.0, t:BACKGROUND
-+   dsurround:underground.deep(player.isInside && player.Y < 16), v:1.0, p:1.0, t:BACKGROUND
++   dsurround:underground(player.isInside && player.Y < 37), v:1.0 x math.sqrt(lib.smoothStep(12, 20, player.Y) * (1 - lib.smoothStep(29, 37, player.Y))), p:1.0, t:BACKGROUND
++   dsurround:underground.deep(player.isInside && player.Y < 20), v:1.0 x math.sqrt(1 - lib.smoothStep(12, 20, player.Y)), p:1.0, t:BACKGROUND
 + ]
 + spot sound chance:250
 + spot sounds [
@@ -6153,7 +6477,7 @@ Biome [Underground/dsurround:fake_underground] (-201):
 +   dsurround:monstergrowl(def.isScaryNight()), v:1.0, p:1.0, t:SPOT, w:10
 + ]
 + comments:
-+   Underground explicit set
++   Underground explicit set: the cave loop fades in from Y 37 to 29 (only quiet above it, down from sea level), and the deep underground crosses in from Y 20 to 12, as the 26.x line's does around Y 0
 Biome [Player/dsurround:fake_player] (-202):
 + sounds [
 +   dsurround:heartbeat(player.isHurt && !player.isDead && global.allowScary), v:1.0, p:1.0, t:PERIODIC

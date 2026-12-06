@@ -410,11 +410,20 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   forests temperate by `biome.temperature` (0.2 to 1, as 26.x; added to the biome conditions), so vanilla's taigas
   (COLD at 0.25) have the forest, sparse forests their own loop, deep forest only the spooky ones (not every dense
   one), cold woods no other forest covers the silent forest; the open sea its own waves (deep ocean them at 0.7), the
-  beach the surf and gulls; arctic wind where it is snowy and not wooded (1.12.2 has no icy), in place of the hills'
+  beach the surf (cold beaches too, 26.x's `!ICY`) and, not snowy, the gulls; arctic wind where it is snowy and not wooded (1.12.2 has no icy), in place of the hills'
   and wasteland's, and none in wooded hills (26.x has hill wind only where it is windswept); the sparse jungle loop for a jungle that isn't dense (the jungle edge: every other 1.12.2 jungle is
-  DENSE); eagles beside hawks; turtledoves in woods; the deep underground below Y 16. The creature spots the 26.x line
-  never had (insect buzz, bison, elephants, primates, crocodiles, rattlesnakes) and the wolf rule are this line's.
-  Not brought: 26.x's fog changes (its world actors are under World actors, below).
+  DENSE); eagles beside hawks; turtledoves in woods; the cave loop fading in from Y 37 to 29 (it stopped at 33) and the deep underground crossing in from Y 20 to 12
+  (26.x's crossfade, there around Y 0). The creature spots the 26.x line
+  never had (insect buzz, bison, elephants, primates, crocodiles, rattlesnakes) are this line's.
+- 26.3's later birds (2026-12-05): `blackbird` (weight 15) and `owl.barred` in open swamps, `raven` on snowy and cold
+  open land (not beaches, unlike 26.3), `chickadee` in snowy and cold woods, as 26.3's rules in Forge's types (the barred owl at 0.356, scaled as
+  the owl's; the rest at 1, as their siblings). With them 26.3's fog: the frozen ocean's (#DCDBDF, 0.55: 26.x's normal,
+  lighter than the 0.4 that stands for its medium), the spooky biomes' (0.4, in the game's fog color 192,216,255: the
+  default here is the swamp's green; not Biomes O' Plenty's, which have fog of their own), and the savanna's loops only
+  out of the rain. 26.3's wolves (temperate forests, and snowy and cold woods; Forge's FOREST jungle edge too, as 26.3's
+  jungles), its lush deserts (`def.isArid() && LUSH`, not savannas or jungles, which have their loops) and deep oceans
+  by kind (`def.isDeepOcean()`, the name pattern `BiomeInfo.isDeepOcean` uses). 26.3 doesn't apply `fogColor` at all
+  (its biome mixin is commented out), so its fog is the game's color everywhere; 1.12.2's colors are its own.
 - Times of day, from the 26.x line (2e143e91, #174; 165297c8), in `scripts.json` and `biomes.json`: the day's and
   night's loops (forests, plains, savanna, bog, crickets) play through sunset and sunrise at volumes that cross
   (`def.dayShare()`, `def.nightShare()`: square roots, as loud together as either alone), where there were some 48 s of

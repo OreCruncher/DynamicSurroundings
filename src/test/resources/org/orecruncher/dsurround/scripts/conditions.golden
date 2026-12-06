@@ -16,10 +16,12 @@
   => T F F F T T T T
 !weather.canWaterFreeze() && def.hasDayCycle()
   => T T T F T T F F
-def.hasDayCycle()
-  => T T T T T T F F
+def.isFairDayOrNight()
+  => T F F T T T F F
 def.isFairDaylight()
   => T F F T T T T T
+def.isFairNight() && global.allowScary
+  => F F F F F F F F
 def.isFairNightOrTwilight()
   => F F F T F F F F
 def.isMildDayOrNight()
@@ -46,10 +48,10 @@ player.isHungry && !player.isDead
   => F F F F T F F F
 player.isHurt && !player.isDead && global.allowScary
   => F F F F T F F F
-player.isInside && player.Y < 16
+player.isInside && player.Y < 20
   => F F F F T F F F
-player.isInside && player.Y < 33 && player.Y >= 16
-  => F F F F F F F F
+player.isInside && player.Y < 37
+  => F F F F T F F F
 weather.isNotRaining
   => T F F T T T T T
 weather.isNotRaining && !diurnal.isNight
@@ -70,8 +72,8 @@ weather.isNotRaining && diurnal.isDay && !biome.isCold
   => T F F F T T F F
 weather.isNotRaining && diurnal.isNight
   => F F F F F F F F
-weather.isNotRaining && diurnal.isNight && global.allowScary
-  => F F F F F F F F
+weather.isRaining()
+  => F T T F F F F F
 # Each name alone, read as its kind, in each scene
 battle.hostileCount => 0 0 0 0 3 0 0 0
 battle.inBattle => F F F F T F F T

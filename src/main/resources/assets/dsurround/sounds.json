@@ -2772,6 +2772,146 @@
 			}
 		]
 	},
+	"owl.barred": {
+		"category": "ambient",
+		"ds_volume_category": "animals",
+		"ds_credits": [
+			{
+				"name": "Gallant.Alabama.BarredOwl.wav",
+				"author": "JPBILLINGSLEYJR",
+				"website": "https://freesound.org/people/JPBILLINGSLEYJR/",
+				"license": "Creative Commons 0"
+			}
+		],
+		"sounds": [
+			{
+				"name": "dsurround:ambient/owl/barred1",
+				"volume": 0.356
+			},
+			{
+				"name": "dsurround:ambient/owl/barred2",
+				"volume": 0.356
+			},
+			{
+				"name": "dsurround:ambient/owl/barred3",
+				"volume": 0.356
+			}
+		]
+	},
+	"raven": {
+		"category": "ambient",
+		"ds_volume_category": "animals",
+		"ds_credits": [
+			{
+				"name": "Raven, Crow, Ravens, Cry, Scream, Rabe, Kolkrabe, Kraehe",
+				"author": "Borgory",
+				"website": "https://freesound.org/people/Borgory/",
+				"license": "Creative Commons 0"
+			}
+		],
+		"sounds": [
+			{
+				"name": "dsurround:ambient/birds/raven1"
+			},
+			{
+				"name": "dsurround:ambient/birds/raven2"
+			},
+			{
+				"name": "dsurround:ambient/birds/raven3"
+			},
+			{
+				"name": "dsurround:ambient/birds/raven4"
+			},
+			{
+				"name": "dsurround:ambient/birds/raven5"
+			},
+			{
+				"name": "dsurround:ambient/birds/raven6"
+			},
+			{
+				"name": "dsurround:ambient/birds/raven7"
+			},
+			{
+				"name": "dsurround:ambient/birds/raven8"
+			}
+		]
+	},
+	"blackbird": {
+		"category": "ambient",
+		"ds_volume_category": "animals",
+		"ds_credits": [
+			{
+				"name": "Red Winged Blackbird cronk a lee 6pm A TTP 190325",
+				"author": "TRP",
+				"website": "https://freesound.org/people/TRP/",
+				"license": "Creative Commons 0"
+			}
+		],
+		"sounds": [
+			{
+				"name": "dsurround:ambient/birds/blackbird1"
+			},
+			{
+				"name": "dsurround:ambient/birds/blackbird2"
+			},
+			{
+				"name": "dsurround:ambient/birds/blackbird3"
+			},
+			{
+				"name": "dsurround:ambient/birds/blackbird4"
+			},
+			{
+				"name": "dsurround:ambient/birds/blackbird5"
+			},
+			{
+				"name": "dsurround:ambient/birds/blackbird6"
+			},
+			{
+				"name": "dsurround:ambient/birds/blackbird7"
+			},
+			{
+				"name": "dsurround:ambient/birds/blackbird8"
+			},
+			{
+				"name": "dsurround:ambient/birds/blackbird9"
+			}
+		]
+	},
+	"chickadee": {
+		"category": "ambient",
+		"ds_volume_category": "animals",
+		"ds_credits": [
+			{
+				"name": "210411 Black-capped Chickadee, main and high ptiched calls, urban residential, para, TORONTO 2pm",
+				"author": "TRP",
+				"website": "https://freesound.org/people/TRP/",
+				"license": "Creative Commons 0"
+			}
+		],
+		"sounds": [
+			{
+				"name": "dsurround:ambient/birds/chickadee1"
+			},
+			{
+				"name": "dsurround:ambient/birds/chickadee2"
+			},
+			{
+				"name": "dsurround:ambient/birds/chickadee3"
+			},
+			{
+				"name": "dsurround:ambient/birds/chickadee4"
+			},
+			{
+				"name": "dsurround:ambient/birds/chickadee5"
+			},
+			{
+				"name": "dsurround:ambient/birds/chickadee6"
+			},
+			{
+				"name": "dsurround:ambient/birds/chickadee7"
+			}
+		]
+	},
 	"whale.right": {
 		"category": "ambient",
 		"ds_volume_category": "animals",

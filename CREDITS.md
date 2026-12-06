@@ -223,6 +223,30 @@ whether LPs can be monetized on the various streaming services.
      <li>S: <a href="https://freesound.org/people/csengeri/sounds/351726/">turtledove sounds</a> by <a href="https://www.freesound.org/people/csengeri/">csengeri</a> | License: Creative Commons 0</li> 
 </ul>
 
+*dsurround:owl.barred*
+
+<ul>
+     <li>S: <a href="https://freesound.org/people/JPBILLINGSLEYJR/sounds/467414/">Gallant.Alabama.BarredOwl.wav</a> by <a href="https://freesound.org/people/JPBILLINGSLEYJR/">JPBILLINGSLEYJR</a> | License: Creative Commons 0 | Modified: phrases cut, filtered, denoised, gated between hoots, levels matched</li> 
+</ul>
+
+*dsurround:raven*
+
+<ul>
+     <li>S: <a href="https://freesound.org/people/Borgory/sounds/651186/">Raven, Crow, Ravens, Cry, Scream, Rabe, Kolkrabe, Kraehe</a> by <a href="https://freesound.org/people/Borgory/">Borgory</a> | License: Creative Commons 0 | Modified: croaks cut, made mono, high-passed, levels matched</li> 
+</ul>
+
+*dsurround:blackbird*
+
+<ul>
+     <li>S: <a href="https://freesound.org/people/TRP/sounds/574381/">Red Winged Blackbird cronk a lee 6pm A TTP 190325</a> by <a href="https://freesound.org/people/TRP/">TRP</a> | License: Creative Commons 0 | Modified: songs cut, made mono, high-passed, levels matched</li> 
+</ul>
+
+*dsurround:chickadee*
+
+<ul>
+     <li>S: <a href="https://freesound.org/people/TRP/sounds/616954/">210411 Black-capped Chickadee, main and high ptiched calls, urban residential, para, TORONTO 2pm</a> by <a href="https://freesound.org/people/TRP/">TRP</a> | License: Creative Commons 0 | Modified: calls cut, made mono, high-passed, highs softened, levels matched</li> 
+</ul>
+
 *dsurround:raptor*
 
 <ul>

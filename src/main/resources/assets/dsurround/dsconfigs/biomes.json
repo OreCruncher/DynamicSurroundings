@@ -28,6 +28,21 @@
 		]
 	},
 	{
+		"biomeSelector": "def.isArid() && biome.isLush && !(biome.isSavanna || biome.isJungle)",
+		"_comment": "Lush deserts (the 26.x line's DESERT && LUSH): the wind only in the rain, crickets at night. Not the lush ones that are savannas or jungles (Biomes O' Plenty's lush desert, xeric shrubland and oasis), which have those loops",
+		"acoustics": [
+			{
+				"factory": "dsurround:desert.wind.vol0_15.follows_wind",
+				"conditions": "weather.isRaining()"
+			},
+			{
+				"factory": "dsurround:crickets",
+				"conditions": "def.isMildDayOrNight()",
+				"volume": "def.nightShare()"
+			}
+		]
+	},
+	{
 		"biomeSelector": "biome.isSnowy && !(biome.isForest || biome.isConiferous || biome.isNether || biome.isEnd || biome.isFake)",
 		"_comment": "Arctic wind",
 		"acoustics": [
@@ -65,12 +80,12 @@
 		"acoustics": [
 			{
 				"factory": "dsurround:savanna.day",
-				"conditions": "def.hasDayCycle()",
+				"conditions": "def.isFairDayOrNight()",
 				"volume": "def.dayShare()"
 			},
 			{
 				"factory": "dsurround:savanna.night",
-				"conditions": "def.hasDayCycle()",
+				"conditions": "def.isFairDayOrNight()",
 				"volume": "def.nightShare()"
 			}
 		]
@@ -188,23 +203,40 @@
 		"moodSoundChance": "def.callChance()"
 	},
 	{
-		"biomeSelector": "biome.isForest && !biome.isSwamp && (biome.isCold || biome.isSnowy || biome.isDead)",
+		"biomeSelector": "biome.isForest && !biome.isSwamp && !(biome.isCold || biome.isSnowy || biome.isDead)",
 		"_comment": "Wolf",
 		"acoustics": [
 			{
 				"factory": "dsurround:wolf",
-				"conditions": "weather.isNotRaining && diurnal.isNight && global.allowScary",
+				"conditions": "def.isFairNight() && global.allowScary",
 				"type": "mood"
 			}
 		]
 	},
 	{
-		"biomeSelector": "biome.isBeach && !(biome.isCold || biome.isSnowy)",
-		"_comment": "Beach",
+		"biomeSelector": "(biome.isForest || biome.isConiferous) && (biome.isSnowy || biome.isCold) && !(biome.isSwamp || biome.isDead || def.isOtherDimension())",
+		"_comment": "Wolves in snowy and cold woods too",
+		"acoustics": [
+			{
+				"factory": "dsurround:wolf",
+				"conditions": "def.isFairNight() && global.allowScary",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isBeach",
+		"_comment": "Beach: the surf on cold and snowy beaches too (the 26.x line's BEACH && !ICY: Forge has no icy)",
 		"acoustics": [
 			{
 				"factory": "dsurround:beach"
-			},
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isBeach && !biome.isSnowy",
+		"_comment": "Seagulls",
+		"acoustics": [
 			{
 				"factory": "dsurround:seagulls",
 				"conditions": "diurnal.isDay",
@@ -228,6 +260,13 @@
 		]
 	},
 	{
+		"biomeSelector": "biome.isOcean && biome.isSnowy",
+		"_comment": "Frozen ocean fog (the 26.x line's frozen oceans: #DCDBDF at its normal density, lighter than a swamp's)",
+		"fog": true,
+		"fogColor": "220,219,223",
+		"fogDensity": 0.55
+	},
+	{
 		"biomeSelector": "biome.isRiver && !(biome.isSnowy || biome.isDry || biome.isOcean)",
 		"_comment": "River",
 		"acoustics": [
@@ -237,8 +276,8 @@
 		]
 	},
 	{
-		"biomeSelector": "biome.name == 'Deep Ocean'",
-		"_comment": "Deep Ocean explicit set",
+		"biomeSelector": "def.isDeepOcean()",
+		"_comment": "Deep oceans, a mod's too (scripts.json)",
 		"clearSounds": true,
 		"acoustics": [
 			{
@@ -258,6 +297,13 @@
 		"biomeSelector": "biome.isSpooky && !(biome.isNether || biome.isEnd || biome.isFake)",
 		"_comment": "The 26.x line's heavy ground fog in spooky biomes (roofed forest)",
 		"groundFog": "heavy"
+	},
+	{
+		"biomeSelector": "biome.isSpooky && !(biome.isNether || biome.isEnd || biome.isFake || biome.modid == 'biomesoplenty')",
+		"_comment": "The 26.x line's fog in spooky biomes, at its medium density (a swamp's), in the game's own fog color (WorldProvider's 192,216,255, as 26.x leaves it: the default here is the swamp's green). Not Biomes O' Plenty's, which give their own fog",
+		"fog": true,
+		"fogColor": "192,216,255",
+		"fogDensity": 0.4
 	},
 	{
 		"biomeSelector": "biome.isSwamp && !(biome.isForest || biome.isDead || biome.isCold)",
@@ -457,6 +503,45 @@
 		]
 	},
 	{
+		"biomeSelector": "def.isOpenLand() && biome.isSwamp && !(biome.isJungle || biome.isSnowy)",
+		"_comment": "Swamps: red-winged blackbirds by day, the usual call there; barred owls through the night",
+		"acoustics": [
+			{
+				"factory": "dsurround:blackbird",
+				"conditions": "def.isFairDaylight()",
+				"weight": 15,
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:owl.barred",
+				"conditions": "def.isFairNightOrTwilight()",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "def.isOpenLand() && (biome.isSnowy || biome.isCold) && !(biome.isSwamp || biome.isBeach)",
+		"_comment": "Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'",
+		"acoustics": [
+			{
+				"factory": "dsurround:raven",
+				"conditions": "def.isFairDaylight()",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "(biome.isForest || biome.isConiferous) && (biome.isSnowy || biome.isCold) && !(biome.isSwamp || biome.isDead || def.isOtherDimension())",
+		"_comment": "Chickadees in snowy and cold woods",
+		"acoustics": [
+			{
+				"factory": "dsurround:chickadee",
+				"conditions": "def.isFairDaylight()",
+				"type": "mood"
+			}
+		]
+	},
+	{
 		"biomeSelector": "(biome.isCold || biome.isSnowy) && !(biome.isDead || biome.isSwamp || biome.isEnd)",
 		"_comment": "Display aurora",
 		"aurora": true
@@ -480,15 +565,17 @@
 	},
 	{
 		"biomeSelector": "biome.name == 'Underground'",
-		"_comment": "Underground explicit set",
+		"_comment": "Underground explicit set: the cave loop fades in from Y 37 to 29 (only quiet above it, down from sea level), and the deep underground crosses in from Y 20 to 12, as the 26.x line's does around Y 0",
 		"acoustics": [
 			{
 				"factory": "dsurround:underground",
-				"conditions": "player.isInside && player.Y < 33 && player.Y >= 16"
+				"conditions": "player.isInside && player.Y < 37",
+				"volume": "math.sqrt(lib.smoothStep(12, 20, player.Y) * (1 - lib.smoothStep(29, 37, player.Y)))"
 			},
 			{
 				"factory": "dsurround:underground.deep",
-				"conditions": "player.isInside && player.Y < 16"
+				"conditions": "player.isInside && player.Y < 20",
+				"volume": "math.sqrt(1 - lib.smoothStep(12, 20, player.Y))"
 			},
 			{
 				"factory": "dsurround:rockfall",
