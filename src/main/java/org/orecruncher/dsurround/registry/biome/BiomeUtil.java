@@ -32,7 +32,6 @@ import javax.annotation.Nullable;
 
 import org.apache.commons.lang3.StringUtils;
 import org.orecruncher.dsurround.ModBase;
-import org.orecruncher.dsurround.registry.IDataAccessor;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.lib.Color;
 import org.orecruncher.lib.ReflectedField;
@@ -41,6 +40,7 @@ import org.orecruncher.lib.ReflectedField.IntegerField;
 import org.orecruncher.lib.ReflectedField.ObjectField;
 import org.orecruncher.lib.WorldUtils;
 
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -90,29 +90,29 @@ public final class BiomeUtil {
 
 	private static final Class<?> bopBiome = ReflectedField.resolveClass("biomesoplenty.common.biome.BOPBiome");
 
-	@SuppressWarnings("unchecked")
+	/**
+	 * Each biome's BiomeInfo, kept by identity in a map the biome registry fills as it loads, as 26.3 caches in maps. It
+	 * was a field mixed into Biome, reached by casting the biome, and a miss reloaded the whole registry; a biome the
+	 * registry didn't load (one a mod made without registering it, as OTG can) is now worked out from the rules as it
+	 * is first met. Read and written on the client thread only.
+	 */
+	private static final Reference2ObjectOpenHashMap<Biome, BiomeInfo> DATA = new Reference2ObjectOpenHashMap<>(256);
+
 	@Nonnull
 	public static BiomeInfo getBiomeData(@Nonnull final Biome biome) {
-		final IDataAccessor<BiomeInfo> accessor = (IDataAccessor<BiomeInfo>) biome;
-		BiomeInfo result;
-		result = accessor.getData();
-		if (result == null) {
-			RegistryManager.BIOME.reload();
-			result = accessor.getData();
-		}
-
-		if (result == null) {
-			ModBase.log().warn("Unable to find configuration for biome [%s] (hc=%d)", biome.getRegistryName(),
-					System.identityHashCode(biome));
-			result = RegistryManager.BIOME.WTF_INFO;
-			accessor.setData(result);
-		}
-		return result;
+		final BiomeInfo info = DATA.get(biome);
+		return info != null ? info : RegistryManager.BIOME.resolve(biome);
 	}
 
-	@SuppressWarnings("unchecked")
 	public static void setBiomeData(@Nonnull final Biome biome, @Nullable final BiomeInfo data) {
-		((IDataAccessor<BiomeInfo>) biome).setData(data);
+		if (data == null)
+			DATA.remove(biome);
+		else
+			DATA.put(biome, data);
+	}
+
+	static void clearBiomeData() {
+		DATA.clear();
 	}
 
 	@Nonnull

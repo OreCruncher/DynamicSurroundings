@@ -24,7 +24,9 @@
 
 package org.orecruncher.dsurround.registry.biome;
 
+import java.util.AbstractMap;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -40,6 +42,7 @@ import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironStat
 import org.orecruncher.dsurround.client.sound.SoundEffect;
 import org.orecruncher.dsurround.registry.Registry;
 import org.orecruncher.dsurround.registry.RegistryManager;
+import org.orecruncher.dsurround.registry.config.BiomeConfig;
 import org.orecruncher.dsurround.registry.config.ModConfiguration;
 import org.orecruncher.dsurround.registry.config.SoundConfig;
 import org.orecruncher.lib.math.MathStuff;
@@ -92,6 +95,8 @@ public final class BiomeRegistry extends Registry {
 
 	private final Map<String, String> biomeAliases = new Object2ObjectOpenHashMap<>();
 	private final ObjectOpenHashSet<FakeBiome> theFakes = new ObjectOpenHashSet<>();
+	// Every rule that compiled, in the order applied: for the biomes met later that weren't registered (resolve)
+	private final List<Map.Entry<BiomeConfig, BiomeMatcher>> rules = new ArrayList<>();
 
 	public BiomeRegistry() {
 		super("Biome Registry");
@@ -101,6 +106,8 @@ public final class BiomeRegistry extends Registry {
 	protected void preInit() {
 		this.biomeAliases.clear();
 		this.theFakes.clear();
+		this.rules.clear();
+		BiomeUtil.clearBiomeData();
 
 		for (final String entry : ModOptions.generalOptions.biomeAliases) {
 			final String[] parts = StringUtils.split(entry, "=");
@@ -151,6 +158,7 @@ public final class BiomeRegistry extends Registry {
 
 		RuleGuard.forEach(cfg.biomes, c -> {
 			final BiomeMatcher matcher = BiomeMatcher.getMatcher(c);
+			this.rules.add(new AbstractMap.SimpleImmutableEntry<>(c, matcher));
 			for (final BiomeInfo bi : infoList) {
 				if (matcher.match(bi))
 					bi.update(c);
@@ -222,6 +230,35 @@ public final class BiomeRegistry extends Registry {
 			fb.setBiomeData(info);
 			this.theFakes.add(fb);
 		}
+	}
+
+	/**
+	 * A biome the registry didn't load (a mod's, made without being registered, as OTG can): worked out from the rules
+	 * as it is first met, with the storm wind, and kept. Not the aliases, which name registered biomes
+	 */
+	@Nonnull
+	public BiomeInfo resolve(@Nonnull final Biome biome) {
+		BiomeInfo info;
+		try {
+			final BiomeInfo late = new BiomeInfo(new BiomeHandler(biome));
+			for (final Map.Entry<BiomeConfig, BiomeMatcher> rule : this.rules) {
+				try {
+					if (rule.getValue().match(late))
+						late.update(rule.getKey());
+				} catch (final RuntimeException e) {
+					ModBase.log().error("Skipping biome entry with conditions '" + rule.getKey().conditions + "'", e);
+				}
+			}
+			addStormWind(Collections.singletonList(late));
+			ModBase.log().info("Biome [%s] wasn't registered when the biome registry loaded: worked out from the rules",
+					biome.getRegistryName());
+			info = late;
+		} catch (final RuntimeException e) {
+			ModBase.log().error("Unable to work out biome [" + biome.getRegistryName() + "]", e);
+			info = this.WTF_INFO;
+		}
+		BiomeUtil.setBiomeData(biome, info);
+		return info;
 	}
 
 	@Nullable

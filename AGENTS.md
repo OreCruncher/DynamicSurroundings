@@ -107,13 +107,14 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Checked 2026-12-02 with the release jar (`runObfClient`): FermiumBooter 1.6.6, MixinBooter 11.18, MixinBootstrap
   1.0.2 (Mixin 0.8), FermiumBooter beside MixinBooter (FermiumBooter's 0.8.7 loaded), and none (the error screen).
   With `-Dmixin.debug.export=true` (set for dev runs) each transformed class lands in `.mixin.out/class`: the 14 target
-  classes (13 since the block state mixin went) are all there by the main menu (`GuiScreenOptionsSounds` waits for its screen). The log has `Added mixin
+  classes of then (11 since the block state, biome and item mixins went) are all there by the main menu (`GuiScreenOptionsSounds` waits for its screen). The log has `Added mixin
   config mixins.dsurround.json`; MixinBooter also lists each mixin in `logs/mixinbooter.log`.
 - A block state's data (`BlockStateData`: its sounds and effects) is in a map by identity (`BlockStateUtil`, filled as
   `BlockStateRegistry` loads, client thread only), as 26.3 caches in maps, not a field mixed into `BlockStateBase`:
   reached by a cast, a mod's own `IBlockState` threw, and a miss reloaded the registry; now a state it didn't load is
-  worked out from the rules as it is first met (`resolve`). Biomes and items still keep theirs in mixed-in fields
-  (`MixinBiome`, `MixinItem`, `IDataAccessor`).
+  worked out from the rules as it is first met (`resolve`). Biomes (`BiomeUtil`, a biome not registered, as OTG makes,
+  matched against the rules kept from loading, with the storm wind) and items (`ItemUtils`, sorted by class) the same:
+  no `MixinBiome`, `MixinItem` or `IDataAccessor` any more.
 
 ## Following the 26.x line (scripts/port-status.py)
 - A file that follows one of the 26.x line's says which, and as of what, on a line of its own (in Java just above
@@ -836,7 +837,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   the registry's order, then the storm wind; traits sorted, as they come from a set), each block rule's profile
   (`BlockStateRegistry.init`) and each dimension's merged config (`DimensionRegistry.init`,
   `BlockAndDimensionResultsTests`). `testing/GameStandIn` stands in for the game: the vanilla registries, deobfuscated
-  names, a sound registry not set up (no sound is blocked); the registries' mixin-held storage is passed over. Moving the configs to 26.3's layout must leave them
+  names, a sound registry not set up (no sound is blocked); the registries' maps of each block state's data are passed over. Moving the configs to 26.3's layout must leave them
   the same.
 
 ## Scripts (conditions)

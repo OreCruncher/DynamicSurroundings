@@ -81,6 +81,7 @@ public final class ItemRegistry extends Registry {
 		this.items = new IdentityHashMap<>(MAP_CAPACITY);
 		this.NONE_DATA = SimpleItemData.CACHE.get(ItemClass.NONE);
 
+		ItemUtils.clear();
 		Item.REGISTRY.iterator().forEachRemaining(item -> ItemUtils.setItemData(item, this.NONE_DATA));
 		ItemUtils.setItemData(Items.AIR, SimpleItemData.CACHE.get(ItemClass.EMPTY));
 
@@ -113,9 +114,19 @@ public final class ItemRegistry extends Registry {
 		// Set the cached field on the Item object with the data
 		this.items.forEach(ItemUtils::setItemData);
 
-		// Free up resources that are no longer needed
+		// Free up resources that are no longer needed; the classes are kept for the items met later (resolve)
 		this.items = null;
-		this.classMap = null;
+	}
+
+	/**
+	 * An item the registry didn't load (registered after it did): sorted by its class as it is first met, and kept
+	 */
+	@Nonnull
+	public IItemData resolve(@Nonnull final Item item) {
+		final ItemClass ic = this.classMap == null ? ItemClass.NONE : resolveClass(item);
+		final IItemData data = ic == ItemClass.NONE ? this.NONE_DATA : ItemDataProducer.create(item, ic);
+		ItemUtils.setItemData(item, data);
+		return data;
 	}
 
 	private ItemClass resolveClass(@Nonnull final Item item) {

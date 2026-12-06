@@ -8,8 +8,6 @@
 	"mixins": [
 	],
 	"client": [
-		"MixinBiome",
-		"MixinItem",
 		"MixinEntityRenderer",
 		"MixinParticle",
 		"MixinParticleManager",
