@@ -276,7 +276,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   stone floor and wall, wind east: the weather pass 0.18 ms of CPU with sides, 0.13 without). Bench scene names are
   remembered per world: a new scenario needs its own, or it runs where the old one was.
 - Damp spots (`DampSpots`, 26.3's, tested): a rain drop landing on the `rain_absorbing` tag (grass, dirt, sand, wool,
-  snow...; not water or magma), or blown in under cover onto it, leaves a flat square (`textures/particles/
+  snow, leaves...; not water or magma; as 26.3's, whose `#substrate_overworld` and `#leaves` bring mods' soils and
+  leaves in, which here come by `ore:dirt`, `ore:grass`, `ore:treeLeaves` and a mod's own file, Biomes O' Plenty's), or blown in under cover onto it, leaves a flat square (`textures/particles/
   damp_spot.png`) that darkens within 2 ticks and dries over 40 to 110, bigger and darker for bigger drops (2048 at
   most, 16 more a tick at the default range), on the top of the block as drawn (`getBoundingBox`: a snow layer's
   collision box has no height). Built on the CPU in GPU mode too (26.3's `GpuMarks` not taken, as the flecks), drawn
