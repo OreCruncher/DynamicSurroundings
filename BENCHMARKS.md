@@ -317,6 +317,27 @@ over the open water ahead fills the most of the view. Their ticks are 0.03-0.05 
 | dense forest, thunderstorm | 0.794 | 1.177 | Ground Fog 0.306 GPU, Weather 0.118 CPU |
 | flying through fresh terrain | 0.324 | 1.429 | Ground Fog handler 0.272 ms a tick |
 
+### Dynamic clouds (`clouds.json`, 2026-12-06, `700aa391`)
+
+A beach (sand by a desert, so dry: fair weather's puffs are few there), pitched up 15 degrees, render distance 12 (the
+cloud grid 18 cells out), each run against vanilla's fancy clouds: fair weather at 9000, a held thunderstorm's deck,
+and the storm with `/dsweather clouds 50 60` (half the sky in tall clouds). Lightning off. Vanilla's clouds have no
+timer, so the frame's difference is ours less theirs.
+
+| Run | fps | Frame GPU ms | Frame CPU ms | Clouds GPU/CPU | - Field ms a tick | Cloud Handler ms a tick |
+|---|---|---|---|---|---|---|
+| fair, dynamic | 906 | 0.297 | 1.058 | 0.017 / 0.009 | 0.087 | 0.093 |
+| fair, vanilla | 922 | 0.397 | 0.980 | - | - | 0.001 |
+| overcast, dynamic | 775 | 0.744 | 1.151 | 0.079 / 0.010 | 0.081 | 0.086 |
+| overcast, vanilla | 807 | 0.754 | 1.169 | - | - | 0.001 |
+| towers, dynamic | 808 | 0.693 | 1.207 | 0.049 / 0.010 | 0.074 | 0.081 |
+| towers, vanilla | 802 | 0.756 | 1.115 | - | - | 0.001 |
+
+On the GPU no more than vanilla's clouds, and less where there are few (vanilla's draw a whole sky of them): 0.02 to
+0.08 ms for ours. Drawing them is 0.01 ms of CPU a frame; laying them out 0.08-0.09 ms a tick, a third of 26.3's
+0.23-0.30 (its grid at the Cloud Distance option's default is 48 cells out, this one 18 at render distance 12). The
+frames' CPU moved by less than the runs' spread (+0.08, -0.02, +0.09 ms). The cloud field stays on the client thread.
+
 ### Against the 26.x line
 
 The same scenes, by label, against the 26.x line's NeoForge chain of 2026-11-28 (`BENCHMARKS.md` there): Minecraft
@@ -332,6 +353,7 @@ the frames against each other.
 | Lightning (frame GPU) | +0.015 | +0.017 |
 | Beach waves, calm / storm (frame GPU) | +0.015 / +0.15 | +0.05 / +0.08 |
 | Footprints / breath (frame GPU) | 0 / +0.04 | +0.06 / +0.03 |
+| Dynamic clouds, overcast (timer GPU; 26.3 at render distance 16, a grid 48 cells out) | 0.079 | 0.107-0.136 |
 
 The two lines cost about the same for the effects ported between them. The differences, not looked into: the
 cinematic aurora and the ground fog's Fast and Fancy cost more here and Fabulous less, and the storm's beach waves
