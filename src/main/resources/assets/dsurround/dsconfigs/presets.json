@@ -1,0 +1,253 @@
+// 26.x source: common/src/main/resources/assets/dsurround/dsconfigs/presets.json @ 3c9b48ca1b
+// Presets, offered as rows of buttons at the top of the config screen and by /dsconfig preset, in this order (see
+// config/ConfigPreset and config/PresetLoader), from the 26.x line's: each "group" is a row, "features" (the default)
+// and "performance". Modpacks add their own in config/dsurround/configs/<namespace>/presets.json or a resource pack's
+// assets/<namespace>/dsconfigs/presets.json: a new id is added after these, the same id replaces one of these, and
+// {"id": "rpg", "hidden": true} removes one. Optional "name" and "description" show instead of the translations; a
+// new group needs a "dsurround.cfg.presets.group.<group>" translation, or shows its name. Options are named by their
+// place in ModOptions (weatherOptions.sky.enableDynamicClouds); a choice by its name in any case ("FAST").
+// Presets add up: each sets only the options it lists, so Vanilla+ then RPG gives RPG feedback in an otherwise plain
+// world. The options fall into four themes, a preset to turn each on:
+//   Combat & RPG (RPG): pop-offs, crit words, swing and jump sounds, footprints, projectile trails
+//   Weather & sky (Atmosphere): particle rain and snow, window streaks and frost, ground fog, clouds, branched
+//     lightning, fog, auroras, world actors, wind on particles, rain ripples, thunder and rain on surfaces
+//   World details (World): steam, bubble, dust and fountain jets, flame jets, waterfalls, fireflies, breath, water rings
+//   Sound polish: ambience, remapped sounds, footstep accents, rain on surfaces
+// 26.x's options this line hasn't (bow pull, burning flames, death mist, skull flames, the toolbar sound, tracked
+// footprints, animal breath, brush steps, storm simulation, dust storms, after-rain drips, rainbows, halos, steam and
+// mist styles, the target portrait, apparitions, precipitation density and range) are left out; this line's own
+// branched lightning switch is a weather effect here (26.x's is Scary Content's), and its dust and fountain jets world
+// details. Dynamic clouds are off as the mod comes here (they are experimental): Atmosphere and High turn them on,
+// Defaults and Medium off.
+// Left out on purpose: Scary Content (a comfort choice no preset turns back on), ranges and quality (the performance
+// presets'), technical settings, and anything that needs a restart.
+// The performance presets (Low, Medium, High) set quality and ranges, and the costliest details: waterfall mist, froth
+// and rings, dynamic clouds, and the light from flame jets and fireflies. Those are also features, so a feature preset
+// applied after Low turns them back on: accepted. A test checks every path names an option and every value fits it.
+[
+  {
+    // Sound polish only: the world sounds richer but looks like vanilla (no steam or waterfalls, their sounds included)
+    "id": "vanillaPlus",
+    "values": {
+      "entityEffects.enableDamagePopoffs": false,
+      "entityEffects.showCritWords": false,
+      "entityEffects.enableSwingEffect": false,
+      "entityEffects.enableJumpSound": false,
+      "entityEffects.enableFootprints": false,
+      "entityEffects.enableSplashRings": false,
+      "entityEffects.enableBobbingRings": false,
+      "blockEffects.enableBeachWaves": false,
+
+      "weatherOptions.precipitation.enableParticlePrecipitation": false,
+      "weatherOptions.precipitation.enableSnowOnSides": false,
+      "weatherOptions.precipitation.enableWindowStreaks": false,
+      "weatherOptions.enableWindowFrost": false,
+      "fogOptions.enableGroundFog": false,
+      "weatherOptions.sky.enableDynamicClouds": false,
+      "weatherOptions.storms.enableLightning": false,
+      "soundOptions.replaceThunderSounds": false,
+      "fogOptions.enableFogEffects": false,
+      "auroraOptions.enableAuroras": false,
+      "worldActorOptions.enableWorldActors": false,
+      "worldActorOptions.enableDustDevils": false,
+      "worldActorOptions.enableWaterspouts": false,
+      "worldActorOptions.enableSnowspouts": false,
+      "worldActorOptions.enableFirespouts": false,
+      "worldActorOptions.enableWisps": false,
+      "particleTweaks.windBlowsParticles": false,
+
+      "blockEffects.steamColumnEnabled": false,
+      "blockEffects.bubbleColumnEnabled": false,
+      "blockEffects.enableDustJets": false,
+      "blockEffects.enableFountainJets": false,
+      "flameJetOptions.enableFlameJets": false,
+      "waterfallOptions.enableWaterfalls": false,
+      "fireflyOptions.enableFireflies": false,
+      "entityEffects.enableBreathEffect": false,
+
+      "soundOptions.enableBiomeSounds": true,
+      "soundOptions.categoryVolumes.biomes": 100,
+      "soundOptions.categoryVolumes.animals": 100,
+      "soundOptions.categoryVolumes.blockAmbience": 100,
+      "soundOptions.remapSounds": true,
+      "footstepAccents.enableArmorAccents": true,
+      "footstepAccents.enableWetSurfaceAccents": true,
+      "footstepAccents.enableFloorSqueaks": true,
+      "weatherOptions.storms.enableRainSurfaces": true
+    }
+  },
+  {
+    // Weather & sky: rain and snow, fog, clouds, lightning, auroras, world actors
+    "id": "atmosphere",
+    "values": {
+      "weatherOptions.precipitation.enableParticlePrecipitation": true,
+      "weatherOptions.precipitation.enableSnowOnSides": true,
+      "weatherOptions.precipitation.enableWindowStreaks": true,
+      "weatherOptions.enableWindowFrost": true,
+      "fogOptions.enableGroundFog": true,
+      "weatherOptions.sky.enableDynamicClouds": true,
+      "weatherOptions.storms.enableLightning": true,
+      "weatherOptions.storms.enableRainSurfaces": true,
+      "soundOptions.replaceThunderSounds": true,
+      "fogOptions.enableFogEffects": true,
+      "fogOptions.enableMorningFog": true,
+      "fogOptions.enableBiomeFog": true,
+      "fogOptions.enableWeatherFog": true,
+      "auroraOptions.enableAuroras": true,
+      "worldActorOptions.enableWorldActors": true,
+      "worldActorOptions.enableDustDevils": true,
+      "worldActorOptions.enableWaterspouts": true,
+      "worldActorOptions.enableSnowspouts": true,
+      "worldActorOptions.enableFirespouts": true,
+      "worldActorOptions.enableWisps": true,
+      "particleTweaks.windBlowsParticles": true,
+      "blockEffects.waterRippleStyle": "PIXELATED"
+    }
+  },
+  {
+    // World details: waterfalls, flame jets, fireflies, steam, jets, breath, water rings
+    "id": "world",
+    "values": {
+      "blockEffects.steamColumnEnabled": true,
+      "blockEffects.bubbleColumnEnabled": true,
+      "blockEffects.enableDustJets": true,
+      "blockEffects.enableFountainJets": true,
+      "flameJetOptions.enableFlameJets": true,
+      "flameJetOptions.enableLight": true,
+      "waterfallOptions.enableWaterfalls": true,
+      "waterfallOptions.enableMist": true,
+      "waterfallOptions.enableFroth": true,
+      "waterfallOptions.enableRings": true,
+      "fireflyOptions.enableFireflies": true,
+      "fireflyOptions.enableGlow": true,
+      "fireflyOptions.enableLight": true,
+      "entityEffects.enableBreathEffect": true,
+      "entityEffects.enableSplashRings": true,
+      "entityEffects.enableBobbingRings": true,
+      "blockEffects.enableBeachWaves": true
+    }
+  },
+  {
+    // Combat & RPG feedback, the jump sound included
+    "id": "rpg",
+    "values": {
+      "entityEffects.enableDamagePopoffs": true,
+      "entityEffects.showCritWords": true,
+      "entityEffects.enableSwingEffect": true,
+      "entityEffects.enableJumpSound": true,
+      "entityEffects.enableFootprints": true,
+      "particleTweaks.suppressProjectileParticleTrails": false
+    }
+  },
+  {
+    // Every feature a preset covers as the mod comes, the jump sound and dynamic clouds off: puts back whatever feature
+    // presets did. Performance settings are Medium's
+    "id": "defaults",
+    "values": {
+      "entityEffects.enableDamagePopoffs": true,
+      "entityEffects.showCritWords": true,
+      "entityEffects.enableSwingEffect": true,
+      "entityEffects.enableJumpSound": false,
+      "entityEffects.enableFootprints": true,
+      "entityEffects.enableSplashRings": true,
+      "entityEffects.enableBobbingRings": true,
+      "blockEffects.enableBeachWaves": true,
+      "weatherOptions.precipitation.enableParticlePrecipitation": true,
+      "weatherOptions.precipitation.enableSnowOnSides": true,
+      "weatherOptions.precipitation.enableWindowStreaks": true,
+      "weatherOptions.enableWindowFrost": true,
+      "fogOptions.enableGroundFog": true,
+      "weatherOptions.sky.enableDynamicClouds": false,
+      "weatherOptions.storms.enableLightning": true,
+      "soundOptions.replaceThunderSounds": true,
+      "fogOptions.enableFogEffects": true,
+      "auroraOptions.enableAuroras": true,
+      "worldActorOptions.enableWorldActors": true,
+      "worldActorOptions.enableDustDevils": true,
+      "worldActorOptions.enableWaterspouts": true,
+      "worldActorOptions.enableSnowspouts": true,
+      "worldActorOptions.enableFirespouts": true,
+      "worldActorOptions.enableWisps": true,
+      "particleTweaks.windBlowsParticles": true,
+      "blockEffects.steamColumnEnabled": true,
+      "blockEffects.bubbleColumnEnabled": true,
+      "blockEffects.enableDustJets": true,
+      "blockEffects.enableFountainJets": true,
+      "flameJetOptions.enableFlameJets": true,
+      "waterfallOptions.enableWaterfalls": true,
+      "fireflyOptions.enableFireflies": true,
+      "entityEffects.enableBreathEffect": true,
+      "soundOptions.enableBiomeSounds": true,
+      "soundOptions.categoryVolumes.biomes": 100,
+      "soundOptions.categoryVolumes.animals": 100,
+      "soundOptions.categoryVolumes.blockAmbience": 100,
+      "soundOptions.remapSounds": true,
+      "footstepAccents.enableArmorAccents": true,
+      "footstepAccents.enableWetSurfaceAccents": true,
+      "footstepAccents.enableFloorSqueaks": true,
+      "weatherOptions.storms.enableRainSurfaces": true,
+      "fogOptions.enableMorningFog": true,
+      "fogOptions.enableBiomeFog": true,
+      "fogOptions.enableWeatherFog": true,
+      "blockEffects.waterRippleStyle": "PIXELATED",
+      "flameJetOptions.enableLight": true,
+      "waterfallOptions.enableMist": true,
+      "waterfallOptions.enableFroth": true,
+      "waterfallOptions.enableRings": true,
+      "fireflyOptions.enableGlow": true,
+      "fireflyOptions.enableLight": true,
+      "particleTweaks.suppressProjectileParticleTrails": true
+    }
+  },
+  {
+    // For slower computers. Ground fog's switch is a feature: Low only lowers its quality
+    "id": "low",
+    "group": "performance",
+    "values": {
+      "fogOptions.groundFogQuality": "FAST",
+      "auroraOptions.cinematic.quality": "FAST",
+      "blockEffects.blockEffectRange": 32,
+      "entityEffects.entityEffectRange": 32,
+      "waterfallOptions.enableMist": false,
+      "waterfallOptions.enableFroth": false,
+      "waterfallOptions.enableRings": false,
+      "weatherOptions.sky.enableDynamicClouds": false,
+      "flameJetOptions.enableLight": false,
+      "fireflyOptions.enableLight": false
+    }
+  },
+  {
+    // Quality and ranges as the mod comes
+    "id": "medium",
+    "group": "performance",
+    "values": {
+      "fogOptions.groundFogQuality": "FANCY",
+      "auroraOptions.cinematic.quality": "FAST",
+      "blockEffects.blockEffectRange": 40,
+      "entityEffects.entityEffectRange": 32,
+      "waterfallOptions.enableMist": true,
+      "waterfallOptions.enableFroth": true,
+      "waterfallOptions.enableRings": true,
+      "weatherOptions.sky.enableDynamicClouds": false,
+      "flameJetOptions.enableLight": true,
+      "fireflyOptions.enableLight": true
+    }
+  },
+  {
+    // For fast computers: the cinematic aurora at full size, block and entity effects farther out
+    "id": "high",
+    "group": "performance",
+    "values": {
+      "fogOptions.groundFogQuality": "FANCY",
+      "auroraOptions.cinematic.quality": "FANCY",
+      "blockEffects.blockEffectRange": 64,
+      "entityEffects.entityEffectRange": 48,
+      "waterfallOptions.enableMist": true,
+      "waterfallOptions.enableFroth": true,
+      "waterfallOptions.enableRings": true,
+      "weatherOptions.sky.enableDynamicClouds": true,
+      "flameJetOptions.enableLight": true,
+      "fireflyOptions.enableLight": true
+    }
+  }
+]

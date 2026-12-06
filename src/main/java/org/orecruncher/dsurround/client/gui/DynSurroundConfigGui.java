@@ -26,12 +26,15 @@ package org.orecruncher.dsurround.client.gui;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.config.ConfigPreset;
+import org.orecruncher.dsurround.config.PresetLoader;
 import org.orecruncher.dsurround.gui.sound.IndividualSoundControlScreen;
 import org.orecruncher.lib.ConfigProcessor;
 import org.orecruncher.lib.gui.GuiConfigBase;
@@ -49,10 +52,17 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class DynSurroundConfigGui extends GuiConfigBase {
 
 	private final Configuration config = ModBase.config();
+	// The presets as the game has them now (dsconfigs/presets.json), read as the screen opens
+	private final List<ConfigPreset> presets = PresetLoader.current();
 
 	public DynSurroundConfigGui(final GuiScreen parentScreen) {
 		super(parentScreen, new ArrayList<>(), ModInfo.MOD_ID, false, false, ModInfo.MOD_NAME);
 		this.titleLine2 = this.config.getConfigFile().getAbsolutePath();
+
+		// The presets, a row of buttons for each group, first, as the 26.x line's screen has them
+		for (final String group : ConfigPreset.groups(this.presets))
+			this.configElements.add(new DummyCategoryElement(group, ConfigPreset.groupLanguageKey(group),
+					Collections.emptyList(), PresetButtonsEntry.class));
 
 		// The individual sound settings, a screen of their own (the 26.x line's): a button opening it
 		this.configElements.add(new DummyCategoryElement("Individual Sound Configuration", "dsurround.cfg.individual",
@@ -83,6 +93,14 @@ public class DynSurroundConfigGui extends GuiConfigBase {
 
 	private void addConfigCategory(@Nonnull final String category) {
 		TreeConfigEntries.addCategory(this.configElements, this.config.getCategory(category));
+	}
+
+	/**
+	 * The presets offered on the screen, in order
+	 */
+	@Nonnull
+	public List<ConfigPreset> presets() {
+		return this.presets;
 	}
 
 	@Override

@@ -489,6 +489,26 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   button moved into the slot after them, so the screen ends above Done. 26.3's record ducking slider isn't here (no
   record ducking in this line). `VolumeCategoriesTests` holds every shipped biome and block sound to a group.
 
+## Presets
+- From the 26.x line's: rows of buttons at the top of the config screen (`client/gui/PresetButtonsEntry`, one row a
+  group: Features with Vanilla+, Atmosphere, World, RPG, Defaults; Performance with Low, Medium, High) and
+  `/dsconfig preset [name]` (`CommandDSConfig`, the list's names clickable). A preset sets only the options it lists
+  and saves at once, as 26.3's: `PresetConfirmScreen` lists what would change (scrolling) and warns that unsaved
+  changes on the screen are lost, then applies, saves, runs `ConfigProcessor` and posts Forge's config changed events,
+  and opens the config screen again (its open sections kept). Nothing remembers which preset was applied.
+- `config/ConfigPreset` (26.x's, on Forge's properties: values as Forge keeps them, as text; an enum choice in any
+  case), `config/PresetLoader` (every `dsconfigs/presets.json` through `ConfigFiles`, ours first; a modpack's adds,
+  replaces by id, or hides with `"hidden": true`; Scary Content, `commands` and `diagnostics` off limits, and any
+  option needing a restart), `config/OptionPaths` (a `ModOptions` path to its Forge property, shared with the bench's
+  `BenchSettings`). Read as the screen opens or the command runs, not held.
+- `dsconfigs/presets.json`: 26.3's themes in this line's options (its header lists what 26.x has that this line
+  hasn't); the branched lightning switch is a weather effect here, the dust and fountain jets world details; dynamic
+  clouds are on in Atmosphere and High, off in Defaults, Medium and Low (off as the mod comes here).
+  `ConfigPresetTests`, `PresetsTests`: every value applies, Medium and Defaults change nothing on a fresh config,
+  Defaults puts back whatever a feature preset set, the themes don't overlap, quality and ranges are the performance
+  presets' only, every preset and group has its text, and a modpack's file adds, replaces, hides and can't reach Scary
+  Content. Not the profiles (`profiles/_index.json`), which switch rule sets.
+
 ## Individual sound settings
 - 26.3's screen (`gui/sound`, as in 26.x): a row per sound the game knows (its id, Default/Cull/Block, Play, a 0 to
   400% slider, Reset; Ctrl+Reset to the mod's defaults), a search box (words over the id, mod, title and the game's

@@ -221,10 +221,11 @@ public class ShippedConfigTests {
 		final List<String> problems = new ArrayList<>();
 		for (final Path file : newFiles()) {
 			final Type kind = KINDS.get(file.getFileName().toString());
-			if (file.getFileName().toString().equals("scripts.json"))
+			// Checked by their own tests: the scripts as the engine reads them, the presets against the options (PresetsTests)
+			if (file.getFileName().toString().equals("scripts.json") || file.getFileName().toString().equals("presets.json"))
 				continue;
 			if (kind == null)
-				problems.add(name(file) + ": not a kind of config file (" + String.join(", ", KINDS.keySet()) + ", scripts.json)");
+				problems.add(name(file) + ": not a kind of config file (" + String.join(", ", KINDS.keySet()) + ", scripts.json, presets.json)");
 			else
 				checkKeys(lenient(read(file)), kind, name(file), problems);
 		}
