@@ -381,6 +381,9 @@ Found by this chain, not looked into yet:
   scenario's recordings while the next records shows in that run's CPU timers: summarize once the chain is done.
 - Have an audio device on before starting (each recording's log says `Sound engine started`, not `Switching to No
   Sound`): wireless headphones that sleep when the machine is idle can be gone before the chain starts.
+  `bench-chain.py` runs the scenarios most about sound first (`SOUND_FIRST`: crowd, busy, waterfalls, weather,
+  lightning, shore, world actors, particle weather), so they record while the headphones are still connected, and
+  names in its summary any scenario recorded without sound, to run again with `--only`.
 - The first run of a session reads high (the world settling); in an A B C, C B A set it lands on the first label.
   Compare that label's two repeats before trusting it.
 - Check each scenario's screenshots before trusting its numbers: the camera must be where the scenario means it to be.

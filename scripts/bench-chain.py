@@ -19,6 +19,11 @@ printed and written beside the logs (summary.txt).
 Gradle runs on JDK 25 (AGENTS.md): JAVA_HOME as it is, or --java-home. Left out unless named with --only (SKIPPED
 gives why): the scenarios for listening to (run those by hand, while someone is there to check the sound started).
 Run from a clean tree, the machine otherwise idle, and note the commit (printed at the start).
+
+The scenarios whose recordings are most about sounds playing (SOUND_FIRST) run first: the only audio device may be
+wireless headphones that disconnect once the machine sits idle, and without a device the game runs silent, its sound
+handlers measured with nothing playing. Start the chain with the headphones on. Each scenario's log is checked for
+the sound engine starting; any recorded without sound are named in the summary, to run again with sound.
 """
 
 import argparse
@@ -38,6 +43,15 @@ SKIPPED = {
     "rain-surfaces": "for listening to",
     "sound-remap": "for listening to",
 }
+
+# Run first, in this order, while the headphones are still connected: the scenarios whose recordings are most about
+# sounds playing (footsteps, waterfalls, rain, thunder, waves, the actors' sounds, busy scenes of everything)
+SOUND_FIRST = ["crowd", "busy", "waterfalls", "weather", "lightning", "shore", "world-actors", "particle-weather"]
+
+# What the game logs about its sound engine: started, or no device (LWJGL 2 says the library is missing)
+SOUND_STARTED = "Sound engine started"
+SOUND_FAILED = ("Could not locate OpenAL", "Unable to initialize OpenAL", "Error starting SoundSystem")
+GAME_LOG = ROOT / "run-bench" / "logs" / "latest.log"
 
 # Longest a scenario may take before its game is stopped (the bench's steps have their own limits; this is for a
 # game that hangs outright).
@@ -99,13 +113,28 @@ def run_scenario(env, name, log_folder):
             pass
     else:
         results = None
-    return {"name": name, "code": code, "finished": finished, "results": results, "minutes": minutes, "log": log}
+    return {"name": name, "code": code, "finished": finished, "results": results, "minutes": minutes, "log": log,
+            "sound": sound_started(started)}
+
+
+def sound_started(since):
+    """Whether the game the scenario ran started its sound engine: True, False (no device), or None (no log of it)"""
+    try:
+        if datetime.fromtimestamp(GAME_LOG.stat().st_mtime) < since:
+            return None
+        text = GAME_LOG.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    if any(failed in text for failed in SOUND_FAILED):
+        return False
+    return True if SOUND_STARTED in text else None
 
 
 def describe(r):
     state = "finished" if r["finished"] else f"NOT FINISHED (exit {r['code']})"
     where = r["results"].name if r["results"] else "no results folder"
-    return f"{r['name']:<20} {state:<28} {r['minutes']:5.1f} min  {where}"
+    sound = {True: "", False: "  NO SOUND", None: "  sound unknown"}[r.get("sound")]
+    return f"{r['name']:<20} {state:<28} {r['minutes']:5.1f} min  {where}{sound}"
 
 
 def main():
@@ -125,6 +154,8 @@ def main():
         chain = list(args.only)
     else:
         chain = [n for n in every if n not in SKIPPED and n not in args.skip]
+        # The sound scenarios first, while the headphones are connected
+        chain.sort(key=lambda n: SOUND_FIRST.index(n) if n in SOUND_FIRST else len(SOUND_FIRST))
     if not chain:
         sys.exit("Nothing to run")
 
@@ -183,6 +214,10 @@ def main():
         final[r["name"]] = r
     failed = [n for n, r in final.items() if not r["finished"]]
     lines += ["", f"Unfinished: {', '.join(failed)}" if failed else "Every scenario finished"]
+    silent = [n for n, r in final.items() if r.get("sound") is False]
+    if silent:
+        lines += [f"Recorded without sound (no audio device: headphones off?): {', '.join(silent)}. Run them again with "
+                  f"--only, the headphones on, before trusting their sound handlers' times"]
     summary = "\n".join(lines)
     (log_folder / "summary.txt").write_text(summary + "\n", encoding="utf-8")
     print()
