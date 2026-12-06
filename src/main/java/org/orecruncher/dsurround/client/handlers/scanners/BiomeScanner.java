@@ -24,73 +24,56 @@
 package org.orecruncher.dsurround.client.handlers.scanners;
 
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
-import org.orecruncher.dsurround.profiling.BlockQuerySamples;
 import org.orecruncher.dsurround.registry.biome.BiomeInfo;
-import org.orecruncher.dsurround.registry.biome.BiomeUtil;
-import org.orecruncher.lib.chunk.ClientChunkCache;
-import org.orecruncher.lib.chunk.IBlockAccessEx;
 
 import it.unimi.dsi.fastutil.objects.Reference2FloatOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Reference2IntMap;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.biome.Biome;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 /**
- * Performs an area scan around the to calculate the relative weights of the
- * biomes in the local area.
+ * The biomes around the player and their weights, for the biome sounds: each biome's share of the 41 by 41 columns
+ * around the player ({@link BiomeSurvey#near()}, kept as the player moves), or the player's own biome alone where it
+ * is a fake one (under water, underground, inside...).
  */
 @SideOnly(Side.CLIENT)
 public final class BiomeScanner implements ITickable {
 
-	private static final int BIOME_SURVEY_RANGE = 20;
-	private static final int MAX_BIOME_AREA = (int) Math.pow(BIOME_SURVEY_RANGE * 2 + 1, 2);
-
-	private final BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
-
 	private int biomeArea;
 	private Reference2FloatOpenHashMap<BiomeInfo> weights = new Reference2FloatOpenHashMap<>();
 
-	// "Finger print" of the last area survey.
-	private BiomeInfo surveyedBiome = null;
-	private int surveyedDimension = 0;
-	private BlockPos surveyedPosition = BlockPos.ORIGIN;
+	// What the weights were last worked out from: the fake biome stood in, or the survey's version
+	private BiomeInfo fakeBiome = null;
+	private int surveyVersion = -1;
 
 	@Override
 	public void update() {
-		final BlockPos position = EnvironState.getPlayerPosition();
+		final BiomeInfo playerBiome = EnvironState.getPlayerBiome();
 
-		if (this.surveyedBiome != EnvironState.getPlayerBiome()
-				|| this.surveyedDimension != EnvironState.getDimensionId()
-				|| this.surveyedPosition.compareTo(position) != 0) {
-
-			this.surveyedBiome = EnvironState.getPlayerBiome();
-			this.surveyedDimension = EnvironState.getDimensionId();
-			this.surveyedPosition = position;
-
-			this.biomeArea = 0;
-			this.weights = new Reference2FloatOpenHashMap<>();
-
-			if (EnvironState.getPlayerBiome().isFake()) {
+		if (playerBiome.isFake()) {
+			if (this.fakeBiome != playerBiome) {
+				this.fakeBiome = playerBiome;
 				this.biomeArea = 1;
-				this.weights.put(EnvironState.getPlayerBiome(), 1);
-			} else {
-				final IBlockAccessEx provider = ClientChunkCache.instance();
-				final boolean timed = BlockQuerySamples.isRecording();
-				final long began = timed ? System.nanoTime() : 0;
-				for (int dX = -BIOME_SURVEY_RANGE; dX <= BIOME_SURVEY_RANGE; dX++)
-					for (int dZ = -BIOME_SURVEY_RANGE; dZ <= BIOME_SURVEY_RANGE; dZ++) {
-						this.mutable.setPos(this.surveyedPosition.getX() + dX, 0, this.surveyedPosition.getZ() + dZ);
-						final Biome biome = provider.getBiome(this.mutable);
-						final BiomeInfo info = BiomeUtil.getBiomeData(biome);
-						this.weights.addTo(info, 1F);
-					}
-
-				this.biomeArea = MAX_BIOME_AREA;
-				if (timed)
-					BlockQuerySamples.surveyed(System.nanoTime() - began, MAX_BIOME_AREA);
+				this.weights = new Reference2FloatOpenHashMap<>();
+				this.weights.put(playerBiome, 1);
 			}
+			return;
+		}
+
+		final BiomeSurvey survey = BiomeSurvey.near();
+		final BlockPos position = EnvironState.getPlayerPosition();
+		survey.update(EnvironState.getWorld(), position.getX(), position.getZ());
+
+		if (this.fakeBiome != null || this.surveyVersion != survey.version()) {
+			this.fakeBiome = null;
+			this.surveyVersion = survey.version();
+			this.biomeArea = survey.area();
+			final Reference2FloatOpenHashMap<BiomeInfo> weights = new Reference2FloatOpenHashMap<>();
+			for (final Reference2IntMap.Entry<BiomeInfo> e : survey.counts().reference2IntEntrySet())
+				weights.put(e.getKey(), e.getIntValue());
+			this.weights = weights;
 		}
 	}
 

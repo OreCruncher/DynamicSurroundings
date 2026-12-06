@@ -590,6 +590,17 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   (`@MovedFrom("Special Effect Range")` on each, OreLib 3.7.0's `ConfigProcessor`; `ModOptionsMigrationTests`). The client chunk cache reaches past both, 32 at
   least (`ProxyClient.chunkCacheRange`); rain splashes, which took half the old range, land within a fixed 12.
 
+## Biome surveys
+- The biome sounds' weights (`BiomeScanner`) and the fog's range and color count the biomes of a square of columns
+  around the player (41 by 41; the color's is Forge's sky blend range), through `client/handlers/scanners/BiomeSurvey`
+  over `lib/scanner/ColumnSurvey` (tested): a column sits in the slot of its x and z modulo the side, so a step reads
+  only the row or column coming in, and the counts are kept as it goes; the fog works from the few biomes' counts.
+  The scanner and the fog range share one square. Read whole again in another world or once the biome data loads
+  again (`BiomeUtil.dataGeneration`); a column of a chunk not loaded is read again each update until it is. Each was
+  read whole at every block moved: flying at 0.8 blocks a tick, 98,000 columns a second (2.9 ms) to 1,500 (0.12 to
+  0.26 ms; `scripts/bench/biome-queries.json`, 2026-12-06). 1.12.2 keeps a biome a column with no height, so there is
+  nothing like 26.x's 4 by 4 by 4 cells to sample.
+
 ## Random block effects
 - `AreaBlockEffectsHandler`: two `RandomBlockEffectScanner`s sample vanilla's random display tick spreads, 667 blocks
   a tick each within 16 and 32 (as the 26.x line's `RandomBlockSampler`, whose effects-only tail past 32 isn't here:

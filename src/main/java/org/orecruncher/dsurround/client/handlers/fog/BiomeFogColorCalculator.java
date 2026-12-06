@@ -27,20 +27,17 @@ import javax.annotation.Nonnull;
 
 import net.minecraft.potion.PotionEffect;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
+import org.orecruncher.dsurround.client.handlers.scanners.BiomeSurvey;
 import org.orecruncher.dsurround.client.weather.Weather;
-import org.orecruncher.dsurround.profiling.BlockQuerySamples;
 import org.orecruncher.dsurround.registry.biome.BiomeInfo;
-import org.orecruncher.dsurround.registry.biome.BiomeUtil;
 import org.orecruncher.lib.Color;
-import org.orecruncher.lib.chunk.ClientChunkCache;
-import org.orecruncher.lib.chunk.IBlockAccessEx;
 import org.orecruncher.lib.math.MathStuff;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.GameSettings;
+import it.unimi.dsi.fastutil.objects.Reference2IntMap;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.MobEffects;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.common.ForgeModContainer;
@@ -50,14 +47,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public class BiomeFogColorCalculator extends VanillaFogColorCalculator {
 
-	protected int posX;
-	protected int posZ;
-
-	// Last pass calculations. We can reuse if possible to avoid scanning
-	// the area, again.
+	// Last pass calculations, kept while the survey hasn't changed: its square and version
 	protected double weightBiomeFog;
 	protected Color biomeFogColor;
-	protected boolean doScan = true;
+	protected BiomeSurvey survey;
+	protected int surveyVersion = -1;
 
 	@Override
 	@Nonnull
@@ -65,7 +59,6 @@ public class BiomeFogColorCalculator extends VanillaFogColorCalculator {
 
 		final EntityLivingBase player = EnvironState.getPlayer();
 		final World world = EnvironState.getWorld();
-		final IBlockAccessEx provider = ClientChunkCache.instance();
 		final int playerX = MathStuff.floor(player.posX);
 		final int playerZ = MathStuff.floor(player.posZ);
 
@@ -77,45 +70,35 @@ public class BiomeFogColorCalculator extends VanillaFogColorCalculator {
 			distance = ranges[MathStuff.clamp(settings.renderDistanceChunks, 0, ranges.length - 1)];
 		}
 
-		final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(0, 0, 0);
-		this.doScan |= this.posX != playerX || this.posZ != playerZ;
+		// The biomes of the blend range's square around the player, counted, kept as the player moves
+		final BiomeSurvey survey = BiomeSurvey.ofRadius(distance);
+		survey.update(world, playerX, playerZ);
 
-		if (this.doScan) {
-			this.doScan = false;
-			this.posX = playerX;
-			this.posZ = playerZ;
+		if (survey != this.survey || survey.version() != this.surveyVersion) {
+			this.survey = survey;
+			this.surveyVersion = survey.version();
 			this.biomeFogColor = new Color(0, 0, 0);
 			this.weightBiomeFog = 0;
 
-			final boolean timed = BlockQuerySamples.isRecording();
-			final long began = timed ? System.nanoTime() : 0;
-			for (int x = -distance; x <= distance; ++x) {
-				for (int z = -distance; z <= distance; ++z) {
-					pos.setPos(playerX + x, 0, playerZ + z);
+			for (final Reference2IntMap.Entry<BiomeInfo> e : survey.counts().reference2IntEntrySet()) {
+				final BiomeInfo biome = e.getKey();
+				final Color color;
 
-					// If the chunk is not available doScan will be set true. This will force
-					// another scan on the next tick.
-					this.doScan = this.doScan | !provider.isAvailable(pos);
-					final BiomeInfo biome = BiomeUtil.getBiomeData(provider.getBiome(pos));
-					final Color color;
+				// Fetch the color we are dealing with.
+				if (biome.getHasDust()) {
+					color = biome.getDustColor();
+				} else if (biome.getHasFog()) {
+					color = biome.getFogColor();
+				} else {
+					color = null;
+				}
 
-					// Fetch the color we are dealing with.
-					if (biome.getHasDust()) {
-						color = biome.getDustColor();
-					} else if (biome.getHasFog()) {
-						color = biome.getFogColor();
-					} else {
-						color = null;
-					}
-
-					if (color != null) {
-						this.biomeFogColor.add(color);
-						this.weightBiomeFog += 1F;
-					}
+				if (color != null) {
+					final int count = e.getIntValue();
+					this.biomeFogColor.add(color.red * count, color.green * count, color.blue * count);
+					this.weightBiomeFog += count;
 				}
 			}
-			if (timed)
-				BlockQuerySamples.surveyed(System.nanoTime() - began, (distance * 2 + 1) * (distance * 2 + 1));
 		}
 
 		// If we have nothing then just return whatever Vanilla wanted

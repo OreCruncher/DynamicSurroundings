@@ -100,6 +100,8 @@ public final class BiomeUtil {
 	 */
 	private static final Reference2ObjectOpenHashMap<Biome, BiomeInfo> DATA = new Reference2ObjectOpenHashMap<>(256);
 
+	private static int generation;
+
 	/**
 	 * The biome at a place, the lookup counted for /dsprofile (BlockQuerySamples.BIOME)
 	 */
@@ -124,8 +126,16 @@ public final class BiomeUtil {
 			DATA.put(biome, data);
 	}
 
+	/**
+	 * Changes each time the biome data is loaded again: what was looked up before may be stale
+	 */
+	public static int dataGeneration() {
+		return generation;
+	}
+
 	static void clearBiomeData() {
 		DATA.clear();
+		generation++;
 	}
 
 	@Nonnull
