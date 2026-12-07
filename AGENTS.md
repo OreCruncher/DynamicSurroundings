@@ -808,8 +808,10 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   copy (`GlFogState`, by reflection, GL asked only if that fails), not `glGetFloat`: 30 reads a frame, 0.003 ms of CPU
   here, the copy agreeing with GL in every one of 52,000 frames (a temporary probe, 2026-12-06). A mod setting fog
   with GL's own calls past GlStateManager isn't seen. Timer `Fog` (the frame's fog work summed, `RenderTimer.record`):
-  0.01 ms. Open: in that bench (plains, a held storm at dawn) fog on cost 0.15-0.4 ms more frame CPU than off in both
-  pairs of runs, none of it in our timers or sampled methods; not found yet.
+  0.01 ms. Fog on against off measured no different (2026-12-06, plains in a held storm at dawn, each calculator alone
+  too: frame CPU 2.10-2.15 ms in every setting). An earlier "0.15-0.4 ms" was the first run after the client started,
+  which reads high on frame CPU (0.3-0.5 ms), and a run's random shift. `FogHandler` makes its calculators again when
+  their options change in memory (a bench's settings), not only on a registry reload.
 
 ## Ground fog
 - `fogOptions.enableGroundFog` (on, needs shaders, off under an OptiFine shader pack), `fogOptions.groundFogQuality` (fast, fancy,

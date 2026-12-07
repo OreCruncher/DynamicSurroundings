@@ -91,6 +91,9 @@ public class FogHandler extends EffectHandlerBase {
 	public void process(@Nonnull final EntityPlayer player) {
 
 		if (doFog()) {
+			// Options changed without a reload (a bench's settings, set in memory): the calculators made again
+			if (this.theme != null && calculatorFlags(this.theme) != this.calculatorFlags)
+				setupCalculators();
 			this.exposure.tick(EnvironState.getWorld(), player);
 			this.fogRange.tick();
 			this.fogColor.tick();
@@ -202,7 +205,19 @@ public class FogHandler extends EffectHandlerBase {
 		this.theme = reg.setTheme(EffectRegistry.DEFAULT_THEME);
 		// this.theme = ClientRegistry.EFFECTS.setTheme(new
 		// ResourceLocation("dsurround:gloamwood"));
+		setupCalculators();
+	}
 
+	// Which calculators the theme and the options ask for, as bits
+	private int calculatorFlags;
+
+	private static int calculatorFlags(@Nonnull final ThemeInfo theme) {
+		return (theme.doBiomeFog() ? 1 : 0) | (theme.doElevationHaze() ? 2 : 0) | (theme.doMorningFog() ? 4 : 0)
+				| (theme.doBedrockFog() ? 8 : 0) | (theme.doWeatherFog() ? 16 : 0) | (theme.doFixedFog() ? 32 : 0);
+	}
+
+	private void setupCalculators() {
+		this.calculatorFlags = calculatorFlags(this.theme);
 		this.fogColor = new HolisticFogColorCalculator();
 		this.fogRange = new HolisticFogRangeCalculator();
 		
