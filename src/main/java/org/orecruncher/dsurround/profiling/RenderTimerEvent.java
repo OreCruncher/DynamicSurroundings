@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/RenderTimerEvent.java @ bc0a44b9cb
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/RenderTimerEvent.java @ d4e4bbe6c4
 
 package org.orecruncher.dsurround.profiling;
 
@@ -45,7 +45,9 @@ public final class RenderTimerEvent extends Event {
     boolean perTick;
 
     @Label("Count")
-    @Description("How many of what the effect draws there were a frame; NaN for an effect that doesn't count")
+    @Description("How many of what the effect draws there were a frame, on average (Weather: drops in the area; "
+            + "Drops: drops drawn; Drops on the GPU: rain and snow drawn that way; Damp Spots: spots; Window Streaks: drops on windows; "
+            + "Clouds: quads; Lightning: strikes); NaN for an effect that doesn't count")
     double count;
 
     /**
@@ -62,7 +64,7 @@ public final class RenderTimerEvent extends Event {
             event.gpuPeak = timer.getPeakMSecs();
             event.cpuAverage = timer.getCpuMSecs();
             event.cpuPeak = timer.getCpuPeakMSecs();
-            event.count = Double.NaN;
+            event.count = timer.getCount();
             event.perTick = timer.isPerTick();
             event.commit();
         }

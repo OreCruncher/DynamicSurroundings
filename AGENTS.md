@@ -188,7 +188,11 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   (the aurora, each style apart, weather, speech bubbles, each particle collection; rain splashes per tick, CPU only).
   A timer named `- Part` right after another is its part (`RenderWeather`'s `- Field`, per tick, `- Drops`,
   `- Drops on the GPU`, `- Sheets`; the ground fog's passes): add it in the same place, or the summary takes it for
-  the part of whatever was added before it. Handler ticks come from `EffectManager`'s loop, frames from Forge's render
+  the part of whatever was added before it. Its CPU clock starts after its own GL calls (taking in earlier frames'
+  GPU results, the start timestamp), as `end()` stops it before its own: they were a few microseconds a frame, most of
+  a small timer's reading. As 26.x's, a timer can count what it drew each frame (`count`, `time(draw, count)`), so two
+  recordings show whether the work matched: the weather (drops in the field), drops drawn, damp spots, window
+  streaks, cloud quads, lightning strikes. Handler ticks come from `EffectManager`'s loop, frames from Forge's render
   tick (`FrameTimes`).
 - The rest of 26.3's mod events, with its names and fields (`ProfileSources` is the table; `ProfilingSamplesTests`
   holds every `*Event` class to a row): `Feature` (each `FeatureConflict` and `ShaderPackFeature`, and each option of

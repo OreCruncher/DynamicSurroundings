@@ -106,6 +106,8 @@ public final class CloudRenderer {
         RENDER_TIMER.begin();
         try {
             draw(sections, offsetX, offsetY, offsetZ, red, green, blue, now, edge, cloudsEnd, lights);
+            // Quads, as 26.x's counts them
+            RENDER_TIMER.count((sections.settledVertices() + sections.changingVertices()) / 4);
             return true;
         } catch (final Throwable t) {
             SAFE.failed(t, CloudRenderer::tidy);

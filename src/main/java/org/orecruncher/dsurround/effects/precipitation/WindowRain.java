@@ -156,6 +156,7 @@ public final class WindowRain {
         final Minecraft mc = Minecraft.getMinecraft();
         final RenderManager manager = mc.getRenderManager();
         RENDER_TIMER.begin();
+        RENDER_TIMER.count(STREAKS.count());
         try {
             mc.entityRenderer.enableLightmap();
             GlStateManager.disableTexture2D();

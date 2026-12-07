@@ -119,6 +119,8 @@ public final class RenderWeather extends IRenderHandler {
 				if (camera != null && (info == null || info.hasWeather()))
 					ParticleWeather.render(mc.entityRenderer, world, camera, getRendererUpdateCount(),
 							MathHelper.clamp(Weather.getIntensityLevel(), 0F, 1F), partialTicks);
+				// The drops and flakes in the field, as 26.x's weather timer counts
+				RENDER_TIMER.count(ParticleWeather.drops());
 				renderSheets(mc, partialTicks, true);
 			} else {
 				renderSheets(mc, partialTicks, false);

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/RenderTimer.java @ 49a920d08e
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/RenderTimer.java @ c14bf0fa69
+// 26.x not taken: d4a4db3073 Vulkan's timestamp pool and its tick length: OpenGL's timer queries count nanoseconds
 // 26.x package: not followed (lib/profiling holds the generic part of the profiling, nothing from the mod in it)
 
 package org.orecruncher.dsurround.lib.profiling;
@@ -11,6 +12,7 @@ import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GLContext;
 
 import javax.annotation.Nonnull;
+import java.util.function.IntSupplier;
 
 /**
  * How long drawing something takes: on the CPU, building and handing over the drawing, and on the GPU, doing it. The
@@ -34,6 +36,10 @@ public final class RenderTimer {
     private final boolean gpuTimed;
     private final PeakTimerEMA cpu;
     private final PeakTimerEMA gpu;
+    // How many of what it draws there were a frame, averaged as the times are (NaN before any); only for timers given
+    // a count
+    private final double countFactor = 2D / (100 + 1);
+    private double count = Double.NaN;
 
     // A start and an end query for each frame, in that order; null until made
     private int[] queries;
@@ -65,18 +71,60 @@ public final class RenderTimer {
     }
 
     /**
-     * Marks the start of what is measured
+     * Notes how many of what it draws (drops, spots) there were this frame, so recordings show how much there was to
+     * draw beside how long it took: two recordings only compare when the work matches. Once a frame, if at all.
+     */
+    public void count(final int items) {
+        this.count = Double.isNaN(this.count) ? items : items * this.countFactor + this.count * (1 - this.countFactor);
+    }
+
+    /**
+     * How many of what it draws there were a frame, on average; NaN for a timer that doesn't count
+     */
+    public double getCount() {
+        return this.count;
+    }
+
+    /**
+     * Times {@code draw}, ended even if it throws
+     */
+    public void time(@Nonnull final Runnable draw) {
+        begin();
+        try {
+            draw.run();
+        } finally {
+            end();
+        }
+    }
+
+    /**
+     * Times {@code draw}, ended even if it throws, and counts what it drew (see {@link #count}), asked once it is done
+     */
+    public void time(@Nonnull final Runnable draw, @Nonnull final IntSupplier count) {
+        begin();
+        try {
+            draw.run();
+            count(count.getAsInt());
+        } finally {
+            end();
+        }
+    }
+
+    /**
+     * Marks the start of what is measured. The CPU's clock starts once the timer's own GL calls are done (taking in
+     * earlier frames' results, its start timestamp), as {@link #end} stops it before its own: they cost a few
+     * microseconds a frame, most of what a small timer measured.
      */
     public void begin() {
+        if (isSupported()) {
+            collect();
+            // Still waiting on this frame's from a few frames ago: the GPU is behind, so this one isn't measured
+            if (!this.pending[this.frame]) {
+                ARBTimerQuery.glQueryCounter(this.queries[this.frame * 2], ARBTimerQuery.GL_TIMESTAMP);
+                this.measuring = true;
+            }
+        }
         this.cpuStart = System.nanoTime();
-        if (!isSupported())
-            return;
-        collect();
-        // Still waiting on this frame's from a few frames ago: the GPU is behind, so this one isn't measured
-        if (this.pending[this.frame])
-            return;
-        ARBTimerQuery.glQueryCounter(this.queries[this.frame * 2], ARBTimerQuery.GL_TIMESTAMP);
-        this.measuring = true;
     }
 
     /**

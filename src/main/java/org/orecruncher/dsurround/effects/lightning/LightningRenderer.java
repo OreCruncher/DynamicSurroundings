@@ -110,6 +110,7 @@ public final class LightningRenderer {
             return 0;
         int drawn = 0;
         RENDER_TIMER.begin();
+        RENDER_TIMER.count(strikes.size());
         try {
             GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);
             GlStateManager.enableDepth();

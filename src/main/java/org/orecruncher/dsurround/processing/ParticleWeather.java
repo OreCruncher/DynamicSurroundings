@@ -184,22 +184,11 @@ public final class ParticleWeather {
             @Nonnull final Entity camera, final int tick, final float rainLevel, final float partialTicks) {
         INSTANCE.tickIfDue(world, camera, tick, rainLevel);
         // Under the drops: the ground they darken
-        if (INSTANCE.dampSpots.count() > 0) {
-            RenderWeather.DAMP_SPOTS_TIMER.begin();
-            try {
-                INSTANCE.drawSpots(partialTicks);
-            } finally {
-                RenderWeather.DAMP_SPOTS_TIMER.end();
-            }
-        }
+        if (INSTANCE.dampSpots.count() > 0)
+            RenderWeather.DAMP_SPOTS_TIMER.time(() -> INSTANCE.drawSpots(partialTicks), INSTANCE.dampSpots::count);
         final boolean onGpu = ModOptions.weatherOptions.precipitation.gpuDrops && INSTANCE.gpu.isAvailable();
         final RenderTimer timer = onGpu ? RenderWeather.GPU_DROPS_TIMER : RenderWeather.DROPS_TIMER;
-        timer.begin();
-        try {
-            INSTANCE.draw(renderer, partialTicks);
-        } finally {
-            timer.end();
-        }
+        timer.time(() -> INSTANCE.draw(renderer, partialTicks), () -> INSTANCE.dropsDrawn);
         }
 
     private void tickIfDue(@Nonnull final World world, @Nonnull final Entity camera, final int tick,
@@ -321,7 +310,18 @@ public final class ParticleWeather {
         GlStateManager.enableCull();
     }
 
+    /**
+     * The drops and flakes in the field, for the weather's timer to count
+     */
+    public static int drops() {
+        return INSTANCE.field.count();
+    }
+
+    // Drawn the last frame, for the drops' timers to count, as 26.x's: on the CPU those in view, on the GPU all of them
+    private int dropsDrawn;
+
     private void draw(@Nonnull final EntityRenderer renderer, final float partialTicks) {
+        this.dropsDrawn = 0;
         if (this.field.count() == 0 && this.flecks.count() == 0)
             return;
         final Minecraft mc = Minecraft.getMinecraft();
@@ -339,6 +339,7 @@ public final class ParticleWeather {
             this.uploadDue = true;
             DropRenderer.build(this.field, this.rain, this.snow, view, partialTicks, flakes,
                     this.snowflakes.largest(), RainColor.USUAL);
+            this.dropsDrawn = this.rain.count() + this.snow.count();
             if (this.rain.count() == 0 && this.snow.count() == 0 && this.fleckQuads.count() == 0)
             return;
         }
@@ -359,6 +360,7 @@ public final class ParticleWeather {
         if (onGpu) {
             // Rain and snow in one draw: the shader leaves the rain untextured
             mc.getTextureManager().bindTexture(Snowflakes.TEXTURE);
+            this.dropsDrawn = this.field.count();
             if (this.field.count() > 0)
                 this.gpu.draw(view.x, view.y, view.z, partialTicks, view, this.field.radius(), RainColor.USUAL);
         } else {
