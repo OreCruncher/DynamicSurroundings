@@ -33,6 +33,9 @@ Every measuring scenario, one after another, unattended (as `BENCHMARKS.md`'s ba
   "warmup": 15,                // seconds after the terrain is drawn, before recording
   "record": 60,                // seconds recorded a run
   "repeats": 2,                // the runs this many times, every other time reversed (A B, B A)
+                               // (-PbenchThrowaway, as bench-chain.py runs it: the first run is played once before,
+                               // recorded and thrown away, as the first run after the game starts reads high; the
+                               // manifest notes it as "throwaway", not among "runs")
   "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},   // each optional; 260 is no limit
   "screenshots": true,         // one a run, as recording starts, without the HUD
   "volume": 0.5,               // the master volume for the session, if given (and "musicVolume")

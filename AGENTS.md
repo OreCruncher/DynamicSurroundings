@@ -244,7 +244,9 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   `ConfigProcessor`; nothing is saved. Commands run "as the player" go through the real player (the bench world has
   cheats on), so `/ds` works; others through a sender that keeps their messages.
 - Turn the display's timeout off for a bench and back on after (it runs minutes with no input); `scripts/bench-chain.py`
-  (every measuring scenario, the 26.x line's) does both. The chain runs the sound scenarios first (`SOUND_FIRST`), while the headphones (the only
+  (every measuring scenario, the 26.x line's) does both. Each scenario in the chain plays its first run once before, recorded
+  and thrown away (`-PbenchThrowaway`; the first run after the game starts reads 0.3-0.5 ms high on frame CPU; the
+  manifest notes it as `throwaway`). The chain runs the sound scenarios first (`SOUND_FIRST`), while the headphones (the only
   audio device, which disconnects when the machine is idle) are still on, and its summary names any recorded silent.
   The bench folder's render distance is 16 since 2026-12-06 (`run-bench/options.txt`, for comparing with 26.3's). `BENCHMARKS.md` holds the baselines.
 

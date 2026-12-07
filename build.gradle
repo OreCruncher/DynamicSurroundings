@@ -275,6 +275,9 @@ tasks.named('runClient', RunMinecraftTask).configure {
         def scenario = project.findProperty('scenario')
         if (scenario)
             systemProperty 'dsurround.scenario', file(scenario).absolutePath
+        // A throwaway run before the first (bench-chain.py asks for it): the first run after the game starts reads high
+        if (project.hasProperty('benchThrowaway'))
+            systemProperty 'dsurround.benchThrowaway', 'true'
         doFirst { folder.mkdirs() }
     }
 }

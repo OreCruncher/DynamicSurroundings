@@ -377,15 +377,25 @@ public final class ScenarioRunner {
 		this.baseline = BenchSettings.current(all.keySet());
 
 		final List<Scenario.Run> order = this.scenario.order();
+		// The first run after the game starts reads high on frame CPU (0.3-0.5 ms, 2026-12-06): asked for (bench-chain.py
+		// does), the first run is played once through, recording and all, and not kept
+		if (Boolean.getBoolean(THROWAWAY_PROPERTY) && !order.isEmpty())
+			queueRun(-1, order.get(0), order.size(), true);
 		for (int i = 0; i < order.size(); i++)
-			queueRun(i, order.get(i), order.size());
+			queueRun(i, order.get(i), order.size(), false);
 		return true;
 	}
 
-	private void queueRun(final int index, @Nonnull final Scenario.Run run, final int total) {
+	/**
+	 * Set (to true) for a throwaway run before the first: {@code -PbenchThrowaway}
+	 */
+	static final String THROWAWAY_PROPERTY = "dsurround.benchThrowaway";
+
+	private void queueRun(final int index, @Nonnull final Scenario.Run run, final int total, final boolean throwaway) {
 		final Scenario.Scene scene = this.scenario.scenes.get(run.scene);
 		final JsonObject result = new JsonObject();
-		final String tag = String.format(Locale.ROOT, "%02d-%s", index + 1, run.label);
+		final String tag = throwaway ? "00-throwaway-" + run.label
+				: String.format(Locale.ROOT, "%02d-%s", index + 1, run.label);
 		result.addProperty("index", index + 1);
 		result.addProperty("label", run.label);
 		result.addProperty("scene", run.scene);
@@ -401,8 +411,12 @@ public final class ScenarioRunner {
 			// (the fog's field then asked no biomes), as a wind or frost held would
 			CommandDSWeather.releaseHolds();
 			result.addProperty("started", LocalDateTime.now().toString());
-			// In the manifest from the start, so a run that fails says how far it got
-			this.runResults.add(result);
+			// In the manifest from the start, so a run that fails says how far it got; a throwaway run apart from the
+			// runs, which the summaries read
+			if (throwaway)
+				this.manifest.add("throwaway", result);
+			else
+				this.runResults.add(result);
 			return true;
 		}, 0);
 		step(tag + ": find the scene", () -> {
@@ -458,11 +472,12 @@ public final class ScenarioRunner {
 					command(command);
 				this.flySpeed = scene.flySpeed;
 				// Which run this is, for anyone watching
-				final ITextComponent said = new TextComponentString(String.format(Locale.ROOT, "Bench %d/%d: %s",
-						index + 1, total,
-						run.caption.equals(run.label) ? run.label : run.label + " (" + run.caption + ")"));
+				final String what = run.caption.equals(run.label) ? run.label : run.label + " (" + run.caption + ")";
+				final ITextComponent said = new TextComponentString(throwaway
+						? "Bench: warming up with " + what + " (not kept)"
+						: String.format(Locale.ROOT, "Bench %d/%d: %s", index + 1, total, what));
 				// Under the recording's line on screen, through the warm-up and the recording
-				Profiler.setCaption(run.caption);
+				Profiler.setCaption(throwaway ? run.caption + " (warming up, not kept)" : run.caption);
 				Minecraft.getMinecraft().player.sendMessage(said);
 				Minecraft.getMinecraft().ingameGUI.setOverlayMessage(said, false);
 			}
@@ -474,7 +489,10 @@ public final class ScenarioRunner {
 				final List<ITextComponent> said = Profiler.start(profileScene(scene.profile), this.scenario.record,
 						zip -> {
 							arrival.recorded = true;
-							keepRecording(zip, tag, result);
+							if (throwaway)
+								discardRecording(zip, result);
+							else
+								keepRecording(zip, tag, result);
 						});
 				if (!Profiler.isBusy()) {
 					final StringBuilder text = new StringBuilder();
@@ -487,7 +505,7 @@ public final class ScenarioRunner {
 			// The screenshot as recording starts, without the HUD: hidden for a couple of ticks, so a frame is drawn
 			// without it, then taken and the HUD shown again. The scene's shot commands run as the HUD is hidden, and
 			// the shot waits their delay
-			if (this.scenario.screenshot && !arrival.shot && Profiler.isRecording()) {
+			if (this.scenario.screenshot && !throwaway && !arrival.shot && Profiler.isRecording()) {
 				if (arrival.shotTick == 0) {
 					arrival.shotTick = this.stepTicks;
 					arrival.shotFrame = frames;
@@ -577,6 +595,17 @@ public final class ScenarioRunner {
 				location = SceneFinder.offset(world, location, scene.offsetX, scene.offsetZ);
 			return location;
 		});
+	}
+
+	private static void discardRecording(@Nullable final Path zip, @Nonnull final JsonObject result) {
+		result.addProperty("discarded", true);
+		if (zip == null)
+			return;
+		try {
+			Files.deleteIfExists(zip);
+		} catch (final IOException e) {
+			result.addProperty("recording", zip.toAbsolutePath().toString());
+		}
 	}
 
 	private void keepRecording(@Nullable final Path zip, @Nonnull final String tag, @Nonnull final JsonObject result) {

@@ -95,7 +95,8 @@ def run_scenario(env, name, log_folder):
     before = latest_results()
     log = log_folder / f"{name}.log"
     gradlew = str(ROOT / ("gradlew.bat" if sys.platform == "win32" else "gradlew"))
-    command = [gradlew, "runClientBench", f"-Pscenario=scripts/bench/{name}.json"]
+    # A throwaway run first, not kept: the first run after the game starts reads high on frame CPU
+    command = [gradlew, "runClientBench", f"-Pscenario=scripts/bench/{name}.json", "-PbenchThrowaway"]
     with open(log, "w", encoding="utf-8", errors="replace") as out:
         try:
             code = subprocess.run(command, cwd=ROOT, env=env, stdout=out, stderr=subprocess.STDOUT,

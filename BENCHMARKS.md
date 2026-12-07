@@ -29,7 +29,8 @@ The bench runner is a development client that plays a scenario by itself: for ea
 to a scene in a fixed world (seed 20261126; the world actors in their own, 20261203), waits for the terrain and a
 warm-up, takes a screenshot and records a `/dsprofile`. Every scenario runs its list twice, the second time reversed
 (A B C, C B A), so a drift during the session falls on every label alike. `scripts/bench-chain.py` runs every
-measuring scenario one after another, unattended.
+measuring scenario one after another, unattended, each with a throwaway run first (`-PbenchThrowaway`: the first run
+after the game starts read 0.3-0.5 ms high on frame CPU, 2026-12-06; results before then don't have it).
 
     python scripts/bench-chain.py --java-home <JDK 25>
     python <DynamicSurroundingsFabric>/scripts/bench-summary.py run-bench/bench-results/<results folder> --spread
