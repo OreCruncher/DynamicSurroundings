@@ -21,6 +21,10 @@ way as the 26.x line's `BENCHMARKS.md`. Kept as a baseline: after a change to an
   - [Busy scenes (`busy.json`)](#busy-scenes-busyjson)
   - [Against the 26.x line](#against-the-26x-line)
   - [To look into](#to-look-into)
+- [Results, 2026-12-06: render distance 16](#results-2026-12-06-render-distance-16)
+  - [Against 26.3 at the same distance](#against-263-at-the-same-distance)
+  - [Since the 2026-12-03 chain](#since-the-2026-12-03-chain)
+  - [Still to look into](#still-to-look-into)
 - [Rerunning](#rerunning)
 
 ## Method
@@ -374,7 +378,145 @@ Found by this chain, not looked into yet:
   into new chunks).
 - **World actors come by on their own** in the bench scenes (snowspouts over the crowd's snowy plains), and make
   those runs read high. Scenes measuring something else could turn them off.
-- **Sound:** run again with an audio device, so the sound handlers' times are with sounds playing.
+- **Sound:** run again with an audio device, so the sound handlers' times are with sounds playing (done 2026-12-06 for
+  the first seven scenarios).
+
+## Results, 2026-12-06: render distance 16
+
+The second chain, for comparing with 26.3's chain (2026-11-18, render distance 16) and setting the performance
+presets: 20 scenarios, 3.3 hours, unattended, every one finished at the first try, no failed commands. Commit
+`e1057672` on `OreCruncher/1.12.2-4.1.0`, OreLib `05d0c0f`; the machine above, driver 26.11.2, render distance 16
+(`run-bench/options.txt`), each scenario with a throwaway run first. Results in
+`run-bench/bench-results/<scenario>-2026120[67]-<time>`, logs in `build/bench-chain/20261206-212216`.
+
+Sound: crowd, busy, waterfalls, weather, lightning, shore and world-actors played with sound; the headphones
+disconnected during world-actors, so particle-weather and every scenario after it ran with no device (their sound
+handlers' times are without sounds playing). particle-weather was run again with sound at 4:35
+(`particle-weather-20261207-043508`); its rows below are that run.
+
+| Scenario | Run | fps | Frame GPU ms | Frame CPU ms |
+|---|---|---:|---|---:|
+| `crowd` | default | 300 | 1.222 (1.221-1.223) | 2.575 |
+| `crowd` | no footprints | 300 | 1.228 (1.226-1.230) | 2.526 |
+| `crowd` | no breath | 294 | 1.239 (1.222-1.256) | 2.632 |
+| `crowd` | range 16 | 292 | 1.258 (1.246-1.270) | 2.650 |
+| `crowd` | range 48 | 302 | 1.203 (1.196-1.210) | 2.486 |
+| `busy` | crowd | 364 | 0.984 (0.930-1.037) | 2.046 |
+| `busy` | waterfalls | 344 | 1.240 (1.151-1.329) | 2.657 |
+| `busy` | forest, thunderstorm | 751 | 0.907 (0.811-1.002) | 1.204 |
+| `busy` | flying | 441 | 0.317 (0.304-0.330) | 2.158 |
+| `waterfalls` | range 40 (default) | 404 | 1.229 (1.168-1.291) | 2.227 |
+| `waterfalls` | range 32 | 408 | 1.171 (1.163-1.179) | 2.194 |
+| `waterfalls` | range 64 | 402 | 1.180 (1.176-1.184) | 2.312 |
+| `waterfalls` | no foam | 408 | 1.212 (1.160-1.264) | 2.173 |
+| `weather` | thunderstorm (sheets) | 356 | 1.121 (1.095-1.147) | 2.096 |
+| `lightning` | on | 658 | 0.789 (0.787-0.791) | 1.393 |
+| `lightning` | off | 668 | 0.788 (0.786-0.791) | 1.409 |
+| `shore` | calm, waves | 326 | 1.152 (1.125-1.180) | 2.713 |
+| `shore` | calm, off | 333 | 1.119 (1.116-1.123) | 2.503 |
+| `shore` | storm, waves | 286 | 1.570 (1.555-1.585) | 3.019 |
+| `shore` | storm, off | 306 | 1.499 (1.498-1.500) | 2.761 |
+| `world-actors` | dust devil / off | 416 / 404 | 0.670 / 0.591 | 2.224 / 2.327 |
+| `world-actors` | snowspout / off | 337 / 358 | 0.900 / 0.788 | 2.759 / 2.587 |
+| `world-actors` | waterspout / off | 340 / 368 | 1.026 / 0.635 | 2.675 / 2.560 |
+| `world-actors` | firespout / off | 276 / 298 | 1.065 / 0.923 | 3.387 / 3.175 |
+| `world-actors` | wisp / off | 379 / 390 | 1.492 / 1.450 | 2.446 / 2.312 |
+| `particle-weather` | plains: sheets, CPU, GPU | 404, 404, 404 | 1.081, 0.872, 0.873 | 1.935, 2.022, 1.878 |
+| `particle-weather` | tundra: sheets, CPU, GPU | 504, 504, 504 | 0.895, 0.669, 0.669 | 1.546, 1.706, 1.543 |
+| `aurora` | classic | 692 | 0.418 (0.411-0.425) | 1.344 |
+| `aurora-cinematic` | Fast | 372 | 2.317 (2.236-2.399) | 1.105 |
+| `aurora-cinematic` | Fancy | 138 | 6.747 (6.319-7.174) | 1.393 |
+| `biome-queries` | still / flying | 546 / 376 | 0.806 / 0.471 | 1.593 / 2.497 |
+| `biome-queries` | storm: sheets / particles | 354 / 350 | 1.149 / 0.961 | 2.303 / 2.381 |
+| `biome-queries` | swamp fog | 346 | 1.614 | 2.421 |
+| `clouds` | fair: dynamic / vanilla | 507 / 507 | 0.490 / 0.575 | 1.874 / 1.803 |
+| `clouds` | overcast: dynamic / vanilla | 460 / 471 | 0.887 / 0.913 | 1.937 / 1.902 |
+| `clouds` | towers: dynamic / vanilla | 470 / 471 | 0.847 / 0.923 | 1.910 / 2.139 |
+| `dust-devils` | 4 / off / 12 | 436 / 546 / 376 | 0.585 / 0.395 / 0.599 | 2.119 / 1.723 / 2.413 |
+| `fireflies` | default | 372 | 1.313 (1.308-1.318) | 2.446 |
+| `fireflies` | no lights | 375 | 1.082 (1.082-1.082) | 2.154 |
+| `fireflies` | no glow | 374 | 1.292 (1.285-1.299) | 2.202 |
+| `fireflies` | off | 379 | 1.079 (1.079-1.079) | 2.085 |
+| `ground-fog` | off | 341 | 1.071 (1.065-1.076) | 2.325 |
+| `ground-fog` | Fast | 340 | 1.365 (1.357-1.373) | 2.345 |
+| `ground-fog` | Fancy | 344 | 1.566 (1.563-1.568) | 2.298 |
+| `ground-fog` | Fabulous | 338 | 2.133 (2.085-2.182) | 2.385 |
+| `rainbow` | both bows / Blocky / primary / off | 383 / 371 / 382 / 372 | 0.827 / 0.881 / 0.857 / 0.835 | 2.522 / 2.533 / 2.599 / 2.429 |
+| `snow-flecks` | sides / no sides / sheets | 320 / 322 / 328 | 0.883 / 0.885 / 0.962 | 2.404 / 2.360 / 2.265 |
+| `steam` | still / wind | 412 / 410 | 0.891 / 0.881 | 1.751 / 1.764 |
+| `window-frost` | as it comes / 100% / 40% / off | 333 / 335 / 334 / 334 | 0.934 / 0.995 / 0.977 / 0.921 | 2.178 / 2.191 / 2.298 / 2.229 |
+| `window-streaks` | sheets / particles / streaks off | 393 / 388 / 413 | 1.070 / 0.884 / 1.047 | 2.262 / 2.463 / 2.149 |
+
+The effects' own timers, GPU/CPU ms a frame unless noted:
+
+| Effect | Timer |
+|---|---|
+| Ground fog, Fast / Fancy / Fabulous | 0.306 / 0.550 / 1.290 GPU (march 0.100 / 0.320 / 0.968), 0.037 CPU |
+| Cinematic aurora, Fast / Fancy | 2.087 / 6.508 GPU |
+| Classic aurora | 0.013 / 0.115 |
+| Firefly lights (Point Lights) | 0.217 / 0.025; the fireflies' particles 0.109 CPU (0.067 without lights) |
+| Waterfall mist at range 32 / 40 / 64 | 0.214 / 0.281 / 0.215 GPU; Particle Systems 0.058 / 0.082 / 0.127 ms a tick |
+| Waterspout, dust devil, snowspout, firespout puffs (Waterfall Mist) | 0.379, 0.092, 0.083, 0.116 GPU |
+| Storm beach foam (Water Foam) | 0.037 / 0.139; Shore Waves 0.090 ms a tick |
+| Dynamic clouds, fair / overcast / towers | 0.026 / 0.096 / 0.060 GPU, 0.011 CPU; the field 0.11-0.13 ms a tick |
+| Weather, plains: sheets / CPU drops / GPU drops | 0.210/0.043, 0.023/0.244, 0.026/0.094 (Damp Spots 0.04 CPU of it) |
+| Weather, tundra: sheets / CPU drops / GPU drops | 0.252/0.052, 0.007/0.231, 0.012/0.075 |
+| Snow flecks on sides / not | Weather 0.150 / 0.120 CPU |
+| Window frost | 0.04-0.05 GPU, 0.01-0.02 CPU |
+| Lightning | 0 / 0.030-0.05 |
+| Rainbow, realistic / Blocky | 0.042 / 0.064 GPU, 0.02 CPU |
+| Steam | 0.07-0.08 / 0.05-0.06 |
+
+Area Block Effects is the largest handler in every scene, 0.13-0.19 ms a tick.
+
+### Against 26.3 at the same distance
+
+| Effect | 1.12.2 | 26.3 (2026-11-18, 11-19) |
+|---|---|---|
+| Ground fog, Fast / Fancy / Fabulous (timer GPU) | 0.306 / 0.550 / 1.290 | 0.198 / 0.368 / 1.231 |
+| Firefly lights (timer GPU) | 0.217 | 0.232 |
+| Window frost, 100% (frame GPU over off) | +0.074 | +0.071 |
+| Dynamic clouds, overcast / towers (timer GPU) | 0.096 / 0.060 | 0.136 / 0.101 |
+| Cloud field (ms a tick) | 0.12 | 0.30 |
+| Dust devils, 4 / 12 (frame GPU over off; both seeded) | +0.19 / +0.20 | +0.13 / +0.39 |
+| Breath / footprints (frame GPU) | within noise | +0.02 / +0.02 |
+| Rainbow (timer GPU) | 0.042 | 0.026 |
+
+1.12.2's frame CPU is 1.1-3.4 ms against 26.3's 0.3-0.9, the games' own difference. The effects cost about the same;
+ground fog's Fast and Fancy cost 0.1-0.2 ms more GPU here at either distance (not looked into).
+
+### Since the 2026-12-03 chain
+
+- Render distance 16 against 12 raised most scenes' frames by 0.3-0.5 ms of GPU and about 0.9 ms of CPU (the off
+  runs too); the effects' timers barely moved but for the ground fog (Fancy 0.43 to 0.55, more to march over) and the
+  cloud field (0.09 to 0.12 ms a tick, a bigger grid).
+- Window frost's CPU short of full strength went from 0.2-0.37 ms to 0.02, and it no longer runs in scenes without glass.
+- The storm's beach foam from 0.49 ms of CPU to 0.14, and snow on walls from 0.10 ms extra to 0.03 (culling to the
+  view's edges).
+- The particle weather's field is on its own thread: the client thread waits 0.06-0.08 ms a tick for it.
+
+### Still to look into
+
+- **The ground fog handler while flying:** 0.25 ms a tick against 0.06 standing still, as on 2026-12-03.
+- **Waterfall-default** reads high (mist 0.28 against 0.21 at the other ranges, GPU 1.17-1.29) though a throwaway ran
+  first; it is the first label after it.
+- **Footprints** show no cost in the crowd (their timer 0, where 2026-12-03 had 0.2 ms of CPU): check the screenshots
+  for the mobs walking on the snow before reading it as a gain.
+- **The sheets renderer in the interpreter** (`StormRenderer.render`): in some sessions it is compiled during the first
+  run (plains sheets, rain only) and then runs interpreted from the second run on, for most of the session (the
+  recordings' execution samples: 382 of 830 client thread samples in it, every one marked Interpreted, spread over the
+  snow branch's lines). The tundra sheets then cost 0.37-0.47 ms of CPU against 0.05, and the dust-only pass 0.065
+  against 0.011. Seen in 2026-12-03's chain and 2026-12-06's particle-weather run, not in 12-04's, 12-07's or
+  snow-flecks'. It seemed to follow the audio device; it follows the JIT's timing in the session instead. The sound
+  engine has no error path in it: the silent logs show only the startup OpenAL failure, and the sound handlers' times
+  are the same. Each profile recording's start throws out all compiled code (Java 8 retransforms JFR's event
+  classes: 12,072 methods made not entrant at once, `-XX:+PrintCompilation`), and in those sessions `render` wasn't
+  compiled again. Not reproduced on demand (four tries), so measured with `render` held in the interpreter
+  (`-XX:CompileCommand=exclude`): 0.363 ms in the snow, as the slow sessions. Since 2026-12-07 its loop is a call a
+  column (`StormRenderer.column`, `rainColumn`, `snowOrDustColumn`): held in the interpreter 0.082 in the snow and
+  0.071 in the rain (from 0.363 and 0.279); compiled, back to back with the old code, the same (snow 0.058 against
+  0.055, the dust check 0.014 against 0.014). (The rerun's matching
+  fps, 404 and 504 in every label, is the means rounding alike: its recordings run 396-512 fps, CPU-bound.)
 
 ## Rerunning
 
