@@ -107,7 +107,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Checked 2026-12-02 with the release jar (`runObfClient`): FermiumBooter 1.6.6, MixinBooter 11.18, MixinBootstrap
   1.0.2 (Mixin 0.8), FermiumBooter beside MixinBooter (FermiumBooter's 0.8.7 loaded), and none (the error screen).
   With `-Dmixin.debug.export=true` (set for dev runs) each transformed class lands in `.mixin.out/class`: the 14 target
-  classes of then (11 since the block state, biome and item mixins went) are all there by the main menu (`GuiScreenOptionsSounds` waits for its screen). The log has `Added mixin
+  classes of then (11 since the block state, biome and item mixins went, 12 with `WorldClient`) are all there by the main menu (`GuiScreenOptionsSounds` waits for its screen). The log has `Added mixin
   config mixins.dsurround.json`; MixinBooter also lists each mixin in `logs/mixinbooter.log`.
 - A block state's data (`BlockStateData`: its sounds and effects) is in a map by identity (`BlockStateUtil`, filled as
   `BlockStateRegistry` loads, client thread only), as 26.3 caches in maps, not a field mixed into `BlockStateBase`:
@@ -686,6 +686,13 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   no block effect range option), and `AlwaysOnBlockEffectScanner` keeps always-on effects in a sphere. A sampled
   block starts its effects by the Particles option, as 26.x: all at All, about two in three at Decreased, none at
   Minimal (`startsEffects`; their particles skipped the option); its sounds play either way.
+- The samples are the game's own: `MixinWorldClient` (an argument change at `showBarrierParticles`' call to
+  `randomDisplayTick`, optional) hands each block vanilla's random display tick reads, the same two spreads, to
+  `VanillaDisplayTicks`, and the handler takes the last tick's (one tick late) instead of reading the blocks again;
+  where none came (the hook not applied, another mod replacing vanilla's loop) the samplers read their own. Reading a
+  block state at a random spot was 90% of the handler: 0.141 ms a tick standing still to 0.049, 0.114 flying to 0.052
+  (2026-12-07, back to back), what the effects found by distance the same. The diagnostics overlay's "Random block
+  samples" line says whose they were; the recordings' random block query time is then ours alone.
 
 ## Waterfalls
 - From the 26.x line's waterfall effect, with its mist, foam and rings (below): the `splash` block effect (water, Streams'

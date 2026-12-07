@@ -9,6 +9,7 @@
 	],
 	"client": [
 		"MixinEntityRenderer",
+		"MixinWorldClient",
 		"MixinParticle",
 		"MixinParticleManager",
 		"MixinRenderLightningBolt",

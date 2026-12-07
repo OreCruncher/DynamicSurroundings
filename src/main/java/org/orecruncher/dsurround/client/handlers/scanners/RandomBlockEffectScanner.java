@@ -121,6 +121,16 @@ public class RandomBlockEffectScanner extends RandomScanner {
 		return pos;
 	}
 
+	/**
+	 * A block sampled elsewhere (the game's random display tick, VanillaDisplayTicks), as one of its own samples
+	 */
+	void scan(@Nonnull final IBlockState state, @Nonnull final BlockPos pos) {
+		if (counts != null)
+			count(pos, RandomBlockSamples.SAMPLES, 1);
+		if (interestingBlock(state))
+			blockScan(state, pos, this.random);
+	}
+
 	@Override
 	protected boolean interestingBlock(@Nonnull final IBlockState state) {
 		return BlockStateUtil.getStateData(state).hasSoundsOrEffects();

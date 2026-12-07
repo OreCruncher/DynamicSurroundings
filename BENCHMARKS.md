@@ -467,7 +467,11 @@ The effects' own timers, GPU/CPU ms a frame unless noted:
 | Rainbow, realistic / Blocky | 0.042 / 0.064 GPU, 0.02 CPU |
 | Steam | 0.07-0.08 / 0.05-0.06 |
 
-Area Block Effects is the largest handler in every scene, 0.13-0.19 ms a tick.
+Area Block Effects is the largest handler in every scene, 0.13-0.19 ms a tick. Since 2026-12-07 it takes the blocks the game's own
+random display tick reads (`MixinWorldClient`, `VanillaDisplayTicks`), the same spreads it read a second time: 0.141
+to 0.049 ms a tick standing still and 0.114 to 0.052 flying, the random block queries 103 to 33 ns a sample
+(`tmp-display-ticks-20261207-094930`, a temporary switch back to back, each order twice), the effects found by distance
+the same (2.98 against 3.06 effect blocks a tick within 2 blocks, every band's rate within 1-2%).
 
 ### Against 26.3 at the same distance
 

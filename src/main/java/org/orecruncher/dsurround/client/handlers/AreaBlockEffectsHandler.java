@@ -32,6 +32,8 @@ import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.handlers.scanners.AlwaysOnBlockEffectScanner;
 import org.orecruncher.dsurround.client.handlers.scanners.ClientPlayerLocus;
 import org.orecruncher.dsurround.client.handlers.scanners.RandomBlockEffectScanner;
+import org.orecruncher.dsurround.client.handlers.scanners.VanillaDisplayTicks;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.profiling.BlockQuerySamples;
 import org.orecruncher.dsurround.profiling.RandomBlockSamples;
 import org.orecruncher.dsurround.proxy.ProxyClient;
@@ -39,6 +41,7 @@ import org.orecruncher.dsurround.proxy.ProxyClient;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -63,6 +66,9 @@ public final class AreaBlockEffectsHandler extends EffectHandlerBase {
 
 	// Both samplers' counts for a recording, reused each tick
 	private final int[] counts = new int[RandomBlockSamples.SHELLS * RandomBlockSamples.KINDS];
+
+	// Whether the last tick's blocks were the samplers' own, not the game's display tick's (the diagnostics overlay)
+	private boolean ownSamples;
 
 	// The range the chunk cache was last sized for (ProxyClient sizes it at startup)
 	protected int cacheRange = ProxyClient.chunkCacheRange();
@@ -91,13 +97,19 @@ public final class AreaBlockEffectsHandler extends EffectHandlerBase {
 		if (counts != null)
 			Arrays.fill(counts, 0);
 		RandomBlockEffectScanner.beginCounts(counts, this.locus.getCenter());
+		// The blocks the game's own random display tick read last tick, the same spread the samplers would read
+		// (VanillaDisplayTicks); where none came, the samplers read their own
 		final boolean timed = BlockQuerySamples.isRecording();
 		final long began = timed ? System.nanoTime() : 0;
-		this.nearEffects.update();
-		this.farEffects.update();
+		int samples = VanillaDisplayTicks.drainInto(this.nearEffects);
+		this.ownSamples = samples == 0;
+		if (this.ownSamples) {
+			this.nearEffects.update();
+			this.farEffects.update();
+			samples = this.nearEffects.samplesPerTick() + this.farEffects.samplesPerTick();
+		}
 		if (timed)
-			BlockQuerySamples.sampled(System.nanoTime() - began,
-					this.nearEffects.samplesPerTick() + this.farEffects.samplesPerTick());
+			BlockQuerySamples.sampled(System.nanoTime() - began, samples);
 		RandomBlockEffectScanner.beginCounts(null, BlockPos.ORIGIN);
 		if (counts != null)
 			RandomBlockSamples.ticked(range, counts);
@@ -105,13 +117,21 @@ public final class AreaBlockEffectsHandler extends EffectHandlerBase {
 			this.alwaysOn.update();
 	}
 
+	@SubscribeEvent
+	public void diagnostics(@Nonnull final CollectDiagnosticsEvent event) {
+		event.add(CollectDiagnosticsEvent.Section.Systems,
+				"Random block samples: " + (this.ownSamples ? "own" : "the game's display tick"));
+	}
+
 	@Override
 	public void onConnect() {
+		VanillaDisplayTicks.clear();
 		MinecraftForge.EVENT_BUS.register(this.alwaysOn);
 	}
 
 	@Override
 	public void onDisconnect() {
+		VanillaDisplayTicks.clear();
 		MinecraftForge.EVENT_BUS.unregister(this.alwaysOn);
 	}
 
