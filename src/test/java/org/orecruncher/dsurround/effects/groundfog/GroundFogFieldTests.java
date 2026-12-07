@@ -455,6 +455,104 @@ public class GroundFogFieldTests {
     }
 
     /**
+     * Rolling ground with posts, foggy and clear patches, and light varying by column: everything the cells are worked
+     * out from. Columns can be raised and patches cleared as a test goes, as blocks placed and biomes would
+     */
+    private static final class Rough implements IGroundFogSource {
+        final Map<Long, Integer> raised = new HashMap<>();
+        int lightShift;
+
+        private static long key(int x, int z) {
+            return ((long) x << 32) ^ (z & 0xFFFFFFFFL);
+        }
+
+        @Override
+        public int groundHeight(int x, int z) {
+            int h = 64 + (int) Math.floor(4 * Math.sin(x * 0.13) + 3 * Math.cos(z * 0.17));
+            if (Math.floorMod(x * 31 + z * 17, 13) == 0)
+                h += 3 + Math.floorMod(x + z, 4);
+            return h + this.raised.getOrDefault(key(x, z), 0);
+        }
+
+        @Override
+        public float density(int x, int y, int z) {
+            // Patches of mist, of different thicknesses, with clear land between
+            int patch = Math.floorMod(Math.floorDiv(x, 23) * 7 + Math.floorDiv(z, 19) * 3, 5);
+            return patch == 0 ? 0F : patch * 0.2F;
+        }
+
+        @Override
+        public int light(int x, int y, int z) {
+            return (Math.floorMod(x + z + this.lightShift, 16) << 4) | 0xF00000;
+        }
+    }
+
+    private static void assertSameCells(GroundFogField expected, GroundFogField actual, String step) {
+        assertEquals(expected.cellX(0), actual.cellX(0), step);
+        assertEquals(expected.cellZ(0), actual.cellZ(0), step);
+        assertEquals(expected.foggyCells(), actual.foggyCells(), step);
+        assertEquals(expected.peak(), actual.peak(), step);
+        if (expected.isEmpty())
+            return;
+        for (int j = 0; j < expected.size(); j++)
+            for (int i = 0; i < expected.size(); i++) {
+                String at = step + ", cell " + i + ", " + j;
+                // Exactly: the same sums in the same order
+                assertEquals(expected.height(i, j), actual.height(i, j), 0F, at);
+                assertEquals(expected.smoothHeight(i, j), actual.smoothHeight(i, j), 0F, at);
+                assertEquals(expected.density(i, j), actual.density(i, j), 0F, at);
+                assertEquals(expected.light(i, j), actual.light(i, j), at);
+            }
+    }
+
+    @Test
+    void cellsKeptAsTheCameraMovesAreTheSameAsWorkedOutWhole() {
+        // Only the cells a change reaches are worked out again as the camera moves: after walks, runs, diagonals,
+        // jumps, blocks placed, light changing and a thickness set by command, every cell is as a field worked out
+        // whole at the same place has it
+        var ground = new Rough();
+        var field = new GroundFogField(12);
+        // Seeded, so a failure can be followed
+        var random = new java.util.Random(20261207L);
+        double x = 0.5, z = 0.5;
+        for (int step = 0; step < 600; step++) {
+            String what;
+            int roll = random.nextInt(20);
+            if (roll < 12) {
+                x += random.nextFloat() * 2.4 - 1.2;
+                z += random.nextFloat() * 2.4 - 1.2;
+                what = "moved";
+            } else if (roll < 14) {
+                x += random.nextInt(61) - 30;
+                z += random.nextInt(61) - 30;
+                what = "jumped";
+            } else if (roll < 17) {
+                int bx = (int) Math.floor(x) + random.nextInt(25) - 12;
+                int bz = (int) Math.floor(z) + random.nextInt(25) - 12;
+                ground.raised.merge(Rough.key(bx, bz), random.nextInt(5) - 2, Integer::sum);
+                field.columnChanged(bx, bz);
+                what = "block changed at " + bx + ", " + bz;
+            } else if (roll < 19) {
+                // Everywhere, as the light engine tells it: every section the ground's light is read in
+                ground.lightShift++;
+                for (int cz = Math.floorDiv((int) Math.floor(z) - 12, 16); cz <= Math.floorDiv((int) Math.floor(z) + 12, 16); cz++)
+                    for (int cx = Math.floorDiv((int) Math.floor(x) - 12, 16); cx <= Math.floorDiv((int) Math.floor(x) + 12, 16); cx++)
+                        for (int cy = 3; cy <= 5; cy++)
+                            field.lightChanged(cx, cy, cz);
+                what = "light changed";
+            } else {
+                what = "stood still";
+            }
+            float forced = step >= 300 && step < 340 ? 0.6F : Float.NaN;
+            field.update(ground, x, z, forced);
+
+            var whole = new GroundFogField(12);
+            whole.update(ground, x, z, forced);
+            assertSameCells(whole, field, "step " + step + " (" + what + ")");
+        }
+    }
+
+    /**
      * The mean of the nine around each cell, as many as are in the area, added up one by one
      */
     private static float[] plainBlur(float[] from, int size) {

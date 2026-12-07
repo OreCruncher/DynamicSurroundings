@@ -497,7 +497,12 @@ ground fog's Fast and Fancy cost 0.1-0.2 ms more GPU here at either distance (no
 
 ### Still to look into
 
-- **The ground fog handler while flying:** 0.25 ms a tick against 0.06 standing still, as on 2026-12-03.
+- **The ground fog handler while flying:** 0.25 ms a tick against 0.06 standing still, as on 2026-12-03. Since
+  2026-12-07 (`GroundFogField`: the cells worked out again only where a change reaches, the columns gone through only
+  where some came into the area or were flagged) 0.145 flying, 0.027 still, 0.032 in the storm, 0.026 in the swamp
+  (`biome-queries-20261207-081633`); the field alone, moving 0.8 blocks an update, 0.16 to 0.048 ms, and still 0.021
+  to 0.001. The fog draws the same (swamp 0.565 ms of GPU against 0.554, the screenshots alike). The rest while
+  flying is the world's lookups for the columns coming in.
 - **Waterfall-default** reads high (mist 0.28 against 0.21 at the other ranges, GPU 1.17-1.29) though a throwaway ran
   first; it is the first label after it.
 - **Footprints** show no cost in the crowd (their timer 0, where 2026-12-03 had 0.2 ms of CPU): check the screenshots
