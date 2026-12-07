@@ -98,6 +98,15 @@ public final class RenderTimer {
     }
 
     /**
+     * Takes CPU time measured elsewhere, as one measurement: for work that runs in several short pieces a frame (the
+     * fog, set up several times), summed over the frame. For a timer that doesn't time the GPU.
+     */
+    public void record(final long cpuNanos) {
+        this.cpu.update(cpuNanos);
+        this.lastMeasured = System.nanoTime();
+    }
+
+    /**
      * Whether it hasn't measured in the last second: what it measures isn't being drawn, and its average is left over
      * from when it was
      */

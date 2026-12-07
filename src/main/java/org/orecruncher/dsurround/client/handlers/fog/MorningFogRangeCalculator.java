@@ -37,6 +37,8 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public class MorningFogRangeCalculator extends VanillaFogRangeCalculator {
 
+	// Celestial angles: 0.5 is midnight, about 0.785 the sunrise (world time 0), 1 (0 again) noon. Heavy fog runs on
+	// past noon a little, where the angle has wrapped to 0: see strength
 	protected static final float START = 0.630F;
 	protected static final float END = 0.830F;
 	protected static final float RESERVE = 10F;
@@ -45,7 +47,8 @@ public class MorningFogRangeCalculator extends VanillaFogRangeCalculator {
 		//@formatter:off
 		NONE(0F, 0F, 0F),
 		NORMAL(START, END, RESERVE),
-		LIGHT(START+ 0.1F, END - 0.1F, RESERVE + 5F),
+		// A shorter morning than normal fog's, half as long (as 0.1 in from each end it had none, and never came)
+		LIGHT(START + 0.05F, END - 0.05F, RESERVE + 5F),
 		MEDIUM(START - 0.1F, END +0.1F, RESERVE),
 		HEAVY(START - 0.1F, END + 0.2F, RESERVE -5F);
 		//@formatter:on
@@ -89,19 +92,44 @@ public class MorningFogRangeCalculator extends VanillaFogRangeCalculator {
 	@Nonnull
 	public FogResult calculate(@Nonnull final EntityViewRenderEvent.RenderFogEvent event) {
 		this.cache.set(event);
-		if (this.type != FogType.NONE && this.cache.getStart() > this.type.getReserve()) {
-			final float ca = EnvironState.getWorld().getCelestialAngle((float) event.getRenderPartialTicks());
-			if (ca >= this.type.getStart() && ca <= this.type.getEnd()) {
-				final float mid = (this.type.getStart() + this.type.getEnd()) / 2F;
-				final float factor = 1F - MathStuff.abs(ca - mid) / (mid - this.type.getStart());
-				final float shift = this.cache.getStart() * factor;
-				final float newEnd = this.cache.getEnd() - shift;
-				final float newStart = MathStuff.clamp(this.cache.getStart() - shift * 2, this.type.getReserve() + 1,
-						newEnd);
-				this.cache.set(newStart, newEnd);
+		final float ca = EnvironState.getWorld().getCelestialAngle((float) event.getRenderPartialTicks());
+		final float factor = strength(this.type, ca);
+		if (factor > 0F) {
+			final float end = this.cache.getEnd();
+			// The terrain's start, vanilla's share of the end: the sky's own start is 0, and it thickens with the
+			// terrain so it doesn't stay clear above the fog
+			final float start = end * FogResult.DEFAULT_PLANE_SCALE;
+			if (start > this.type.getReserve()) {
+				final float shift = start * factor;
+				final float newEnd = end - shift;
+				if (event.getFogMode() < 0) {
+					this.cache.set(0F, newEnd);
+				} else {
+					final float newStart = MathStuff.clamp(this.cache.getStart() - shift * 2, this.type.getReserve() + 1,
+							newEnd);
+					this.cache.set(newStart, newEnd);
+				}
 			}
 		}
 		return this.cache;
+	}
+
+	/**
+	 * How strong a morning's fog of the given type is at a celestial angle, 0 to 1: strongest at the middle of its
+	 * window, none outside it. Angles from noon to midnight (0 to 0.5) count as past 1, so a window reaching past noon
+	 * (heavy fog's) fades out there rather than stopping when the angle wraps to 0.
+	 */
+	static float strength(@Nonnull final FogType type, final float celestialAngle) {
+		if (type == FogType.NONE)
+			return 0F;
+		final float angle = celestialAngle < 0.5F ? celestialAngle + 1F : celestialAngle;
+		if (angle < type.getStart() || angle > type.getEnd())
+			return 0F;
+		final float mid = (type.getStart() + type.getEnd()) / 2F;
+		final float half = mid - type.getStart();
+		if (half <= 0F)
+			return 0F;
+		return Math.max(1F - MathStuff.abs(angle - mid) / half, 0F);
 	}
 
 	@Override

@@ -34,14 +34,15 @@ import org.orecruncher.dsurround.client.handlers.fog.BiomeFogColorCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.BiomeFogRangeCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.FixedFogRangeCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.FogResult;
+import org.orecruncher.dsurround.client.handlers.fog.GlFogState;
 import org.orecruncher.dsurround.client.handlers.fog.HazeFogRangeCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.HolisticFogColorCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.HolisticFogRangeCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.MorningFogRangeCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.SeasonFogRangeCalculator;
+import org.orecruncher.dsurround.client.handlers.fog.WeatherExposure;
 import org.orecruncher.dsurround.client.handlers.fog.WeatherFogRangeCalculator;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
-import org.orecruncher.dsurround.lib.OutOfBandTimerEMA;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
 import org.orecruncher.dsurround.registry.RegistryDataEvent;
 import org.orecruncher.dsurround.registry.RegistryManager;
@@ -49,7 +50,8 @@ import org.orecruncher.dsurround.registry.effect.EffectRegistry;
 import org.orecruncher.dsurround.registry.effect.theme.ThemeInfo;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.lib.Color;
-import org.orecruncher.lib.math.TimerEMA;
+import org.orecruncher.dsurround.lib.profiling.RenderTimer;
+import org.orecruncher.dsurround.profiling.RenderTimers;
 
 import net.minecraft.block.material.Material;
 import net.minecraft.client.renderer.GlStateManager;
@@ -58,14 +60,20 @@ import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 @SideOnly(Side.CLIENT)
 public class FogHandler extends EffectHandlerBase {
 
-	private final TimerEMA timer = new OutOfBandTimerEMA("Fog Render");
+	// The fog's work on the render thread, a frame's worth summed: the game sets the fog up to six times a frame, and
+	// the fog's color once
+	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Fog", false, false));
 	private long nanos;
+
+	// How open to the weather the player is, for the rain's and the dust's fog
+	private final WeatherExposure exposure = new WeatherExposure();
 
 	private ThemeInfo theme;
 
@@ -83,12 +91,18 @@ public class FogHandler extends EffectHandlerBase {
 	public void process(@Nonnull final EntityPlayer player) {
 
 		if (doFog()) {
+			this.exposure.tick(EnvironState.getWorld(), player);
 			this.fogRange.tick();
 			this.fogColor.tick();
 		}
+	}
 
-		this.timer.update(this.nanos);
-		this.nanos = 0;
+	@SubscribeEvent
+	public void frameEnd(@Nonnull final TickEvent.RenderTickEvent event) {
+		if (event.phase == TickEvent.Phase.END && this.nanos > 0) {
+			RENDER_TIMER.record(this.nanos);
+			this.nanos = 0;
+		}
 	}
 
 	protected HolisticFogColorCalculator fogColor = new HolisticFogColorCalculator();
@@ -116,8 +130,9 @@ public class FogHandler extends EffectHandlerBase {
 	@SubscribeEvent(priority = EventPriority.HIGHEST)
 	public void fogRenderEventBefore(final EntityViewRenderEvent.RenderFogEvent event) {
 		if (doFog()) {
-			this.fogStartBefore = GL11.glGetFloat(GL11.GL_FOG_START);
-			this.fogEndBefore = GL11.glGetFloat(GL11.GL_FOG_END);
+			// GlStateManager's copy of GL's fog, not GL's own (see GlFogState)
+			this.fogStartBefore = GlFogState.start();
+			this.fogEndBefore = GlFogState.end();
 		}
 	}
 
@@ -135,10 +150,10 @@ public class FogHandler extends EffectHandlerBase {
 				final FogResult result = this.fogRange.calculate(event);
 				float fogStart = result.getStart();
 				float fogEnd = result.getEnd();
-				final float currentStart = GL11.glGetFloat(GL11.GL_FOG_START);
-				final float currentEnd = GL11.glGetFloat(GL11.GL_FOG_END);
+				final float currentStart = GlFogState.start();
+				final float currentEnd = GlFogState.end();
 				final boolean othersFog = currentStart != this.fogStartBefore || currentEnd != this.fogEndBefore;
-				if (!othersFog || GL11.glGetInteger(GL11.GL_FOG_MODE) == GL11.GL_LINEAR) {
+				if (!othersFog || GlFogState.mode() == GL11.GL_LINEAR) {
 					if (othersFog) {
 						fogStart = Math.min(fogStart, currentStart);
 						fogEnd = Math.min(fogEnd, currentEnd);
@@ -163,7 +178,7 @@ public class FogHandler extends EffectHandlerBase {
 
 	@Override
 	public void onConnect() {
-		EffectManager.instance().addTimer(this.timer);
+		this.exposure.reset();
 	}
 
 	@SubscribeEvent(priority = EventPriority.LOWEST)
@@ -172,6 +187,7 @@ public class FogHandler extends EffectHandlerBase {
 		if (!event.getWorld().isRemote)
 			return;
 
+		this.exposure.reset();
 		setupTheme(RegistryManager.EFFECTS);
 	}
 
@@ -192,7 +208,7 @@ public class FogHandler extends EffectHandlerBase {
 		
 		if (this.theme.doBiomeFog()) {
 			this.fogColor.add(new BiomeFogColorCalculator());
-			this.fogRange.add(new BiomeFogRangeCalculator());
+			this.fogRange.add(new BiomeFogRangeCalculator(this.exposure));
 		}
 
 		if (this.theme.doElevationHaze())
@@ -209,7 +225,7 @@ public class FogHandler extends EffectHandlerBase {
 			this.fogRange.add(new BedrockFogRangeCalculator());
 
 		if (this.theme.doWeatherFog())
-			this.fogRange.add(new WeatherFogRangeCalculator());
+			this.fogRange.add(new WeatherFogRangeCalculator(this.exposure));
 
 		if (this.theme.doFixedFog())
 			this.fogRange

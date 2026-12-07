@@ -62,9 +62,10 @@ public class BiomeFogRangeCalculator extends VanillaFogRangeCalculator {
 	}
 
 	protected final Context[] context = { new Context(), new Context() };
+	protected final WeatherExposure exposure;
 
-	public BiomeFogRangeCalculator() {
-
+	public BiomeFogRangeCalculator(@Nonnull final WeatherExposure exposure) {
+		this.exposure = exposure;
 	}
 
 	@Override
@@ -80,7 +81,8 @@ public class BiomeFogRangeCalculator extends VanillaFogRangeCalculator {
 		final EntityLivingBase player = EnvironState.getPlayer();
 		final int playerX = MathStuff.floor(player.posX);
 		final int playerZ = MathStuff.floor(player.posZ);
-		final float rainStr = Weather.getIntensityLevel();
+		// The dust storm's part as far as the player is out in it: caves and buildings keep the dust out
+		final float rainStr = Weather.getIntensityLevel() * this.exposure.get((float) event.getRenderPartialTicks());
 
 		final Context ctx = this.context[event.getFogMode() == -1 ? 0 : 1];
 

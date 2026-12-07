@@ -788,6 +788,25 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   `Rainbow`, `Halo`; off under a shader pack (`ShaderPackFeature`). Presets: Atmosphere on, Vanilla+ off, Defaults on.
   Bench: `scripts/bench/rainbow.json` (both bows, the primary, Blocky, off).
 
+## Fog range and color
+- `FogHandler` with `client/handlers/fog`'s calculators (biome, haze at cloud height, morning or seasonal, bedrock,
+  weather, fixed), this line's own: 26.x's fog is a rework on newer Minecraft's fog. Reviewed 2026-12-06 against
+  26.3's and brought closer to it: the thickest fog wins with its start and end kept together
+  (`HolisticFogRangeCalculator`, as 26.3's; a calculator's NaN or infinite range is refused), where the nearest start
+  of one calculator went with the nearest end of another and any rain inside other fog brought the start nearly to the
+  player; the rain's fog and a dust storm's are scaled by how open to the weather the player is (`WeatherExposure`:
+  `Shelter.exposure` eased over about a second), as 26.3's dust, so caves and buildings keep them out; morning fog's
+  light kind has a window (it had none, 0.73 to 0.73, so never came: with Serene Seasons early and late summer and
+  mid-winter), heavy fog fades out past noon where the celestial angle wraps to 0 (it snapped off at noon), and the
+  sky thickens with the terrain (`MorningFogRangeCalculator.strength`, `FogCalculatorTests`).
+- The fog range event (`RenderFogEvent`) fires up to six times a frame (the sky, the terrain, the clouds...; not
+  under water or lava, where the game sets its own). Whether another mod changed the fog is read from GlStateManager's
+  copy (`GlFogState`, by reflection, GL asked only if that fails), not `glGetFloat`: 30 reads a frame, 0.003 ms of CPU
+  here, the copy agreeing with GL in every one of 52,000 frames (a temporary probe, 2026-12-06). A mod setting fog
+  with GL's own calls past GlStateManager isn't seen. Timer `Fog` (the frame's fog work summed, `RenderTimer.record`):
+  0.01 ms. Open: in that bench (plains, a held storm at dawn) fog on cost 0.15-0.4 ms more frame CPU than off in both
+  pairs of runs, none of it in our timers or sampled methods; not found yet.
+
 ## Ground fog
 - `fogOptions.enableGroundFog` (on, needs shaders, off under an OptiFine shader pack), `fogOptions.groundFogQuality` (fast, fancy,
   fabulous: the share of the screen the march is drawn at and its steps), from the 26.x line: `effects/groundfog`

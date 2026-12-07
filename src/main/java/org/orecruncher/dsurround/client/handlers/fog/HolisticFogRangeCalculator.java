@@ -60,24 +60,33 @@ public class HolisticFogRangeCalculator implements IFogRangeCalculator {
 			ModBase.log().warn("Far plane distance in RenderFogEvent is negative: %f", event.getFarPlaneDistance());
 		}
 		
+		// The thickest fog wins, its start and end kept together, as the 26.x line's: one calculator's start paired
+		// with another's end brought the fog's start nearly to the player in any rain inside other fog (the rain's
+		// start is a tenth of vanilla's)
 		this.cached.set(event);
 		float start = this.cached.getStart();
 		float end = this.cached.getEnd();
-		
+
 		for (int i = 0; i < this.calculators.size(); i++) {
 			final IFogRangeCalculator calc = this.calculators.get(i);
 			final FogResult result = calc.calculate(event);
-			if (result.getStart() >= result.getEnd() || result.getStart() < 0 || result.getEnd() < 0) {
-				// Some how the values are invalid
+			if (!isValid(result.getStart(), result.getEnd())) {
 				ModBase.log().debug("Fog calculator '%s' has invalid results (start %f, end %f); ignoring", calc.getName(), result.getStart(), result.getEnd());
-			} else {
-				start = Math.min(start, result.getStart());
-				end = Math.min(end, result.getEnd());
+			} else if (result.getEnd() < end) {
+				start = result.getStart();
+				end = result.getEnd();
 			}
 		}
 
 		this.cached.set(start, end);
 		return this.cached;
+	}
+
+	/**
+	 * Whether a calculator's range can be used: numbers (not NaN, nor infinite), not negative, starting before it ends
+	 */
+	static boolean isValid(final float start, final float end) {
+		return Float.isFinite(start) && Float.isFinite(end) && start >= 0F && start < end;
 	}
 
 	@Override
