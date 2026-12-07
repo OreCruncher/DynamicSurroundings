@@ -23,6 +23,9 @@
 
 package org.orecruncher.dsurround.registry.sound;
 
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -51,13 +54,22 @@ import org.orecruncher.dsurround.config.SoundAction;
 import org.orecruncher.dsurround.registry.Registry;
 import org.orecruncher.dsurround.lib.RuleGuard;
 import org.orecruncher.dsurround.registry.config.ModConfiguration;
+import org.orecruncher.dsurround.registry.config.SoundMetadataConfig;
 import org.orecruncher.lib.compat.PositionedSoundUtil;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.ISound;
+import net.minecraft.client.resources.IResource;
+import net.minecraft.client.resources.IResourceManager;
 import net.minecraft.client.audio.PositionedSound;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
@@ -190,7 +202,65 @@ public final class SoundRegistry extends Registry {
 			ex.printStackTrace();
 		}
 
+		bakeOtherMetadata();
+
 		SoundEngine.instance().getSoundRegistry().getKeys().forEach(rl -> this.myRegistry.put(rl, new SoundEvent(rl)));
+	}
+
+	// The keys of the mod's own in a sounds.json entry: a title, credits, a category volume
+	private static final String[] MOD_KEYS = { "ds_title", "ds_credits", "credits", "ds_volume_category" };
+
+	/**
+	 * Whether a sounds.json entry carries any of the mod's own keys
+	 */
+	public static boolean carriesModKeys(@Nonnull final JsonObject entry) {
+		for (final String key : MOD_KEYS)
+			if (entry.has(key))
+				return true;
+		return false;
+	}
+
+	/**
+	 * The other namespaces' sounds.json, mods' and resource packs' (26.3's packs' music, with its titles and credits):
+	 * only the entries carrying the mod's own keys, so the game's and other mods' sounds keep the categories they are
+	 * guessed in; an entry without a category is guessed as they are. A later pack's entry replaces an earlier one's.
+	 */
+	private void bakeOtherMetadata() {
+		final Minecraft mc = Minecraft.getMinecraft();
+		if (mc == null || mc.getResourceManager() == null)
+			return;
+		final IResourceManager manager = mc.getResourceManager();
+		final Gson gson = new Gson();
+		for (final String domain : manager.getResourceDomains()) {
+			if (ModInfo.RESOURCE_ID.equals(domain))
+				continue;
+			final List<IResource> files;
+			try {
+				files = manager.getAllResources(new ResourceLocation(domain, "sounds.json"));
+			} catch (final Exception e) {
+				continue;
+			}
+			for (final IResource file : files) {
+				try (final IResource r = file;
+						final Reader reader = new InputStreamReader(r.getInputStream(), StandardCharsets.UTF_8)) {
+					final JsonElement root = new JsonParser().parse(reader);
+					if (!root.isJsonObject())
+						continue;
+					for (final Map.Entry<String, JsonElement> e : root.getAsJsonObject().entrySet()) {
+						if (!e.getValue().isJsonObject() || !carriesModKeys(e.getValue().getAsJsonObject()))
+							continue;
+						final ResourceLocation id = new ResourceLocation(domain, e.getKey());
+						final SoundMetadataConfig cfg = gson.fromJson(e.getValue(), SoundMetadataConfig.class);
+						if (!e.getValue().getAsJsonObject().has("category"))
+							cfg.category = estimateCategory(id).getName();
+						this.soundMetadata.put(id, new SoundMetadata(cfg));
+					}
+				} catch (final Exception ex) {
+					ModBase.log().warn("[%s] Unable to read the sound metadata in %s's sounds.json (%s): %s", getName(),
+							domain, file.getResourcePackName(), ex.getMessage());
+				}
+			}
+		}
 	}
 
 	@Nonnull

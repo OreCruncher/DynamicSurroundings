@@ -54,7 +54,11 @@ public enum FeatureConflict {
 	/**
 	 * Weather2 draws clouds of its own, as the 26.x line stands its clouds aside for Distant Horizons'
 	 */
-	DYNAMIC_CLOUDS("Dynamic clouds", ModEnvironment.Weather2);
+	DYNAMIC_CLOUDS("Dynamic clouds", ModEnvironment.Weather2),
+	/**
+	 * ActualMusic plays the music itself: the mod's music manager in place of the game's would play over it
+	 */
+	MUSIC_MANAGER("The music manager", ModEnvironment.ActualMusic);
 
 	private final String feature;
 	private final List<ModEnvironment> mods;

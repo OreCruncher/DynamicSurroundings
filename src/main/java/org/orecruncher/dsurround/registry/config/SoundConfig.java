@@ -60,5 +60,13 @@ public class SoundConfig {
 	// A background sound's volume now, 0 to 1, a script (the 26.x line's acoustic volume): times its volume
 	@SerializedName("volumeScript")
 	public String volumeScript = null;
+	// Music (soundType MUSIC): the ticks the music manager waits after it, at least and at most, and whether it may
+	// replace the music playing (the 26.x line's factory music settings)
+	@SerializedName("musicMinDelay")
+	public Integer musicMinDelay = null;
+	@SerializedName("musicMaxDelay")
+	public Integer musicMaxDelay = null;
+	@SerializedName("musicReplace")
+	public Boolean musicReplace = null;
 
 }

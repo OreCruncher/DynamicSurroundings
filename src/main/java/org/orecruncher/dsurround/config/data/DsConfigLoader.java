@@ -260,6 +260,11 @@ public final class DsConfigLoader {
             s.repeatDelayRandom = f.repeatDelayRandom;
             s.followsWind = f.followsWind;
             s.step = f.step;
+            if (f.music != null) {
+                s.musicMinDelay = f.music.minDelay;
+                s.musicMaxDelay = f.music.maxDelay;
+                s.musicReplace = f.music.replaceCurrentMusic;
+            }
         } else {
             s.sound = a.factory;
         }

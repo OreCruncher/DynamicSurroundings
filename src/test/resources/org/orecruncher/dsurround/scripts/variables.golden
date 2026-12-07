@@ -55,6 +55,7 @@ diurnal.isSunset boolean
 diurnal.moonPhaseFactor number
 global.allowLightning boolean
 global.allowScary boolean
+global.playCreativeMusic boolean
 player.canRainOn boolean
 player.canSeeSky boolean
 player.food.level number
@@ -64,6 +65,7 @@ player.inBoat boolean
 player.inVillage boolean
 player.isBlind boolean
 player.isBurning boolean
+player.isCreative boolean
 player.isDead boolean
 player.isFlying boolean
 player.isHungry boolean
@@ -89,9 +91,17 @@ player.temperature string
 player.X number
 player.Y number
 player.Z number
+season.isAutumn boolean
+season.isEarly boolean
+season.isLate boolean
+season.isMiddle boolean
+season.isSpring boolean
+season.isSummer boolean
+season.isWinter boolean
 season.season string
 season.subtype string
 season.type string
+state.isInVillage boolean
 weather.canWaterFreeze boolean
 weather.isNotRaining boolean
 weather.isNotThundering boolean

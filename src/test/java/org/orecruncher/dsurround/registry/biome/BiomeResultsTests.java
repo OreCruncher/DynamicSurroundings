@@ -86,6 +86,7 @@ public class BiomeResultsTests {
             }
         }
         BiomeRegistry.addStormWind(biomes);
+        GameMusicRule.addTo(biomes);
         List<String> lines = new ArrayList<>();
         for (BiomeInfo biome : biomes)
             for (String line : biome.toString().split("\n"))

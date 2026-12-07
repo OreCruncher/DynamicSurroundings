@@ -144,6 +144,13 @@ public abstract class BiomeMatcher {
 					e.property(bare, () -> biome().isBiomeType(t));
 			}
 
+			// The 26.x line's biome tags its rules name that Forge's types don't have (26.3's resource packs' music
+			// rules), worked out from the types and names; a bare name a mod's type already has keeps the type
+			final Set<String> named = e.names();
+			for (final LineTag tag : LineTag.values())
+				if (!named.contains(tag.name()))
+					e.property(tag.name(), () -> tag.test(biome()));
+
 			// The vanilla biomes' ids, by their names
 			for (final ResourceLocation b : Biome.REGISTRY.getKeys())
 				if ("minecraft".equals(b.getResourceDomain()))

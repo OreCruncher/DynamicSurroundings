@@ -69,6 +69,7 @@ public final class ModOptions {
 	public static final String CATEGORY_SOUND = "sound";
 	public static final String CATEGORY_SCARY_CONTENT = "scarycontent";
 	public static final String CATEGORY_WORLD_ACTORS = "worldactors";
+	public static final String CATEGORY_MUSIC_MANAGER = "musicmanager";
 	public static final String CATEGORY_FOOTSTEPS = "footsteps";
 	public static final String CATEGORY_BLOCK_EFFECTS = "blockeffects";
 	public static final String CATEGORY_WATERFALLS = "waterfalls";
@@ -1012,6 +1013,44 @@ public final class ModOptions {
 		@LangKey(ModOptions.PREFIX + ".worldactors.Wisps")
 		@Comment("Enable/disable wisps: pale lights over marshes at night, and soul-fire lights over the Nether's soul sand, that go out as you come near")
 		public static boolean enableWisps = true;
+	}
+
+	@Category(CATEGORY_MUSIC_MANAGER)
+	@LangKey(ModOptions.PREFIX + ".musicmanager")
+	@Comment("Whether the mod's music manager replaces the game's, how long the music waits between songs, whether biome music plays in creative mode and creative music outside it, and whether a toast names the song")
+	public static class musicManagerOptions {
+
+		@Option("Replace Music Manager")
+		@DefaultValue("true")
+		@LangKey(ModOptions.PREFIX + ".musicmanager.ReplaceMusicManager")
+		@Comment("Replace Minecraft's music manager with the mod's, which plays the music the biome configs and resource packs give each biome")
+		@RestartRequired
+		public static boolean replaceMusicManager = true;
+
+		@Option("Reduce Music Wait Time")
+		@DefaultValue("0")
+		@LangKey(ModOptions.PREFIX + ".musicmanager.ReduceWaitTime")
+		@RangeInt(min = 0, max = 100)
+		@Comment("Reduce the wait time between songs by a percentage (with the mod's music manager)")
+		public static int reduceWaitTime = 0;
+
+		@Option("Play Biome Music While Creative")
+		@DefaultValue("false")
+		@LangKey(ModOptions.PREFIX + ".musicmanager.PlayBiomeMusicWhileCreative")
+		@Comment("Enables playing biome background music while in creative")
+		public static boolean playBiomeMusicWhileCreative = false;
+
+		@Option("Play Creative Music While Not Creative")
+		@DefaultValue("false")
+		@LangKey(ModOptions.PREFIX + ".musicmanager.PlayCreativeMusicWhileSurvival")
+		@Comment("Adds the creative music to the songs that can play while not in creative")
+		public static boolean playCreativeMusicWhileSurvival = false;
+
+		@Option("Display Music Toasts")
+		@DefaultValue("true")
+		@LangKey(ModOptions.PREFIX + ".musicmanager.DisplayToastMessagesForMusic")
+		@Comment("Enables display of toast messages for credited music")
+		public static boolean displayToastMessagesForMusic = true;
 	}
 
 	@Category(CATEGORY_SPEECH_BUBBLES)

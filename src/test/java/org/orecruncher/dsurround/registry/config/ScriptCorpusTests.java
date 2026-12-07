@@ -100,7 +100,10 @@ public class ScriptCorpusTests {
                 .set("player.canSeeSky", true).set("player.canRainOn", true).set("player.isOnGround", true)
                 .set("player.lightLevel", 15).set("player.temperature", "mild").set("weather.temperature", "mild")
                 .set("weather.temperatureValue", 0.8).set("season.season", "noseason").set("season.type", "noseason")
-                .set("season.subtype", "noseason").set("diurnal.moonPhaseFactor", 1);
+                .set("season.subtype", "noseason").set("diurnal.moonPhaseFactor", 1)
+                // No seasons: spring, and every part of it (the 26.x line's vanilla seasons)
+                .set("season.isSpring", true).set("season.isEarly", true).set("season.isMiddle", true)
+                .set("season.isLate", true);
     }
 
     /**
@@ -140,7 +143,7 @@ public class ScriptCorpusTests {
         scenes.add(overworld("village, dead").set("biome.name", "Savanna").set("biome.id", "minecraft:savanna")
                 .set("biome.modid", "minecraft").set("biome.isSavanna", true).set("biome.isHot", true)
                 .set("diurnal.isDay", true).set("weather.isNotRaining", true).set("weather.isNotThundering", true)
-                .set("player.inVillage", true).set("player.isDead", true).set("player.health", 0));
+                .set("player.inVillage", true).set("state.isInVillage", true).set("player.isDead", true).set("player.health", 0));
         scenes.add(new Scene("the nether").set("dim.id", -1).set("dim.name", "the_nether").set("biome.name", "Hell")
                 .set("biome.id", "minecraft:hell").set("biome.modid", "minecraft").set("biome.isNether", true)
                 .set("biome.isHot", true).set("biome.temperature", "hot").set("player.Y", 40).set("player.isInside", true)

@@ -137,6 +137,18 @@ public final class SoundEngine {
 		return ((ISoundHandlerMixin)(Minecraft.getMinecraft().getSoundHandler())).getSoundManager();
 	}
 
+	/**
+	 * Whether the sound system has loaded and can play: the game loads it on a thread of its own as the loading screen
+	 * ends, and not at all without an audio device
+	 */
+	public boolean isSoundSystemAvailable() {
+		try {
+			return ((ISoundManagerMixin) getSoundManager()).isLoaded();
+		} catch (final Throwable ignore) {
+			return false;
+		}
+	}
+
 	private int currentSoundCount() {
 		return getPlayingSounds().size();
 	}

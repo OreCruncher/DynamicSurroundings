@@ -46,7 +46,7 @@ public class SoundMetadata {
 	protected final List<SoundCredit> credits;
 
 	protected SoundMetadata(@Nonnull final SoundMetadataConfig cfg) {
-		this.title = cfg.title;
+		this.title = cfg.title != null ? cfg.title : cfg.dsTitle;
 		this.category = MoreObjects.firstNonNull(translate(cfg.category), SoundCategory.NEUTRAL);
 		this.volumeCategory = volumeCategoryOf(cfg);
 		this.credits = ImmutableList.copyOf(SoundCredit.of(cfg));

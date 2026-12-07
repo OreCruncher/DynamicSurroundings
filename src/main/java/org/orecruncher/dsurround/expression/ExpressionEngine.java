@@ -70,6 +70,7 @@ public final class ExpressionEngine implements IConditionEvaluator {
 		this.context.add(new GlobalVariables());
 		this.context.add(new PlayerVariables());
 		this.context.add(new SeasonVariables());
+		this.context.add(new StateVariables());
 		this.context.add(new WeatherVariables());
 		// platform.isModLoaded, platform.isCurrentDateInRangeOf (scripts.json's isHalloween), as the 26.x line's
 		this.context.configureScripting(new PlatformFunctions());

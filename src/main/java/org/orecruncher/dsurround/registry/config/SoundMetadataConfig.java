@@ -34,6 +34,9 @@ public class SoundMetadataConfig {
 	public String category = "neutral";
 	@SerializedName("title")
 	public String title = null;
+	// The 26.x line's title (its sounds.json and resource packs'), where there is no title of the old form
+	@SerializedName("ds_title")
+	public String dsTitle = null;
 	// The category volume it is in (VolumeCategory: footsteps, biomes, animals, block_ambience), as the 26.x line's
 	// sounds.json has it
 	@SerializedName("ds_volume_category")

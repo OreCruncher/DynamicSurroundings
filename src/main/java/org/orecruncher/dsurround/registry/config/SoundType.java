@@ -27,7 +27,9 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public enum SoundType {
-	BACKGROUND("BACKGROUND"), SPOT("SPOT"), PERIODIC("PERIODIC");
+	BACKGROUND("BACKGROUND"), SPOT("SPOT"), PERIODIC("PERIODIC"),
+	// The 26.x line's music: chosen by the music manager when a song starts, not played by the biome sounds
+	MUSIC("MUSIC");
 
 	protected final String name;
 

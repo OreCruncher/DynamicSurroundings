@@ -26,6 +26,7 @@ package org.orecruncher.dsurround.proxy;
 
 import java.util.Arrays;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import org.orecruncher.dsurround.client.gui.MissingMixinException;
 import org.orecruncher.dsurround.effects.particles.PointLights;
@@ -42,6 +43,7 @@ import org.orecruncher.dsurround.runtime.weather.WindService;
 import javax.annotation.Nonnull;
 
 import org.apache.commons.lang3.StringUtils;
+import org.orecruncher.dsurround.lib.music.DSurroundMusicTicker;
 import org.orecruncher.dsurround.lib.profiling.ProfileFiles;
 import org.orecruncher.dsurround.profiling.Profiler;
 import org.orecruncher.dsurround.profiling.BenchHook;
@@ -49,6 +51,7 @@ import org.orecruncher.dsurround.profiling.FrameTimes;
 import org.orecruncher.dsurround.commands.CommandDSProfile;
 import org.orecruncher.dsurround.commands.CommandDSConfig;
 import org.orecruncher.dsurround.commands.CommandDSDump;
+import org.orecruncher.dsurround.commands.CommandDSMusic;
 import org.orecruncher.dsurround.commands.CommandDSActor;
 import org.orecruncher.dsurround.commands.CommandDSWeather;
 import org.orecruncher.dsurround.ModBase;
@@ -73,6 +76,7 @@ import org.orecruncher.dsurround.commands.CommandCalc;
 import org.orecruncher.dsurround.client.handlers.effects.EntitySwingEffect;
 import org.orecruncher.dsurround.event.WorldEventDetector;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
+import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.RegistryDataEvent;
 import org.orecruncher.lib.ForgeUtils;
 import org.orecruncher.lib.Localization;
@@ -82,6 +86,7 @@ import org.orecruncher.lib.task.Scheduler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.IReloadableResourceManager;
 import net.minecraft.client.resources.IResourceManager;
+import net.minecraft.client.resources.ResourcePackRepository;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.IThreadListener;
 import net.minecraftforge.client.ClientCommandHandler;
@@ -165,6 +170,7 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 		ClientCommandHandler.instance.registerCommand(new CommandDSConfig());
 		ClientCommandHandler.instance.registerCommand(new CommandDSActor());
 		ClientCommandHandler.instance.registerCommand(new CommandDSDump());
+		ClientCommandHandler.instance.registerCommand(new CommandDSMusic());
 		FrameTimes.register();
 		OverlayManager.register();
 		ProfileFiles.prune(Profiler.folder(), Profiler.FILE_PREFIX, ProfileFiles.KEPT, ModBase.log());
@@ -178,9 +184,19 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 			SoundEngine.configureSound(null);
 	}
 
+	// The resource packs the configs were last read with, by name
+	private String configPacks;
+
+	private static String resourcePacks() {
+		return Minecraft.getMinecraft().getResourcePackRepository().getRepositoryEntries().stream()
+				.map(ResourcePackRepository.Entry::getResourcePackName).collect(Collectors.joining("|"));
+	}
+
 	@Override
 	public void postInit(@Nonnull final FMLPostInitializationEvent event) {
 		super.postInit(event);
+		// The registries have read the configs, with these packs
+		this.configPacks = resourcePacks();
 
 		// Patch up metadata
 		final ModMetadata data = ForgeUtils.getModMetadata(ModInfo.MOD_ID);
@@ -198,6 +214,9 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 
 		if (ModEnvironment.Animania.isLoaded())
 			AnimaniaBadge.initialize();
+
+		// The mod's music manager in place of the game's music ticker, made by now
+		DSurroundMusicTicker.install(Minecraft.getMinecraft());
 
 		sizeChunkCache();
 	}
@@ -243,6 +262,14 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 			@Nonnull final Predicate<IResourceType> resourcePredicate) {
 		if (resourcePredicate.test(VanillaResourceType.SOUNDS)) {
 			MinecraftForge.EVENT_BUS.post(new RegistryDataEvent.Resources(resourceManager));
+			// A resource pack's config files and sounds.json (titles, credits) are part of what the configs read:
+			// enabling or disabling one reads them again, as a change to the mod's own config does
+			final String packs = resourcePacks();
+			if (this.configPacks != null && !packs.equals(this.configPacks)) {
+				ModBase.log().info("Resource packs changed: reading the configs again");
+				RegistryManager.doReload();
+			}
+			this.configPacks = packs;
 		}
 		if (resourcePredicate.test(VanillaResourceType.TEXTURES))
 			ParticleWeather.reload();

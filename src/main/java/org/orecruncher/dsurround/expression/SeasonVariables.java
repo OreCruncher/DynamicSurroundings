@@ -23,6 +23,8 @@
 package org.orecruncher.dsurround.expression;
 
 import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
+import org.orecruncher.dsurround.capabilities.season.ISeasonInfo;
+import org.orecruncher.dsurround.capabilities.season.SeasonType;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 
 import net.minecraft.world.World;
@@ -43,6 +45,37 @@ public class SeasonVariables extends Variables {
 			final World world = EnvironState.getWorld();
 			return CapabilitySeasonInfo.getCapability(world).getSeasonSubType().getValue();
 		});
+
+		// The 26.x line's: which season and which part of it. With no seasons, as 26.x's vanilla seasons, it is spring
+		// and every part of it, so music for spring plays
+		bool("season.isSpring", () -> isSeason(SeasonType.SPRING));
+		bool("season.isSummer", () -> isSeason(SeasonType.SUMMER));
+		bool("season.isAutumn", () -> isSeason(SeasonType.AUTUMN));
+		bool("season.isWinter", () -> isSeason(SeasonType.WINTER));
+		bool("season.isEarly", () -> isPart(SeasonType.SubType.EARLY));
+		bool("season.isMiddle", () -> isPart(SeasonType.SubType.MID));
+		bool("season.isLate", () -> isPart(SeasonType.SubType.LATE));
+	}
+
+	private static SeasonType season() {
+		return CapabilitySeasonInfo.getCapability(EnvironState.getWorld()).getSeasonType();
+	}
+
+	static boolean isSeason(final SeasonType season, final SeasonType now) {
+		return now == season || now == SeasonType.NONE && season == SeasonType.SPRING;
+	}
+
+	static boolean isPart(final SeasonType.SubType part, final SeasonType now, final SeasonType.SubType nowPart) {
+		return now == SeasonType.NONE || nowPart == part;
+	}
+
+	private static boolean isSeason(final SeasonType season) {
+		return isSeason(season, season());
+	}
+
+	private static boolean isPart(final SeasonType.SubType part) {
+		final ISeasonInfo info = CapabilitySeasonInfo.getCapability(EnvironState.getWorld());
+		return isPart(part, info.getSeasonType(), info.getSeasonSubType());
 	}
 
 }

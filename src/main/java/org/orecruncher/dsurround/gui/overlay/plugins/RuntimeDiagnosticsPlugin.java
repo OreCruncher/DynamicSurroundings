@@ -7,6 +7,7 @@ package org.orecruncher.dsurround.gui.overlay.plugins;
 
 import com.google.common.collect.ImmutableList;
 import net.minecraft.client.Minecraft;
+import org.orecruncher.dsurround.lib.music.DSurroundMusicTicker;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.expression.ExpressionEngine;
@@ -43,6 +44,8 @@ public class RuntimeDiagnosticsPlugin implements IDiagnosticPlugin {
         event.add(CollectDiagnosticsEvent.Section.Header, "Minecraft Date: " + EnvironState.getClock().toString());
 
         event.add(CollectDiagnosticsEvent.Section.Systems, "Particle Manager: " + mc.effectRenderer.getStatistics());
+        // What the mod's music manager is playing and how long until the next song, where it is the game's
+        DSurroundMusicTicker.current().ifPresent(m -> event.add(CollectDiagnosticsEvent.Section.Systems, m.getDiagnosticText()));
 
         var engine = ExpressionEngine.instance();
         for (var script : SCRIPTS)

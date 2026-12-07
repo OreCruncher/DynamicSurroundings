@@ -1,0 +1,95 @@
+[
+  {
+    "biomeSelector": "OVERWORLD && (TAIGA || CONIFEROUS) && (COLD || SNOWY)",
+    "_comment": "Music for Taiga",
+    "acoustics": [
+      {
+        "factory": "dsurround_ex:music/wintersong",
+        "type": "music"
+      }
+    ]
+  },
+  {
+    "biomeSelector": "OVERWORLD && DESERT && !COLD",
+    "_comment": "Music for Deserts",
+    "acoustics": [
+      {
+        "factory": "dsurround_ex:music/vopna",
+        "type": "music"
+      }
+    ]
+  },
+  {
+    "biomeSelector": "OVERWORLD && OCEAN",
+    "_comment": "Music for Oceans",
+    "acoustics": [
+      {
+        "factory": "dsurround_ex:music/wonderful_fairytail",
+        "type": "music"
+      }
+    ]
+  },
+  {
+    "biomeSelector": "OVERWORLD && FLORAL",
+    "_comment": "Music for Floral Biomes",
+    "acoustics": [
+      {
+        "factory": "dsurround_ex:music/enchanted",
+        "type": "music"
+      }
+    ]
+  },
+  {
+    "biomeSelector": "OVERWORLD && MOUNTAIN && !FLORAL",
+    "_comment": "Music for Mountain Biomes",
+    "acoustics": [
+      {
+        "factory": "dsurround_ex:music/gjallar",
+        "type": "music"
+      }
+    ]
+  },
+  {
+    "biomeSelector": "OVERWORLD && SPOOKY",
+    "_comment": "Music for Spooky Biomes",
+    "acoustics": [
+      {
+        "factory": "dsurround_ex:music/annas_theme",
+        "type": "music"
+      }
+    ]
+  },
+  {
+    "biomeSelector": "OVERWORLD && !(CAVE || UNDERGROUND)",
+    "_comment": "Music for Nighttime",
+    "acoustics": [
+      {
+        "factory": "dsurround_ex:music/moonlight_sonata",
+        "conditions": "diurnal.isNight()",
+        "type": "music"
+      }
+    ]
+  },
+  {
+    "biomeSelector": "OVERWORLD && (FOREST || PLAINS) && !MOUNTAIN",
+    "_comment": "Music for Daytime",
+    "acoustics": [
+      {
+        "factory": "dsurround_ex:music/canon_in_dmajor",
+        "conditions": "diurnal.isDay()",
+        "type": "music"
+      }
+    ]
+  },
+  {
+    "biomeSelector": "OVERWORLD",
+    "_comment": "Music for Villages",
+    "acoustics": [
+      {
+        "factory": "dsurround_ex:music/the_britons",
+        "conditions": "state.isInVillage() && (diurnal.isDay() || diurnal.isSunrise())",
+        "type": "music"
+      }
+    ]
+  }
+]

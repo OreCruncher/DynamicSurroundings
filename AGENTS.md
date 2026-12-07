@@ -517,6 +517,43 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   presets' only, every preset and group has its text, and a modpack's file adds, replaces, hides and can't reach Scary
   Content. Not the profiles (`profiles/_index.json`), which switch rule sets.
 
+## Music manager
+- From the 26.x line's (26.3: `DSurroundMusicManager`, `BiomeMusicSelector`, `GameMusicRule`, `/dsmm`, `SoundToast`;
+  `musicManagerOptions`): `lib/music/DSurroundMusicTicker` takes the place of the game's music ticker at post-init
+  (`Minecraft.mcMusicTicker`, by reflection; Replace Music Manager, a restart), standing aside where another mod
+  replaced the ticker (logged) or ActualMusic is installed (`FeatureConflict.MUSIC_MANAGER`). It follows newer
+  Minecraft's music manager: a song (`lib/music/Music`, which 1.12.2 hasn't) carries its waits and whether it may
+  replace the song playing; 1.12.2's ticker stopped the song whenever the situation's music changed. The game's
+  situations keep 1.12.2's waits with newer Minecraft's replace flags (the menu, credits and End replace; the game's,
+  creative and the Nether's don't, so a song carries on through a portal). The first song comes 20 ticks after the
+  sound system loads (`SoundEngine.isSoundSystemAvailable`, `SoundManager.loaded`), as 26.x's.
+- Where the game would play its overworld music (or creative's, with Play Biome Music While Creative), the biome at
+  the camera's music plays: a biome's `music` acoustics (`SoundType.MUSIC`, kept apart in `BiomeInfo.getMusicChoices`,
+  not played by the biome sounds), chosen by weight among those whose conditions hold as a song starts, kept until
+  then (`BiomeMusicSelector`), else the game's. A dimension naming its own music (a mod's provider) keeps it. No
+  1.12.2 biome has a track of its own, so `GameMusicRule` adds only Play Creative Music While Not Creative's choices
+  (`global.playCreativeMusic && !player.isCreative`: the creative music and the game's). A factory's `music`
+  (`min_delay`, `max_delay`, `replace_current_music`; default 6000, 24000, false) gives a song's waits; Reduce Music
+  Wait Time shortens every song's.
+- Battle music is unchanged and stays this line's own: its loops play as biome sounds, and `MusicFader` fades the
+  music category under them, the manager's songs too (ordinary music sounds, `PositionedSoundRecord.getMusicRecord`),
+  the countdown running on as vanilla's.
+- 26.3's resource packs (`packs/` in the 26.x repository: Seasons, Extended) run unchanged, from a player's resource
+  packs folder (1.12.2 asks once to load a pack made for format 34; 26.x refuses a `pack_format` of 3 beside its
+  `min_format`, so the packs can't say both). For them: the biome rules' OVERWORLD, TAIGA, DESERT, FLORAL, CAVE and
+  UNDERGROUND (`registry/biome/LineTag`: not Nether/End/void/fake; coniferous forest; hot, dry and sandy; "flower" in
+  the name or id; none), `season.isSpring`... `isLate` (no seasons is spring and every part of it, as 26.x's vanilla
+  seasons), `state.isInVillage`, 26.x's category names in factories (`"MUSIC"`, `"BLOCKS"`), and `ds_title` with the
+  credits read from every namespace's `sounds.json` (only entries with the mod's keys, so other sounds keep their
+  guessed categories). `ResourcePackMusicTests` loads their config files and sounds.json (copies in
+  `src/test/resources/.../packs26`).
+- `/dsmm reset|pause|unpause|whatsplaying`; the diagnostics overlay's Systems line. A credited song (title and
+  credits) gets a toast (the advancement toast's dark frame, a music disc for its icon, the system toast's frame having a
+  "!" drawn into it), its lines wrapped at 200 pixels as 26.x's, the frame sliced to fit them, grown leftward and down
+  (1.12.2 stacks toasts 32 apart, so a wrapped title can lie over the next toast's top). The game's own songs are named by the mod's
+  language file (`music.game.calm1=C418 - Minecraft`...: 1.12.2 has no names; matched to 26.3's by identical audio
+  through 1.21.1's renamed files), as newer Minecraft keys them, so `NowPlayingName` finds them.
+
 ## Individual sound settings
 - 26.3's screen (`gui/sound`, as in 26.x): a row per sound the game knows (its id, Default/Cull/Block, Play, a 0 to
   400% slider, Reset; Ctrl+Reset to the mod's defaults), a search box (words over the id, mod, title and the game's

@@ -41,6 +41,19 @@ public final class SoundFactoryConfig {
     public Boolean followsWind = null;
     @SerializedName("step")
     public Boolean step = null;
+    // The 26.x line's: played as music, how long the music manager waits after it, and whether it may replace the
+    // music playing
+    @SerializedName("music")
+    public MusicSettings music = null;
+
+    public static final class MusicSettings {
+        @SerializedName("min_delay")
+        public Integer minDelay = null;
+        @SerializedName("max_delay")
+        public Integer maxDelay = null;
+        @SerializedName("replace_current_music")
+        public Boolean replaceCurrentMusic = null;
+    }
 
     /**
      * The location it is known by

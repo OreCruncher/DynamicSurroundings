@@ -92,6 +92,8 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 
 	protected SoundEffect[] sounds = NO_SOUNDS;
 	protected SoundEffect[] spotSounds = NO_SOUNDS;
+	// The songs the music manager chooses from here (the 26.x line's music acoustics); the biome sounds don't play them
+	protected SoundEffect[] music = NO_SOUNDS;
 	protected int spotSoundChance = DEFAULT_SPOT_CHANCE;
 	// The 26.x line's mood sound chance, the chance a try plays a spot sound, in place of spotSoundChance when given
 	@Nullable
@@ -151,6 +153,8 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 	public List<SoundEffect> getSounds(@Nonnull final SoundType type) {
 		if (type == SoundType.SPOT)
 			return Arrays.asList(this.spotSounds);
+		if (type == SoundType.MUSIC)
+			return Arrays.asList(this.music);
 		return Arrays.stream(this.sounds).filter(s -> s.getSoundType() == type).collect(Collectors.toList());
 	}
 
@@ -380,6 +384,18 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 		return results;
 	}
 
+	/**
+	 * The songs the music manager may choose from here, all of them: their conditions are checked as one is chosen
+	 */
+	@Nonnull
+	public SoundEffect[] getMusicChoices() {
+		return this.music;
+	}
+
+	void addMusic(@Nonnull final SoundEffect sound) {
+		this.music = MyUtils.append(this.music, sound);
+	}
+
 	@Nullable
 	public SoundEffect getSpotSound(@Nonnull final Random random) {
 		if (this.spotSounds == NO_SOUNDS)
@@ -397,6 +413,7 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 	void resetSounds() {
 		this.sounds = NO_SOUNDS;
 		this.spotSounds = NO_SOUNDS;
+		this.music = NO_SOUNDS;
 		this.spotSoundChance = DEFAULT_SPOT_CHANCE;
 		this.moodSoundChance = null;
 	}
@@ -493,6 +510,8 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 					: "the biome rule with conditions '" + entry.conditions + "'");
 			if (s.getSoundType() == SoundType.SPOT)
 				addSpotSound(s);
+			else if (s.getSoundType() == SoundType.MUSIC)
+				addMusic(s);
 			else
 				addSound(s);
 		}
@@ -592,6 +611,13 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 			builder.append("\n+ spot sounds [\n");
 			builder.append(
 					Arrays.stream(this.spotSounds).map(c -> "+   " + c.toString()).collect(Collectors.joining("\n")));
+			builder.append("\n+ ]");
+		}
+
+		if (this.music.length > 0) {
+			builder.append("\n+ music [\n");
+			builder.append(
+					Arrays.stream(this.music).map(c -> "+   " + c.toString()).collect(Collectors.joining("\n")));
 			builder.append("\n+ ]");
 		}
 

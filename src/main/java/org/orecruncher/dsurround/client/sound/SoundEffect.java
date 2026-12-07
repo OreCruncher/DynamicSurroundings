@@ -23,6 +23,7 @@
 
 package org.orecruncher.dsurround.client.sound;
 
+import java.util.Locale;
 import java.util.Random;
 
 import javax.annotation.Nonnull;
@@ -32,6 +33,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.client.fx.ISpecialEffect;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
+import org.orecruncher.dsurround.lib.music.Music;
 import org.orecruncher.dsurround.client.handlers.SoundEffectHandler;
 import org.orecruncher.dsurround.expression.ExpressionEngine;
 import org.orecruncher.dsurround.registry.RegistryManager;
@@ -82,6 +84,12 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 	// A background sound's volume now, 0 to 1 (an acoustic's volume script, the 26.x line's); none is always full
 	private String volumeScript;
 	private Script volumeCompiled;
+
+	// Music (SoundType.MUSIC): the waits after it and whether it may replace the music playing; made into a Music once
+	private int musicMinDelay = Music.DEFAULT_MIN_DELAY;
+	private int musicMaxDelay = Music.DEFAULT_MAX_DELAY;
+	private boolean musicReplace;
+	private Music music;
 
 	protected SoundEffect(final ResourceLocation resource, final SoundCategory category) {
 		this(resource, category, 1.0F, 1.0F, 0, false);
@@ -168,6 +176,24 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 	 * Its volume now from its volume script, 0 to 1: always 1 without one. A script that gives no number, or not a
 	 * finite one, gives 0: a mistake silences the sound rather than playing it at full volume, as the 26.x line's
 	 */
+	/**
+	 * It as a song for the music manager: its sound, the waits after it and whether it may replace the music playing
+	 */
+	@Nonnull
+	public Music asMusic() {
+		if (this.music == null)
+			this.music = new Music(this.sound, this.musicMinDelay, this.musicMaxDelay, this.musicReplace);
+		return this.music;
+	}
+
+	protected SoundEffect setMusic(final int minDelay, final int maxDelay, final boolean replace) {
+		this.musicMinDelay = minDelay;
+		this.musicMaxDelay = maxDelay;
+		this.musicReplace = replace;
+		this.music = null;
+		return this;
+	}
+
 	public float volumeScale() {
 		if (this.volumeScript == null)
 			return 1F;
@@ -345,8 +371,13 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 			builder.append(" x ").append(this.volumeScript);
 		builder.append(", p:").append(this.pitch);
 		builder.append(", t:").append(this.type);
-		if (this.type == SoundType.SPOT)
+		if (this.type == SoundType.SPOT || this.type == SoundType.MUSIC)
 			builder.append(", w:").append(this.weight);
+		if (this.type == SoundType.MUSIC) {
+			builder.append(", music:").append(this.musicMinDelay).append('-').append(this.musicMaxDelay);
+			if (this.musicReplace)
+				builder.append(" replaces");
+		}
 		if (this.repeatDelay != 0 || this.repeatDelayRandom != 0)
 			builder.append(", d:").append(this.repeatDelay).append('+').append(this.repeatDelayRandom);
 		return builder.toString();
@@ -378,6 +409,9 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 			setSoundTitle(record.title != null ? record.title : StringUtils.EMPTY);
 			setFollowsWind(record.followsWind != null && record.followsWind);
 			setVolumeScript(record.volumeScript);
+			this.effect.setMusic(record.musicMinDelay != null ? record.musicMinDelay : Music.DEFAULT_MIN_DELAY,
+					record.musicMaxDelay != null ? record.musicMaxDelay : Music.DEFAULT_MAX_DELAY,
+					record.musicReplace != null && record.musicReplace);
 
 			SoundType t = null;
 			if (record.soundType != null)
@@ -396,7 +430,7 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 
 			SoundCategory sc = null;
 			if (record.soundCategory != null)
-				sc = SoundCategory.getByName(record.soundCategory);
+				sc = category(record.soundCategory);
 
 			if (sc == null) {
 				// There isn't an override - defer to the category info in
@@ -411,6 +445,28 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 			}
 
 			setSoundCategory(sc);
+		}
+
+		/**
+		 * A category by its 1.12.2 name ("music", "block") or the 26.x line's, as its configs write them (its enum's
+		 * names, in capitals, plural where 1.12.2's are not: "BLOCKS"); null if it is neither
+		 */
+		@Nullable
+		static SoundCategory category(@Nonnull final String name) {
+			final String lower = name.toLowerCase(Locale.ROOT);
+			final SoundCategory category = SoundCategory.getByName(lower);
+			if (category != null)
+				return category;
+			switch (lower) {
+				case "blocks":
+					return SoundCategory.BLOCKS;
+				case "players":
+					return SoundCategory.PLAYERS;
+				case "records":
+					return SoundCategory.RECORDS;
+				default:
+					return null;
+			}
 		}
 
 		public Builder setFollowsWind(final boolean flag) {
@@ -465,6 +521,11 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 
 		public Builder setRepeatDelayRandom(final int r) {
 			this.effect.setRepeatDelayRandom(r);
+			return this;
+		}
+
+		public Builder setMusic(final int minDelay, final int maxDelay, final boolean replace) {
+			this.effect.setMusic(minDelay, maxDelay, replace);
 			return this;
 		}
 

@@ -85,6 +85,7 @@ public class DynSurroundConfigGui extends GuiConfigBase {
 		addConfigCategory(ModOptions.CATEGORY_FOG);
 		addConfigCategory(ModOptions.CATEGORY_AURORA);
 		addConfigCategory(ModOptions.CATEGORY_WORLD_ACTORS);
+		addConfigCategory(ModOptions.CATEGORY_MUSIC_MANAGER);
 		addConfigCategory(ModOptions.CATEGORY_SPEECH_BUBBLES);
 		addConfigCategory(ModOptions.CATEGORY_PROFILES);
 		addConfigCategory(ModOptions.CATEGORY_COMMANDS);

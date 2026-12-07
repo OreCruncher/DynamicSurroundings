@@ -188,6 +188,15 @@ public final class BiomeRegistry extends Registry {
 	 * jungles', the savannas', Traverse's, a pack's own) took it away: no wind in a thunderstorm there. Not in the
 	 * Nether, the End or the mod's own fake biomes (underground, the clouds...).
 	 */
+	/**
+	 * The game's music among the biomes' music choices, once every config's rules are in: init runs once a config
+	 * file, and added there each biome had it as many times as there were files
+	 */
+	@Override
+	protected void postInit() {
+		GameMusicRule.addTo(getCombinedStream());
+	}
+
 	static void addStormWind(@Nonnull final List<BiomeInfo> infoList) {
 		final SoundConfig config = new SoundConfig();
 		config.sound = "dsurround:wind";
@@ -250,6 +259,7 @@ public final class BiomeRegistry extends Registry {
 				}
 			}
 			addStormWind(Collections.singletonList(late));
+			GameMusicRule.addTo(Collections.singletonList(late));
 			ModBase.log().info("Biome [%s] wasn't registered when the biome registry loaded: worked out from the rules",
 					biome.getRegistryName());
 			info = late;

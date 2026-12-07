@@ -35,6 +35,11 @@ public class PlayerVariables extends Variables {
 	public PlayerVariables() {
 		super("player");
 		bool("player.isHurt", () -> EnvironState.isPlayerHurt());
+		// The 26.x line's: in creative mode (the game music's creative choice asks it)
+		bool("player.isCreative", () -> {
+			final EntityPlayer player = EnvironState.getPlayer();
+			return player != null && player.isCreative();
+		});
 		bool("player.isHungry", () -> EnvironState.isPlayerHungry());
 		bool("player.isBurning", () -> EnvironState.isPlayerBurning());
 		bool("player.isSuffocating", () -> EnvironState.isPlayerSuffocating());
