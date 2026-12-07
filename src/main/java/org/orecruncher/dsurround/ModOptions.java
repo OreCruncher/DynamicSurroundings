@@ -229,6 +229,12 @@ public final class ModOptions {
 		@MovedFrom(category = "sound")
 		public static int cullInterval = 20;
 
+		@Option("Enable Sound Pruning")
+		@DefaultValue("true")
+		@LangKey(LANG_SOUND + ".EnableSoundPruning")
+		@Comment("Enables/disables cancellation of sound that a player will not hear")
+		public static boolean enableSoundPruning = true;
+
 		@Option("Mute when Background")
 		@DefaultValue("true")
 		@LangKey(LANG_SOUND + ".Mute")

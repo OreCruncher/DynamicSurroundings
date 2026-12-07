@@ -638,6 +638,19 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   nothing else: DS used to remove every source the SoundManager didn't know ("orphans"), which took other mods' own
   too (IC2 Classic's machines, Immersive Vehicles' engines play through paulscode or OpenAL themselves).
 
+## Sound pruning
+- From the 26.x line's (`soundSystem.enableSoundPruning`, on): a sound that is over before it could be heard (not
+  looping, ticking or streamed: `SoundRange.lasts`) and is further from the listener (the camera's entity at its eyes)
+  than the game fades it to nothing, 16 blocks times its volume above 1, plus 4, isn't played. The game plays every
+  sound however far, silently past that, each taking a channel and the sound system's time. `MixinSoundManager`
+  checks in `playSound` once the sound is resolved (its volume known; Forge's `PlaySoundEvent` comes before that),
+  optional, and stops trying after a throw. Sounds the mod holds back for some ticks (`SoundEffectHandler.playSound(sound,
+  ticks)`, a drip's landing) are checked before they wait, padded by a walk's distance in that time
+  (`SoundRange.pruneBeforeWaiting`). Not for sounds with no attenuation, weather, unresolved or missing ones, or one
+  at the origin. The diagnostics overlay counts them ("Pruned"). Sound Physics' attenuation factor, turned below 1,
+  carries sounds further than the game's range: pruning doesn't know it (26.3 doesn't stand aside for Sound Physics
+  either).
+
 ## Biome survey (/dsdump biomes)
 - `/dsdump biomes` (`CommandDSDump`, a client command) writes every biome to
   `config/dsurround/dumps/biomes-<time>.csv`: its mod, Forge biome dictionary types and whether Forge guessed them

@@ -415,6 +415,7 @@ public final class SoundEngine {
 	public void diagnostics(@Nonnull final CollectDiagnosticsEvent event) {
 		event.add(CollectDiagnosticsEvent.Section.Sounds, "SoundSystem: " + currentSoundCount() + "/" + maxSounds);
 		event.add(CollectDiagnosticsEvent.Section.Sounds, "Tracking   : " + this.queuedSounds.size());
+		event.add(CollectDiagnosticsEvent.Section.Sounds, "Pruned     : " + SoundRange.prunedCount());
 
 		final Map<String, ISound> playing = getPlayingSounds();
 		if (playing.isEmpty()) {

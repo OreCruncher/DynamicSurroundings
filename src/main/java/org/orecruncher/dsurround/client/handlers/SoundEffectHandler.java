@@ -185,6 +185,12 @@ public class SoundEffectHandler extends EffectHandlerBase {
 		if (tickDelay <= 0)
 			return playSound(sound);
 
+		// One that would play out of hearing range isn't kept waiting to (SoundRange)
+		if (SoundRange.pruneBeforeWaiting(sound, tickDelay)) {
+			sound.setState(SoundState.DONE);
+			return false;
+		}
+
 		sound.setState(SoundState.DELAYED);
 		this.pending.add(new PendingSound(sound, tickDelay));
 		return false;

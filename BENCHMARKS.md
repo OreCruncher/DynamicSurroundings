@@ -473,6 +473,14 @@ to 0.049 ms a tick standing still and 0.114 to 0.052 flying, the random block qu
 (`tmp-display-ticks-20261207-094930`, a temporary switch back to back, each order twice), the effects found by distance
 the same (2.98 against 3.06 effect blocks a tick within 2 blocks, every band's rate within 1-2%).
 
+Sound Effects read 0.20-0.24 ms a tick in the shore scenes and up to 0.44 in their storm (0.015 inland): the shore
+pool floats 85 blocks up, and every drip from under it played its landing sound down there, silently (a drip is heard
+to 16 blocks), 5 a tick at about 43 µs each, after waiting some 210 ticks in the handler's queue (830 at once, gone
+through each tick). One storm tick took 273 ms. Since 2026-12-07 sounds that end before they could be heard and are
+out of range aren't played, nor kept waiting (`soundSystem.enableSoundPruning`, `SoundRange`, 26.3's): 0.234 to 0.079
+calm, 0.439 to 0.062 in the storm, inland 0.015 against 0.014, no tick over 0.5 ms
+(`tmp-pruning-20261207-111127`, back to back, each order twice).
+
 ### Against 26.3 at the same distance
 
 | Effect | 1.12.2 | 26.3 (2026-11-18, 11-19) |
