@@ -1,0 +1,263 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
+
+package org.orecruncher.dsurround.effects.heathaze;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Tests for the hot surfaces around the camera: what is found, how it spreads, and which columns are looked at.
+ */
+public class HeatFieldTests {
+
+    /**
+     * Columns with a hot surface at a height set by hand, found only within the band asked for
+     */
+    private static final class Surfaces implements IHeatSource {
+        final Map<Long, float[]> hot = new HashMap<>();
+        int looks;
+        int lastTop;
+        int lastBottom;
+
+        Surfaces lava(int x, int z, float surface) {
+            return this.hot(x, z, surface, 1F);
+        }
+
+        Surfaces hot(int x, int z, float surface, float heat) {
+            this.hot.put(key(x, z), new float[]{surface, heat});
+            return this;
+        }
+
+        Surfaces cool(int x, int z) {
+            this.hot.remove(key(x, z));
+            return this;
+        }
+
+        private static long key(int x, int z) {
+            return ((long) x << 32) ^ (z & 0xFFFFFFFFL);
+        }
+
+        @Override
+        public boolean hotSurface(int x, int z, int top, int bottom, float[] into) {
+            this.looks++;
+            this.lastTop = top;
+            this.lastBottom = bottom;
+            float[] found = this.hot.get(key(x, z));
+            if (found == null || found[0] - 1 > top || found[0] - 1 < bottom)
+                return false;
+            into[0] = found[0];
+            into[1] = found[1];
+            return true;
+        }
+    }
+
+    private static int cell(HeatField field, int x) {
+        return x - field.originX();
+    }
+
+    @Test
+    void nothingHotIsEmpty() {
+        var field = new HeatField(4);
+        field.update(new Surfaces(), 0.5, 64, 0.5);
+        assertTrue(field.isEmpty());
+        assertEquals(0, field.hotCells());
+        assertFalse(field.isIdle());
+    }
+
+    @Test
+    void aPoolsHeatSpreadsHalfOverTheCellsAround() {
+        var field = new HeatField(4);
+        field.update(new Surfaces().lava(0, 0, 60.9F), 0.5, 64, 0.5);
+        int i = cell(field, 0), j = i;
+        assertEquals(1F, field.heat(i, j));
+        assertEquals(60.9F, field.surface(i, j));
+        for (int dj = -1; dj <= 1; dj++)
+            for (int di = -1; di <= 1; di++)
+                if (di != 0 || dj != 0) {
+                    assertEquals(HeatField.SPREAD, field.heat(i + di, j + dj), 1e-6F);
+                    assertEquals(60.9F, field.surface(i + di, j + dj));
+                }
+        assertEquals(0F, field.heat(i + 2, j));
+        assertEquals(9, field.hotCells());
+        assertEquals(60.9F, field.lowest());
+        assertEquals(60.9F, field.highest());
+    }
+
+    @Test
+    void heightsSpreadTwoCellsPastTheHeat() {
+        var field = new HeatField(5);
+        field.update(new Surfaces().lava(0, 0, 40F), 0.5, 48, 0.5);
+        int i = cell(field, 0), j = i;
+        // The heat reaches a cell out, the heights two more along the rows and columns
+        assertTrue(field.hasSurface(i + 3, j));
+        assertEquals(40F, field.surface(i + 3, j));
+        assertTrue(field.hasSurface(i, j - 3));
+        assertFalse(field.hasSurface(i + 4, j));
+        assertEquals(0F, field.heat(i + 3, j));
+    }
+
+    @Test
+    void aCellsOwnSurfaceIsKeptBesideAHotterOne() {
+        var field = new HeatField(4);
+        // Magma beside lava: its own height stays, its heat raised to the lava's share
+        field.update(new Surfaces().lava(0, 0, 61F).hot(1, 0, 63F, 0.3F), 0.5, 64, 0.5);
+        int i = cell(field, 1), j = cell(field, 0);
+        assertEquals(63F, field.surface(i, j));
+        assertEquals(HeatField.SPREAD, field.heat(i, j), 1e-6F);
+        assertEquals(61F, field.lowest());
+        assertEquals(63F, field.highest());
+    }
+
+    @Test
+    void theBandFollowsTheCameraInSteps() {
+        var source = new Surfaces();
+        var field = new HeatField(2);
+        field.update(source, 0.5, 70.5, 0.5);
+        assertEquals(64 + HeatField.BAND_ABOVE, source.lastTop);
+        assertEquals(64 - HeatField.BAND_BELOW, source.lastBottom);
+        assertEquals(64, HeatField.bandOf(71.9));
+        assertEquals(-8, HeatField.bandOf(-0.5));
+    }
+
+    @Test
+    void lavaOutsideTheBandIsNotFound() {
+        var source = new Surfaces().lava(0, 0, 10F);
+        var field = new HeatField(2);
+        field.update(source, 0.5, 100, 0.5);
+        assertTrue(field.isEmpty());
+        // Going down to it, the band moves, and the columns are looked at again
+        for (int tick = 0; tick < 3; tick++)
+            field.update(source, 0.5, 20, 0.5);
+        assertFalse(field.isEmpty());
+    }
+
+    @Test
+    void afterTheBandMovesColumnsAreLookedAtAShareATick() {
+        var source = new Surfaces();
+        var field = new HeatField(HeatField.DEFAULT_RADIUS);
+        int cells = field.size() * field.size();
+        field.update(source, 0.5, 64, 0.5);
+        assertEquals(cells, source.looks);
+        source.looks = 0;
+        field.update(source, 0.5, 80, 0.5);
+        // The refresh's few and the band's budget
+        assertEquals(HeatField.refreshPerTick(field.size()) + HeatField.BAND_BUDGET, source.looks,
+                HeatField.refreshPerTick(field.size()));
+        int total = source.looks;
+        for (int tick = 0; tick < 10; tick++) {
+            source.looks = 0;
+            field.update(source, 0.5, 80, 0.5);
+            total += source.looks;
+        }
+        assertTrue(total >= cells, total + " looks");
+        // All in the new band: only the refresh's few now
+        source.looks = 0;
+        field.update(source, 0.5, 80, 0.5);
+        assertEquals(HeatField.refreshPerTick(field.size()), source.looks);
+    }
+
+    @Test
+    void standingStillLooksOnlyAtTheRefreshsFew() {
+        var source = new Surfaces();
+        var field = new HeatField(HeatField.DEFAULT_RADIUS);
+        field.update(source, 0.5, 64, 0.5);
+        source.looks = 0;
+        field.update(source, 0.5, 64, 0.5);
+        assertEquals(HeatField.refreshPerTick(field.size()), source.looks);
+        assertTrue(source.looks < 10, source.looks + " looks");
+    }
+
+    @Test
+    void theRefreshFindsAChangeNotToldOf() {
+        var source = new Surfaces();
+        var field = new HeatField(4);
+        field.update(source, 0.5, 64, 0.5);
+        source.lava(1, 1, 60F);
+        for (int tick = 0; tick < HeatField.REFRESH_TICKS && field.isEmpty(); tick++)
+            field.update(source, 0.5, 64, 0.5);
+        assertFalse(field.isEmpty());
+    }
+
+    @Test
+    void movingABlockLooksAtTheColumnsComingIn() {
+        var source = new Surfaces().lava(30, 0, 60F);
+        var field = new HeatField(HeatField.DEFAULT_RADIUS);
+        field.update(source, 0.5, 64, 0.5);
+        assertTrue(field.isEmpty());
+        // Six blocks east, the pool is 24 + 6 = 30 away at the edge: the column comes in
+        for (int step = 1; step <= 6; step++) {
+            source.looks = 0;
+            field.update(source, 0.5 + step, 64, 0.5);
+            assertTrue(source.looks <= field.size() + HeatField.refreshPerTick(field.size()), source.looks + " looks");
+        }
+        assertFalse(field.isEmpty());
+        assertEquals(1F, field.heat(cell(field, 30), field.radius()));
+    }
+
+    @Test
+    void aChangedColumnIsLookedAtAgain() {
+        var source = new Surfaces().lava(0, 0, 60F);
+        var field = new HeatField(4);
+        field.update(source, 0.5, 64, 0.5);
+        assertFalse(field.isEmpty());
+        int version = field.version();
+        source.cool(0, 0);
+        field.columnChanged(0, 0);
+        field.update(source, 0.5, 64, 0.5);
+        assertTrue(field.isEmpty());
+        assertTrue(field.version() > version);
+    }
+
+    @Test
+    void aChunkArrivingIsLookedAtAgain() {
+        var source = new Surfaces();
+        var field = new HeatField(4);
+        field.update(source, 0.5, 64, 0.5);
+        source.lava(2, 3, 60F);
+        field.chunkChanged(0, 0);
+        field.update(source, 0.5, 64, 0.5);
+        assertFalse(field.isEmpty());
+    }
+
+    @Test
+    void nothingChangingKeepsTheVersion() {
+        var source = new Surfaces().lava(0, 0, 60F);
+        var field = new HeatField(4);
+        field.update(source, 0.5, 64, 0.5);
+        int version = field.version();
+        field.update(source, 0.5, 64, 0.5);
+        field.update(source, 0.9, 64.5, 0.2);
+        assertEquals(version, field.version());
+    }
+
+    @Test
+    void clearingForgetsEverything() {
+        var field = new HeatField(4);
+        field.update(new Surfaces().lava(0, 0, 60F), 0.5, 64, 0.5);
+        field.clear();
+        assertTrue(field.isIdle());
+        assertTrue(field.isEmpty());
+    }
+
+    @Test
+    void theGridHoldsHeatAndHeight() {
+        var field = new HeatField(4);
+        field.update(new Surfaces().lava(0, 0, 60.75F).hot(3, 3, 70F, 0.5F), 0.5, 64, 0.5);
+        int base = HeatGrid.baseY(field);
+        assertEquals(59, base);
+        int i = cell(field, 0), j = i;
+        int texel = HeatGrid.texel(field, i, j, base);
+        assertEquals(255, (texel >> 16) & 0xFF);
+        assertEquals(60.75F, HeatGrid.height(texel, base), HeatGrid.HEIGHT_RANGE / 255F);
+        int magma = HeatGrid.texel(field, cell(field, 3), cell(field, 3), base);
+        assertEquals(128, (magma >> 16) & 0xFF);
+        assertEquals(70F, HeatGrid.height(magma, base), HeatGrid.HEIGHT_RANGE / 255F);
+        // A cell with nothing near holds nothing
+        assertEquals(0, HeatGrid.texel(field, cell(field, -4), cell(field, 4), base));
+    }
+}

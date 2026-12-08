@@ -1,10 +1,11 @@
 // Heat haze, held at its strongest with /dsweather haze (the bench can't take the player to the Nether, where the
-// dimension gives it): off, at its default strength and at 200%, in a desert at noon looking out over it. See README.md.
+// dimension gives it): off, at its default strength and at 200%, in a desert at noon looking out over it. Then over a
+// pool of lava dug in the plains, a cobblestone wall beyond it, with no hold: off and on. See README.md.
 {
   "world": "bench",
   "seed": 20261126,
   "setup": ["gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false",
-            "weather clear 999999"],
+            "gamerule doFireTick false", "weather clear 999999"],
   // What the GPU draws scales with the pixels: the same size for every run to compare
   "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},
   "warmup": 10,
@@ -17,11 +18,20 @@
       "commands": ["time set 6000"],
       "settledCommands": ["dsweather haze 100"],
       "profile": "general"
+    },
+    "lava-haze": {
+      "biome": "minecraft:plains",
+      "yaw": -90, "pitch": 12,
+      "commands": ["time set 6000", "dsweather haze clear", "fill ~1 ~ ~-7 ~19 ~5 ~7 air",
+                   "fill ~3 ~-1 ~-6 ~15 ~-1 ~6 lava", "fill ~18 ~ ~-5 ~18 ~3 ~5 cobblestone"],
+      "profile": "general"
     }
   },
   "runs": [
     {"label": "off", "scene": "desert-haze", "settings": {"fogOptions.enableHeatHaze": false}},
     {"label": "on", "scene": "desert-haze", "settings": {"fogOptions.enableHeatHaze": true}},
-    {"label": "strong", "scene": "desert-haze", "settings": {"fogOptions.enableHeatHaze": true, "fogOptions.heatHazeStrength": 200}}
+    {"label": "strong", "scene": "desert-haze", "settings": {"fogOptions.enableHeatHaze": true, "fogOptions.heatHazeStrength": 200}},
+    {"label": "lava-off", "scene": "lava-haze", "settings": {"fogOptions.enableHeatHaze": false}},
+    {"label": "lava-on", "scene": "lava-haze", "settings": {"fogOptions.enableHeatHaze": true}}
   ]
 }

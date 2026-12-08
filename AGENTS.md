@@ -911,8 +911,10 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 
 ## Heat haze
 - This line's own (the 26.x line has none; a candidate to take there): `fogOptions.enableHeatHaze` (on, needs shaders,
-  off under an OptiFine shader pack) and `fogOptions.heatHazeStrength` (10 to 200%). `processing/HeatHazeHandler` eases
-  toward the dimension's `heatHaze` (0 to 1 in `dimensions.json`, none if not given; the Nether's 1);
+  off under an OptiFine shader pack) and `fogOptions.heatHazeStrength` (10 to 200%, 40 by default). Two kinds:
+  `processing/HeatHazeHandler` eases toward the dimension's `heatHaze` (0 to 1 in `dimensions.json`, none if not given;
+  the Nether's 1), the same everywhere, and keeps up `effects/heathaze/HeatField`, the hot surfaces around the camera
+  in any dimension (below);
   `effects/heathaze/HeatHazeRenderer` draws it last at `RenderWorldLastEvent` (LOWEST, after the ground fog, so the
   effects drawn then waver too; the hand comes after and stays still), not from inside a liquid.
 - One pass at full size (`shaders/heat_haze.*`): the scene's color copied (`lib/SceneColor`, each time asked, unlike
@@ -923,10 +925,23 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   around the horizon, a whole number of the texture's repeats so the wrap can't be seen), not the screen, so it stays
   with the world as the view turns. A bent read landing on something under 85% of the pixel's distance keeps the
   pixel's own color, so the background doesn't bleed over a foreground edge. Pixels too near to bend are discarded.
-- `/dsweather haze 0-100|clear` holds it anywhere; the diagnostics overlay's Systems line; timer `Heat Haze`. Bench:
-  `scripts/bench/heat-haze.json` (a desert at noon held at 100%: off, on, 200%).
-- Still to come: lava (a heat grid around the player, as `GroundFogField`'s), hot biomes (`heatHaze` on biome rules,
-  by the sun and the weather), maybe an inferior mirage (the sky near the horizon).
+- Over hot surfaces: `HeatField` (tested) holds, for each column within 24 blocks, the topmost lava, magma (half as
+  hot) or Forge fluid of 1000 K or more with something the air passes through right above it (not a liquid, not a full
+  opaque block), looked for in a band of heights about the camera (32 below to 16 above a step of 8, so it doesn't
+  follow every bob). The handler's source reads the chunk's storage, passing over empty sections. Columns are cached
+  wrapping around as the ground fog's: those coming in, changed (`BlockUpdateEvent`) or of a chunk arriving are looked
+  at at once, after the band moves the rest 600 a tick, and every column again over 400 ticks, a few a tick (a
+  row a tick was 0.044 ms of the handler standing still). Each surface's heat
+  spreads half over the cells around it (the haze reaches a little past a pool's edge), the heights two cells further,
+  so reading between cells never mixes in one with no surface. Handed to the shader as a texel a column
+  (`HeatGrid`: red the heat, green the height above a base in 64 blocks), which marches the line of sight (16 reads)
+  through the slab of heights the hot air is in (5 blocks over each surface, thinning upward) and bends by how much it
+  passed through, up to 1.5 times the dimension's most: across a lava lake more than down into a pool.
+- `/dsweather haze 0-100|clear` holds the dimension's strength anywhere; the diagnostics overlay's Systems line (with
+  the hot cells); timer `Heat Haze`. Bench: `scripts/bench/heat-haze.json` (a desert at noon held at 100%: off, on,
+  200%; a lava pool in the plains with a wall beyond, nothing held: off, on).
+- Still to come: hot biomes (`heatHaze` on biome rules, by the sun and the weather), maybe an inferior mirage (the sky
+  near the horizon).
 
 ## Fireflies
 - From the 26.x line (`effects/particles`, tested; `MoteFireFly` stays among the motes, whose package-private parts

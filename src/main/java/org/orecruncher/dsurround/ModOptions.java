@@ -943,7 +943,7 @@ public final class ModOptions {
 		@Option("Heat Haze")
 		@DefaultValue("true")
 		@LangKey(LANG_FOG + ".HeatHaze")
-		@Comment("Enable/disable the air wavering with heat where it is hot (the Nether); needs shaders")
+		@Comment("Enable/disable the air wavering with heat over lava and magma, and where it is hot (the Nether); needs shaders")
 		public static boolean enableHeatHaze = true;
 
 		@Option("Heat Haze Strength")
