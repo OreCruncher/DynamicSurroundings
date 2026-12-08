@@ -20,6 +20,7 @@ import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.gui.ConfigTooltip;
+import org.orecruncher.dsurround.lib.gui.ColorPalette;
 import org.orecruncher.dsurround.lib.gui.TooltipDelay;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.lib.ConfigProcessor;
@@ -67,8 +68,7 @@ public class IndividualSoundControlScreen extends GuiScreen {
 
     private static final int TOOLTIP_Y_OFFSET = 30;
 
-    // The 26.x line's ColorPalette: GOLD for its category volumes, LGRAY for the count, WHITE for the title
-    private static final int GOLD = 0xFFD700;
+    // The 26.x line's ColorPalette: ColorPalette.GOLD for its category volumes, LGRAY for the count, WHITE for the title
     private static final int LGRAY = 0xC0C0C0;
     private static final int WHITE = 0xFFFFFF;
     private static final int HINT = 0x808080;
@@ -186,7 +186,7 @@ public class IndividualSoundControlScreen extends GuiScreen {
         this.modButton.displayString = this.fitted(modName, MOD_WIDTH);
         this.showButton.displayString = this.fitted(I18n.format(this.filter.show().translationKey()), SHOW_WIDTH);
         this.categoryButton.displayString = this.fitted(this.categoryLabel(this.filter.category()), CATEGORY_WIDTH);
-        this.categoryButton.packedFGColour = this.filter.category().volume() != null ? GOLD : 0;
+        this.categoryButton.packedFGColour = this.filter.category().volume() != null ? ColorPalette.GOLD : 0;
         this.clearButton.enabled = !this.filter.isNone();
 
         int shown = this.soundConfigList.shownCount();

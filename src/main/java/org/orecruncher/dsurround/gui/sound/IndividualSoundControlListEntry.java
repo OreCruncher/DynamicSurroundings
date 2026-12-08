@@ -25,6 +25,7 @@ import org.orecruncher.dsurround.client.sound.VolumeCategory;
 import org.orecruncher.dsurround.config.IndividualSoundConfigEntry;
 import org.orecruncher.dsurround.config.SoundAction;
 import org.orecruncher.dsurround.config.SoundConfigDefaults;
+import org.orecruncher.dsurround.lib.gui.ColorPalette;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.sound.SoundCredit;
 import org.orecruncher.dsurround.registry.sound.SoundMetadata;
@@ -46,7 +47,6 @@ import java.util.Map;
 public class IndividualSoundControlListEntry implements GuiListExtended.IGuiListEntry, AutoCloseable {
 
     // The 26.x line's ColorPalette
-    private static final int GOLD = 0xFFD700;
     private static final int SLATEGRAY = 0x708090;
     private static final int FRESH_AIR = 0xA6E7FF;
     private static final int APRICOT = 0xFBCEB1;
@@ -363,7 +363,7 @@ public class IndividualSoundControlListEntry implements GuiListExtended.IGuiList
     private void buildSoundInfo(List<ConfigTooltip.Line> lines) {
         ResourceLocation id = this.config.soundEventId;
         if (this.modName != null)
-            lines.add(new ConfigTooltip.Line(this.modName, GOLD));
+            lines.add(new ConfigTooltip.Line(this.modName, ColorPalette.GOLD));
 
         lines.add(new ConfigTooltip.Line(id.toString(), SLATEGRAY));
 
@@ -378,7 +378,7 @@ public class IndividualSoundControlListEntry implements GuiListExtended.IGuiList
         // The mod's category volume it belongs to (Footsteps, Biomes, Animals, Block Ambience), in gold as its slider is
         VolumeCategory volumeCategory = IndividualSoundControlList.volumeCategoryOf(id);
         if (volumeCategory != null)
-            lines.add(new ConfigTooltip.Line(I18n.format(volumeCategory.translationKey()) + " (" + volumeCategory.percent() + "%)", GOLD));
+            lines.add(new ConfigTooltip.Line(I18n.format(volumeCategory.translationKey()) + " (" + volumeCategory.percent() + "%)", ColorPalette.GOLD));
 
         // The game's subtitle: 1.12.2's sound metadata has none of its own
         String subtitle = IndividualSoundControlList.subtitleOf(id);

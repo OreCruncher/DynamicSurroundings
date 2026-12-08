@@ -30,6 +30,8 @@ import java.util.List;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.gui.sound.IndividualSoundControlScreen;
+import org.orecruncher.dsurround.lib.gui.ColorPalette;
+import org.orecruncher.dsurround.lib.gui.TooltipDelay;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -37,7 +39,6 @@ import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
 import net.minecraftforge.fml.client.config.GuiButtonExt;
-import net.minecraftforge.fml.client.config.HoverChecker;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -53,16 +54,15 @@ public class SoundConfigButton extends GuiButtonExt {
 	private static final int DONE_ID = 200; // GuiScreenOptionsSounds' Done
 	private static final int SPACING = 2;
 	private static final int PADDING = 10;
-	private static final int GOLD = 0xFFD700; // The 26.x line's ColorPalette.GOLD
 	private static final int TOOLTIP_COLOR = ConfigTooltip.DESCRIPTION_COLOR;
 
 	private final List<ConfigTooltip.Line> tooltip;
-	private final HoverChecker hover;
+	// The tooltip shows once the mouse rests on it, as the sound screen's
+	private final TooltipDelay tooltipDelay = new TooltipDelay();
 
 	private SoundConfigButton(final int x, final int y, final int width, final int height, @Nonnull final String text) {
 		super(ID, x, y, width, height, text);
-		this.packedFGColour = GOLD;
-		this.hover = new HoverChecker(this, 800);
+		this.packedFGColour = ColorPalette.GOLD;
 		this.tooltip = Collections.singletonList(
 				new ConfigTooltip.Line(I18n.format("dsurround.text.config.soundconfiguration.tooltip"), TOOLTIP_COLOR));
 	}
@@ -104,7 +104,7 @@ public class SoundConfigButton extends GuiButtonExt {
 		for (final GuiButton button : buttons)
 			if (button instanceof SoundConfigButton) {
 				final SoundConfigButton b = (SoundConfigButton) button;
-				if (b.hover.checkHover(mouseX, mouseY))
+				if (b.visible && b.isMouseOver() && b.tooltipDelay.ready())
 					ConfigTooltip.draw(b.tooltip, mouseX, mouseY, width, height, Minecraft.getMinecraft().fontRenderer);
 			}
 	}

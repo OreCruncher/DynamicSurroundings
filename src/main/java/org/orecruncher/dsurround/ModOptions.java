@@ -78,14 +78,9 @@ public final class ModOptions {
 	public static final String CATEGORY_ENTITY_EFFECTS = "entityeffects";
 	public static final String CATEGORY_PARTICLES = "particles";
 	public static final String CATEGORY_WEATHER = "weather";
-	public static final String CATEGORY_WEATHER_STORMS = "weather.storms";
 	public static final String CATEGORY_SOUND_VOLUMES = "sound.categoryvolumes";
-	public static final String CATEGORY_WEATHER_PRECIPITATION = "weather.precipitation";
-	public static final String CATEGORY_WEATHER_SKY = "weather.sky";
 	public static final String CATEGORY_FOG = "fog";
 	public static final String CATEGORY_AURORA = "aurora";
-	public static final String CATEGORY_AURORA_CLASSIC = "aurora.classic";
-	public static final String CATEGORY_AURORA_CINEMATIC = "aurora.cinematic";
 	public static final String CATEGORY_SPEECH_BUBBLES = "speechbubbles";
 	public static final String CATEGORY_DIAGNOSTICS = "diagnostics";
 	public static final String CATEGORY_COMMANDS = "commands";
@@ -167,7 +162,7 @@ public final class ModOptions {
 		@Option("Enable Search Option in Configuration")
 		@DefaultValue("true")
 		@LangKey(LANG_ASM + ".EnableOptionSearch")
-		@Comment("Enable search field in config option display")
+		@Comment("Enable a search field on other mods' Forge config screens (this mod's own screen folds its sections instead)")
 		@MovedFrom(category = "asm")
 		public static boolean enableOptionSearchASM = true;
 	}

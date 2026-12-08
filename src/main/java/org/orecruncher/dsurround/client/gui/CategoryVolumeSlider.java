@@ -34,6 +34,9 @@ import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.sound.RecordDucking;
 import org.orecruncher.dsurround.client.sound.VolumeCategory;
+import org.orecruncher.dsurround.config.OptionPaths;
+import org.orecruncher.dsurround.lib.gui.ColorPalette;
+import org.orecruncher.dsurround.lib.gui.TooltipDelay;
 import org.orecruncher.dsurround.processing.RecordDuckingHandler;
 
 import net.minecraft.client.Minecraft;
@@ -44,7 +47,6 @@ import net.minecraftforge.common.config.ConfigElement;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
 import net.minecraftforge.fml.client.config.GuiSlider;
-import net.minecraftforge.fml.client.config.HoverChecker;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -64,19 +66,18 @@ public class CategoryVolumeSlider extends GuiSlider {
 	private static final int WIDTH = 150;
 	private static final int HEIGHT = 20;
 	private static final int ROW = 22; // MixinGuiScreenOptionsSounds' row spacing
-	private static final int GOLD = 0xFFD700; // The 26.x line's ColorPalette.GOLD
 
 	private final Setting setting;
 	private final List<ConfigTooltip.Line> tooltip;
-	private final HoverChecker hover;
+	// The tooltip shows once the mouse rests on it, as the sound screen's
+	private final TooltipDelay tooltipDelay = new TooltipDelay();
 	private int saved;
 
 	private CategoryVolumeSlider(final int id, final int x, final int y, @Nonnull final Setting setting) {
 		super(id, x, y, WIDTH, HEIGHT, setting.label() + ": ", "%", 0, setting.max(), setting.percent(), false, true);
 		this.setting = setting;
 		this.saved = setting.percent();
-		this.packedFGColour = GOLD;
-		this.hover = new HoverChecker(this, 800);
+		this.packedFGColour = ColorPalette.GOLD;
 		final Property property = setting.property();
 		this.tooltip = property == null ? Collections.emptyList()
 				: ConfigTooltip.ofOption(new ConfigElement(property));
@@ -201,7 +202,8 @@ public class CategoryVolumeSlider extends GuiSlider {
 		@Override
 		public Property property() {
 			final Configuration config = ModBase.config();
-			return config == null ? null : config.getCategory(ModOptions.CATEGORY_SOUND).get("Volume Under Records");
+			final OptionPaths.Resolved option = config == null ? null : OptionPaths.find(config, "soundOptions.recordDucking");
+			return option == null ? null : option.property;
 		}
 
 		@Override
@@ -243,7 +245,7 @@ public class CategoryVolumeSlider extends GuiSlider {
 		for (final GuiButton button : buttons)
 			if (button instanceof CategoryVolumeSlider) {
 				final CategoryVolumeSlider slider = (CategoryVolumeSlider) button;
-				if (!slider.dragging && slider.hover.checkHover(mouseX, mouseY))
+				if (!slider.dragging && slider.visible && slider.isMouseOver() && slider.tooltipDelay.ready())
 					ConfigTooltip.draw(slider.tooltip, mouseX, mouseY, width, height,
 							Minecraft.getMinecraft().fontRenderer);
 			}

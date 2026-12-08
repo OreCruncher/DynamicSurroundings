@@ -19,6 +19,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.orecruncher.dsurround.config.ConfigPreset;
 import org.orecruncher.dsurround.lib.gui.ColorPalette;
+import org.orecruncher.dsurround.lib.gui.TooltipDelay;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -38,14 +39,14 @@ public class PresetButtonsEntry extends GuiConfigEntries.ListEntryBase {
     // Room each side of a button's name, and the narrowest a button is made where they must shrink to fit
     private static final int PADDING = 6;
     private static final int MIN_WIDTH = 20;
-    private static final long TOOLTIP_DELAY = 800; // ms, as the list's
 
     private final String group;
     private final List<ConfigPreset> presets = new ArrayList<>();
     private final List<GuiButton> buttons = new ArrayList<>();
     // The button, or the name (-1), the mouse is over, and since when
     private int hovered = Integer.MIN_VALUE;
-    private long hoverStart;
+    // The tooltip shows once the mouse rests on a button, as the list's
+    private TooltipDelay tooltipDelay = new TooltipDelay();
 
     public PresetButtonsEntry(@Nonnull final GuiConfig owningScreen, @Nonnull final GuiConfigEntries owningEntryList,
                               @Nonnull final IConfigElement configElement) {
@@ -156,9 +157,9 @@ public class PresetButtonsEntry extends GuiConfigEntries.ListEntryBase {
             over = -1;
         if (over != this.hovered) {
             this.hovered = over;
-            this.hoverStart = System.currentTimeMillis();
+            this.tooltipDelay = new TooltipDelay();
         }
-        if (over == Integer.MIN_VALUE || System.currentTimeMillis() - this.hoverStart < TOOLTIP_DELAY)
+        if (over == Integer.MIN_VALUE || !this.tooltipDelay.ready())
             return;
         final List<ConfigTooltip.Line> lines = new ArrayList<>();
         final String text;

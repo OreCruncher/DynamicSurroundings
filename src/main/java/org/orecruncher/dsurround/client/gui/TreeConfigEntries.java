@@ -36,6 +36,7 @@ import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.lib.gui.ColorPalette;
+import org.orecruncher.dsurround.lib.gui.TooltipDelay;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
@@ -82,7 +83,6 @@ public class TreeConfigEntries extends GuiConfigEntries {
 	// And its tooltip, which the list draws in the 26.x line's colors (ConfigTooltip)
 	@Nullable
 	private static final Field TOOL_TIP = field("toolTip");
-	private static final long TOOLTIP_DELAY = 800; // ms, as Forge's
 
 	private final Map<IConfigEntry, String> labels = new IdentityHashMap<>();
 	private final Map<IConfigEntry, List<ConfigTooltip.Line>> tooltips = new IdentityHashMap<>();
@@ -92,7 +92,8 @@ public class TreeConfigEntries extends GuiConfigEntries {
 	private int rowLeft;
 	@Nullable
 	private IConfigEntry hovered;
-	private long hoverStart;
+	// The tooltip shows once the mouse rests on a row, as the sound screen's
+	private TooltipDelay tooltipDelay = new TooltipDelay();
 
 	private final Map<IConfigEntry, HeaderEntry> parents = new IdentityHashMap<>();
 	private final List<IConfigEntry> visible = new ArrayList<>();
@@ -301,10 +302,10 @@ public class TreeConfigEntries extends GuiConfigEntries {
 
 		if (over != this.hovered) {
 			this.hovered = over;
-			this.hoverStart = System.currentTimeMillis();
+			this.tooltipDelay = new TooltipDelay();
 		}
 		final List<ConfigTooltip.Line> lines = over == null ? null : this.tooltips.get(over);
-		if (lines != null && System.currentTimeMillis() - this.hoverStart >= TOOLTIP_DELAY)
+		if (lines != null && this.tooltipDelay.ready())
 			ConfigTooltip.draw(lines, mouseX, mouseY, this.owningScreen.width, this.owningScreen.height,
 					this.mc.fontRenderer);
 	}

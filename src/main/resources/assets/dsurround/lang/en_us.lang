@@ -141,7 +141,7 @@ dsurround.cfg.asm.DisableArrow.tooltip=Disable particle trail left by an arrow w
 dsurround.cfg.asm.DisablePotionIcons=Disable Inventory Potion Icons
 dsurround.cfg.asm.DisablePotionIcons.tooltip=Disables the rendering of potion effects in the inventory GUI
 dsurround.cfg.asm.EnableOptionSearch=Enable Search Option in Configuration
-dsurround.cfg.asm.EnableOptionSearch.tooltip=Enables the search filter textbox in mod configuration options
+dsurround.cfg.asm.EnableOptionSearch.tooltip=Adds a search box to other mods' Forge config screens (this mod's own screen folds its sections instead)
 
 dsurround.cfg.logging.EnableDebug=Debug Logging
 dsurround.cfg.logging.EnableDebug.tooltip=Enables/disables debug logging of the mod
