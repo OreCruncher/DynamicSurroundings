@@ -330,7 +330,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   snow-flecks' weather 0.13 to 0.09.
 - The effects drawn in passes of their own cull with it too (not in 26.x, whose particles the game culls): the mist
   puffs, the fireflies (their dots and halos, not their lights), world actors' included (`SoftPuffParticle.inView`, but those that light their surroundings, the wisps' and
-  firespouts' lights, `lightsSurroundings`, whose light reaches past their quad), the steam and the water rings.
+  firespouts' lights, `lightsSurroundings`, whose light reaches past their quad), the steam, the water rings and
+  the foam (`FoamPatches.outOfView`: it left out only what was behind the camera, and nothing in third person).
   Dust devils' mist 0.10 to 0.06 ms of CPU (12 devils 0.28 to 0.16, GPU 0.16 to 0.14), a waterfall's 0.08 to 0.04
   (GPU 0.21 to 0.16); steam in view all the time, no change.
 
@@ -1095,8 +1096,9 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Entity effects (`client/effects/EntityEffectFailures`): made, started and run in the entity's own update, so a
   factory, effect start or update that throws is passed over or taken off that entity, logged once per effect and
   entity type (swing, breath, bow and chat effects could end the game with "Ticking entity").
-- The passes drawn after the water tick their particles through `client/fx/particle/TickGuard` (foam, rings, mist,
-  steam): a particle that throws (a mod fluid's flow or height) is dropped, logged once per pass.
+- The passes drawn after the water (foam, rings, mist, steam) keep their particles in a `client/fx/particle/
+  PassParticles` (the player's world only, a cap, the drawing's fail-safe, the GL state they draw in), which ticks
+  them through `TickGuard`: a particle that throws (a mod fluid's flow or height) is dropped, logged once per pass.
 - All of them rethrow `VirtualMachineError` (out of memory, stack overflow).
 
 ## Config files (26.3's layout)

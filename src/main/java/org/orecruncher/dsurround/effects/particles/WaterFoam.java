@@ -538,7 +538,7 @@ public class WaterFoam implements FoamPatch {
         double px = Mth.lerp(partialTick, this.xo, this.x) - camX;
         double py = Mth.lerp(partialTick, this.yo, this.y) - camY;
         double pz = Mth.lerp(partialTick, this.zo, this.z) - camZ;
-        if (FoamPatches.isBehind(px, py, pz))
+        if (FoamPatches.outOfView(px, py, pz))
             return;
         var rotation = blend(this.oOrientation, this.orientation, partialTick, this.rotation);
         float size = this.getQuadSize(partialTick);

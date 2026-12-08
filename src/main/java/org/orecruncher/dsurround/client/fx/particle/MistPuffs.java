@@ -24,13 +24,11 @@
 
 package org.orecruncher.dsurround.client.fx.particle;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 
 import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.ModInfo;
@@ -39,7 +37,6 @@ import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.effects.ViewSides;
 import org.orecruncher.dsurround.effects.particles.SoftPuffParticle;
 import org.orecruncher.dsurround.effects.particles.WaterfallMist;
-import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.lib.SceneDepth;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
@@ -53,7 +50,6 @@ import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.shader.Framebuffer;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.world.World;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
@@ -85,17 +81,16 @@ public final class MistPuffs {
 	private static final ResourceLocation MIST_TEXTURE = new ResourceLocation(ModInfo.RESOURCE_ID,
 			"textures/particles/waterfall_mist.png");
 	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Waterfall Mist"));
-	// By texture and blend (alpha, or added for fire), each kept in the order the puffs came
-	private static final Map<Group, List<SoftPuffParticle>> PUFFS = new LinkedHashMap<>();
 	private static final QuadWriter QUADS = new QuadWriter(QuadWriter.Format.PARTICLE);
-	private static int count;
-	// Textures drawn smoothed (linear filtering): small sprites seen big, whose texels would show
-	private static final java.util.Set<ResourceLocation> SMOOTHED = new java.util.HashSet<>();
-	// Once drawing fails, no mist is kept or drawn until the game restarts
-	private static final RenderFailSafe SAFE = new RenderFailSafe(
+	// Each puff with what it is drawn with, in the order they came
+	private static final PassParticles<Entry> PUFFS = new PassParticles<>("Mist", MAX_PUFFS, e -> e.puff.world(),
+			e -> e.puff.tick(), e -> e.puff.isAlive(),
 			"Waterfall mist couldn't be drawn; waterfalls have no mist until the game restarts");
-	@Nullable
-	private static World world;
+	// The textures and blends there have been puffs in (alpha, or added for fire), in the order first seen: a draw for
+	// each, the puffs of a group drawn together
+	private static final Set<Group> GROUPS = new LinkedHashSet<>();
+	// Textures drawn smoothed (linear filtering): small sprites seen big, whose texels would show
+	private static final Set<ResourceLocation> SMOOTHED = new HashSet<>();
 
 	private MistPuffs() {
 	}
@@ -121,21 +116,13 @@ public final class MistPuffs {
 	 */
 	public static void add(@Nonnull final SoftPuffParticle puff, @Nonnull final ResourceLocation texture,
 			final boolean additive) {
-		final World current = Minecraft.getMinecraft().world;
-		if (current == null || puff.world() != current || SAFE.isFailed())
-			return;
-		if (current != world) {
-			clear();
-			world = current;
-		}
-		if (count < MAX_PUFFS) {
-			PUFFS.computeIfAbsent(new Group(texture, additive), t -> new ArrayList<>()).add(puff);
-			count++;
-		}
+		final Group group = new Group(texture, additive);
+		GROUPS.add(group);
+		PUFFS.add(new Entry(puff, group));
 	}
 
 	public static int count() {
-		return count;
+		return PUFFS.size();
 	}
 
 	/**
@@ -146,9 +133,14 @@ public final class MistPuffs {
 		SMOOTHED.add(texture);
 	}
 
-	private static void clear() {
-		PUFFS.clear();
-		count = 0;
+	private static final class Entry {
+		final SoftPuffParticle puff;
+		final Group group;
+
+		Entry(final SoftPuffParticle puff, final Group group) {
+			this.puff = puff;
+			this.group = group;
+		}
 	}
 
 	// What puffs are drawn together: those of a texture and a blend
@@ -181,28 +173,14 @@ public final class MistPuffs {
 
 	@SubscribeEvent
 	public static void onClientTick(@Nonnull final TickEvent.ClientTickEvent event) {
-		if (event.phase != TickEvent.Phase.END)
-			return;
-		final Minecraft mc = Minecraft.getMinecraft();
-		if (mc.world == null || mc.world != world) {
-			clear();
-			world = null;
-			return;
-		}
-		if (mc.isGamePaused())
-			return;
-		int left = 0;
-		for (final List<SoftPuffParticle> puffs : PUFFS.values()) {
-			puffs.removeIf(puff -> !TickGuard.ticked("Mist", puff::tick) || !puff.isAlive());
-			left += puffs.size();
-		}
-		count = left;
+		if (event.phase == TickEvent.Phase.END)
+			PUFFS.tick();
 	}
 
 	@SubscribeEvent
 	public static void onRenderWorldLast(@Nonnull final RenderWorldLastEvent event) {
 		final Minecraft mc = Minecraft.getMinecraft();
-		if (count == 0 || mc.getRenderViewEntity() == null)
+		if (PUFFS.isEmpty() || mc.getRenderViewEntity() == null)
 			return;
 		final boolean soft = isSoft();
 		final ShaderProgram program = Shaders.SOFT_PARTICLE;
@@ -221,15 +199,7 @@ public final class MistPuffs {
 				program.set("SoftDistance", SOFT_DISTANCE);
 				program.set("Fog", fogMode(), 0F, 0F, 0F);
 			}
-			mc.entityRenderer.enableLightmap();
-			GlStateManager.enableDepth();
-			GlStateManager.depthMask(false);
-			GlStateManager.disableCull();
-			GlStateManager.enableBlend();
-			GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
-					GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-			GlStateManager.alphaFunc(GL11.GL_GREATER, 0.003921569F);
-			GlStateManager.color(1F, 1F, 1F, 1F);
+			PassParticles.beginDraw(mc, true);
 
 			// The camera's left and up, as vanilla turns particles: left is (X, 0, Z), up is (YZ, XZ, XY)
 			final float leftX = ActiveRenderInfo.getRotationX(), leftZ = ActiveRenderInfo.getRotationZ();
@@ -240,46 +210,51 @@ public final class MistPuffs {
 			// Puffs past the edges of the view are left out (the game's particles are drawn whole, but these are
 			// drawn here, and a dust devil's are many)
 			final ViewSides sides = ViewSides.ofDrawing();
-			for (final Map.Entry<Group, List<SoftPuffParticle>> group : PUFFS.entrySet()) {
-				final List<SoftPuffParticle> puffs = group.getValue();
-				if (puffs.isEmpty())
-					continue;
-				mc.getTextureManager().bindTexture(group.getKey().texture);
-				if (SMOOTHED.contains(group.getKey().texture)) {
-					GlStateManager.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
-					GlStateManager.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+			for (final Group group : GROUPS) {
+				boolean begun = false;
+				for (int i = 0; i < PUFFS.size(); i++) {
+					final Entry entry = PUFFS.get(i);
+					if (entry.group != group
+							|| !entry.puff.inView(sides, partialTicks, view.viewerPosX, view.viewerPosY, view.viewerPosZ))
+						continue;
+					if (!begun) {
+						begin(mc, group);
+						QUADS.begin(PUFFS.size());
+						begun = true;
+					}
+					entry.puff.render(QUADS, partialTicks, view.viewerPosX, view.viewerPosY, view.viewerPosZ, leftX, 0F,
+							leftZ, upX, upY, upZ);
 				}
-				if (group.getKey().additive)
-					GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
-				else
-					GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
-							GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-				QUADS.begin(puffs.size());
-				for (int i = 0; i < puffs.size(); i++) {
-					final SoftPuffParticle puff = puffs.get(i);
-					if (puff.inView(sides, partialTicks, view.viewerPosX, view.viewerPosY, view.viewerPosZ))
-						puff.render(QUADS, partialTicks, view.viewerPosX, view.viewerPosY, view.viewerPosZ, leftX, 0F,
-								leftZ, upX, upY, upZ);
-				}
-				QUADS.draw();
+				if (begun)
+					QUADS.draw();
 			}
 			if (soft)
 				program.unUse();
 		} catch (final Throwable t) {
-			SAFE.failed(t, MistPuffs::clear);
+			PUFFS.failed(t);
 		} finally {
 			if (soft) {
 				GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit + DEPTH_UNIT);
 				GlStateManager.bindTexture(0);
 				GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);
 			}
-			GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
-			GlStateManager.enableCull();
-			GlStateManager.disableBlend();
-			GlStateManager.depthMask(true);
-			mc.entityRenderer.disableLightmap();
+			PassParticles.endDraw(mc, true);
 			RENDER_TIMER.end();
 		}
+	}
+
+	// A group's texture, smoothed where it asks to be, and blend
+	private static void begin(@Nonnull final Minecraft mc, @Nonnull final Group group) {
+		mc.getTextureManager().bindTexture(group.texture);
+		if (SMOOTHED.contains(group.texture)) {
+			GlStateManager.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+			GlStateManager.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+		}
+		if (group.additive)
+			GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+		else
+			GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
+					GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
 	}
 
 	/**

@@ -24,25 +24,17 @@
 
 package org.orecruncher.dsurround.client.fx.particle;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 
-import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.effects.ViewSides;
-import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.profiling.RenderTimers;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ActiveRenderInfo;
-import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.world.World;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
@@ -63,13 +55,10 @@ public final class SteamClouds {
 
 	private static final ResourceLocation PARTICLE_TEXTURES = new ResourceLocation("textures/particle/particles.png");
 	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Steam"));
-	private static final List<ParticleSteamCloud> PUFFS = new ArrayList<>();
 	private static final QuadWriter QUADS = new QuadWriter(QuadWriter.Format.PARTICLE);
-	// Once drawing fails, no steam is kept or drawn until the game restarts
-	private static final RenderFailSafe SAFE = new RenderFailSafe(
+	private static final PassParticles<ParticleSteamCloud> PUFFS = new PassParticles<>("Steam", MAX_PUFFS,
+			ParticleSteamCloud::world, ParticleSteamCloud::onUpdate, ParticleSteamCloud::isAlive,
 			"Steam couldn't be drawn; steam jets show no clouds until the game restarts");
-	@Nullable
-	private static World world;
 
 	private SteamClouds() {
 	}
@@ -78,15 +67,7 @@ public final class SteamClouds {
 	 * Adds a puff, in the player's world; none past the most there can be
 	 */
 	public static void add(@Nonnull final ParticleSteamCloud puff) {
-		final World current = Minecraft.getMinecraft().world;
-		if (current == null || puff.world() != current || SAFE.isFailed())
-			return;
-		if (current != world) {
-			PUFFS.clear();
-			world = current;
-		}
-		if (PUFFS.size() < MAX_PUFFS)
-			PUFFS.add(puff);
+		PUFFS.add(puff);
 	}
 
 	public static int count() {
@@ -95,17 +76,8 @@ public final class SteamClouds {
 
 	@SubscribeEvent
 	public static void onClientTick(@Nonnull final TickEvent.ClientTickEvent event) {
-		if (event.phase != TickEvent.Phase.END)
-			return;
-		final Minecraft mc = Minecraft.getMinecraft();
-		if (mc.world == null || mc.world != world) {
-			PUFFS.clear();
-			world = null;
-			return;
-		}
-		if (mc.isGamePaused())
-			return;
-		PUFFS.removeIf(puff -> !TickGuard.ticked("Steam", puff::onUpdate) || !puff.isAlive());
+		if (event.phase == TickEvent.Phase.END)
+			PUFFS.tick();
 	}
 
 	@SubscribeEvent
@@ -116,15 +88,8 @@ public final class SteamClouds {
 			return;
 		RENDER_TIMER.begin();
 		try {
-			mc.entityRenderer.enableLightmap();
+			PassParticles.beginDraw(mc, false);
 			mc.getTextureManager().bindTexture(PARTICLE_TEXTURES);
-			GlStateManager.enableDepth();
-			GlStateManager.depthMask(false);
-			GlStateManager.enableBlend();
-			GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
-					GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-			GlStateManager.alphaFunc(GL11.GL_GREATER, 0.003921569F);
-			GlStateManager.color(1F, 1F, 1F, 1F);
 
 			// As vanilla's particle pass: it set Particle.interpPos this frame, and passes the turn in this order
 			final float partialTicks = event.getPartialTicks();
@@ -143,12 +108,9 @@ public final class SteamClouds {
 			}
 			QUADS.draw();
 		} catch (final Throwable t) {
-			SAFE.failed(t, PUFFS::clear);
+			PUFFS.failed(t);
 		} finally {
-			GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
-			GlStateManager.disableBlend();
-			GlStateManager.depthMask(true);
-			mc.entityRenderer.disableLightmap();
+			PassParticles.endDraw(mc, false);
 			RENDER_TIMER.end();
 		}
 	}

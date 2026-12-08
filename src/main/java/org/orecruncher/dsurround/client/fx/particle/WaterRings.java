@@ -24,25 +24,17 @@
 
 package org.orecruncher.dsurround.client.fx.particle;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 
-import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.client.fx.particle.mote.RippleStyle;
 import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.effects.ViewSides;
 import org.orecruncher.dsurround.effects.particles.WaterRippleParticle;
-import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.profiling.RenderTimers;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.world.World;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
@@ -63,13 +55,10 @@ public final class WaterRings {
 	static final int MAX_RINGS = 2048;
 
 	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Water Rings"));
-	private static final List<WaterRippleParticle> RINGS = new ArrayList<>();
 	private static final QuadWriter QUADS = new QuadWriter(QuadWriter.Format.PARTICLE);
-	// Once drawing fails, no rings are kept or drawn until the game restarts
-	private static final RenderFailSafe SAFE = new RenderFailSafe(
+	private static final PassParticles<WaterRippleParticle> RINGS = new PassParticles<>("Water rings", MAX_RINGS,
+			WaterRippleParticle::world, WaterRippleParticle::tick, WaterRippleParticle::isAlive,
 			"Water rings couldn't be drawn; there are none until the game restarts");
-	@Nullable
-	private static World world;
 
 	private WaterRings() {
 	}
@@ -78,15 +67,7 @@ public final class WaterRings {
 	 * Adds a ring, in the player's world; none past the most there can be
 	 */
 	public static void add(@Nonnull final WaterRippleParticle ring) {
-		final World current = Minecraft.getMinecraft().world;
-		if (current == null || ring.world() != current || SAFE.isFailed())
-			return;
-		if (current != world) {
-			RINGS.clear();
-			world = current;
-		}
-		if (RINGS.size() < MAX_RINGS)
-			RINGS.add(ring);
+		RINGS.add(ring);
 	}
 
 	public static int count() {
@@ -95,17 +76,8 @@ public final class WaterRings {
 
 	@SubscribeEvent
 	public static void onClientTick(@Nonnull final TickEvent.ClientTickEvent event) {
-		if (event.phase != TickEvent.Phase.END)
-			return;
-		final Minecraft mc = Minecraft.getMinecraft();
-		if (mc.world == null || mc.world != world) {
-			RINGS.clear();
-			world = null;
-			return;
-		}
-		if (mc.isGamePaused())
-			return;
-		RINGS.removeIf(ring -> !TickGuard.ticked("Water rings", ring::tick) || !ring.isAlive());
+		if (event.phase == TickEvent.Phase.END)
+			RINGS.tick();
 	}
 
 	@SubscribeEvent
@@ -115,16 +87,7 @@ public final class WaterRings {
 			return;
 		RENDER_TIMER.begin();
 		try {
-			mc.entityRenderer.enableLightmap();
-			GlStateManager.enableDepth();
-			GlStateManager.depthMask(false);
-			GlStateManager.disableCull();
-			GlStateManager.enableBlend();
-			GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
-					GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-			GlStateManager.alphaFunc(GL11.GL_GREATER, 0.003921569F);
-			GlStateManager.color(1F, 1F, 1F, 1F);
-
+			PassParticles.beginDraw(mc, true);
 			final float partialTicks = event.getPartialTicks();
 			final RenderManager view = mc.getRenderManager();
 			// Rings past the edges of the view are left out
@@ -148,13 +111,9 @@ public final class WaterRings {
 					QUADS.draw();
 			}
 		} catch (final Throwable t) {
-			SAFE.failed(t, RINGS::clear);
+			RINGS.failed(t);
 		} finally {
-			GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
-			GlStateManager.enableCull();
-			GlStateManager.disableBlend();
-			GlStateManager.depthMask(true);
-			mc.entityRenderer.disableLightmap();
+			PassParticles.endDraw(mc, true);
 			RENDER_TIMER.end();
 		}
 	}
