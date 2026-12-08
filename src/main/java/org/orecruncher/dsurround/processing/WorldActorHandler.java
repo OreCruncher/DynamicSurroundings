@@ -18,6 +18,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.handlers.EffectHandlerBase;
@@ -51,6 +52,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -214,6 +216,8 @@ public class WorldActorHandler extends EffectHandlerBase {
     // The longest any actor lives, in slots, so chances from slots before it can still be running
     private final int lifetimeSlots;
     private final List<IActor> actors = new ArrayList<>();
+    // The kinds whose actor has thrown ticking, said once each
+    private final EnumSet<ActorKind> failedKinds = EnumSet.noneOf(ActorKind.class);
     // The chance each running actor started from, by actor; summoned ones have none
     private final Map<IActor, Long> chances = new IdentityHashMap<>();
     // The chances looked at, by key, with the slot they were in, to forget them once past
@@ -284,6 +288,25 @@ public class WorldActorHandler extends EffectHandlerBase {
         return instance;
     }
 
+    /**
+     * Ticks an actor: one that throws (a mod's block under a vortex, an apparition's path over one) is taken as over,
+     * so it is dropped and its chance isn't started again, logged once a kind
+     *
+     * @return whether it goes on
+     */
+    private boolean ticked(@Nonnull final IActor actor, @Nonnull final WorldClient level, final float particles) {
+        try {
+            return actor.tick(level, particles);
+        } catch (final VirtualMachineError fatal) {
+            throw fatal;
+        } catch (final Throwable t) {
+            if (this.failedKinds.add(actor.kind()))
+                ModBase.log().error(String.format("A world actor (%s) failed and was dropped (logged once a kind)",
+                        actor.kind()), t);
+            return false;
+        }
+    }
+
     @Override
     public void process(@Nonnull final EntityPlayer player) {
         final World world = player.getEntityWorld();
@@ -296,7 +319,9 @@ public class WorldActorHandler extends EffectHandlerBase {
 
         final float particles = particleShare(Minecraft.getMinecraft().gameSettings.particleSetting);
         this.actors.removeIf(actor -> {
-            boolean over = !actor.tick(clientLevel, particles);
+            // Ticked inside the predicate, so a throw would leave it part way: the bookkeeping already done for the
+            // actors before it (their counts, their chances), with the list unchanged, and the same throw next tick
+            boolean over = !this.ticked(actor, clientLevel, particles);
             if (!over && this.inRange(player, actor.x(), actor.z(), this.types.get(actor.kind()).keepRange(clientLevel))
                     && this.kindEnabled(actor.kind()))
                 return false;
