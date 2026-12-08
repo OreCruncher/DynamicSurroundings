@@ -44,6 +44,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
+import net.minecraft.world.storage.DerivedWorldInfo;
+import net.minecraft.world.storage.WorldInfo;
 
 import javax.annotation.Nonnull;
 
@@ -70,7 +72,7 @@ public final class CommandDS extends CommandBase {
 			.add(TextFormatting.YELLOW + "/" + COMMAND + " reset")
 			.add(TextFormatting.YELLOW + "/" + COMMAND + " reload")
 			.add(TextFormatting.YELLOW + "/" + COMMAND + " config")
-			.add(TextFormatting.YELLOW + "/" + COMMAND + " status <rain|thunder|aurora>")
+			.add(TextFormatting.YELLOW + "/" + COMMAND + " status <rain|thunder>")
 			.add(TextFormatting.YELLOW + "/" + COMMAND + " settime <rain|thunder> 0-1000")
 			.add(TextFormatting.YELLOW + "/" + COMMAND + " setstr rain 0-100")
 			.add(TextFormatting.YELLOW + "/" + COMMAND + " setmin rain 0-100")
@@ -157,20 +159,29 @@ public final class CommandDS extends CommandBase {
 				} else if (COMMAND_OPTION_THUNDER.compareToIgnoreCase(parms[1]) == 0) {
 					if (data != null)
 						feedback = new TextComponentString(thunderStatusOutput(world, data));
+				} else {
+					// "aurora" was offered, but auroras are the client's alone: it answered nothing
+					showHelp = true;
 				}
 			} else if (COMMAND_OPTION_SETTIME.compareToIgnoreCase(parms[0]) == 0) {
 				if (parms.length < 3) {
 					showHelp = true;
 				} else {
-					final double d = parseDouble(parms[2], 0.0D, 1000.0D) * 20.0D * 60.0D;
+					final double minutes = parseDouble(parms[2], 0.0D, 1000.0D);
+					final int ticks = (int) (minutes * 20.0D * 60.0D);
+					// A dimension that shares the overworld's weather (DerivedWorldInfo) ignores having its timers
+					// set: the overworld's are the ones it reads
+					final WorldInfo info = world.getWorldInfo() instanceof DerivedWorldInfo
+							? server.getWorld(0).getWorldInfo()
+							: world.getWorldInfo();
 					if (COMMAND_OPTION_RAIN.compareToIgnoreCase(parms[1]) == 0) {
-						world.getWorldInfo().setRainTime((int) d);
+						info.setRainTime(ticks);
 						feedback = new TextComponentString(
-								Localization.format("dsurround.msg.RainTimeSet", FORMATTER.format(d)));
+								Localization.format("dsurround.msg.RainTimeSet", FORMATTER.format(minutes)));
 					} else if (COMMAND_OPTION_THUNDER.compareToIgnoreCase(parms[1]) == 0) {
-						world.getWorldInfo().setThunderTime((int) d);
+						info.setThunderTime(ticks);
 						feedback = new TextComponentString(
-								Localization.format("dsurround.msg.ThunderTimeSet", FORMATTER.format(d)));
+								Localization.format("dsurround.msg.ThunderTimeSet", FORMATTER.format(minutes)));
 					} else {
 						showHelp = true;
 					}
