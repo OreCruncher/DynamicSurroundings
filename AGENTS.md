@@ -882,7 +882,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   apart, so their ratio stays the biomes' average. The bedrock fog's sky light is eased too. Where two calculators'
   ends cross, the start would jump from one's to the other's (26.3's share one curve, `thicken`, so theirs don't;
   ours each have their own): `HolisticFogRangeCalculator.startOf` blends in the starts of ranges ending within 10% of
-  the thickest, by a smoothstep of how near.
+  the thickest, by a smoothstep of how near. The haze at cloud height blends from the game's range at its band's edges
+  to its own in the core (it started at the far plane at the edge, a jump out of a quarter of it on entering).
 - The fog range event (`RenderFogEvent`) fires up to six times a frame (the sky, the terrain, the clouds...; not
   under water or lava, where the game sets its own). Whether another mod changed the fog is read from GlStateManager's
   copy (`GlFogState`, by reflection, GL asked only if that fails), not `glGetFloat`: 30 reads a frame, 0.003 ms of CPU
