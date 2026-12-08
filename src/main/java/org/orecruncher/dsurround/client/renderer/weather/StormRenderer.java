@@ -37,6 +37,7 @@ import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironStat
 import org.orecruncher.dsurround.client.weather.Weather;
 import org.orecruncher.dsurround.client.weather.compat.RandomThings;
 import org.orecruncher.dsurround.effects.QuadWriter;
+import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.registry.biome.BiomeInfo;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
 import org.orecruncher.lib.Color;
@@ -205,7 +206,7 @@ public class StormRenderer {
 		final Minecraft mc = Minecraft.getMinecraft();
 		final Entity entity = mc.getRenderViewEntity();
 
-		if (entity == null)
+		if (entity == null || SAFE.isFailed())
 			return;
 
 		final World world = mc.world;
@@ -221,7 +222,30 @@ public class StormRenderer {
 		final float alphaRatio = rainStrength / Weather.getMaxIntensityLevel();// world.getRainStrength(partialTicks);
 
 		renderer.enableLightmap();
+		try {
+			drawSheets(world, entity, partialTicks, dustOnly, alphaRatio);
+		} catch (final Throwable t) {
+			SAFE.failed(t, StormRenderer::discard);
+		} finally {
+			GlStateManager.enableCull();
+			GlStateManager.disableBlend();
+			GlStateManager.alphaFunc(516, 0.1F);
+			renderer.disableLightmap();
+		}
+	}
 
+	private static final RenderFailSafe SAFE = new RenderFailSafe(
+			"Unable to draw the weather's sheets; the rain, snow and dust sheets are off until a restart");
+
+	// What a failed draw left: the quads and the texture they were for
+	private static void discard() {
+		QUADS.begin();
+		effectTexture = null;
+	}
+
+	private void drawSheets(@Nonnull final World world, @Nonnull final Entity entity, final float partialTicks,
+			final boolean dustOnly, final float alphaRatio) {
+		final Minecraft mc = Minecraft.getMinecraft();
 		GlStateManager.disableCull();
 		GlStateManager.glNormal3f(0.0F, 1.0F, 0.0F);
 		GlStateManager.enableBlend();
@@ -252,11 +276,6 @@ public class StormRenderer {
 				column(dx, dz);
 
 		closeRender();
-
-		GlStateManager.enableCull();
-		GlStateManager.disableBlend();
-		GlStateManager.alphaFunc(516, 0.1F);
-		renderer.disableLightmap();
 	}
 
 	// The loop over the columns is no more than a call a column, and each column's work is in methods of their own.

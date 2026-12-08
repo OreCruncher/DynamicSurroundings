@@ -72,7 +72,7 @@ public class ParticleCollectionFireFly extends ParticleCollection {
 			final float partialTicks, final float rotX, final float rotZ, final float rotYZ, final float rotXY,
 			final float rotXZ) {
 
-		if (this.myParticles.size() == 0)
+		if (this.myParticles.size() == 0 || SAFE.isFailed())
 			return;
 
 		final RenderTimer timer = timerFor(this.texture);
@@ -112,6 +112,8 @@ public class ParticleCollectionFireFly extends ParticleCollection {
 			Tessellator.getInstance().draw();
 
 			postRender();
+		} catch (final Throwable t) {
+			failed(t);
 		} finally {
 			timer.end();
 		}

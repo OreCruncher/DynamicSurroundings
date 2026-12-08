@@ -1082,7 +1082,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Drawing: an effect drawn with a shader or the shared `Tessellator` keeps a `lib/RenderFailSafe` and calls
   `failed(t[, tidy])` from the catch around its drawing: logged once, the effect off until a restart, and the
   `Tessellator`'s buffer finished if it was left building (vanilla's next draw failed "Already building!") and no
-  program left in use. The aurora (both), point lights, frost, GPU drops and steam do.
+  program left in use. The aurora (both), point lights, frost, GPU drops and steam do, and the weather sheets, the
+  speech bubbles and the mote collections (drawn in the game's particle pass, where a throw ended the game).
 - Config rules: applied through `lib/RuleGuard.forEach` (biome rules and aliases, blocks, footsteps, footprints,
   ore dictionary mappings, variators), so a bad entry costs only itself, not the rest of its file. Above them,
   `Registry.initialize` guards each config a registry takes and its `postInit`, and `RegistryManager.load` each

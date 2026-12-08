@@ -35,6 +35,7 @@ import org.orecruncher.dsurround.profiling.RenderTimers;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.client.fx.particle.ParticleBase;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
+import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
 import org.orecruncher.lib.collections.ObjectArray;
 import org.orecruncher.lib.gfx.OpenGlState;
@@ -80,7 +81,7 @@ public class ParticleCollection extends ParticleBase {
 	}
 
 	public boolean canFit() {
-		return this.myParticles.size() < MAX_PARTICLES;
+		return this.myParticles.size() < MAX_PARTICLES && !SAFE.isFailed();
 	}
 
 	public void addParticle(@Nonnull final IParticleMote mote) {
@@ -126,7 +127,7 @@ public class ParticleCollection extends ParticleBase {
 	public void renderParticle(@Nonnull final BufferBuilder buffer, @Nonnull final Entity entityIn, final float partialTicks,
 							   final float rotX, final float rotZ, final float rotYZ, final float rotXY, final float rotXZ) {
 
-		if (this.myParticles.size() == 0)
+		if (this.myParticles.size() == 0 || SAFE.isFailed())
 			return;
 
 		final RenderTimer timer = timerFor(this.texture);
@@ -141,6 +142,8 @@ public class ParticleCollection extends ParticleBase {
 			Tessellator.getInstance().draw();
 
 			postRender();
+		} catch (final Throwable t) {
+			failed(t);
 		} finally {
 			timer.end();
 		}
@@ -169,6 +172,22 @@ public class ParticleCollection extends ParticleBase {
 			GlStateManager.enableLighting();
 		else
 			GlStateManager.disableLighting();
+	}
+
+	/**
+	 * Drawn in the game's particle pass, where a throw ended the game ("Rendering Particle"): the motes are turned
+	 * off until a restart instead, logged once
+	 */
+	protected static final RenderFailSafe SAFE = new RenderFailSafe(
+			"Unable to draw the mote particles (splashes, ripples, footprints, fireflies); they are off until a restart");
+
+	protected void failed(@Nonnull final Throwable t) {
+		SAFE.failed(t, () -> {
+			if (this.glState != null)
+				postRender();
+			this.myParticles.clear();
+			setExpired();
+		});
 	}
 
 	protected void postRender() {
