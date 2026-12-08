@@ -23,9 +23,6 @@
  */
 package org.orecruncher.dsurround.client.handlers.fog;
 
-import javax.annotation.Nonnull;
-
-import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -33,24 +30,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  * Vanilla calculator that reflects whatever is in the event in terms of
  * start/end points for fog.
  */
+/**
+ * The base of the fog range calculators: nothing to do each tick unless they say so
+ */
 @SideOnly(Side.CLIENT)
-public class VanillaFogRangeCalculator implements IFogRangeCalculator {
-
-	public VanillaFogRangeCalculator() {
-
-	}
-	
-	@Override
-	@Nonnull
-	public String getName() {
-		return "VanillaFogRangeCalculator";
-	}
-
-	@Override
-	@Nonnull
-	public FogResult calculate(@Nonnull final EntityViewRenderEvent.RenderFogEvent event) {
-		return new FogResult(event);
-	}
+public abstract class VanillaFogRangeCalculator implements IFogRangeCalculator {
 
 	@Override
 	public void tick() {

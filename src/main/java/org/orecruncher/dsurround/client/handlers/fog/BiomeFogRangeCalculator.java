@@ -51,16 +51,13 @@ public class BiomeFogRangeCalculator extends VanillaFogRangeCalculator {
 	// The share of the way it goes each tick: a step of the survey (a block walked, every 4 or 5 ticks at a walk) is
 	// spread over a second or so, so a walk glides; a whole biome's change settles in about 3 seconds
 	static final float EASE_PER_TICK = 0.05F;
-	// A move of more than this in a tick (a teleport) takes the new place as it is
-	static final int SNAP_DISTANCE = 32;
 
 	// The survey's average part (1 where a biome has no fog of its own) without rain, and in rain: the parts of the
 	// biomes without dust, and the share of the columns with it, whose part follows the storm as it is drawn
 	private final EasedValue dry = new EasedValue(EASE_PER_TICK);
 	private final EasedValue wetBase = new EasedValue(EASE_PER_TICK);
 	private final EasedValue dustShare = new EasedValue(EASE_PER_TICK);
-	private int lastX;
-	private int lastZ;
+	private final TeleportCheck moves = new TeleportCheck();
 
 	protected final FogResult cached = new FogResult();
 	protected final WeatherExposure exposure;
@@ -127,18 +124,9 @@ public class BiomeFogRangeCalculator extends VanillaFogRangeCalculator {
 
 		// Every column has a part
 		final float area = survey.area();
-		final boolean teleported = Math.abs(playerX - this.lastX) > SNAP_DISTANCE
-				|| Math.abs(playerZ - this.lastZ) > SNAP_DISTANCE;
-		this.lastX = playerX;
-		this.lastZ = playerZ;
-		if (teleported) {
-			this.dry.snap(dryParts / area);
-			this.wetBase.snap(wetParts / area);
-			this.dustShare.snap(dusty / area);
-		} else {
-			this.dry.step(dryParts / area);
-			this.wetBase.step(wetParts / area);
-			this.dustShare.step(dusty / area);
-		}
+		final boolean teleported = this.moves.teleported(playerX, playerZ);
+		this.dry.step(dryParts / area, teleported);
+		this.wetBase.step(wetParts / area, teleported);
+		this.dustShare.step(dusty / area, teleported);
 	}
 }

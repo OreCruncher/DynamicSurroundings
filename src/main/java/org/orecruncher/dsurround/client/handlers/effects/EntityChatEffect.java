@@ -98,7 +98,9 @@ public class EntityChatEffect extends EntityEffect {
 				}
 			}
 
-		} catch (final Throwable ignore) {
+		} catch (final Throwable t) {
+			// Villagers then don't repeat the game's splash texts
+			ModBase.log().debug("Unable to read the game's splash texts: %s", t.toString());
 		}
 
 	}
@@ -233,7 +235,7 @@ public class EntityChatEffect extends EntityEffect {
 
 	protected String getChatMessage() {
 		String txt = this.data.table.next();
-		return txt != null ? xlate.loadString(getSpeechFormatted(txt)) : "NO TEXT";
+		return txt != null ? getSpeechFormatted(txt) : "NO TEXT";
 	}
 
 	protected int getNextChatTime() {

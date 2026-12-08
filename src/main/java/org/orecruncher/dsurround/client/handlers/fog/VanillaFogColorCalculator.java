@@ -31,16 +31,17 @@ import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The base of the fog color calculators: nothing to do each tick unless they say so
+ */
 @SideOnly(Side.CLIENT)
-public class VanillaFogColorCalculator implements IFogColorCalculator {
+public abstract class VanillaFogColorCalculator implements IFogColorCalculator {
 
-	public VanillaFogColorCalculator() {
-
-	}
-
-	@Override
+	/**
+	 * The fog's color as the game has it
+	 */
 	@Nonnull
-	public Color calculate(@Nonnull final EntityViewRenderEvent.FogColors event) {
+	protected static Color vanilla(@Nonnull final EntityViewRenderEvent.FogColors event) {
 		return new Color(event.getRed(), event.getGreen(), event.getBlue());
 	}
 

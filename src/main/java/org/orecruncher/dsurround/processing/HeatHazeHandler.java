@@ -188,27 +188,12 @@ public class HeatHazeHandler extends EffectHandlerBase {
                 final float haze = biome.getHeatHaze();
                 if (haze <= 0F)
                     continue;
-                final float wet = season != null && biome.canRain() ? season.getWetSeason(biome.getBiome()) : 0F;
+                final float wet = biome.canRain() ? season.getWetSeason(biome.getBiome()) : 0F;
                 sum += haze * HeatHazeConditions.season(wet) * e.getIntValue();
             }
             this.biomes = survey.area() > 0 ? sum / survey.area() : 0F;
         }
         return this.biomes;
-    }
-
-    /**
-     * The hot surfaces around the camera
-     */
-    @Nonnull
-    public HeatField field() {
-        return this.field;
-    }
-
-    /**
-     * How strong the haze is, 0 to 1, before the option's strength
-     */
-    public float strength() {
-        return this.strength;
     }
 
     /**

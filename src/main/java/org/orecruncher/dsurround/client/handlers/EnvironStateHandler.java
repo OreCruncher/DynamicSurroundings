@@ -286,9 +286,8 @@ public class EnvironStateHandler extends EffectHandlerBase {
 		final BiomeRegistry biomes = RegistryManager.BIOME;
 		final ISeasonInfo season = CapabilitySeasonInfo.getCapability(world);
 
-		// Advance our tick counter if the game isn't paused
-		if (!Minecraft.getMinecraft().isGamePaused())
-			data.tickCounter++;
+		// Not while paused: checkReady passes the paused ticks over
+		data.tickCounter++;
 
 		// Where the player is, first: the weather and the inside check read the dimension and the position from
 		// here, and were updated before them, on last tick's (the old dimension's, the tick after a change)
@@ -309,14 +308,9 @@ public class EnvironStateHandler extends EffectHandlerBase {
 
 		data.truePlayerBiome = biomes.getPlayerBiome(player, true);
 
-		// Seen in the wild where the capability was not attached for some reason
-		if (season != null) {
-			data.playerTemperature = season.getPlayerTemperature();
-			data.biomeTemperature = season.getBiomeTemperature(data.playerPosition);
-		} else {
-			data.playerTemperature = TemperatureRating.MILD;
-			data.biomeTemperature = TemperatureRating.MILD;
-		}
+		// Never null: a world without the capability attached has a fallback of its own
+		data.playerTemperature = season.getPlayerTemperature();
+		data.biomeTemperature = season.getBiomeTemperature(data.playerPosition);
 
 		data.armorStack = ItemClass.effectiveArmorStack(player);
 		data.footArmorStack = ItemClass.footArmorStack(player);

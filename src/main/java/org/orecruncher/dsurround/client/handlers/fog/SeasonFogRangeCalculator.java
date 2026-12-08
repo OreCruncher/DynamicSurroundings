@@ -70,14 +70,8 @@ public class SeasonFogRangeCalculator extends MorningFogRangeCalculator {
 	public FogType getFogType() {
 		final World world = EnvironState.getWorld();
 		final ISeasonInfo cap = CapabilitySeasonInfo.getCapability(world);
-		if (cap != null) {
-			final SeasonType t = cap.getSeasonType();
-			final SeasonType.SubType st = cap.getSeasonSubType();
-			final FogType type = MAPPING.get(new SeasonKey(t, st));
-			if (type != null)
-				return type;
-		}
-		return super.getFogType();
+		final FogType type = MAPPING.get(new SeasonKey(cap.getSeasonType(), cap.getSeasonSubType()));
+		return type != null ? type : super.getFogType();
 	}
 
 	private static class SeasonKey implements Map.Entry<SeasonType, SubType> {

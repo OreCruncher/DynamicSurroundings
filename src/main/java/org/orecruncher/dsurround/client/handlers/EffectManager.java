@@ -44,7 +44,6 @@ import org.orecruncher.dsurround.processing.ShoreWaveHandler;
 import org.orecruncher.dsurround.profiling.HandlerTicks;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
-import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.lib.gui.ColorPalette;
@@ -167,10 +166,6 @@ public class EffectManager {
 		return (T) eh;
 	}
 
-	public boolean isConnected() {
-		return isConnected;
-	}
-
 	public static void connect() {
 		if (isConnected) {
 			ModBase.log().warn("Attempt to initialize EffectManager when it is already initialized");
@@ -187,13 +182,9 @@ public class EffectManager {
 		}
 	}
 
-	protected static EntityPlayer getPlayer() {
-		return Minecraft.getMinecraft().player;
-	}
-
 	// All the strange crap I have seen...
 	protected boolean checkReady(@Nonnull final TickEvent.ClientTickEvent event) {
-		if (event.side == Side.SERVER || event.phase == Phase.END || Minecraft.getMinecraft().isGamePaused())
+		if (event.phase == Phase.END || Minecraft.getMinecraft().isGamePaused())
 			return false;
 
 		if (Minecraft.getMinecraft().gameSettings == null)
@@ -202,7 +193,7 @@ public class EffectManager {
 		if (Minecraft.getMinecraft().getRenderManager().options == null)
 			return false;
 
-		final EntityPlayer player = getPlayer();
+		final EntityPlayer player = EnvironState.getPlayer();
 
 		return player != null && player.getEntityWorld() != null;
 	}
@@ -214,7 +205,7 @@ public class EffectManager {
 
 		final long start = System.nanoTime();
 
-		final EntityPlayer player = getPlayer();
+		final EntityPlayer player = EnvironState.getPlayer();
 
 		final int tick = EnvironState.getTickCounter();
 

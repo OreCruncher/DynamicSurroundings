@@ -41,6 +41,16 @@ final class EasedValue {
     }
 
     /**
+     * Goes a step toward {@code target}, or takes it as it is when {@code snap} (a teleport)
+     */
+    void step(final float target, final boolean snap) {
+        if (snap)
+            snap(target);
+        else
+            step(target);
+    }
+
+    /**
      * Takes {@code value} as it is, with nothing to fade from (a teleport)
      */
     void snap(final float value) {

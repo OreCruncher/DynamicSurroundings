@@ -58,13 +58,6 @@ public final class GlFogState {
         return ReflectionHelper.findField(owner, name, srgName);
     }
 
-    /**
-     * Whether the values come from GlStateManager's copy rather than from GL
-     */
-    public static boolean isCached() {
-        return START != null;
-    }
-
     public static float start() {
         if (START != null) {
             try {

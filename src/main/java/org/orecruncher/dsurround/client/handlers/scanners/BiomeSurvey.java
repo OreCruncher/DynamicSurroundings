@@ -133,12 +133,6 @@ public final class BiomeSurvey {
 		return this.survey.version();
 	}
 
-	/**
-	 * Whether a column couldn't be read yet, its chunk not loaded
-	 */
-	public boolean hasStale() {
-		return this.survey.hasStale();
-	}
 
 	private static final class Columns implements ColumnSurvey.Columns<BiomeInfo> {
 		private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();

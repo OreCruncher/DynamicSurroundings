@@ -60,8 +60,7 @@ public class BiomeFogColorCalculator extends VanillaFogColorCalculator {
 	private final EasedValue red = new EasedValue(BiomeFogRangeCalculator.EASE_PER_TICK);
 	private final EasedValue green = new EasedValue(BiomeFogRangeCalculator.EASE_PER_TICK);
 	private final EasedValue blue = new EasedValue(BiomeFogRangeCalculator.EASE_PER_TICK);
-	private int lastX;
-	private int lastZ;
+	private final TeleportCheck moves = new TeleportCheck();
 
 	// Below this share the biomes' color is left out
 	private static final float NO_SHARE = 1.0E-4F;
@@ -118,21 +117,11 @@ public class BiomeFogColorCalculator extends VanillaFogColorCalculator {
 			b /= area;
 		}
 
-		final boolean teleported = Math.abs(playerX - this.lastX) > BiomeFogRangeCalculator.SNAP_DISTANCE
-				|| Math.abs(playerZ - this.lastZ) > BiomeFogRangeCalculator.SNAP_DISTANCE;
-		this.lastX = playerX;
-		this.lastZ = playerZ;
-		if (teleported) {
-			this.share.snap(weight);
-			this.red.snap(r);
-			this.green.snap(g);
-			this.blue.snap(b);
-		} else {
-			this.share.step(weight);
-			this.red.step(r);
-			this.green.step(g);
-			this.blue.step(b);
-		}
+		final boolean teleported = this.moves.teleported(playerX, playerZ);
+		this.share.step(weight, teleported);
+		this.red.step(r, teleported);
+		this.green.step(g, teleported);
+		this.blue.step(b, teleported);
 	}
 
 	@Override
@@ -144,7 +133,7 @@ public class BiomeFogColorCalculator extends VanillaFogColorCalculator {
 
 		// If we have nothing then just return whatever Vanilla wanted
 		if (biomeShare < NO_SHARE)
-			return super.calculate(event);
+			return vanilla(event);
 
 		final EntityLivingBase player = EnvironState.getPlayer();
 		final World world = EnvironState.getWorld();
@@ -186,7 +175,7 @@ public class BiomeFogColorCalculator extends VanillaFogColorCalculator {
 		fogColor.scale((float) (rScale / biomeShare), (float) (gScale / biomeShare), (float) (bScale / biomeShare));
 
 		final Color processedColor = applyPlayerEffects(world, player, fogColor, partialTicks);
-		final Color vanillaColor = super.calculate(event);
+		final Color vanillaColor = vanilla(event);
 
 		processedColor.scale(biomeShare);
 		vanillaColor.scale(1F - biomeShare);

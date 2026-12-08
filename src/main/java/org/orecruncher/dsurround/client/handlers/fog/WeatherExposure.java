@@ -8,7 +8,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.runtime.weather.Shelter;
 
 import javax.annotation.Nonnull;
@@ -24,9 +23,7 @@ public final class WeatherExposure {
     // The share of the way to where it is headed it goes each tick: about a second to settle
     static final float EASE_PER_TICK = 0.1F;
 
-    private float previous = 1F;
-    private float current = 1F;
-    private boolean started;
+    private final EasedValue eased = new EasedValue(EASE_PER_TICK);
 
     /**
      * Looks again where the player is; once a client tick
@@ -37,28 +34,21 @@ public final class WeatherExposure {
     }
 
     void step(final float target) {
-        if (!this.started) {
-            // The first look takes it as it is: nothing to fade from
-            this.started = true;
-            this.previous = this.current = target;
-            return;
-        }
-        this.previous = this.current;
-        this.current += (target - this.current) * EASE_PER_TICK;
+        // The first look takes it as it is: nothing to fade from
+        this.eased.step(target);
     }
 
     /**
      * Forgets where it was, for another world or connection
      */
     public void reset() {
-        this.started = false;
-        this.previous = this.current = 1F;
+        this.eased.reset();
     }
 
     /**
-     * How open to the weather, 0 to 1, between the last two ticks
+     * How open to the weather, 0 to 1, between the last two ticks; wholly open before the first look
      */
     public float get(final float partialTicks) {
-        return Mth.lerp(partialTicks, this.previous, this.current);
+        return this.eased.started() ? this.eased.get(partialTicks) : 1F;
     }
 }

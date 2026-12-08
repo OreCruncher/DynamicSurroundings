@@ -205,7 +205,7 @@ public class SoundEffectHandler extends EffectHandlerBase {
 
 	@SubscribeEvent
 	public void playerJoinWorldEvent(@Nonnull final EntityJoinWorldEvent event) {
-		if (getPlayer() != null && event.getEntity().getEntityWorld().isRemote && EnvironState.isPlayer(event.getEntity())
+		if (EnvironState.getPlayer() != null && event.getEntity().getEntityWorld().isRemote && EnvironState.isPlayer(event.getEntity())
 				&& !event.getEntity().isDead)
 			clearSounds();
 	}
