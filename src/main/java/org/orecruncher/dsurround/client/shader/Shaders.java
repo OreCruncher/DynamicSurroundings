@@ -31,6 +31,8 @@ import net.minecraft.util.ResourceLocation;
 
 public final class Shaders {
 
+	public static final ShaderProgram APPARITION;
+	public static final ShaderProgram APPARITION_DEPTH;
 	public static final ShaderProgram AURORA;
 	public static final ShaderProgram AURORA_CINEMATIC;
 	public static final ShaderProgram AURORA_COMPOSITE;
@@ -50,6 +52,10 @@ public final class Shaders {
 
 	static {
 
+		APPARITION = register("Apparitions", new ResourceLocation(ModInfo.MOD_ID, "shaders/apparition.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/apparition.frag"));
+		APPARITION_DEPTH = register("Apparition Depth", new ResourceLocation(ModInfo.MOD_ID, "shaders/apparition.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/apparition_depth.frag"));
 		AURORA = register("Aurora", new ResourceLocation(ModInfo.MOD_ID, "shaders/aurora_classic.vert"),
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/aurora_classic.frag"));
 		AURORA_CINEMATIC = register("Cinematic Aurora", new ResourceLocation(ModInfo.MOD_ID, "shaders/aurora_cinematic.vert"),
