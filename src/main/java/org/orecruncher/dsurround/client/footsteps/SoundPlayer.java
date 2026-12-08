@@ -24,6 +24,7 @@
 package org.orecruncher.dsurround.client.footsteps;
 
 import java.util.Arrays;
+import java.util.Locale;
 import java.util.Random;
 import java.util.stream.Collectors;
 
@@ -83,7 +84,7 @@ public class SoundPlayer implements ISoundPlayer {
 		if (ModBase.log().isDebugging()) {
 			final String txt = Arrays.stream(acoustics).map(IAcoustic::getName).collect(Collectors.joining(","));
 			ModBase.log().debug(Trace.FOOTSTEP_ACOUSTIC, "Playing acoustic %s for event %s", txt,
-					event.toString().toUpperCase());
+					event.toString().toUpperCase(Locale.ROOT));
 		}
 	}
 

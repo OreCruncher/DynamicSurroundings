@@ -24,6 +24,8 @@
 
 package org.orecruncher.dsurround.registry.acoustics;
 
+import java.util.Locale;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -52,7 +54,7 @@ public enum EventType {
 
 	EventType(@Nullable final EventType dest) {
 		this.destination = dest;
-		this.jsonName = name().toLowerCase();
+		this.jsonName = name().toLowerCase(Locale.ROOT);
 	}
 
 	@Nonnull

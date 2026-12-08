@@ -23,8 +23,12 @@
 
 package org.orecruncher.dsurround.registry.config;
 
+import java.util.Locale;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+
+import org.orecruncher.dsurround.ModBase;
 
 public enum SoundType {
 	BACKGROUND("BACKGROUND"), SPOT("SPOT"), PERIODIC("PERIODIC"),
@@ -47,10 +51,11 @@ public enum SoundType {
 		if (soundType == null)
 			return BACKGROUND;
 
+		// The root locale: in Turkish "periodic" upper-cased is "PERİODİC", which no type is
 		try {
-			return SoundType.valueOf(soundType.toUpperCase());
-		} catch (final Throwable ex) {
-			ex.printStackTrace();
+			return SoundType.valueOf(soundType.trim().toUpperCase(Locale.ROOT));
+		} catch (final IllegalArgumentException ex) {
+			ModBase.log().warn("Unknown sound type '%s'; played as a background sound", soundType);
 		}
 		return BACKGROUND;
 	}

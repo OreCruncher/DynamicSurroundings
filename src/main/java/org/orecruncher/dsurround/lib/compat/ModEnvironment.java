@@ -24,6 +24,8 @@
 
 package org.orecruncher.dsurround.lib.compat;
 
+import java.util.Locale;
+
 import javax.annotation.Nonnull;
 
 import net.minecraftforge.fml.common.Loader;
@@ -72,7 +74,7 @@ public enum ModEnvironment {
 
 	public static void initialize() {
 		for (final ModEnvironment me : ModEnvironment.values())
-			me.isLoaded = Loader.isModLoaded(me.modId.toLowerCase());
+			me.isLoaded = Loader.isModLoaded(me.modId.toLowerCase(Locale.ROOT));
 	}
 
 }

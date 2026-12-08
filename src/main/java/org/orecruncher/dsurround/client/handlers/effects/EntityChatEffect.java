@@ -27,8 +27,9 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Map;
+import java.util.Locale;
 import java.util.Map.Entry;
+import java.util.Map;
 import java.util.Random;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -127,7 +128,7 @@ public class EntityChatEffect extends EntityEffect {
 
 			final Matcher matcher1 = this.TYPE_PATTERN.matcher(input.getKey());
 			if (matcher1.matches()) {
-				final String key = matcher1.group(1).toLowerCase();
+				final String key = matcher1.group(1).toLowerCase(Locale.ROOT);
 				final Matcher matcher2 = this.WEIGHT_PATTERN.matcher(input.getValue());
 				if (matcher2.matches()) {
 					EntityChatData data = messages.get(key);

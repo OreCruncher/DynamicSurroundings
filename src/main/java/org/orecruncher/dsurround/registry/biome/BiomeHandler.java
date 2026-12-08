@@ -22,6 +22,7 @@
  */
 package org.orecruncher.dsurround.registry.biome;
 
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -142,7 +143,7 @@ public class BiomeHandler implements IBiome {
 	public static ResourceLocation getKey(@Nonnull final Biome biome) {
 		ResourceLocation res = biome.getRegistryName();
 		if (res == null) {
-			final String name = biome.getClass().getName() + "_" + biome.getBiomeName().replace(' ', '_').toLowerCase();
+			final String name = biome.getClass().getName() + "_" + biome.getBiomeName().replace(' ', '_').toLowerCase(Locale.ROOT);
 			res = new ResourceLocation(ModInfo.RESOURCE_ID, name);
 		}
 		return res;
