@@ -27,6 +27,7 @@ package org.orecruncher.dsurround.server.services;
 import java.util.Random;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
@@ -47,6 +48,7 @@ public class WeatherGenerator {
 
 	protected final Random RANDOM = XorShiftRandom.current();
 	protected final World world;
+	@Nullable
 	protected final IDimensionInfoEx data;
 
 	public WeatherGenerator(@Nonnull final World world) {
@@ -153,6 +155,10 @@ public class WeatherGenerator {
 	}
 
 	public final void update() {
+		// A world without the dimension capability (one made before the capability was ready) gets the "none"
+		// generator, which has nothing to work on either: it threw in the server tick
+		if (this.data == null)
+			return;
 		process();
 		sendUpdate();
 	}
