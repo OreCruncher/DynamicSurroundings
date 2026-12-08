@@ -1093,7 +1093,7 @@ public final class ModOptions {
 		@Option("Enable SpeechBubbles")
 		@DefaultValue("false")
 		@LangKey(LANG_SPEECH + ".EnableSpeechBubbles")
-		@Comment("Enables/disables speech bubbles above player heads (needs to be enabled server side as well)")
+		@Comment("Enables/disables speech bubbles above player heads (they come from the server, which needs the mod installed; this option on the server doesn't change what it sends)")
 		public static boolean enableSpeechBubbles = false;
 
 		@Option("Enable Entity Chat")
