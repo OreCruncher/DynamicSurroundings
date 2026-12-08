@@ -251,10 +251,12 @@ public class StormSplashRenderer {
 
 				final BlockPos blockPos = precipHeight.down();
 				final IBlockState state = ClientChunkCache.instance().getBlockState(blockPos);
-				final double posX = locX + this.RANDOM.nextFloat();
+				// Doubles: an int plus a float adds as floats, which far out snapped every splash to a grid (#618:
+				// whole blocks past 8.4 million, every other block past 16.7 million)
+				final double posX = locX + this.RANDOM.nextDouble();
 				// On top of the block below, as vanilla does: a slab or path is lower than a full block
 				final double posY = blockPos.getY() + 0.1F + state.getBoundingBox(world, blockPos).maxY;
-				final double posZ = locZ + this.RANDOM.nextFloat();
+				final double posZ = locZ + this.RANDOM.nextDouble();
 
 				// With particle weather its landings make the rain's splashes, ripples and damp spots, where its drops
 				// land (Landings); here only the spot for the rain's sound is picked
