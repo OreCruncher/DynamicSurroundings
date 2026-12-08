@@ -1133,6 +1133,10 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Every config's biome aliases (`biome_aliases.json`, the old `biomeAlias`, the option) are taken before any biome
   rule is applied (`Registry.beforeConfigs`), so an alias reaches every file's rules: taken a config at a time, the
   new layout's aliases, read after its biome rules, reached none.
+- A block state takes the rule for its block that names the most of its properties, the generic one last, in
+  whatever order the rules came (`BlockStateRegistry.mostSpecific`, `BlockStateMatcher.covers`; a matcher's
+  equality is exact, `BlockStateRulesTests`): with the partial match as equality, a variant's rule after the
+  generic one went onto every state of the block. The footsteps' `BlockAcousticMap` searches by `covers` as before.
 - `ConfigModelTests` holds the shipped configs as the registries take them (`testing/ConfigModel`: each kind in
   turn, a sound by what it means, defaults filled in) in `configs/config-model.golden`, written from the old files
   before they were converted; the dsconfigs files give the same (`testing/ShippedConfigs` reads them as the game

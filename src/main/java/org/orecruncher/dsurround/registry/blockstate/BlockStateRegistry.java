@@ -24,7 +24,9 @@
 
 package org.orecruncher.dsurround.registry.blockstate;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -47,6 +49,8 @@ import org.orecruncher.dsurround.registry.config.SoundConfig;
 import org.orecruncher.dsurround.registry.sound.SoundRegistry;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
+import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.ResourceLocation;
@@ -59,6 +63,8 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public final class BlockStateRegistry extends Registry {
 
 	private Map<BlockStateMatcher, BlockStateProfile> registry;
+	// Each block's rules, for finding the most specific one that applies to a state
+	private final Map<Block, List<BlockStateMatcher>> byBlock = new Reference2ObjectOpenHashMap<>();
 	private int blockStates;
 
 	public BlockStateRegistry() {
@@ -68,6 +74,7 @@ public final class BlockStateRegistry extends Registry {
 	@Override
 	protected void preInit() {
 		this.registry = new Object2ObjectOpenHashMap<>();
+		this.byBlock.clear();
 
 		// Wipe out any cached data
 		BlockStateUtil.clear();
@@ -117,15 +124,31 @@ public final class BlockStateRegistry extends Registry {
 			if (this.registry == null) {
 				ModBase.log().warn("Unknown blockstate encountered '%s'", state.toString());
 			} else {
-				profile = this.registry.get(BlockStateMatcher.create(state));
-				if (profile == null)
-					profile = this.registry.get(BlockStateMatcher.asGeneric(state));
+				final BlockStateMatcher rule = mostSpecific(BlockStateMatcher.create(state));
+				if (rule != null)
+					profile = this.registry.get(rule);
 			}
 			if (profile == null)
 				profile = BlockStateData.DEFAULT;
 			BlockStateUtil.setStateData(state, profile);
 		}
 		return profile;
+	}
+
+	/**
+	 * The rule that applies to a state: of the rules for its block that the state takes in, the one naming the most
+	 * properties (the block's generic rule last); between two as specific, the first registered
+	 */
+	@Nullable
+	private BlockStateMatcher mostSpecific(@Nonnull final BlockStateMatcher state) {
+		final List<BlockStateMatcher> rules = this.byBlock.get(state.getBlock());
+		if (rules == null)
+			return null;
+		BlockStateMatcher best = null;
+		for (final BlockStateMatcher rule : rules)
+			if (state.covers(rule) && (best == null || rule.specificity() > best.specificity()))
+				best = rule;
+		return best;
 	}
 
 	@Nullable
@@ -137,6 +160,7 @@ public final class BlockStateRegistry extends Registry {
 		if (profile == null) {
 			profile = new BlockStateProfile();
 			this.registry.put(info, profile);
+			this.byBlock.computeIfAbsent(info.getBlock(), b -> new ArrayList<>(2)).add(info);
 		}
 
 		return profile;
