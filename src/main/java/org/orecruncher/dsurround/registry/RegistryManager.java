@@ -147,7 +147,20 @@ public final class RegistryManager {
 		// The config files' script definitions first: the biome rules and conditions the registries compile use them
 		ScriptDefinitionLoader.reload();
 		DATA.clear();
-		REGISTRIES.forEach(r -> r.initialize(DATA.get()));
-		REGISTRIES.forEach(Registry::complete);
+		// One registry failing doesn't keep the others from loading
+		REGISTRIES.forEach(r -> {
+			try {
+				r.initialize(DATA.get());
+			} catch (final Throwable t) {
+				r.failed("its configs", t);
+			}
+		});
+		REGISTRIES.forEach(r -> {
+			try {
+				r.complete();
+			} catch (final Throwable t) {
+				r.failed("its completion", t);
+			}
+		});
 	}
 }

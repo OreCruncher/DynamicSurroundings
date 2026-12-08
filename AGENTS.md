@@ -1080,9 +1080,11 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   `Tessellator`'s buffer finished if it was left building (vanilla's next draw failed "Already building!") and no
   program left in use. The aurora (both), point lights, frost, GPU drops and steam do.
 - Config rules: applied through `lib/RuleGuard.forEach` (biome rules and aliases, blocks, footsteps, footprints,
-  ore dictionary mappings, variators), so a bad entry costs only itself, not the rest of its file.
-  In the new layout `DsConfigLoader` guards each rule's translation (a `null` list or a pitch that isn't a number
-  threw out of the whole load, and every dsconfigs file was dropped).
+  ore dictionary mappings, variators), so a bad entry costs only itself, not the rest of its file. Above them,
+  `Registry.initialize` guards each config a registry takes and its `postInit`, and `RegistryManager.load` each
+  registry, so one failing leaves the others loaded (it ended the load, the registries after it empty); in the new
+  layout `DsConfigLoader` guards each rule's translation (a `null` list or a pitch that isn't a number threw out of
+  the whole load, and every dsconfigs file was dropped).
 - Entity effects (`client/effects/EntityEffectFailures`): made, started and run in the entity's own update, so a
   factory, effect start or update that throws is passed over or taken off that entity, logged once per effect and
   entity type (swing, breath, bow and chat effects could end the game with "Ticking entity").

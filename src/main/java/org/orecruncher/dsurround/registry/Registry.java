@@ -91,10 +91,26 @@ public abstract class Registry {
 	final void initialize(@Nonnull final ConfigData data) {
 		ModBase.log().info("Initializing registry [%s]", getName());
 		preInit();
+		// A config this registry can't take costs only itself here, and a failure after costs only this registry
+		// (RegistryManager): either used to end the load, leaving the registries after it empty, or end the game
 		for (final ModConfiguration mcf : data)
-			init(mcf);
-		postInit();
+			try {
+				init(mcf);
+			} catch (final Throwable t) {
+				failed("config " + mcf.source, t);
+			}
+		try {
+			postInit();
+		} catch (final Throwable t) {
+			failed("the configs' completion", t);
+		}
 		MinecraftForge.EVENT_BUS.post(new RegistryDataEvent.Reload(this));
+	}
+
+	final void failed(@Nonnull final String what, @Nonnull final Throwable t) {
+		if (t instanceof VirtualMachineError)
+			throw (VirtualMachineError) t;
+		ModBase.log().error(String.format("Registry [%s] couldn't take %s", getName(), what), t);
 	}
 
 	/**

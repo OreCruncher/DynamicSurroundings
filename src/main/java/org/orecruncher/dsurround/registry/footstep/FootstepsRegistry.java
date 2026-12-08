@@ -197,13 +197,10 @@ public final class FootstepsRegistry extends Registry {
 			.filter(bs -> bs.getMaterial().blocksMovement()	&& !hasFootprint(bs))
 			.filter(bs -> {
 				final SoundType sound = MCHelper.getSoundType(bs);
-				if (sound != null) {
-					final SoundEvent event = sound.getStepSound();
-					final ResourceLocation resource = event.getSoundName();
-					final String soundName = resource.toString();
-					return FOOTPRINT_SOUND_PROFILE.contains(soundName);
-				}
-				return false;
+				// A mod's sound type may have no step sound (AcousticRegistry.resolvePrimitive passes it over too)
+				final SoundEvent event = sound == null ? null : sound.getStepSound();
+				final ResourceLocation resource = event == null ? null : event.getSoundName();
+				return resource != null && FOOTPRINT_SOUND_PROFILE.contains(resource.toString());
 			})
 			.forEach(bs -> this.FOOTPRINT_STATES.add(bs));
 		//@formatter:on
