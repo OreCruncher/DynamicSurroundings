@@ -72,6 +72,8 @@ public final class AreaBlockEffectsHandler extends EffectHandlerBase {
 
 	// The range the chunk cache was last sized for (ProxyClient sizes it at startup)
 	protected int cacheRange = ProxyClient.chunkCacheRange();
+	// And whether it caches (Enable Client Chunk Caching): it took a restart to change
+	protected boolean cacheCaching = ModOptions.generalOptions.enableClientChunkCaching;
 
 	public AreaBlockEffectsHandler() {
 		super("Area Block Effects");
@@ -85,10 +87,12 @@ public final class AreaBlockEffectsHandler extends EffectHandlerBase {
 		// next tick fills it, and a scan started against it would find no neighbors.
 		final int range = ModOptions.blockEffects.blockEffectRange;
 		final int cache = ProxyClient.chunkCacheRange();
-		final boolean resized = cache != this.cacheRange;
+		final boolean caching = ModOptions.generalOptions.enableClientChunkCaching;
+		final boolean resized = cache != this.cacheRange || caching != this.cacheCaching;
 		if (resized) {
 			ProxyClient.sizeChunkCache();
 			this.cacheRange = cache;
+			this.cacheCaching = caching;
 		} else {
 			this.alwaysOn.setRange(range);
 		}
