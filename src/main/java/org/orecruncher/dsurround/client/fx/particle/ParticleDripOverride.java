@@ -26,6 +26,7 @@ package org.orecruncher.dsurround.client.fx.particle;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.client.fx.ParticleCollections;
 import org.orecruncher.dsurround.client.handlers.SoundEffectHandler;
 import org.orecruncher.dsurround.client.sound.SoundEffect;
@@ -52,6 +53,9 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class ParticleDripOverride extends ParticleDrip {
 
 	private boolean firstTime = true;
+	// Set once a splash throws (see spawnSplash)
+	private static boolean splashFailed;
+
 	private final Material materialType;
 	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 	private int bobTimer = 40;
@@ -61,6 +65,25 @@ public class ParticleDripOverride extends ParticleDrip {
 		super(worldIn, xCoordIn, yCoordIn, zCoordIn, materialType);
 
 		this.materialType = materialType;
+	}
+
+	/**
+	 * The splash where a water drip lands, the call vanilla's drip makes. It goes through RenderGlobal, where OptiFine
+	 * tints it (CustomColors.updateWaterFX), which in some packs threw from inside the particle tick and ended the
+	 * game, mostly in the rain, when leaves drip (#710). A throw is logged once and the drips land without splashes
+	 * until a restart.
+	 */
+	private void spawnSplash() {
+		if (splashFailed)
+			return;
+		try {
+			this.world.spawnParticle(EnumParticleTypes.WATER_SPLASH, this.posX, this.posY, this.posZ, 0.0D, 0.0D,
+					0.0D);
+		} catch (final RuntimeException e) {
+			splashFailed = true;
+			ModBase.log().error("A water drip's splash failed to spawn; drips land without splashes until a restart",
+					e);
+		}
 	}
 
 	private boolean doSteamHiss(@Nonnull final IBlockState state) {
@@ -125,8 +148,7 @@ public class ParticleDripOverride extends ParticleDrip {
 			if (doSteam) {
 				SteamClouds.add(new ParticleSteamCloud(this.world, this.posX, this.pos.getY() + 1, this.posZ, true));
 			} else if (this.materialType != Material.LAVA) {
-				this.world.spawnParticle(EnumParticleTypes.WATER_SPLASH, this.posX, this.posY, this.posZ, 0.0D, 0.0D,
-						0.0D);
+				spawnSplash();
 			}
 
 			setExpired();

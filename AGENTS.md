@@ -1098,6 +1098,10 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   and sends `PacketEnvironment` only on a change, after a dimension change (the client resets on each connect) and
   every 10 seconds; it sent every tick. RLCraft's RLTweaker finds `EnvironmentService.tickEvent` by name and calls it
   at that same tick count ("Environment Service Delay"): keep the name and the timing.
+- A water drip's landing splash (`ParticleDripOverride.spawnSplash`, vanilla's drip's own call) goes through
+  `RenderGlobal`, where OptiFine tints it (`CustomColors.updateWaterFX`); in a big pack that threw from inside the
+  particle tick and ended the game, mostly in the rain, when leaves drip (#710). A throw is logged once and drips
+  land without splashes until a restart.
 - Animania's farm addon is optional: `AnimaniaBadge` names its classes only when it is installed (#808).
 - Fog of other mods' own (SRParasites' parasite biomes): `FogHandler` notes the fog range as `RenderFogEvent` starts
   (vanilla's) and, setting ours last, only brings a range another mod changed closer, never back (nor touches a fog
