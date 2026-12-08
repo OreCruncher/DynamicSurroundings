@@ -26,6 +26,7 @@ package org.orecruncher.dsurround.commands;
 import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.text.SimpleDateFormat;
@@ -41,6 +42,7 @@ import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -217,13 +219,14 @@ public final class CommandDSDump extends CommandBase {
 		final File log = new File(Minecraft.getMinecraft().mcDataDir, "logs/latest.log");
 		if (!log.exists())
 			return result;
-		try {
-			for (final String line : Files.readAllLines(log.toPath(), StandardCharsets.ISO_8859_1)) {
+		// A line at a time: read whole, a long session's log (hundreds of megabytes in a big pack) was all in memory
+		try (Stream<String> lines = Files.lines(log.toPath(), StandardCharsets.ISO_8859_1)) {
+			lines.forEach(line -> {
 				final Matcher m = GUESSED.matcher(line);
 				if (m.find())
 					result.add(m.group(1));
-			}
-		} catch (final IOException e) {
+			});
+		} catch (final IOException | UncheckedIOException e) {
 			ModBase.log().warn("Unable to read %s for the biomes Forge guessed: %s", log, e.getMessage());
 		}
 		return result;
