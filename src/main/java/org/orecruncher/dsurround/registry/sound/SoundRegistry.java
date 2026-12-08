@@ -44,7 +44,6 @@ import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironStat
 import org.orecruncher.dsurround.client.sound.ConfigSoundInstance;
 import org.orecruncher.dsurround.client.sound.FootstepSounds;
 import org.orecruncher.dsurround.client.sound.SoundBuilder;
-import org.orecruncher.dsurround.client.sound.SoundConfigProcessor;
 import org.orecruncher.dsurround.client.sound.SoundEngine;
 import org.orecruncher.dsurround.client.sound.Sounds;
 import org.orecruncher.dsurround.client.sound.VolumeCategories;
@@ -191,15 +190,16 @@ public final class SoundRegistry extends Registry {
 	}
 
 	private void bakeSoundRegistry() {
-		final ResourceLocation soundFile = new ResourceLocation(ModInfo.MOD_ID, "sounds.json");
-		try (final SoundConfigProcessor proc = new SoundConfigProcessor(soundFile)) {
-			proc.forEach((sound, meta) -> {
-				final SoundMetadata data = new SoundMetadata(meta);
-				final ResourceLocation resource = new ResourceLocation(ModInfo.RESOURCE_ID, sound);
-				this.soundMetadata.put(resource, data);
-			});
+		// Every entry of the mod's own, from its jar
+		final String asset = "/assets/" + ModInfo.RESOURCE_ID + "/sounds.json";
+		try (final java.io.InputStream stream = SoundRegistry.class.getResourceAsStream(asset)) {
+			if (stream == null)
+				ModBase.log().warn("[%s] The mod's sounds.json (%s) isn't there", getName(), asset);
+			else
+				SoundMetadataConfig.readAll(stream).forEach((sound, meta) -> this.soundMetadata
+						.put(new ResourceLocation(ModInfo.RESOURCE_ID, sound), new SoundMetadata(meta)));
 		} catch (@Nonnull final Exception ex) {
-			ex.printStackTrace();
+			ModBase.log().error(String.format("[%s] Unable to read the mod's sounds.json", getName()), ex);
 		}
 
 		bakeOtherMetadata();
@@ -221,9 +221,11 @@ public final class SoundRegistry extends Registry {
 	}
 
 	/**
-	 * The other namespaces' sounds.json, mods' and resource packs' (26.3's packs' music, with its titles and credits):
-	 * only the entries carrying the mod's own keys, so the game's and other mods' sounds keep the categories they are
-	 * guessed in; an entry without a category is guessed as they are. A later pack's entry replaces an earlier one's.
+	 * Every namespace's sounds.json from the resource manager, mods' and resource packs' (26.3's packs' music, with
+	 * its titles and credits; a pack's own entries for the mod's sounds): only the entries carrying the mod's own
+	 * keys, so the game's and other mods' sounds keep the categories they are guessed in. An entry without a category
+	 * keeps the one the sound had (the mod's own), else is guessed as they are. A later pack's entry replaces an
+	 * earlier one's.
 	 */
 	private void bakeOtherMetadata() {
 		final Minecraft mc = Minecraft.getMinecraft();
@@ -232,8 +234,6 @@ public final class SoundRegistry extends Registry {
 		final IResourceManager manager = mc.getResourceManager();
 		final Gson gson = new Gson();
 		for (final String domain : manager.getResourceDomains()) {
-			if (ModInfo.RESOURCE_ID.equals(domain))
-				continue;
 			final List<IResource> files;
 			try {
 				files = manager.getAllResources(new ResourceLocation(domain, "sounds.json"));
@@ -251,8 +251,10 @@ public final class SoundRegistry extends Registry {
 							continue;
 						final ResourceLocation id = new ResourceLocation(domain, e.getKey());
 						final SoundMetadataConfig cfg = gson.fromJson(e.getValue(), SoundMetadataConfig.class);
-						if (!e.getValue().getAsJsonObject().has("category"))
-							cfg.category = estimateCategory(id).getName();
+						if (!e.getValue().getAsJsonObject().has("category")) {
+							final SoundMetadata had = this.soundMetadata.get(id);
+							cfg.category = had != null ? had.getCategory().getName() : estimateCategory(id).getName();
+						}
 						this.soundMetadata.put(id, new SoundMetadata(cfg));
 					}
 				} catch (final Exception ex) {

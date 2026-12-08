@@ -31,7 +31,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
@@ -47,7 +46,6 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.google.gson.reflect.TypeToken;
 
 /**
  * A sound's credits as the individual sound settings' tooltip shows them: the 26.x line's objects, or the old lines
@@ -170,15 +168,15 @@ public class SoundCreditTests {
 		}
 		assertTrue(credited > 0);
 
-		// As the game reads them (SoundConfigProcessor)
-		final Type type = new TypeToken<Map<String, SoundMetadataConfig>>() {
-		}.getType();
+		// As the game reads them (SoundMetadataConfig.readAll, from SoundRegistry)
 		try (InputStream stream = SoundCreditTests.class.getResourceAsStream(SOUNDS_JSON)) {
-			final Map<String, SoundMetadataConfig> read = new Gson().fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), type);
+			final Map<String, SoundMetadataConfig> read = SoundMetadataConfig.readAll(stream);
 			final List<SoundCredit> thunder = SoundCredit.of(read.get("thunder"));
 			assertFalse(thunder.isEmpty());
 			assertEquals("Thunder 1", thunder.get(0).getName());
 			assertNotNull(thunder.get(0).getWebsite());
+			// UTF-8, as sounds.json is: the platform's charset on Windows made this "ZHRÃ˜"
+			assertTrue(SoundCredit.of(read.get("forest.silent")).stream().anyMatch(c -> "ZHRØ".equals(c.getAuthor())));
 		}
 	}
 }

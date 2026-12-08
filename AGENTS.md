@@ -595,7 +595,10 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   recording (`SoundMetadataConfig.CreditEntry`, `registry/sound/SoundCredit`, tested), converted from the old
   `credits` lines by `scripts/convert-sound-credits.py` (websites from the 26.x line's sounds.json, pass
   `--fabric ../DynamicSurroundingsFabric-26.3-5.3.0` for 26.3's, else CREDITS.md's author links). The old lines are
-  still read, from resource packs and configs; `SoundCreditTests` fails a shipped sound credited the old way.
+  still read, from resource packs and configs; `SoundCreditTests` fails a shipped sound credited the old way. The
+  mod's sounds.json is read as UTF-8 (`SoundMetadataConfig.readAll`; the platform's charset made "ZHRØ" "ZHRÃ˜" on
+  Windows), then every namespace's through the resource manager, ours too: a resource pack's entries for the mod's
+  sounds that carry its keys take their place, keeping the sound's category where they give none.
 
 ## World actors
 - From the 26.x line (`effects/actors`, `processing/WorldActorHandler`, `/dsactor [kind] [seed]`, `CommandDSActor`):

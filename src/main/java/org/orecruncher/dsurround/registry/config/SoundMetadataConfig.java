@@ -23,10 +23,22 @@
 
 package org.orecruncher.dsurround.registry.config;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.lang.reflect.Type;
+import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+
+import javax.annotation.Nonnull;
 
 import com.google.common.collect.ImmutableList;
+import com.google.gson.Gson;
 import com.google.gson.annotations.SerializedName;
+import com.google.gson.reflect.TypeToken;
 
 public class SoundMetadataConfig {
 
@@ -63,4 +75,19 @@ public class SoundMetadataConfig {
 		public String license = null;
 	}
 
+
+	private static final Type ALL = new TypeToken<Map<String, SoundMetadataConfig>>() {
+	}.getType();
+
+	/**
+	 * A sounds.json's entries, read as UTF-8 (sounds.json is; it was read in the platform's charset, which mangled
+	 * a credit such as "ZHRØ" on Windows)
+	 */
+	@Nonnull
+	public static Map<String, SoundMetadataConfig> readAll(@Nonnull final InputStream stream) throws IOException {
+		try (final Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+			final Map<String, SoundMetadataConfig> read = new Gson().fromJson(reader, ALL);
+			return read == null ? Collections.emptyMap() : read;
+		}
+	}
 }
