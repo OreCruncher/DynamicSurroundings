@@ -31,10 +31,8 @@ import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.registry.acoustics.AcousticRegistry;
 import org.orecruncher.dsurround.registry.acoustics.IAcoustic;
-import org.orecruncher.lib.MCHelper;
 import org.orecruncher.lib.collections.ObjectArray;
 
-import net.minecraft.block.SoundType;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.math.BlockPos;
@@ -69,22 +67,6 @@ public class Association {
 	@Nonnull
 	public IAcoustic[] getData() {
 		return this.data.toArray(new IAcoustic[0]);
-	}
-
-	public boolean isLiquid() {
-		return this.state != null && this.state.getMaterial().isLiquid();
-	}
-
-	public SoundType getSoundType() {
-		return this.state != null ? MCHelper.getSoundType(this.state) : null;
-	}
-
-	public void add(@Nonnull final IAcoustic acoustics) {
-		this.data.add(acoustics);
-	}
-
-	public void add(@Nonnull final IAcoustic[] acoustics) {
-		this.data.addAll(acoustics);
 	}
 
 	public void add(@Nonnull final Collection<? extends IAcoustic> collection) {

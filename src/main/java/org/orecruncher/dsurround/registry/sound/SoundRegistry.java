@@ -83,12 +83,8 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public final class SoundRegistry extends Registry {
 
-	// Mod added categories
-
 	private static final ResourceLocation THUNDER = new ResourceLocation("minecraft:entity.lightning.thunder");
 
-	public static final float MIN_SOUNDFACTOR = 0F;
-	public static final float MAX_SOUNDFACTOR = 4F;
 	public static final float DEFAULT_SOUNDFACTOR = 1F;
 
 	private final Set<ResourceLocation> blockedSounds = new ObjectOpenHashSet<>(32);
@@ -279,16 +275,7 @@ public final class SoundRegistry extends Registry {
 		return this.blockedSounds.contains(sound);
 	}
 
-	public boolean isSoundCulled(@Nonnull final ResourceLocation sound) {
-		return this.soundCull.containsKey(sound);
-	}
-
-	public float getVolumeScale(@Nonnull final ResourceLocation soundName) {
-		return this.volumeControl.getFloat(soundName);
-	}
-
 	public float getVolumeScale(@Nonnull final ISound sound) {
-		sound.getSoundLocation();
 		return sound instanceof ConfigSoundInstance ? 1F
 				: this.volumeControl.getFloat(sound.getSoundLocation());
 	}

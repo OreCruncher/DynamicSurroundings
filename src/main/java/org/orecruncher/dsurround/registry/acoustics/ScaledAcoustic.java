@@ -26,7 +26,6 @@ package org.orecruncher.dsurround.registry.acoustics;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-import org.orecruncher.dsurround.client.footsteps.ConfigOptions;
 
 import net.minecraft.util.math.Vec3d;
 import net.minecraftforge.fml.relauncher.Side;
@@ -62,10 +61,7 @@ public class ScaledAcoustic implements IAcoustic {
 		float volume = this.volumeScale;
 		float pitch = this.pitchScale;
 		if (inputOptions != null) {
-			ops.setDelayMin(inputOptions.getDelayMin());
-			ops.setDelayMax(inputOptions.getDelayMax());
 			ops.setGlidingVolume(inputOptions.getGlidingVolume());
-			ops.setGlidingPitch(inputOptions.getGlidingPitch());
 			volume *= inputOptions.getVolumeScale();
 			pitch *= inputOptions.getPitchScale();
 		}

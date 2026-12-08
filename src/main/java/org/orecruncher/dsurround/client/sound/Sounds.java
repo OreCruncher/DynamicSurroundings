@@ -63,7 +63,6 @@ public final class Sounds {
 	public final static SoundEffect POTION_EQUIP;
 
 	public final static SoundEffect THUNDER;
-	public final static SoundEffect RAINFALL;
 
 	public final static SoundEffect WATER_DROP;
 	public final static SoundEffect WATER_DRIP;
@@ -117,7 +116,6 @@ public final class Sounds {
 		POTION_EQUIP = new SoundEffect.Builder("potion.equip", SoundCategory.PLAYERS).build();
 
 		THUNDER = new SoundEffect.Builder("thunder", SoundCategory.WEATHER).setVolume(10000F).build();
-		RAINFALL = new SoundEffect.Builder("rain", SoundCategory.WEATHER).build();
 
 		WATER_DROP = new SoundEffect.Builder("waterdrops", SoundCategory.AMBIENT).build();
 		WATER_DRIP = new SoundEffect.Builder("waterdrips", SoundCategory.AMBIENT).build();

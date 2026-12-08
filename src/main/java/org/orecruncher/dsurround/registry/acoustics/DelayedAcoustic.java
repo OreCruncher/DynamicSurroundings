@@ -22,25 +22,22 @@
  * THE SOFTWARE.
  */
 
-package org.orecruncher.dsurround.client.footsteps;
+package org.orecruncher.dsurround.registry.acoustics;
 
-import org.orecruncher.dsurround.registry.acoustics.IOptions;
 
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 @SideOnly(Side.CLIENT)
-public class ConfigOptions implements IOptions {
+public class DelayedAcoustic extends SimpleAcoustic implements IOptions {
 
 	protected long delayMin = 0;
 	protected long delayMax = 0;
-	protected float glidingVolume = 0;
-	protected float glidingPitch = 0;
-	protected float volumeScale = 1F;
-	protected float pitchScale = 1F;
 
-	public ConfigOptions() {
+	public DelayedAcoustic() {
+		super();
 
+		this.outputOptions = this;
 	}
 
 	@Override
@@ -48,53 +45,24 @@ public class ConfigOptions implements IOptions {
 		return this.delayMin;
 	}
 
-	public void setDelayMin(final long v) {
-		this.delayMin = v;
-	}
-
 	@Override
 	public long getDelayMax() {
 		return this.delayMax;
 	}
 
-	public void setDelayMax(final long v) {
-		this.delayMax = v;
+	public void setDelayMin(final long delay) {
+		this.delayMin = delay;
+	}
+
+	public void setDelayMax(final long delay) {
+		this.delayMax = delay;
 	}
 
 	@Override
-	public float getGlidingVolume() {
-		return this.glidingVolume;
+	public String toString() {
+		final StringBuilder builder = new StringBuilder();
+		builder.append(super.toString()).append(" (DELAYED min:").append(this.delayMin).append("/max:")
+				.append(this.delayMax).append(')');
+		return builder.toString();
 	}
-
-	public void setGlidingVolume(final float v) {
-		this.glidingVolume = v;
-	}
-
-	@Override
-	public float getGlidingPitch() {
-		return this.glidingPitch;
-	}
-
-	public void setGlidingPitch(final float v) {
-		this.glidingPitch = v;
-	}
-
-	@Override
-	public float getVolumeScale() {
-		return this.volumeScale;
-	}
-
-	public void setVolumeScale(final float s) {
-		this.volumeScale = s;
-	}
-
-	@Override
-	public float getPitchScale() {
-		return this.pitchScale;
-	}
-
-	public void setPitchScale(final float p) {
-		this.pitchScale = p;
-	}
-
 }

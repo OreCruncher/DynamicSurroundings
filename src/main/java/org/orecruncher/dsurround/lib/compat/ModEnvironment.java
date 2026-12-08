@@ -54,7 +54,6 @@ public enum ModEnvironment {
 	CubicChunks("cubicchunks"),
 	Animania("animania"),
 	CosmeticArmorReworked("cosmeticarmorreworked"),
-	ForgeMultipartCBE("forgemultipartcbe"),
 	ConnectedTextures("ctm"),
 	LittleTiles("littletiles"),
 	ConstructArmory("conarm");

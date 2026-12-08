@@ -135,11 +135,6 @@ public class SoundInstance extends PositionedSound implements ISoundInstance {
 		return this;
 	}
 
-	public SoundInstance setRepeatDelay(final int delay) {
-		this.repeatDelay = delay;
-		return this;
-	}
-
 	public SoundInstance setVolumeThrottle(final float throttle) {
 		this.volumeThrottle = throttle;
 		return this;

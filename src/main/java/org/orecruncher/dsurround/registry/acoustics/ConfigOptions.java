@@ -22,49 +22,52 @@
  * THE SOFTWARE.
  */
 
-package org.orecruncher.dsurround.client.footsteps;
+package org.orecruncher.dsurround.registry.acoustics;
 
-import org.orecruncher.dsurround.registry.acoustics.IOptions;
-import org.orecruncher.dsurround.registry.acoustics.SimpleAcoustic;
 
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The options an acoustic is played with: where in its volume range it plays (the swim's, by the speed) and how its
+ * volume and pitch are scaled (an accent's). A delay is an acoustic's own ({@link DelayedAcoustic}).
+ */
 @SideOnly(Side.CLIENT)
-public class DelayedAcoustic extends SimpleAcoustic implements IOptions {
+public class ConfigOptions implements IOptions {
 
-	protected long delayMin = 0;
-	protected long delayMax = 0;
+	protected float glidingVolume = 0;
+	protected float volumeScale = 1F;
+	protected float pitchScale = 1F;
 
-	public DelayedAcoustic() {
-		super();
+	public ConfigOptions() {
 
-		this.outputOptions = this;
 	}
 
 	@Override
-	public long getDelayMin() {
-		return this.delayMin;
+	public float getGlidingVolume() {
+		return this.glidingVolume;
+	}
+
+	public void setGlidingVolume(final float v) {
+		this.glidingVolume = v;
 	}
 
 	@Override
-	public long getDelayMax() {
-		return this.delayMax;
+	public float getVolumeScale() {
+		return this.volumeScale;
 	}
 
-	public void setDelayMin(final long delay) {
-		this.delayMin = delay;
-	}
-
-	public void setDelayMax(final long delay) {
-		this.delayMax = delay;
+	public void setVolumeScale(final float s) {
+		this.volumeScale = s;
 	}
 
 	@Override
-	public String toString() {
-		final StringBuilder builder = new StringBuilder();
-		builder.append(super.toString()).append(" (DELAYED min:").append(this.delayMin).append("/max:")
-				.append(this.delayMax).append(')');
-		return builder.toString();
+	public float getPitchScale() {
+		return this.pitchScale;
 	}
+
+	public void setPitchScale(final float p) {
+		this.pitchScale = p;
+	}
+
 }

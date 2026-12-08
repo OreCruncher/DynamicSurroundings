@@ -136,7 +136,7 @@ public final class FootstepsRegistry extends Registry {
 		this.FOOTPRINT_MATERIAL.add(Material.CRAFTED_SNOW);
 		this.FOOTPRINT_MATERIAL.add(Material.SNOW);
 
-		// It's a hack - needs refactor
+		// The footsteps' own acoustics (swimming, jumping, the accents), compiled again at postInit
 		this.SWIM = null;
 		this.JUMP = null;
 		this.WET_SURFACE = null;

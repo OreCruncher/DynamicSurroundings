@@ -75,18 +75,6 @@ public final class SoundFactory {
 		return this.soundEvent;
 	}
 
-	public float getVolume() {
-		return this.volume;
-	}
-
-	public float getPitchMin() {
-		return this.pitchMin;
-	}
-
-	public float getPitchMax() {
-		return this.pitchMax;
-	}
-
 	/**
 	 * A sound to play once at a place: the factory's volume times {@code volumeScale}, a pitch from its range, heard
 	 * as far as the game hears that volume (16 blocks times a volume over 1)

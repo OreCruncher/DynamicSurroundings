@@ -47,6 +47,7 @@ public class SimpleAcoustic implements IAcoustic {
 	protected float pitchMin = 1f;
 	protected float pitchMax = 1f;
 
+	// What it hands the sound player: a delayed acoustic's delay
 	protected IOptions outputOptions;
 
 	public SimpleAcoustic() {
@@ -76,9 +77,6 @@ public class SimpleAcoustic implements IAcoustic {
 		if (inputOptions != null) {
 			if (inputOptions.getGlidingVolume() > 0) {
 				volume = this.volMin + (this.volMax - this.volMin) * inputOptions.getGlidingVolume();
-			}
-			if (inputOptions.getGlidingPitch() > 0) {
-				pitch = this.pitchMin + (this.pitchMax - this.pitchMin) * inputOptions.getGlidingPitch();
 			}
 			volume *= inputOptions.getVolumeScale();
 			pitch *= inputOptions.getPitchScale();
@@ -128,7 +126,7 @@ public class SimpleAcoustic implements IAcoustic {
 		builder.append(getName()).append('[');
 		builder.append("vMin:").append(this.volMin).append(',');
 		builder.append("vMax:").append(this.volMax).append(',');
-		builder.append("pMin:").append(this.pitchMax).append(',');
+		builder.append("pMin:").append(this.pitchMin).append(',');
 		builder.append("pMax:").append(this.pitchMax);
 		builder.append(']');
 		return builder.toString();

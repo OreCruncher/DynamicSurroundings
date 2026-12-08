@@ -54,10 +54,6 @@ public enum SoundState {
 	 */
 	DELAYED(true, false),
 	/*
-	 * The sound play has been paused.
-	 */
-	PAUSED(true, false),
-	/*
 	 * The sound has completed it play.
 	 */
 	DONE(false, true),
