@@ -472,10 +472,21 @@ public final class SoundEngine {
 					: RecordDucking.scale(sound, sound.getCategory(), !FeatureConflict.WEATHER_RENDERER.isBlocked(),
 							ModOptions.soundOptions.recordDucking);
 			return RegistryManager.SOUND.getVolumeScale(sound) * category * ducking * fade;
-		} catch (final Throwable ignore) {
+		} catch (final VirtualMachineError fatal) {
+			throw fatal;
+		} catch (final Throwable t) {
+			// Played as the game would (the registry may not be set up where Forge didn't start the game fully), but
+			// said once: swallowed, every sound played at full volume, past the sound settings and category volumes
+			if (!volumeScaleFailed) {
+				volumeScaleFailed = true;
+				ModBase.log().error(String.format("Unable to work out the volume of %s; sounds play at the game's volume "
+						+ "where this fails (logged once)", sound.getSoundLocation()), t);
+			}
 		}
 		return 1F;
 	}
+
+	private static boolean volumeScaleFailed;
 
 	/**
 	 * ASM redirects the SoundManager code to this method. Purpose is that the
@@ -522,7 +533,7 @@ public final class SoundEngine {
 				AL.destroy();
 
 		} catch (final Throwable e) {
-			e.printStackTrace();
+			ModBase.log().error("Unable to ask OpenAL how many sound channels there are", e);
 		}
 
 		int normalChannelCount = ModOptions.soundSystem.normalSoundChannelCount;
