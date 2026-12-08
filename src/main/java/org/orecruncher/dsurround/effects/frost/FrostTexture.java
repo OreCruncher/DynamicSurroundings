@@ -7,10 +7,12 @@ package org.orecruncher.dsurround.effects.frost;
 
 import net.minecraft.client.renderer.GLAllocation;
 import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
+import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.random.IRandomizer;
 import org.orecruncher.dsurround.lib.random.Randomizer;
@@ -68,6 +70,8 @@ public final class FrostTexture {
     // The texture's name, or -1 until it is made
     private static int texture = -1;
     private static CompletableFuture<Pattern> making;
+    // Making or uploading it failed: no frost until the game restarts, rather than the failure every frame
+    private static boolean failed;
 
     private FrostTexture() {
     }
@@ -78,13 +82,21 @@ public final class FrostTexture {
      */
     @SideOnly(Side.CLIENT)
     public static int texture() {
-        if (texture >= 0)
+        if (texture >= 0 || failed)
             return texture;
         if (making == null)
             making = CompletableFuture.supplyAsync(() -> generate(SIZE, SEED));
         if (making.isDone()) {
-            texture = upload(making.join());
-            making = null;
+            try {
+                texture = upload(making.join());
+            } catch (final VirtualMachineError fatal) {
+                throw fatal;
+            } catch (final Throwable t) {
+                failed = true;
+                ModBase.log().error("The window frost's texture couldn't be made; no frost until the game restarts", t);
+            } finally {
+                making = null;
+            }
         }
         return texture;
     }
@@ -249,6 +261,8 @@ public final class FrostTexture {
     @SideOnly(Side.CLIENT)
     private static int upload(@Nonnull final Pattern pattern) {
         final int name = GlStateManager.generateTexture();
+        // On the first unit, as the frost is drawn: bound on another (the lightmap's), it unbound what was there
+        GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);
         GlStateManager.bindTexture(name);
         GlStateManager.glTexParameteri(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL, LEVELS - 1);
         GlStateManager.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR_MIPMAP_LINEAR);
@@ -259,17 +273,18 @@ public final class FrostTexture {
         Pattern level = pattern;
         for (int i = 0; i < LEVELS; i++) {
             bytes.clear();
-                for (int y = 0; y < level.size; y++)
-                    for (int x = 0; x < level.size; x++) {
-                        int index = level.index(x, y);
+            for (int y = 0; y < level.size; y++)
+                for (int x = 0; x < level.size; x++) {
+                    int index = level.index(x, y);
                     final byte grey = (byte) Mth.clamp(Math.round(level.brightness[index] * 255F), 0, 255);
                     bytes.put(grey).put(grey).put(grey)
                             .put((byte) Mth.clamp(Math.round(level.growth[index] * 255F), 0, 255));
-                    }
+                }
             bytes.flip();
             GL11.glTexImage2D(GL11.GL_TEXTURE_2D, i, GL11.GL_RGBA8, level.size, level.size, 0, GL11.GL_RGBA,
                     GL11.GL_UNSIGNED_BYTE, bytes);
-            level = half(level);
+            if (i + 1 < LEVELS)
+                level = half(level);
         }
         GlStateManager.bindTexture(0);
         return name;
