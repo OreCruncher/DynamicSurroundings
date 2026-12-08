@@ -69,6 +69,28 @@ public class DsConfigLoaderTests {
     }
 
     @Test
+    public void nullsAndABadPitchCostOnlyThemselves() {
+        // A list written null, a null entry, a pitch that isn't a number: each threw out of the translation, and the
+        // catch around the whole load dropped every dsconfigs file, ours too
+        List<ModConfiguration> configs = load(new Files()
+                .add("dsurround", "sound_factories.json", "[{\"location\": \"dsurround:odd\", \"pitch\": \"high\"}]")
+                .add("dsurround", "biomes.json", "[{\"biomeSelector\": \"biome.isForest\", \"acoustics\": null},"
+                        + "{\"biomeSelector\": \"biome.isPlains\", \"acoustics\": [null, {\"factory\": \"dsurround:odd\"}]}]")
+                .add("dsurround", "blocks.json", "[{\"blocks\": [\"minecraft:stone\"], \"effects\": null, \"acoustics\": null}]")
+                .add("dsurround", "sound_mappings.json", "[{\"soundEvent\": \"a:b\", \"rules\": null}]"));
+        List<BiomeConfig> biomes = biomes(configs);
+        assertEquals(2, biomes.size());
+        assertTrue(biomes.get(0).sounds.isEmpty());
+        assertEquals(1, biomes.get(1).sounds.size());
+        assertEquals("dsurround:odd", biomes.get(1).sounds.get(0).sound);
+        assertEquals(null, biomes.get(1).sounds.get(0).pitch);
+        assertEquals(1, configs.stream().mapToInt(c -> c.blocks.size()).sum());
+        assertTrue(this.problems.stream().anyMatch(p -> p.contains("dsurround:odd")), this.problems.toString());
+        // The mapping with no rules has no sound: described, not thrown
+        assertTrue(this.problems.stream().anyMatch(p -> p.contains("a:b")), this.problems.toString());
+    }
+
+    @Test
     public void anAcousticTakesWhatItPlaysFromItsFactory() {
         var configs = this.load(new Files()
                 .add("dsurround", "sound_factories.json", """

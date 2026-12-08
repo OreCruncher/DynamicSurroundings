@@ -71,6 +71,13 @@ public final class DsConfigLoader {
                     problems.accept(file + ": a sound factory with no location or sound event, left out");
                     continue;
                 }
+                try {
+                    factory.pitchMin();
+                    factory.pitchMax();
+                } catch (RuntimeException e) {
+                    problems.accept(file + ": the pitch of sound factory " + factory.location() + " isn't a number or a range, left out: " + e.getMessage());
+                    factory.pitch = null;
+                }
                 factories.put(id(factory.location()), factory);
             }
         // Kept for what plays a factory as it goes (the world actors), as well as folded into the acoustics
@@ -89,7 +96,11 @@ public final class DsConfigLoader {
             ModConfiguration biomes = config("biomes.json");
             List<BiomeConfig> translated = new ArrayList<>();
             for (BiomeConfigRule rule : rules)
-                translated.add(biome(rule, factories));
+                try {
+                    translated.add(biome(rule, factories));
+                } catch (RuntimeException e) {
+                    problems.accept("the biome rule " + rule.biomeSelector + " left out: " + e);
+                }
             biomes.biomes = translated;
             configs.add(biomes);
         }
@@ -98,7 +109,11 @@ public final class DsConfigLoader {
             ModConfiguration c = config(file.toString());
             List<BlockConfig> blocks = new ArrayList<>();
             for (BlockConfigRule rule : ConfigReader.list(file, BlockConfigRule.class, problems))
-                blocks.add(block(rule, factories));
+                try {
+                    blocks.add(block(rule, factories));
+                } catch (RuntimeException e) {
+                    problems.accept(file + ": the block rule " + rule.blocks + " left out: " + e);
+                }
             c.blocks = blocks;
             configs.add(c);
         }
@@ -113,7 +128,13 @@ public final class DsConfigLoader {
             ModConfiguration c = config(file.toString());
             List<SoundMappingConfig> mappings = new ArrayList<>();
             for (SoundMappingConfigRule rule : ConfigReader.list(file, SoundMappingConfigRule.class, problems)) {
-                SoundMappingConfig mapping = mapping(rule, factories);
+                SoundMappingConfig mapping;
+                try {
+                    mapping = mapping(rule, factories);
+                } catch (RuntimeException e) {
+                    problems.accept(file + ": the mapping of " + rule.soundEvent + " left out: " + e);
+                    continue;
+                }
                 if (mapping == null)
                     problems.accept(file + ": the mapping of " + rule.soundEvent + " has no sound, nor a rule without blocks naming a factory");
                 else
@@ -190,6 +211,19 @@ public final class DsConfigLoader {
     }
 
     /**
+     * A list as written, without its nulls: Gson leaves a list written {@code null} null, and its {@code null} entries
+     */
+    static <T> List<T> present(@Nullable List<T> list) {
+        if (list == null)
+            return Collections.emptyList();
+        if (!list.contains(null))
+            return list;
+        List<T> kept = new ArrayList<>(list);
+        kept.removeIf(java.util.Objects::isNull);
+        return kept;
+    }
+
+    /**
      * An id as the 26.x line reads one: without a namespace, ours; in lower case
      */
     static String id(String id) {
@@ -214,10 +248,10 @@ public final class DsConfigLoader {
         b.spotSoundChance = rule.spotSoundChance;
         b.moodSoundChance = ScriptValue.text(rule.moodSoundChance);
         List<SoundConfig> sounds = new ArrayList<>();
-        for (AcousticConfig a : rule.acoustics)
+        for (AcousticConfig a : present(rule.acoustics))
             sounds.add(sound(a, factories));
         b.sounds = sounds;
-        b.actors = rule.actors == null ? Collections.emptyList() : rule.actors;
+        b.actors = present(rule.actors);
         return b;
     }
 
@@ -228,11 +262,11 @@ public final class DsConfigLoader {
         b.effectReset = rule.clearEffects;
         b.chance = rule.chance;
         List<SoundConfig> sounds = new ArrayList<>();
-        for (AcousticConfig a : rule.acoustics)
+        for (AcousticConfig a : present(rule.acoustics))
             sounds.add(sound(a, factories));
         b.sounds = sounds;
         List<EffectConfig> effects = new ArrayList<>();
-        for (BlockConfigRule.Effect e : rule.effects) {
+        for (BlockConfigRule.Effect e : present(rule.effects)) {
             EffectConfig effect = new EffectConfig();
             effect.effect = e.effect;
             if (e.conditions != null)
@@ -335,7 +369,7 @@ public final class DsConfigLoader {
             m.sound = rule.sound;
             return m;
         }
-        for (SoundMappingConfigRule.Rule r : rule.rules)
+        for (SoundMappingConfigRule.Rule r : present(rule.rules))
             if (r.blocks == null && r.factory != null) {
                 SoundFactoryConfig f = factories.get(id(r.factory));
                 m.sound = f == null ? r.factory : f.soundEvent != null ? f.soundEvent : f.location();

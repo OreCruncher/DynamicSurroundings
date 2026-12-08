@@ -1080,6 +1080,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   program left in use. The aurora (both), point lights, frost, GPU drops and steam do.
 - Config rules: applied through `lib/RuleGuard.forEach` (biome rules and aliases, blocks, footsteps, footprints,
   ore dictionary mappings, variators), so a bad entry costs only itself, not the rest of its file.
+  In the new layout `DsConfigLoader` guards each rule's translation (a `null` list or a pitch that isn't a number
+  threw out of the whole load, and every dsconfigs file was dropped).
 - All three rethrow `VirtualMachineError` (out of memory, stack overflow).
 
 ## Config files (26.3's layout)
