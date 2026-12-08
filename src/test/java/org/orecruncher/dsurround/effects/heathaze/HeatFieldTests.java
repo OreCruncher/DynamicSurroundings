@@ -323,4 +323,68 @@ public class HeatFieldTests {
         assertEquals(72F, HeatGrid.height(texel, base), HeatGrid.HEIGHT_RANGE / 255F);
         assertEquals(50.5F, HeatGrid.bottom(texel, base), HeatGrid.HEIGHT_RANGE / 255F);
     }
+
+    @Test
+    void workingOutOnlyWhatChangedMatchesWorkingOutEverything() {
+        var random = new java.util.Random(20261208L);
+        var source = new Surfaces();
+        var field = new HeatField(8);
+        double x = 0.5, z = 0.5;
+        for (int n = 0; n < 60; n++)
+            heatSomewhere(source, random, 0, 0);
+        field.update(source, x, 64, z);
+        for (int step = 0; step < 600; step++) {
+            int what = random.nextInt(10);
+            if (what < 3) {
+                // Walking, now and then a long way
+                int far = what == 0 && random.nextInt(8) == 0 ? 30 : 2;
+                x += random.nextInt(2 * far + 1) - far;
+                z += random.nextInt(2 * far + 1) - far;
+            } else {
+                // A few columns changing, now and then many (every cell worked out again)
+                int count = random.nextInt(8) == 0 ? 10 + random.nextInt(30) : 1 + random.nextInt(4);
+                for (int k = 0; k < count; k++) {
+                    int[] at = heatSomewhere(source, random, (int) Math.floor(x), (int) Math.floor(z));
+                    field.columnChanged(at[0], at[1]);
+                }
+            }
+            field.update(source, x, 64, z);
+            var fresh = new HeatField(8);
+            fresh.update(source, x, 64, z);
+            assertSameCells(fresh, field, step);
+        }
+    }
+
+    /**
+     * Changes a column near (x, z): cooled, or a pool, a flow or a fall, with heats that tie now and then
+     */
+    private static int[] heatSomewhere(Surfaces source, java.util.Random random, int x, int z) {
+        int cx = x + random.nextInt(25) - 12, cz = z + random.nextInt(25) - 12;
+        float surface = 58 + random.nextInt(8) + 0.9F;
+        float heat = new float[]{1F, 0.5F, 0.3F}[random.nextInt(3)];
+        switch (random.nextInt(4)) {
+            case 0 -> source.cool(cx, cz);
+            case 1 -> source.fall(cx, cz, surface, surface - 1 - random.nextInt(6));
+            default -> source.hot(cx, cz, surface, heat);
+        }
+        return new int[]{cx, cz};
+    }
+
+    private static void assertSameCells(HeatField expected, HeatField actual, int step) {
+        assertEquals(expected.originX(), actual.originX(), "step " + step);
+        assertEquals(expected.originZ(), actual.originZ(), "step " + step);
+        assertEquals(expected.hotCells(), actual.hotCells(), "hot cells, step " + step);
+        assertEquals(expected.lowest(), actual.lowest(), "lowest, step " + step);
+        assertEquals(expected.highest(), actual.highest(), "highest, step " + step);
+        for (int j = 0; j < expected.size(); j++)
+            for (int i = 0; i < expected.size(); i++) {
+                String where = "cell " + i + ", " + j + ", step " + step;
+                assertEquals(expected.heat(i, j), actual.heat(i, j), "heat, " + where);
+                assertEquals(expected.hasSurface(i, j), actual.hasSurface(i, j), "has a surface, " + where);
+                if (expected.hasSurface(i, j)) {
+                    assertEquals(expected.surface(i, j), actual.surface(i, j), "surface, " + where);
+                    assertEquals(expected.bottom(i, j), actual.bottom(i, j), "bottom, " + where);
+                }
+            }
+    }
 }

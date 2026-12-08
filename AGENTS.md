@@ -911,7 +911,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 
 ## Heat haze
 - This line's own (the 26.x line has none; a candidate to take there): `fogOptions.enableHeatHaze` (on, needs shaders,
-  off under an OptiFine shader pack) and `fogOptions.heatHazeStrength` (10 to 200%, 40 by default). Two kinds:
+  off under an OptiFine shader pack) and `fogOptions.heatHazeStrength` (10 to 200%, 40 by default); the Low performance preset turns it off (0.46 ms of GPU at
+  1080 near lava or in the Nether, as Fancy ground fog), Medium and High on. Two kinds:
   `processing/HeatHazeHandler` eases toward the dimension's `heatHaze` (0 to 1 in `dimensions.json`, none if not given;
   the Nether's 1), the same everywhere, and keeps up `effects/heathaze/HeatField`, the hot surfaces around the camera
   in any dimension (below);
@@ -941,7 +942,13 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   at at once, after the band moves the rest 600 a tick, and every column again over 400 ticks, a few a tick (a
   row a tick was 0.044 ms of the handler standing still). Each surface's heat
   spreads half over the cells around it (the haze reaches a little past a pool's edge), the heights two cells further,
-  so reading between cells never mixes in one with no surface. Handed to the shader as a texel a column
+  so reading between cells never mixes in one with no surface. These are kept by slot as the cache, and worked out
+  again only around what changed: a changed column's cells one, two and three out (the spread, then each height
+  step), after a move the strips come in and the edge they left; past one changed column in 16, or a move over a
+  quarter of the area, all of them. `HeatFieldTests` holds it to working every cell out afresh through a random walk
+  of changes and moves. On a field full of lava (a Nether lake) one column changing went from 0.08 to 0.009 ms, a
+  block moved from 0.075 to 0.03 (a unit timing, 2026-12-08); changed columns are a list, not found by going over
+  the area. Any new feature over an area of columns should be built this way from the start. Handed to the shader as a texel a column
   (`HeatGrid`: red the heat, green the surface's height and blue the bottom's above a base in 64 blocks), which
   marches the line of sight (16 reads) through the slab of heights the hot air is in (from each bottom to 5 blocks over
   its surface, thinning upward) and bends by how much it passed through, up to 3.75 times the dimension's most (lava looked right at 100% strength where the Nether did at 40%): across a lava lake more than down into a pool.

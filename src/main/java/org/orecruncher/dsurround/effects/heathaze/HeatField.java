@@ -21,7 +21,9 @@ import java.util.Arrays;
  * <p>
  * The cells handed to the shader spread each surface's heat half over the cells around it, so the haze reaches a
  * little past the edge of a pool, and spread the heights two cells further, so the shader's reading between cells
- * never mixes in a cell with no surface.
+ * never mixes in a cell with no surface. They are kept by slot as the cache is, and worked out again only around the
+ * columns that changed (the spread one cell from them, the heights one and two further) or that came into the area:
+ * {@code HeatFieldTests} holds that to working every cell out afresh.
  */
 public final class HeatField {
 
@@ -48,6 +50,11 @@ public final class HeatField {
      * The share of a surface's heat the cells around it take
      */
     static final float SPREAD = 0.5F;
+    /**
+     * More changed columns than this share of the area (one in this many), and every cell is worked out again: each
+     * changed one has 83 cells around it redone, the three steps together
+     */
+    static final int FULL_SHARE = 16;
 
     private final int radius;
     private final int size;
@@ -60,23 +67,39 @@ public final class HeatField {
     private final float[] slotHeat;
     private final float[] slotBottom;
     private final boolean[] slotStale;
+    // The slots told of a change, to look at on the next update
+    private final int[] staleSlots;
+    private int staleCount;
 
-    // The area as of the last update, cell (i, j) at column (originX + i, originZ + j), for the renderer
+    // What is worked out from the columns, by slot as the cache: the heat spread (and the heights with it) ...
     private final float[] heat;
+    private final float[] spreadSurface;
+    private final float[] spreadBottom;
+    // ... the heights one cell past the heat ...
+    private final boolean[] nearHas;
+    private final float[] nearSurface;
+    private final float[] nearBottom;
+    // ... and two, as handed to the renderer
+    private final boolean[] hasSurface;
     private final float[] surface;
     private final float[] bottom;
-    private final boolean[] hasSurface;
-    private final boolean[] spreadSurface;
-    // Each cell's own, before spreading
-    private final float[] ownHeat;
-    private final float[] ownSurface;
-    private final float[] ownBottom;
+    // The slots whose columns changed since the cells were last worked out, and a mark a pass for each slot redone
+    private final int[] dirty;
+    private final boolean[] isDirty;
+    private int dirtyCount;
+    private final int[] passMark;
+    private int pass;
+    // Strips of the area worked out again whole after a move, in cells: from i, to i, from j, to j (to exclusive)
+    private final int[] strips = new int[16];
+    private int stripCount;
     private final float[] found = new float[3];
 
     private int originX = Integer.MIN_VALUE;
     private int originZ = Integer.MIN_VALUE;
+    // Where the area's first cell sits among the slots, for reading a cell quickly
+    private int originSlotI;
+    private int originSlotJ;
     private int band = Integer.MIN_VALUE;
-    private boolean flagged;
     private int refreshCursor;
     private int bandCursor;
     private boolean bandPending;
@@ -101,14 +124,19 @@ public final class HeatField {
         this.slotHeat = new float[cells];
         this.slotBottom = new float[cells];
         this.slotStale = new boolean[cells];
+        this.staleSlots = new int[cells];
         this.heat = new float[cells];
+        this.spreadSurface = new float[cells];
+        this.spreadBottom = new float[cells];
+        this.nearHas = new boolean[cells];
+        this.nearSurface = new float[cells];
+        this.nearBottom = new float[cells];
+        this.hasSurface = new boolean[cells];
         this.surface = new float[cells];
         this.bottom = new float[cells];
-        this.hasSurface = new boolean[cells];
-        this.spreadSurface = new boolean[cells];
-        this.ownHeat = new float[cells];
-        this.ownSurface = new float[cells];
-        this.ownBottom = new float[cells];
+        this.dirty = new int[cells];
+        this.isDirty = new boolean[cells];
+        this.passMark = new int[cells];
         this.forget();
     }
 
@@ -127,9 +155,10 @@ public final class HeatField {
         int originZ = Mth.floor(cameraZ) - this.radius;
         int band = bandOf(cameraY);
         int lastX = this.originX, lastZ = this.originZ;
-        boolean changed = originX != lastX || originZ != lastZ;
         this.originX = originX;
         this.originZ = originZ;
+        this.originSlotI = Math.floorMod(originX, this.size);
+        this.originSlotJ = Math.floorMod(originZ, this.size);
         if (band != this.band) {
             this.band = band;
             this.bandPending = true;
@@ -137,55 +166,84 @@ public final class HeatField {
         }
 
         int size = this.size;
-
-        // Columns new to the area or flagged: all of them now. Then a few due a fresh look, and after the band has
-        // moved a share of the rest, each in the area's order from where the last tick stopped
         int dx = originX - lastX, dz = originZ - lastZ;
-        boolean all = this.flagged || lastX == Integer.MIN_VALUE || Math.abs((long) dx) >= size || Math.abs((long) dz) >= size;
-        this.flagged = false;
-        int newFromI = dx > 0 ? size - dx : 0, newToI = dx > 0 ? size : dx < 0 ? -dx : 0;
-        int newFromJ = dz > 0 ? size - dz : 0, newToJ = dz > 0 ? size : dz < 0 ? -dz : 0;
-        for (int j = 0; j < size; j++) {
-            if (all || (j >= newFromJ && j < newToJ))
-                changed |= this.scanRow(source, j, 0, size);
-            else if (newFromI < newToI)
-                changed |= this.scanRow(source, j, newFromI, newToI);
+        boolean all = lastX == Integer.MIN_VALUE || Math.abs((long) dx) >= size || Math.abs((long) dz) >= size;
+        if (all) {
+            // Every column afresh (the first update, a teleport): nothing kept is any use
+            for (int j = 0; j < size; j++)
+                this.scanRow(source, j, 0, size, false);
+            this.staleCount = 0;
+        } else {
+            // Columns new to the area, and the cells at the edge they left (their neighbors gone)
+            int newFromI = dx > 0 ? size - dx : 0, newToI = dx > 0 ? size : dx < 0 ? -dx : 0;
+            int newFromJ = dz > 0 ? size - dz : 0, newToJ = dz > 0 ? size : dz < 0 ? -dz : 0;
+            for (int j = 0; j < size; j++) {
+                if (j >= newFromJ && j < newToJ)
+                    this.scanRow(source, j, 0, size, false);
+                else if (newFromI < newToI)
+                    this.scanRow(source, j, newFromI, newToI, false);
+            }
+            // Worked out whole: the strips come in, and the edge they left (its cells lost the neighbors beyond)
+            if (dx != 0) {
+                this.addStrip(newFromI, newToI, 0, size);
+                this.addStrip(dx > 0 ? 0 : size - 1, dx > 0 ? 1 : size, 0, size);
+            }
+            if (dz != 0) {
+                this.addStrip(0, size, newFromJ, newToJ);
+                this.addStrip(0, size, dz > 0 ? 0 : size - 1, dz > 0 ? 1 : size);
+            }
+            // Those told of a change, then a few due a fresh look
+            for (int n = 0; n < this.staleCount; n++) {
+                int slot = this.staleSlots[n];
+                if (this.slotStale[slot])
+                    this.look(source, slot, this.slotX[slot], this.slotZ[slot], true);
+            }
+            this.staleCount = 0;
+            this.refresh(source);
         }
-        // Not after looking at every column
-        if (!all)
-            changed |= this.refresh(source);
+        // After the band has moved, a share of the rest, each in the area's order from where the last tick stopped
         if (this.bandPending)
-            changed |= this.scanBand(source);
-        if (changed)
-            this.prepare();
+            this.scanBand(source);
+
+        if (all || this.dirtyCount > size * size / FULL_SHARE || Math.abs(dx) + Math.abs(dz) > size / 4)
+            this.prepareAll();
+        else if (this.dirtyCount > 0 || this.stripCount > 0)
+            this.prepareDirty();
     }
 
-    private boolean scanRow(IHeatSource source, int j, int fromI, int toI) {
-        boolean changed = false;
+    /**
+     * Looks at the columns of a row not looked at yet; those of a strip worked out whole aren't marked one by one
+     */
+    private void scanRow(IHeatSource source, int j, int fromI, int toI, boolean mark) {
         int z = this.originZ + j;
         for (int i = fromI; i < toI; i++) {
             int x = this.originX + i;
             int slot = this.slot(x, z);
             if (this.slotStale[slot] || this.slotX[slot] != x || this.slotZ[slot] != z)
-                changed |= this.look(source, slot, x, z);
+                this.look(source, slot, x, z, mark);
         }
-        return changed;
+    }
+
+    private void addStrip(int fromI, int toI, int fromJ, int toJ) {
+        int k = this.stripCount++ * 4;
+        this.strips[k] = fromI;
+        this.strips[k + 1] = toI;
+        this.strips[k + 2] = fromJ;
+        this.strips[k + 3] = toJ;
     }
 
     /**
      * Looks again at the next few columns due a fresh look, every one over {@link #REFRESH_TICKS}
      */
-    private boolean refresh(IHeatSource source) {
+    private void refresh(IHeatSource source) {
         int cells = this.size * this.size;
         int count = refreshPerTick(this.size);
-        boolean changed = false;
         for (int n = 0; n < count; n++) {
             int k = this.refreshCursor;
             this.refreshCursor = (k + 1) % cells;
             int x = this.originX + k % this.size, z = this.originZ + k / this.size;
-            changed |= this.look(source, this.slot(x, z), x, z);
+            this.look(source, this.slot(x, z), x, z, true);
         }
-        return changed;
     }
 
     /**
@@ -198,8 +256,7 @@ public final class HeatField {
     /**
      * Looks again at up to {@link #BAND_BUDGET} columns last looked at in another band
      */
-    private boolean scanBand(IHeatSource source) {
-        boolean changed = false;
+    private void scanBand(IHeatSource source) {
         int size = this.size, cells = size * size;
         int budget = BAND_BUDGET;
         while (this.bandCursor < cells && budget > 0) {
@@ -207,21 +264,19 @@ public final class HeatField {
             int x = this.originX + k % size, z = this.originZ + k / size;
             int slot = this.slot(x, z);
             if (this.slotBand[slot] != this.band || this.slotX[slot] != x || this.slotZ[slot] != z) {
-                changed |= this.look(source, slot, x, z);
+                this.look(source, slot, x, z, true);
                 budget--;
             }
         }
         if (this.bandCursor >= cells)
             this.bandPending = false;
-        return changed;
     }
 
     /**
-     * Looks at a column through the band, keeping what is found in its slot
-     *
-     * @return whether anything is different from what the slot held
+     * Looks at a column through the band, keeping what is found in its slot; one that is different (or new to the
+     * slot) has the cells around it worked out again, if {@code mark} (else they are, in a strip)
      */
-    private boolean look(IHeatSource source, int slot, int x, int z) {
+    private void look(IHeatSource source, int slot, int x, int z, boolean mark) {
         float surface = 0F, heat = 0F, bottom = 0F;
         if (source.hotSurface(x, z, this.band + BAND_ABOVE, this.band - BAND_BELOW, this.found)) {
             surface = this.found[0];
@@ -237,7 +292,15 @@ public final class HeatField {
         this.slotHeat[slot] = heat;
         this.slotBottom[slot] = bottom;
         this.slotStale[slot] = false;
-        return changed;
+        if (changed && mark)
+            this.markDirty(slot);
+    }
+
+    private void markDirty(int slot) {
+        if (!this.isDirty[slot]) {
+            this.isDirty[slot] = true;
+            this.dirty[this.dirtyCount++] = slot;
+        }
     }
 
     /**
@@ -245,9 +308,9 @@ public final class HeatField {
      */
     public void columnChanged(int x, int z) {
         int slot = this.slot(x, z);
-        if (this.slotX[slot] == x && this.slotZ[slot] == z) {
+        if (this.slotX[slot] == x && this.slotZ[slot] == z && !this.slotStale[slot]) {
             this.slotStale[slot] = true;
-            this.flagged = true;
+            this.staleSlots[this.staleCount++] = slot;
         }
     }
 
@@ -268,101 +331,159 @@ public final class HeatField {
         return Math.floorMod(z, this.size) * this.size + Math.floorMod(x, this.size);
     }
 
-    /**
-     * Copies the cells out in the area's order, the heat spread to the cells around and the heights two further
-     */
-    private void prepare() {
-        this.version++;
-        int size = this.size;
-        int cells = size * size;
-        float[] ownHeat = this.ownHeat;
-        float[] ownSurface = this.ownSurface;
-        float[] ownBottom = this.ownBottom;
-        for (int j = 0; j < size; j++) {
-            int rowSlot = Math.floorMod(this.originZ + j, size) * size;
-            for (int i = 0; i < size; i++) {
-                int slot = rowSlot + Math.floorMod(this.originX + i, size);
-                int k = j * size + i;
-                ownHeat[k] = this.slotHeat[slot];
-                ownSurface[k] = this.slotSurface[slot];
-                ownBottom[k] = this.slotBottom[slot];
-            }
-        }
+    private boolean inArea(int x, int z) {
+        return x >= this.originX && x < this.originX + this.size && z >= this.originZ && z < this.originZ + this.size;
+    }
 
-        int hot = 0;
-        float lowest = Float.MAX_VALUE, highest = -Float.MAX_VALUE;
-        for (int j = 0; j < size; j++) {
-            for (int i = 0; i < size; i++) {
-                int k = j * size + i;
-                float h = ownHeat[k];
-                float s = ownSurface[k];
-                float b = ownBottom[k];
-                boolean own = h > 0F;
-                // The hottest neighbor's heat, a share of it, and its heights where the cell has none of its own; of
-                // two as hot, the taller column of hot air (a fall beside a pool)
-                float best = 0F;
-                float bestSurface = 0F;
-                float bestBottom = 0F;
-                for (int dj = -1; dj <= 1; dj++) {
-                    int nj = j + dj;
-                    if (nj < 0 || nj >= size)
-                        continue;
-                    for (int di = -1; di <= 1; di++) {
-                        int ni = i + di;
-                        if ((di == 0 && dj == 0) || ni < 0 || ni >= size)
-                            continue;
-                        int n = nj * size + ni;
-                        if (ownHeat[n] > best || (ownHeat[n] == best && best > 0F
-                                && ownSurface[n] - ownBottom[n] > bestSurface - bestBottom)) {
-                            best = ownHeat[n];
-                            bestSurface = ownSurface[n];
-                            bestBottom = ownBottom[n];
+    /**
+     * Works every cell out again
+     */
+    private void prepareAll() {
+        int size = this.size;
+        for (int step = 0; step < 3; step++)
+            for (int z = this.originZ; z < this.originZ + size; z++)
+                for (int x = this.originX; x < this.originX + size; x++)
+                    this.work(step, x, z, this.slot(x, z));
+        this.finish();
+    }
+
+    /**
+     * Works out again only the cells a changed column or a strip reaches: the heat spread one cell from it, the heights
+     * one and two further. Each step is done for all of them before the next, which reads it
+     */
+    private void prepareDirty() {
+        int size = this.size;
+        for (int step = 0; step < 3; step++) {
+            int reach = step + 1;
+            int mark = ++this.pass;
+            for (int n = 0; n < this.stripCount; n++) {
+                int k = n * 4;
+                int fromI = Math.max(this.strips[k] - reach, 0), toI = Math.min(this.strips[k + 1] + reach, size);
+                int fromJ = Math.max(this.strips[k + 2] - reach, 0), toJ = Math.min(this.strips[k + 3] + reach, size);
+                for (int j = fromJ; j < toJ; j++)
+                    for (int i = fromI; i < toI; i++) {
+                        int x = this.originX + i, z = this.originZ + j;
+                        int slot = this.slot(x, z);
+                        if (this.passMark[slot] != mark) {
+                            this.passMark[slot] = mark;
+                            this.work(step, x, z, slot);
                         }
                     }
-                }
-                float spread = best * SPREAD;
-                if (spread > h) {
-                    h = spread;
-                    if (!own) {
-                        s = bestSurface;
-                        b = bestBottom;
+            }
+            for (int n = 0; n < this.dirtyCount; n++) {
+                int d = this.dirty[n];
+                int cx = this.slotX[d], cz = this.slotZ[d];
+                for (int z = cz - reach; z <= cz + reach; z++)
+                    for (int x = cx - reach; x <= cx + reach; x++) {
+                        if (!this.inArea(x, z))
+                            continue;
+                        int slot = this.slot(x, z);
+                        if (this.passMark[slot] != mark) {
+                            this.passMark[slot] = mark;
+                            this.work(step, x, z, slot);
+                        }
                     }
-                }
-                this.heat[k] = h;
-                this.surface[k] = s;
-                this.bottom[k] = b;
-                this.hasSurface[k] = h > 0F;
-                if (h > 0F) {
-                    hot++;
-                    lowest = Math.min(lowest, b);
-                    highest = Math.max(highest, s);
-                }
             }
         }
-        // Heights two cells past the heat, the shader reading between a cell and the next
-        for (int pass = 0; pass < 2; pass++) {
-            System.arraycopy(this.hasSurface, 0, this.spreadSurface, 0, cells);
-            for (int j = 0; j < size; j++) {
-                for (int i = 0; i < size; i++) {
-                    int k = j * size + i;
-                    if (this.hasSurface[k])
-                        continue;
-                    int n = i > 0 && this.hasSurface[k - 1] ? k - 1
-                            : i + 1 < size && this.hasSurface[k + 1] ? k + 1
-                            : j > 0 && this.hasSurface[k - size] ? k - size
-                            : j + 1 < size && this.hasSurface[k + size] ? k + size : -1;
-                    if (n >= 0) {
-                        this.surface[k] = this.surface[n];
-                        this.bottom[k] = this.bottom[n];
-                        this.spreadSurface[k] = true;
-                    }
+        this.finish();
+    }
+
+    private void work(int step, int x, int z, int slot) {
+        if (step == 0)
+            this.spread(x, z, slot);
+        else if (step == 1)
+            this.near(x, z, slot, this.heat, this.spreadSurface, this.spreadBottom, null,
+                    this.nearHas, this.nearSurface, this.nearBottom);
+        else
+            this.near(x, z, slot, null, this.nearSurface, this.nearBottom, this.nearHas,
+                    this.hasSurface, this.surface, this.bottom);
+    }
+
+    /**
+     * A cell's heat: its own, or a share of its hottest neighbor's with that one's heights where it has none of its
+     * own; of two as hot, the taller column of hot air (a fall beside a pool)
+     */
+    private void spread(int x, int z, int slot) {
+        float h = this.slotHeat[slot];
+        float s = this.slotSurface[slot];
+        float b = this.slotBottom[slot];
+        float best = 0F, bestSurface = 0F, bestBottom = 0F;
+        for (int dz = -1; dz <= 1; dz++)
+            for (int dx = -1; dx <= 1; dx++) {
+                if ((dx == 0 && dz == 0) || !this.inArea(x + dx, z + dz))
+                    continue;
+                int n = this.slot(x + dx, z + dz);
+                float nh = this.slotHeat[n];
+                if (nh > best || (nh == best && best > 0F
+                        && this.slotSurface[n] - this.slotBottom[n] > bestSurface - bestBottom)) {
+                    best = nh;
+                    bestSurface = this.slotSurface[n];
+                    bestBottom = this.slotBottom[n];
                 }
             }
-            System.arraycopy(this.spreadSurface, 0, this.hasSurface, 0, cells);
+        float spread = best * SPREAD;
+        if (spread > h) {
+            if (h <= 0F) {
+                s = bestSurface;
+                b = bestBottom;
+            }
+            h = spread;
+        }
+        this.heat[slot] = h;
+        this.spreadSurface[slot] = s;
+        this.spreadBottom[slot] = b;
+    }
+
+    /**
+     * A cell's heights one step further from the heat: its own where it has them, else its first neighbor's that has
+     * (left, right, before, behind), as the shader reads between a cell and the next. The cells with heights before
+     * this step are those with heat ({@code fromHeat}) or, after the first step, those of the step before
+     */
+    private void near(int x, int z, int slot, float[] fromHeat, float[] fromSurface, float[] fromBottom, boolean[] fromHas,
+                      boolean[] toHas, float[] toSurface, float[] toBottom) {
+        int n = slot;
+        if (!has(slot, fromHeat, fromHas)) {
+            n = this.inArea(x - 1, z) && has(this.slot(x - 1, z), fromHeat, fromHas) ? this.slot(x - 1, z)
+                    : this.inArea(x + 1, z) && has(this.slot(x + 1, z), fromHeat, fromHas) ? this.slot(x + 1, z)
+                    : this.inArea(x, z - 1) && has(this.slot(x, z - 1), fromHeat, fromHas) ? this.slot(x, z - 1)
+                    : this.inArea(x, z + 1) && has(this.slot(x, z + 1), fromHeat, fromHas) ? this.slot(x, z + 1) : -1;
+        }
+        if (n < 0) {
+            toHas[slot] = false;
+            toSurface[slot] = fromSurface[slot];
+            toBottom[slot] = fromBottom[slot];
+        } else {
+            toHas[slot] = true;
+            toSurface[slot] = fromSurface[n];
+            toBottom[slot] = fromBottom[n];
+        }
+    }
+
+    private static boolean has(int slot, float[] fromHeat, boolean[] fromHas) {
+        return fromHeat != null ? fromHeat[slot] > 0F : fromHas[slot];
+    }
+
+    /**
+     * The totals over every cell (a plain pass, far cheaper than the steps), and the changed columns forgotten
+     */
+    private void finish() {
+        int hot = 0;
+        float lowest = Float.MAX_VALUE, highest = -Float.MAX_VALUE;
+        for (int slot = 0; slot < this.heat.length; slot++) {
+            if (this.heat[slot] > 0F) {
+                hot++;
+                lowest = Math.min(lowest, this.spreadBottom[slot]);
+                highest = Math.max(highest, this.spreadSurface[slot]);
+            }
         }
         this.hotCells = hot;
         this.lowest = hot > 0 ? lowest : 0F;
         this.highest = hot > 0 ? highest : 0F;
+        for (int n = 0; n < this.dirtyCount; n++)
+            this.isDirty[this.dirty[n]] = false;
+        this.dirtyCount = 0;
+        this.stripCount = 0;
+        this.version++;
     }
 
     private void forget() {
@@ -370,9 +491,13 @@ public final class HeatField {
         this.originZ = Integer.MIN_VALUE;
         this.band = Integer.MIN_VALUE;
         this.bandPending = false;
+        this.staleCount = 0;
+        this.dirtyCount = 0;
+        this.stripCount = 0;
         Arrays.fill(this.slotX, Integer.MIN_VALUE);
         Arrays.fill(this.slotZ, Integer.MIN_VALUE);
         Arrays.fill(this.slotStale, false);
+        Arrays.fill(this.isDirty, false);
     }
 
     /**
@@ -381,6 +506,7 @@ public final class HeatField {
     public void clear() {
         this.forget();
         Arrays.fill(this.heat, 0F);
+        Arrays.fill(this.hasSurface, false);
         this.hotCells = 0;
         this.lowest = 0F;
         this.highest = 0F;
@@ -439,15 +565,24 @@ public final class HeatField {
         return this.originZ;
     }
 
+    private int cell(int i, int j) {
+        int si = this.originSlotI + i, sj = this.originSlotJ + j;
+        if (si >= this.size)
+            si -= this.size;
+        if (sj >= this.size)
+            sj -= this.size;
+        return sj * this.size + si;
+    }
+
     public float heat(int i, int j) {
-        return this.heat[j * this.size + i];
+        return this.heat[this.cell(i, j)];
     }
 
     /**
      * The height of the surface at a cell, its own or spread from one near; meaningless where {@link #hasSurface} isn't
      */
     public float surface(int i, int j) {
-        return this.surface[j * this.size + i];
+        return this.surface[this.cell(i, j)];
     }
 
     /**
@@ -455,10 +590,10 @@ public final class HeatField {
      * {@link #hasSurface} isn't
      */
     public float bottom(int i, int j) {
-        return this.bottom[j * this.size + i];
+        return this.bottom[this.cell(i, j)];
     }
 
     public boolean hasSurface(int i, int j) {
-        return this.hasSurface[j * this.size + i];
+        return this.hasSurface[this.cell(i, j)];
     }
 }

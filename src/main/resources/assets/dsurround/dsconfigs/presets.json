@@ -21,7 +21,8 @@
 // Left out on purpose: Scary Content (a comfort choice no preset turns back on), ranges and quality (the performance
 // presets'), technical settings, and anything that needs a restart.
 // The performance presets (Low, Medium, High) set quality and ranges, and the costliest details: waterfall mist, froth
-// and rings, dynamic clouds, and the light from flame jets and fireflies. Those are also features, so a feature preset
+// and rings, dynamic clouds, the light from flame jets and fireflies, and heat haze (this line's own: a pass over the
+// screen in the Nether or near lava, as dear as Fancy ground fog). Those are also features, so a feature preset
 // applied after Low turns them back on: accepted. A test checks every path names an option and every value fits it.
 [
   {
@@ -221,7 +222,8 @@
       "waterfallOptions.enableRings": false,
       "weatherOptions.sky.enableDynamicClouds": false,
       "flameJetOptions.enableLight": false,
-      "fireflyOptions.enableLight": false
+      "fireflyOptions.enableLight": false,
+      "fogOptions.enableHeatHaze": false
     }
   },
   {
@@ -238,7 +240,8 @@
       "waterfallOptions.enableRings": true,
       "weatherOptions.sky.enableDynamicClouds": true,
       "flameJetOptions.enableLight": true,
-      "fireflyOptions.enableLight": true
+      "fireflyOptions.enableLight": true,
+      "fogOptions.enableHeatHaze": true
     }
   },
   {
@@ -255,7 +258,8 @@
       "waterfallOptions.enableRings": true,
       "weatherOptions.sky.enableDynamicClouds": true,
       "flameJetOptions.enableLight": true,
-      "fireflyOptions.enableLight": true
+      "fireflyOptions.enableLight": true,
+      "fogOptions.enableHeatHaze": true
     }
   }
 ]
