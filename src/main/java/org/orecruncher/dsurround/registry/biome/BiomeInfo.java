@@ -60,7 +60,6 @@ import com.google.common.collect.Lists;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biome.TempCategory;
 import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.common.BiomeDictionary.Type;
 import net.minecraftforge.fml.relauncher.Side;
@@ -363,9 +362,6 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 		return this.biome.getTemperature();
 	}
 
-	public TempCategory getTempCategory() {
-		return this.biome.getTempCategory();
-	}
 
 	public TemperatureRating getTemperatureRating() {
 		return TemperatureRating.fromTemp(getTemperature());

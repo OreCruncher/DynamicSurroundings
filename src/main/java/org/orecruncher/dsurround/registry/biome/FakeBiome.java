@@ -36,7 +36,6 @@ import com.google.common.collect.ImmutableSet;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biome.TempCategory;
 import net.minecraftforge.common.BiomeDictionary.Type;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -91,10 +90,6 @@ public class FakeBiome implements IBiome {
 		return getTrueBiome().getTemperature();
 	}
 
-	@Override
-	public TempCategory getTempCategory() {
-		return getTrueBiome().getTempCategory();
-	}
 
 	@Override
 	public boolean isHighHumidity() {

@@ -30,8 +30,8 @@ import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.client.handlers.scanners.BiomeScanner;
 import org.orecruncher.dsurround.client.sound.SoundEffect;
-import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.biome.BiomeInfo;
+import org.orecruncher.dsurround.registry.biome.BiomeRegistry;
 import org.orecruncher.dsurround.runtime.weather.WindService;
 import org.orecruncher.lib.collections.ObjectArray;
 
@@ -107,10 +107,10 @@ public class BiomeSoundEffectsHandler extends EffectHandlerBase {
 				getBiomeSounds(sounds);
 
 			final ObjectArray<SoundEffect> playerSounds = new ObjectArray<>();
-			RegistryManager.BIOME.PLAYER_INFO.findSoundMatches(playerSounds);
-			RegistryManager.BIOME.BATTLE_MUSIC_INFO.findSoundMatches(playerSounds);
+			BiomeRegistry.PLAYER.getBiomeData().findSoundMatches(playerSounds);
+			BiomeRegistry.BATTLE_MUSIC.getBiomeData().findSoundMatches(playerSounds);
 			if (EnvironState.inVillage())
-				RegistryManager.BIOME.VILLAGE_INFO.findSoundMatches(playerSounds);
+				BiomeRegistry.VILLAGE.getBiomeData().findSoundMatches(playerSounds);
 
 			playerSounds.forEach(fx -> {
 				final float own = fx.volumeScale();
@@ -125,7 +125,7 @@ public class BiomeSoundEffectsHandler extends EffectHandlerBase {
 					SoundEffectHandler.INSTANCE.playSoundAtPlayer(player, sound);
 			}
 
-			final SoundEffect sound = RegistryManager.BIOME.PLAYER_INFO.getSpotSound(this.RANDOM);
+			final SoundEffect sound = BiomeRegistry.PLAYER.getBiomeData().getSpotSound(this.RANDOM);
 			if (sound != null)
 				SoundEffectHandler.INSTANCE.playSoundAtPlayer(player, sound);
 		}

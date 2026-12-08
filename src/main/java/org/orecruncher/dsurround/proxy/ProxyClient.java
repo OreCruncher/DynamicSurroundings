@@ -78,7 +78,6 @@ import org.orecruncher.dsurround.client.handlers.scanners.BiomeSurvey;
 import org.orecruncher.dsurround.event.WorldEventDetector;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
 import org.orecruncher.dsurround.registry.RegistryManager;
-import org.orecruncher.dsurround.registry.RegistryDataEvent;
 import org.orecruncher.lib.ForgeUtils;
 import org.orecruncher.lib.Localization;
 import org.orecruncher.lib.chunk.ClientChunkCache;
@@ -94,7 +93,6 @@ import net.minecraftforge.client.ClientCommandHandler;
 import net.minecraftforge.client.resource.IResourceType;
 import net.minecraftforge.client.resource.ISelectiveResourceReloadListener;
 import net.minecraftforge.client.resource.VanillaResourceType;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.ModMetadata;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
@@ -263,7 +261,6 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 	public void onResourceManagerReload(@Nonnull final IResourceManager resourceManager,
 			@Nonnull final Predicate<IResourceType> resourcePredicate) {
 		if (resourcePredicate.test(VanillaResourceType.SOUNDS)) {
-			MinecraftForge.EVENT_BUS.post(new RegistryDataEvent.Resources(resourceManager));
 			// A resource pack's config files and sounds.json (titles, credits) are part of what the configs read:
 			// enabling or disabling one reads them again, as a change to the mod's own config does
 			final String packs = resourcePacks();

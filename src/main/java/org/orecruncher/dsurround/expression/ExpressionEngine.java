@@ -24,7 +24,6 @@ package org.orecruncher.dsurround.expression;
 
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -92,22 +91,6 @@ public final class ExpressionEngine implements IConditionEvaluator {
 	}
 
 	/**
-	 * Every name the conditions read, with its kind (boolean, number or string)
-	 */
-	@Nonnull
-	public Map<String, String> getVariables() {
-		return Variables.kinds();
-	}
-
-	/**
-	 * A script's value as text, as the diagnostics show it
-	 */
-	@Nonnull
-	public String eval(@Nonnull final String exp) {
-		return this.context.evalAsString(new Script(exp));
-	}
-
-	/**
 	 * A script's value as text, for a caller that evaluates it often to keep (the diagnostics overlay's lines): it is
 	 * compiled once
 	 */
@@ -169,10 +152,6 @@ public final class ExpressionEngine implements IConditionEvaluator {
 	@Nullable
 	public Object eval(@Nonnull final Script script) {
 		return this.context.eval(script).orElse(null);
-	}
-
-	public boolean check(@Nonnull final String exp) {
-		return check(new Script(exp));
 	}
 
 }

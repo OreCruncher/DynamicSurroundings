@@ -71,8 +71,8 @@ public class EnvironStateHandler extends EffectHandlerBase {
 	protected final static class EnvironStateData {
 		// State that is gathered from the various sources
 		// to avoid requery. Used during the tick.
-		public BiomeInfo playerBiome = RegistryManager.BIOME.WTF_INFO;
-		public BiomeInfo truePlayerBiome = RegistryManager.BIOME.WTF_INFO;
+		public BiomeInfo playerBiome = RegistryManager.BIOME.wtfInfo();
+		public BiomeInfo truePlayerBiome = RegistryManager.BIOME.wtfInfo();
 		public int dimensionId;
 		public String dimensionName = StringUtils.EMPTY;
 		public IDimensionInfo dimInfo = DimensionInfo.NONE;
@@ -321,9 +321,9 @@ public class EnvironStateHandler extends EffectHandlerBase {
 		data.armorStack = ItemClass.effectiveArmorStack(player);
 		data.footArmorStack = ItemClass.footArmorStack(player);
 
-		data.isUnderground = data.playerBiome == biomes.UNDERGROUND_INFO;
-		data.isInSpace = data.playerBiome == biomes.OUTERSPACE_INFO;
-		data.isInClouds = data.playerBiome == biomes.CLOUDS_INFO;
+		data.isUnderground = data.playerBiome == BiomeRegistry.UNDERGROUND.getBiomeData();
+		data.isInSpace = data.playerBiome == BiomeRegistry.OUTERSPACE.getBiomeData();
+		data.isInClouds = data.playerBiome == BiomeRegistry.CLOUDS.getBiomeData();
 
 		final int blockLight = world.getLightFor(EnumSkyBlock.BLOCK, data.playerPosition);
 		final int skyLight = world.getLightFor(EnumSkyBlock.SKY, data.playerPosition) - world.calculateSkylightSubtracted(1.0F);

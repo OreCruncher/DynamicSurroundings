@@ -76,19 +76,6 @@ public final class BiomeRegistry extends Registry {
 	public static final FakeBiome VILLAGE = new FakeBiome("Village");
 	public static final FakeBiome BATTLE_MUSIC = new FakeBiome("BattleMusic");
 
-	public BiomeInfo UNDERGROUND_INFO;
-	public BiomeInfo PLAYER_INFO;
-	public BiomeInfo UNDERRIVER_INFO;
-	public BiomeInfo UNDEROCEAN_INFO;
-	public BiomeInfo UNDERDEEPOCEAN_INFO;
-	public BiomeInfo UNDERWATER_INFO;
-
-	public BiomeInfo VILLAGE_INFO;
-	public BiomeInfo CLOUDS_INFO;
-	public BiomeInfo OUTERSPACE_INFO;
-	public BiomeInfo BATTLE_MUSIC_INFO;
-	public BiomeInfo WTF_INFO;
-
 	// This is for cases when the biome coming in doesn't make sense
 	// and should default to something to avoid crap.
 	private static final FakeBiome WTF = new WTFFakeBiome();
@@ -133,21 +120,15 @@ public final class BiomeRegistry extends Registry {
 		register(OUTERSPACE);
 		register(BATTLE_MUSIC);
 
-		this.UNDERGROUND_INFO = resolve(UNDERGROUND);
-		this.PLAYER_INFO = resolve(PLAYER);
-		this.UNDERRIVER_INFO = resolve(UNDERRIVER);
-		this.UNDEROCEAN_INFO = resolve(UNDEROCEAN);
-		this.UNDERDEEPOCEAN_INFO = resolve(UNDERDEEPOCEAN);
-
-		this.UNDERWATER_INFO = resolve(UNDERWATER);
-		this.VILLAGE_INFO = resolve(VILLAGE);
-		this.CLOUDS_INFO = resolve(CLOUDS);
-		this.OUTERSPACE_INFO = resolve(OUTERSPACE);
-		this.BATTLE_MUSIC_INFO = resolve(BATTLE_MUSIC);
-
 		// WTF is a strange animal
 		register(WTF);
-		this.WTF_INFO = resolve(WTF);
+	}
+
+	/**
+	 * What a biome that makes no sense is taken as
+	 */
+	public BiomeInfo wtfInfo() {
+		return WTF.getBiomeData();
 	}
 
 	/**
@@ -183,16 +164,6 @@ public final class BiomeRegistry extends Registry {
 		}, (c, t) -> ModBase.log().error("Skipping biome entry with conditions '" + c.conditions + "'", t));
 
 		addStormWind(infoList);
-
-		// Make sure the default PLAINS biome is set. OTG can do some squirrelly things
-		final ResourceLocation plainsLoc = new ResourceLocation("plains");
-		final Biome plains = ForgeRegistries.BIOMES.getValue(plainsLoc);
-		if (plains != null) {
-			final BiomeInfo info = BiomeUtil.getBiomeData(plains);
-			BiomeUtil.setBiomeData(Biomes.PLAINS, info);
-		} else {
-			ModBase.log().warn("Biome PLAINS cannot be found in Forge registry!");
-		}
 	}
 
 	/**
@@ -208,6 +179,16 @@ public final class BiomeRegistry extends Registry {
 	@Override
 	protected void postInit() {
 		GameMusicRule.addTo(getCombinedStream());
+
+		// Make sure the default PLAINS biome is set. OTG can do some squirrelly things (once, not once a config file)
+		final ResourceLocation plainsLoc = new ResourceLocation("plains");
+		final Biome plains = ForgeRegistries.BIOMES.getValue(plainsLoc);
+		if (plains != null) {
+			final BiomeInfo info = BiomeUtil.getBiomeData(plains);
+			BiomeUtil.setBiomeData(Biomes.PLAINS, info);
+		} else {
+			ModBase.log().warn("Biome PLAINS cannot be found in Forge registry!");
+		}
 	}
 
 	static void addStormWind(@Nonnull final List<BiomeInfo> infoList) {
@@ -278,45 +259,36 @@ public final class BiomeRegistry extends Registry {
 			info = late;
 		} catch (final RuntimeException e) {
 			ModBase.log().error("Unable to work out biome [" + biome.getRegistryName() + "]", e);
-			info = this.WTF_INFO;
+			info = wtfInfo();
 		}
 		BiomeUtil.setBiomeData(biome, info);
 		return info;
 	}
 
-	@Nullable
-	private BiomeInfo resolve(@Nonnull final IBiome biome) {
-		if (biome.isFake()) {
-			final FakeBiome fb = (FakeBiome) biome;
-			return fb.getBiomeData();
-		}
-		return null;
-	}
-
 	@Nonnull
 	public BiomeInfo getPlayerBiome(@Nonnull final EntityPlayer player, final boolean getTrue) {
-		final Biome biome = player.getEntityWorld().getBiome(new BlockPos(player.posX, 0, player.posZ));
+		final Biome biome = BiomeUtil.biomeAt(player.getEntityWorld(), new BlockPos(player.posX, 0, player.posZ));
 		BiomeInfo info = BiomeUtil.getBiomeData(biome);
 
 		if (!getTrue) {
 			if (player.isInsideOfMaterial(Material.WATER)) {
 				if (info.isRiver())
-					info = this.UNDERRIVER_INFO;
+					info = UNDERRIVER.getBiomeData();
 				else if (info.isDeepOcean())
-					info = this.UNDERDEEPOCEAN_INFO;
+					info = UNDERDEEPOCEAN.getBiomeData();
 				else if (info.isOcean())
-					info = this.UNDEROCEAN_INFO;
+					info = UNDEROCEAN.getBiomeData();
 				else
-					info = this.UNDERWATER_INFO;
+					info = UNDERWATER.getBiomeData();
 			} else {
 				final IDimensionInfo dimInfo = EnvironState.getDimensionInfo();
 				final int theY = MathStuff.floor(player.posY);
 				if ((theY + INSIDE_Y_ADJUST) <= dimInfo.getSeaLevel())
-					info = this.UNDERGROUND_INFO;
+					info = UNDERGROUND.getBiomeData();
 				else if (theY >= dimInfo.getSpaceHeight())
-					info = this.OUTERSPACE_INFO;
+					info = OUTERSPACE.getBiomeData();
 				else if (theY >= dimInfo.getCloudHeight())
-					info = this.CLOUDS_INFO;
+					info = CLOUDS.getBiomeData();
 			}
 		}
 

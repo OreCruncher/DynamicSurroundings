@@ -126,17 +126,4 @@ public abstract class Registry {
 		ModBase.log().error(String.format("Registry [%s] couldn't take %s", getName(), what), t);
 	}
 
-	/**
-	 * Called to initialize the registry in the case something wierd during
-	 * execution.
-	 */
-	public void reload() {
-		ModBase.log().info("Reloading registry [%s]...", getName());
-		preInit();
-		for (final ModConfiguration mcf : RegistryManager.DATA.get())
-			init(mcf);
-		postInit();
-		complete();
-	}
-
 }

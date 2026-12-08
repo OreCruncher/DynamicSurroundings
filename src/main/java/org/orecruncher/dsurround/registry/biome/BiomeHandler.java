@@ -22,13 +22,11 @@
  */
 package org.orecruncher.dsurround.registry.biome;
 
-import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import javax.annotation.Nonnull;
 
-import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.registry.biome.traits.BiomeEvidence;
 import org.orecruncher.dsurround.registry.biome.traits.BiomeTraits;
 
@@ -36,7 +34,6 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biome.TempCategory;
 import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.common.BiomeDictionary.Type;
 import net.minecraftforge.fml.relauncher.Side;
@@ -124,10 +121,6 @@ public class BiomeHandler implements IBiome {
 		return this.biome.getDefaultTemperature();
 	}
 
-	@Override
-	public TempCategory getTempCategory() {
-		return this.biome.getTempCategory();
-	}
 
 	@Override
 	public boolean isHighHumidity() {
@@ -139,14 +132,5 @@ public class BiomeHandler implements IBiome {
 		return this.biome.getRainfall();
 	}
 
-	@Nonnull
-	public static ResourceLocation getKey(@Nonnull final Biome biome) {
-		ResourceLocation res = biome.getRegistryName();
-		if (res == null) {
-			final String name = biome.getClass().getName() + "_" + biome.getBiomeName().replace(' ', '_').toLowerCase(Locale.ROOT);
-			res = new ResourceLocation(ModInfo.RESOURCE_ID, name);
-		}
-		return res;
-	}
 
 }

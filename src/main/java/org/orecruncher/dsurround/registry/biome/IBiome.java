@@ -33,7 +33,6 @@ import org.orecruncher.dsurround.registry.biome.traits.BiomeTraits;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biome.TempCategory;
 import net.minecraftforge.common.BiomeDictionary.Type;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -59,7 +58,6 @@ public interface IBiome {
 
 	float getTemperature();
 
-	TempCategory getTempCategory();
 
 	boolean isHighHumidity();
 

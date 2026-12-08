@@ -6,7 +6,6 @@ package org.orecruncher.dsurround.registry.biome;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biome.TempCategory;
 import net.minecraftforge.common.BiomeDictionary.Type;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -103,12 +102,6 @@ class HotBiomesTests {
         @Override
         public float getTemperature() {
             return this.temperature;
-        }
-
-        @Override
-        public TempCategory getTempCategory() {
-            return this.temperature < 0.2F ? TempCategory.COLD : this.temperature < 1.0F ? TempCategory.MEDIUM
-                    : TempCategory.WARM;
         }
 
         @Override
