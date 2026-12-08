@@ -39,7 +39,6 @@ import com.google.common.collect.ImmutableList;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextFormatting;
@@ -132,8 +131,9 @@ public final class CommandDS extends CommandBase {
 			throws CommandException {
 
 		try {
-			final EntityPlayerMP player = getCommandSenderAsPlayer(sender);
-			final World world = player.world;
+			// The sender's world: a player's, or the overworld for the server console and command blocks' own, where
+			// asking for a player threw and every subcommand failed
+			final World world = sender.getEntityWorld();
 			final IDimensionInfoEx data = (IDimensionInfoEx) CapabilityDimensionInfo.getCapability(world);
 
 			boolean showHelp = false;
@@ -245,11 +245,11 @@ public final class CommandDS extends CommandBase {
 				for (final String line : HELP)
 					sender.sendMessage(new TextComponentString(line));
 			} else if (feedback != null) {
-				player.sendMessage(feedback);
+				sender.sendMessage(feedback);
 			}
 
 		} catch (final CommandException ex) {
-			// What vanilla shows the player in red: a number out of range, no player to run it for
+			// What vanilla shows the player in red: a number out of range
 			throw ex;
 		} catch (final Exception ex) {
 			ModBase.log().error("/ds failed", ex);
