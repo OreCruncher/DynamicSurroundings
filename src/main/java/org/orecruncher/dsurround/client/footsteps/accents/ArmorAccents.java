@@ -79,7 +79,7 @@ public class ArmorAccents implements IFootstepAccentProvider {
 		final ItemStack foot;
 
 		if (EnvironState.isPlayer(entity)) {
-			armor = EnvironState.getPlayerItemStack();
+			armor = EnvironState.getPlayerArmorStack();
 			foot = EnvironState.getPlayerFootArmorStack();
 		} else {
 			armor = ItemClass.effectiveArmorStack(entity);

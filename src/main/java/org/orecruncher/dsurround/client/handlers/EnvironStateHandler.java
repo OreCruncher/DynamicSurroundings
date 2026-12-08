@@ -229,7 +229,11 @@ public class EnvironStateHandler extends EffectHandlerBase {
 			return data.isInClouds;
 		}
 
-		public static ItemStack getPlayerItemStack() {
+		/**
+		 * The player's armor that sounds as it walks: the heavier of the chest piece and the leggings
+		 * (ItemClass.effectiveArmorStack), worked out once a tick
+		 */
+		public static ItemStack getPlayerArmorStack() {
 			return data.armorStack;
 		}
 
