@@ -412,7 +412,7 @@ public final class ModOptions {
 		@Option("Allow Scary Content")
 		@DefaultValue("true")
 		@LangKey(ModOptions.PREFIX + ".scarycontent.AllowScaryContent")
-		@Comment("Enables content that is considered scary: scary sounds (wolves howling at night, a growl underground, a heartbeat when hurt), branched lightning, and the world actors that are (apparitions, when they come)")
+		@Comment("Enables content that is considered scary: scary sounds (wolves howling at night, a growl underground, a heartbeat when hurt), branched lightning, and apparitions")
 		public static boolean allowScaryContent = true;
 	}
 
@@ -1039,6 +1039,12 @@ public final class ModOptions {
 		@LangKey(ModOptions.PREFIX + ".worldactors.Wisps")
 		@Comment("Enable/disable wisps: pale lights over marshes at night, and soul-fire lights over the Nether's soul sand, that go out as you come near")
 		public static boolean enableWisps = true;
+
+		@Option("Apparitions")
+		@DefaultValue("true")
+		@LangKey(ModOptions.PREFIX + ".worldactors.Apparitions")
+		@Comment("Enable/disable apparitions: a pale, translucent figure that wanders dark forests and swamps at night, turning to watch you, and fades away as you come near. Off while scary content is off")
+		public static boolean enableApparitions = true;
 	}
 
 	@Category(CATEGORY_MUSIC_MANAGER)

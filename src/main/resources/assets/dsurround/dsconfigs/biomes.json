@@ -789,5 +789,37 @@
 				"chance": "def.NETHER_WISP_CHANCE"
 			}
 		]
+	},
+	{
+		"biomeSelector": "def.isHaunted()",
+		"_comment": "Apparitions wander dark forests at night (Scary Content), more often around Halloween (scripts.json)",
+		"actors": [
+			{
+				"actor": "dsurround:apparition",
+				"conditions": "diurnal.isNight",
+				"chance": "def.APPARITION_CHANCE * def.halloweenFactor()"
+			}
+		]
+	},
+	{
+		"biomeSelector": "SWAMP && !SPOOKY",
+		"_comment": "Now and then one wanders a swamp at night, more often around Halloween",
+		"actors": [
+			{
+				"actor": "dsurround:apparition",
+				"conditions": "diurnal.isNight",
+				"chance": "def.SWAMP_APPARITION_CHANCE * def.halloweenFactor()"
+			}
+		]
+	},
+	{
+		"biomeSelector": "NETHER",
+		"_comment": "Apparitions haunt the Nether's soul sand, at any time: the Nether has no night, so less often than a dark forest at night (the 26.x line's soul sand valleys; 1.12.2's Nether is one biome, so they start only on soul sand)",
+		"actors": [
+			{
+				"actor": "dsurround:apparition",
+				"chance": "def.NETHER_APPARITION_CHANCE * def.halloweenFactor()"
+			}
+		]
 	}
 ]

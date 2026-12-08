@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/WorldActorHandler.java @ d3c3c351
-// 26.x not taken: abc49fff87 apparitions aren't in this line yet
-// 26.x not taken: 17e35a5747 apparitions aren't in this line yet
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/WorldActorHandler.java @ d3c3c351
+
 
 package org.orecruncher.dsurround.processing;
 
@@ -17,6 +16,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.ModOptions;
@@ -26,6 +26,9 @@ import org.orecruncher.dsurround.config.ActorEntry;
 import org.orecruncher.dsurround.config.ActorKind;
 import org.orecruncher.dsurround.effects.actors.ActorPath;
 import org.orecruncher.dsurround.effects.actors.ActorSpawns;
+import org.orecruncher.dsurround.effects.actors.Apparition;
+import org.orecruncher.dsurround.effects.actors.ApparitionPath;
+import org.orecruncher.dsurround.effects.actors.ApparitionRenderer;
 import org.orecruncher.dsurround.effects.actors.Firespout;
 import org.orecruncher.dsurround.effects.actors.GroundVortex;
 import org.orecruncher.dsurround.effects.actors.IActor;
@@ -66,8 +69,7 @@ import java.util.stream.Collectors;
  * <p>
  * What each kind is (its path, sound, config switch, where its ground is and how one is made) is a row of
  * {@link #types}: a new kind is a row there and its class. The 26.x line's, on 1.12.2: its seed is
- * {@link WorldSeed}'s, its heightmap the precipitation height, a roofed dimension one without sky light. Apparitions
- * have no row yet, so they never start.
+ * {@link WorldSeed}'s, its heightmap the precipitation height, a roofed dimension one without sky light.
  */
 public class WorldActorHandler extends EffectHandlerBase {
 
@@ -78,6 +80,13 @@ public class WorldActorHandler extends EffectHandlerBase {
     // looked for near the player's height, which a far part of a valley isn't at
     static final int ROOFED_WISP_RANGE = 64;
     private static final int ROOFED_WISP_KEEP_RANGE = 80;
+    // An apparition is only met near: in a dark forest one farther off would be behind the trees, and as there are only
+    // a few at a time, it would keep a nearer one from starting. One left behind comes back when the player is near again.
+    static final int APPARITION_RANGE = 48;
+    private static final int APPARITION_KEEP_RANGE = 64;
+    // Up to three in a cell, the second and third less likely, as a share of the biome's chance; three at most at once
+    static final List<Float> APPARITION_SHARES = Collections.unmodifiableList(Arrays.asList(1F, 0.5F, 0.25F));
+    static final int APPARITION_MOST = 3;
     // How often chances are looked at, in ticks
     private static final int CHECK_TICKS = 20;
     // Where a summoned one starts, ahead of the player, in blocks
@@ -168,6 +177,13 @@ public class WorldActorHandler extends EffectHandlerBase {
         Type(int maxLifetime, PathMaker<P> path, @Nullable ResourceLocation sound, BooleanSupplier enabled,
              boolean summonsAnywhere, Placement placement, Ground ground, Maker<P> maker, int range, int keepRange,
              int roofedRange, int roofedKeepRange) {
+            this(maxLifetime, path, sound, enabled, summonsAnywhere, placement, ground, maker, range, keepRange,
+                    Collections.singletonList(1F), Integer.MAX_VALUE, roofedRange, roofedKeepRange);
+        }
+
+        Type(int maxLifetime, PathMaker<P> path, @Nullable ResourceLocation sound, BooleanSupplier enabled,
+             boolean summonsAnywhere, Placement placement, Ground ground, Maker<P> maker, int range, int keepRange,
+             List<Float> shares, int most, int roofedRange, int roofedKeepRange) {
             this.maxLifetime = maxLifetime;
             this.path = path;
             this.sound = sound;
@@ -180,8 +196,8 @@ public class WorldActorHandler extends EffectHandlerBase {
             this.keepRange = keepRange;
             this.roofedRange = roofedRange;
             this.roofedKeepRange = roofedKeepRange;
-            this.shares = Collections.singletonList(1F);
-            this.most = Integer.MAX_VALUE;
+            this.shares = shares;
+            this.most = most;
         }
 
         // How far one is started from the player in a level, and kept, in blocks
@@ -245,6 +261,16 @@ public class WorldActorHandler extends EffectHandlerBase {
                 },
                 (level, path, age, biome, sound) -> new Wisp(path, age, isRoofed(level) ? Wisp.SOUL : Wisp.MARSH),
                 RANGE, KEEP_RANGE, ROOFED_WISP_RANGE, ROOFED_WISP_KEEP_RANGE));
+        // Silent, scary content, and a few at a time: drawn by ApparitionRenderer, so not under a shader pack
+        this.types.put(ActorKind.APPARITION, new Type<>(ApparitionPath.MAX_LIFETIME, (x, z, seed, wind) -> ApparitionPath.of(x, z, seed), null,
+                () -> ModOptions.worldActorOptions.enableApparitions && ModOptions.scaryContent.allowScaryContent && ApparitionRenderer.isUsable(), true,
+                Apparition::canStart,
+                (level, x, z) -> {
+                    var ground = Apparition.ground(level, x, z);
+                    return ground == null ? heightmap(level, x, z) : ground.getY();
+                },
+                (level, path, age, biome, sound) -> Apparition.create(level, path, age),
+                APPARITION_RANGE, APPARITION_KEEP_RANGE, APPARITION_SHARES, APPARITION_MOST, APPARITION_RANGE, APPARITION_KEEP_RANGE));
 
         this.lifetimeSlots = ceilDiv(this.types.values().stream().mapToInt(t -> t.maxLifetime).max().orElse(0),
                 ActorSpawns.SLOT_TICKS);
@@ -283,10 +309,22 @@ public class WorldActorHandler extends EffectHandlerBase {
             this.counts[actor.kind().ordinal()]--;
             return true;
         });
+        this.makeRoom(clientLevel);
 
         final long time = clientLevel.getTotalWorldTime();
         if (time % CHECK_TICKS == 0)
             this.lookForNew(clientLevel, player, time);
+    }
+
+    // Apparitions don't stand in one another: two that meet are nudged apart
+    private void makeRoom(World level) {
+        if (this.count(ActorKind.APPARITION) < 2)
+            return;
+        var apparitions = new ArrayList<Apparition>(APPARITION_MOST);
+        for (var actor : this.actors)
+            if (actor instanceof Apparition)
+                apparitions.add((Apparition) actor);
+        Apparition.makeRoom(level, apparitions);
     }
 
     private void lookForNew(World level, EntityPlayer player, long time) {
@@ -427,6 +465,21 @@ public class WorldActorHandler extends EffectHandlerBase {
     // The way the wind blows on the day one starts
     private static float windHeading(long startTick) {
         return UpperWind.heading(UpperWind.dayOf(startTick));
+    }
+
+    /**
+     * Draws what isn't made of particles (apparitions), as each is at this frame
+     */
+    @SubscribeEvent
+    public void render(@Nonnull final RenderWorldLastEvent event) {
+        if (this.count(ActorKind.APPARITION) == 0)
+            return;
+        var poses = new ArrayList<Apparition.Pose>(APPARITION_MOST);
+        for (var actor : this.actors)
+            if (actor instanceof Apparition)
+                poses.add(((Apparition) actor).pose(event.getPartialTicks()));
+        var view = Minecraft.getMinecraft().getRenderManager();
+        ApparitionRenderer.draw(poses, view.viewerPosX, view.viewerPosY, view.viewerPosZ);
     }
 
     /**

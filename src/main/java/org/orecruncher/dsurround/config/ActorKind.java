@@ -15,9 +15,6 @@ import java.util.Locale;
 /**
  * The kinds of world actor: things that move through the world on their own, seen by everyone nearby, such as dust
  * devils. A biome's {@code actors} list in {@code biomes.json} names them by id ({@code dsurround:dust_devil}).
- * <p>
- * Apparitions are named so a config giving them reads cleanly, but this line doesn't have them yet: the world actor
- * handler has no type for them, so they never start.
  */
 public enum ActorKind {
     DUST_DEVIL("dust_devil"),
