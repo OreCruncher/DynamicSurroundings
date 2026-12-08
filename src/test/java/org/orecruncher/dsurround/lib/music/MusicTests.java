@@ -5,6 +5,8 @@ package org.orecruncher.dsurround.lib.music;
 
 import net.minecraft.client.audio.MusicTicker;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.SoundEvent;
+import net.minecraftforge.client.EnumHelperClient;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -42,5 +44,18 @@ public class MusicTests {
         assertEquals("music.game.calm1", NowPlayingName.translatedKey("music/game/calm1", "music.game.calm1"::equals));
         assertNull(NowPlayingName.translatedKey("music/game/calm1", key -> false));
         assertNull(NowPlayingName.translatedKey(null, key -> true));
+    }
+
+    @Test
+    void aMusicTypeAModAddsLaterHasItsMusic() {
+        // The cache was an EnumMap, sized for the types there were when it was made: a mod's type added after threw
+        // out of the music ticker, in the game's loop
+        assertNotNull(Music.of(MusicTicker.MusicType.GAME));
+        MusicTicker.MusicType added = EnumHelperClient.addMusicType("DSURROUND_TEST_LATER",
+                new SoundEvent(new ResourceLocation("test", "music.later")), 100, 200);
+        assertNotNull(added);
+        Music music = Music.of(added);
+        assertEquals(new ResourceLocation("test", "music.later"), music.location());
+        assertFalse(Music.replaces(added));
     }
 }

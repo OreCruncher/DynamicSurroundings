@@ -11,7 +11,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.orecruncher.dsurround.ModOptions;
 
 import javax.annotation.Nonnull;
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -28,7 +28,10 @@ public final class Music {
     public static final int DEFAULT_MIN_DELAY = 6000;
     public static final int DEFAULT_MAX_DELAY = 24000;
 
-    private static final Map<MusicTicker.MusicType, Music> GAME = new EnumMap<>(MusicTicker.MusicType.class);
+    // Not an EnumMap, nor a switch over the type (whose table is an array as well): mods add music types with
+    // Forge's EnumHelperClient.addMusicType, possibly once these are made, and an array sized for the types there were
+    // then threw on such a type, out of the music ticker, which runs in the game's loop
+    private static final Map<MusicTicker.MusicType, Music> GAME = new HashMap<>();
 
     private final SoundEvent sound;
     private final int minDelay;
@@ -55,15 +58,8 @@ public final class Music {
     }
 
     static boolean replaces(@Nonnull final MusicTicker.MusicType type) {
-        switch (type) {
-            case MENU:
-            case CREDITS:
-            case END_BOSS:
-            case END:
-                return true;
-            default:
-                return false;
-        }
+        return type == MusicTicker.MusicType.MENU || type == MusicTicker.MusicType.CREDITS
+                || type == MusicTicker.MusicType.END_BOSS || type == MusicTicker.MusicType.END;
     }
 
     @Nonnull
