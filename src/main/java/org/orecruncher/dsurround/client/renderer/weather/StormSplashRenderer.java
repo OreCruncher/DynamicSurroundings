@@ -239,7 +239,7 @@ public class StormSplashRenderer {
 			final int locZ = playerZ + this.RANDOM.nextInt(RANGE) - this.RANDOM.nextInt(RANGE);
 			this.pos.setPos(locX, 0, locZ);
 
-			if (RandomThings.shouldRain(world, this.pos))
+			if (RandomThings.isRainShielded(world, this.pos))
 				continue;
 
 			final BlockPos precipHeight = getPrecipitationHeight(season, RANGE / 2, this.pos);
@@ -293,7 +293,7 @@ public class StormSplashRenderer {
 			final double x = entity.posX + Math.cos(angle) * distance;
 			final double z = entity.posZ + Math.sin(angle) * distance;
 			this.pos.setPos(x, 0, z);
-			if (RandomThings.shouldRain(world, this.pos))
+			if (RandomThings.isRainShielded(world, this.pos))
 				continue;
 			final BlockPos precipHeight = getPrecipitationHeight(season, range / 2, this.pos);
 			final PrecipitationType pt = season.getPrecipitationType(precipHeight, null);

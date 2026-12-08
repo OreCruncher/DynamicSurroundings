@@ -23,6 +23,7 @@
  */
 package org.orecruncher.dsurround.client.shader;
 
+import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.lib.gfx.shaders.ShaderProgram;
 
@@ -99,7 +100,8 @@ public final class Shaders {
 		try {
 			return ShaderProgram.createProgram(name, vertex, fragment);
 		} catch (final Exception ex) {
-			ex.printStackTrace();
+			// The effects that need it then read no program, and draw their own way or not at all
+			ModBase.log().error("Shader [" + name + "] failed", ex);
 		}
 
 		return null;

@@ -129,7 +129,7 @@ public class StormRenderer {
 				c.biome[i] = null;
 				this.mutable.setPos(gridX, 0, gridZ);
 
-				if (RandomThings.shouldRain(world, this.mutable))
+				if (RandomThings.isRainShielded(world, this.mutable))
 					continue;
 
 				final BiomeInfo biome = BiomeUtil.getBiomeData(BiomeUtil.biomeAt(ClientChunkCache.instance(), this.mutable));

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/LevelColumns.java @ 46d109768d
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/LevelColumns.java @ 46d109768d
+
 // 26.x not taken: 8d3af9cfde 1.12.2's precipitation height stops at any block whose material blocks movement, so rain doesn't fall through machines as it did in 26.x
 // 26.x not taken: ab54749d00 runoff under cover isn't here (Landings)
 
@@ -56,7 +57,7 @@ public final class WorldColumns implements IColumnSource {
     @Nonnull
     public PrecipitationKind precipitation(final int x, final int y, final int z) {
         // Random Things' rain shield keeps the rain off around it
-        if (RandomThings.shouldRain(this.world, this.pos.setPos(x, 0, z)))
+        if (RandomThings.isRainShielded(this.world, this.pos.setPos(x, 0, z)))
             return PrecipitationKind.NONE;
         final BiomeInfo biome = BiomeUtil.getBiomeData(BiomeUtil.biomeAt(ClientChunkCache.instance(), this.pos));
         final PrecipitationType type = this.season.getPrecipitationType(this.pos.setPos(x, y, z), biome);

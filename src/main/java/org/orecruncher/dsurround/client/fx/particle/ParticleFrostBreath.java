@@ -32,7 +32,6 @@ import org.orecruncher.lib.random.XorShiftRandom;
 
 import net.minecraft.client.particle.ParticleCloud;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.math.Vec3d;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -48,25 +47,15 @@ public class ParticleFrostBreath extends ParticleCloud {
 
 		final Random random = XorShiftRandom.current();
 
-		final boolean isChild = entity instanceof EntityLivingBase && ((EntityLivingBase) entity).isChild();
-
-		// Generate breath particle vectoring from entities head in the direction
-		// they are looking. Need to offset out of the head block and down a little
-		// bit towards the mouth.
-		final Vec3d eyePosition = eyePosition(entity).subtract(0D, isChild ? 0.1D : 0.2D, 0D);
-		final Vec3d look = entity.getLook(1F); // Don't use the other look vector method!
-		final Vec3d origin = eyePosition.add(look.scale(isChild ? 0.25D : 0.5D));
+		final boolean isChild = Breath.isChild(entity);
+		final Vec3d origin = Breath.mouth(entity, isChild ? 0.1D : 0.2D);
 
 		setPosition(origin.x, origin.y, origin.z);
 		this.prevPosX = this.posX;
 		this.prevPosY = this.posY;
 		this.prevPosZ = this.posZ;
 
-		// Next we want to give some randomness to the breath stream so it
-		// just doesn't look like a line. This also causes it to drift to the side
-		// a little bit giving the impression of a slight breeze.
-		final Vec3d trajectory = look.rotateYaw(random.nextFloat() * 2F).rotatePitch(random.nextFloat() * 2F)
-				.normalize();
+		final Vec3d trajectory = Breath.trajectory(entity, random);
 		this.motionX = trajectory.x * 0.01D;
 		this.motionY = trajectory.y * 0.01D;
 		this.motionZ = trajectory.z * 0.01D;
@@ -78,17 +67,6 @@ public class ParticleFrostBreath extends ParticleCloud {
 
 		sizeField.set(this, this.particleScale);
 		IWindBlown.blow(this, this.world, this.posX, this.posY, this.posZ);
-	}
-
-	/*
-	 * Use some corrective lenses because the MC routine just doesn't lower the
-	 * height enough for our rendering purpose.
-	 */
-	protected Vec3d eyePosition(final Entity e) {
-		Vec3d t = e.getPositionEyes(1F);
-		if (e.isSneaking())
-			t = t.subtract(0D, 0.25D, 0D);
-		return t;
 	}
 
 	@Override

@@ -43,18 +43,16 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  * same fade. Ported from the 26.x line.
  */
 @SideOnly(Side.CLIENT)
-public final class AuroraCinematic implements IAurora {
+public final class AuroraCinematic extends AuroraBase {
 
 	/**
 	 * Percent of nights that are storms (brightest, fastest, the ribbons drawn in overhead at their height)
 	 */
 	static final int STORM_CHANCE = 10;
 
-	private final long seed;
 	private final CinematicAurora aurora;
 	private final AuroraNight night;
 	private final CinematicAuroraMotion motion = new CinematicAuroraMotion();
-	private final AuroraLifeTracker tracker;
 	// Takes over, with the same fade, if the cinematic aurora can't be drawn
 	private AuroraClassic fallback;
 
@@ -66,46 +64,14 @@ public final class AuroraCinematic implements IAurora {
 	 * With another aurora's fade, taking over from it when the style changes
 	 */
 	AuroraCinematic(final long seed, @Nonnull final AuroraLifeTracker tracker) {
-		this.seed = seed;
+		super(seed, tracker);
 		this.aurora = CinematicAurora.create(seed);
 		this.night = AuroraNight.of(seed, STORM_CHANCE);
-		this.tracker = tracker;
-	}
-
-	@Override
-	public long getSeed() {
-		return this.seed;
 	}
 
 	@Override
 	public boolean isCinematic() {
 		return true;
-	}
-
-	@Override
-	@Nonnull
-	public AuroraLifeTracker getTracker() {
-		return this.tracker;
-	}
-
-	@Override
-	public void setFading(final boolean flag) {
-		this.tracker.setFading(flag);
-	}
-
-	@Override
-	public boolean isDying() {
-		return this.tracker.isFading();
-	}
-
-	@Override
-	public void update() {
-		this.tracker.update();
-	}
-
-	@Override
-	public boolean isComplete() {
-		return !this.tracker.isAlive();
 	}
 
 	@Override

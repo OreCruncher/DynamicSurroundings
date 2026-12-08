@@ -42,14 +42,10 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public abstract class BlockEffect implements ISpecialEffect {
 
-	private int chance;
+	private final int chance;
 	protected String conditions = StringUtils.EMPTY;
 	// The conditions, compiled the first time they are checked
 	private Script script;
-
-	public BlockEffect() {
-		this(100);
-	}
 
 	protected BlockEffect(final int chance) {
 		this.chance = chance;
@@ -66,10 +62,6 @@ public abstract class BlockEffect implements ISpecialEffect {
 	@Nonnull
 	public String getConditions() {
 		return this.conditions;
-	}
-
-	public void setChance(final int chance) {
-		this.chance = chance;
 	}
 
 	public int getChance() {

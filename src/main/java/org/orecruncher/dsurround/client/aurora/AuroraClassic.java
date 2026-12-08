@@ -38,11 +38,9 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  * immediate-mode one and the shader band, which cost about 5 ms of GPU a frame at 1920x1080).
  */
 @SideOnly(Side.CLIENT)
-public final class AuroraClassic implements IAurora {
+public final class AuroraClassic extends AuroraBase {
 
-	private final long seed;
 	private final Aurora aurora;
-	private final AuroraLifeTracker tracker;
 
 	public AuroraClassic(final long seed) {
 		this(seed, new AuroraLifeTracker(AuroraUtils.AURORA_PEAK_AGE, AuroraUtils.AURORA_AGE_RATE));
@@ -53,45 +51,13 @@ public final class AuroraClassic implements IAurora {
 	 * taking over when the style changes
 	 */
 	AuroraClassic(final long seed, @Nonnull final AuroraLifeTracker tracker) {
-		this.seed = seed;
+		super(seed, tracker);
 		this.aurora = Aurora.create(seed, ModOptions.auroraOptions.classic.maxBands);
-		this.tracker = tracker;
-	}
-
-	@Override
-	public long getSeed() {
-		return this.seed;
 	}
 
 	@Override
 	public boolean isCinematic() {
 		return false;
-	}
-
-	@Override
-	@Nonnull
-	public AuroraLifeTracker getTracker() {
-		return this.tracker;
-	}
-
-	@Override
-	public void setFading(final boolean flag) {
-		this.tracker.setFading(flag);
-	}
-
-	@Override
-	public boolean isDying() {
-		return this.tracker.isFading();
-	}
-
-	@Override
-	public void update() {
-		this.tracker.update();
-	}
-
-	@Override
-	public boolean isComplete() {
-		return !this.tracker.isAlive();
 	}
 
 	@Override
