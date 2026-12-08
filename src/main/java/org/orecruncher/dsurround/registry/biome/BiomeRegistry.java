@@ -94,6 +94,8 @@ public final class BiomeRegistry extends Registry {
 	private static final FakeBiome WTF = new WTFFakeBiome();
 
 	private final Map<String, String> biomeAliases = new Object2ObjectOpenHashMap<>();
+	// The aliased biomes and what each is an alias of, worked out once every config's aliases are in
+	private Map<BiomeInfo, BiomeInfo> aliased = java.util.Collections.emptyMap();
 	private final ObjectOpenHashSet<FakeBiome> theFakes = new ObjectOpenHashSet<>();
 	// Every rule that compiled, in the order applied: for the biomes met later that weren't registered (resolve)
 	private final List<Map.Entry<BiomeConfig, BiomeMatcher>> rules = new ArrayList<>();
@@ -105,6 +107,7 @@ public final class BiomeRegistry extends Registry {
 	@Override
 	protected void preInit() {
 		this.biomeAliases.clear();
+		this.aliased = java.util.Collections.emptyMap();
 		this.theFakes.clear();
 		this.rules.clear();
 		BiomeUtil.clearBiomeData();
@@ -147,14 +150,24 @@ public final class BiomeRegistry extends Registry {
 		this.WTF_INFO = resolve(WTF);
 	}
 
+	/**
+	 * Every config's aliases, before any rule is applied: taken a config at a time, an alias reached only the rules
+	 * read after it, and the new layout's biome_aliases.json is read after its biomes.json, so none of them
+	 */
+	@Override
+	protected void beforeConfigs(@Nonnull final Iterable<ModConfiguration> configs) {
+		for (final ModConfiguration cfg : configs)
+			// A bad entry costs only itself, not the whole registry
+			RuleGuard.forEach(cfg.biomeAlias, this::registerBiomeAlias,
+					(alias, t) -> ModBase.log().error("Skipping biome alias '" + alias + "'", t));
+		this.aliased = resolveAliases(getCombinedStream());
+	}
+
 	@Override
 	protected void init(@Nonnull final ModConfiguration cfg) {
 
-		// A bad entry (a script that doesn't compile, a malformed value) costs only itself, not the whole registry
-		RuleGuard.forEach(cfg.biomeAlias, this::registerBiomeAlias,
-				(alias, t) -> ModBase.log().error("Skipping biome alias '" + alias + "'", t));
 		final List<BiomeInfo> infoList = getCombinedStream();
-		final Map<BiomeInfo, BiomeInfo> aliased = resolveAliases(infoList);
+		final Map<BiomeInfo, BiomeInfo> aliased = this.aliased;
 
 		RuleGuard.forEach(cfg.biomes, c -> {
 			final BiomeMatcher matcher = BiomeMatcher.getMatcher(c);

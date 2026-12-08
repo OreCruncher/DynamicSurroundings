@@ -56,6 +56,14 @@ public abstract class Registry {
 	}
 
 	/**
+	 * Takes what has to be known before any config is applied (the biome aliases, which apply to every config's
+	 * rules, whichever file they came from). Called once a load, after {@link #preInit()}.
+	 */
+	protected void beforeConfigs(@Nonnull final Iterable<ModConfiguration> configs) {
+		// Override where a registry needs it
+	}
+
+	/**
 	 * Configure the registry based on the data provided in the ModConfiguration
 	 * object. The registry may be called one or more times, each time with a
 	 * different configuration.
@@ -91,6 +99,11 @@ public abstract class Registry {
 	final void initialize(@Nonnull final ConfigData data) {
 		ModBase.log().info("Initializing registry [%s]", getName());
 		preInit();
+		try {
+			beforeConfigs(data);
+		} catch (final Throwable t) {
+			failed("what comes before the configs", t);
+		}
 		// A config this registry can't take costs only itself here, and a failure after costs only this registry
 		// (RegistryManager): either used to end the load, leaving the registries after it empty, or end the game
 		for (final ModConfiguration mcf : data)

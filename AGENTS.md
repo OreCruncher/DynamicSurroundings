@@ -1130,6 +1130,9 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   primitiveAcoustics, forgeMappings, footprints, acoustics, variators), `items.json`, `entities.json`,
   `biome_aliases.json`, `sound_metadata.json`, each as the old section. An acoustic takes what and how loud from its
   factory (one not defined is the sound event of that id, as in 26.x), when and how from itself (`DsConfigLoaderTests`).
+- Every config's biome aliases (`biome_aliases.json`, the old `biomeAlias`, the option) are taken before any biome
+  rule is applied (`Registry.beforeConfigs`), so an alias reaches every file's rules: taken a config at a time, the
+  new layout's aliases, read after its biome rules, reached none.
 - `ConfigModelTests` holds the shipped configs as the registries take them (`testing/ConfigModel`: each kind in
   turn, a sound by what it means, defaults filled in) in `configs/config-model.golden`, written from the old files
   before they were converted; the dsconfigs files give the same (`testing/ShippedConfigs` reads them as the game
