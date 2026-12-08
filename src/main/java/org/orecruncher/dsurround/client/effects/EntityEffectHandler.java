@@ -89,8 +89,17 @@ public class EntityEffectHandler extends EntityEffectStateBase implements IEntit
 			@Nonnull final IParticleHelper ph, @Nonnull final ISoundHelper sh) {
 		super(entity, ph, sh);
 		this.activeEffects = effects;
-		for (final EntityEffect ee : this.activeEffects)
-			ee.initialize(this);
+		// One that can't start is left out (EntityEffectFailures)
+		for (int i = 0; i < this.activeEffects.size(); i++) {
+			final EntityEffect ee = this.activeEffects.get(i);
+			try {
+				ee.initialize(this);
+			} catch (final Throwable t) {
+				EntityEffectFailures.report(ee.name(), entity, t);
+				this.activeEffects.remove(ee);
+				i--;
+			}
+		}
 	}
 
 	/**
@@ -112,7 +121,14 @@ public class EntityEffectHandler extends EntityEffectStateBase implements IEntit
 				for (int i = 0; i < this.activeEffects.size(); i++) {
 					final EntityEffect e = this.activeEffects.get(i);
 					if (this.isAlive || e.receiveLastCall())
-						e.update(entity);
+						try {
+							e.update(entity);
+						} catch (final Throwable t) {
+							// Taken off this entity (EntityEffectFailures), the rest still run
+							EntityEffectFailures.report(e.name(), entity, t);
+							this.activeEffects.remove(e);
+							i--;
+						}
 				}
 			}
 		}

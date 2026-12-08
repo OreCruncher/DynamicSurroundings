@@ -388,7 +388,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - `client/footsteps`: a `Generator` (`GeneratorQP` on four legs) per living entity within `entityEffects.entityEffectRange`
   (32), run from `FxHandler`'s `LivingUpdateEvent`, so inside the entity's own update: `EntityFootprintEffect` catches
   what it throws (a mod's block under the feet that can't answer), logs it once per entity type and turns that
-  entity's footsteps off, where it crashed the game ("Ticking entity").
+  entity's footsteps off, where it crashed the game ("Ticking entity"). Every other entity effect is guarded the
+  same way by `EntityEffectHandler` (below, Fail-safes).
 - A delayed acoustic part (`delayed`, 30 or 50 ms in `mcp.json`) goes to `SoundEffectHandler`'s queue, counted in
   ticks (`SoundPlayer.delayTicks`: rounded up, at least the next tick): it was timed in milliseconds and dropped if
   more than 1.2 times its delay late, which any late tick did, and stalled while the entity rode or slept.
@@ -1082,7 +1083,10 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   ore dictionary mappings, variators), so a bad entry costs only itself, not the rest of its file.
   In the new layout `DsConfigLoader` guards each rule's translation (a `null` list or a pitch that isn't a number
   threw out of the whole load, and every dsconfigs file was dropped).
-- All three rethrow `VirtualMachineError` (out of memory, stack overflow).
+- Entity effects (`client/effects/EntityEffectFailures`): made, started and run in the entity's own update, so a
+  factory, effect start or update that throws is passed over or taken off that entity, logged once per effect and
+  entity type (swing, breath, bow and chat effects could end the game with "Ticking entity").
+- All of them rethrow `VirtualMachineError` (out of memory, stack overflow).
 
 ## Config files (26.3's layout)
 - The shipped configs are in the 26.x line's layout: `assets/<namespace>/dsconfigs/*.json` (ours `dsurround`, each

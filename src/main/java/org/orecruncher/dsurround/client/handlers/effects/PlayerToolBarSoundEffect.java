@@ -143,7 +143,7 @@ public class PlayerToolBarSoundEffect extends EntityEffect {
 	}
 
 	public static final IEntityEffectFactoryFilter DEFAULT_FILTER = (@Nonnull final Entity e,
-			@Nonnull final EntityEffectInfo eei) -> eei.effects.contains("toolbar");
+			@Nonnull final EntityEffectInfo eei) -> e instanceof EntityPlayer && eei.effects.contains("toolbar");
 
 	public static class Factory implements IEntityEffectFactory {
 		@Nonnull
