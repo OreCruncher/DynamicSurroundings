@@ -587,7 +587,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   now (a mod taken out) are kept on saving. The mod's defaults (`SoundConfigDefaults`, Ctrl+Reset, the Changed
   filter) are `soundSettings`' `@DefaultValue`, 1.12.2's own list, not 26.3's. Done saves the config and posts
   Forge's config changed events itself (the registries reload on them), as the config screen's Done does.
-- Play goes through `MusicFader` (other sounds stopped, the music faded) with a `ConfigSoundInstance`, which plays in
+- Play goes through `MusicFader` (other sounds stopped, then held low while it plays, the mod's loops that start
+  again included, and faded back in after; the music faded) with a `ConfigSoundInstance`, which plays in
   the sound's category (metadata's, else `SoundRegistry.estimateCategory`'s guess from its id, as 26.x's), never
   Master, so the slider moves a playing sound (the category's volume set again), at the listener (paulscode pans by
   position even without attenuation: at the origin, 32 up, a preview came from that way). `I18n.format` runs text through

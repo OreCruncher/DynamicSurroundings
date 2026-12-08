@@ -462,7 +462,10 @@ public final class SoundEngine {
 		if (sound == null)
 			return 1F;
 		try {
-			final float fade = fadeMusic(sound) ? MusicFader.getMusicScaling() : 1.0F;
+			// The music under battle music or a sound played from the config screens; every other sound under the
+			// latter only
+			final float fade = fadeMusic(sound) ? MusicFader.getMusicScaling()
+					: sound instanceof ConfigSoundInstance ? 1.0F : MusicFader.getPreviewScaling();
 			// The sound's own scale (the individual sound settings) times its category volume (Footsteps, Biomes,
 			// Animals, Block Ambience), as the 26.x line's SoundVolumeEvaluator: a config sound, played from the
 			// settings screen, already carries its slider's
