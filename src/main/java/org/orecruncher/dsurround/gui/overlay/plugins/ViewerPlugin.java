@@ -160,19 +160,19 @@ public final class ViewerPlugin implements IDiagnosticPlugin {
         if (entity == null || mc.world == null)
             return;
 
-        if (entity instanceof EntityLivingBase) {
-            final ItemStack stack = ((EntityLivingBase) entity).getHeldItem(EnumHand.MAIN_HAND);
-            if (!stack.isEmpty())
-                this.processHeldItem(stack, event);
-        }
-
-        final Vec3d eyes = entity.getPositionEyes(1F);
-        final Vec3d look = entity.getLook(1F);
-        final Vec3d end = eyes.add(look.scale(RANGE));
-        final RayTraceResult blockHit = mc.world.rayTraceBlocks(eyes, end, false, false, false);
-        final RayTraceResult fluidHit = mc.world.rayTraceBlocks(eyes, end, true, false, false);
-
         try {
+            if (entity instanceof EntityLivingBase) {
+                final ItemStack stack = ((EntityLivingBase) entity).getHeldItem(EnumHand.MAIN_HAND);
+                if (!stack.isEmpty())
+                    this.processHeldItem(stack, event);
+            }
+
+            final Vec3d eyes = entity.getPositionEyes(1F);
+            final Vec3d look = entity.getLook(1F);
+            final Vec3d end = eyes.add(look.scale(RANGE));
+            final RayTraceResult blockHit = mc.world.rayTraceBlocks(eyes, end, false, false, false);
+            final RayTraceResult fluidHit = mc.world.rayTraceBlocks(eyes, end, true, false, false);
+
             if (blockHit != null && blockHit.typeOfHit == RayTraceResult.Type.BLOCK)
                 this.processBlockHitResult(mc.world, entity, blockHit, Section.BlockView, event);
 
@@ -183,7 +183,7 @@ public final class ViewerPlugin implements IDiagnosticPlugin {
             if (mc.pointedEntity != null)
                 this.processEntityHitResult(mc.pointedEntity, event);
         } catch (final Exception ex) {
-            // A mod's block or entity that can't answer what is asked of it
+            // A mod's item, block or entity that can't answer what is asked of it
             event.add(Section.Misc, "Viewer: " + ex, ColorPalette.RED);
         }
     }

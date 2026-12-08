@@ -36,9 +36,12 @@ import org.orecruncher.dsurround.registry.config.SoundType;
 import org.orecruncher.lib.math.TimerEMA;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /***
@@ -67,6 +70,9 @@ public final class DiagnosticsOverlay extends AbstractOverlay {
     // Asked before the mod's handlers and effects are, as 26.x's run at a higher priority
     private final List<IDiagnosticPlugin> firstPlugins;
     private final List<IDiagnosticPlugin> plugins;
+    // What threw collecting its lines this tick, and what has been logged
+    private final Set<String> failed = new LinkedHashSet<>();
+    private final Set<String> logged = new HashSet<>();
     private final List<Line> left = new ArrayList<>(64);
     private final List<Line> right = new ArrayList<>(64);
     private final List<Line> biomeText = new ArrayList<>(64);
@@ -212,10 +218,35 @@ public final class DiagnosticsOverlay extends AbstractOverlay {
         }
     }
 
+    /**
+     * Runs a plugin's or the event's subscribers' part, so one that throws (often over a mod's block, entity or item)
+     * costs only its own lines, said once in the log and each tick on the overlay, instead of ending the game: this
+     * runs in the client tick
+     */
+    private void guarded(String what, Runnable work) {
+        try {
+            work.run();
+        } catch (VirtualMachineError fatal) {
+            throw fatal;
+        } catch (Throwable t) {
+            this.failed.add(what);
+            if (this.logged.add(what))
+                ModBase.log().error(String.format("Diagnostics overlay: %s failed collecting its lines (logged once)", what), t);
+        }
+    }
+
+    private static String nameOf(IDiagnosticPlugin plugin) {
+        return plugin.getClass().getSimpleName();
+    }
+
     private void tickDebugDiagnostic(Minecraft client) {
+        this.failed.clear();
+
         // Perform tick on the plugins
-        this.firstPlugins.forEach(p -> p.tick(client));
-        this.plugins.forEach(p -> p.tick(client));
+        for (var p : this.firstPlugins)
+            this.guarded(nameOf(p), () -> p.tick(client));
+        for (var p : this.plugins)
+            this.guarded(nameOf(p), () -> p.tick(client));
 
         // A Forge event remembers the phase it was posted at, so a new one each time
         var event = new CollectDiagnosticsEvent();
@@ -236,9 +267,14 @@ public final class DiagnosticsOverlay extends AbstractOverlay {
         event.add(this.diagnostics);
         event.add(this.rendering);
 
-        this.firstPlugins.forEach(p -> p.onCollect(event));
-        MinecraftForge.EVENT_BUS.post(event);
-        this.plugins.forEach(p -> p.onCollect(event));
+        for (var p : this.firstPlugins)
+            this.guarded(nameOf(p), () -> p.onCollect(event));
+        // Forge's bus stops at a subscriber that throws, so those after it miss the tick too
+        this.guarded("a diagnostics event subscriber", () -> MinecraftForge.EVENT_BUS.post(event));
+        for (var p : this.plugins)
+            this.guarded(nameOf(p), () -> p.onCollect(event));
+        for (var what : this.failed)
+            event.add(CollectDiagnosticsEvent.Section.Misc, what + " failed: see the log", ColorPalette.RED);
 
         this.left.clear();
         this.right.clear();
