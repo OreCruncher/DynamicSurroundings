@@ -300,8 +300,10 @@ public final class DsConfigLoader {
                 s.musicMaxDelay = f.music.maxDelay;
                 s.musicReplace = f.music.replaceCurrentMusic;
             }
-        } else {
-            s.sound = a.factory;
+        } else if (a.factory != null) {
+            // The sound event of that id, named as the lookup above named it: as written, "rain" was looked for as
+            // dsurround:rain and played as minecraft:rain
+            s.sound = id(a.factory);
         }
         if (a.conditions != null)
             s.conditions = a.conditions;
@@ -372,7 +374,7 @@ public final class DsConfigLoader {
         for (SoundMappingConfigRule.Rule r : present(rule.rules))
             if (r.blocks == null && r.factory != null) {
                 SoundFactoryConfig f = factories.get(id(r.factory));
-                m.sound = f == null ? r.factory : f.soundEvent != null ? f.soundEvent : f.location();
+                m.sound = f == null ? id(r.factory) : f.soundEvent != null ? f.soundEvent : f.location();
                 return m;
             }
         return null;

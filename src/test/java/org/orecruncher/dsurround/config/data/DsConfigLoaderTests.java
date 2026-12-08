@@ -98,7 +98,8 @@ public class DsConfigLoaderTests {
                 .add("dsurround", "biomes.json", """
                         [ { "biomeSelector": "MOUNTAIN", "_comment": "Wind", "acoustics": [
                               { "factory": "biome.wind", "conditions": "weather.isWindy", "weight": 4 },
-                              { "factory": "dsurround:crickets", "type": "mood" } ] } ]"""));
+                              { "factory": "dsurround:crickets", "type": "mood" },
+                              { "factory": "owl" } ] } ]"""));
         assertEquals(Collections.emptyList(), this.problems);
         var biome = biomes(configs).get(0);
         assertEquals("MOUNTAIN", biome.conditions);
@@ -109,6 +110,8 @@ public class DsConfigLoaderTests {
         // A factory not defined is the sound event of that id
         assertEquals("dsurround:crickets |  | SPOT | category null, volume 1.0, pitch 1.0, weight 10, variable false, "
                 + "repeat 0+0, wind false, step false, title ", ConfigModel.sound(biome.sounds.get(1)));
+        // Named without a namespace, as the lookup names it: the mod's, not the game's
+        assertEquals("dsurround:owl", biome.sounds.get(2).sound);
     }
 
     @Test
