@@ -22,7 +22,8 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/WaterfallEffect.java @ 47af0a0588
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/WaterfallEffect.java @ 47af0a0588
+
 // 26.x not taken: a3d402e9e5 the splashes thinned by distance are here under this line's names (WaterfallSplashes.byDistance)
 
 package org.orecruncher.dsurround.client.fx.particle.system;
@@ -75,7 +76,7 @@ public class ParticleWaterSplash extends ParticleJet {
 
 	public ParticleWaterSplash(final int strength, final World world, final BlockPos loc, final double x,
 			final double y, final double z) {
-		super(0, strength, world, x, y, z, 4);
+		super(strength, world, x, y, z, 4);
 		this.location = loc.toImmutable();
 		setStrength(strength);
 	}

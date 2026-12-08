@@ -89,17 +89,6 @@ public final class ParticleCollections {
 		return mote;
 	}
 
-	@Nullable
-	public static IParticleMote addWaterSpray(@Nonnull final World world, final double x, final double y,
-			final double z, final double dX, final double dY, final double dZ) {
-		IParticleMote mote = null;
-		if (theSprays.get().canFit()) {
-			mote = new MoteWaterSpray(world, x, y, z, dX, dY, dZ);
-			theSprays.get().addParticle(mote);
-		}
-		return mote;
-	}
-
 	/**
 	 * A water spray that lives {@code lifeTimes} times as long as one normally does (a waterfall's splashes)
 	 */

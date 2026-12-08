@@ -48,7 +48,6 @@ public enum ModEnvironment {
 	GalacticraftCore("galacticraftcore"),
 	GalacticraftPlanets("galacticraftplanets"),
 	CoFHCore("cofhcore"),
-	Albedo("albedo"),
 	AmbientSounds("ambientsounds"),
 	SoundPhysics("soundphysics"),
 	BiomesOPlenty("biomesoplenty"),

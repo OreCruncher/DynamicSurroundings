@@ -36,7 +36,6 @@ import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.client.fx.particle.ParticleBase;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
-import org.orecruncher.dsurround.lib.compat.ModEnvironment;
 import org.orecruncher.lib.collections.ObjectArray;
 import org.orecruncher.lib.gfx.OpenGlState;
 
@@ -59,7 +58,7 @@ public class ParticleCollection extends ParticleBase {
 	 */
 	private static final Predicate<IParticleMote> UPDATE_REMOVE = mote -> {
 		mote.onUpdate();
-		return mote.isAlive();
+		return mote.isDead();
 	};
 
 	protected static final int MAX_PARTICLES = 4000;
@@ -88,10 +87,6 @@ public class ParticleCollection extends ParticleBase {
 		if (canFit()) {
 			this.myParticles.add(mote);
 		}
-	}
-
-	public ObjectArray<IParticleMote> getParticles() {
-		return this.myParticles;
 	}
 
 	public int size() {
@@ -162,16 +157,9 @@ public class ParticleCollection extends ParticleBase {
 		});
 	}
 
-	protected boolean enableLighting() {
-		return ModEnvironment.Albedo.isLoaded();
-	}
-
 	protected void preRender() {
 		this.glState = OpenGlState.push();
-		if (enableLighting())
-			GlStateManager.enableLighting();
-		else
-			GlStateManager.disableLighting();
+		GlStateManager.disableLighting();
 	}
 
 	/**

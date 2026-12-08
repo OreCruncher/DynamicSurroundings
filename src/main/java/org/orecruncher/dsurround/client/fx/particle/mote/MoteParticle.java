@@ -82,7 +82,7 @@ public abstract class MoteParticle implements IParticleMote {
 	}
 
 	@Override
-	public boolean isAlive() {
+	public boolean isDead() {
 		return !this.isAlive;
 	}
 
@@ -93,13 +93,13 @@ public abstract class MoteParticle implements IParticleMote {
 
 	@Override
 	public void onUpdate() {
-		if (isAlive())
+		if (isDead())
 			return;
 
 		update();
 
 		// The update() may have killed the mote
-		if (!isAlive()) {
+		if (!isDead()) {
 			setPosition(this.posX, this.posY, this.posZ);
 			updateBrightness();
 		}

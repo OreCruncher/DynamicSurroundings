@@ -65,7 +65,7 @@ public class ParticleWaterStep extends ParticleJet {
 	private boolean tracked;
 
 	public ParticleWaterStep(@Nonnull final World world, @Nonnull final BlockPos pos) {
-		super(0, 1, world, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 4);
+		super(1, world, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 4);
 		this.location = pos.toImmutable();
 	}
 

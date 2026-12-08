@@ -83,7 +83,7 @@ public class ParticleFireJet extends ParticleJet {
 	 */
 	public ParticleFireJet(final int strength, final World world, final double x, final double y, final double z,
 			final boolean isNonLiquidBlock) {
-		super(0, strength, world, x, y, z, EMIT_TICKS);
+		super(strength, world, x, y, z, EMIT_TICKS);
 		this.isLava = !isNonLiquidBlock && RANDOM.nextInt(3) == 0;
 		this.isNonLiquidBlock = isNonLiquidBlock;
 	}

@@ -47,11 +47,11 @@ public abstract class ParticleJet extends ParticleSystem {
 	protected int particleAge;
 
 	public ParticleJet(final int strength, final World world, final double x, final double y, final double z) {
-		this(0, strength, world, x, y, z, 3);
+		this(strength, world, x, y, z, 3);
 	}
 
-	public ParticleJet(final int layer, final int strength, final World world, final double x, final double y,
-			final double z, final int freq) {
+	public ParticleJet(final int strength, final World world, final double x, final double y, final double z,
+			final int freq) {
 		super(world, x, y, z);
 
 		this.jetStrength = strength;

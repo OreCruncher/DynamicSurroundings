@@ -42,7 +42,7 @@ public class ParticleFountainJet extends ParticleJet {
 
 	public ParticleFountainJet(final int strength, final World world, final double x, final double y, final double z,
 			final IBlockState block) {
-		super(1, strength, world, x, y, z, 1);
+		super(strength, world, x, y, z, 1);
 		this.block = block;
 	}
 

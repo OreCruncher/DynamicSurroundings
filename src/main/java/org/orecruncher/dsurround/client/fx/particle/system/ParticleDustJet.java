@@ -42,7 +42,7 @@ public class ParticleDustJet extends ParticleJet {
 
 	public ParticleDustJet(final int strength, final World world, final double x, final double y, final double z,
 			final IBlockState state) {
-		super(1, strength, world, x, y, z, 2);
+		super(strength, world, x, y, z, 2);
 		this.blockState = state;
 	}
 
