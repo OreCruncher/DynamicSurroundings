@@ -1202,6 +1202,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Rain intensity (`WeatherGenerator`, on the server) follows each dimension's own rain and thunder strength, not
   its `WorldInfo`: other dimensions' `DerivedWorldInfo` answers with the overworld's weather, so the Betweenlands' own
   rain was silent (no sound, splashes or ripples) while the overworld was dry, any strength while it rained (#340).
+  Its packet goes to the dimension's players when the intensities or thunder change, when a player comes in, and
+  every 5 seconds (`WeatherGenerator.RESEND_TICKS`, for the timers the client only shows): it went every tick.
 - Village detection (`EnvironmentService`, on the server) checks once a second (player tick count a multiple of 20)
   and sends `PacketEnvironment` only on a change, after a dimension change (the client resets on each connect) and
   every 10 seconds; it sent every tick. RLCraft's RLTweaker finds `EnvironmentService.tickEvent` by name and calls it

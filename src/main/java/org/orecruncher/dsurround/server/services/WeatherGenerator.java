@@ -170,13 +170,36 @@ public class WeatherGenerator {
 		postProcess();
 	}
 
+	// Ticks between updates sent while the weather holds: the rain and thunder timers count down every tick, but
+	// the client only shows them (its diagnostics), so a resend now and then keeps them close enough
+	static final int RESEND_TICKS = 100;
+
+	// What the players in the dimension were last sent, and when
+	private float sentCurrentIntensity = Float.NaN;
+	private float sentIntensity = Float.NaN;
+	private float sentThunderStrength = Float.NaN;
+	private int sentPlayers = -1;
+	private int ticksSinceSent;
+
 	protected void sendUpdate() {
-		// Send the weather update to all players in the dimension.
-		if (this.world.playerEntities.size() > 0) {
-			final PacketWeatherUpdate packet = new PacketWeatherUpdate(this.data.getId(),
-					this.data.getCurrentRainIntensity(), this.data.getRainIntensity(), worldInfo().getRainTime(),
-					this.world.getThunderStrength(1.0F), worldInfo().getThunderTime(), this.data.getThunderTimer());
-			Network.sendToDimension(this.data.getId(), packet);
-		}
+		// Sent to all players in the dimension when the weather they see changes, a player comes in, and every
+		// RESEND_TICKS: it was sent every tick, 20 packets a second to each player, as EnvironmentService once did
+		final int players = this.world.playerEntities.size();
+		final float current = this.data.getCurrentRainIntensity();
+		final float intensity = this.data.getRainIntensity();
+		final float thunder = this.world.getThunderStrength(1.0F);
+		this.ticksSinceSent++;
+		final boolean changed = current != this.sentCurrentIntensity || intensity != this.sentIntensity
+				|| thunder != this.sentThunderStrength || players > this.sentPlayers;
+		this.sentPlayers = players;
+		if (players == 0 || (!changed && this.ticksSinceSent < RESEND_TICKS))
+			return;
+		this.sentCurrentIntensity = current;
+		this.sentIntensity = intensity;
+		this.sentThunderStrength = thunder;
+		this.ticksSinceSent = 0;
+		final PacketWeatherUpdate packet = new PacketWeatherUpdate(this.data.getId(), current, intensity,
+				worldInfo().getRainTime(), thunder, worldInfo().getThunderTime(), this.data.getThunderTimer());
+		Network.sendToDimension(this.data.getId(), packet);
 	}
 }
