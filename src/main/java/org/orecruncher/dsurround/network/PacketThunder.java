@@ -76,7 +76,7 @@ public class PacketThunder implements IMessage {
 			if (Network.dropsServerPackets())
 				return null;
 			if (ctx != null) {
-				Network.postEvent(new ThunderEvent(message.dimension, message.doFlash, message.pos));
+				Network.postEvent(ctx, new ThunderEvent(message.dimension, message.doFlash, message.pos));
 			}
 			return null;
 		}

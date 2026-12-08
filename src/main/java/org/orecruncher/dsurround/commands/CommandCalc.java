@@ -26,6 +26,7 @@ package org.orecruncher.dsurround.commands;
 
 import java.util.List;
 
+import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.lib.scripting.engine.ClassicValues;
 import org.orecruncher.lib.scripting.engine.ScriptDialect;
@@ -126,7 +127,7 @@ public class CommandCalc extends CommandBase {
 			}
 
 		} catch (final Exception ex) {
-			ex.printStackTrace();
+			ModBase.log().error("/calc failed", ex);
 		}
 	}
 

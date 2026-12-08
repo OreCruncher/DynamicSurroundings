@@ -41,10 +41,9 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent.Phase;
 import net.minecraftforge.fml.relauncher.Side;
 
-public final class AtmosphereService extends Service {
+public final class AtmosphereService {
 
 	AtmosphereService() {
-		super("AtmosphereService");
 	}
 
 	@SubscribeEvent(priority = EventPriority.HIGH)

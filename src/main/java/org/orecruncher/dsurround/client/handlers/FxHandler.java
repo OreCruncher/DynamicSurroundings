@@ -50,7 +50,6 @@ import org.orecruncher.dsurround.effects.entity.WaterBobEffect;
 import org.orecruncher.dsurround.effects.entity.WaterSplashEffect;
 import org.orecruncher.dsurround.client.sound.ISoundInstance;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
-import org.orecruncher.dsurround.lib.OutOfBandTimerEMA;
 import org.orecruncher.dsurround.registry.RegistryDataEvent;
 import org.orecruncher.dsurround.registry.effect.EffectRegistry;
 import org.orecruncher.lib.gfx.ParticleHelper;
@@ -98,7 +97,7 @@ public class FxHandler extends EffectHandlerBase {
 
 	private final EventEffectLibrary eventLibrary = new EventEffectLibrary(PARTICLE_HELPER, SOUND_HELPER);
 
-	private final TimerEMA compute = new OutOfBandTimerEMA("Entity Effect Updates");
+	private final TimerEMA compute = new TimerEMA("Entity Effect Updates");
 	private long nanos;
 
 	public FxHandler() {

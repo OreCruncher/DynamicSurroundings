@@ -39,7 +39,6 @@ import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.lib.ReflectedField.ObjectField;
 import org.orecruncher.lib.collections.EmptyList;
-import org.orecruncher.lib.task.Scheduler;
 
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.entity.Entity;
@@ -57,11 +56,12 @@ import net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerLoggedOutEvent;
 import net.minecraftforge.fml.common.network.FMLNetworkEvent.ServerConnectionFromClientEvent;
 import net.minecraftforge.fml.common.network.FMLNetworkEvent.ServerDisconnectionFromClientEvent;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
+import net.minecraftforge.fml.common.network.NetworkRegistry.TargetPoint;
 import net.minecraftforge.fml.common.network.handshake.NetworkDispatcher;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
+import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
 
 @EventBusSubscriber(modid = ModInfo.MOD_ID)
 public final class Network {
@@ -129,7 +129,7 @@ public final class Network {
 							version);
 				}
 			} catch (@Nonnull final Throwable t) {
-				t.printStackTrace();
+				ModBase.log().error("Unable to check a connecting player's mods", t);
 			}
 		}
 	}
@@ -146,7 +146,7 @@ public final class Network {
 					blockList.remove(p.getPersistentID());
 				}
 			} catch (@Nonnull final Throwable t) {
-				t.printStackTrace();
+				ModBase.log().error("Unable to forget a disconnected player", t);
 			}
 		}
 	}
@@ -159,19 +159,15 @@ public final class Network {
 				blockList.remove(event.player.getPersistentID());
 			}
 		} catch (@Nonnull final Throwable t) {
-			t.printStackTrace();
+			ModBase.log().error("Unable to forget a player who logged out", t);
 		}
 	}
 
-	// Package level helper method to fire client side events based on incoming
-	// packets
-	@SideOnly(Side.CLIENT)
-	static void postEvent(@Nonnull final Event event) {
-		postEvent(Side.CLIENT, event);
-	}
-
-	private static void postEvent(@Nonnull final Side side, @Nonnull final Event event) {
-		Scheduler.schedule(side, () -> MinecraftForge.EVENT_BUS.post(event));
+	/**
+	 * Posts an event a packet brings on the thread that handles it (the client's), as the other packets run there
+	 */
+	static void postEvent(@Nonnull final MessageContext ctx, @Nonnull final Event event) {
+		ModBase.proxy().getThreadListener(ctx).addScheduledTask(() -> MinecraftForge.EVENT_BUS.post(event));
 	}
 
 	private static void sendToList(@Nonnull final List<EntityPlayerMP> players, @Nonnull final IMessage msg) {
@@ -195,7 +191,7 @@ public final class Network {
 				return strm.map(p -> (EntityPlayerMP) p).collect(Collectors.toList());
 			}
 		} catch (@Nonnull final Throwable t) {
-			t.printStackTrace();
+			ModBase.log().error("Unable to list the players to send to", t);
 			return EmptyList.empty();
 		}
 		//@formatter:on
@@ -212,7 +208,7 @@ public final class Network {
 				NETWORK.sendTo(msg, player);
 			}
 		} catch (@Nonnull final Throwable t) {
-			t.printStackTrace();
+			ModBase.log().error("Unable to send a packet to a player", t);
 		}
 	}
 
@@ -226,8 +222,7 @@ public final class Network {
 	public static void sendToDimension(final int dimensionId, @Nonnull final IMessage msg) {
 		final WorldServer world = DimensionManager.getWorld(dimensionId);
 		if (world != null) {
-			final List<EntityPlayerMP> players = generateStream(DimensionManager.getWorld(dimensionId).playerEntities,
-					null);
+			final List<EntityPlayerMP> players = generateStream(world.playerEntities, null);
 			sendToList(players, msg);
 		}
 	}
@@ -238,14 +233,14 @@ public final class Network {
 		sendToList(players, msg);
 	}
 
-	public static void sendToAllAround(@Nonnull final Locus point, @Nonnull final IMessage msg) {
+	public static void sendToAllAround(@Nonnull final TargetPoint point, @Nonnull final IMessage msg) {
 		final WorldServer world = DimensionManager.getWorld(point.dimension);
 		if (world != null) {
 			final double rSq = point.range * point.range;
 			//@formatter:off
 			final List<EntityPlayerMP> players =
 				generateStream(
-					DimensionManager.getWorld(point.dimension).playerEntities,
+					world.playerEntities,
 					p -> p.getDistanceSq(point.x, point.y, point.z) <= rSq
 				);
 			//@formatter:on

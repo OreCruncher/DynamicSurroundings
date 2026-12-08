@@ -38,7 +38,6 @@ import org.orecruncher.lib.VersionChecker;
 import org.orecruncher.lib.VersionHelper;
 import org.orecruncher.lib.logging.ModLog;
 
-import net.minecraft.client.Minecraft;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.fml.common.Mod;
@@ -60,7 +59,6 @@ import net.minecraftforge.fml.common.network.FMLNetworkEvent.ClientConnectedToSe
 import net.minecraftforge.fml.common.network.FMLNetworkEvent.ClientDisconnectionFromServerEvent;
 import net.minecraftforge.fml.common.network.NetworkCheckHandler;
 import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
 
 //@formatter:off
 @Mod(
@@ -125,11 +123,6 @@ public class ModBase {
 	
 	public static boolean isInitialized() {
 		return isInitialized;
-	}
-
-	@SideOnly(Side.CLIENT)
-	public static boolean routePacketToServer() {
-		return ModBase.isInstalledOnServer() && !Minecraft.getMinecraft().isIntegratedServerRunning();
 	}
 
 	public ModBase() {

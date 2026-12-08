@@ -42,49 +42,30 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent.Phase;
 
-public final class ServiceManager extends Service {
+/**
+ * The server's services, on Forge's event bus while the server runs: the weather, speech bubbles, the environment
+ * (village detection), and the server's stats (this class's own tick)
+ */
+public final class ServiceManager {
 
 	private static final ServiceManager INSTANCE = new ServiceManager();
 
-	private final List<Service> services = new ArrayList<>();
+	private final List<Object> services = new ArrayList<>();
 
 	private ServiceManager() {
-		super("ServiceManager");
-	}
-
-	private void addService(final Service service) {
-		this.services.add(service);
-	}
-
-	private void clearServices() {
-		this.services.clear();
-	}
-
-	private void init0() {
-		for (final Service s : this.services) {
-			s.init();
-			MinecraftForge.EVENT_BUS.register(s);
-		}
-	}
-
-	private void fini0() {
-		for (final Service s : this.services) {
-			s.fini();
-			MinecraftForge.EVENT_BUS.unregister(s);
-		}
 	}
 
 	public static void initialize() {
-		INSTANCE.addService(INSTANCE);
-		INSTANCE.addService(new AtmosphereService());
-		INSTANCE.addService(new SpeechBubbleService());
-		INSTANCE.addService(new EnvironmentService());
-		INSTANCE.init0();
+		INSTANCE.services.add(INSTANCE);
+		INSTANCE.services.add(new AtmosphereService());
+		INSTANCE.services.add(new SpeechBubbleService());
+		INSTANCE.services.add(new EnvironmentService());
+		INSTANCE.services.forEach(MinecraftForge.EVENT_BUS::register);
 	}
 
 	public static void deinitialize() {
-		INSTANCE.fini0();
-		INSTANCE.clearServices();
+		INSTANCE.services.forEach(MinecraftForge.EVENT_BUS::unregister);
+		INSTANCE.services.clear();
 	}
 
 	private long tpsCount = 0;

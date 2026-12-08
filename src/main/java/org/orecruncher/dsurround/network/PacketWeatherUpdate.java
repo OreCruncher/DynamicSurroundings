@@ -92,7 +92,7 @@ public final class PacketWeatherUpdate implements IMessage {
 			if (Network.dropsServerPackets())
 				return null;
 			if (ctx != null) {
-				Network.postEvent(new WeatherUpdateEvent(message.dimension, message.intensity, message.maxIntensity,
+				Network.postEvent(ctx, new WeatherUpdateEvent(message.dimension, message.intensity, message.maxIntensity,
 						message.nextRainChange, message.thunderStrength, message.thunderChange, message.thunderEvent));
 			}
 			return null;

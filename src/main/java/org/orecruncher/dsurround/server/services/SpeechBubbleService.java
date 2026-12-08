@@ -27,25 +27,27 @@ package org.orecruncher.dsurround.server.services;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModOptions;
-import org.orecruncher.dsurround.network.Locus;
 import org.orecruncher.dsurround.network.Network;
 import org.orecruncher.dsurround.network.PacketSpeechBubble;
 
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraftforge.event.ServerChatEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.network.NetworkRegistry.TargetPoint;
 
-public final class SpeechBubbleService extends Service {
+public final class SpeechBubbleService {
 
 	SpeechBubbleService() {
-		super("SpeechBubbleService");
 	}
 
 	// Received when the server is processing a regular chat
 	// message - not a command, etc.
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public void onChatMessageEvent(@Nonnull final ServerChatEvent event) {
-		final Locus point = new Locus(event.getPlayer(), ModOptions.speechBubbles.speechBubbleRange);
+		final EntityPlayerMP player = event.getPlayer();
+		final TargetPoint point = new TargetPoint(player.dimension, player.posX, player.posY, player.posZ,
+				ModOptions.speechBubbles.speechBubbleRange);
 		final PacketSpeechBubble packet = new PacketSpeechBubble(event.getPlayer(), event.getMessage());
 		Network.sendToAllAround(point, packet);
 	}
