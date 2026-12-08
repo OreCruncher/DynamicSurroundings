@@ -59,6 +59,9 @@ public final class MusicFader {
 	private static float previewScale = 1.0F;
 
 	private static ConfigSoundInstance playingConfigSound;
+	// Ticks since it was played: the SoundManager gives a new sound's source 20 to start before taking it as done
+	private static int configSoundTicks;
+	private static final int SOURCE_START_TICKS = 20;
 
 	public static float getMusicScaling() {
 		return currentScale;
@@ -82,7 +85,11 @@ public final class MusicFader {
 		final float oldPreview = previewScale;
 
 		if (playingConfigSound != null) {
-			if (playingConfigSound.isDonePlaying())
+			// Asked of the sound system too: while the game is paused under the screen, the SoundManager never
+			// notices the sound has finished, and the Play button stayed on Stop
+			configSoundTicks++;
+			if (playingConfigSound.isDonePlaying() || (configSoundTicks > SOURCE_START_TICKS
+					&& SoundEngine.instance().hasFinished(playingConfigSound)))
 				stopConfigSound(playingConfigSound);
 		}
 
@@ -130,6 +137,7 @@ public final class MusicFader {
 			currentScale = MIN_VOLUME_SCALE;
 			previewScale = MIN_VOLUME_SCALE;
 			playingConfigSound = sound;
+			configSoundTicks = 0;
 			SoundEngine.instance().playSound(sound);
 		}
 	}

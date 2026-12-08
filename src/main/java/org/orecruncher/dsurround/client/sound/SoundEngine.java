@@ -197,6 +197,20 @@ public final class SoundEngine {
 	}
 
 	/**
+	 * Whether a sound the SoundManager holds as playing has in fact finished: it notices only in its update, which
+	 * the game skips while paused (a config screen over a single player world), so until then the sound stays in its
+	 * playing list. Its source may not have started yet just after it was played (the sound system starts it on its
+	 * own thread): ask a moment after.
+	 */
+	public boolean hasFinished(@Nonnull final ISoundInstance sound) {
+		if (sound.getState() != SoundState.PLAYING)
+			return false;
+		final String id = getPlayingSoundsInv().get(playing(sound));
+		final SoundSystem sndSystem = getSoundSystem();
+		return id != null && sndSystem != null && !sndSystem.playing(id);
+	}
+
+	/**
 	 * Stops the specified sound if it is playing.
 	 *
 	 * @param sound The sound to stop
