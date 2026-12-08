@@ -43,7 +43,6 @@ import com.google.common.collect.ImmutableList;
 
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.client.particle.Particle;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.math.BlockPos;
@@ -76,32 +75,23 @@ public class BreathEffect extends EntityEffect {
 		if (!ModOptions.entityEffects.enableBreathEffect)
 			return;
 
-		if (isBreathVisible(subject)) {
-			// Kept a long and wrapped with floorMod: past 2^31 ticks an int went negative, and
-			// frost breath showed every tick
-			final long c = getState().getWorldTime() + this.seed;
-			final IBlockState state = getHeadBlock(subject);
-			if (showWaterBubbles(state)) {
-				final int air = subject.getAir();
-				if (air > 0) {
-					final long interval = Math.floorMod(c, 3L);
-					if (interval == 0) {
-						final Particle particle = new ParticleBubbleBreath(subject);
-						getState().addParticle(particle);
-					}
-				} else if (air == 0) {
-					// Need to generate a bunch of bubbles due to drowning
-					for (int i = 0; i < 8; i++) {
-						final Particle particle = new ParticleBubbleBreath(subject, true);
-						getState().addParticle(particle);
-					}
-				}
-			} else {
-				final long interval = Math.floorMod(c / 10, 8L);
-				if (interval < 3 && showFrostBreath(subject, state)) {
-					getState().addParticle(new ParticleFrostBreath(subject));
-				}
+		// Kept a long and wrapped with floorMod: past 2^31 ticks an int went negative, and frost breath showed every
+		// tick. Whether the breath can be seen, a ray trace, is asked last, only when there is breath to show: it
+		// was asked of every entity every tick first
+		final long c = getState().getWorldTime() + this.seed;
+		final IBlockState state = getHeadBlock(subject);
+		if (showWaterBubbles(state)) {
+			final int air = subject.getAir();
+			if (air > 0) {
+				if (Math.floorMod(c, 3L) == 0 && isBreathVisible(subject))
+					getState().addParticle(new ParticleBubbleBreath(subject));
+			} else if (air == 0 && isBreathVisible(subject)) {
+				// Need to generate a bunch of bubbles due to drowning
+				for (int i = 0; i < 8; i++)
+					getState().addParticle(new ParticleBubbleBreath(subject, true));
 			}
+		} else if (Math.floorMod(c / 10, 8L) < 3 && showFrostBreath(subject, state) && isBreathVisible(subject)) {
+			getState().addParticle(new ParticleFrostBreath(subject));
 		}
 	}
 

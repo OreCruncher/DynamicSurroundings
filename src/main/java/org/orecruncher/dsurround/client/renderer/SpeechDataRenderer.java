@@ -196,7 +196,9 @@ public class SpeechDataRenderer {
 		final ObjectArray<Entity> entities = WorldUtils.gatherEntitiesInView(player, range, partialTicks);
 		for (final Entity e : entities) {
 			final ISpeechData data = CapabilitySpeechData.getCapability(e);
-			if (data != null && canBeSeen(player, e)) {
+			// Something to say before whether it can be seen, a ray trace: asked of every entity in view first
+			final RenderContext ctx = data == null ? null : data.getRenderContext();
+			if (ctx != null && ctx.numberOfMessages > 0 && canBeSeen(player, e)) {
 				doRender(e, data, partialTicks);
 			}
 		}
