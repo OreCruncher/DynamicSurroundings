@@ -59,6 +59,10 @@ public class PacketSpeechBubble implements IMessage {
 
 	@Override
 	public void fromBytes(@Nonnull final ByteBuf buf) {
+		if (Network.dropsServerPackets()) {
+			buf.skipBytes(buf.readableBytes());
+			return;
+		}
 		this.entityId = buf.readInt();
 		this.message = ByteBufUtils.readUTF8String(buf);
 	}
@@ -73,6 +77,8 @@ public class PacketSpeechBubble implements IMessage {
 		@Override
 		@Nullable
 		public IMessage onMessage(@Nonnull final PacketSpeechBubble message, @Nullable final MessageContext ctx) {
+			if (Network.dropsServerPackets())
+				return null;
 			if (ctx != null && ModOptions.speechBubbles.enableSpeechBubbles) {
 				ModBase.proxy().getThreadListener(ctx).addScheduledTask(() -> {
 					final World world = EnvironState.getWorld();

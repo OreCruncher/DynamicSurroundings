@@ -32,6 +32,7 @@ import javax.annotation.Nonnull;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.orecruncher.dsurround.config.LegacySoundLevels;
+import org.orecruncher.dsurround.network.Network;
 import org.orecruncher.dsurround.proxy.IProxy;
 import org.orecruncher.lib.VersionChecker;
 import org.orecruncher.lib.VersionHelper;
@@ -195,11 +196,15 @@ public class ModBase {
 
 		if (side == Side.SERVER) {
 			installedOnServer = !StringUtils.isEmpty(modVersion);
+			Network.dropServerPackets(false);
 			if (installedOnServer) {
 				log().info("%s version %s is installed on the server", ModInfo.MOD_NAME, modVersion);
 				if (VersionHelper.compareVersions(modVersion, SERVER_VERSION) < 0) {
-					log().info("For the best experience the server should be running at least version %s",
-							SERVER_VERSION);
+					// Its messages are numbered differently: taken as a server without the mod, its packets dropped
+					installedOnServer = false;
+					Network.dropServerPackets(true);
+					log().warn("The server's %s is older than %s, whose messages this version can't read; it is "
+							+ "played as a server without the mod", ModInfo.MOD_NAME, SERVER_VERSION);
 				}
 			}
 		}
@@ -224,6 +229,7 @@ public class ModBase {
 	public void clientDisconnect(@Nonnull final ClientDisconnectionFromServerEvent event) {
 		proxy.clientDisconnect(event);
 		installedOnServer = false;
+		Network.dropServerPackets(false);
 	}
 
 	@SubscribeEvent

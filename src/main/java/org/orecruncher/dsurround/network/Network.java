@@ -74,6 +74,20 @@ public final class Network {
 	private static final ObjectOpenHashSet<UUID> blockList = new ObjectOpenHashSet<>();
 	private static final SimpleNetworkWrapper NETWORK = NetworkRegistry.INSTANCE.newSimpleChannel(ModInfo.MOD_ID);
 
+	// A server running a version from before 3.5, whose messages had other discriminators (PacketHealthChange,
+	// PacketEntityEmote, PacketDisplayFootprint...): each would be decoded as whatever ours has that number, a
+	// speech bubble out of id 2 and so on. Their bytes are skipped instead, and the server taken as not having the
+	// mod. Set as the server's mod list is checked, which comes before its packets.
+	private static volatile boolean dropServerPackets;
+
+	public static void dropServerPackets(final boolean flag) {
+		dropServerPackets = flag;
+	}
+
+	static boolean dropsServerPackets() {
+		return dropServerPackets;
+	}
+
 	public static void initialize() {
 
 		int discriminator = 0;

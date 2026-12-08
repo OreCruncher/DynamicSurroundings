@@ -64,6 +64,10 @@ public class PacketServerData implements IMessage {
 
 	@Override
 	public void fromBytes(@Nonnull final ByteBuf buf) {
+		if (Network.dropsServerPackets()) {
+			buf.skipBytes(buf.readableBytes());
+			return;
+		}
 		this.meanTickTime = buf.readDouble();
 		int len = buf.readInt();
 		this.tMap = new Int2DoubleOpenHashMap(len);
@@ -101,6 +105,8 @@ public class PacketServerData implements IMessage {
 		@Override
 		@Nullable
 		public IMessage onMessage(@Nonnull final PacketServerData message, @Nullable final MessageContext ctx) {
+			if (Network.dropsServerPackets())
+				return null;
 			if (ctx != null) {
 				ModBase.proxy().getThreadListener(ctx).addScheduledTask(() -> {
 					final ArrayList<String> data = new ArrayList<>();
