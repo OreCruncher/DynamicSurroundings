@@ -32,6 +32,7 @@ import java.util.function.BiConsumer;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.processing.BoatRingHandler;
+import org.orecruncher.dsurround.processing.RecordDuckingHandler;
 import org.orecruncher.dsurround.processing.CloudHandler;
 import org.orecruncher.dsurround.processing.GroundFogHandler;
 import org.orecruncher.dsurround.processing.HaloHandler;
@@ -97,6 +98,7 @@ public class EffectManager {
 		register(new FogHandler());
 		register(new ParticleSystemHandler());
 		register(new BiomeSoundEffectsHandler());
+		register(new RecordDuckingHandler());
 		register(new AuroraEffectHandler());
 		register(new WeatherHandler());
 

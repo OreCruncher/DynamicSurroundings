@@ -494,8 +494,21 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   under the stepping entity's own category (Players, Hostile, Friendly Creatures), as the game's do.
 - Sliders on the game's Music & Sounds screen (`CategoryVolumeSlider`, from `MixinGuiScreenOptionsSounds`): after the
   game's, gold, "OFF" at 0, the option's tooltip, saved when let go; the rows 22 high instead of 24 and the subtitles
-  button moved into the slot after them, so the screen ends above Done. 26.3's record ducking slider isn't here (no
-  record ducking in this line). `VolumeCategoriesTests` holds every shipped biome and block sound to a group.
+  button moved into the slot after them, then Volume Under Records (below), Done moved down a row below them.
+  `VolumeCategoriesTests` holds every shipped biome and block sound to a group.
+
+## Record ducking
+- From the 26.x line's (`soundOptions.recordDucking`, 30; 100 is off): while a jukebox plays a record nearby, the
+  Biomes and Animals groups and the mod's weather sounds (its own, and the game's rain while the mod plays the rain:
+  not with Weather2) fall to that volume, music to its square (30 leaves 9%); whole within 8 blocks, none at 64, less
+  as the Records slider turns records down; in over a second, out over three (`client/sound/RecordDucking`, tested;
+  a factor in `SoundEngine.getVolumeScale`). `processing/RecordDuckingHandler` finds the nearest record still playing
+  in `RenderGlobal.mapSoundPositions` (by reflection; a record is playing while the sound manager holds it,
+  `SoundEngine.isPlaying`, not the game's `isSoundPlaying`) and, while the ducking moves, sets every category's volume
+  but Master's and Records' again, as the game works a playing sound's volume out again only for ticking sounds and
+  the mod's loops don't tick. A ducked gain never goes below 0.001 (`MIN_GAIN`, as `MusicFader`'s): the sound manager
+  stops a playing sound whose volume comes out 0. Its slider is on Music & Sounds with the category volumes. The bench
+  can't start a record (only a player putting a disc in a jukebox does), so 26.3's `record-ducking.json` isn't here.
 
 ## Presets
 - From the 26.x line's: rows of buttons at the top of the config screen (`client/gui/PresetButtonsEntry`, one row a

@@ -42,6 +42,7 @@ import org.lwjgl.openal.ALC11;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.ModOptions.Trace;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.registry.RegistryManager;
@@ -185,6 +186,14 @@ public final class SoundEngine {
 	 */
 	public boolean isSoundPlaying(@Nonnull final ISoundInstance sound) {
 		return sound.getState().isActive();
+	}
+
+	/**
+	 * Whether the sound manager has this sound playing or waiting to: any sound, the game's own too (a record). Not
+	 * the game's isSoundPlaying, which can say no for a streamed sound still playing (see clientTick).
+	 */
+	public boolean isPlaying(@Nonnull final ISound sound) {
+		return getPlayingSoundsInv().containsKey(sound) || getDelayedSounds().containsKey(sound);
 	}
 
 	/**
@@ -458,7 +467,11 @@ public final class SoundEngine {
 			// Animals, Block Ambience), as the 26.x line's SoundVolumeEvaluator: a config sound, played from the
 			// settings screen, already carries its slider's
 			final float category = sound instanceof ConfigSoundInstance ? 1F : VolumeCategories.scale(sound);
-			return RegistryManager.SOUND.getVolumeScale(sound) * category * fade;
+			// And, while a record plays nearby, the ducking (RecordDucking)
+			final float ducking = sound instanceof ConfigSoundInstance ? 1F
+					: RecordDucking.scale(sound, sound.getCategory(), !FeatureConflict.WEATHER_RENDERER.isBlocked(),
+							ModOptions.soundOptions.recordDucking);
+			return RegistryManager.SOUND.getVolumeScale(sound) * category * ducking * fade;
 		} catch (final Throwable ignore) {
 		}
 		return 1F;

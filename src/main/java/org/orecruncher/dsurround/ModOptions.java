@@ -361,6 +361,13 @@ public final class ModOptions {
 			};
 		//@formatter:on
 
+		@Option("Volume Under Records")
+		@DefaultValue("30")
+		@LangKey(LANG_SOUND + ".RecordDucking")
+		@RangeInt(min = 0, max = 100)
+		@Comment("While a jukebox plays a record nearby, the mod's biome ambience, animal calls and weather sounds play at this volume, in percent, and music lower still (its square: 30 leaves music at 9). Whole within 8 blocks of the record, easing to none at 64, and less as the game's Jukebox/Note Blocks slider turns records down. 100 turns it off. Also on the game's Music & Sounds screen")
+		public static int recordDucking = 30;
+
 		// As the 26.x line's Configuration.CategoryVolumes: groups of sounds the game's own sliders don't set apart
 		@Category("categoryvolumes")
 		@LangKey(ModOptions.PREFIX + ".sound.categoryvolumes")
