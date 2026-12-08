@@ -22,10 +22,12 @@ public class PeakTimerEMA {
     private final String name;
     private final double factor;
     private final LongSupplier clock;
-    private double ema = Double.NaN;
-    private long windowStart = Long.MIN_VALUE;
-    private double windowPeak;
-    private double previousPeak;
+    // Written by update (the render thread) only; read from others too (a recording's), so volatile: a 64-bit value
+    // can be read half written otherwise
+    private volatile double ema = Double.NaN;
+    private volatile long windowStart = Long.MIN_VALUE;
+    private volatile double windowPeak;
+    private volatile double previousPeak;
 
     public PeakTimerEMA(@Nonnull final String name) {
         this(name, 100, System::nanoTime);
@@ -62,11 +64,25 @@ public class PeakTimerEMA {
     }
 
     /**
-     * The largest sample of the last second or two, in milliseconds; 0 if there were none
+     * The largest sample of the last second or two, in milliseconds; 0 if there were none. Reads only: asked from
+     * another thread (a recording's), moving the window on here raced update's
      */
     public double getPeakMSecs() {
-        roll();
-        return Math.max(this.windowPeak, this.previousPeak) / 1_000_000D;
+        final long start = this.windowStart;
+        if (start == Long.MIN_VALUE)
+            return 0D;
+        final double window = this.windowPeak;
+        final double previous = this.previousPeak;
+        // What rolling the window on now would leave
+        final long elapsed = this.clock.getAsLong() - start;
+        final double peak;
+        if (elapsed < PEAK_WINDOW_NANOS)
+            peak = Math.max(window, previous);
+        else if (elapsed < 2 * PEAK_WINDOW_NANOS)
+            peak = window;
+        else
+            peak = 0D;
+        return peak / 1_000_000D;
     }
 
     /**

@@ -52,7 +52,7 @@ public final class RenderTimerEvent extends Event {
 
     /**
      * An event for each render timer that has measured in the last second. The timers are written on the render
-     * thread and read here; a value a frame out of date makes no difference
+     * thread and read here, only read (a value a frame out of date makes no difference)
      */
     static void writeAll() {
         for (final RenderTimer timer : RenderTimers.all()) {

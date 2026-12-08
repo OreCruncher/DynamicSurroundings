@@ -39,7 +39,8 @@ public final class RenderTimer {
     // How many of what it draws there were a frame, averaged as the times are (NaN before any); only for timers given
     // a count
     private final double countFactor = 2D / (100 + 1);
-    private double count = Double.NaN;
+    // Read from a recording's thread too: volatile, as a 64-bit value can be read half written otherwise
+    private volatile double count = Double.NaN;
 
     // A start and an end query for each frame, in that order; null until made
     private int[] queries;
@@ -49,7 +50,7 @@ public final class RenderTimer {
     // When the CPU started, by System.nanoTime; 0 if not measuring
     private long cpuStart;
     // When it last measured, by System.nanoTime; 0 if it never has
-    private long lastMeasured;
+    private volatile long lastMeasured;
     // Not known until there is a context: null, then whether queries could be made
     private Boolean supported;
 
