@@ -1112,7 +1112,7 @@ public final class ModOptions {
 		@Option("Visibility Range")
 		@DefaultValue("16")
 		@LangKey(LANG_SPEECH + ".Range")
-		@RangeInt(min = 16, max = 32)
+		@RangeFloat(min = 16.0F, max = 32.0F)
 		@Comment("Range at which a SpeechBubble is visible (filtering occurs server side)")
 		public static float speechBubbleRange = 16;
 
