@@ -27,7 +27,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   sphere scanner's jobs visit each block once). Minecraft's classes are on the class path, but nothing is bootstrapped;
   `Bootstrap.register()` in a test class's static block works where one needs the vanilla registries (biomes).
 - `ShippedConfigTests` checks the shipped configs (`dsurround/data/*.json`, the profiles) as the game reads them:
-  strict JSON, the same after `ConfigData`'s line squeeze (a `//` comment swallows the rest of a file), no key the
+  each entry read, no key the
   config classes lack (Gson drops those silently; `_`-prefixed keys are comments), every biome rule and
   sound/effect condition compiling, and the sounds, effects, sound types, categories and footstep events named
   existing; each check also has a test that it catches a planted mistake. It found `reliquia.json`'s block
@@ -1092,7 +1092,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - The profiles (options that switch on a set of rules: `profiles/_index.json`) are folders of new-layout files
   (`profiles/<name>/biomes.json`...), converted with `--flat`; `Profiles.configs` reads an enabled one's as
   DsConfigLoader reads a namespace's, and `ConfigData` puts them where the profiles always came (after resource packs'
-  old files, before the external ones) as JSON (`ProfilesTests`: the same through that).
+  old files, before the external ones), the objects themselves (written out as JSON and read back before, their
+  world actors and factories, transient, were lost).
 - A color (`fogColor`, `dustColor`) is "r,g,b" or the 26.x line's "#RRGGBB" (`BiomeColorTests`).
 - `lib/resources/ConfigFiles` finds a config file's copies as the 26.x line does: `assets/<namespace>/dsconfigs/
   <file>` in jars and resource packs (ours first, then alphabetically, each from the lowest pack; an uninstalled mod's
@@ -1106,7 +1107,10 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   biome rules' engine (`BiomeMatcher.defineScripts`), the conditions' into the conditions' (`ExpressionEngine`).
 - The other files are read by `config/data/DsConfigLoader` into the configs the registries already take
   (`ModConfiguration`), ahead of the old layout's (`ConfigData`: the new first, then `data/<modid>.json`,
-  `configure.json`, the profiles and `externalScriptFiles`, still read as before):
+  `configure.json`, the profiles and `externalScriptFiles`; each old layout file read on its own as UTF-8 lenient
+  JSON, `ConfigDataTests`: they were squeezed into one gzip stream without line breaks, where a `//` comment
+  swallowed the rest and every registry failed, and read in the platform's charset, and dropped past 128K; an
+  external file's path is taken from the config folder, where only its name was kept):
   `sound_factories.json` (a sound and how it plays, by location; a later one replaces), `biomes.json` (26.x's rule:
   `biomeSelector`, `_comment`, `priority`, `clearSounds`, fog and ground fog, 1.12.2's `precipitation`, `dust`,
   `dustColor`, `aurora`, `fog` and `spotSoundChance`, and `acoustics` naming factories, types `loop`, `mood`,

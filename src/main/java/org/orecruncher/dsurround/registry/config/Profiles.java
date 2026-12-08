@@ -51,7 +51,9 @@ public class Profiles {
 		final String index = PROFILE_PATH + "_index.json";
 		try {
 			profiles = JsonUtils.loadFromJar(Profiles.class, index);
-		} catch (@Nonnull final Throwable ignore) {
+		} catch (@Nonnull final Throwable t) {
+			// Without the index there are no profile options and none of their rules
+			ModBase.log().error("Unable to read the profiles' index " + index, t);
 		}
 	}
 
@@ -64,16 +66,17 @@ public class Profiles {
 			profiles.entries.forEach(ProfileEntry::isEnabled);
 	}
 
-	// Gets a list of all the InputStreams for the enabled
-	// Json configurations.
-	public static List<ProfileScript> getProfileStreams() {
-		final List<ProfileScript> scripts = new java.util.ArrayList<>();
+	// The enabled profiles' configs, each named after its profile
+	public static List<ModConfiguration> getProfileConfigs() {
+		final List<ModConfiguration> result = new java.util.ArrayList<>();
 		if (profiles != null)
 			for (final ProfileEntry entry : profiles.entries)
 				if (entry.isEnabled())
-					for (final ModConfiguration config : configs(entry.profileName))
-						scripts.add(new ProfileScript(entry.profileName + " " + config.source, config));
-		return scripts;
+					for (final ModConfiguration config : configs(entry.profileName)) {
+						config.source = entry.profileName + " " + config.source;
+						result.add(config);
+					}
+		return result;
 	}
 
 	/**
@@ -163,20 +166,6 @@ public class Profiles {
 			return prop.getBoolean();
 		}
 
-		// Gets a stream to Json file within the JAR.
-
-	}
-
-	public static class ProfileScript {
-		public final String packName;
-		public final InputStream stream;
-
-		public ProfileScript(@Nonnull final String packName, @Nonnull final ModConfiguration config) {
-			this.packName = packName;
-			// As the JSON of an old layout's file, for ConfigData's stream, where the profiles come in their place
-			this.stream = new java.io.ByteArrayInputStream(
-					new com.google.gson.Gson().toJson(config).getBytes(java.nio.charset.StandardCharsets.UTF_8));
-		}
 	}
 
 }
