@@ -9,7 +9,7 @@
 // Presets add up: each sets only the options it lists, so Vanilla+ then RPG gives RPG feedback in an otherwise plain
 // world. The options fall into four themes, a preset to turn each on:
 //   Combat & RPG (RPG): pop-offs, crit words, swing and jump sounds, footprints, projectile trails
-//   Weather & sky (Atmosphere): particle rain and snow, window streaks and frost, ground fog, clouds, branched
+//   Weather & sky (Atmosphere): particle rain and snow, window streaks and frost, ground fog, heat haze, clouds, branched
 //     lightning, fog, auroras, rainbows and halos, world actors, wind on particles, rain ripples, thunder and rain on surfaces
 //   World details (World): steam, bubble, dust and fountain jets, flame jets, waterfalls, fireflies, breath, water rings
 //   Sound polish: ambience, remapped sounds, footstep accents, rain on surfaces
@@ -42,6 +42,7 @@
       "weatherOptions.precipitation.enableWindowStreaks": false,
       "weatherOptions.enableWindowFrost": false,
       "fogOptions.enableGroundFog": false,
+      "fogOptions.enableHeatHaze": false,
       "weatherOptions.sky.enableDynamicClouds": false,
       "weatherOptions.sky.enableRainbows": false,
       "weatherOptions.sky.enableHalos": false,
@@ -86,6 +87,7 @@
       "weatherOptions.precipitation.enableWindowStreaks": true,
       "weatherOptions.enableWindowFrost": true,
       "fogOptions.enableGroundFog": true,
+      "fogOptions.enableHeatHaze": true,
       "weatherOptions.sky.enableDynamicClouds": true,
       "weatherOptions.sky.enableRainbows": true,
       "weatherOptions.sky.enableHalos": true,
@@ -160,6 +162,7 @@
       "weatherOptions.precipitation.enableWindowStreaks": true,
       "weatherOptions.enableWindowFrost": true,
       "fogOptions.enableGroundFog": true,
+      "fogOptions.enableHeatHaze": true,
       "weatherOptions.sky.enableDynamicClouds": true,
       "weatherOptions.sky.enableRainbows": true,
       "weatherOptions.sky.enableHalos": true,

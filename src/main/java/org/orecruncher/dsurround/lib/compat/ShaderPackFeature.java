@@ -60,6 +60,10 @@ public enum ShaderPackFeature {
 	 */
 	GROUND_FOG("Ground fog", "fogOptions.enableGroundFog"),
 	/**
+	 * A pass over the screen of ours, redrawing the scene from a copy of it, which the pack draws its own way
+	 */
+	HEAT_HAZE("Heat haze", "fogOptions.enableHeatHaze"),
+	/**
 	 * The pack draws the sky and clouds its own way; vanilla's clouds are left to it
 	 */
 	DYNAMIC_CLOUDS("Dynamic clouds", "weatherOptions.sky.enableDynamicClouds"),

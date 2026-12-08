@@ -909,6 +909,25 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Light changes: `WorldEventDetector` gathers vanilla's `notifyLightSet` (a block at a time) by section and posts a
   `SectionLightEvent` once a client tick; the fog field and window frost (`FrostField.lightChanged`) look again there.
 
+## Heat haze
+- This line's own (the 26.x line has none; a candidate to take there): `fogOptions.enableHeatHaze` (on, needs shaders,
+  off under an OptiFine shader pack) and `fogOptions.heatHazeStrength` (10 to 200%). `processing/HeatHazeHandler` eases
+  toward the dimension's `heatHaze` (0 to 1 in `dimensions.json`, none if not given; the Nether's 1);
+  `effects/heathaze/HeatHazeRenderer` draws it last at `RenderWorldLastEvent` (LOWEST, after the ground fog, so the
+  effects drawn then waver too; the hand comes after and stays still), not from inside a liquid.
+- One pass at full size (`shaders/heat_haze.*`): the scene's color copied (`lib/SceneColor`, each time asked, unlike
+  `SceneDepth`'s once a frame) and drawn again over itself, each pixel read from up to 3 pixels away at 1080
+  (`AMPLITUDE`, a share of the screen's height), mostly up and down, by two octaves of rising noise
+  (`effects/NoiseTexture`). The bending grows with distance (none within 1.5 blocks, `1 - exp(-d / 24)` past it),
+  less looking steeply up or down. The noise is laid over directions from the camera (a cell every 2 degrees, 180
+  around the horizon, a whole number of the texture's repeats so the wrap can't be seen), not the screen, so it stays
+  with the world as the view turns. A bent read landing on something under 85% of the pixel's distance keeps the
+  pixel's own color, so the background doesn't bleed over a foreground edge. Pixels too near to bend are discarded.
+- `/dsweather haze 0-100|clear` holds it anywhere; the diagnostics overlay's Systems line; timer `Heat Haze`. Bench:
+  `scripts/bench/heat-haze.json` (a desert at noon held at 100%: off, on, 200%).
+- Still to come: lava (a heat grid around the player, as `GroundFogField`'s), hot biomes (`heatHaze` on biome rules,
+  by the sun and the weather), maybe an inferior mirage (the sky near the horizon).
+
 ## Fireflies
 - From the 26.x line (`effects/particles`, tested; `MoteFireFly` stays among the motes, whose package-private parts
   it shares): each flashes in one of three rhythms (`FireflyFlash`), dark most of its life, and wanders

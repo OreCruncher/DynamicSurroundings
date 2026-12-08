@@ -108,6 +108,8 @@ public final class DimensionRegistry extends Registry {
 				data.worldActors = entry.worldActors;
 			if (entry.dynamicClouds != null)
 				data.dynamicClouds = entry.dynamicClouds;
+			if (entry.heatHaze != null)
+				data.heatHaze = entry.heatHaze;
 		}
 	}
 

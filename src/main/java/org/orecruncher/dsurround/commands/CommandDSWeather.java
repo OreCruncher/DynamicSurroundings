@@ -39,6 +39,7 @@ import javax.annotation.Nullable;
 import org.orecruncher.dsurround.effects.lightning.Strike;
 import org.orecruncher.dsurround.processing.CloudHandler;
 import org.orecruncher.dsurround.processing.GroundFogHandler;
+import org.orecruncher.dsurround.processing.HeatHazeHandler;
 import org.orecruncher.dsurround.processing.LightningHandler;
 import org.orecruncher.dsurround.processing.RainbowHandler;
 import org.orecruncher.dsurround.processing.WindowFrost;
@@ -76,6 +77,7 @@ public final class CommandDSWeather extends CommandBase {
 	private static final String FROST = "frost";
 	private static final String LIGHTNING = "lightning";
 	private static final String GROUND_FOG = "groundfog";
+	private static final String HAZE = "haze";
 	private static final String CLOUDS = "clouds";
 	private static final String RAINBOW = "rainbow";
 	private static final String PRIMARY = "primary";
@@ -96,6 +98,7 @@ public final class CommandDSWeather extends CommandBase {
 		return "/" + COMMAND + " wind [speed 0-" + MAX_WIND_PERCENT + " | direction <0-360|"
 				+ String.join("|", Wind.compassPoints()) + "> | clear] | /" + COMMAND + " frost [0-100 | clear] | /"
 				+ COMMAND + " lightning <ground|spider|sheet> | /" + COMMAND + " groundfog [0-100 | clear] | /"
+				+ COMMAND + " haze [0-100 | clear] | /"
 				+ COMMAND + " clouds [0-100 [thickness 1-" + MAX_CLOUD_THICKNESS + "] | clear] | /" + COMMAND
 				+ " rainbow [0-100 [primary] | clear] | /" + COMMAND + " clear";
 	}
@@ -133,6 +136,8 @@ public final class CommandDSWeather extends CommandBase {
 			message = Localization.format("dsurround.msg.dsweather.frost", percent);
 		} else if (args.length >= 1 && args.length <= 2 && GROUND_FOG.equalsIgnoreCase(args[0])) {
 			message = groundFog(args.length == 2 ? args[1] : null);
+		} else if (args.length >= 1 && args.length <= 2 && HAZE.equalsIgnoreCase(args[0])) {
+			message = haze(args.length == 2 ? args[1] : null);
 		} else if (args.length >= 1 && args.length <= 3 && RAINBOW.equalsIgnoreCase(args[0])) {
 			message = rainbow(args.length >= 2 ? args[1] : null, args.length == 3 ? args[2] : null, sender);
 		} else if (args.length >= 1 && args.length <= 3 && CLOUDS.equalsIgnoreCase(args[0])) {
@@ -184,6 +189,9 @@ public final class CommandDSWeather extends CommandBase {
 		final GroundFogHandler fog = GroundFogHandler.instance();
 		if (fog != null)
 			fog.clearForced();
+		final HeatHazeHandler haze = HeatHazeHandler.instance();
+		if (haze != null)
+			haze.clearForced();
 		final CloudHandler clouds = CloudHandler.instance();
 		if (clouds != null && clouds.forced() != null)
 			clouds.clearForced();
@@ -212,15 +220,15 @@ public final class CommandDSWeather extends CommandBase {
 	public List<String> getTabCompletions(@Nonnull final MinecraftServer server, @Nonnull final ICommandSender sender,
 			@Nonnull final String[] args, @Nullable final BlockPos targetPos) {
 		if (args.length == 1)
-			return getListOfStringsMatchingLastWord(args, WIND, FROST, LIGHTNING, GROUND_FOG, CLOUDS, RAINBOW, CLEAR);
+			return getListOfStringsMatchingLastWord(args, WIND, FROST, LIGHTNING, GROUND_FOG, HAZE, CLOUDS, RAINBOW, CLEAR);
 		if (args.length == 2 && FROST.equalsIgnoreCase(args[0]))
 			return getListOfStringsMatchingLastWord(args, CLEAR);
 		if (args.length == 2 && WIND.equalsIgnoreCase(args[0]))
 			return getListOfStringsMatchingLastWord(args, SPEED, DIRECTION, CLEAR);
 		if (args.length == 3 && RAINBOW.equalsIgnoreCase(args[0]))
 			return getListOfStringsMatchingLastWord(args, PRIMARY);
-		if (args.length == 2 && (GROUND_FOG.equalsIgnoreCase(args[0]) || CLOUDS.equalsIgnoreCase(args[0])
-				|| RAINBOW.equalsIgnoreCase(args[0])))
+		if (args.length == 2 && (GROUND_FOG.equalsIgnoreCase(args[0]) || HAZE.equalsIgnoreCase(args[0])
+				|| CLOUDS.equalsIgnoreCase(args[0]) || RAINBOW.equalsIgnoreCase(args[0])))
 			return getListOfStringsMatchingLastWord(args, CLEAR);
 		if (args.length == 2 && LIGHTNING.equalsIgnoreCase(args[0]))
 			return getListOfStringsMatchingLastWord(args, "ground", "spider", "sheet");
@@ -257,6 +265,28 @@ public final class CommandDSWeather extends CommandBase {
 		final int percent = parseInt(arg, 0, 100);
 		fog.setForced(percent / 100F);
 		return Localization.format("dsurround.msg.dsweather.groundfog", percent);
+	}
+
+	/**
+	 * /dsweather haze: its status, a strength everywhere (0 to 100), or clear for the dimension's again
+	 */
+	@Nonnull
+	private static String haze(@Nullable final String arg) throws CommandException {
+		final HeatHazeHandler haze = HeatHazeHandler.instance();
+		if (haze == null)
+			return Localization.format("dsurround.msg.dsweather.haze.status");
+		if (arg == null) {
+			final float forced = haze.forced();
+			return Float.isNaN(forced) ? Localization.format("dsurround.msg.dsweather.haze.status")
+					: Localization.format("dsurround.msg.dsweather.haze.status.set", Math.round(forced * 100F));
+		}
+		if (CLEAR.equalsIgnoreCase(arg)) {
+			haze.clearForced();
+			return Localization.format("dsurround.msg.dsweather.haze.clear");
+		}
+		final int percent = parseInt(arg, 0, 100);
+		haze.setForced(percent / 100F);
+		return Localization.format("dsurround.msg.dsweather.haze", percent);
 	}
 
 	/**

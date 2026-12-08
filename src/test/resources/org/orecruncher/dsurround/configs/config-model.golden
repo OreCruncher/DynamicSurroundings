@@ -297,7 +297,7 @@ block | [twilightforest:firefly, twilightforest:twilight_plant[variant=mayapple]
 block | [twilightforest:firefly] | reset null, effect reset null, chance null
   effect | firefly | dim.name == 'twilight_forest' && weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || weather.canWaterFreeze) | chance 10
 dimension | {"dimId":0,"haze":true,"aurora":true,"weather":true,"fog":true}
-dimension | {"dimId":-1,"seaLevel":0,"weather":true,"fog":true,"worldActors":true}
+dimension | {"dimId":-1,"seaLevel":0,"weather":true,"fog":true,"worldActors":true,"heatHaze":1.0}
 dimension | {"dimId":1,"seaLevel":0,"cloudHeight":128}
 dimension | {"name":"Omothol","seaLevel":0}
 dimension | {"name":"AetherI","seaLevel":0}

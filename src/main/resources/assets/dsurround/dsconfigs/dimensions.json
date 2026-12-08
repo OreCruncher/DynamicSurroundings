@@ -12,7 +12,8 @@
 		"weather": true,
 		"fog": true,
 		"seaLevel": 0,
-		"worldActors": true
+		"worldActors": true,
+		"heatHaze": 1.0
 	},
 	{
 		"dimId": 1,

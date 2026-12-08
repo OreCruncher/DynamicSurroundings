@@ -58,6 +58,11 @@ public interface IDimensionInfo extends INBTSerializable<NBTTagCompound> {
 	boolean worldActors();
 
 	/**
+	 * How strong the heat haze is everywhere in it, 0 to 1 (heatHaze in the dimension configs; none if not given)
+	 */
+	float heatHaze();
+
+	/**
 	 * Whether the mod's dynamic clouds are drawn in it (dynamicClouds in the dimension configs; a surface world, where
 	 * vanilla draws clouds, if not given)
 	 */

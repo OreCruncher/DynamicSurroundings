@@ -2,17 +2,17 @@
 # that and each profile
 ## mcp.json
 {"dimId":0,"haze":true,"aurora":true,"weather":true,"fog":true}
-{"dimId":-1,"seaLevel":0,"weather":true,"fog":true,"worldActors":true}
+{"dimId":-1,"seaLevel":0,"weather":true,"fog":true,"worldActors":true,"heatHaze":1.0}
 {"dimId":1,"seaLevel":0,"cloudHeight":128}
 ## mcp.json + aurorasEverywhere.json
 {"dimId":0,"haze":true,"aurora":true,"weather":true,"fog":true}
-{"dimId":-1,"seaLevel":0,"weather":true,"fog":true,"worldActors":true}
+{"dimId":-1,"seaLevel":0,"weather":true,"fog":true,"worldActors":true,"heatHaze":1.0}
 {"dimId":1,"seaLevel":0,"cloudHeight":128}
 ## mcp.json + noDustEffects.json
 {"dimId":0,"haze":true,"aurora":true,"weather":true,"fog":true}
-{"dimId":-1,"seaLevel":0,"weather":true,"fog":true,"worldActors":true}
+{"dimId":-1,"seaLevel":0,"weather":true,"fog":true,"worldActors":true,"heatHaze":1.0}
 {"dimId":1,"seaLevel":0,"cloudHeight":128}
 ## mcp.json + noNetherWeather.json
 {"dimId":0,"haze":true,"aurora":true,"weather":true,"fog":true}
-{"dimId":-1,"seaLevel":0,"haze":false,"weather":false,"fog":false,"worldActors":true}
+{"dimId":-1,"seaLevel":0,"haze":false,"weather":false,"fog":false,"worldActors":true,"heatHaze":1.0}
 {"dimId":1,"seaLevel":0,"cloudHeight":128}

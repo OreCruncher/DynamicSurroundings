@@ -76,6 +76,7 @@ public final class DimensionInfo implements IDimensionInfoEx {
 	protected boolean playBiomeSounds = true;
 	protected boolean worldActors = false;
 	protected boolean dynamicClouds = false;
+	protected float heatHaze = 0F;
 
 	public DimensionInfo() {
 		this.world = null;
@@ -149,6 +150,8 @@ public final class DimensionInfo implements IDimensionInfoEx {
 				this.worldActors = entry.worldActors;
 			if (entry.dynamicClouds != null)
 				this.dynamicClouds = entry.dynamicClouds;
+			if (entry.heatHaze != null)
+				this.heatHaze = Math.max(0F, Math.min(1F, entry.heatHaze));
 
 			this.spaceHeight = this.skyHeight + SPACE_HEIGHT_OFFSET;
 		}
@@ -222,6 +225,11 @@ public final class DimensionInfo implements IDimensionInfoEx {
 	@Override
 	public boolean dynamicClouds() {
 		return this.dynamicClouds;
+	}
+
+	@Override
+	public float heatHaze() {
+		return this.heatHaze;
 	}
 
 	@Override

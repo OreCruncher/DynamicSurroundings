@@ -39,6 +39,7 @@ public final class Shaders {
 	public static final ShaderProgram FROST;
 	public static final ShaderProgram GROUND_FOG;
 	public static final ShaderProgram HALO;
+	public static final ShaderProgram HEAT_HAZE;
 	public static final ShaderProgram GROUND_FOG_SMOOTH;
 	public static final ShaderProgram GROUND_FOG_COMPOSITE;
 	public static final ShaderProgram LIGHTNING_CHANNEL;
@@ -69,6 +70,8 @@ public final class Shaders {
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/ground_fog_composite.frag"));
 		HALO = register("Halo", new ResourceLocation(ModInfo.MOD_ID, "shaders/rainbow.vert"),
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/halo.frag"));
+		HEAT_HAZE = register("Heat Haze", new ResourceLocation(ModInfo.MOD_ID, "shaders/heat_haze.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/heat_haze.frag"));
 		LIGHTNING_CHANNEL = register("Lightning", new ResourceLocation(ModInfo.MOD_ID, "shaders/lightning.vert"),
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/lightning_channel.frag"));
 		LIGHTNING_GLOW = register("Lightning Cloud Glow", new ResourceLocation(ModInfo.MOD_ID, "shaders/lightning.vert"),

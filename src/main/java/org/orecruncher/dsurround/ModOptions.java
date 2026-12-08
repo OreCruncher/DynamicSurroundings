@@ -939,6 +939,19 @@ public final class ModOptions {
 		@LangKey(LANG_FOG + ".GroundFogQuality")
 		@Comment("How finely the ground fog is drawn: fast (a third of the screen's size each way), fancy (half) or fabulous (full size: the most GPU work)")
 		public static GroundFogQuality groundFogQuality = GroundFogQuality.FANCY;
+
+		@Option("Heat Haze")
+		@DefaultValue("true")
+		@LangKey(LANG_FOG + ".HeatHaze")
+		@Comment("Enable/disable the air wavering with heat where it is hot (the Nether); needs shaders")
+		public static boolean enableHeatHaze = true;
+
+		@Option("Heat Haze Strength")
+		@DefaultValue("40")
+		@LangKey(LANG_FOG + ".HeatHazeStrength")
+		@RangeInt(min = 10, max = 200)
+		@Comment("How strongly the heat haze bends what is seen through it, in percent")
+		public static int heatHazeStrength = 40;
 	}
 
 	@Category(CATEGORY_AURORA)

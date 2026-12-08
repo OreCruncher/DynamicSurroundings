@@ -35,6 +35,7 @@ import org.orecruncher.dsurround.processing.BoatRingHandler;
 import org.orecruncher.dsurround.processing.RecordDuckingHandler;
 import org.orecruncher.dsurround.processing.CloudHandler;
 import org.orecruncher.dsurround.processing.GroundFogHandler;
+import org.orecruncher.dsurround.processing.HeatHazeHandler;
 import org.orecruncher.dsurround.processing.HaloHandler;
 import org.orecruncher.dsurround.processing.LightningHandler;
 import org.orecruncher.dsurround.processing.RainbowHandler;
@@ -112,6 +113,7 @@ public class EffectManager {
 		register(new HaloHandler());
 		register(new LightningHandler());
 		register(new GroundFogHandler());
+		register(new HeatHazeHandler());
 		register(new WorldActorHandler());
 
 		// This goes last

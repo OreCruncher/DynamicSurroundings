@@ -96,6 +96,8 @@ Not ported from the 26.x line: sounds played around the player, boats, Improved 
 - `ground-fog.json`, `lightning.json`, `shore.json`: the 26.x line's `swamp-fog.json`, `lightning.json` and
   `shore.json` (ground fog at each quality, branched lightning, beach waves calm and in a storm) in 1.12.2's biomes and
   commands.
+- `heat-haze.json`: the heat haze in a desert at noon, held at 100% with `/dsweather haze` (scenes can't be in the
+  Nether, where the dimension gives it): off, the default strength and 200%.
 - `sound-remap.json`: sound mappings, to listen to: thunder, a bow shot and a skeleton's (`/playsound`), a lightning
   bolt and a skeleton with a bow shooting at the player (survival, Resistance V), with the defaults, Remap Sounds off
   and Replace Thunder off. With `diagnostics.traceMask` 1 in `run-bench`'s config, the log says what each played as.

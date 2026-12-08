@@ -1,0 +1,27 @@
+// Heat haze, held at its strongest with /dsweather haze (the bench can't take the player to the Nether, where the
+// dimension gives it): off, at its default strength and at 200%, in a desert at noon looking out over it. See README.md.
+{
+  "world": "bench",
+  "seed": 20261126,
+  "setup": ["gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false",
+            "weather clear 999999"],
+  // What the GPU draws scales with the pixels: the same size for every run to compare
+  "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},
+  "warmup": 10,
+  "record": 30,
+  "repeats": 2,
+  "scenes": {
+    "desert-haze": {
+      "biome": "minecraft:desert",
+      "pitch": 2,
+      "commands": ["time set 6000"],
+      "settledCommands": ["dsweather haze 100"],
+      "profile": "general"
+    }
+  },
+  "runs": [
+    {"label": "off", "scene": "desert-haze", "settings": {"fogOptions.enableHeatHaze": false}},
+    {"label": "on", "scene": "desert-haze", "settings": {"fogOptions.enableHeatHaze": true}},
+    {"label": "strong", "scene": "desert-haze", "settings": {"fogOptions.enableHeatHaze": true, "fogOptions.heatHazeStrength": 200}}
+  ]
+}
