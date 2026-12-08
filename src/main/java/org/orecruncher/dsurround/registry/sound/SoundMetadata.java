@@ -63,7 +63,7 @@ public class SoundMetadata {
 			return SoundCategory.AMBIENT;
 		if (LEGACY_FOOTSTEPS.equals(catName))
 			return SoundCategory.PLAYERS;
-		return catName == null ? null : SoundCategory.getByName(catName);
+		return SoundCategories.byName(catName);
 	}
 
 	@Nullable

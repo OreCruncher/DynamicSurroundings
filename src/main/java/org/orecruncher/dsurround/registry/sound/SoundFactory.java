@@ -62,7 +62,7 @@ public final class SoundFactory {
 		final Float min = config.pitchMin(), max = config.pitchMax();
 		this.pitchMin = min != null ? min : 1F;
 		this.pitchMax = max != null ? Math.max(max, this.pitchMin) : this.pitchMin;
-		this.category = config.category == null ? null : SoundCategory.getByName(config.category);
+		this.category = SoundCategories.byName(config.category);
 	}
 
 	@Nonnull
@@ -100,6 +100,12 @@ public final class SoundFactory {
 		final float pitch = this.pitchMin + random.nextFloat() * (this.pitchMax - this.pitchMin);
 		return SoundBuilder.builder(event, this.categoryOf()).setPosition((float) x, (float) y, (float) z)
 				.setVolume(this.volume * volumeScale).setPitch(pitch).build();
+	}
+
+	// The category it names, or null
+	@Nullable
+	SoundCategory category() {
+		return this.category;
 	}
 
 	// The factory's category, else the sound's metadata's, else Ambient (as the 26.x line's factories default)

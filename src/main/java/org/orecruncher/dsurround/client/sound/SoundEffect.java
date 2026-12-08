@@ -23,7 +23,6 @@
 
 package org.orecruncher.dsurround.client.sound;
 
-import java.util.Locale;
 import java.util.Random;
 
 import javax.annotation.Nonnull;
@@ -39,6 +38,7 @@ import org.orecruncher.dsurround.expression.ExpressionEngine;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.config.SoundConfig;
 import org.orecruncher.dsurround.registry.config.SoundType;
+import org.orecruncher.dsurround.registry.sound.SoundCategories;
 import org.orecruncher.dsurround.registry.sound.SoundMetadata;
 import org.orecruncher.lib.WeightTable;
 import org.orecruncher.lib.WeightTable.IEntrySource;
@@ -434,7 +434,7 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 
 			SoundCategory sc = null;
 			if (record.soundCategory != null)
-				sc = category(record.soundCategory);
+				sc = SoundCategories.byName(record.soundCategory);
 
 			if (sc == null) {
 				// There isn't an override - defer to the category info in
@@ -449,28 +449,6 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 			}
 
 			setSoundCategory(sc);
-		}
-
-		/**
-		 * A category by its 1.12.2 name ("music", "block") or the 26.x line's, as its configs write them (its enum's
-		 * names, in capitals, plural where 1.12.2's are not: "BLOCKS"); null if it is neither
-		 */
-		@Nullable
-		static SoundCategory category(@Nonnull final String name) {
-			final String lower = name.toLowerCase(Locale.ROOT);
-			final SoundCategory category = SoundCategory.getByName(lower);
-			if (category != null)
-				return category;
-			switch (lower) {
-				case "blocks":
-					return SoundCategory.BLOCKS;
-				case "players":
-					return SoundCategory.PLAYERS;
-				case "records":
-					return SoundCategory.RECORDS;
-				default:
-					return null;
-			}
 		}
 
 		public Builder setFollowsWind(final boolean flag) {
