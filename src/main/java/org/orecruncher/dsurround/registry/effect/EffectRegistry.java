@@ -30,15 +30,11 @@ import java.util.Map.Entry;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModBase;
-import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.registry.Registry;
 import org.orecruncher.dsurround.registry.config.EntityConfig;
 import org.orecruncher.dsurround.registry.config.ModConfiguration;
-import org.orecruncher.dsurround.registry.effect.theme.GloamwoodTheme;
-import org.orecruncher.dsurround.registry.effect.theme.ThemeInfo;
 
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
@@ -51,14 +47,9 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class EffectRegistry extends Registry {
 
 	public static final EntityEffectInfo DEFAULT = new EntityEffectInfo();
-	public static final ResourceLocation DEFAULT_THEME = new ResourceLocation(ModInfo.MOD_ID, "default");
-	private static final ThemeInfo DEFAULT_THEME_INFO = new ThemeInfo();
 
 	protected final Map<Class<? extends Entity>, EntityEffectInfo> effects = new Reference2ObjectOpenHashMap<>();
 	protected EntityEffectInfo playerEffects = DEFAULT;
-
-	protected final Map<ResourceLocation, ThemeInfo> themes = new Object2ObjectOpenHashMap<>();
-	protected ThemeInfo activeTheme = DEFAULT_THEME_INFO;
 
 	public EffectRegistry() {
 		super("Effects Registry");
@@ -68,10 +59,6 @@ public class EffectRegistry extends Registry {
 	protected void preInit() {
 		this.playerEffects = DEFAULT;
 		this.effects.clear();
-		this.themes.clear();
-		this.activeTheme = DEFAULT_THEME_INFO;
-		this.themes.put(DEFAULT_THEME, DEFAULT_THEME_INFO);
-		this.themes.put(new ResourceLocation(ModInfo.MOD_ID, "gloamwood"), new GloamwoodTheme());
 	}
 
 	@Override
@@ -146,10 +133,5 @@ public class EffectRegistry extends Registry {
 		return this.effects.getOrDefault(entity.getClass(), DEFAULT);
 	}
 
-	@Nonnull
-	public ThemeInfo setTheme(@Nonnull final ResourceLocation theme) {
-		this.activeTheme = this.themes.getOrDefault(theme, DEFAULT_THEME_INFO);
-		return this.activeTheme;
-	}
 
 }

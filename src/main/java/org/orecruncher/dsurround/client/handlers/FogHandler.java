@@ -32,7 +32,6 @@ import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironStat
 import org.orecruncher.dsurround.client.handlers.fog.BedrockFogRangeCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.BiomeFogColorCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.BiomeFogRangeCalculator;
-import org.orecruncher.dsurround.client.handlers.fog.FixedFogRangeCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.FogResult;
 import org.orecruncher.dsurround.client.handlers.fog.GlFogState;
 import org.orecruncher.dsurround.client.handlers.fog.HazeFogRangeCalculator;
@@ -45,9 +44,7 @@ import org.orecruncher.dsurround.client.handlers.fog.WeatherFogRangeCalculator;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
 import org.orecruncher.dsurround.registry.RegistryDataEvent;
-import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.effect.EffectRegistry;
-import org.orecruncher.dsurround.registry.effect.theme.ThemeInfo;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.lib.Color;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
@@ -75,8 +72,6 @@ public class FogHandler extends EffectHandlerBase {
 	// How open to the weather the player is, for the rain's and the dust's fog
 	private final WeatherExposure exposure = new WeatherExposure();
 
-	private ThemeInfo theme;
-
 	public FogHandler() {
 		super("Fog Handler");
 	}
@@ -92,7 +87,7 @@ public class FogHandler extends EffectHandlerBase {
 
 		if (doFog()) {
 			// Options changed without a reload (a bench's settings, set in memory): the calculators made again
-			if (this.theme != null && calculatorFlags(this.theme) != this.calculatorFlags)
+			if (calculatorFlags() != this.calculatorFlags)
 				setupCalculators();
 			this.exposure.tick(EnvironState.getWorld(), player);
 			this.fogRange.tick();
@@ -171,7 +166,6 @@ public class FogHandler extends EffectHandlerBase {
 
 	@SubscribeEvent
 	public void diagnostics(final CollectDiagnosticsEvent event) {
-		event.add(CollectDiagnosticsEvent.Section.Systems, "Theme: " + this.theme.name());
 		if (doFog()) {
 			event.add(CollectDiagnosticsEvent.Section.Systems, "Fog Range: " + this.fogRange.toString());
 			event.add(CollectDiagnosticsEvent.Section.Systems, "Fog Color: " + this.fogColor.toString());
@@ -191,60 +185,49 @@ public class FogHandler extends EffectHandlerBase {
 			return;
 
 		this.exposure.reset();
-		setupTheme(RegistryManager.EFFECTS);
+		setupCalculators();
 	}
 
 	@SubscribeEvent
 	public void onConfigurationChanged(@Nonnull final RegistryDataEvent.Reload event) {
 		if (event.reg instanceof EffectRegistry)
-			setupTheme((EffectRegistry) event.reg);
+			setupCalculators();
 	}
 
-	protected void setupTheme(@Nonnull final EffectRegistry reg) {
+	// Which calculators the options ask for, as bits
+	private int calculatorFlags = -1;
 
-		this.theme = reg.setTheme(EffectRegistry.DEFAULT_THEME);
-		// this.theme = ClientRegistry.EFFECTS.setTheme(new
-		// ResourceLocation("dsurround:gloamwood"));
-		setupCalculators();
-	}
-
-	// Which calculators the theme and the options ask for, as bits
-	private int calculatorFlags;
-
-	private static int calculatorFlags(@Nonnull final ThemeInfo theme) {
-		return (theme.doBiomeFog() ? 1 : 0) | (theme.doElevationHaze() ? 2 : 0) | (theme.doMorningFog() ? 4 : 0)
-				| (theme.doBedrockFog() ? 8 : 0) | (theme.doWeatherFog() ? 16 : 0) | (theme.doFixedFog() ? 32 : 0);
+	private static int calculatorFlags() {
+		return (ModOptions.fogOptions.enableBiomeFog ? 1 : 0) | (ModOptions.fogOptions.enableElevationHaze ? 2 : 0)
+				| (ModOptions.fogOptions.enableMorningFog ? 4 : 0) | (ModOptions.fogOptions.enableBedrockFog ? 8 : 0)
+				| (ModOptions.fogOptions.enableWeatherFog ? 16 : 0);
 	}
 
 	private void setupCalculators() {
-		this.calculatorFlags = calculatorFlags(this.theme);
+		this.calculatorFlags = calculatorFlags();
 		this.fogColor = new HolisticFogColorCalculator();
 		this.fogRange = new HolisticFogRangeCalculator();
 		
-		if (this.theme.doBiomeFog()) {
+		if (ModOptions.fogOptions.enableBiomeFog) {
 			this.fogColor.add(new BiomeFogColorCalculator());
 			this.fogRange.add(new BiomeFogRangeCalculator(this.exposure));
 		}
 
-		if (this.theme.doElevationHaze())
+		if (ModOptions.fogOptions.enableElevationHaze)
 			this.fogRange.add(new HazeFogRangeCalculator());
 
-		if (this.theme.doMorningFog()) {
+		if (ModOptions.fogOptions.enableMorningFog) {
 			if (ModEnvironment.SereneSeasons.isLoaded())
 				this.fogRange.add(new SeasonFogRangeCalculator());
 			else
 				this.fogRange.add(new MorningFogRangeCalculator());
 		}
 
-		if (this.theme.doBedrockFog())
+		if (ModOptions.fogOptions.enableBedrockFog)
 			this.fogRange.add(new BedrockFogRangeCalculator());
 
-		if (this.theme.doWeatherFog())
+		if (ModOptions.fogOptions.enableWeatherFog)
 			this.fogRange.add(new WeatherFogRangeCalculator(this.exposure));
-
-		if (this.theme.doFixedFog())
-			this.fogRange
-					.add(new FixedFogRangeCalculator(this.theme.getMinFogDistance(), this.theme.getMaxFogDistance()));
 	}
 
 }

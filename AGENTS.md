@@ -889,7 +889,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 
 ## Fog range and color
 - `FogHandler` with `client/handlers/fog`'s calculators (biome, haze at cloud height, morning or seasonal, bedrock,
-  weather, fixed), this line's own: 26.x's fog is a rework on newer Minecraft's fog. Reviewed 2026-12-06 against
+  weather), this line's own: 26.x's fog is a rework on newer Minecraft's fog. Reviewed 2026-12-06 against
   26.3's and brought closer to it: the thickest fog wins with its start and end kept together
   (`HolisticFogRangeCalculator`, as 26.3's; a calculator's NaN or infinite range is refused), where the nearest start
   of one calculator went with the nearest end of another and any rain inside other fog brought the start nearly to the
