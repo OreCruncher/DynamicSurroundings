@@ -290,18 +290,21 @@ public class EnvironStateHandler extends EffectHandlerBase {
 		if (!Minecraft.getMinecraft().isGamePaused())
 			data.tickCounter++;
 
+		// Where the player is, first: the weather and the inside check read the dimension and the position from
+		// here, and were updated before them, on last tick's (the old dimension's, the tick after a change)
+		data.dimInfo = CapabilityDimensionInfo.getCapability(world);
+		data.dimensionId = world.provider.getDimension();
+		data.dimensionName = world.provider.getDimensionType().getName();
+		data.playerPosition = new BlockPos(player.posX, player.getEntityBoundingBox().minY, player.posZ);
+
 		// Update scanners and things that feed into other operations
 		Weather.update();
 		this.ceiling.update();
 		data.clock.update(world);
 		data.battle.update(player);
-		
+
 		// Gather frequently accessed info
-		data.dimInfo = CapabilityDimensionInfo.getCapability(world);
 		data.playerBiome = biomes.getPlayerBiome(player, false);
-		data.dimensionId = world.provider.getDimension();
-		data.dimensionName = world.provider.getDimensionType().getName();
-		data.playerPosition = new BlockPos(player.posX, player.getEntityBoundingBox().minY, player.posZ);
 		data.inside = this.ceiling.isReallyInside();
 
 		data.truePlayerBiome = biomes.getPlayerBiome(player, true);
