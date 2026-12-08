@@ -147,6 +147,17 @@ public final class EffectSystemsRenderer {
         final FontRenderer font = mc.fontRenderer;
         final boolean frontView = mc.gameSettings.thirdPersonView == 2;
         GlStateManager.pushMatrix();
+        try {
+            drawFacing(view, font, frontView, text, x, y, z, color);
+        } finally {
+            GlStateManager.enableDepth();
+            GlStateManager.popMatrix();
+        }
+    }
+
+    private static void drawFacing(@Nonnull final RenderManager view,
+            @Nonnull final FontRenderer font, final boolean frontView, @Nonnull final String text, final double x,
+            final double y, final double z, final int color) {
         GlStateManager.translate(x, y, z);
         GlStateManager.rotate(-view.playerViewY, 0F, 1F, 0F);
         GlStateManager.rotate((frontView ? -1F : 1F) * view.playerViewX, 1F, 0F, 0F);
@@ -167,7 +178,5 @@ public final class EffectSystemsRenderer {
         GlStateManager.enableTexture2D();
 
         font.drawString(text, -half, 0, color);
-        GlStateManager.enableDepth();
-        GlStateManager.popMatrix();
     }
 }

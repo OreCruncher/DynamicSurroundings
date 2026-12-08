@@ -107,9 +107,13 @@ public final class FrostRenderer {
             ARBShaderObjects.glUniform1iARB(this.sampler, 0);
             ARBShaderObjects.glUniform1iARB(this.lightmap, 1);
             GlStateManager.pushMatrix();
-            GlStateManager.translate(this.originX - camX, this.originY - camY, this.originZ - camZ);
-            this.quads.draw();
-            GlStateManager.popMatrix();
+            try {
+                GlStateManager.translate(this.originX - camX, this.originY - camY, this.originZ - camZ);
+                this.quads.draw();
+            } finally {
+                // Or everything drawn after it would be moved by its origin, and the stack left a level deeper
+                GlStateManager.popMatrix();
+            }
             program.unUse();
             return this.faces;
         } catch (final Throwable t) {
