@@ -1205,15 +1205,15 @@ public final class ModOptions {
 	public static void load(final Configuration config) {
 
 		ConfigProcessor.process(config, ModOptions.class);
-		if (ModBase.config() != null)
+		if (ModBase.config() != null) {
 			Profiles.tickle();
 
-		// Iterate through the config list looking for properties without
-		// comments. These will be scrubbed.
-		if (ModBase.config() != null)
+			// Iterate through the config list looking for properties without
+			// comments. These will be scrubbed.
 			for (final String cat : config.getCategoryNames()) {
 				scrubCategory(config.getCategory(cat));
 			}
+		}
 	}
 
 	private static void scrubCategory(final ConfigCategory category) {

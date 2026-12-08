@@ -26,12 +26,15 @@ package org.orecruncher.dsurround.server.services;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.lib.ReflectedField.BooleanField;
 
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProvider;
 
 public class WeatherGeneratorNether extends WeatherGenerator {
+
+	private static boolean loggedFailure;
 
 	//formatter:off
 	private static final BooleanField<WorldProvider> hasSkyLight = new BooleanField<>(
@@ -58,7 +61,12 @@ public class WeatherGeneratorNether extends WeatherGenerator {
 		hasSkyLight.set(this.world.provider, true);
 		try {
 			this.world.updateWeatherBody();
-		} catch (final Throwable ignore) {
+		} catch (final Throwable t) {
+			// The Nether's weather then stays as it is; said once, not every tick
+			if (!loggedFailure) {
+				loggedFailure = true;
+				ModBase.log().error("Unable to update the Nether's weather", t);
+			}
 		} finally {
 			hasSkyLight.set(this.world.provider, false);
 		}
