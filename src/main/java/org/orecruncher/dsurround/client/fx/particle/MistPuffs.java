@@ -193,10 +193,7 @@ public final class MistPuffs {
 			return;
 		int left = 0;
 		for (final List<SoftPuffParticle> puffs : PUFFS.values()) {
-			puffs.removeIf(puff -> {
-				puff.tick();
-				return !puff.isAlive();
-			});
+			puffs.removeIf(puff -> !TickGuard.ticked("Mist", puff::tick) || !puff.isAlive());
 			left += puffs.size();
 		}
 		count = left;

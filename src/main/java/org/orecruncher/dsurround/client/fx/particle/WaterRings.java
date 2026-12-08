@@ -105,10 +105,7 @@ public final class WaterRings {
 		}
 		if (mc.isGamePaused())
 			return;
-		RINGS.removeIf(ring -> {
-			ring.tick();
-			return !ring.isAlive();
-		});
+		RINGS.removeIf(ring -> !TickGuard.ticked("Water rings", ring::tick) || !ring.isAlive());
 	}
 
 	@SubscribeEvent

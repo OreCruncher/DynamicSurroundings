@@ -1088,6 +1088,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Entity effects (`client/effects/EntityEffectFailures`): made, started and run in the entity's own update, so a
   factory, effect start or update that throws is passed over or taken off that entity, logged once per effect and
   entity type (swing, breath, bow and chat effects could end the game with "Ticking entity").
+- The passes drawn after the water tick their particles through `client/fx/particle/TickGuard` (foam, rings, mist,
+  steam): a particle that throws (a mod fluid's flow or height) is dropped, logged once per pass.
 - All of them rethrow `VirtualMachineError` (out of memory, stack overflow).
 
 ## Config files (26.3's layout)

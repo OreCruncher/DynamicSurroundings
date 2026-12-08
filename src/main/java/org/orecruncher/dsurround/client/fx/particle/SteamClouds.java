@@ -105,10 +105,7 @@ public final class SteamClouds {
 		}
 		if (mc.isGamePaused())
 			return;
-		PUFFS.removeIf(puff -> {
-			puff.onUpdate();
-			return !puff.isAlive();
-		});
+		PUFFS.removeIf(puff -> !TickGuard.ticked("Steam", puff::onUpdate) || !puff.isAlive());
 	}
 
 	@SubscribeEvent

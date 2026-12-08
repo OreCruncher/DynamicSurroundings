@@ -114,10 +114,7 @@ public final class FoamPatches {
 		}
 		if (mc.isGamePaused())
 			return;
-		PATCHES.removeIf(patch -> {
-			patch.tick();
-			return !patch.isAlive();
-		});
+		PATCHES.removeIf(patch -> !TickGuard.ticked("Water foam", patch::tick) || !patch.isAlive());
 	}
 
 	/**
