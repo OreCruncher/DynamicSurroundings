@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for the fog calculators' arithmetic: the morning fog's strength through its window, which ranges are taken, and
- * the easing of the weather's exposure.
+ * the easing of the weather's exposure and the biomes' fog, and the start where ranges cross.
  */
 public class FogCalculatorTests {
 
@@ -99,5 +99,93 @@ public class FogCalculatorTests {
         exposure.reset();
         exposure.step(0.5F);
         assertEquals(0.5F, exposure.get(0.5F));
+    }
+
+    @Test
+    void easedValueTakesItsFirstValueThenEases() {
+        EasedValue value = new EasedValue(0.05F);
+        assertFalse(value.started());
+        value.step(0.4F);
+        assertTrue(value.started());
+        assertEquals(0.4F, value.get(0F));
+        assertEquals(0.4F, value.get(1F));
+        value.step(1F);
+        assertEquals(0.4F, value.get(0F));
+        assertEquals(0.43F, value.get(1F), 1.0E-6F);
+        assertEquals(0.415F, value.get(0.5F), 1.0E-6F);
+        value.snap(0.7F);
+        assertEquals(0.7F, value.get(0F));
+        value.reset();
+        assertFalse(value.started());
+    }
+
+    @Test
+    void aWalkThroughABiomeEdgeGlides() {
+        // Walking into a swamp: each block a row of the 41 by 41 survey comes in, every 5 ticks, the target stepping
+        // by 41/1681 of 0.6. Taken at once, the whole step showed in one frame; eased, each tick moves a small and
+        // steady share of it
+        final float step = 41F / 1681F * 0.6F;
+        EasedValue value = new EasedValue(BiomeFogRangeCalculator.EASE_PER_TICK);
+        float target = 1F;
+        float last = 1F;
+        float largest = 0F;
+        float smallest = Float.MAX_VALUE;
+        for (int tick = 0; tick < 300; tick++) {
+            if (tick > 0 && tick % 5 == 0 && target > 0.4F + step / 2F)
+                target -= step;
+            value.step(target);
+            float now = value.get(1F);
+            // Once under way, and while the walk goes on (the edge is crossed by tick 205)
+            if (tick >= 60 && tick < 200) {
+                largest = Math.max(largest, last - now);
+                smallest = Math.min(smallest, last - now);
+            }
+            last = now;
+        }
+        assertTrue(largest < step / 3F, "a tick's move " + largest + " against a step of " + step);
+        assertTrue(largest < smallest * 1.5F, "steady: " + smallest + " to " + largest);
+        assertEquals(0.4F, last, 0.01F);
+    }
+
+    @Test
+    void theThickestRangeKeepsItsOwnStartAwayFromOthers() {
+        float[] starts = { 144F, 10F, 60F };
+        float[] ends = { 192F, 100F, 150F };
+        assertEquals(10F, HolisticFogRangeCalculator.startOf(starts, ends, 3, 100F));
+        // Where two end together, their starts are averaged
+        float[] tied = { 144F, 10F, 70F };
+        float[] tiedEnds = { 192F, 100F, 100F };
+        assertEquals(40F, HolisticFogRangeCalculator.startOf(tied, tiedEnds, 3, 100F), 1.0E-4F);
+        // Never past the end
+        float[] late = { 99F, 0F };
+        float[] lateEnds = { 100F, 105F };
+        assertTrue(HolisticFogRangeCalculator.startOf(late, lateEnds, 2, 100F) <= 100F);
+    }
+
+    @Test
+    void theStartDoesntJumpWhereRangesCross() {
+        // The rain's fog (start a tenth of its end) fixed, a biome's fog closing in past it as the player walks: kept
+        // together, the start jumped from the biome's to the rain's (about 50 blocks) the frame their ends crossed
+        float[] starts = new float[3];
+        float[] ends = new float[3];
+        starts[0] = 144F;
+        ends[0] = 192F;
+        starts[1] = 12F;
+        ends[1] = 115F;
+        float last = Float.NaN;
+        float largest = 0F;
+        for (float biomeEnd = 140F; biomeEnd >= 90F; biomeEnd -= 0.05F) {
+            starts[2] = biomeEnd * 0.5F;
+            ends[2] = biomeEnd;
+            float end = Math.min(ends[0], Math.min(ends[1], ends[2]));
+            float start = HolisticFogRangeCalculator.startOf(starts, ends, 3, end);
+            assertTrue(start <= end);
+            if (!Float.isNaN(last))
+                largest = Math.max(largest, Math.abs(start - last));
+            last = start;
+        }
+        assertTrue(largest < 1F, "the start's largest move for 0.05 blocks of end: " + largest);
+        // At either side of the band, the thickest range's own start
+        assertEquals(45F, last, 0.1F);
     }
 }

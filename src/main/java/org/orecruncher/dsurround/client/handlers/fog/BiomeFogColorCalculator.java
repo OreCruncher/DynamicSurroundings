@@ -44,21 +44,31 @@ import net.minecraftforge.common.ForgeModContainer;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The fog's color from the biomes around the player: the fog and dust colors of the biomes in Forge's sky blend square,
+ * mixed with the game's color by the share of the columns that have one. The square moves a block at a time, so the
+ * mix is eased ({@link EasedValue}) toward where it says, as the biome fog's range is: taken at once, each block walked
+ * near a biome's edge shifted the color in one frame.
+ */
 @SideOnly(Side.CLIENT)
 public class BiomeFogColorCalculator extends VanillaFogColorCalculator {
 
-	// Last pass calculations, kept while the survey hasn't changed: its square and version
-	protected double weightBiomeFog;
-	protected Color biomeFogColor;
-	protected BiomeSurvey survey;
-	protected int surveyVersion = -1;
+	// The share of the columns with a color of their own, and their colors summed over the whole square (each column's
+	// color times its share): eased apart, the color read back as their ratio stays the biomes' average while the share
+	// fades
+	private final EasedValue share = new EasedValue(BiomeFogRangeCalculator.EASE_PER_TICK);
+	private final EasedValue red = new EasedValue(BiomeFogRangeCalculator.EASE_PER_TICK);
+	private final EasedValue green = new EasedValue(BiomeFogRangeCalculator.EASE_PER_TICK);
+	private final EasedValue blue = new EasedValue(BiomeFogRangeCalculator.EASE_PER_TICK);
+	private int lastX;
+	private int lastZ;
+
+	// Below this share the biomes' color is left out
+	private static final float NO_SHARE = 1.0E-4F;
 
 	@Override
-	@Nonnull
-	public Color calculate(@Nonnull final EntityViewRenderEvent.FogColors event) {
-
+	public void tick() {
 		final EntityLivingBase player = EnvironState.getPlayer();
-		final World world = EnvironState.getWorld();
 		final int playerX = MathStuff.floor(player.posX);
 		final int playerZ = MathStuff.floor(player.posZ);
 
@@ -70,15 +80,14 @@ public class BiomeFogColorCalculator extends VanillaFogColorCalculator {
 			distance = ranges[MathStuff.clamp(settings.renderDistanceChunks, 0, ranges.length - 1)];
 		}
 
-		// The biomes of the blend range's square around the player, counted, kept as the player moves
-		final BiomeSurvey survey = BiomeSurvey.ofRadius(distance);
-		survey.update(world, playerX, playerZ);
-
-		if (survey != this.survey || survey.version() != this.surveyVersion) {
-			this.survey = survey;
-			this.surveyVersion = survey.version();
-			this.biomeFogColor = new Color(0, 0, 0);
-			this.weightBiomeFog = 0;
+		float weight = 0F;
+		float r = 0F;
+		float g = 0F;
+		float b = 0F;
+		if (distance > 0) {
+			// The biomes of the blend range's square around the player, counted, kept as the player moves
+			final BiomeSurvey survey = BiomeSurvey.ofRadius(distance);
+			survey.update(EnvironState.getWorld(), playerX, playerZ);
 
 			for (final Reference2IntMap.Entry<BiomeInfo> e : survey.counts().reference2IntEntrySet()) {
 				final BiomeInfo biome = e.getKey();
@@ -95,20 +104,54 @@ public class BiomeFogColorCalculator extends VanillaFogColorCalculator {
 
 				if (color != null) {
 					final int count = e.getIntValue();
-					this.biomeFogColor.add(color.red * count, color.green * count, color.blue * count);
-					this.weightBiomeFog += count;
+					r += color.red * count;
+					g += color.green * count;
+					b += color.blue * count;
+					weight += count;
 				}
 			}
+
+			final float area = survey.area();
+			weight /= area;
+			r /= area;
+			g /= area;
+			b /= area;
 		}
 
+		final boolean teleported = Math.abs(playerX - this.lastX) > BiomeFogRangeCalculator.SNAP_DISTANCE
+				|| Math.abs(playerZ - this.lastZ) > BiomeFogRangeCalculator.SNAP_DISTANCE;
+		this.lastX = playerX;
+		this.lastZ = playerZ;
+		if (teleported) {
+			this.share.snap(weight);
+			this.red.snap(r);
+			this.green.snap(g);
+			this.blue.snap(b);
+		} else {
+			this.share.step(weight);
+			this.red.step(r);
+			this.green.step(g);
+			this.blue.step(b);
+		}
+	}
+
+	@Override
+	@Nonnull
+	public Color calculate(@Nonnull final EntityViewRenderEvent.FogColors event) {
+
+		final float partialTicks = (float) event.getRenderPartialTicks();
+		final float biomeShare = this.share.started() ? this.share.get(partialTicks) : 0F;
+
 		// If we have nothing then just return whatever Vanilla wanted
-		if (this.weightBiomeFog == 0 || distance == 0)
+		if (biomeShare < NO_SHARE)
 			return super.calculate(event);
+
+		final EntityLivingBase player = EnvironState.getPlayer();
+		final World world = EnvironState.getWorld();
 
 		// WorldProvider.getFogColor() - need to calculate the scale based
 		// on sunlight and stuff. Not where there is no surface (the Nether): its sun stands still at midnight, which
 		// took any fog color set for it down to almost black, and the Nether's provider doesn't scale it (#598)
-		final float partialTicks = (float) event.getRenderPartialTicks();
 		final float baseScale;
 		if (world.provider.isSurfaceWorld()) {
 			final float celestialAngle = world.getCelestialAngle(partialTicks);
@@ -137,27 +180,17 @@ public class BiomeFogColorCalculator extends VanillaFogColorCalculator {
 			bScale *= 1 - thunderStrength * 0.5f;
 		}
 
-		// Normalize the blended color components based on the biome weight.
-		// The components contain a summation of all the fog components
-		// in the area around the player.
-		final Color fogColor = new Color(this.biomeFogColor);
-		fogColor.scale(
-				//
-				(float) (rScale / this.weightBiomeFog),
-				//
-				(float) (gScale / this.weightBiomeFog),
-				//
-				(float) (bScale / this.weightBiomeFog));
+		// The biomes' average color: their summed colors over their share of the square
+		final Color fogColor = new Color(this.red.get(partialTicks), this.green.get(partialTicks),
+				this.blue.get(partialTicks));
+		fogColor.scale((float) (rScale / biomeShare), (float) (gScale / biomeShare), (float) (bScale / biomeShare));
 
 		final Color processedColor = applyPlayerEffects(world, player, fogColor, partialTicks);
-
-		final double weightMixed = (distance * 2 + 1) * (distance * 2 + 1);
-		final double weightDefault = weightMixed - this.weightBiomeFog;
 		final Color vanillaColor = super.calculate(event);
 
-		processedColor.scale((float) this.weightBiomeFog);
-		vanillaColor.scale((float) weightDefault);
-		return processedColor.add(vanillaColor).scale((float) (1 / weightMixed));
+		processedColor.scale(biomeShare);
+		vanillaColor.scale(1F - biomeShare);
+		return processedColor.add(vanillaColor);
 	}
 
 	protected Color applyPlayerEffects(@Nonnull final World world, @Nonnull final EntityLivingBase player,

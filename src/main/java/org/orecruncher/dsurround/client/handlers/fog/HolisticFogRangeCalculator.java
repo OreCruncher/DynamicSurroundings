@@ -23,6 +23,8 @@
  */
 package org.orecruncher.dsurround.client.handlers.fog;
 
+import java.util.Arrays;
+
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModBase;
@@ -62,24 +64,78 @@ public class HolisticFogRangeCalculator implements IFogRangeCalculator {
 		
 		// The thickest fog wins, its start and end kept together, as the 26.x line's: one calculator's start paired
 		// with another's end brought the fog's start nearly to the player in any rain inside other fog (the rain's
-		// start is a tenth of vanilla's)
+		// start is a tenth of vanilla's). But where two ends cross the start would jump from one's to the other's in a
+		// frame (26.x's calculators share one curve, so a given end has the same start in each; ours don't), so the
+		// starts of those ending within START_BLEND of the thickest are blended in, by how near they are (see startOf)
 		this.cached.set(event);
-		float start = this.cached.getStart();
-		float end = this.cached.getEnd();
+		final float gameStart = this.cached.getStart();
+		final float gameEnd = this.cached.getEnd();
+		this.count = 0;
+		add(gameStart, gameEnd);
 
 		for (int i = 0; i < this.calculators.size(); i++) {
 			final IFogRangeCalculator calc = this.calculators.get(i);
 			final FogResult result = calc.calculate(event);
 			if (!isValid(result.getStart(), result.getEnd())) {
 				ModBase.log().debug("Fog calculator '%s' has invalid results (start %f, end %f); ignoring", calc.getName(), result.getStart(), result.getEnd());
-			} else if (result.getEnd() < end) {
-				start = result.getStart();
-				end = result.getEnd();
+			} else if (result.getStart() != gameStart || result.getEnd() != gameEnd) {
+				// One handing back the game's range has nothing to add (counted again, it would pull the start
+				// toward the game's harder)
+				add(result.getStart(), result.getEnd());
 			}
 		}
 
-		this.cached.set(start, end);
+		float end = this.ends[0];
+		for (int i = 1; i < this.count; i++)
+			end = Math.min(end, this.ends[i]);
+		this.cached.set(startOf(this.starts, this.ends, this.count, end), end);
 		return this.cached;
+	}
+
+	// How far past the thickest fog's end, as a share of it, another range's start still counts
+	static final float START_BLEND = 0.1F;
+
+	// The ranges of this frame's calculation: the game's, then each calculator's that can be used
+	private float[] starts = new float[8];
+	private float[] ends = new float[8];
+	private int count;
+
+	private void add(final float start, final float end) {
+		if (this.count == this.starts.length) {
+			this.starts = Arrays.copyOf(this.starts, this.count * 2);
+			this.ends = Arrays.copyOf(this.ends, this.count * 2);
+		}
+		this.starts[this.count] = start;
+		this.ends[this.count] = end;
+		this.count++;
+	}
+
+	/**
+	 * The fog's start for the thickest range ending at {@code end}: its own start where no other range ends near it,
+	 * and where others end within {@link #START_BLEND} of it, their starts blended in, each fully at the same end and
+	 * not at all at the edge of the band (a smoothstep). Each range's weight follows its end and the thickest end, so
+	 * the start moves smoothly as ranges trade places, rather than jumping from one's start to the other's. Never past
+	 * {@code end}.
+	 */
+	static float startOf(final float[] starts, final float[] ends, final int count, final float end) {
+		final float band = START_BLEND * end;
+		float sum = 0F;
+		float weights = 0F;
+		for (int i = 0; i < count; i++) {
+			final float past = ends[i] - end;
+			final float weight;
+			if (past <= 0F) {
+				weight = 1F;
+			} else if (band <= 0F || past >= band) {
+				continue;
+			} else {
+				final float t = past / band;
+				weight = 1F - t * t * (3F - 2F * t);
+			}
+			sum += starts[i] * weight;
+			weights += weight;
+		}
+		return weights > 0F ? Math.min(sum / weights, end) : 0F;
 	}
 
 	/**

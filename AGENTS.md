@@ -875,6 +875,14 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   light kind has a window (it had none, 0.73 to 0.73, so never came: with Serene Seasons early and late summer and
   mid-winter), heavy fog fades out past noon where the celestial angle wraps to 0 (it snapped off at noon), and the
   sky thickens with the terrain (`MorningFogRangeCalculator.strength`, `FogCalculatorTests`).
+- Nothing in the fog jumps (2026-12-08): the biome fog's range and color are worked out from the survey once a client
+  tick and eased toward it (`EasedValue`, 5% of the way a tick, read between ticks; a move over 32 blocks in a tick
+  snaps), as 26.3's `ScaleTransition` eases its biome fog: taken at once, each block walked near a biome's edge moved
+  the fog's end some 3.5 blocks and its color in one frame. The color eases the biomes' share and their summed colors
+  apart, so their ratio stays the biomes' average. The bedrock fog's sky light is eased too. Where two calculators'
+  ends cross, the start would jump from one's to the other's (26.3's share one curve, `thicken`, so theirs don't;
+  ours each have their own): `HolisticFogRangeCalculator.startOf` blends in the starts of ranges ending within 10% of
+  the thickest, by a smoothstep of how near.
 - The fog range event (`RenderFogEvent`) fires up to six times a frame (the sky, the terrain, the clouds...; not
   under water or lava, where the game sets its own). Whether another mod changed the fog is read from GlStateManager's
   copy (`GlFogState`, by reflection, GL asked only if that fails), not `glGetFloat`: 30 reads a frame, 0.003 ms of CPU
