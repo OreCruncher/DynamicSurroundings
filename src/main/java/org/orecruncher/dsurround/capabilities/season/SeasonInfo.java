@@ -30,7 +30,6 @@ import javax.annotation.Nullable;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
-import org.orecruncher.dsurround.client.weather.Weather;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
 import org.orecruncher.dsurround.profiling.BlockQuerySamples;
 import org.orecruncher.dsurround.registry.biome.BiomeInfo;
@@ -159,7 +158,7 @@ public class SeasonInfo implements ISeasonInfo {
 	}
 
 	protected boolean doDust(@Nonnull final BiomeInfo biome) {
-		return ModOptions.fogOptions.allowDesertFog && Weather.notDoVanilla() && biome.getHasDust();
+		return ModOptions.fogOptions.allowDesertFog && biome.getHasDust();
 	}
 
 	/**

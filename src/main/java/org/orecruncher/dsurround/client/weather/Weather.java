@@ -143,7 +143,7 @@ public class Weather {
 
 	}
 
-	// Start with the VANILLA storm tracker
+	// The simulation until a server with the mod sends its weather
 	private static Tracker tracker = new SimulationTracker();
 
 	private static World getWorld() {
@@ -171,33 +171,12 @@ public class Weather {
 		return tracker.getMaxIntensityLevel();
 	}
 
-	public static int getNextRainChange() {
-		return tracker.getNextRainChange();
-	}
-
 	public static float getThunderStrength() {
 		return tracker.getThunderStrength();
 	}
 
-	public static int getNextThunderChange() {
-		return tracker.getNextThunderChange();
-	}
-
-	public static int getNextThunderEvent() {
-		return tracker.getNextThunderEvent();
-	}
-
 	public static float getCurrentVolume() {
 		return tracker.getCurrentVolume();
-	}
-
-	@Nonnull
-	public static SoundEvent getCurrentStormSound() {
-		return tracker.getCurrentStormSound();
-	}
-
-	public static boolean notDoVanilla() {
-		return !tracker.doVanilla();
 	}
 
 	public static void update() {

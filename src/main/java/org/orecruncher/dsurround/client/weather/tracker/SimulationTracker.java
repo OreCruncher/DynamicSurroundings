@@ -80,11 +80,6 @@ public class SimulationTracker extends Tracker {
 	}
 
 	@Override
-	public boolean doVanilla() {
-		return false;
-	}
-
-	@Override
 	public boolean backgroundThunderPossible() {
 		if (!ModOptions.weatherOptions.storms.allowBackgroundThunder)
 			return false;
