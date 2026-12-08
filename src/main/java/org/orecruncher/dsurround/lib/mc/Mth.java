@@ -214,4 +214,39 @@ public final class Mth {
 	public static double length(final double x, final double y, final double z) {
 		return Math.sqrt(lengthSquared(x, y, z));
 	}
+
+	/**
+	 * An angle in degrees brought into [-180, 180)
+	 */
+	public static float wrapDegrees(final float degrees) {
+		float wrapped = degrees % 360.0F;
+		if (wrapped >= 180.0F)
+			wrapped -= 360.0F;
+		if (wrapped < -180.0F)
+			wrapped += 360.0F;
+		return wrapped;
+	}
+
+	public static double wrapDegrees(final double degrees) {
+		double wrapped = degrees % 360.0;
+		if (wrapped >= 180.0)
+			wrapped -= 360.0;
+		if (wrapped < -180.0)
+			wrapped += 360.0;
+		return wrapped;
+	}
+
+	/**
+	 * From one angle in degrees toward another, the short way round
+	 */
+	public static float rotLerp(final float delta, final float start, final float end) {
+		return start + delta * wrapDegrees(end - start);
+	}
+
+	/**
+	 * The game's approximate arc tangent, the same in 1.12.2's {@code MathHelper} as in newer Minecraft's Mth
+	 */
+	public static double atan2(final double y, final double x) {
+		return net.minecraft.util.math.MathHelper.atan2(y, x);
+	}
 }
