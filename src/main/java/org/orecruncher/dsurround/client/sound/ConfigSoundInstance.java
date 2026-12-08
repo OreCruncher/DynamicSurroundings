@@ -30,16 +30,16 @@ import org.orecruncher.dsurround.registry.RegistryManager;
 
 import com.google.common.base.MoreObjects;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.ISound;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 /**
- * Special sound class for playing sounds during configuration. The sound engine
- * will not block or scale volumes so that the player can hear the sound
- * regardless of how the config is set up.
+ * A sound played from the config screens (the individual sound settings' Play), at its slider's volume.
  */
 @SideOnly(Side.CLIENT)
 public class ConfigSoundInstance extends SoundInstance {
@@ -49,7 +49,17 @@ public class ConfigSoundInstance extends SoundInstance {
 
 		this.volume = volume;
 		this.pitch = 1F;
-		this.xPosF = this.yPosF = this.zPosF = 0F;
+		// At the listener (the camera's entity's eyes, where the sound manager puts it), so it is heard centered:
+		// paulscode pans a sound by where it is even without attenuation, and at the origin, 32 up, the preview
+		// came from that way in a world
+		final Entity listener = Minecraft.getMinecraft().getRenderViewEntity();
+		if (listener != null) {
+			this.xPosF = (float) listener.posX;
+			this.yPosF = (float) (listener.posY + listener.getEyeHeight());
+			this.zPosF = (float) listener.posZ;
+		} else {
+			this.xPosF = this.yPosF = this.zPosF = 0F;
+		}
 		this.repeat = false;
 		this.repeatDelay = 0;
 		this.attenuationType = ISound.AttenuationType.NONE;
@@ -57,6 +67,15 @@ public class ConfigSoundInstance extends SoundInstance {
 		// Its metadata's category, else the one its id suggests, as the 26.x line plays it: never Master, which the
 		// sound manager can't change the volume of while the sound plays
 		this.category = RegistryManager.SOUND.getSoundCategory(this.positionedSoundLocation);
+	}
+
+	/**
+	 * Where it is, without the height the other sounds without attenuation are raised by (they follow the player from
+	 * above it)
+	 */
+	@Override
+	public float getYPosF() {
+		return this.yPosF;
 	}
 
 	@Override

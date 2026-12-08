@@ -589,7 +589,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   Forge's config changed events itself (the registries reload on them), as the config screen's Done does.
 - Play goes through `MusicFader` (other sounds stopped, the music faded) with a `ConfigSoundInstance`, which plays in
   the sound's category (metadata's, else `SoundRegistry.estimateCategory`'s guess from its id, as 26.x's), never
-  Master, so the slider moves a playing sound (the category's volume set again). `I18n.format` runs text through
+  Master, so the slider moves a playing sound (the category's volume set again), at the listener (paulscode pans by
+  position even without attenuation: at the origin, 32 up, a preview came from that way). `I18n.format` runs text through
   `String.format`: a `%` in a translation is `%%` (`SoundScreenLangTests`).
 - Credits, in the tooltip as 26.x's (name, author, website, license): `sounds.json`'s `ds_credits`, an object a
   recording (`SoundMetadataConfig.CreditEntry`, `registry/sound/SoundCredit`, tested), converted from the old
