@@ -400,6 +400,8 @@ public class CloudHandler extends EffectHandlerBase {
             this.started = false;
         }
         this.level = null;
+        // Or the last world, its chunks and the biomes' wetness stay held through the menus until the next one
+        this.covers.clear();
     }
 
     @Override
@@ -459,6 +461,15 @@ public class CloudHandler extends EffectHandlerBase {
         LevelCovers() {
             Arrays.fill(this.byWetness, CloudCover.CLEAR);
             this.wetness.defaultReturnValue(Float.NaN);
+        }
+
+        /**
+         * Lets go of the world and what was read of it
+         */
+        void clear() {
+            this.level = null;
+            this.wetness.clear();
+            this.wetness.trim();
         }
 
         /**
