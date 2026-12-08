@@ -41,6 +41,7 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraftforge.fluids.IFluidBlock;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -68,6 +69,19 @@ public class FireJetEffect extends JetEffect {
 		return provider.isAirBlock(pos.up()) && super.canTrigger(provider, state, pos, random);
 	}
 
+	/**
+	 * The top of a liquid: vanilla's from its level, a Forge fluid's from how full it is (vanilla's level property isn't
+	 * one of its states, and asking for it threw)
+	 */
+	private static float liquidTop(@Nonnull final IBlockAccessEx provider, @Nonnull final IBlockState state,
+			@Nonnull final BlockPos pos) {
+		if (state.getBlock() instanceof BlockLiquid)
+			return BlockLiquid.getLiquidHeight(state, provider, pos);
+		if (state.getBlock() instanceof IFluidBlock)
+			return pos.getY() + Math.min(1F, Math.abs(((IFluidBlock) state.getBlock()).getFilledPercentage(provider.getWorld(), pos)));
+		return pos.getY() + 1F;
+	}
+
 	@Override
 	public void doEffect(@Nonnull final IBlockAccessEx provider, @Nonnull final IBlockState state,
 			@Nonnull final BlockPos pos, @Nonnull final Random random) {
@@ -77,7 +91,9 @@ public class FireJetEffect extends JetEffect {
 
 		if (state.getMaterial().isLiquid()) {
 			blockCount = countBlocks(provider, pos, s -> s.getMaterial() == Material.LAVA, -1);
-			spawnHeight = BlockLiquid.getLiquidHeight(state, provider, pos) + 0.1F;
+			if (blockCount <= 0)
+				return;
+			spawnHeight = liquidTop(provider, state, pos) + 0.1F;
 			isNonLiquidBlock = false;
 		} else {
 			final AxisAlignedBB box = state.getBoundingBox(provider, pos);
