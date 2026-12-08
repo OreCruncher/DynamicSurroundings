@@ -311,12 +311,16 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 
 	@Override
 	public boolean equals(final Object anObj) {
-		return this == anObj || this.soundName.equals(((SoundEffect) anObj).soundName);
+		// By the sound's name: the biome sounds handler counts the same sound from several biomes as one
+		return this == anObj
+				|| (anObj instanceof SoundEffect && this.soundName.equals(((SoundEffect) anObj).soundName));
 	}
 
 	@Override
 	public int hashCode() {
-		return this.sound.hashCode();
+		// The name, as equals: the sound event's was its identity, which differs for one name across a sound
+		// registry reload, and is the same for every missing sound
+		return this.soundName.hashCode();
 	}
 
 	// WeightTable.IItem<T>
