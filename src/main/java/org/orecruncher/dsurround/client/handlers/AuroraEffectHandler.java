@@ -148,6 +148,7 @@ public final class AuroraEffectHandler extends EffectHandlerBase {
 			try {
 				this.current.render(event.getPartialTicks());
 			} finally {
+				CinematicAuroraRenderer.frame(null);
 				timer.end();
 			}
 			this.nanos += System.nanoTime() - start;

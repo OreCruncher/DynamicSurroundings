@@ -69,9 +69,10 @@ public final class CinematicAuroraRenderer {
     }
 
     /**
-     * The frame now being drawn: something new each frame and the same through it (its RenderWorldLastEvent)
+     * The frame now being drawn: something new each frame and the same through it (its RenderWorldLastEvent); null
+     * once it is drawn
      */
-    public static void frame(@Nonnull final Object current) {
+    public static void frame(@Nullable final Object current) {
         frame = current;
     }
 
@@ -129,6 +130,10 @@ public final class CinematicAuroraRenderer {
             if (half) {
                 final Framebuffer target = reduced(width, height);
                 final Framebuffer screen = mc.getFramebuffer();
+                // Making or sizing the target leaves no framebuffer bound, and the depth is copied from what is: on
+                // that frame the copy, shared by every pass that frame (lights, mist, ground fog, heat haze), was the
+                // window's, with no world in it
+                screen.bindFramebuffer(true);
                 AuroraEffectHandler.CINEMATIC_RIBBONS_TIMER.begin();
                 try {
                     // Copied while the screen's framebuffer is bound, before the target is
