@@ -25,11 +25,8 @@
 package org.orecruncher.dsurround.registry.blockstate;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -55,7 +52,6 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
-import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -65,7 +61,6 @@ public final class BlockStateRegistry extends Registry {
 	private Map<BlockStateMatcher, BlockStateProfile> registry;
 	// Each block's rules, for finding the most specific one that applies to a state
 	private final Map<Block, List<BlockStateMatcher>> byBlock = new Reference2ObjectOpenHashMap<>();
-	private int blockStates;
 
 	public BlockStateRegistry() {
 		super("BlockState Registry");
@@ -89,28 +84,14 @@ public final class BlockStateRegistry extends Registry {
 	}
 
 	@Override
-	protected void postInit() {
-		this.blockStates = (int) getBlockStates().map(this::get).count();
-	}
-
-	@Override
 	protected void complete() {
-		ModBase.log().info("[%s] %d block states processed, %d registry entries", getName(), this.blockStates,
-				this.registry.size());
-		// Kept for the block states met later that weren't among those processed (resolve)
-	}
-
-	private Stream<IBlockState> getBlockStates() {
-		//@formatter:off
-		return StreamSupport.stream(ForgeRegistries.BLOCKS.spliterator(), false)
-			.map(block -> block.getBlockState().getValidStates())
-			.flatMap(Collection::stream);
-		//@formatter:on
+		// A block state's data is worked out from the rules as it is first met (resolve), on the client thread: every
+		// state in the game was worked out here just for this line, a large part of the load in a big pack
+		ModBase.log().info("[%s] %d registry entries", getName(), this.registry.size());
 	}
 
 	/**
-	 * A block state the registry didn't process (made after it loaded, or not among its block's valid states, as a
-	 * mod's own IBlockState): worked out from the rules as it is first met, and kept
+	 * A block state's data, worked out from the rules as the state is first met, and kept until the next load
 	 */
 	@Nonnull
 	public BlockStateData resolve(@Nonnull final IBlockState state) {

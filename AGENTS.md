@@ -110,10 +110,10 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   With `-Dmixin.debug.export=true` (set for dev runs) each transformed class lands in `.mixin.out/class`: the 14 target
   classes of then (11 since the block state, biome and item mixins went, 12 with `WorldClient`) are all there by the main menu (`GuiScreenOptionsSounds` waits for its screen). The log has `Added mixin
   config mixins.dsurround.json`; MixinBooter also lists each mixin in `logs/mixinbooter.log`.
-- A block state's data (`BlockStateData`: its sounds and effects) is in a map by identity (`BlockStateUtil`, filled as
-  `BlockStateRegistry` loads, client thread only), as 26.3 caches in maps, not a field mixed into `BlockStateBase`:
-  reached by a cast, a mod's own `IBlockState` threw, and a miss reloaded the registry; now a state it didn't load is
-  worked out from the rules as it is first met (`resolve`). Biomes (`BiomeUtil`, a biome not registered, as OTG makes,
+- A block state's data (`BlockStateData`: its sounds and effects) is in a map by identity (`BlockStateUtil`, client
+  thread only), as 26.3 caches in maps, not a field mixed into `BlockStateBase`: reached by a cast, a mod's own
+  `IBlockState` threw, and a miss reloaded the registry; now each state is worked out from the rules as it is first
+  met (`resolve`), not every state in the game as the registry loads (a large part of the load in a big pack). Biomes (`BiomeUtil`, a biome not registered, as OTG makes,
   matched against the rules kept from loading, with the storm wind) and items (`ItemUtils`, sorted by class) the same:
   no `MixinBiome`, `MixinItem` or `IDataAccessor` any more.
 
