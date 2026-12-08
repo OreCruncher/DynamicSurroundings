@@ -41,7 +41,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.IParticleFactory;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleDrip;
-import net.minecraft.init.Blocks;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.math.BlockPos;
@@ -132,13 +131,16 @@ public class ParticleDripOverride extends ParticleDrip {
 		// Did we hit the ground?
 		if (this.onGround) {
 			this.pos.setPos(this.posX, this.posY, this.posZ);
+			// As the hiss (doSteamHiss): water into lava and lava into water steam. Lava, still or flowing, takes no
+			// ripple; water does, whatever the drip, and a lava drip's steam doesn't wait on the ripples having room
 			boolean doSteam;
 			IBlockState state = ClientChunkCache.instance().getBlockState(this.pos);
-			if (state.getBlock() == Blocks.LAVA) {
-				doSteam = true;
-			} else if (state.getMaterial().isLiquid()) {
-				doSteam = ParticleCollections.addWaterRipple(this.world, this.posX, this.pos.getY() + 1,
-						this.posZ) != null && this.materialType == Material.LAVA;
+			final Material landedIn = state.getMaterial();
+			if (landedIn == Material.LAVA) {
+				doSteam = this.materialType == Material.WATER;
+			} else if (landedIn.isLiquid()) {
+				ParticleCollections.addWaterRipple(this.world, this.posX, this.pos.getY() + 1, this.posZ);
+				doSteam = this.materialType == Material.LAVA;
 			} else {
 				this.pos.move(EnumFacing.DOWN);
 				state = ClientChunkCache.instance().getBlockState(this.pos);
