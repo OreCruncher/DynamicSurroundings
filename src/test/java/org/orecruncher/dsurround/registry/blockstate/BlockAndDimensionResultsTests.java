@@ -101,6 +101,7 @@ public class BlockAndDimensionResultsTests {
             GameStandIn.call(dimensions, "preInit");
             for (ModConfiguration config : run)
                 GameStandIn.call(dimensions, "init", config);
+            GameStandIn.call(dimensions, "postInit");
             lines.add("## " + names.get(i++));
             for (DimensionConfig d : (List<DimensionConfig>) GameStandIn.get(dimensions, "cache"))
                 lines.add(gson.toJson(d));

@@ -67,6 +67,8 @@ public final class DimensionInfo implements IDimensionInfoEx {
 	protected int skyHeight;
 	protected int cloudHeight;
 	protected int spaceHeight;
+	// The registry load the attributes below were worked out at
+	private int generation;
 	protected boolean hasHaze = false;
 	protected boolean hasAuroras = false;
 	protected boolean hasWeather = false;
@@ -86,11 +88,32 @@ public final class DimensionInfo implements IDimensionInfoEx {
 
 	public DimensionInfo(@Nonnull final World world) {
 		this.world = world;
-
-		// Attributes that come from the world object itself. Set
-		// now because the config may override.
 		this.dimensionId = world.provider.getDimension();
 		this.name = world.provider.getDimensionType().getName();
+		configure();
+	}
+
+	/**
+	 * Works the dimension's attributes out again where the registries have loaded since (/ds reload, a config
+	 * change, a resource pack): they were worked out once, as the world was made, and kept until the player left
+	 */
+	private void current() {
+		if (this.world != null && this.generation != RegistryManager.DIMENSION.generation())
+			configure();
+	}
+
+	// The world's own attributes, then the config's over them
+	private void configure() {
+		final World world = this.world;
+		this.generation = RegistryManager.DIMENSION.generation();
+		this.hasHaze = false;
+		this.hasAuroras = false;
+		this.hasWeather = false;
+		this.hasFog = false;
+		this.hasGroundFog = false;
+		this.alwaysOutside = false;
+		this.playBiomeSounds = true;
+		this.heatHaze = 0F;
 		this.seaLevel = world.getSeaLevel();
 		this.skyHeight = world.getActualHeight();
 		this.cloudHeight = this.skyHeight;
@@ -174,71 +197,85 @@ public final class DimensionInfo implements IDimensionInfoEx {
 
 	@Override
 	public int getSeaLevel() {
+		current();
 		return this.seaLevel;
 	}
 
 	@Override
 	public int getSkyHeight() {
+		current();
 		return this.skyHeight;
 	}
 
 	@Override
 	public int getCloudHeight() {
+		current();
 		return this.cloudHeight;
 	}
 
 	@Override
 	public int getSpaceHeight() {
+		current();
 		return this.spaceHeight;
 	}
 
 	@Override
 	public boolean hasHaze() {
+		current();
 		return this.hasHaze;
 	}
 
 	@Override
 	public boolean hasAuroras() {
+		current();
 		return this.hasAuroras;
 	}
 
 	@Override
 	public boolean hasWeather() {
+		current();
 		return this.hasWeather;
 	}
 
 	@Override
 	public boolean hasFog() {
+		current();
 		return this.hasFog;
 	}
 
 	@Override
 	public boolean hasGroundFog() {
+		current();
 		return this.hasGroundFog;
 	}
 
 	@Override
 	public boolean worldActors() {
+		current();
 		return this.worldActors;
 	}
 
 	@Override
 	public boolean dynamicClouds() {
+		current();
 		return this.dynamicClouds;
 	}
 
 	@Override
 	public float heatHaze() {
+		current();
 		return this.heatHaze;
 	}
 
 	@Override
 	public boolean playBiomeSounds() {
+		current();
 		return this.playBiomeSounds;
 	}
 
 	@Override
 	public boolean alwaysOutside() {
+		current();
 		return this.alwaysOutside;
 	}
 

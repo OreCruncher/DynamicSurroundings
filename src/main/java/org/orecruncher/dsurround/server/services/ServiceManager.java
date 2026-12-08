@@ -32,15 +32,12 @@ import javax.annotation.Nonnull;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.network.Network;
 import org.orecruncher.dsurround.network.PacketServerData;
-import org.orecruncher.dsurround.registry.RegistryManager;
 
 import it.unimi.dsi.fastutil.ints.Int2DoubleOpenHashMap;
 import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.FMLCommonHandler;
-import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent.Phase;
@@ -88,13 +85,6 @@ public final class ServiceManager extends Service {
 	public static void deinitialize() {
 		INSTANCE.fini0();
 		INSTANCE.clearServices();
-	}
-
-	@SubscribeEvent(priority = EventPriority.LOWEST)
-	public void onWorldLoad(final WorldEvent.Load e) {
-		// Tickle the Dimension Initialize so it has the
-		// latest info.
-		RegistryManager.DIMENSION.loading(e.getWorld());
 	}
 
 	private long tpsCount = 0;
