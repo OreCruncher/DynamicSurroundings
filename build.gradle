@@ -82,7 +82,9 @@ minecraft {
     injectedTags.set([
             VERSION : propertyString('mod_version'),
             MOD_ID  : propertyString('mod_id'),
-            MOD_NAME: propertyString('mod_name')
+            MOD_NAME: propertyString('mod_name'),
+            // The OreLib DS requires (ModInfo.DEPENDENCIES): it was written there by hand and fell behind
+            ORELIB_VERSION: propertyString('orelib_version')
     ])
 }
 

@@ -44,7 +44,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Optional mods are `compileOnly` (deobfuscated with `rfg.deobf`); OreLib, required, is on the runtime class path.
   CurseMaven ids are in `gradle.properties`.
 - OreLib (https://github.com/OreCruncher/OreLib, the author's own library; clone in `C:\repos\OreLib`, its own
-  `AGENTS.md`): DS 4.0.0 required 3.6.0.2; 4.1.0 requires 3.7.0 (`orelib_version`, the script engine), not released
+  `AGENTS.md`): DS 4.0.0 required 3.6.0.2; 4.1.0 requires 3.7.0 (`orelib_version`, the script engine; `ModInfo.DEPENDENCIES` takes it from
+  there through `Tags.ORELIB_VERSION`, `ModInfoTests`: written by hand it still said 3.6.0.2), not released
   yet (`orelib_file` empty; CI's `ORELIB_REF` is its branch, `OreCruncher/1.12.2-3.7.0`). For an OreLib
   not released yet, empty `orelib_file`: the build then uses the jar built in the checkout beside this one
   (`../OreLib/build/libs`; build it there first) and fails saying so if it's missing, and CI builds `ORELIB_REF`'s
