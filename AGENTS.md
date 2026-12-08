@@ -627,7 +627,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Drawn: the dust, snow, spray, smoke and flames are soft puffs with the waterfall mist (`MistPuffs`, by texture and
   blend: fire added; the dust sprites a strip, smoothed), the debris the game's block particles (`VortexDebris`), the
   wisps' lights the firefly glow added, lighting the ground with the firefly lights (`PointLights`, their option), the
-  firespout's flames too. 1.12.2 has no streak drawer, so sparks and lava drops are small glowing puffs, and no
+  firespout's flames under the flame jets' light option (`PointLights.flameLightsOn`, as 26.x's). 1.12.2 has no streak drawer, so sparks and lava drops are small glowing puffs, and no
   snowflake particle: a snowspout throws the snow texture's own flakes (`SnowspoutFlake`, from the particle weather's
   `Snowflakes`), so a resource pack's snow is its snow too.
 - Options: World Actors (a switch and one a kind) and Scary Content (off, branched lightning is off, and the configs'

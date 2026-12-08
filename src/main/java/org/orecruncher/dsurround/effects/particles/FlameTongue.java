@@ -173,13 +173,14 @@ public class FlameTongue extends SoftPuffParticle {
         this.setColor(colorAt(this.lifeFraction(partialTick), this.palette));
         super.render(quads, partialTick, camX, camY, camZ, leftX, leftY, leftZ, upX, upY, upZ);
 
-        if (this.carriesLight && this.peakAlpha > 0F && PointLights.isAvailable())
+        if (this.carriesLight && this.peakAlpha > 0F && PointLights.flameLightsOn())
             this.castLight(partialTick, camX, camY, camZ);
     }
 
     @Override
     protected boolean lightsSurroundings() {
-        return this.carriesLight;
+        // Its light reaches past its quad, so it isn't culled to the view while it casts one
+        return this.carriesLight && PointLights.flameLightsOn();
     }
 
     /**

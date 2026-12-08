@@ -28,7 +28,6 @@ package org.orecruncher.dsurround.client.fx.particle.system;
 
 import javax.annotation.Nonnull;
 
-import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.handlers.SoundEffectHandler;
 import org.orecruncher.dsurround.client.sound.Sounds;
 import org.orecruncher.dsurround.effects.blocks.FlameJetBurn;
@@ -116,7 +115,6 @@ public class ParticleFireJet extends ParticleJet {
 		final float scale = (small ? 0.5F : 1F) * (1F + 0.25F * (this.jetStrength - 1));
 		final double speed = this.jetStrength / 10.0D * (small ? 0.5D : 1D);
 		final double spread = this.isNonLiquidBlock ? 0.25D : 0.12D + 0.03D * this.jetStrength;
-		final boolean lights = ModOptions.flameJetOptions.enableLight;
 
 		final int tongues = Math.max(1, Math.round(Math.min(MAX_TONGUES, MIN_TONGUES + this.jetStrength) * burn * share));
 		for (int i = 0; i < tongues; i++) {
@@ -127,7 +125,7 @@ public class ParticleFireJet extends ParticleJet {
 			final double sideways = 0.01D;
 			// The first of each batch carries the jet's light: a handful alive at once, rising and fading
 			FlameTongue.create(this.world, x, this.posY, z, (random.nextDouble() - 0.5D) * sideways, rise,
-					(random.nextDouble() - 0.5D) * sideways, scale, lights && i == 0, random);
+					(random.nextDouble() - 0.5D) * sideways, scale, i == 0, random);
 		}
 
 		// Now and then sparks fly up out of the flames, and arc over

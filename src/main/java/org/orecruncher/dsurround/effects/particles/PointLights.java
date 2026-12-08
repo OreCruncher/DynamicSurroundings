@@ -89,6 +89,13 @@ public final class PointLights {
     }
 
     /**
+     * Whether flames light their surroundings: the flame jets' and the firespouts', as the 26.x line's
+     */
+    public static boolean flameLightsOn() {
+        return ModOptions.flameJetOptions.enableLight && isAvailable();
+    }
+
+    /**
      * How many lights were drawn in the last frame, for the diagnostics
      */
     public static int drawn() {
