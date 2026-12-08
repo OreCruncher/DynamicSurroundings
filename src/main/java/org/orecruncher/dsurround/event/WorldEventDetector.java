@@ -157,6 +157,13 @@ public class WorldEventDetector implements IWorldEventListener {
 
 	}
 
+	@SubscribeEvent
+	public static void onWorldUnload(final WorldEvent.Unload event) {
+		// Sections of the world going: passed on next tick, they were taken as the next world's
+		if (event.getWorld().isRemote)
+			LIGHT_CHANGES.clear();
+	}
+
 	@SubscribeEvent()
 	public static void onWorldLoad(final WorldEvent.Load event) {
 		// Only want client side world things

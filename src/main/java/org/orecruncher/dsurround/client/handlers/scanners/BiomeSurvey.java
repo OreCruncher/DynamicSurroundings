@@ -85,6 +85,19 @@ public final class BiomeSurvey {
 	}
 
 	/**
+	 * Lets go of the world the squares were read in, on leaving it: they held it, and all it loaded, until the next
+	 */
+	public static void forgetWorld() {
+		NEAR.forget();
+		blend.forget();
+	}
+
+	private void forget() {
+		this.world = null;
+		this.survey.invalidate();
+	}
+
+	/**
 	 * Brings the square to center on (x, z) in {@code world}
 	 */
 	public void update(@Nonnull final World world, final int x, final int z) {

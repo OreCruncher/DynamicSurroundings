@@ -74,6 +74,7 @@ import org.orecruncher.dsurround.client.sound.SoundEngine;
 import org.orecruncher.dsurround.client.weather.Weather;
 import org.orecruncher.dsurround.commands.CommandCalc;
 import org.orecruncher.dsurround.client.handlers.effects.EntitySwingEffect;
+import org.orecruncher.dsurround.client.handlers.scanners.BiomeSurvey;
 import org.orecruncher.dsurround.event.WorldEventDetector;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
 import org.orecruncher.dsurround.registry.RegistryManager;
@@ -254,6 +255,7 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 			// A wind held by /dsweather is for the world it was set in
 			WindService.wind().clearSet();
 			WindowFrost.disconnect();
+			BiomeSurvey.forgetWorld();
 		});
 	}
 

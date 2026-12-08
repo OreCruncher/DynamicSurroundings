@@ -242,7 +242,7 @@ public class HeatHazeHandler extends EffectHandlerBase {
         this.target = 0F;
         this.clearForced();
         this.field.clear();
-        this.source.level = null;
+        this.source.forget();
         this.surveyVersion = -1;
         this.seasonTicks = 0;
     }
@@ -284,6 +284,13 @@ public class HeatHazeHandler extends EffectHandlerBase {
         @Nullable
         private Chunk chunk;
         private int chunkX, chunkZ;
+
+        // On leaving the world: the chunk and block last read held it too
+        void forget() {
+            this.level = null;
+            this.chunk = null;
+            this.state = null;
+        }
         @Nullable
         private IBlockState state;
         private int stateX, stateY = -1, stateZ;
