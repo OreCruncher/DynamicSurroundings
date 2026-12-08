@@ -38,7 +38,8 @@ public final class ConfigModel {
                     + ", dust " + b.hasDust + " " + str(b.dustColor) + ", aurora " + b.hasAurora + ", fog " + b.hasFog
                     + " " + str(b.fogColor) + " " + b.fogDensity + ", groundFog " + str(b.groundFog) + ", reset "
                     + b.soundReset + ", spot chance " + b.spotSoundChance
-                    + (b.moodSoundChance != null ? ", mood chance " + b.moodSoundChance : ""));
+                    + (b.moodSoundChance != null ? ", mood chance " + b.moodSoundChance : "")
+                    + (b.heatHaze != null ? ", heatHaze " + b.heatHaze : ""));
             for (SoundConfig s : b.sounds)
                 out.add("  sound | " + sound(s));
         }, lines);

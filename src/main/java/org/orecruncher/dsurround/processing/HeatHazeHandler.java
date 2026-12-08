@@ -11,6 +11,9 @@ import net.minecraft.client.renderer.ActiveRenderInfo;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
+import it.unimi.dsi.fastutil.objects.Reference2IntMap;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
@@ -21,29 +24,37 @@ import net.minecraftforge.fluids.IFluidBlock;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
+import org.orecruncher.dsurround.capabilities.season.ISeasonInfo;
 import org.orecruncher.dsurround.client.handlers.EffectHandlerBase;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
+import org.orecruncher.dsurround.client.handlers.scanners.BiomeSurvey;
+import org.orecruncher.dsurround.client.weather.Weather;
 import org.orecruncher.dsurround.effects.heathaze.HeatField;
+import org.orecruncher.dsurround.effects.heathaze.HeatHazeConditions;
 import org.orecruncher.dsurround.effects.heathaze.HeatHazeRenderer;
 import org.orecruncher.dsurround.effects.heathaze.HotColumns;
 import org.orecruncher.dsurround.effects.heathaze.IHeatSource;
 import org.orecruncher.dsurround.effects.heathaze.LavaLevels;
 import org.orecruncher.dsurround.event.BlockUpdateEvent;
+import org.orecruncher.dsurround.effects.rainbow.RainbowConditions;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.dsurround.lib.mc.Mth;
+import org.orecruncher.dsurround.registry.biome.BiomeInfo;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Locale;
 
 /**
- * Heat haze: the air wavering where it is hot, this line's own (the 26.x line has none). The dimension's
- * ({@code heatHaze} in the dimension configs, 0 to 1: the Nether's 1), the same everywhere in it, eased toward so it
- * fades in and out through a portal; and over hot surfaces near the camera (lava, magma, hot fluids: the
- * {@link HeatField}, kept up each tick), in any dimension. Hot biomes are to come. {@link HeatHazeRenderer} draws it,
- * last at the end of the world. {@code /dsweather haze} holds the dimension's strength anywhere, for seeing how it
- * looks.
+ * Heat haze: the air wavering where it is hot, this line's own (the 26.x line has none). Everywhere about the player,
+ * the stronger of the dimension's ({@code heatHaze} in the dimension configs, 0 to 1: the Nether's 1) and the hot
+ * biomes' ({@code heatHaze} in the biome configs, over the 41 by 41 columns around the player, by the sun, the weather
+ * and the sky over the player: {@link HeatHazeConditions}), eased toward so it fades in and out through a portal or
+ * across a biome's edge; and over hot surfaces near the camera (lava, magma, hot fluids: the {@link HeatField}, kept up
+ * each tick), in any dimension. {@link HeatHazeRenderer} draws it, last at the end of the world.
+ * {@code /dsweather haze} holds the strength anywhere, for seeing how it looks.
  */
 public class HeatHazeHandler extends EffectHandlerBase {
 
@@ -63,6 +74,17 @@ public class HeatHazeHandler extends EffectHandlerBase {
     private float strength;
     private float target;
     private int ticks;
+    // The parts of the target, for the diagnostics: the dimension's, the biomes' around, and the conditions' share
+    private float dimensionPart;
+    private float biomesPart;
+    private float conditionsPart;
+    // The biomes' heat haze, worked out again when the survey's counts change, and every so often for the season
+    private float biomes;
+    private int surveyVersion = -1;
+    private int seasonTicks;
+    // The ticks between looks at the season (Serene Seasons' sub-seasons last days)
+    private static final int SEASON_TICKS = 100;
+    private final BlockPos.MutableBlockPos eyes = new BlockPos.MutableBlockPos();
 
     private final HeatField field = new HeatField();
     private final WorldSource source = new WorldSource();
@@ -123,15 +145,55 @@ public class HeatHazeHandler extends EffectHandlerBase {
                 this.field.clear();
             return;
         }
-        this.target = Float.isNaN(this.forced) ? EnvironState.getDimensionInfo().heatHaze() : this.forced;
+        final World level = player.getEntityWorld();
+        final Entity camera = Minecraft.getMinecraft().getRenderViewEntity();
+        final Entity at = camera != null ? camera : player;
+        final double eyeY = at.posY + at.getEyeHeight();
+
+        this.dimensionPart = EnvironState.getDimensionInfo().heatHaze();
+        this.biomesPart = this.biomes(level, player);
+        this.conditionsPart = 0F;
+        if (this.biomesPart > 0F) {
+            final float elevation = RainbowConditions.sunElevation(level.getCelestialAngle(1F) * 360F);
+            final CloudHandler clouds = CloudHandler.instance();
+            final float coverage = clouds != null && clouds.isLit() ? clouds.cover().coverage() : 0F;
+            final int skyLight = level.getLightFor(EnumSkyBlock.SKY, this.eyes.setPos(at.posX, eyeY, at.posZ));
+            this.conditionsPart = HeatHazeConditions.strength(1F, elevation, Weather.getIntensityLevel(), coverage, skyLight);
+        }
+        this.target = Float.isNaN(this.forced)
+                ? Math.max(this.dimensionPart, this.biomesPart * this.conditionsPart) : this.forced;
         this.strength += (this.target - this.strength) * EASE_PER_TICK;
         if (this.strength < MIN_STRENGTH && this.target < MIN_STRENGTH)
             this.strength = 0F;
 
-        this.source.level = player.getEntityWorld();
-        final Entity camera = Minecraft.getMinecraft().getRenderViewEntity();
-        final Entity at = camera != null ? camera : player;
-        this.field.update(this.source, at.posX, at.posY + at.getEyeHeight(), at.posZ);
+        this.source.level = level;
+        this.field.update(this.source, at.posX, eyeY, at.posZ);
+    }
+
+    /**
+     * The biomes' heat haze around the player: each biome's by its share of the 41 by 41 columns (the survey the biome
+     * sounds and the fog's range share), so it fades in across a biome's edge, each as its season leaves it
+     * ({@link HeatHazeConditions#season}: less in the wet season of a biome it rains in)
+     */
+    private float biomes(@Nonnull final World level, @Nonnull final EntityPlayer player) {
+        final BiomeSurvey survey = BiomeSurvey.near();
+        survey.update(level, Mth.floor(player.posX), Mth.floor(player.posZ));
+        if (survey.version() != this.surveyVersion || --this.seasonTicks <= 0) {
+            this.surveyVersion = survey.version();
+            this.seasonTicks = SEASON_TICKS;
+            final ISeasonInfo season = CapabilitySeasonInfo.getCapability(level);
+            float sum = 0F;
+            for (final Reference2IntMap.Entry<BiomeInfo> e : survey.counts().reference2IntEntrySet()) {
+                final BiomeInfo biome = e.getKey();
+                final float haze = biome.getHeatHaze();
+                if (haze <= 0F)
+                    continue;
+                final float wet = season != null && biome.canRain() ? season.getWetSeason(biome.getBiome()) : 0F;
+                sum += haze * HeatHazeConditions.season(wet) * e.getIntValue();
+            }
+            this.biomes = survey.area() > 0 ? sum / survey.area() : 0F;
+        }
+        return this.biomes;
     }
 
     /**
@@ -157,7 +219,7 @@ public class HeatHazeHandler extends EffectHandlerBase {
     }
 
     /**
-     * Holds a strength everywhere, 0 to 1, in place of the dimension's, until {@link #clearForced}
+     * Holds a strength everywhere, 0 to 1, in place of the dimension's and the biomes', until {@link #clearForced}
      */
     public void setForced(final float strength) {
         this.forced = Mth.clamp(strength, 0F, 1F);
@@ -181,6 +243,8 @@ public class HeatHazeHandler extends EffectHandlerBase {
         this.clearForced();
         this.field.clear();
         this.source.level = null;
+        this.surveyVersion = -1;
+        this.seasonTicks = 0;
     }
 
     @SubscribeEvent
@@ -191,8 +255,9 @@ public class HeatHazeHandler extends EffectHandlerBase {
         else if (!this.isActive())
             text = "Heat haze: off (no shaders, drawing failed, or a shader pack in use)";
         else
-            text = String.format(Locale.ROOT, "Heat haze: strength %.2f (for %.2f) x %d%%%s, hot cells %d%s", this.strength,
-                    this.target, ModOptions.fogOptions.heatHazeStrength,
+            text = String.format(Locale.ROOT, "Heat haze: strength %.2f (for %.2f: dimension %.2f, biomes %.2f x %.2f) x %d%%%s, hot cells %d%s",
+                    this.strength, this.target, this.dimensionPart, this.biomesPart, this.conditionsPart,
+                    ModOptions.fogOptions.heatHazeStrength,
                     Float.isNaN(this.forced) ? "" : String.format(Locale.ROOT, " (set to %.0f%%)", this.forced * 100F),
                     this.field.hotCells(), this.field.isEmpty() ? ""
                             : String.format(Locale.ROOT, " (Y %.1f to %.1f)", this.field.lowest(), this.field.highest()));

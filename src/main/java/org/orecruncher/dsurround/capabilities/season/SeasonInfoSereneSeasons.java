@@ -133,6 +133,21 @@ public class SeasonInfoSereneSeasons extends SeasonInfo {
 		return super.precipitationType(pos, biome);
 	}
 
+	@Override
+	public float getWetSeason(@Nonnull final Biome biome) {
+		if (this.world == null || !BiomeConfig.usesTropicalSeasons(biome))
+			return 0F;
+		switch (SeasonHelper.getSeasonState(this.world).getTropicalSeason()) {
+		case MID_WET:
+			return 1F;
+		case EARLY_WET:
+		case LATE_WET:
+			return 0.5F;
+		default:
+			return 0F;
+		}
+	}
+
 	public static boolean isWorldWhitelisted(@Nonnull final World world) {
 		return SeasonsConfig.isDimensionWhitelisted(world.provider.getDimension());
 	}

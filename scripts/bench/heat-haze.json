@@ -1,5 +1,6 @@
 // Heat haze, held at its strongest with /dsweather haze (the bench can't take the player to the Nether, where the
-// dimension gives it): off, at its default strength and at 200%, in a desert at noon looking out over it. Then over a
+// dimension gives it): off, at its default strength and at 200%, in a desert at noon looking out over it. Then the hot
+// biomes' own, nothing held: the desert at noon and in mid-afternoon (the sun at 30 degrees), a savanna at noon. Then over a
 // pool of lava dug in the plains, a cobblestone wall beyond it, with no hold: off and on; and lava poured off the top
 // of a cobblestone pillar, falling down its sides (the scene's warm-up lets it reach the ground); and lava falling
 // out of a cobblestone roof, its source covered as in a Nether ceiling, a wall beyond. See README.md.
@@ -19,6 +20,24 @@
       "pitch": 2,
       "commands": ["time set 6000"],
       "settledCommands": ["dsweather haze 100"],
+      "profile": "general"
+    },
+    "desert-sun": {
+      "biome": "minecraft:desert",
+      "pitch": 2,
+      "commands": ["time set 6000", "dsweather haze clear"],
+      "profile": "general"
+    },
+    "desert-afternoon": {
+      "biome": "minecraft:desert",
+      "pitch": 2,
+      "commands": ["time set 10000", "dsweather haze clear"],
+      "profile": "general"
+    },
+    "savanna-sun": {
+      "biome": "minecraft:savanna",
+      "pitch": 2,
+      "commands": ["time set 6000", "dsweather haze clear"],
       "profile": "general"
     },
     "lava-haze": {
@@ -49,6 +68,9 @@
     {"label": "off", "scene": "desert-haze", "settings": {"fogOptions.enableHeatHaze": false}},
     {"label": "on", "scene": "desert-haze", "settings": {"fogOptions.enableHeatHaze": true}},
     {"label": "strong", "scene": "desert-haze", "settings": {"fogOptions.enableHeatHaze": true, "fogOptions.heatHazeStrength": 200}},
+    {"label": "desert-sun", "scene": "desert-sun", "settings": {"fogOptions.enableHeatHaze": true}},
+    {"label": "desert-afternoon", "scene": "desert-afternoon", "settings": {"fogOptions.enableHeatHaze": true}},
+    {"label": "savanna-sun", "scene": "savanna-sun", "settings": {"fogOptions.enableHeatHaze": true}},
     {"label": "lava-off", "scene": "lava-haze", "settings": {"fogOptions.enableHeatHaze": false}},
     {"label": "lava-on", "scene": "lava-haze", "settings": {"fogOptions.enableHeatHaze": true}},
     {"label": "lavafall-off", "scene": "lavafall-haze", "settings": {"fogOptions.enableHeatHaze": false}},

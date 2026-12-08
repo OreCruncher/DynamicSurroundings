@@ -210,6 +210,7 @@ public final class DsConfigLoader {
         b.fogColor = rule.fogColor;
         b.fogDensity = rule.fogDensity;
         b.groundFog = rule.groundFog;
+        b.heatHaze = rule.heatHaze;
         b.spotSoundChance = rule.spotSoundChance;
         b.moodSoundChance = ScriptValue.text(rule.moodSoundChance);
         List<SoundConfig> sounds = new ArrayList<>();

@@ -54,6 +54,8 @@ public final class BiomeConfig {
 	public Float fogDensity = null;
 	@SerializedName("groundFog")
 	public String groundFog = null;
+	@SerializedName("heatHaze")
+	public Float heatHaze = null;
 	@SerializedName("soundReset")
 	public Boolean soundReset = null;
 	@SerializedName("spotSoundChance")

@@ -69,4 +69,13 @@ public interface ISeasonInfo {
 
 	@Nonnull
 	PrecipitationType getPrecipitationType(@Nonnull final BlockPos pos, @Nullable BiomeInfo biome);
+
+	/**
+	 * How far into its wet season a biome with a wet and a dry season instead of warm and cold ones (Serene Seasons'
+	 * tropical biomes) is: 1 in the middle of it, 0.5 as it comes and goes, 0 through the dry season, and 0 for any
+	 * other biome or without seasons
+	 */
+	default float getWetSeason(@Nonnull final Biome biome) {
+		return 0F;
+	}
 }

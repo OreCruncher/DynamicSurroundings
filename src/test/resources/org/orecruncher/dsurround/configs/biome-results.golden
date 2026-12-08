@@ -144,7 +144,7 @@ Biome [Deep Ocean/minecraft:deep_ocean] (24):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Desert/minecraft:desert] (2):
 + <DRY HOT SANDY>
-+ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:255,g:234,b:151]
++ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:255,g:234,b:151] heatHaze:1.0
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
@@ -164,6 +164,8 @@ Biome [Desert/minecraft:desert] (2):
 +   Desert wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
@@ -171,7 +173,7 @@ Biome [Desert/minecraft:desert] (2):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [DesertHills/minecraft:desert_hills] (17):
 + <DRY HILLS HOT SANDY>
-+ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:255,g:234,b:151]
++ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:255,g:234,b:151] heatHaze:1.0
 + sounds [
 +   dsurround:wind(), v:0.2, p:1.5, t:BACKGROUND
 + ]
@@ -191,6 +193,8 @@ Biome [DesertHills/minecraft:desert_hills] (17):
 +   Wind for Hills/Wasteland
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
@@ -502,7 +506,7 @@ Biome [JungleHills/minecraft:jungle_hills] (22):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa/minecraft:mesa] (37):
 + <DRY MESA SANDY>
-+ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47]
++ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47] heatHaze:1.0
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
@@ -523,6 +527,8 @@ Biome [Mesa/minecraft:mesa] (37):
 +   Desert wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Crow
@@ -532,7 +538,7 @@ Biome [Mesa/minecraft:mesa] (37):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa Plateau/minecraft:mesa_clear_rock] (39):
 + <DRY MESA SANDY>
-+ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47]
++ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47] heatHaze:1.0
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
@@ -553,6 +559,8 @@ Biome [Mesa Plateau/minecraft:mesa_clear_rock] (39):
 +   Desert wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Crow
@@ -562,7 +570,7 @@ Biome [Mesa Plateau/minecraft:mesa_clear_rock] (39):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa Plateau F/minecraft:mesa_rock] (38):
 + <DRY MESA SANDY SPARSE>
-+ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47]
++ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47] heatHaze:1.0
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
@@ -583,6 +591,8 @@ Biome [Mesa Plateau F/minecraft:mesa_rock] (38):
 +   Desert wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Crow
@@ -713,7 +723,7 @@ Biome [Birch Forest Hills M/minecraft:mutated_birch_forest_hills] (156):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Desert M/minecraft:mutated_desert] (130):
 + <DRY HOT RARE SANDY>
-+ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:255,g:234,b:151]
++ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:255,g:234,b:151] heatHaze:1.0
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
@@ -733,6 +743,8 @@ Biome [Desert M/minecraft:mutated_desert] (130):
 +   Desert wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
@@ -902,7 +914,7 @@ Biome [JungleEdge M/minecraft:mutated_jungle_edge] (151):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa (Bryce)/minecraft:mutated_mesa] (165):
 + <DRY HOT MOUNTAIN RARE SPARSE>
-+ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47]
++ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47] heatHaze:1.0
 + sounds [
 +   dsurround:wind(), v:1.0, p:1.0, t:BACKGROUND
 + ]
@@ -920,6 +932,8 @@ Biome [Mesa (Bryce)/minecraft:mutated_mesa] (165):
 + comments:
 +   Wind for Mountain
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Mesa dust color specific override
@@ -927,7 +941,7 @@ Biome [Mesa (Bryce)/minecraft:mutated_mesa] (165):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa Plateau M/minecraft:mutated_mesa_clear_rock] (167):
 + <DRY HOT MOUNTAIN RARE SPARSE>
-+ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47]
++ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47] heatHaze:1.0
 + sounds [
 +   dsurround:wind(), v:1.0, p:1.0, t:BACKGROUND
 + ]
@@ -944,13 +958,15 @@ Biome [Mesa Plateau M/minecraft:mutated_mesa_clear_rock] (167):
 + comments:
 +   Wind for Mountain
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Mesa dust color specific override
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa Plateau F M/minecraft:mutated_mesa_rock] (166):
 + <DRY HILLS HOT RARE SPARSE>
-+ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47]
++ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47] heatHaze:1.0
 + sounds [
 +   dsurround:wind(), v:0.2, p:1.5, t:BACKGROUND
 + ]
@@ -968,6 +984,8 @@ Biome [Mesa Plateau F M/minecraft:mutated_mesa_rock] (166):
 + comments:
 +   Wind for Hills/Wasteland
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Insect buzz
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
@@ -1130,7 +1148,7 @@ Biome [Roofed Forest M/minecraft:mutated_roofed_forest] (157):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Savanna M/minecraft:mutated_savanna] (163):
 + <DRY HOT MOUNTAIN RARE SAVANNA SPARSE>
-+ temp: 1.1 (warm) rain: 0.0
++ temp: 1.1 (warm) rain: 0.0 heatHaze:0.4
 + sounds [
 +   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
 +   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
@@ -1152,6 +1170,7 @@ Biome [Savanna M/minecraft:mutated_savanna] (163):
 +   Basic Savanna
 +   > Sound Reset
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Dust devils on clear days, from the savanna's patches of coarse dirt
@@ -1159,7 +1178,7 @@ Biome [Savanna M/minecraft:mutated_savanna] (163):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
 + <DRY HILLS HOT RARE SAVANNA SPARSE>
-+ temp: 1.0 (warm) rain: 0.0
++ temp: 1.0 (warm) rain: 0.0 heatHaze:0.4
 + sounds [
 +   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
 +   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
@@ -1182,6 +1201,7 @@ Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
 +   Basic Savanna
 +   > Sound Reset
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
 +   Insect buzz
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
@@ -1494,7 +1514,7 @@ Biome [Roofed Forest/minecraft:roofed_forest] (29):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Savanna/minecraft:savanna] (35):
 + <HOT PLAINS SAVANNA SPARSE>
-+ temp: 1.2 (warm) rain: 0.0
++ temp: 1.2 (warm) rain: 0.0 heatHaze:0.4
 + sounds [
 +   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
 +   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
@@ -1519,6 +1539,7 @@ Biome [Savanna/minecraft:savanna] (35):
 +   > Sound Reset
 +   Bison!
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
 +   Elephants
 +   Insect buzz
 +   Coyote
@@ -1528,7 +1549,7 @@ Biome [Savanna/minecraft:savanna] (35):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Savanna Plateau/minecraft:savanna_rock] (36):
 + <HOT PLAINS RARE SAVANNA SPARSE>
-+ temp: 1.0 (warm) rain: 0.0
++ temp: 1.0 (warm) rain: 0.0 heatHaze:0.4
 + sounds [
 +   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
 +   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
@@ -1553,6 +1574,7 @@ Biome [Savanna Plateau/minecraft:savanna_rock] (36):
 +   > Sound Reset
 +   Bison!
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
 +   Elephants
 +   Insect buzz
 +   Coyote
@@ -2045,7 +2067,7 @@ Biome [Deep Ocean/minecraft:deep_ocean] (24):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Desert/minecraft:desert] (2):
 + <DRY HOT SANDY>
-+ temp: 2.0 (hot) rain: 0.0 DUST AURORA dustColor:[r:255,g:234,b:151]
++ temp: 2.0 (hot) rain: 0.0 DUST AURORA dustColor:[r:255,g:234,b:151] heatHaze:1.0
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
@@ -2065,6 +2087,8 @@ Biome [Desert/minecraft:desert] (2):
 +   Desert wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
@@ -2073,7 +2097,7 @@ Biome [Desert/minecraft:desert] (2):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [DesertHills/minecraft:desert_hills] (17):
 + <DRY HILLS HOT SANDY>
-+ temp: 2.0 (hot) rain: 0.0 DUST AURORA dustColor:[r:255,g:234,b:151]
++ temp: 2.0 (hot) rain: 0.0 DUST AURORA dustColor:[r:255,g:234,b:151] heatHaze:1.0
 + sounds [
 +   dsurround:wind(), v:0.2, p:1.5, t:BACKGROUND
 + ]
@@ -2093,6 +2117,8 @@ Biome [DesertHills/minecraft:desert_hills] (17):
 +   Wind for Hills/Wasteland
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
@@ -2417,7 +2443,7 @@ Biome [JungleHills/minecraft:jungle_hills] (22):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa/minecraft:mesa] (37):
 + <DRY MESA SANDY>
-+ temp: 2.0 (hot) rain: 0.0 DUST AURORA dustColor:[r:215,g:125,b:47]
++ temp: 2.0 (hot) rain: 0.0 DUST AURORA dustColor:[r:215,g:125,b:47] heatHaze:1.0
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
@@ -2438,6 +2464,8 @@ Biome [Mesa/minecraft:mesa] (37):
 +   Desert wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Crow
@@ -2448,7 +2476,7 @@ Biome [Mesa/minecraft:mesa] (37):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa Plateau/minecraft:mesa_clear_rock] (39):
 + <DRY MESA SANDY>
-+ temp: 2.0 (hot) rain: 0.0 DUST AURORA dustColor:[r:215,g:125,b:47]
++ temp: 2.0 (hot) rain: 0.0 DUST AURORA dustColor:[r:215,g:125,b:47] heatHaze:1.0
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
@@ -2469,6 +2497,8 @@ Biome [Mesa Plateau/minecraft:mesa_clear_rock] (39):
 +   Desert wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Crow
@@ -2479,7 +2509,7 @@ Biome [Mesa Plateau/minecraft:mesa_clear_rock] (39):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa Plateau F/minecraft:mesa_rock] (38):
 + <DRY MESA SANDY SPARSE>
-+ temp: 2.0 (hot) rain: 0.0 DUST AURORA dustColor:[r:215,g:125,b:47]
++ temp: 2.0 (hot) rain: 0.0 DUST AURORA dustColor:[r:215,g:125,b:47] heatHaze:1.0
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
@@ -2500,6 +2530,8 @@ Biome [Mesa Plateau F/minecraft:mesa_rock] (38):
 +   Desert wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Crow
@@ -2635,7 +2667,7 @@ Biome [Birch Forest Hills M/minecraft:mutated_birch_forest_hills] (156):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Desert M/minecraft:mutated_desert] (130):
 + <DRY HOT RARE SANDY>
-+ temp: 2.0 (hot) rain: 0.0 DUST AURORA dustColor:[r:255,g:234,b:151]
++ temp: 2.0 (hot) rain: 0.0 DUST AURORA dustColor:[r:255,g:234,b:151] heatHaze:1.0
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
@@ -2655,6 +2687,8 @@ Biome [Desert M/minecraft:mutated_desert] (130):
 +   Desert wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
@@ -2831,7 +2865,7 @@ Biome [JungleEdge M/minecraft:mutated_jungle_edge] (151):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa (Bryce)/minecraft:mutated_mesa] (165):
 + <DRY HOT MOUNTAIN RARE SPARSE>
-+ temp: 2.0 (hot) rain: 0.0 DUST AURORA dustColor:[r:215,g:125,b:47]
++ temp: 2.0 (hot) rain: 0.0 DUST AURORA dustColor:[r:215,g:125,b:47] heatHaze:1.0
 + sounds [
 +   dsurround:wind(), v:1.0, p:1.0, t:BACKGROUND
 + ]
@@ -2849,6 +2883,8 @@ Biome [Mesa (Bryce)/minecraft:mutated_mesa] (165):
 + comments:
 +   Wind for Mountain
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Mesa dust color specific override
@@ -2857,7 +2893,7 @@ Biome [Mesa (Bryce)/minecraft:mutated_mesa] (165):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa Plateau M/minecraft:mutated_mesa_clear_rock] (167):
 + <DRY HOT MOUNTAIN RARE SPARSE>
-+ temp: 2.0 (hot) rain: 0.0 DUST AURORA dustColor:[r:215,g:125,b:47]
++ temp: 2.0 (hot) rain: 0.0 DUST AURORA dustColor:[r:215,g:125,b:47] heatHaze:1.0
 + sounds [
 +   dsurround:wind(), v:1.0, p:1.0, t:BACKGROUND
 + ]
@@ -2874,6 +2910,8 @@ Biome [Mesa Plateau M/minecraft:mutated_mesa_clear_rock] (167):
 + comments:
 +   Wind for Mountain
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Mesa dust color specific override
@@ -2881,7 +2919,7 @@ Biome [Mesa Plateau M/minecraft:mutated_mesa_clear_rock] (167):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa Plateau F M/minecraft:mutated_mesa_rock] (166):
 + <DRY HILLS HOT RARE SPARSE>
-+ temp: 2.0 (hot) rain: 0.0 DUST AURORA dustColor:[r:215,g:125,b:47]
++ temp: 2.0 (hot) rain: 0.0 DUST AURORA dustColor:[r:215,g:125,b:47] heatHaze:1.0
 + sounds [
 +   dsurround:wind(), v:0.2, p:1.5, t:BACKGROUND
 + ]
@@ -2899,6 +2937,8 @@ Biome [Mesa Plateau F M/minecraft:mutated_mesa_rock] (166):
 + comments:
 +   Wind for Hills/Wasteland
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Insect buzz
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
@@ -3066,7 +3106,7 @@ Biome [Roofed Forest M/minecraft:mutated_roofed_forest] (157):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Savanna M/minecraft:mutated_savanna] (163):
 + <DRY HOT MOUNTAIN RARE SAVANNA SPARSE>
-+ temp: 1.1 (warm) rain: 0.0 AURORA
++ temp: 1.1 (warm) rain: 0.0 AURORA heatHaze:0.4
 + sounds [
 +   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
 +   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
@@ -3088,6 +3128,7 @@ Biome [Savanna M/minecraft:mutated_savanna] (163):
 +   Basic Savanna
 +   > Sound Reset
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Dust devils on clear days, from the savanna's patches of coarse dirt
@@ -3096,7 +3137,7 @@ Biome [Savanna M/minecraft:mutated_savanna] (163):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
 + <DRY HILLS HOT RARE SAVANNA SPARSE>
-+ temp: 1.0 (warm) rain: 0.0 AURORA
++ temp: 1.0 (warm) rain: 0.0 AURORA heatHaze:0.4
 + sounds [
 +   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
 +   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
@@ -3119,6 +3160,7 @@ Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
 +   Basic Savanna
 +   > Sound Reset
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
 +   Insect buzz
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
@@ -3441,7 +3483,7 @@ Biome [Roofed Forest/minecraft:roofed_forest] (29):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Savanna/minecraft:savanna] (35):
 + <HOT PLAINS SAVANNA SPARSE>
-+ temp: 1.2 (warm) rain: 0.0 AURORA
++ temp: 1.2 (warm) rain: 0.0 AURORA heatHaze:0.4
 + sounds [
 +   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
 +   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
@@ -3466,6 +3508,7 @@ Biome [Savanna/minecraft:savanna] (35):
 +   > Sound Reset
 +   Bison!
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
 +   Elephants
 +   Insect buzz
 +   Coyote
@@ -3476,7 +3519,7 @@ Biome [Savanna/minecraft:savanna] (35):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Savanna Plateau/minecraft:savanna_rock] (36):
 + <HOT PLAINS RARE SAVANNA SPARSE>
-+ temp: 1.0 (warm) rain: 0.0 AURORA
++ temp: 1.0 (warm) rain: 0.0 AURORA heatHaze:0.4
 + sounds [
 +   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
 +   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
@@ -3501,6 +3544,7 @@ Biome [Savanna Plateau/minecraft:savanna_rock] (36):
 +   > Sound Reset
 +   Bison!
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
 +   Elephants
 +   Insect buzz
 +   Coyote
@@ -4015,7 +4059,7 @@ Biome [Deep Ocean/minecraft:deep_ocean] (24):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Desert/minecraft:desert] (2):
 + <DRY HOT SANDY>
-+ temp: 2.0 (hot) rain: 0.0
++ temp: 2.0 (hot) rain: 0.0 heatHaze:1.0
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
@@ -4035,6 +4079,8 @@ Biome [Desert/minecraft:desert] (2):
 +   Desert wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
@@ -4043,7 +4089,7 @@ Biome [Desert/minecraft:desert] (2):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [DesertHills/minecraft:desert_hills] (17):
 + <DRY HILLS HOT SANDY>
-+ temp: 2.0 (hot) rain: 0.0
++ temp: 2.0 (hot) rain: 0.0 heatHaze:1.0
 + sounds [
 +   dsurround:wind(), v:0.2, p:1.5, t:BACKGROUND
 + ]
@@ -4063,6 +4109,8 @@ Biome [DesertHills/minecraft:desert_hills] (17):
 +   Wind for Hills/Wasteland
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
@@ -4387,7 +4435,7 @@ Biome [JungleHills/minecraft:jungle_hills] (22):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa/minecraft:mesa] (37):
 + <DRY MESA SANDY>
-+ temp: 2.0 (hot) rain: 0.0
++ temp: 2.0 (hot) rain: 0.0 heatHaze:1.0
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
@@ -4408,6 +4456,8 @@ Biome [Mesa/minecraft:mesa] (37):
 +   Desert wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Crow
@@ -4418,7 +4468,7 @@ Biome [Mesa/minecraft:mesa] (37):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa Plateau/minecraft:mesa_clear_rock] (39):
 + <DRY MESA SANDY>
-+ temp: 2.0 (hot) rain: 0.0
++ temp: 2.0 (hot) rain: 0.0 heatHaze:1.0
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
@@ -4439,6 +4489,8 @@ Biome [Mesa Plateau/minecraft:mesa_clear_rock] (39):
 +   Desert wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Crow
@@ -4449,7 +4501,7 @@ Biome [Mesa Plateau/minecraft:mesa_clear_rock] (39):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa Plateau F/minecraft:mesa_rock] (38):
 + <DRY MESA SANDY SPARSE>
-+ temp: 2.0 (hot) rain: 0.0
++ temp: 2.0 (hot) rain: 0.0 heatHaze:1.0
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
@@ -4470,6 +4522,8 @@ Biome [Mesa Plateau F/minecraft:mesa_rock] (38):
 +   Desert wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Crow
@@ -4605,7 +4659,7 @@ Biome [Birch Forest Hills M/minecraft:mutated_birch_forest_hills] (156):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Desert M/minecraft:mutated_desert] (130):
 + <DRY HOT RARE SANDY>
-+ temp: 2.0 (hot) rain: 0.0
++ temp: 2.0 (hot) rain: 0.0 heatHaze:1.0
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
@@ -4625,6 +4679,8 @@ Biome [Desert M/minecraft:mutated_desert] (130):
 +   Desert wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
@@ -4801,7 +4857,7 @@ Biome [JungleEdge M/minecraft:mutated_jungle_edge] (151):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa (Bryce)/minecraft:mutated_mesa] (165):
 + <DRY HOT MOUNTAIN RARE SPARSE>
-+ temp: 2.0 (hot) rain: 0.0
++ temp: 2.0 (hot) rain: 0.0 heatHaze:1.0
 + sounds [
 +   dsurround:wind(), v:1.0, p:1.0, t:BACKGROUND
 + ]
@@ -4819,6 +4875,8 @@ Biome [Mesa (Bryce)/minecraft:mutated_mesa] (165):
 + comments:
 +   Wind for Mountain
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Mesa dust color specific override
@@ -4827,7 +4885,7 @@ Biome [Mesa (Bryce)/minecraft:mutated_mesa] (165):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa Plateau M/minecraft:mutated_mesa_clear_rock] (167):
 + <DRY HOT MOUNTAIN RARE SPARSE>
-+ temp: 2.0 (hot) rain: 0.0
++ temp: 2.0 (hot) rain: 0.0 heatHaze:1.0
 + sounds [
 +   dsurround:wind(), v:1.0, p:1.0, t:BACKGROUND
 + ]
@@ -4844,6 +4902,8 @@ Biome [Mesa Plateau M/minecraft:mutated_mesa_clear_rock] (167):
 + comments:
 +   Wind for Mountain
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Mesa dust color specific override
@@ -4851,7 +4911,7 @@ Biome [Mesa Plateau M/minecraft:mutated_mesa_clear_rock] (167):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa Plateau F M/minecraft:mutated_mesa_rock] (166):
 + <DRY HILLS HOT RARE SPARSE>
-+ temp: 2.0 (hot) rain: 0.0
++ temp: 2.0 (hot) rain: 0.0 heatHaze:1.0
 + sounds [
 +   dsurround:wind(), v:0.2, p:1.5, t:BACKGROUND
 + ]
@@ -4869,6 +4929,8 @@ Biome [Mesa Plateau F M/minecraft:mutated_mesa_rock] (166):
 + comments:
 +   Wind for Hills/Wasteland
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Insect buzz
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
@@ -5036,7 +5098,7 @@ Biome [Roofed Forest M/minecraft:mutated_roofed_forest] (157):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Savanna M/minecraft:mutated_savanna] (163):
 + <DRY HOT MOUNTAIN RARE SAVANNA SPARSE>
-+ temp: 1.1 (warm) rain: 0.0
++ temp: 1.1 (warm) rain: 0.0 heatHaze:0.4
 + sounds [
 +   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
 +   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
@@ -5058,6 +5120,7 @@ Biome [Savanna M/minecraft:mutated_savanna] (163):
 +   Basic Savanna
 +   > Sound Reset
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Dust devils on clear days, from the savanna's patches of coarse dirt
@@ -5066,7 +5129,7 @@ Biome [Savanna M/minecraft:mutated_savanna] (163):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
 + <DRY HILLS HOT RARE SAVANNA SPARSE>
-+ temp: 1.0 (warm) rain: 0.0
++ temp: 1.0 (warm) rain: 0.0 heatHaze:0.4
 + sounds [
 +   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
 +   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
@@ -5089,6 +5152,7 @@ Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
 +   Basic Savanna
 +   > Sound Reset
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
 +   Insect buzz
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
@@ -5411,7 +5475,7 @@ Biome [Roofed Forest/minecraft:roofed_forest] (29):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Savanna/minecraft:savanna] (35):
 + <HOT PLAINS SAVANNA SPARSE>
-+ temp: 1.2 (warm) rain: 0.0
++ temp: 1.2 (warm) rain: 0.0 heatHaze:0.4
 + sounds [
 +   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
 +   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
@@ -5436,6 +5500,7 @@ Biome [Savanna/minecraft:savanna] (35):
 +   > Sound Reset
 +   Bison!
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
 +   Elephants
 +   Insect buzz
 +   Coyote
@@ -5446,7 +5511,7 @@ Biome [Savanna/minecraft:savanna] (35):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Savanna Plateau/minecraft:savanna_rock] (36):
 + <HOT PLAINS RARE SAVANNA SPARSE>
-+ temp: 1.0 (warm) rain: 0.0
++ temp: 1.0 (warm) rain: 0.0 heatHaze:0.4
 + sounds [
 +   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
 +   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
@@ -5471,6 +5536,7 @@ Biome [Savanna Plateau/minecraft:savanna_rock] (36):
 +   > Sound Reset
 +   Bison!
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
 +   Elephants
 +   Insect buzz
 +   Coyote
@@ -5980,7 +6046,7 @@ Biome [Deep Ocean/minecraft:deep_ocean] (24):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Desert/minecraft:desert] (2):
 + <DRY HOT SANDY>
-+ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:255,g:234,b:151]
++ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:255,g:234,b:151] heatHaze:1.0
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
@@ -6000,6 +6066,8 @@ Biome [Desert/minecraft:desert] (2):
 +   Desert wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
@@ -6007,7 +6075,7 @@ Biome [Desert/minecraft:desert] (2):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [DesertHills/minecraft:desert_hills] (17):
 + <DRY HILLS HOT SANDY>
-+ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:255,g:234,b:151]
++ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:255,g:234,b:151] heatHaze:1.0
 + sounds [
 +   dsurround:wind(), v:0.2, p:1.5, t:BACKGROUND
 + ]
@@ -6027,6 +6095,8 @@ Biome [DesertHills/minecraft:desert_hills] (17):
 +   Wind for Hills/Wasteland
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
@@ -6338,7 +6408,7 @@ Biome [JungleHills/minecraft:jungle_hills] (22):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa/minecraft:mesa] (37):
 + <DRY MESA SANDY>
-+ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47]
++ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47] heatHaze:1.0
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
@@ -6359,6 +6429,8 @@ Biome [Mesa/minecraft:mesa] (37):
 +   Desert wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Crow
@@ -6368,7 +6440,7 @@ Biome [Mesa/minecraft:mesa] (37):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa Plateau/minecraft:mesa_clear_rock] (39):
 + <DRY MESA SANDY>
-+ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47]
++ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47] heatHaze:1.0
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
@@ -6389,6 +6461,8 @@ Biome [Mesa Plateau/minecraft:mesa_clear_rock] (39):
 +   Desert wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Crow
@@ -6398,7 +6472,7 @@ Biome [Mesa Plateau/minecraft:mesa_clear_rock] (39):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa Plateau F/minecraft:mesa_rock] (38):
 + <DRY MESA SANDY SPARSE>
-+ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47]
++ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47] heatHaze:1.0
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
@@ -6419,6 +6493,8 @@ Biome [Mesa Plateau F/minecraft:mesa_rock] (38):
 +   Desert wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Crow
@@ -6549,7 +6625,7 @@ Biome [Birch Forest Hills M/minecraft:mutated_birch_forest_hills] (156):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Desert M/minecraft:mutated_desert] (130):
 + <DRY HOT RARE SANDY>
-+ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:255,g:234,b:151]
++ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:255,g:234,b:151] heatHaze:1.0
 + sounds [
 +   dsurround:desert.wind(), v:0.15, p:1.0, t:BACKGROUND
 + ]
@@ -6569,6 +6645,8 @@ Biome [Desert M/minecraft:mutated_desert] (130):
 +   Desert wind
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
 +   Dust for desert like biomes
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Desert
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
@@ -6738,7 +6816,7 @@ Biome [JungleEdge M/minecraft:mutated_jungle_edge] (151):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa (Bryce)/minecraft:mutated_mesa] (165):
 + <DRY HOT MOUNTAIN RARE SPARSE>
-+ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47]
++ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47] heatHaze:1.0
 + sounds [
 +   dsurround:wind(), v:1.0, p:1.0, t:BACKGROUND
 + ]
@@ -6756,6 +6834,8 @@ Biome [Mesa (Bryce)/minecraft:mutated_mesa] (165):
 + comments:
 +   Wind for Mountain
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Mesa dust color specific override
@@ -6763,7 +6843,7 @@ Biome [Mesa (Bryce)/minecraft:mutated_mesa] (165):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa Plateau M/minecraft:mutated_mesa_clear_rock] (167):
 + <DRY HOT MOUNTAIN RARE SPARSE>
-+ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47]
++ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47] heatHaze:1.0
 + sounds [
 +   dsurround:wind(), v:1.0, p:1.0, t:BACKGROUND
 + ]
@@ -6780,13 +6860,15 @@ Biome [Mesa Plateau M/minecraft:mutated_mesa_clear_rock] (167):
 + comments:
 +   Wind for Mountain
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Mesa dust color specific override
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Mesa Plateau F M/minecraft:mutated_mesa_rock] (166):
 + <DRY HILLS HOT RARE SPARSE>
-+ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47]
++ temp: 2.0 (hot) rain: 0.0 DUST dustColor:[r:215,g:125,b:47] heatHaze:1.0
 + sounds [
 +   dsurround:wind(), v:0.2, p:1.5, t:BACKGROUND
 + ]
@@ -6804,6 +6886,8 @@ Biome [Mesa Plateau F M/minecraft:mutated_mesa_rock] (166):
 + comments:
 +   Wind for Hills/Wasteland
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
++   Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)
 +   Insect buzz
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
@@ -6966,7 +7050,7 @@ Biome [Roofed Forest M/minecraft:mutated_roofed_forest] (157):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Savanna M/minecraft:mutated_savanna] (163):
 + <DRY HOT MOUNTAIN RARE SAVANNA SPARSE>
-+ temp: 1.1 (warm) rain: 0.0
++ temp: 1.1 (warm) rain: 0.0 heatHaze:0.4
 + sounds [
 +   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
 +   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
@@ -6988,6 +7072,7 @@ Biome [Savanna M/minecraft:mutated_savanna] (163):
 +   Basic Savanna
 +   > Sound Reset
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
 +   Dust devils on clear days, from the savanna's patches of coarse dirt
@@ -6995,7 +7080,7 @@ Biome [Savanna M/minecraft:mutated_savanna] (163):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
 + <DRY HILLS HOT RARE SAVANNA SPARSE>
-+ temp: 1.0 (warm) rain: 0.0
++ temp: 1.0 (warm) rain: 0.0 heatHaze:0.4
 + sounds [
 +   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
 +   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
@@ -7018,6 +7103,7 @@ Biome [Savanna Plateau M/minecraft:mutated_savanna_rock] (164):
 +   Basic Savanna
 +   > Sound Reset
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
 +   Insect buzz
 +   Coyote
 +   Raptors: hawks and eagles, as often as each other, and rarer than the common birds
@@ -7330,7 +7416,7 @@ Biome [Roofed Forest/minecraft:roofed_forest] (29):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Savanna/minecraft:savanna] (35):
 + <HOT PLAINS SAVANNA SPARSE>
-+ temp: 1.2 (warm) rain: 0.0
++ temp: 1.2 (warm) rain: 0.0 heatHaze:0.4
 + sounds [
 +   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
 +   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
@@ -7355,6 +7441,7 @@ Biome [Savanna/minecraft:savanna] (35):
 +   > Sound Reset
 +   Bison!
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
 +   Elephants
 +   Insect buzz
 +   Coyote
@@ -7364,7 +7451,7 @@ Biome [Savanna/minecraft:savanna] (35):
 +   Game music: the creative music and the game's while Play Creative Music While Not Creative is on
 Biome [Savanna Plateau/minecraft:savanna_rock] (36):
 + <HOT PLAINS RARE SAVANNA SPARSE>
-+ temp: 1.0 (warm) rain: 0.0
++ temp: 1.0 (warm) rain: 0.0 heatHaze:0.4
 + sounds [
 +   dsurround:savanna.day(def.isFairDayOrNight()), v:1.0 x def.dayShare(), p:1.0, t:BACKGROUND
 +   dsurround:savanna.night(def.isFairDayOrNight()), v:1.0 x def.nightShare(), p:1.0, t:BACKGROUND
@@ -7389,6 +7476,7 @@ Biome [Savanna Plateau/minecraft:savanna_rock] (36):
 +   > Sound Reset
 +   Bison!
 +   Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json)
++   Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows
 +   Elephants
 +   Insect buzz
 +   Coyote

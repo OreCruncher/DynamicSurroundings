@@ -40,6 +40,9 @@ public final class BiomeConfigRule {
     public Float fogDensity = null;
     @SerializedName("groundFog")
     public String groundFog = null;
+    // This line's own: how strong the heat haze is with the sun high in a clear sky, 0 to 1
+    @SerializedName("heatHaze")
+    public Float heatHaze = null;
     // 1.12.2's: a spot (mood) sound plays one time in this many, tried every 4 ticks
     @SerializedName("spotSoundChance")
     public Integer spotSoundChance = null;

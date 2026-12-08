@@ -913,9 +913,9 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - This line's own (the 26.x line has none; a candidate to take there): `fogOptions.enableHeatHaze` (on, needs shaders,
   off under an OptiFine shader pack) and `fogOptions.heatHazeStrength` (10 to 200%, 40 by default); the Low performance preset turns it off (0.46 ms of GPU at
   1080 near lava or in the Nether, as Fancy ground fog), Medium and High on. Two kinds:
-  `processing/HeatHazeHandler` eases toward the dimension's `heatHaze` (0 to 1 in `dimensions.json`, none if not given;
-  the Nether's 1), the same everywhere, and keeps up `effects/heathaze/HeatField`, the hot surfaces around the camera
-  in any dimension (below);
+  `processing/HeatHazeHandler` eases toward a strength for everywhere about the player, the stronger of the
+  dimension's `heatHaze` (0 to 1 in `dimensions.json`, none if not given; the Nether's 1) and the hot biomes' (below),
+  and keeps up `effects/heathaze/HeatField`, the hot surfaces around the camera in any dimension (below);
   `effects/heathaze/HeatHazeRenderer` draws it last at `RenderWorldLastEvent` (LOWEST, after the ground fog, so the
   effects drawn then waver too; the hand comes after and stays still), not from inside a liquid.
 - One pass at full size (`shaders/heat_haze.*`): the scene's color copied (`lib/SceneColor`, each time asked, unlike
@@ -952,12 +952,24 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   (`HeatGrid`: red the heat, green the surface's height and blue the bottom's above a base in 64 blocks), which
   marches the line of sight (16 reads) through the slab of heights the hot air is in (from each bottom to 5 blocks over
   its surface, thinning upward) and bends by how much it passed through, up to 3.75 times the dimension's most (lava looked right at 100% strength where the Nether did at 40%): across a lava lake more than down into a pool.
-- `/dsweather haze 0-100|clear` holds the dimension's strength anywhere; the diagnostics overlay's Systems line (with
+- Hot biomes: `heatHaze` on biome rules (0 to 1, `BiomeInfo.getHeatHaze`), averaged over the 41 by 41 columns of
+  `BiomeSurvey.near()` (the biome sounds' and fog range's survey), so it fades in across a biome's edge, times
+  `effects/heathaze/HeatHazeConditions` (tested): the sun from 15 degrees up, full from 50; gone in rain (the
+  intensity, which grays a desert's sky where it doesn't rain); the dynamic clouds' coverage thinning it to a quarter;
+  and the sky light at the eyes from 6, full from 13 (none underground, some by a window). In the wet season of a biome
+  with wet and dry seasons that it rains in (Serene Seasons' tropical biomes: `ISeasonInfo.getWetSeason`, 0 without
+  it), a biome's share is less, to 0.6 in the middle of it (`HeatHazeConditions.season`): damp ground between the
+  rains; a desert's wet season brings it no rain, so its haze stays. `biomes.json` gives deserts,
+  mesas and hot wastelands 1 (`def.isArid`, or as hot and dry, 1.5 and up with 0.1 rain or less, a dry wasteland or
+  hot and dry and not savanna: Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau
+  M and F M, typed neither mesa nor sandy), arid land with plants 0.6 (BoP's Xeric Shrubland, Lush Desert), and hot
+  dry land (1.0 and up, 0.4 rain or less, not wet, watery, jungle or cold) 0.4: savannas, BoP's Brushland. Not the
+  Nether's or the End's biomes (the dimension's), nor the fake ones.
+- `/dsweather haze 0-100|clear` holds the strength anywhere; the diagnostics overlay's Systems line (with
   the hot cells); timer `Heat Haze`. Bench: `scripts/bench/heat-haze.json` (a desert at noon held at 100%: off, on,
   200%; a lava pool in the plains with a wall beyond, nothing held: off, on; lava poured off a pillar: off, on). In a
   bench scene, `flowing_lava`: the game's `lava` is still and doesn't spread until a neighbor changes.
-- Still to come: hot biomes (`heatHaze` on biome rules, by the sun and the weather), maybe an inferior mirage (the sky
-  near the horizon).
+- Still to come: maybe an inferior mirage (the sky near the horizon).
 
 ## Fireflies
 - From the 26.x line (`effects/particles`, tested; `MoteFireFly` stays among the motes, whose package-private parts

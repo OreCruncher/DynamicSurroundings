@@ -357,6 +357,21 @@
 		"dustColor": "255,255,255"
 	},
 	{
+		"biomeSelector": "biome.temperature >= 1.0 && biome.rainfall <= 0.4 && !(WET || WATER || OCEAN || RIVER || BEACH || SWAMP || JUNGLE || SNOWY || COLD || def.isOtherDimension() || biome.isFake)",
+		"_comment": "Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows",
+		"heatHaze": 0.4
+	},
+	{
+		"biomeSelector": "!(def.isOtherDimension() || biome.isFake) && (def.isArid() || (biome.temperature >= 1.5 && biome.rainfall <= 0.1 && ((WASTELAND && DRY) || (HOT && DRY && !SAVANNA))))",
+		"_comment": "Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)",
+		"heatHaze": 1.0
+	},
+	{
+		"biomeSelector": "def.isArid() && LUSH && !(def.isOtherDimension() || biome.isFake)",
+		"_comment": "Less heat haze over arid land with plants on it (Biomes O' Plenty's Xeric Shrubland and Lush Desert)",
+		"heatHaze": 0.6
+	},
+	{
 		"biomeSelector": "(biome.isSandy || biome.isMesa) && !(biome.isCold || biome.isSnowy)",
 		"_comment": "Desert",
 		"acoustics": [

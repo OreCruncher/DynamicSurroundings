@@ -87,6 +87,8 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 	private Color fogColor = DEFAULT_FOG_COLOR;
 	private float fogDensity = DEFAULT_FOG_DENSITY;
 	private GroundFogDensity groundFog = GroundFogDensity.NONE;
+	// How strong its heat haze is at its sunniest, 0 to 1 (heatHaze in the biome configs)
+	private float heatHaze = 0F;
 	// The world actors it gives (biomes.json's actors), each kind once, in the order first given
 	private final List<ActorEntry> actors = new ArrayList<>();
 
@@ -315,6 +317,13 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 		return this.groundFog;
 	}
 
+	/**
+	 * How strong its heat haze is with the sun high in a clear sky, 0 to 1 (heatHaze in the biome configs)
+	 */
+	public float getHeatHaze() {
+		return this.heatHaze;
+	}
+
 	void setSpotSoundChance(final int chance) {
 		this.spotSoundChance = chance;
 		this.moodSoundChance = null;
@@ -469,6 +478,8 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 			else
 				ModBase.log().warn("'%s' is not a ground fog: none, light, normal, medium or heavy", entry.groundFog);
 		}
+		if (entry.heatHaze != null)
+			this.heatHaze = Math.max(0F, Math.min(1F, entry.heatHaze));
 		if (entry.fogColor != null) {
 			final Color color = parseColor(entry.fogColor);
 			if (color != null)
@@ -593,6 +604,8 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 		}
 		if (this.groundFog != GroundFogDensity.NONE)
 			builder.append(" groundFog:").append(this.groundFog.getName());
+		if (this.heatHaze > 0F)
+			builder.append(" heatHaze:").append(this.heatHaze);
 
 		if (this.sounds.length > 0) {
 			builder.append("\n+ sounds [\n");

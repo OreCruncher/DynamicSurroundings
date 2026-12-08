@@ -21,6 +21,9 @@ one later, so it wins), then in the order read.
 - `clearSounds`: forget the sounds earlier rules gave
 - `precipitation`, `dust`, `aurora`, `fog`: true or false; `dustColor`, `fogColor` (`"#406040"` or `"64,96,64"`),
   `fogDensity` (a number), `groundFog` (`none`, `light`, `normal`, `medium`, `heavy`)
+- `heatHaze`: how strongly the air wavers with the sun high in a clear sky, 0 to 1 (deserts 1, savannas 0.4); the
+  sun, rain, the clouds and how open the player is to the sky decide how much of it shows, and it fades in across a
+  biome's edge
 - `spotSoundChance`: one in this many ticks a spot sound plays
 - `acoustics`: the sounds, each `{"factory": ..., "conditions": ..., "weight": ..., "type": ...}`: `factory` names a
   sound factory (below) or a sound event; `conditions` a script (default always); `weight` (default 10) how often
@@ -39,7 +42,8 @@ one later, so it wins), then in the order read.
 an earlier one. An acoustic naming no factory plays the sound event of that name as it is.
 
 **`dimensions.json`**: a list of `{"dimId": ..., ...}`, `dimId` a number or a name, with `seaLevel`, `skyHeight`,
-`cloudHeight`, `haze`, `aurora`, `weather`, `fog`, `groundFog`, `alwaysOutside`.
+`cloudHeight`, `haze`, `aurora`, `weather`, `fog`, `groundFog`, `heatHaze` (how strongly the air wavers everywhere in
+it, 0 to 1, day and night: the Nether's 1), `alwaysOutside`.
 
 **`sound_mappings.json`**: a list of `{"soundEvent": "minecraft:entity.arrow.shoot", "sound": "dsurround:bow.loose"}`:
 the game's sound played as another. The 26.x line's `"rules": [{"factory": ...}]` form is read too (the rule without

@@ -13,6 +13,8 @@
   => minecraft:birch_forest minecraft:birch_forest_hills minecraft:extreme_hills minecraft:extreme_hills_with_trees minecraft:forest minecraft:forest_hills minecraft:ice_mountains minecraft:mushroom_island minecraft:mutated_birch_forest minecraft:mutated_birch_forest_hills minecraft:mutated_extreme_hills minecraft:mutated_extreme_hills_with_trees minecraft:mutated_forest minecraft:mutated_ice_flats minecraft:mutated_plains minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_roofed_forest minecraft:mutated_taiga minecraft:mutated_taiga_cold minecraft:plains minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:roofed_forest minecraft:smaller_extreme_hills minecraft:taiga minecraft:taiga_cold minecraft:taiga_cold_hills minecraft:taiga_hills minecraft:void
 !(biome.isOcean || biome.isRiver || biome.isNether || biome.isEnd) && !(biome.isFake || biome.isSnowy || biome.isJungle || biome.isHot || biome.isBeach)
   => minecraft:birch_forest minecraft:birch_forest_hills minecraft:extreme_hills minecraft:extreme_hills_with_trees minecraft:forest minecraft:forest_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mushroom_island minecraft:mutated_birch_forest minecraft:mutated_birch_forest_hills minecraft:mutated_extreme_hills minecraft:mutated_extreme_hills_with_trees minecraft:mutated_forest minecraft:mutated_plains minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_roofed_forest minecraft:mutated_swampland minecraft:mutated_taiga minecraft:plains minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:roofed_forest minecraft:smaller_extreme_hills minecraft:swampland minecraft:taiga minecraft:taiga_hills minecraft:void
+!(def.isOtherDimension() || biome.isFake) && (def.isArid() || (biome.temperature >= 1.5 && biome.rainfall <= 0.1 && ((WASTELAND && DRY) || (HOT && DRY && !SAVANNA))))
+  => minecraft:desert minecraft:desert_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mutated_desert minecraft:mutated_mesa minecraft:mutated_mesa_clear_rock minecraft:mutated_mesa_rock
 !biome.isMountain && !(biome.isSnowy && !(biome.isForest || biome.isConiferous || biome.isNether || biome.isEnd || biome.isFake)) && ((biome.isWasteland && !biome.isSwamp) || (biome.isHills && !biome.isForest))
   => minecraft:desert_hills minecraft:jungle_hills minecraft:mutated_jungle_edge minecraft:mutated_mesa_rock minecraft:mutated_savanna_rock minecraft:mutated_swampland
 (biome.isCold || biome.isSnowy) && !(biome.isDead || biome.isSwamp || biome.isEnd)
@@ -191,10 +193,14 @@ biome.name == 'Village'
   => fake:Village
 biome.rainfall < 0.1 && (biome.isSandy || biome.isMesa || (biome.isWasteland && !(biome.isCold || biome.isSnowy || biome.isSwamp)))
   => minecraft:desert minecraft:desert_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mutated_desert ~fake:Underground ~fake:Player ~fake:Underwater ~fake:UnderOCN ~fake:UnderDOCN ~fake:UnderRVR ~fake:OuterSpace ~fake:Clouds ~fake:Village ~fake:BattleMusic
+biome.temperature >= 1.0 && biome.rainfall <= 0.4 && !(WET || WATER || OCEAN || RIVER || BEACH || SWAMP || JUNGLE || SNOWY || COLD || def.isOtherDimension() || biome.isFake)
+  => minecraft:desert minecraft:desert_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mutated_desert minecraft:mutated_mesa minecraft:mutated_mesa_clear_rock minecraft:mutated_mesa_rock minecraft:mutated_savanna minecraft:mutated_savanna_rock minecraft:savanna minecraft:savanna_rock ~fake:Underground ~fake:Player ~fake:Underwater ~fake:UnderOCN ~fake:UnderDOCN ~fake:UnderRVR ~fake:OuterSpace ~fake:Clouds ~fake:Village ~fake:BattleMusic
 def.isAnyOcean() && !(COLD || SNOWY)
   => minecraft:deep_ocean minecraft:ocean
 def.isArid() && !LUSH
   => minecraft:desert minecraft:desert_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mutated_desert minecraft:mutated_mesa
+def.isArid() && LUSH && !(def.isOtherDimension() || biome.isFake)
+  => (none)
 def.isArid() && biome.isLush && !(biome.isSavanna || biome.isJungle)
   => (none)
 def.isDeepOcean()
