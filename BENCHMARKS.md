@@ -25,6 +25,7 @@ way as the 26.x line's `BENCHMARKS.md`. Kept as a baseline: after a change to an
   - [Against 26.3 at the same distance](#against-263-at-the-same-distance)
   - [Since the 2026-12-03 chain](#since-the-2026-12-03-chain)
   - [Still to look into](#still-to-look-into)
+- [Results, 2026-12-08: apparitions](#results-2026-12-08-apparitions)
 - [Rerunning](#rerunning)
 
 ## Method
@@ -534,6 +535,33 @@ ground fog's Fast and Fancy cost 0.1-0.2 ms more GPU here at either distance (no
   0.071 in the rain (from 0.363 and 0.279); compiled, back to back with the old code, the same (snow 0.058 against
   0.055, the dust check 0.014 against 0.014). (The rerun's matching
   fps, 404 and 504 in every label, is the means rounding alike: its recordings run 396-512 fps, CPU-bound.)
+
+## Results, 2026-12-08: apparitions
+
+`apparitions.json`, the 26.x line's, on the apparitions just ported (commit `539ce06d` with the scenario and these
+notes uncommitted; render distance 16, a throwaway run first): a sheet of grass at midnight built high over plains
+(one apparition, against them off) and over savanna (three, the most there can be), each summoned with a fixed seed
+16 blocks ahead just before the screenshot. Results in `run-bench/bench-results/apparitions-20261208-115131`.
+
+| Run | fps | Frame GPU ms | Frame CPU ms | Apparitions GPU/CPU | World Actors ms a tick |
+|---|---:|---|---|---|---|
+| 1 apparition (plains) | 460 | 0.909 (0.901-0.916) | 1.691 | 0.003 / 0.017 | 0.019 |
+| none (plains; `enableApparitions` off) | 456 | 0.920 (0.917-0.923) | 1.774 | - | 0.008 |
+| 3 apparitions (savanna) | 522 | 0.776 (0.769-0.784) | 1.705 | 0.009 / 0.034 | 0.059 |
+
+An apparition costs 0.003 ms of GPU and 0.017 ms of CPU a frame by its timer (both passes; 26.3 has no timer for
+them), each one after it adding about 0.003 and 0.009; the frame's own differences are within the noise (the off run
+read higher). Its tick, route finding included, is 0.01 ms (26.3: 0.03); three 0.05 ms, as they set off and make room
+for one another, summoned on one spot. The three, over savanna, aren't set against an off run of their own, as in
+26.3.
+
+The screenshots show them drawn as they should be, but for the first plains run: early in the session parts of the
+sheet weren't drawn yet (the fogged ground far below showed through them as pale walls, the off runs' screenshots
+too), and that run's apparition, summoned over one, most likely stood on the ground below, out of the shot; its
+recording drew it every frame all the same. A run with ground fog off (`apparitions-20261208-120108`) showed the same,
+so it isn't the fog. The scenario was changed for this run: summoned with the sheet as the warm-up started, in the
+same tick, the apparitions stood on the ground below it (`apparitions-20261208-114337`, not used), so they are
+summoned just before the screenshot now, as `world-actors.json` summons its actors.
 
 ## Rerunning
 

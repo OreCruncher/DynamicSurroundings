@@ -598,8 +598,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 ## World actors
 - From the 26.x line (`effects/actors`, `processing/WorldActorHandler`, `/dsactor [kind] [seed]`, `CommandDSActor`):
   things that move through the world on their own, client side, no entities: dust devils and snowspouts
-  (`GroundVortex`), waterspouts, firespouts (`VortexActor` along a `VortexPath`) and wisps (`Wisp`, `WispPath`).
-  Apparitions aren't here yet: `ActorKind` names them (so a config giving them reads cleanly), the handler has no row.
+  (`GroundVortex`), waterspouts, firespouts (`VortexActor` along a `VortexPath`), wisps (`Wisp`, `WispPath`) and
+  apparitions (below).
 - Where and when: `ActorSpawns` (128-block cells, 1200-tick slots, a chance each, tested) from a seed every player in a
   world shares. 1.12.2 sends clients no world seed, so `WorldSeed` hashes the world's spawn point with the dimension
   (tested): nothing from the server, `/setworldspawn` reshuffles them. Whether one starts is the biome's `actors` in
@@ -625,6 +625,21 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   scary sounds, which ask `global.allowScary` as 26.x's do: wolves howling, the growl underground, the heartbeat),
   in 26.x's groups. Bench: `scripts/bench/world-actors.json` (each kind summoned with a fixed seed; the waterspout and
   firespout over basins built on glass; the wisp at midnight in a swamp).
+- Apparitions (26.3's `Apparition`, `ApparitionPath`, `ApparitionRoute`, `ApparitionRenderer`, tested;
+  `worldActorOptions.enableApparitions`, and only with Scary Content): a pale villager that keeps to four haunts near
+  where it started, gliding between them along the ground (an A* search around what is in the way, one a tick, a
+  haunt out of reach skipped), turning its head to watch the player and creatures, fading away when a player comes
+  within 9 blocks to show again at its haunt farthest from them. Met within 48 blocks, three at most, nudged apart.
+  Dark forests (`def.isHaunted`) and swamps at night, the Nether at any time (no soul sand valley here: it starts only
+  on soul sand), each times `def.halloweenFactor()`. Its look is 1.12.2's own (`ApparitionLook`): a villager is one
+  skin, its profession's, picked by the seed from Forge's registry (the plain villager among them); 26.x's biome
+  clothes and hats don't exist here. 1.12.2's model parts draw through display lists, so `ApparitionModel` walks
+  `ModelVillager` as `ModelRenderer.render` does and hands each face's corners over (`ModelBox.quadList` by plain
+  reflection: Forge's `ReflectionHelper` won't load in tests; no apparitions where it can't be read). Its faces wind
+  counter-clockwise from outside (`ApparitionModelTests`), so they are culled, though the game draws villagers
+  unculled. Drawn at `RenderWorldLastEvent` in two passes (`shaders/apparition_depth.frag`, then `apparition.frag`
+  against that depth, premultiplied), fogged by the settings the game left for the world (it has turned the fog off
+  by then). Off under an OptiFine shader pack. Bench: `scripts/bench/apparitions.json` (one, three, off).
 
 ## Sound mappings
 - From the 26.x line's sound remapping: `soundMappings` in a config file (`{"soundEvent": ..., "sound": ...}`,
