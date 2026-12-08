@@ -1089,6 +1089,9 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   speech bubbles and the mote collections (drawn in the game's particle pass, where a throw ended the game). The
   particle weather's covers its tick too (the step, the landings asking mods' blocks for their boxes): failed, the
   sheets draw the rain and snow; the GPU drops' covers their upload, falling back to the CPU-built drops.
+- Ticks of their own: a feature with its own client tick subscriber (outside `EffectManager`'s handlers) runs it
+  through a `lib/TickFailSafe` (logged once, the feature off until a restart): window frost, window streaks (their
+  drawing has a `RenderFailSafe`), the wind (failed, the air is still).
 - Config rules: applied through `lib/RuleGuard.forEach` (biome rules and aliases, blocks, footsteps, footprints,
   ore dictionary mappings, variators), so a bad entry costs only itself, not the rest of its file. Above them,
   `Registry.initialize` guards each config a registry takes and its `postInit`, and `RegistryManager.load` each

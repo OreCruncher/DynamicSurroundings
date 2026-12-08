@@ -41,6 +41,8 @@ import org.orecruncher.dsurround.capabilities.dimension.IDimensionInfo;
 import org.orecruncher.dsurround.client.weather.Weather;
 import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
+import org.orecruncher.dsurround.lib.RenderFailSafe;
+import org.orecruncher.dsurround.lib.TickFailSafe;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.lib.random.Randomizer;
@@ -85,17 +87,28 @@ public final class WindowRain {
     // Drawn this frame before the weather, so not again at the end of it
     private static boolean drawnThisFrame;
 
+    // Its tick looks at the blocks around windows (a mod's can throw), and its drawing uses the shared Tessellator:
+    // either failing turns the streaks off
+    private static final TickFailSafe TICK_SAFE = new TickFailSafe(
+            "Window streaks couldn't follow the windows nearby; they are off until the game restarts");
+    private static final RenderFailSafe DRAW_SAFE = new RenderFailSafe(
+            "Window streaks couldn't be drawn; they are off until the game restarts");
+
     private WindowRain() {
     }
 
     public static boolean isActive() {
-        return ModOptions.weatherOptions.precipitation.enableWindowStreaks;
+        return ModOptions.weatherOptions.precipitation.enableWindowStreaks && !TICK_SAFE.isFailed()
+                && !DRAW_SAFE.isFailed();
     }
 
     @SubscribeEvent
     public static void onClientTick(@Nonnull final TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END)
-            return;
+        if (event.phase == TickEvent.Phase.END && !TICK_SAFE.run(WindowRain::tick))
+            clear();
+    }
+
+    private static void tick() {
         final Minecraft mc = Minecraft.getMinecraft();
         final World current = mc.world;
         final Entity camera = mc.getRenderViewEntity();
@@ -176,13 +189,15 @@ public final class WindowRain {
                     RainColor.USUAL, ViewSides.ofDrawing());
             QUADS.draw();
 
+        } catch (final Throwable t) {
+            DRAW_SAFE.failed(t);
+        } finally {
             GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
             GlStateManager.disableBlend();
             GlStateManager.depthMask(true);
             GlStateManager.enableCull();
             GlStateManager.enableTexture2D();
             mc.entityRenderer.disableLightmap();
-        } finally {
             RENDER_TIMER.end();
         }
     }

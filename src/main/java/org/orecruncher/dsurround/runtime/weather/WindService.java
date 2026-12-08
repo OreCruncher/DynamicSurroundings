@@ -23,6 +23,7 @@ import org.orecruncher.dsurround.capabilities.season.PrecipitationType;
 import org.orecruncher.dsurround.client.weather.Weather;
 import org.orecruncher.dsurround.effects.precipitation.PrecipitationField;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
+import org.orecruncher.dsurround.lib.TickFailSafe;
 import org.orecruncher.dsurround.lib.random.IRandomizer;
 import org.orecruncher.dsurround.lib.random.Randomizer;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
@@ -40,6 +41,10 @@ import java.util.Locale;
 @SideOnly(Side.CLIENT)
 public final class WindService {
 
+    // Its tick asks the blocks over the player whether they are roofs (a mod's can throw): one that fails leaves the
+    // air still
+    private static final TickFailSafe TICK_SAFE = new TickFailSafe(
+            "The wind couldn't be worked out; the air is still until the game restarts");
     private static final Wind WIND = new Wind();
     private static final IRandomizer RANDOM = Randomizer.current();
     private static boolean still = true;
@@ -97,8 +102,22 @@ public final class WindService {
 
     @SubscribeEvent
     public static void onClientTick(@Nonnull final TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END)
-            return;
+        if (event.phase == TickEvent.Phase.END && !TICK_SAFE.run(WindService::tick))
+            calm();
+    }
+
+    /**
+     * Still air, after the tick failed: nothing drifts, and the wind loops don't play
+     */
+    private static void calm() {
+        SceneWind.clear();
+        still = true;
+        percent = 0;
+        stormWind = false;
+        loopScale = 0F;
+    }
+
+    private static void tick() {
         final Minecraft mc = Minecraft.getMinecraft();
         final World world = mc.world;
         final Entity camera = mc.getRenderViewEntity();

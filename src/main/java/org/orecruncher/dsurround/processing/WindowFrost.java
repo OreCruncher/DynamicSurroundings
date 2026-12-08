@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/WindowFrostHandler.java @ b3818813f3
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/WindowFrostHandler.java @ b3818813f3
+
 // 26.x not taken: de723b88da newer Minecraft's rendering API; drawn from RenderWeather
 
 package org.orecruncher.dsurround.processing;
@@ -35,6 +36,7 @@ import org.orecruncher.dsurround.effects.frost.IFrostWorld;
 import org.orecruncher.dsurround.event.BlockUpdateEvent;
 import org.orecruncher.dsurround.event.SectionLightEvent;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
+import org.orecruncher.dsurround.lib.TickFailSafe;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.profiling.RenderTimers;
@@ -61,6 +63,9 @@ public final class WindowFrost {
      */
     static final float WARM_MARGIN = 0.3F;
 
+    // Its tick looks at the blocks around the player (a mod's can throw): one that fails turns the frost off
+    private static final TickFailSafe TICK_SAFE = new TickFailSafe(
+            "Window frost couldn't follow the windows nearby; it is off until the game restarts");
     private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Window Frost"));
     private static final FrostField FIELD = new FrostField();
     private static final FrostRenderer RENDERER = new FrostRenderer();
@@ -79,13 +84,17 @@ public final class WindowFrost {
      * Whether frost is drawn on windows: turned on, and it can be drawn
      */
     public static boolean isActive() {
-        return ModOptions.weatherOptions.enableWindowFrost && RENDERER.isAvailable() && !ShaderPacks.inUse();
+        return ModOptions.weatherOptions.enableWindowFrost && RENDERER.isAvailable() && !ShaderPacks.inUse()
+                && !TICK_SAFE.isFailed();
     }
 
     @SubscribeEvent
     public static void onClientTick(@Nonnull final TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END)
-            return;
+        if (event.phase == TickEvent.Phase.END && !TICK_SAFE.run(WindowFrost::tick))
+            clear();
+    }
+
+    private static void tick() {
         final Minecraft mc = Minecraft.getMinecraft();
         final World current = mc.world;
         final Entity player = mc.player;
