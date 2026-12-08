@@ -23,6 +23,7 @@
  */
 package org.orecruncher.dsurround.registry.effect;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 
@@ -96,21 +97,22 @@ public class EffectRegistry extends Registry {
 
 	@Override
 	protected void postInit() {
-		// Need to process all the entities registered with Forge to see if they
-		// are in our list. If they aren't the list is scanned looking for
-		// hereditary matches.
+		// Every entity registered with Forge that the configs don't name takes the settings of the nearest class it
+		// comes from that they do. It took the first assignable class in the map's hash order, among them the
+		// classes given settings this way a moment before, so a mod's entity under two configured classes could
+		// take either, from one run to the next.
+		final Map<Class<? extends Entity>, EntityEffectInfo> configured = new HashMap<>(this.effects);
 		for (final ResourceLocation r : EntityList.getEntityNameList()) {
 			final Class<? extends Entity> clazz = EntityList.getClass(r);
 			if (clazz != null) {
-				if (!this.effects.containsKey(clazz)) {
-					// Not found. Scan our list looking for those that can be assigned
-					for (Entry<Class<? extends Entity>, EntityEffectInfo> e : this.effects.entrySet()) {
-						if (e.getKey().isAssignableFrom(clazz)) {
-							this.effects.put(clazz, e.getValue());
+				if (!configured.containsKey(clazz))
+					for (Class<?> c = clazz.getSuperclass(); c != null; c = c.getSuperclass()) {
+						final EntityEffectInfo info = configured.get(c);
+						if (info != null) {
+							this.effects.put(clazz, info);
 							break;
 						}
 					}
-				}
 			} else {
 				// This is possible for entity lightening bolt. May show up for other
 				// mods as well.
