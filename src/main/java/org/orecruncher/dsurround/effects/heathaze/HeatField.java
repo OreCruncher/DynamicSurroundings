@@ -58,17 +58,20 @@ public final class HeatField {
     private final int[] slotBand;
     private final float[] slotSurface;
     private final float[] slotHeat;
+    private final float[] slotBottom;
     private final boolean[] slotStale;
 
     // The area as of the last update, cell (i, j) at column (originX + i, originZ + j), for the renderer
     private final float[] heat;
     private final float[] surface;
+    private final float[] bottom;
     private final boolean[] hasSurface;
     private final boolean[] spreadSurface;
     // Each cell's own, before spreading
     private final float[] ownHeat;
     private final float[] ownSurface;
-    private final float[] found = new float[2];
+    private final float[] ownBottom;
+    private final float[] found = new float[3];
 
     private int originX = Integer.MIN_VALUE;
     private int originZ = Integer.MIN_VALUE;
@@ -96,13 +99,16 @@ public final class HeatField {
         this.slotBand = new int[cells];
         this.slotSurface = new float[cells];
         this.slotHeat = new float[cells];
+        this.slotBottom = new float[cells];
         this.slotStale = new boolean[cells];
         this.heat = new float[cells];
         this.surface = new float[cells];
+        this.bottom = new float[cells];
         this.hasSurface = new boolean[cells];
         this.spreadSurface = new boolean[cells];
         this.ownHeat = new float[cells];
         this.ownSurface = new float[cells];
+        this.ownBottom = new float[cells];
         this.forget();
     }
 
@@ -216,18 +222,20 @@ public final class HeatField {
      * @return whether anything is different from what the slot held
      */
     private boolean look(IHeatSource source, int slot, int x, int z) {
-        float surface = 0F, heat = 0F;
+        float surface = 0F, heat = 0F, bottom = 0F;
         if (source.hotSurface(x, z, this.band + BAND_ABOVE, this.band - BAND_BELOW, this.found)) {
             surface = this.found[0];
             heat = Mth.clamp(this.found[1], 0F, 1F);
+            bottom = Math.min(this.found[2], surface);
         }
         boolean changed = this.slotX[slot] != x || this.slotZ[slot] != z || this.slotHeat[slot] != heat
-                || (heat > 0F && this.slotSurface[slot] != surface);
+                || (heat > 0F && (this.slotSurface[slot] != surface || this.slotBottom[slot] != bottom));
         this.slotX[slot] = x;
         this.slotZ[slot] = z;
         this.slotBand[slot] = this.band;
         this.slotSurface[slot] = surface;
         this.slotHeat[slot] = heat;
+        this.slotBottom[slot] = bottom;
         this.slotStale[slot] = false;
         return changed;
     }
@@ -269,6 +277,7 @@ public final class HeatField {
         int cells = size * size;
         float[] ownHeat = this.ownHeat;
         float[] ownSurface = this.ownSurface;
+        float[] ownBottom = this.ownBottom;
         for (int j = 0; j < size; j++) {
             int rowSlot = Math.floorMod(this.originZ + j, size) * size;
             for (int i = 0; i < size; i++) {
@@ -276,6 +285,7 @@ public final class HeatField {
                 int k = j * size + i;
                 ownHeat[k] = this.slotHeat[slot];
                 ownSurface[k] = this.slotSurface[slot];
+                ownBottom[k] = this.slotBottom[slot];
             }
         }
 
@@ -286,10 +296,13 @@ public final class HeatField {
                 int k = j * size + i;
                 float h = ownHeat[k];
                 float s = ownSurface[k];
+                float b = ownBottom[k];
                 boolean own = h > 0F;
-                // The hottest neighbor's heat, a share of it, and its height where the cell has none of its own
+                // The hottest neighbor's heat, a share of it, and its heights where the cell has none of its own; of
+                // two as hot, the taller column of hot air (a fall beside a pool)
                 float best = 0F;
                 float bestSurface = 0F;
+                float bestBottom = 0F;
                 for (int dj = -1; dj <= 1; dj++) {
                     int nj = j + dj;
                     if (nj < 0 || nj >= size)
@@ -299,24 +312,29 @@ public final class HeatField {
                         if ((di == 0 && dj == 0) || ni < 0 || ni >= size)
                             continue;
                         int n = nj * size + ni;
-                        if (ownHeat[n] > best) {
+                        if (ownHeat[n] > best || (ownHeat[n] == best && best > 0F
+                                && ownSurface[n] - ownBottom[n] > bestSurface - bestBottom)) {
                             best = ownHeat[n];
                             bestSurface = ownSurface[n];
+                            bestBottom = ownBottom[n];
                         }
                     }
                 }
                 float spread = best * SPREAD;
                 if (spread > h) {
                     h = spread;
-                    if (!own)
+                    if (!own) {
                         s = bestSurface;
+                        b = bestBottom;
+                    }
                 }
                 this.heat[k] = h;
                 this.surface[k] = s;
+                this.bottom[k] = b;
                 this.hasSurface[k] = h > 0F;
                 if (h > 0F) {
                     hot++;
-                    lowest = Math.min(lowest, s);
+                    lowest = Math.min(lowest, b);
                     highest = Math.max(highest, s);
                 }
             }
@@ -335,6 +353,7 @@ public final class HeatField {
                             : j + 1 < size && this.hasSurface[k + size] ? k + size : -1;
                     if (n >= 0) {
                         this.surface[k] = this.surface[n];
+                        this.bottom[k] = this.bottom[n];
                         this.spreadSurface[k] = true;
                     }
                 }
@@ -394,7 +413,7 @@ public final class HeatField {
     }
 
     /**
-     * The lowest and highest surface under any heat, in blocks (0 when there is none)
+     * The lowest bottom of hot air and the highest surface under any heat, in blocks (0 when there is none)
      */
     public float lowest() {
         return this.lowest;
@@ -429,6 +448,14 @@ public final class HeatField {
      */
     public float surface(int i, int j) {
         return this.surface[j * this.size + i];
+    }
+
+    /**
+     * The bottom of the hot air at a cell: its surface but under a lavafall, where the fall lands; meaningless where
+     * {@link #hasSurface} isn't
+     */
+    public float bottom(int i, int j) {
+        return this.bottom[j * this.size + i];
     }
 
     public boolean hasSurface(int i, int j) {

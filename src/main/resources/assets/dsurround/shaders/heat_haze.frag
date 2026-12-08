@@ -12,7 +12,8 @@
 // Two kinds of hot air: the dimension's, everywhere (the Nether), and the layer over hot surfaces around the camera
 // (lava, magma: HeatField, a texel a column in HeatGrid). The line of sight is marched through that layer, the part of
 // it between the lowest surface and the top of the air over the highest, and bends by how much hot air it passed:
-// looking across a lava lake wavers more than looking down into a pool.
+// looking across a lava lake wavers more than looking down into a pool. Under a lavafall the hot air reaches down the
+// whole fall, to where it lands, so the air beside the falling lava wavers too.
 //
 // 1.12.2's depth runs the usual way (near 0, the sky 1); translucent blocks leave none, so water bends as what is
 // under it does.
@@ -20,7 +21,8 @@
 uniform sampler2D SceneSampler;
 uniform sampler2D DepthSampler;
 uniform sampler2D NoiseSampler;
-// The hot surfaces: red the heat, green the surface's height above GridBase, in HeightRange blocks
+// The hot surfaces: red the heat, green the surface's height and blue the bottom of the hot air (lower than the
+// surface under a lavafall) above GridBase, in HeightRange blocks
 uniform sampler2D HeatGrid;
 // From the screen back into the world, relative to the viewer's feet, as the world was drawn
 uniform mat4 InvViewProj;
@@ -63,8 +65,9 @@ const float EDGE = 0.85;
 const int SURFACE_STEPS = 16;
 // Blocks of the hottest air for the bending to reach most of all of it
 const float SURFACE_PATH = 6.0;
-// Over a hot surface it bends more than the dimension's air at most
-const float SURFACE_BOOST = 1.5;
+// Over a hot surface it bends more than the dimension's air at most: a patch of lava needs more to be seen than air
+// wavering everywhere (seen in game, 2026-12-08: lava looked right at 100% strength where the Nether did at 40%)
+const float SURFACE_BOOST = 3.75;
 
 // Smooth value noise in two channels, from one read (effects/NoiseTexture)
 vec2 noise(vec2 p) {
@@ -87,13 +90,14 @@ float distance_to(vec2 uv, float depth) {
     return length(unproject(uv, depth) - unproject(uv, 0.0));
 }
 
-// How hot the air is at a point (relative to the viewer's feet): the column's heat, thinning to nothing LAYER blocks
-// over its surface and a little under it, and toward the grid's edge
+// How hot the air is at a point (relative to the viewer's feet): the column's heat, all of it from the bottom of its
+// hot air up to its surface, thinning to nothing LAYER blocks over the surface and a little under the bottom, and
+// toward the grid's edge
 float hot_air(vec3 p) {
-    vec2 cell = texture2D(HeatGrid, (p.xz - GridCorner) / GridSize).rg;
+    vec3 cell = texture2D(HeatGrid, (p.xz - GridCorner) / GridSize).rgb;
     float above = p.y - (GridBase + cell.y * HeightRange);
     float layer = clamp(1.0 - above / Layer, 0.0, 1.0);
-    float under = clamp(above / 0.3 + 1.0, 0.0, 1.0);
+    float under = clamp((p.y - (GridBase + cell.z * HeightRange)) / 0.3 + 1.0, 0.0, 1.0);
     float edge = 1.0 - smoothstep(GridRadius * 0.7, GridRadius, length(p.xz));
     return cell.x * layer * layer * under * edge;
 }

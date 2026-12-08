@@ -98,7 +98,9 @@ Not ported from the 26.x line: sounds played around the player, boats, Improved 
   commands.
 - `heat-haze.json`: the heat haze in a desert at noon, held at 100% with `/dsweather haze` (scenes can't be in the
   Nether, where the dimension gives it): off, the default strength and 200%; then a pool of lava dug in the plains
-  with a wall beyond it, nothing held (the haze over hot surfaces): off and on.
+  with a wall beyond it, nothing held (the haze over hot surfaces): off and on; lava poured off a pillar, falling down
+  its sides (the haze beside a lavafall): off and on; lava falling out of a cobblestone roof, its source covered as in
+  a Nether ceiling: off and on.
 - `sound-remap.json`: sound mappings, to listen to: thunder, a bow shot and a skeleton's (`/playsound`), a lightning
   bolt and a skeleton with a bow shooting at the player (survival, Resistance V), with the defaults, Remap Sounds off
   and Replace Thunder off. With `diagnostics.traceMask` 1 in `run-bench`'s config, the log says what each played as.

@@ -174,8 +174,8 @@ public final class HeatHazeRenderer {
                 HEAT[6] = field.size();
                 HEAT[7] = field.radius();
                 HEAT[8] = (float) (gridBaseY - view.viewerPosY);
-                // The layer of hot air the line of sight is marched through: from the lowest surface to the top of
-                // the air over the highest
+                // The layer of hot air the line of sight is marched through: from the lowest bottom (a lavafall's
+                // foot) to the top of the air over the highest surface
                 HEAT[9] = (float) (field.lowest() - view.viewerPosY);
                 HEAT[10] = (float) (field.highest() + HeatGrid.LAYER - view.viewerPosY);
                 HEAT[11] = 0F;

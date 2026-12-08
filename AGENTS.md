@@ -928,18 +928,27 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Over hot surfaces: `HeatField` (tested) holds, for each column within 24 blocks, the topmost lava, magma (half as
   hot) or Forge fluid of 1000 K or more with something the air passes through right above it (not a liquid, not a full
   opaque block), looked for in a band of heights about the camera (32 below to 16 above a step of 8, so it doesn't
-  follow every bob). The handler's source reads the chunk's storage, passing over empty sections. Columns are cached
+  follow every bob). The handler's source reads the chunk's storage, passing over empty sections. Lava's heat is by
+  its level (`LavaLevels`, tested): a source or a fall 1, a flow 0.1 less a level, so a level 7 edge 0.3. Each column
+  also has the bottom of its hot air: its surface, but where falling lava is under it, down the fall to where it lands,
+  so the air beside a lavafall wavers its whole height (the cells beside a fall take its column over a pool's), down
+  to its lowest falling block with an open side: a fall down a closed shaft (a Create lava pump's) hazes only at its
+  top, inside a wide curtain of falls only the edge columns reach down. Hot liquid covered over (a source in a Nether
+  ceiling) counts through such a fall under it. Where the band starts in hot liquid, the source climbs (64 at most) to
+  its top: open to the air, the column counts, its surface held at the band's top. The scan is
+  `effects/heathaze/HotColumns` over the blocks as the handler's source reads them (a stand-in in `HotColumnsTests`). Columns are cached
   wrapping around as the ground fog's: those coming in, changed (`BlockUpdateEvent`) or of a chunk arriving are looked
   at at once, after the band moves the rest 600 a tick, and every column again over 400 ticks, a few a tick (a
   row a tick was 0.044 ms of the handler standing still). Each surface's heat
   spreads half over the cells around it (the haze reaches a little past a pool's edge), the heights two cells further,
   so reading between cells never mixes in one with no surface. Handed to the shader as a texel a column
-  (`HeatGrid`: red the heat, green the height above a base in 64 blocks), which marches the line of sight (16 reads)
-  through the slab of heights the hot air is in (5 blocks over each surface, thinning upward) and bends by how much it
-  passed through, up to 1.5 times the dimension's most: across a lava lake more than down into a pool.
+  (`HeatGrid`: red the heat, green the surface's height and blue the bottom's above a base in 64 blocks), which
+  marches the line of sight (16 reads) through the slab of heights the hot air is in (from each bottom to 5 blocks over
+  its surface, thinning upward) and bends by how much it passed through, up to 3.75 times the dimension's most (lava looked right at 100% strength where the Nether did at 40%): across a lava lake more than down into a pool.
 - `/dsweather haze 0-100|clear` holds the dimension's strength anywhere; the diagnostics overlay's Systems line (with
   the hot cells); timer `Heat Haze`. Bench: `scripts/bench/heat-haze.json` (a desert at noon held at 100%: off, on,
-  200%; a lava pool in the plains with a wall beyond, nothing held: off, on).
+  200%; a lava pool in the plains with a wall beyond, nothing held: off, on; lava poured off a pillar: off, on). In a
+  bench scene, `flowing_lava`: the game's `lava` is still and doesn't spread until a neighbor changes.
 - Still to come: hot biomes (`heatHaze` on biome rules, by the sun and the weather), maybe an inferior mirage (the sky
   near the horizon).
 

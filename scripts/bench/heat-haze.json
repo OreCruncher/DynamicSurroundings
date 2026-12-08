@@ -1,6 +1,8 @@
 // Heat haze, held at its strongest with /dsweather haze (the bench can't take the player to the Nether, where the
 // dimension gives it): off, at its default strength and at 200%, in a desert at noon looking out over it. Then over a
-// pool of lava dug in the plains, a cobblestone wall beyond it, with no hold: off and on. See README.md.
+// pool of lava dug in the plains, a cobblestone wall beyond it, with no hold: off and on; and lava poured off the top
+// of a cobblestone pillar, falling down its sides (the scene's warm-up lets it reach the ground); and lava falling
+// out of a cobblestone roof, its source covered as in a Nether ceiling, a wall beyond. See README.md.
 {
   "world": "bench",
   "seed": 20261126,
@@ -25,6 +27,22 @@
       "commands": ["time set 6000", "dsweather haze clear", "fill ~1 ~ ~-7 ~19 ~5 ~7 air",
                    "fill ~3 ~-1 ~-6 ~15 ~-1 ~6 lava", "fill ~18 ~ ~-5 ~18 ~3 ~5 cobblestone"],
       "profile": "general"
+    },
+    "lavafall-haze": {
+      "biome": "minecraft:plains",
+      "yaw": -90, "pitch": -8,
+      "commands": ["time set 6000", "dsweather haze clear", "fill ~1 ~ ~-6 ~16 ~14 ~6 air",
+                   "fill ~10 ~-1 ~-1 ~12 ~-1 ~1 cobblestone", "fill ~11 ~ ~ ~11 ~9 ~ cobblestone",
+                   "setblock ~11 ~10 ~ flowing_lava"],
+      "profile": "general"
+    },
+    "ceiling-haze": {
+      "biome": "minecraft:plains",
+      "yaw": -90, "pitch": -8,
+      "commands": ["time set 6000", "dsweather haze clear", "fill ~1 ~ ~-6 ~17 ~12 ~6 air",
+                   "fill ~7 ~10 ~-3 ~14 ~11 ~3 cobblestone", "fill ~17 ~ ~-6 ~17 ~9 ~6 cobblestone",
+                   "setblock ~11 ~10 ~ flowing_lava"],
+      "profile": "general"
     }
   },
   "runs": [
@@ -32,6 +50,10 @@
     {"label": "on", "scene": "desert-haze", "settings": {"fogOptions.enableHeatHaze": true}},
     {"label": "strong", "scene": "desert-haze", "settings": {"fogOptions.enableHeatHaze": true, "fogOptions.heatHazeStrength": 200}},
     {"label": "lava-off", "scene": "lava-haze", "settings": {"fogOptions.enableHeatHaze": false}},
-    {"label": "lava-on", "scene": "lava-haze", "settings": {"fogOptions.enableHeatHaze": true}}
+    {"label": "lava-on", "scene": "lava-haze", "settings": {"fogOptions.enableHeatHaze": true}},
+    {"label": "lavafall-off", "scene": "lavafall-haze", "settings": {"fogOptions.enableHeatHaze": false}},
+    {"label": "lavafall-on", "scene": "lavafall-haze", "settings": {"fogOptions.enableHeatHaze": true}},
+    {"label": "ceiling-off", "scene": "ceiling-haze", "settings": {"fogOptions.enableHeatHaze": false}},
+    {"label": "ceiling-on", "scene": "ceiling-haze", "settings": {"fogOptions.enableHeatHaze": true}}
   ]
 }

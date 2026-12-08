@@ -29,7 +29,15 @@ public class HeatFieldTests {
         }
 
         Surfaces hot(int x, int z, float surface, float heat) {
-            this.hot.put(key(x, z), new float[]{surface, heat});
+            this.hot.put(key(x, z), new float[]{surface, heat, surface});
+            return this;
+        }
+
+        /**
+         * Lava falling from a surface down to where it lands
+         */
+        Surfaces fall(int x, int z, float surface, float bottom) {
+            this.hot.put(key(x, z), new float[]{surface, 1F, bottom});
             return this;
         }
 
@@ -52,6 +60,7 @@ public class HeatFieldTests {
                 return false;
             into[0] = found[0];
             into[1] = found[1];
+            into[2] = found[2];
             return true;
         }
     }
@@ -259,5 +268,59 @@ public class HeatFieldTests {
         assertEquals(70F, HeatGrid.height(magma, base), HeatGrid.HEIGHT_RANGE / 255F);
         // A cell with nothing near holds nothing
         assertEquals(0, HeatGrid.texel(field, cell(field, -4), cell(field, 4), base));
+    }
+
+    @Test
+    void aPoolsHotAirStartsAtItsSurface() {
+        var field = new HeatField(4);
+        field.update(new Surfaces().lava(0, 0, 60.9F), 0.5, 64, 0.5);
+        int i = cell(field, 0), j = i;
+        assertEquals(60.9F, field.bottom(i, j));
+        assertEquals(60.9F, field.bottom(i + 1, j));
+        assertEquals(60.9F, field.lowest());
+    }
+
+    @Test
+    void aLavafallsHotAirReachesDownToWhereItLands() {
+        var field = new HeatField(4);
+        field.update(new Surfaces().fall(0, 0, 70F, 55F), 0.5, 64, 0.5);
+        int i = cell(field, 0), j = i;
+        assertEquals(70F, field.surface(i, j));
+        assertEquals(55F, field.bottom(i, j));
+        // The air beside the fall takes its column, down to its foot
+        assertEquals(55F, field.bottom(i + 1, j));
+        assertEquals(HeatField.SPREAD, field.heat(i + 1, j), 1e-6F);
+        assertEquals(55F, field.lowest());
+        assertEquals(70F, field.highest());
+    }
+
+    @Test
+    void besideAFallAndAPoolTheAirTakesTheFall() {
+        var field = new HeatField(4);
+        // A pool to the west of the cell, a fall to the east, both as hot: the cell between takes the taller column
+        field.update(new Surfaces().lava(-1, 0, 56F).fall(1, 0, 70F, 56F), 0.5, 64, 0.5);
+        int i = cell(field, 0), j = i;
+        assertEquals(70F, field.surface(i, j));
+        assertEquals(56F, field.bottom(i, j));
+    }
+
+    @Test
+    void aBottomIsNeverAboveItsSurface() {
+        var field = new HeatField(4);
+        field.update(new Surfaces().fall(0, 0, 60F, 62F), 0.5, 64, 0.5);
+        int i = cell(field, 0);
+        assertEquals(60F, field.bottom(i, i));
+    }
+
+    @Test
+    void theGridHoldsTheBottom() {
+        var field = new HeatField(4);
+        field.update(new Surfaces().fall(0, 0, 72F, 50.5F), 0.5, 64, 0.5);
+        int base = HeatGrid.baseY(field);
+        assertEquals(49, base);
+        int i = cell(field, 0);
+        int texel = HeatGrid.texel(field, i, i, base);
+        assertEquals(72F, HeatGrid.height(texel, base), HeatGrid.HEIGHT_RANGE / 255F);
+        assertEquals(50.5F, HeatGrid.bottom(texel, base), HeatGrid.HEIGHT_RANGE / 255F);
     }
 }

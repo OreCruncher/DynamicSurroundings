@@ -25,7 +25,9 @@ import org.orecruncher.dsurround.client.handlers.EffectHandlerBase;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.effects.heathaze.HeatField;
 import org.orecruncher.dsurround.effects.heathaze.HeatHazeRenderer;
+import org.orecruncher.dsurround.effects.heathaze.HotColumns;
 import org.orecruncher.dsurround.effects.heathaze.IHeatSource;
+import org.orecruncher.dsurround.effects.heathaze.LavaLevels;
 import org.orecruncher.dsurround.event.BlockUpdateEvent;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
@@ -198,9 +200,10 @@ public class HeatHazeHandler extends EffectHandlerBase {
     }
 
     /**
-     * The player's world, read a chunk's storage at a time: an empty section is passed over whole
+     * The player's world, read a chunk's storage at a time: an empty section is passed over whole. A block in a chunk
+     * not loaded is taken as closed rock (not hot, not open)
      */
-    private static final class WorldSource implements IHeatSource {
+    private static final class WorldSource implements IHeatSource, HotColumns.IBlocks {
 
         // Magma is warm rather than hot
         private static final float MAGMA_HEAT = 0.5F;
@@ -212,54 +215,113 @@ public class HeatHazeHandler extends EffectHandlerBase {
         @Nullable
         World level;
 
+        // The chunk last read, and the block last read (each block is asked about a few ways in a row)
+        @Nullable
+        private Chunk chunk;
+        private int chunkX, chunkZ;
+        @Nullable
+        private IBlockState state;
+        private int stateX, stateY = -1, stateZ;
+
         @Override
         public boolean hotSurface(final int x, final int z, final int top, final int bottom, @Nonnull final float[] into) {
-            final World level = this.level;
-            if (level == null)
+            if (this.level == null)
                 return false;
+            // Looked up fresh each column: one unloaded since is never read
+            this.chunk = null;
+            this.state = null;
             // Not loaded yet: the chunk arriving has it looked at again
-            final Chunk chunk = level.getChunkProvider().getLoadedChunk(x >> 4, z >> 4);
+            final Chunk chunk = this.chunkAt(x, z);
             if (chunk == null || chunk.isEmpty())
                 return false;
-            final int from = Math.min(top, 255), to = Math.max(bottom, 0);
-            if (from < to)
-                return false;
-            final ExtendedBlockStorage[] sections = chunk.getBlockStorageArray();
-            final int lx = x & 15, lz = z & 15;
-            boolean openAbove = from >= 255 || isOpen(chunk.getBlockState(lx, from + 1, lz));
-            int y = from;
-            while (y >= to) {
-                final ExtendedBlockStorage section = sections[y >> 4];
-                if (section == Chunk.NULL_BLOCK_STORAGE || section.isEmpty()) {
-                    openAbove = true;
-                    y = (y & ~15) - 1;
-                    continue;
-                }
-                final IBlockState state = section.get(lx, y & 15, lz);
-                if (openAbove) {
-                    final float heat = heatOf(state);
-                    if (heat > 0F) {
-                        into[0] = y + topOf(state);
-                        into[1] = heat;
-                        return true;
-                    }
-                }
-                openAbove = isOpen(state);
-                y--;
-            }
-            return false;
+            return HotColumns.find(this, x, z, top, bottom, into);
         }
 
-        /**
-         * Whether the air passes through: not a liquid (lava over lava isn't its surface), nor a full opaque block
-         */
-        private static boolean isOpen(@Nonnull final IBlockState state) {
-            return !state.getMaterial().isLiquid() && !state.isOpaqueCube();
+        @Nullable
+        private Chunk chunkAt(final int x, final int z) {
+            final int cx = x >> 4, cz = z >> 4;
+            if (this.chunk == null || cx != this.chunkX || cz != this.chunkZ) {
+                this.chunk = this.level == null ? null : this.level.getChunkProvider().getLoadedChunk(cx, cz);
+                this.chunkX = cx;
+                this.chunkZ = cz;
+            }
+            return this.chunk;
+        }
+
+        @Nullable
+        private IBlockState stateAt(final int x, final int y, final int z) {
+            if (this.state != null && x == this.stateX && y == this.stateY && z == this.stateZ)
+                return this.state;
+            final IBlockState found;
+            if (y < 0 || y > 255) {
+                found = Blocks.AIR.getDefaultState();
+            } else {
+                final Chunk chunk = this.chunkAt(x, z);
+                if (chunk == null)
+                    return null;
+                found = chunk.getBlockState(x & 15, y, z & 15);
+            }
+            this.state = found;
+            this.stateX = x;
+            this.stateY = y;
+            this.stateZ = z;
+            return found;
+        }
+
+        @Override
+        public int skipEmpty(final int x, final int y, final int z) {
+            final Chunk chunk = this.chunkAt(x, z);
+            if (chunk == null)
+                return y;
+            final ExtendedBlockStorage section = chunk.getBlockStorageArray()[y >> 4];
+            return section == Chunk.NULL_BLOCK_STORAGE || section.isEmpty() ? (y & ~15) - 1 : y;
+        }
+
+        @Override
+        public float heat(final int x, final int y, final int z) {
+            final IBlockState state = this.stateAt(x, y, z);
+            return state == null ? 0F : heatOf(state);
+        }
+
+        @Override
+        public boolean isLiquid(final int x, final int y, final int z) {
+            final IBlockState state = this.stateAt(x, y, z);
+            return state != null && state.getMaterial().isLiquid();
+        }
+
+        @Override
+        public boolean isOpen(final int x, final int y, final int z) {
+            final IBlockState state = this.stateAt(x, y, z);
+            return state != null && !state.getMaterial().isLiquid() && !state.isOpaqueCube();
+        }
+
+        @Override
+        public boolean isFalling(final int x, final int y, final int z) {
+            final IBlockState state = this.stateAt(x, y, z);
+            return state != null && state.getBlock() instanceof BlockLiquid && state.getMaterial() == Material.LAVA
+                    && LavaLevels.isFalling(state.getValue(BlockLiquid.LEVEL));
+        }
+
+        @Override
+        public float top(final int x, final int y, final int z) {
+            final IBlockState state = this.stateAt(x, y, z);
+            if (state == null)
+                return 1F;
+            // Nothing of the same is above it, so a liquid's own level
+            if (state.getBlock() instanceof BlockLiquid)
+                return 1F - BlockLiquid.getLiquidHeightPercent(state.getValue(BlockLiquid.LEVEL));
+            if (state.getBlock() instanceof IFluidBlock)
+                return FLUID_TOP;
+            return 1F;
         }
 
         private static float heatOf(@Nonnull final IBlockState state) {
-            if (state.getMaterial() == Material.LAVA)
+            if (state.getMaterial() == Material.LAVA) {
+                // A flow cools toward its thin edge
+                if (state.getBlock() instanceof BlockLiquid)
+                    return LavaLevels.heat(state.getValue(BlockLiquid.LEVEL));
                 return 1F;
+            }
             if (state.getBlock() == Blocks.MAGMA)
                 return MAGMA_HEAT;
             if (state.getBlock() instanceof IFluidBlock) {
@@ -268,17 +330,6 @@ public class HeatHazeHandler extends EffectHandlerBase {
                     return 1F;
             }
             return 0F;
-        }
-
-        /**
-         * Where the top of a hot block is, within it: nothing of the same is above it, so a liquid's own level
-         */
-        private static float topOf(@Nonnull final IBlockState state) {
-            if (state.getBlock() instanceof BlockLiquid)
-                return 1F - BlockLiquid.getLiquidHeightPercent(state.getValue(BlockLiquid.LEVEL));
-            if (state.getBlock() instanceof IFluidBlock)
-                return FLUID_TOP;
-            return 1F;
         }
     }
 }
