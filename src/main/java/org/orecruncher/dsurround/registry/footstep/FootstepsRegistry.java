@@ -171,7 +171,9 @@ public final class FootstepsRegistry extends Registry {
 		this.WET_MUD = RegistryManager.ACOUSTICS.compileAcoustics("_WETMUD");
 		this.WET_SLAP = RegistryManager.ACOUSTICS.compileAcoustics("_WETSLAP");
 
-		this.defaultVariator = getVariator("default");
+		// The built in one where no config has "default" (a pack's own footsteps file): before, every lookup that
+		// missed gave null, and making the entities' footsteps threw
+		this.defaultVariator = this.variators.getOrDefault("default", new Variator());
 		this.childVariator = getVariator("child");
 		this.playerVariator = getVariator(ModOptions.soundOptions.firstPersonFootstepCadence ? "playerSlow" : "player");
 		this.playerQuadrupedVariator = getVariator(
