@@ -33,7 +33,6 @@ import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
 import org.orecruncher.dsurround.capabilities.dimension.IDimensionInfo;
 import org.orecruncher.dsurround.capabilities.season.ISeasonInfo;
 import org.orecruncher.dsurround.capabilities.season.PrecipitationType;
-import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.client.weather.Weather;
 import org.orecruncher.dsurround.client.weather.compat.RandomThings;
 import org.orecruncher.dsurround.effects.QuadWriter;
@@ -263,7 +262,10 @@ public class StormRenderer {
 		final ISeasonInfo season = CapabilitySeasonInfo.getCapability(world);
 		final Weather.Properties props = Weather.getWeatherProperties();
 
-		final BlockPos playerPos = EnvironState.getPlayerPosition();
+		// Around the camera's entity, as vanilla's weather: EnvironState's position is the player's, not the camera's
+		// while spectating a mob, and (0, 0, 0) until the handler's first tick
+		final BlockPos playerPos = new BlockPos(MathHelper.floor(entity.posX), MathHelper.floor(entity.posY),
+				MathHelper.floor(entity.posZ));
 		final int playerX = playerPos.getX();
 		final int playerZ = playerPos.getZ();
 		final int cameraY = MathHelper.floor(mc.getRenderManager().viewerPosY);
