@@ -32,9 +32,7 @@ import org.orecruncher.lib.collections.ObjectArray;
 
 import com.google.common.collect.ImmutableList;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -57,11 +55,6 @@ public class EntityEffectHandler extends EntityEffectStateBase implements IEntit
 		public void update() {
 		}
 
-		@Override
-		public boolean isDummy() {
-			return true;
-		}
-
 		@Nonnull
 		@Override
 		public List<String> getAttachedEffects() {
@@ -71,17 +64,10 @@ public class EntityEffectHandler extends EntityEffectStateBase implements IEntit
 
 	protected final ObjectArray<EntityEffect> activeEffects;
 	protected boolean isAlive = true;
-	protected double rangeToPlayer;
 
 	protected EntityEffectHandler(@Nonnull final Entity entity)
 	{
 		super(entity);
-		this.activeEffects = null;
-	}
-
-	public EntityEffectHandler(@Nonnull final Entity entity, @Nonnull final IParticleHelper ph,
-			@Nonnull final ISoundHelper sh) {
-		super(entity, ph, sh);
 		this.activeEffects = null;
 	}
 
@@ -115,9 +101,6 @@ public class EntityEffectHandler extends EntityEffectStateBase implements IEntit
 		if (this.activeEffects != null) {
 			final Entity entity = this.subject.get();
 			if (entity != null) {
-				final EntityPlayer player = Minecraft.getMinecraft().player;
-				this.rangeToPlayer = entity.getDistanceSq(player);
-
 				for (int i = 0; i < this.activeEffects.size(); i++) {
 					final EntityEffect e = this.activeEffects.get(i);
 					if (this.isAlive || e.receiveLastCall())
@@ -132,16 +115,6 @@ public class EntityEffectHandler extends EntityEffectStateBase implements IEntit
 				}
 			}
 		}
-	}
-
-	/**
-	 * Used for metric collection to distinguish between active handlers and
-	 * dummies.
-	 *
-	 * @return true if it is an active handler, false for a dummy
-	 */
-	public boolean isDummy() {
-		return false;
 	}
 
 	/**

@@ -24,8 +24,6 @@
 
 package org.orecruncher.dsurround.client.effects;
 
-import java.util.Optional;
-
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.registry.RegistryManager;
@@ -80,7 +78,7 @@ public class EntityEffectLibrary {
 	 * @return An EntityEffectHandler for the Entity
 	 */
 	@Nonnull
-	public Optional<EntityEffectHandler> create(@Nonnull final Entity entity) {
+	public EntityEffectHandler create(@Nonnull final Entity entity) {
 		final ObjectArray<EntityEffect> effectToApply = new ObjectArray<>();
 
 		final EntityEffectInfo eei = RegistryManager.EFFECTS.getEffects(entity);
@@ -101,7 +99,7 @@ public class EntityEffectLibrary {
 			result = new EntityEffectHandler.Dummy(entity);
 		}
 
-		return Optional.of(result);
+		return result;
 	}
 
 }

@@ -47,11 +47,6 @@ public class EffectStateBase implements IEffectState {
 		public boolean playSound(@Nonnull ISoundInstance sound) {
 			return false;
 		}
-
-		@Override
-		public void stopSound(@Nonnull ISoundInstance sound) {
-
-		}
 	};
 
 	protected final IParticleHelper particleHelper;
@@ -88,15 +83,6 @@ public class EffectStateBase implements IEffectState {
 	}
 
 	/**
-	 * Stops the specified sound in the sound system from playing.
-	 *
-	 * @param sound The sound to stop playing
-	 */
-	public void stopSound(@Nonnull final ISoundInstance sound) {
-		this.soundHelper.stopSound(sound);
-	}
-
-	/**
 	 * Creates a SoundInstance<> object for the specified SoundEffect centered at
 	 * the Entity. If the Entity is the current active player the sound will be
 	 * non-attenuated.
@@ -111,16 +97,6 @@ public class EffectStateBase implements IEffectState {
 		return se.createTrackingSound(player, false);
 	}
 
-	/**
-	 * Determines if the specified Entity is the current active player.
-	 *
-	 * @param player The Entity to evaluate
-	 * @return true if the Entity is the current player, false otherwise
-	 */
-	public boolean isActivePlayer(@Nonnull final Entity player) {
-		final EntityPlayer ep = thePlayer();
-		return ep.getEntityId() == player.getEntityId();
-	}
 
 	/**
 	 * Obtain a reference to the client's player

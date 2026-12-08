@@ -79,11 +79,6 @@ public class FxHandler extends EffectHandlerBase {
 		public boolean playSound(@Nonnull final ISoundInstance sound) {
 			return SoundEffectHandler.INSTANCE.playSound(sound);
 		}
-
-		@Override
-		public void stopSound(@Nonnull final ISoundInstance sound) {
-			SoundEffectHandler.INSTANCE.stopSound(sound);
-		}
 	};
 
 	private static final EntityEffectLibrary library = new EntityEffectLibrary(PARTICLE_HELPER, SOUND_HELPER);
@@ -152,7 +147,7 @@ public class FxHandler extends EffectHandlerBase {
 			if (handler != null && !inRange) {
 				cap.clear();
 			} else if (handler == null && inRange && entity.isEntityAlive()) {
-				library.create(entity).ifPresent(cap::set);
+				cap.set(library.create(entity));
 			} else if (handler != null) {
 				handler.update();
 			}
