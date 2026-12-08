@@ -47,6 +47,7 @@ import org.orecruncher.dsurround.effects.precipitation.Snowflakes;
 import org.orecruncher.dsurround.effects.precipitation.WindowRain;
 import org.orecruncher.dsurround.effects.precipitation.WorldColumns;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
+import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.lib.random.IRandomizer;
@@ -149,6 +150,11 @@ public final class ParticleWeather {
     private World world;
     private int lastTick = Integer.MIN_VALUE;
 
+    // The step, the landings (a mod's block asked for its collision box) and the drawing: one that throws turns the
+    // particle weather off, and the sheets take its place, instead of ending the game every frame
+    private static final RenderFailSafe SAFE = new RenderFailSafe(
+            "Particle weather failed; the rain and snow are drawn as sheets until the game restarts");
+
     private ParticleWeather() {
     }
 
@@ -156,7 +162,8 @@ public final class ParticleWeather {
      * Whether particle weather draws now, in place of the sheets of rain and snow: turned on, and no shader pack
      */
     public static boolean isActive() {
-        return ModOptions.weatherOptions.precipitation.enableParticlePrecipitation && !ShaderPacks.inUse();
+        return ModOptions.weatherOptions.precipitation.enableParticlePrecipitation && !ShaderPacks.inUse()
+                && !SAFE.isFailed();
     }
 
     /**
@@ -182,14 +189,36 @@ public final class ParticleWeather {
      */
     public static void render(@Nonnull final EntityRenderer renderer, @Nonnull final World world,
             @Nonnull final Entity camera, final int tick, final float rainLevel, final float partialTicks) {
-        INSTANCE.tickIfDue(world, camera, tick, rainLevel);
-        // Under the drops: the ground they darken
-        if (INSTANCE.dampSpots.count() > 0)
-            RenderWeather.DAMP_SPOTS_TIMER.time(() -> INSTANCE.drawSpots(partialTicks), INSTANCE.dampSpots::count);
-        final boolean onGpu = ModOptions.weatherOptions.precipitation.gpuDrops && INSTANCE.gpu.isAvailable();
-        final RenderTimer timer = onGpu ? RenderWeather.GPU_DROPS_TIMER : RenderWeather.DROPS_TIMER;
-        timer.time(() -> INSTANCE.draw(renderer, partialTicks), () -> INSTANCE.dropsDrawn);
+        try {
+            INSTANCE.tickIfDue(world, camera, tick, rainLevel);
+            // Under the drops: the ground they darken
+            if (INSTANCE.dampSpots.count() > 0)
+                RenderWeather.DAMP_SPOTS_TIMER.time(() -> INSTANCE.drawSpots(partialTicks), INSTANCE.dampSpots::count);
+            final boolean onGpu = ModOptions.weatherOptions.precipitation.gpuDrops && INSTANCE.gpu.isAvailable();
+            final RenderTimer timer = onGpu ? RenderWeather.GPU_DROPS_TIMER : RenderWeather.DROPS_TIMER;
+            timer.time(() -> INSTANCE.draw(renderer, partialTicks), () -> INSTANCE.dropsDrawn);
+        } catch (final Throwable t) {
+            SAFE.failed(t, () -> INSTANCE.tidyAfterFailure(renderer));
         }
+    }
+
+    /**
+     * After a failure: the drops and what they left let go, and the drawing state the passes set put back
+     */
+    private void tidyAfterFailure(@Nonnull final EntityRenderer renderer) {
+        this.field.clear();
+        this.flecks.clear();
+        this.dampSpots.clear();
+        GlStateManager.enableTexture2D();
+        GlStateManager.depthMask(true);
+        GlStateManager.enableCull();
+        GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ZERO);
+        GlStateManager.disableBlend();
+        GlStateManager.alphaFunc(516, 0.1F);
+        renderer.disableLightmap();
+    }
 
     private void tickIfDue(@Nonnull final World world, @Nonnull final Entity camera, final int tick,
             final float rainLevel) {

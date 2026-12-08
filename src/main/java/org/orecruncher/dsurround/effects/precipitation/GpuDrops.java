@@ -72,6 +72,17 @@ public final class GpuDrops {
      */
     public void upload(@Nonnull final PrecipitationField field, final double cameraX, final double cameraY,
             final double cameraZ, @Nonnull final List<Snowflakes.Flake> snowflakes, final int largest) {
+        try {
+            this.pack(field, cameraX, cameraY, cameraZ, snowflakes, largest);
+        } catch (final Throwable t) {
+            // Built on the CPU from the next frame, as when drawing fails
+            this.vertices = 0;
+            this.safe.failed(t, () -> OpenGlHelper.glBindBuffer(OpenGlHelper.GL_ARRAY_BUFFER, 0));
+        }
+    }
+
+    private void pack(@Nonnull final PrecipitationField field, final double cameraX, final double cameraY,
+            final double cameraZ, @Nonnull final List<Snowflakes.Flake> snowflakes, final int largest) {
         final PackedDrops packed = field.packed(cameraX, cameraY, cameraZ);
         final int drops = packed.solid;
         this.vertices = drops * 4;
