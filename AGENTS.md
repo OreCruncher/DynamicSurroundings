@@ -363,7 +363,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 ## Block tags
 - `registry/tags`: the mod's own block tags, as the 26.x line has (1.12.2 has none of the game's), laid out as
   26.x's: `dsurround:effects/floor_squeaks` (`BlockTags`) is every `assets/<namespace>/dsconfigs/tags/block/effects/
-  floor_squeaks.json` (`{"values": [...]}`) in mod jars and resource packs, read through the resource manager; ours
+  floor_squeaks.json` (`{"values": [...]}`) in mod jars and resource packs, then the config folder's
+  `configs/<namespace>/tags/block/...`, found as every config file is (`ConfigFiles`); ours
   are in `src/main/resources/assets/<namespace>/dsconfigs`. A namespace that isn't an installed mod's counts only for
   a player's resource pack. 1.12.2 can't list a folder, so the files read are those of the tags in `BlockTags.ALL` and
   of the tags they name. Entries are block names as written elsewhere in the config (`minecraft:planks`, with states
