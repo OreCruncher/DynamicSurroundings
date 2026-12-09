@@ -163,13 +163,14 @@ public final class WaterfallSpray {
             double outward = (0.025D + random.nextDouble() * 0.05D) * outwardScale;
             double upward = (0.02D + random.nextDouble() * 0.03D) * upwardScale;
 
-            // Starts on the surface. 26.x's starts a little under it and rises out, the soft shader hiding the part
-            // under the water; 1.12.2's water leaves no depth to fade into, so that part would show, as 26.x's vanilla
-            // style, which has no soft edge, would: it starts on the surface, as that does.
-            double depth = -random.nextDouble() * 0.1D;
+            // Starts at the surface, up to a tenth of a block above it. 26.x's Mist style starts a little under it and
+            // rises out, the soft shader hiding the part under the water; 1.12.2's water leaves no depth to fade into, so
+            // that part would show, cut off in a line, as 26.x's Vanilla style, with no soft edge, would: it starts as
+            // that does.
+            double lift = random.nextDouble() * 0.1D;
 
             var puff = WaterfallMist.create(level,
-                    x + dirX * radius, surfaceY - depth, z + dirZ * radius,
+                    x + dirX * radius, surfaceY + lift, z + dirZ * radius,
                     dirX * outward, upward, dirZ * outward,
                     x, surfaceY, z,
                     strength, random);
