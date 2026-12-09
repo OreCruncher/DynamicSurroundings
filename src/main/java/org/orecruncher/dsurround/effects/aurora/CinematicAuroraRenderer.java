@@ -47,6 +47,20 @@ import javax.annotation.Nullable;
 public final class CinematicAuroraRenderer {
 
 
+    /**
+     * The noise texture's size, in cells, which it repeats at (in the shader, NOISE_SIZE): the classic aurora's
+     * texture, which both draw with
+     */
+    public static final int NOISE_SIZE = AuroraRenderer.NOISE_SIZE;
+    /**
+     * Kilometers along a ribbon to a cell of the rays' finest noise (in the shader, FINE_RAY)
+     */
+    public static final float FINE_RAY = 1.2F;
+    /**
+     * Kilometers along a ribbon to a cell of the rays' coarser noise (in the shader, COARSE_RAY)
+     */
+    public static final float COARSE_RAY = 4F;
+
     // Where Fast draws it, made on first use
     private static Framebuffer reduced;
     // The unit the frame's depth is bound to at Fast (the noise is on the first, the lightmap the second)

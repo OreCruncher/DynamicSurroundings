@@ -8,7 +8,9 @@
 package org.orecruncher.dsurround.effects.aurora;
 
 import org.junit.jupiter.api.Test;
+import org.orecruncher.dsurround.testing.ShaderSources;
 
+import java.io.IOException;
 import java.util.EnumSet;
 import java.util.Set;
 
@@ -136,5 +138,18 @@ public class CinematicAuroraTests {
         assertEquals(aurora.ribbons.size(), (int) frame.header[3]);
         for (int i = aurora.ribbons.size(); i < CinematicAurora.MAX_RIBBONS; i++)
             assertEquals(0F, frame.light[i * 4], "ribbon " + i + " has brightness");
+    }
+
+    @Test
+    void theShaderAndTheRaysWrapAgree() throws IOException {
+        // This line's own: the shader's constants are the renderer's, and the rays' wrap is whole cells of both noises
+        var shader = ShaderSources.read("aurora_cinematic.frag");
+        assertEquals(CinematicAuroraRenderer.NOISE_SIZE, ShaderSources.constant(shader, "const float NOISE_SIZE = ([0-9.]+);"), 0F);
+        assertEquals(CinematicAuroraRenderer.FINE_RAY, ShaderSources.constant(shader, "const float FINE_RAY = ([0-9.]+);"), 0F);
+        assertEquals(CinematicAuroraRenderer.COARSE_RAY, ShaderSources.constant(shader, "const float COARSE_RAY = ([0-9.]+);"), 0F);
+        for (float ray : new float[] { CinematicAuroraRenderer.FINE_RAY, CinematicAuroraRenderer.COARSE_RAY }) {
+            double cells = CinematicAuroraMotion.RAY_WRAP / (CinematicAuroraRenderer.NOISE_SIZE * (double) ray);
+            assertEquals(Math.rint(cells), cells, 1e-4, "the wrap in noise repeats of " + ray + " km cells");
+        }
     }
 }

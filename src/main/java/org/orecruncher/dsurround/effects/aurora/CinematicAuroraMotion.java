@@ -20,9 +20,10 @@ public final class CinematicAuroraMotion {
 
     /**
      * The length the rays' pattern repeats at along a ribbon, in kilometers: both of the shader's ray noises repeat
-     * within it (the noise texture's size of cells of FINE_RAY and COARSE_RAY kilometers)
+     * within it (the noise texture's size of cells of {@link CinematicAuroraRenderer#FINE_RAY} and of
+     * {@link CinematicAuroraRenderer#COARSE_RAY} kilometers)
      */
-    static final double RAY_WRAP = AuroraRenderer.NOISE_SIZE * 12D;
+    static final double RAY_WRAP = CinematicAuroraRenderer.NOISE_SIZE * 12D;
     /**
      * The most time moved on in one frame, in seconds: after a pause or a stall they carry on from where they were
      */
