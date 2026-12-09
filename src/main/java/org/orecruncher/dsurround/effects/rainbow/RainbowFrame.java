@@ -41,13 +41,12 @@ public final class RainbowFrame {
         v[vector * 4 + 3] = w;
     }
 
-
     /**
-     * Vectors after the matrix
+     * The frame's vec4s: 26.x's frame starts with the inverse matrix, which here the renderer takes from GL's own (SkyPass)
      */
     public static final int VECTORS = 4;
 
-    // Where some of the values are, as indexes into vec4s, for tests
+    // Where some of the values are, as indexes into the frame's floats, for tests
     static final int ANTISOLAR = 0;
     static final int STRENGTH = 3;
     static final int ACROSS = 4;

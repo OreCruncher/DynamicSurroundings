@@ -67,10 +67,15 @@ public class RainbowHandler extends EffectHandlerBase {
     // Whether the bow showing, or fading, is a moonbow: changed only once the last has faded away
     private boolean moonbow;
     // What /dsweather rainbow holds, if anything
+    /**
+     * The status while nothing has been decided: no bow, and no clearing to wait for
+     */
+    public static final String NO_STATUS = "none";
+
     @Nullable
     private Float held;
     private boolean heldSecondary;
-    private String status = "none";
+    private String status = NO_STATUS;
 
     public RainbowHandler() {
         super("Rainbow Handler");
@@ -207,7 +212,7 @@ public class RainbowHandler extends EffectHandlerBase {
         this.secondary = this.prevSecondary = 0F;
         this.moonbow = false;
         this.state.setShowing(false);
-        this.status = "none";
+        this.status = NO_STATUS;
     }
 
     /**

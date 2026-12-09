@@ -72,7 +72,7 @@ public final class ApparitionRoute {
 
     /**
      * The places it passes through on its way, from the first step to the goal (or next to it), packed as
-     * {@link #asLong}; null if there is no way within the search, or it can't stand where it starts.
+     * {@link #asLong}; null if there is no way within the search.
      *
      * @param from where its feet are
      * @param to   where it is going: its feet there

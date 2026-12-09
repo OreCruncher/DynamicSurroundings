@@ -65,10 +65,8 @@ public final class PointLights {
     private static long lastAdded;
     private static final QuadWriter QUADS = new QuadWriter(QuadWriter.Format.POSITION_TEX_COLOR);
     private static final RenderFailSafe SAFE = new RenderFailSafe(
-            "Point lights couldn't be drawn; fireflies won't light their surroundings");
+            "Point lights couldn't be drawn; fireflies, wisps and flames won't light their surroundings");
     private static int drawn;
-
-    // The copy of the scene's depth the shader reads, made each frame lights are drawn
 
     private PointLights() {
     }

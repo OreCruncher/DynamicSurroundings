@@ -149,9 +149,6 @@ public class WaterRippleParticle {
     }
 
     /**
-     * Writes its quad, relative to the camera, flat on the water, in the particles' vertex format
-     */
-    /**
      * Whether any of its quad can be in view this frame, relative to the camera: drawn in a pass of its own
      * (WaterRings), not the game's particle engine, which culls 26.x's
      *
@@ -166,6 +163,9 @@ public class WaterRippleParticle {
                 (float) (Mth.lerp(tickDelta, this.zo, this.z) - camZ), size * Mth.SQRT_OF_TWO + (float) UNDERSIDE_DROP);
     }
 
+    /**
+     * Writes its quad, relative to the camera, flat on the water, in the particles' vertex format
+     */
     public void render(QuadWriter quads, float tickDelta, double camX, double camY, double camZ) {
         float alpha = alphaForAge(this.age, this.lifetime, tickDelta);
         double y = Mth.lerp(tickDelta, this.yo, this.y);

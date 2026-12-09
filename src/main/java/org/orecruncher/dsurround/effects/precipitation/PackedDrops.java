@@ -20,8 +20,9 @@ import org.orecruncher.dsurround.lib.mc.Mth;
  * built from its own part. What only changes with the drop is worked out here: sizes, which look it takes, the way a
  * rain drop falls.
  * <p>
- * Packed by the first frame's build after the drops change. The 26.x line builds on a thread of its own as well as the
- * render thread, hence the lock; here only the render thread builds.
+ * Packed when first asked for after the drops change: by the GPU drops' upload, once a tick, or the first frame's
+ * build on the CPU. The 26.x line builds on a thread of its own as well as the render thread, hence its lock; here
+ * only the render thread packs.
  */
 final class PackedDrops {
 
@@ -40,7 +41,7 @@ final class PackedDrops {
     // Rain: the way it falls, a unit vector. Snow and dust: the cos and sin of its turn; dust: its color, as a whole
     // number (see whole).
     static final int A = 14, B = 15, C = 16;
-    // 17 values (the 26.x line pads them to 20 for its GPU drops, which this line doesn't have)
+    // 17 values (the 26.x line pads them to 20 for its texel buffer; GpuDrops copies them into vertex attributes)
     static final int STRIDE = 17;
 
     /**

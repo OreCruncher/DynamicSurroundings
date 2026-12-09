@@ -70,7 +70,8 @@ import java.util.concurrent.Executors;
  * ({@link WindService}). Where snow lands it leaves flecks that melt away, on the ground and, blown by the wind,
  * on the sides of walls and trees ({@link Landings}, {@link SnowFlecks}); where rain soaks into soft ground it
  * leaves damp spots that dry ({@link DampSpots}), and elsewhere splashes, ripples or smokes; rain blown against a
- * window runs down it ({@link WindowRain}). The storm splash renderer then only places the rain's sounds. The splashes are still the storm splash renderer's. Dust is still drawn as sheets. Off under an OptiFine shader pack, which draws the weather its own way.
+ * window runs down it ({@link WindowRain}). The storm splash renderer then only places the rain's sounds. Dust is
+ * still drawn as sheets. Off under an OptiFine shader pack, which draws the weather its own way.
  * <p>
  * Run from the weather renderer, so it only runs where the mod draws the weather: the drops are ticked by the first
  * frame of each client tick (the renderer's tick count), then drawn every frame: uploaded once a tick for the GPU to

@@ -75,9 +75,9 @@ public final class LightningRenderer {
     // Made on first use, on the render thread
     @Nullable
     private static DynamicTexture noise;
-    // Once drawing fails, the game's own bolts are drawn and there is no lightning in the sky until the game restarts
     // Each pass's quads: the channels', then the glow's
     private static final QuadWriter QUADS = new QuadWriter(QuadWriter.Format.POSITION_TEX_COLOR);
+    // Once drawing fails, the game's own bolts are drawn and there is no lightning in the sky until the game restarts
     private static final RenderFailSafe SAFE = new RenderFailSafe(
             "Lightning couldn't be drawn; lightning is the game's own until the game restarts");
 

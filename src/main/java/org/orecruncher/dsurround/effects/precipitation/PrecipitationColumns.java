@@ -109,6 +109,9 @@ final class PrecipitationColumns {
         return this.columns;
     }
 
+    /**
+     * Whether the column {@code i}, {@code j} from the area's corner is in the disc
+     */
     private boolean inArea(int i, int j) {
         return Math.abs(i - this.radius) <= this.rowReach[j];
     }
@@ -220,6 +223,9 @@ final class PrecipitationColumns {
         count(slot, 1);
     }
 
+    /**
+     * Takes a slot's column out of the running totals and leaves the slot empty: its column has left the disc
+     */
     private void empty(int slot) {
         count(slot, -1);
         this.slotX[slot] = Integer.MIN_VALUE;
@@ -249,6 +255,10 @@ final class PrecipitationColumns {
         }
     }
 
+    /**
+     * The color of the dust across the area, from the running totals: the average of the ground it is blown from, or
+     * what the biome is known for where none of it is in sight. Kept as it was when there is no dust.
+     */
     private void updateRegionalDustColor(final IColumnSource source, final int cameraX, final int cameraY,
             final int cameraZ) {
         if (this.sources > 0)
@@ -262,6 +272,9 @@ final class PrecipitationColumns {
         return Math.floorMod(z, this.size) * this.size + Math.floorMod(x, this.size);
     }
 
+    /**
+     * Empties every slot, and the totals
+     */
     private void forget() {
         Arrays.fill(this.slotX, Integer.MIN_VALUE);
         Arrays.fill(this.slotZ, Integer.MIN_VALUE);
@@ -299,6 +312,9 @@ final class PrecipitationColumns {
         return this.dusty / (float) this.columns;
     }
 
+    /**
+     * The share of what falls in a rain column that is snowflakes, 0 to 1
+     */
     float snowShare(int index) {
         return this.snowShare[index];
     }
@@ -311,10 +327,17 @@ final class PrecipitationColumns {
         return this.light[index];
     }
 
+    /**
+     * The color of dust blown from a column's own ground, or {@link IColumnSource#NOT_A_DUST_SOURCE}
+     */
     int dustColor(int index) {
         return this.dustColor[index];
     }
 
+    /**
+     * The color of the dust across the area, 0xRRGGBB, as of the last look; only meaningful when some of the area
+     * has dust ({@link #dustShare()} above 0)
+     */
     int regionalDustColor() {
         return this.regionalDustColor;
     }

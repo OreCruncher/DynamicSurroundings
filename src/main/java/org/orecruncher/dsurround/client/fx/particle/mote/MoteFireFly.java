@@ -29,7 +29,8 @@ import javax.annotation.Nullable;
 /**
  * A firefly, from the 26.x line: dark most of the time, flashing in the rhythm of its kind ({@link FireflyFlash}) as
  * it wanders about ({@link WanderingFlight}), steering around blocks rather than bumping into them. While lit it has a
- * soft halo and lights its surroundings (see {@link ParticleCollectionFireFly}); while dark nothing of it is drawn.
+ * soft halo and lights its surroundings (see {@link ParticleCollectionFireFly}); while dark its body is still seen, a
+ * muted yellow-green lit by the world ({@link FireflyFlash#bodyAlpha}).
  */
 @SideOnly(Side.CLIENT)
 public class MoteFireFly extends MoteMotionBase {

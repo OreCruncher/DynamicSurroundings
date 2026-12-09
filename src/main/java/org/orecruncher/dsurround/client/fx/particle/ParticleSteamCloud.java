@@ -167,9 +167,9 @@ public class ParticleSteamCloud extends Particle {
 	}
 
 	/**
-	 * Writes its quad, as vanilla's {@code Particle.renderParticle} works it out (its sprite of the particle sheet,
-	 * facing the camera, relative to {@code Particle.interpPos}; the turn's arguments in vanilla's order), the corners
-	 * whole: SteamClouds draws it in a pass of its own
+	 * Whether any of it can be in view this frame: drawn in a pass of its own (SteamClouds), which the game doesn't cull
+	 *
+	 * @param sides the edges of the view; null to draw everything
 	 */
 	public boolean inView(@Nullable final ViewSides sides, final float partialTicks) {
 		if (sides == null)
@@ -181,6 +181,11 @@ public class ParticleSteamCloud extends Particle {
 				(float) (this.prevPosZ + (this.posZ - this.prevPosZ) * partialTicks - interpPosZ), size * Mth.SQRT_OF_TWO);
 	}
 
+	/**
+	 * Writes its quad, as vanilla's {@code Particle.renderParticle} works it out (its sprite of the particle sheet,
+	 * facing the camera, relative to {@code Particle.interpPos}; the turn's arguments in vanilla's order), the corners
+	 * whole: SteamClouds draws it in a pass of its own
+	 */
 	public void render(@Nonnull final QuadWriter quads, final float partialTicks, final float rotationX,
 			final float rotationZ, final float rotationYZ, final float rotationXY, final float rotationXZ) {
 		// Set each frame, so it grows and fades smoothly rather than stepping once a tick

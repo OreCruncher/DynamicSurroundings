@@ -927,7 +927,7 @@ public final class PrecipitationField {
         // The drop's horizontal speed, carried by the wind, and how strongly the wind carries it
         final float[] windX, windZ, drift;
         final float[] phase;
-        // The cos and sin of how far a snowflake or puff of dust has turned (see PrecipitationRenderer), as of its last
+        // The cos and sin of how far a snowflake or puff of dust has turned (see DropRenderer), as of its last
         // tick: worked out as its phase changes, a tick at a time, rather than for each drop in each frame drawn
         final float[] spinCos, spinSin;
         // A random number for each drop, 0 to 1, that doesn't change: which drops are left out when thinning those far

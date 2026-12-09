@@ -54,7 +54,7 @@ public final class Shelter {
     private static final EnumFacing[] SIDES = { EnumFacing.NORTH, EnumFacing.SOUTH, EnumFacing.WEST,
             EnumFacing.EAST };
     // Reused for every look at the world: client thread only
-    private static final WorldColumns WORLD_COLUMNS = new WorldColumns();
+    private static final LevelColumns LEVEL_COLUMNS = new LevelColumns();
     private static final BlockPos.MutableBlockPos SCRATCH = new BlockPos.MutableBlockPos();
 
     private Shelter() {
@@ -67,11 +67,11 @@ public final class Shelter {
         final float open = exposure(world.getLightFor(EnumSkyBlock.SKY, pos));
         if (open == 0F)
             return 0F;
-        WORLD_COLUMNS.world = world;
+        LEVEL_COLUMNS.world = world;
         try {
-            return open * roofShare(WORLD_COLUMNS, pos);
+            return open * roofShare(LEVEL_COLUMNS, pos);
         } finally {
-            WORLD_COLUMNS.world = null;
+            LEVEL_COLUMNS.world = null;
         }
     }
 
@@ -163,7 +163,7 @@ public final class Shelter {
         boolean isRoof(BlockPos pos, IBlockState state);
     }
 
-    private static final class WorldColumns implements Columns {
+    private static final class LevelColumns implements Columns {
         private World world;
         private final BlockPos.MutableBlockPos column = new BlockPos.MutableBlockPos();
 

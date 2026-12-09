@@ -59,9 +59,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  * /dsweather holds the weather's look for testing, as the 26.x line's command does. /dsweather wind shows the wind;
  * wind speed 0-300 holds its speed, as a percent of a full storm's wind (a thunderstorm or a dust storm blows harder);
  * wind direction holds the way it blows toward, as degrees clockwise from north or a compass point; wind clear lets it
- * go its own way. /dsweather frost 0-100 gives every window that much frost, as a percent of the most, whatever the
- * weather; frost clear goes back to the weather's. /dsweather clear lets both go. Disconnecting clears them too. A
- * client command: the wind and the frost are the client's own.
+ * go its own way. frost 0-100 gives every window that much frost, as a percent of the most, whatever the weather;
+ * groundfog 0-100 and haze 0-100 hold the ground fog's thickness and the heat haze's strength everywhere; clouds holds
+ * the dynamic clouds' cover and thickness; rainbow holds a rainbow; each with clear to go back to the weather's.
+ * lightning strikes ahead. /dsweather clear lets every hold go, as disconnecting does. A client command: all of these
+ * are the client's own.
  */
 @SideOnly(Side.CLIENT)
 public final class CommandDSWeather extends ClientCommandBase {
@@ -126,7 +128,7 @@ public final class CommandDSWeather extends ClientCommandBase {
 		} else if (args.length >= 1 && args.length <= 2 && HAZE.equalsIgnoreCase(args[0])) {
 			message = haze(args.length == 2 ? args[1] : null);
 		} else if (args.length >= 1 && args.length <= 3 && RAINBOW.equalsIgnoreCase(args[0])) {
-			message = rainbow(args.length >= 2 ? args[1] : null, args.length == 3 ? args[2] : null, sender);
+			message = rainbow(args.length >= 2 ? args[1] : null, args.length == 3 ? args[2] : null);
 		} else if (args.length >= 1 && args.length <= 3 && CLOUDS.equalsIgnoreCase(args[0])) {
 			message = clouds(args.length >= 2 ? args[1] : null, args.length == 3 ? args[2] : null);
 		} else if (args.length == 2 && LIGHTNING.equalsIgnoreCase(args[0])) {
@@ -165,10 +167,9 @@ public final class CommandDSWeather extends ClientCommandBase {
 				Math.round(wind.bearing()));
 	}
 
-	@Nonnull
 	/**
-	 * Lets every hold go (the wind, the frost, the ground fog, the clouds), as /dsweather clear does: the bench does it as each
-	 * run starts, so one scene's holds don't carry into the next
+	 * Lets every hold go (the wind, the frost, the ground fog, the heat haze, the clouds, a rainbow), as /dsweather
+	 * clear does: the bench does it as each run starts, so one scene's holds don't carry into the next
 	 */
 	public static void releaseHolds() {
 		WindService.wind().clearSet();
@@ -312,11 +313,11 @@ public final class CommandDSWeather extends ClientCommandBase {
 	 * unless "primary", whatever the weather; or clear to let the weather decide again, as the 26.x line's
 	 */
 	@Nonnull
-	private static String rainbow(@Nullable final String strength, @Nullable final String primary,
-			@Nonnull final ICommandSender sender) throws CommandException {
+	private static String rainbow(@Nullable final String strength, @Nullable final String primary)
+			throws CommandException {
 		final RainbowHandler rainbows = RainbowHandler.instance();
 		if (rainbows == null)
-			return Localization.format("dsurround.msg.dsweather.rainbow.status", "none");
+			return Localization.format("dsurround.msg.dsweather.rainbow.status", RainbowHandler.NO_STATUS);
 		if (strength == null) {
 			final Float held = rainbows.held();
 			return held == null ? Localization.format("dsurround.msg.dsweather.rainbow.status", rainbows.status())

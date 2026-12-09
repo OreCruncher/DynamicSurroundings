@@ -30,7 +30,7 @@ import java.nio.FloatBuffer;
 
 /**
  * Draws an aurora into the sky: each curtain a strip of quads, its lower edge following the curtain's path and its top
- * above that, filled in by the aurora shader (shaders/aurora.vert, aurora.frag). Rebuilt every frame, since the
+ * above that, filled in by the aurora shader (shaders/aurora_classic.vert, aurora_classic.frag). Rebuilt every frame, since the
  * curtains ripple; at a few hundred vertices that costs next to nothing. Ported from the 26.x line, where it costs
  * about 0.05 ms of GPU per million pixels it covers.
  * <p>
@@ -65,9 +65,9 @@ public final class AuroraRenderer {
 
     // Made on first use, on the render thread
     private static DynamicTexture noise;
-    // Once drawing fails, no aurora is drawn again until the game restarts
     // The curtains, built every frame as they ripple
     private static final QuadWriter QUADS = new QuadWriter(QuadWriter.Format.POSITION_TEX_COLOR);
+    // Once drawing fails, no aurora is drawn again until the game restarts
     private static final RenderFailSafe SAFE = new RenderFailSafe(
             "The aurora couldn't be drawn; auroras are off until the game restarts");
 
