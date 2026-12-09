@@ -8,7 +8,6 @@
 package org.orecruncher.dsurround.commands;
 
 import net.minecraft.client.resources.I18n;
-import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.command.WrongUsageException;
@@ -38,7 +37,7 @@ import java.util.List;
  * the configuration, as its button on the config screen does, from the 26.x line. A client command.
  */
 @SideOnly(Side.CLIENT)
-public final class CommandDSConfig extends CommandBase {
+public final class CommandDSConfig extends ClientCommandBase {
 
     private static final String COMMAND = "dsconfig";
     private static final String PRESET = "preset";
@@ -53,16 +52,6 @@ public final class CommandDSConfig extends CommandBase {
     @Nonnull
     public String getUsage(@Nonnull final ICommandSender sender) {
         return "/" + COMMAND + " " + PRESET + " [name]";
-    }
-
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 0;
-    }
-
-    @Override
-    public boolean checkPermission(@Nonnull final MinecraftServer server, @Nonnull final ICommandSender sender) {
-        return true;
     }
 
     @Override

@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
  * the same one can be summoned again. A client command: world actors are the client's own.
  */
 @SideOnly(Side.CLIENT)
-public final class CommandDSActor extends CommandBase {
+public final class CommandDSActor extends ClientCommandBase {
 
     private static final String COMMAND = "dsactor";
     private static final String KEY = "dsurround.command.dsactor.";
@@ -52,16 +52,6 @@ public final class CommandDSActor extends CommandBase {
     @Nonnull
     public String getUsage(@Nonnull final ICommandSender sender) {
         return "/" + COMMAND + " [" + String.join("|", kindNames()) + " [seed]]";
-    }
-
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 0;
-    }
-
-    @Override
-    public boolean checkPermission(@Nonnull final MinecraftServer server, @Nonnull final ICommandSender sender) {
-        return true;
     }
 
     // The kinds this line has

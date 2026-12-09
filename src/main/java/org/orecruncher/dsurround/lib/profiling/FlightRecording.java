@@ -124,7 +124,10 @@ public final class FlightRecording {
      */
     public static final class Source {
 
-        private static final Runnable NOTHING = () -> {
+        /**
+         * Nothing to start or stop
+         */
+        public static final Runnable NOTHING = () -> {
         };
 
         final Class<? extends Event> type;

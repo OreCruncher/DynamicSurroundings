@@ -6,7 +6,6 @@
 
 package org.orecruncher.dsurround.commands;
 
-import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.command.WrongUsageException;
@@ -20,16 +19,19 @@ import org.orecruncher.dsurround.lib.music.DSurroundMusicTicker;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * {@code /dsmm reset | pause | unpause | whatsplaying}, a client command, as the 26.x line's: works the mod's music
  * manager, where it is the game's (see {@link DSurroundMusicTicker})
  */
 @SideOnly(Side.CLIENT)
-public final class CommandDSMusic extends CommandBase {
+public final class CommandDSMusic extends ClientCommandBase {
 
     private static final String COMMAND = "dsmm";
     private static final String WHATS_PLAYING = "whatsplaying";
@@ -44,16 +46,6 @@ public final class CommandDSMusic extends CommandBase {
     @Nonnull
     public String getUsage(@Nonnull final ICommandSender sender) {
         return "/" + COMMAND + " <reset|pause|unpause|" + WHATS_PLAYING + ">";
-    }
-
-    @Override
-    public int getRequiredPermissionLevel() {
-        return 0;
-    }
-
-    @Override
-    public boolean checkPermission(@Nonnull final MinecraftServer server, @Nonnull final ICommandSender sender) {
-        return true;
     }
 
     @Override
@@ -110,7 +102,9 @@ public final class CommandDSMusic extends CommandBase {
     public List<String> getTabCompletions(@Nonnull final MinecraftServer server, @Nonnull final ICommandSender sender,
                                           @Nonnull final String[] args, @Nullable final BlockPos targetPos) {
         if (args.length == 1)
-            return getListOfStringsMatchingLastWord(args, "reset", "pause", "unpause", WHATS_PLAYING);
+            return getListOfStringsMatchingLastWord(args, Stream.concat(
+                    Arrays.stream(DSurroundMusicTicker.Commands.values()).map(DSurroundMusicTicker.Commands::commandName),
+                    Stream.of(WHATS_PLAYING)).collect(Collectors.toList()));
         return Collections.emptyList();
     }
 }

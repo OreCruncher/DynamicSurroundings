@@ -54,7 +54,6 @@ import org.orecruncher.dsurround.registry.biome.traits.BiomeTraits;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.command.WrongUsageException;
@@ -76,7 +75,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  * that matched). A summary goes to chat. A client command: the mod's biome information is the client's.
  */
 @SideOnly(Side.CLIENT)
-public final class CommandDSDump extends CommandBase {
+public final class CommandDSDump extends ClientCommandBase {
 
 	private static final String COMMAND = "dsdump";
 	private static final String BIOMES = "biomes";
@@ -93,16 +92,6 @@ public final class CommandDSDump extends CommandBase {
 	@Nonnull
 	public String getUsage(@Nonnull final ICommandSender sender) {
 		return "/" + COMMAND + " " + BIOMES;
-	}
-
-	@Override
-	public int getRequiredPermissionLevel() {
-		return 0;
-	}
-
-	@Override
-	public boolean checkPermission(@Nonnull final MinecraftServer server, @Nonnull final ICommandSender sender) {
-		return true;
 	}
 
 	@Override

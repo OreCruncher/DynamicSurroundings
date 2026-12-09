@@ -46,7 +46,6 @@ import org.orecruncher.dsurround.runtime.weather.Wind;
 import org.orecruncher.dsurround.runtime.weather.WindService;
 import org.orecruncher.lib.Localization;
 
-import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.command.WrongUsageException;
@@ -65,7 +64,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  * client command: the wind and the frost are the client's own.
  */
 @SideOnly(Side.CLIENT)
-public final class CommandDSWeather extends CommandBase {
+public final class CommandDSWeather extends ClientCommandBase {
 
 	private static final String COMMAND = "dsweather";
 	private static final String CLEAR = "clear";
@@ -99,16 +98,6 @@ public final class CommandDSWeather extends CommandBase {
 				+ COMMAND + " haze [0-100 | clear] | /"
 				+ COMMAND + " clouds [0-100 [thickness 1-" + MAX_CLOUD_THICKNESS + "] | clear] | /" + COMMAND
 				+ " rainbow [0-100 [primary] | clear] | /" + COMMAND + " clear";
-	}
-
-	@Override
-	public int getRequiredPermissionLevel() {
-		return 0;
-	}
-
-	@Override
-	public boolean checkPermission(@Nonnull final MinecraftServer server, @Nonnull final ICommandSender sender) {
-		return true;
 	}
 
 	@Override

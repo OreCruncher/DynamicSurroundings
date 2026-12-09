@@ -40,9 +40,6 @@ final class ProfileSources {
      */
     static final String NAMESPACE = "dsurround.";
 
-        private static final Runnable NOTHING = () -> {
-        };
-
     private ProfileSources() {
         }
 
@@ -56,7 +53,7 @@ final class ProfileSources {
                 Source.live(HandlerTickEvent.class, () -> HandlerTicks.start(HandlerTickEvent::write),
                         HandlerTicks::stop),
                 // The render timers' running averages, read: nothing is counted to flush
-                Source.periodic(RenderTimerEvent.class, RenderTimerEvent::writeAll, NOTHING, NOTHING),
+                Source.periodic(RenderTimerEvent.class, RenderTimerEvent::writeAll, Source.NOTHING, Source.NOTHING),
                 // An event holds a second's frames, and the summaries count them as a second's
                 Source.periodic(FramesEvent.class, ProfileSources::writeFrames, FrameTimes::start, FrameTimes::stop),
                 Source.sampled(RandomBlockSamplesEvent.class, samples::write, () -> RandomBlockSamples.start(samples::add),

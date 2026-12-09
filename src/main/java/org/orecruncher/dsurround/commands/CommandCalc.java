@@ -34,7 +34,6 @@ import org.orecruncher.lib.scripting.engine.ScriptEngine;
 import org.orecruncher.lib.scripting.engine.ScriptException;
 import com.google.common.collect.ImmutableList;
 
-import net.minecraft.command.CommandBase;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.TextComponentString;
@@ -45,7 +44,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nonnull;
 
 @SideOnly(Side.CLIENT)
-public class CommandCalc extends CommandBase {
+public class CommandCalc extends ClientCommandBase {
 
 	private final static String COMMAND = ModOptions.commands.calc.commandNameCalc;
 	private final static String COMMAND_OPTION_HELP = "help";
@@ -73,11 +72,6 @@ public class CommandCalc extends CommandBase {
 	@Override
 	public String getName() {
 		return COMMAND;
-	}
-
-	@Override
-	public int getRequiredPermissionLevel() {
-		return 0;
 	}
 
 	@Nonnull
