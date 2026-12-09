@@ -136,7 +136,8 @@ public final class DSurroundMusicTicker extends MusicTicker {
         }
 
         this.nextSongDelay = Math.min(this.nextSongDelay, music.maxDelay());
-        if (this.currentMusic == null && !(this.mc.currentScreen instanceof GuiDownloadTerrain) && --this.nextSongDelay <= 0)
+        // Counted down after it is checked, as the game's ticker (and newer Minecraft's music manager) does
+        if (this.currentMusic == null && !(this.mc.currentScreen instanceof GuiDownloadTerrain) && this.nextSongDelay-- <= 0)
             startPlaying(music);
     }
 
