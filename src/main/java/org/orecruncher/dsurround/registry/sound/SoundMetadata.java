@@ -98,4 +98,11 @@ public class SoundMetadata {
 		return this.credits;
 	}
 
+	/**
+	 * Whether it names a song: a title and someone credited, as the music toast and /dsmm whatsplaying show it
+	 */
+	public boolean isCredited() {
+		return this.title != null && !this.title.isEmpty() && !this.credits.isEmpty();
+	}
+
 }

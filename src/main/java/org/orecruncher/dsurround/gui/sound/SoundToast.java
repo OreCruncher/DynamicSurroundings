@@ -70,8 +70,7 @@ public final class SoundToast implements IToast {
      */
     public static void from(@Nonnull final Music music) {
         final SoundMetadata metadata = RegistryManager.SOUND.getSoundMetadata(music.location());
-        if (metadata == null || metadata.getTitle() == null || metadata.getTitle().isEmpty()
-                || metadata.getCredits().isEmpty())
+        if (metadata == null || !metadata.isCredited())
             return;
         final String title = Localization.format("dsurround.text.toast.music.title", metadata.getTitle());
         final String author = Localization.format("dsurround.text.toast.music.author",

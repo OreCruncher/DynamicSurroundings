@@ -31,13 +31,11 @@ import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.biome.BiomeInfo;
 import org.orecruncher.dsurround.registry.biome.BiomeMusicSelector;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
-import org.orecruncher.dsurround.registry.sound.SoundCredit;
 import org.orecruncher.dsurround.registry.sound.SoundMetadata;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.lang.reflect.Field;
-import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Random;
@@ -256,19 +254,18 @@ public final class DSurroundMusicTicker extends MusicTicker {
 
         final ResourceLocation id = this.playing.location();
         final SoundMetadata metadata = RegistryManager.SOUND.getSoundMetadata(id);
-        final String title = metadata != null && metadata.getTitle() != null && !metadata.getTitle().isEmpty()
-                ? metadata.getTitle() : null;
-        final List<SoundCredit> credits = metadata != null ? metadata.getCredits() : null;
-        if (title != null && credits != null && !credits.isEmpty()) {
-            final ITextComponent titleText = new TextComponentString(title);
+        if (metadata != null && metadata.isCredited()) {
+            final ITextComponent titleText = new TextComponentString(metadata.getTitle());
             titleText.getStyle().setColor(TextFormatting.GOLD);
-            final ITextComponent authorText = new TextComponentString(credits.get(0).getAuthor());
+            final ITextComponent authorText = new TextComponentString(metadata.getCredits().get(0).getAuthor());
             authorText.getStyle().setColor(TextFormatting.YELLOW);
             return new TextComponentTranslation("dsurround.text.musicmanager.playing", titleText, authorText,
                     id.toString());
         }
 
         // The name the mod gives the game's own songs (1.12.2 has none), translated; else the title, if there is one
+        final String title = metadata != null && metadata.getTitle() != null && !metadata.getTitle().isEmpty()
+                ? metadata.getTitle() : null;
         final String translated = NowPlayingName.translatedKey(currentMusicKey(), I18n::hasKey);
         final ITextComponent result = translated != null ? new TextComponentTranslation(translated)
                 : new TextComponentString(title != null ? title : id.toString());
