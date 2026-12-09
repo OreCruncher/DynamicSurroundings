@@ -19,6 +19,7 @@ import net.minecraft.client.shader.Framebuffer;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
+import org.orecruncher.dsurround.client.handlers.fog.GlFogState;
 import org.orecruncher.dsurround.client.shader.Shaders;
 import org.orecruncher.dsurround.config.GroundFogQuality;
 import org.orecruncher.dsurround.effects.NoiseTexture;
@@ -319,12 +320,12 @@ public final class GroundFogVolume {
      * water, in lava) where it has hidden nearly everything
      */
     private static float[] fogRange() {
-        int mode = GL11.glGetInteger(GL11.GL_FOG_MODE);
+        int mode = GlFogState.mode();
         if (mode == GL11.GL_EXP || mode == GL11.GL_EXP2) {
-            float density = Math.max(GL11.glGetFloat(GL11.GL_FOG_DENSITY), 1e-4F);
+            float density = Math.max(GlFogState.density(), 1e-4F);
             return new float[]{0F, (mode == GL11.GL_EXP ? 3F : 1.7F) / density};
         }
-        return new float[]{GL11.glGetFloat(GL11.GL_FOG_START), GL11.glGetFloat(GL11.GL_FOG_END)};
+        return new float[]{GlFogState.start(), GlFogState.end()};
     }
 
     /**

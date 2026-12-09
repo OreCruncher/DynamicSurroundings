@@ -29,9 +29,11 @@ public final class GlFogState {
     private static final MethodHandle START;
     private static final MethodHandle END;
     private static final MethodHandle MODE;
+    private static final MethodHandle DENSITY;
+    private static final MethodHandle ENABLED;
 
     static {
-        MethodHandle start = null, end = null, mode = null;
+        MethodHandle start = null, end = null, mode = null, density = null, enabled = null;
         try {
             final Field state = field(GlStateManager.class, "fogState", "field_179155_g");
             final Object fogState = state.get(null);
@@ -40,13 +42,18 @@ public final class GlFogState {
             start = lookup.unreflectGetter(field(type, "start", "field_179045_d")).bindTo(fogState);
             end = lookup.unreflectGetter(field(type, "end", "field_179046_e")).bindTo(fogState);
             mode = lookup.unreflectGetter(field(type, "mode", "field_179047_b")).bindTo(fogState);
+            density = lookup.unreflectGetter(field(type, "density", "field_179048_c")).bindTo(fogState);
+            final Object fog = field(type, "fog", "field_179049_a").get(fogState);
+            enabled = lookup.unreflectGetter(field(fog.getClass(), "currentState", "field_179201_b")).bindTo(fog);
         } catch (final Throwable t) {
             ModBase.log().warn("GlStateManager's fog state couldn't be read (%s); asking GL for the fog instead", t);
-            start = end = mode = null;
+            start = end = mode = density = enabled = null;
         }
         START = start;
         END = end;
         MODE = mode;
+        DENSITY = density;
+        ENABLED = enabled;
     }
 
     private GlFogState() {
@@ -89,5 +96,43 @@ public final class GlFogState {
             }
         }
         return GL11.glGetInteger(GL11.GL_FOG_MODE);
+    }
+
+    public static float density() {
+        if (DENSITY != null) {
+            try {
+                return (float) DENSITY.invokeExact();
+            } catch (final Throwable ignored) {
+                // A field getter doesn't throw
+            }
+        }
+        return GL11.glGetFloat(GL11.GL_FOG_DENSITY);
+    }
+
+    public static boolean enabled() {
+        if (ENABLED != null) {
+            try {
+                return (boolean) ENABLED.invokeExact();
+            } catch (final Throwable ignored) {
+                // A field getter doesn't throw
+            }
+        }
+        return GL11.glIsEnabled(GL11.GL_FOG);
+    }
+
+    /**
+     * The fog as the mod's shaders take it, which follow the fixed-function fog: 0 none, 1 linear, 2 exp, 3 exp2
+     */
+    public static float shaderMode() {
+        if (!enabled())
+            return 0F;
+        switch (mode()) {
+        case GL11.GL_EXP:
+            return 2F;
+        case GL11.GL_EXP2:
+            return 3F;
+        default:
+            return 1F;
+        }
     }
 }

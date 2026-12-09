@@ -32,6 +32,7 @@ import javax.annotation.Nonnull;
 
 import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.ModInfo;
+import org.orecruncher.dsurround.client.handlers.fog.GlFogState;
 import org.orecruncher.dsurround.client.shader.Shaders;
 import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.effects.ViewSides;
@@ -197,7 +198,7 @@ public final class MistPuffs {
 				program.set("DepthSampler", DEPTH_UNIT);
 				program.set("ScreenSize", (float) framebuffer.framebufferWidth, (float) framebuffer.framebufferHeight);
 				program.set("SoftDistance", SOFT_DISTANCE);
-				program.set("Fog", fogMode(), 0F, 0F, 0F);
+				program.set("Fog", GlFogState.shaderMode(), 0F, 0F, 0F);
 			}
 			PassParticles.beginDraw(mc, true);
 
@@ -257,19 +258,4 @@ public final class MistPuffs {
 					GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
 	}
 
-	/**
-	 * The fog as the fixed-function pipeline has it now: 0 none, 1 linear, 2 exp, 3 exp2
-	 */
-	private static float fogMode() {
-		if (!GL11.glIsEnabled(GL11.GL_FOG))
-			return 0F;
-		switch (GL11.glGetInteger(GL11.GL_FOG_MODE)) {
-		case GL11.GL_EXP:
-			return 2F;
-		case GL11.GL_EXP2:
-			return 3F;
-		default:
-			return 1F;
-		}
-	}
 }

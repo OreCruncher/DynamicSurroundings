@@ -11,6 +11,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.ARBShaderObjects;
 import org.lwjgl.opengl.GL11;
+import org.orecruncher.dsurround.client.handlers.fog.GlFogState;
 import org.orecruncher.dsurround.client.shader.Shaders;
 import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
@@ -103,7 +104,7 @@ public final class FrostRenderer {
             program.use();
             if (this.fog < 0)
                 locate(program.getProgramId());
-            ARBShaderObjects.glUniform4fARB(this.fog, fogMode(), 0F, 0F, 0F);
+            ARBShaderObjects.glUniform4fARB(this.fog, GlFogState.shaderMode(), 0F, 0F, 0F);
             ARBShaderObjects.glUniform1iARB(this.sampler, 0);
             ARBShaderObjects.glUniform1iARB(this.lightmap, 1);
             GlStateManager.pushMatrix();
@@ -128,21 +129,6 @@ public final class FrostRenderer {
         this.lightmap = ARBShaderObjects.glGetUniformLocationARB(program, "Lightmap");
     }
 
-    /**
-     * The fog as the fixed-function pipeline has it now: 0 none, 1 linear, 2 exp, 3 exp2
-     */
-    private static float fogMode() {
-        if (!GL11.glIsEnabled(GL11.GL_FOG))
-            return 0F;
-        switch (GL11.glGetInteger(GL11.GL_FOG_MODE)) {
-        case GL11.GL_EXP:
-            return 2F;
-        case GL11.GL_EXP2:
-            return 3F;
-        default:
-            return 1F;
-        }
-    }
 
     /**
      * Writes the quads of the faces within range of a viewer, relative to an origin, in the particle format, to be

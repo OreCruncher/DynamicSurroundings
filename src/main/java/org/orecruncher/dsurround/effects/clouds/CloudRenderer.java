@@ -19,6 +19,7 @@ import org.lwjgl.opengl.ARBShaderObjects;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL20;
+import org.orecruncher.dsurround.client.handlers.fog.GlFogState;
 import org.orecruncher.dsurround.client.shader.Shaders;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
@@ -136,7 +137,7 @@ public final class CloudRenderer {
         ARBShaderObjects.glUniform4fARB(offsetNow, offsetX, offsetY, offsetZ, (float) now);
         ARBShaderObjects.glUniform4fARB(cloudColorFade, red, green, blue, (float) CloudField.FADE_TICKS);
         ARBShaderObjects.glUniform4fARB(edgeFade, gone - EDGE_FADE_CELLS * CloudField.CELL, gone, cloudsEnd, 0F);
-        ARBShaderObjects.glUniform1fARB(fogMode, fogMode());
+        ARBShaderObjects.glUniform1fARB(fogMode, GlFogState.shaderMode());
         POWERS.clear();
         POINTS.clear();
         for (int i = 0; i < CloudLights.MAX; i++) {
@@ -230,21 +231,6 @@ public final class CloudRenderer {
         lightPoints = ARBShaderObjects.glGetUniformLocationARB(program, "Lights");
     }
 
-    /**
-     * The fog as the fixed-function pipeline has it now: 0 none, 1 linear, 2 exp, 3 exp2
-     */
-    private static float fogMode() {
-        if (!GL11.glIsEnabled(GL11.GL_FOG))
-            return 0F;
-        switch (GL11.glGetInteger(GL11.GL_FOG_MODE)) {
-        case GL11.GL_EXP:
-            return 2F;
-        case GL11.GL_EXP2:
-            return 3F;
-        default:
-            return 1F;
-        }
-    }
 
     /**
      * Uploads vertices laid out as CloudSections has them to a vertex buffer, made as needed; none leaves the buffer as
