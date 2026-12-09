@@ -427,10 +427,12 @@ public final class ScenarioRunner {
 		}, 0);
 		step(tag + ": find the scene", () -> {
 			if (arrival.found == null)
-				arrival.found = sceneLocation(run.scene, scene, result);
+				arrival.found = sceneLocation(run.scene, scene);
 			if (!arrival.found.isDone())
 				return false;
-			arrival.location = getDone(arrival.found);
+			final Found found = getDone(arrival.found);
+			result.addProperty("how", found.how);
+			arrival.location = found.location;
 			result.add("location", locationJson(arrival.location));
 			return true;
 		}, FIND_SECONDS * TICKS_PER_SECOND);
@@ -538,7 +540,7 @@ public final class ScenarioRunner {
 	// How a run's arrival is going
 	private static final class Arrival {
 		@Nullable
-		ListenableFuture<SceneLocations.Location> found;
+		ListenableFuture<Found> found;
 		@Nullable
 		SceneLocations.Location location;
 		@Nullable
@@ -563,30 +565,42 @@ public final class ScenarioRunner {
 		}
 	}
 
+	// Where a scene is and how that was known, from the server's thread: the run's result is written on the client's
+	// alone, which writes the manifest out
+	private static final class Found {
+		final SceneLocations.Location location;
+		final String how;
+
+		Found(@Nonnull final SceneLocations.Location location, @Nonnull final String how) {
+			this.location = location;
+			this.how = how;
+		}
+	}
+
 	/**
 	 * Where a scene is: remembered this session, or in the world (checked that it is still in its biome, unless
 	 * marked), or found by its biome and remembered; on the server's thread
 	 */
 	@Nonnull
-	private ListenableFuture<SceneLocations.Location> sceneLocation(@Nonnull final String name,
-			@Nonnull final Scenario.Scene scene, @Nonnull final JsonObject result) {
+	private ListenableFuture<Found> sceneLocation(@Nonnull final String name, @Nonnull final Scenario.Scene scene) {
 		final MinecraftServer server = server();
 		final SceneLocations.Location known = this.sessionScenes.get(name);
 		final SceneLocations.Location remembered = this.locations.get(name);
 		return server.callFromMainThread(() -> {
 			final WorldServer world = server.getWorld(0);
 			SceneLocations.Location location = known;
+			final String how;
 			if (location != null)
-				result.addProperty("how", "this session");
+				how = "this session";
 			else {
 				if (remembered != null && (remembered.marked || SceneFinder.stillThere(world, remembered))) {
-					result.addProperty("how", remembered.marked ? "marked" : "remembered");
+					how = remembered.marked ? "marked" : "remembered";
 					location = remembered;
 				} else {
 					if (scene.biome == null)
 						throw new IllegalStateException(
 								"scene '" + name + "' has no biome to find it by: mark it with /dsbench mark " + name);
-					result.addProperty("how", remembered == null ? "found" : "found again (its biome had moved)");
+					how = remembered == null ? "found" : "found again (its biome had moved)";
 					location = SceneFinder.find(world, scene.biome, 0, 0);
 					try {
 						this.locations.put(name, location, world.getSeed());
@@ -599,7 +613,7 @@ public final class ScenarioRunner {
 			// Arriving to one side of the place, if the scene says so: its ground loaded before its commands run
 			if (scene.offsetX != 0 || scene.offsetZ != 0)
 				location = SceneFinder.offset(world, location, scene.offsetX, scene.offsetZ);
-			return location;
+			return new Found(location, how);
 		});
 	}
 
