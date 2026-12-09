@@ -99,6 +99,8 @@ public final class DSurroundMusicTicker extends MusicTicker {
             }
             field.set(mc, new DSurroundMusicTicker(mc));
             ModBase.log().info("Replaced Minecraft's music ticker");
+        } catch (final VirtualMachineError e) {
+            throw e;
         } catch (final Throwable t) {
             ModBase.log().error("Unable to replace Minecraft's music ticker", t);
         }

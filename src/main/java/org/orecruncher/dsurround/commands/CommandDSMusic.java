@@ -82,6 +82,8 @@ public final class CommandDSMusic extends CommandBase {
                 return new TextComponentTranslation("dsurround.command.dsmm.notpresent");
             return new TextComponentTranslation("dsurround.command.dsmm.whatsplaying.success",
                     manager.get().whatsPlaying());
+        } catch (final VirtualMachineError e) {
+            throw e;
         } catch (final Throwable t) {
             return new TextComponentTranslation("dsurround.command.dsmm.whatsplaying.failure", t.getMessage());
         }
@@ -95,6 +97,8 @@ public final class CommandDSMusic extends CommandBase {
                 return new TextComponentTranslation("dsurround.command.dsmm.notpresent");
             manager.get().doCommand(command);
             return new TextComponentTranslation("dsurround.command.dsmm." + command.commandName() + ".success");
+        } catch (final VirtualMachineError e) {
+            throw e;
         } catch (final Throwable t) {
             return new TextComponentTranslation("dsurround.command.dsmm." + command.commandName() + ".failure",
                     t.getMessage());

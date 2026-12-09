@@ -52,6 +52,8 @@ public final class PresetLoader {
             final Path folder = ModBase.dataDirectory() == null ? null
                     : ModBase.dataDirectory().toPath().resolve("configs");
             return load(GameConfigSources.client(problems), folder, ModBase.config(), problems);
+        } catch (final VirtualMachineError e) {
+            throw e;
         } catch (final Throwable t) {
             ModBase.log().error("Unable to read the presets", t);
             return ImmutableList.of();

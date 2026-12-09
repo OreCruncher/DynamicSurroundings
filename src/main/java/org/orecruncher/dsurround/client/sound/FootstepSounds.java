@@ -72,6 +72,8 @@ public final class FootstepSounds {
 					final SoundType type = block.getSoundType(state, null, null, null);
 					if (type != null)
 						found.add(type.getStepSound().getSoundName());
+				} catch (final VirtualMachineError e) {
+					throw e;
 				} catch (final Throwable t) {
 					// A mod's block that needs a world to answer: its plain sound type
 					try {
@@ -79,7 +81,10 @@ public final class FootstepSounds {
 						final SoundType type = block.getSoundType();
 						if (type != null)
 							found.add(type.getStepSound().getSoundName());
+					} catch (final VirtualMachineError e) {
+						throw e;
 					} catch (final Throwable ignored) {
+						// None to be had: its step sound counts only if tagged
 					}
 				}
 			}
