@@ -42,8 +42,8 @@ public final class SkyPass {
      */
     @Nullable
     public static FloatBuffer inverseViewProjection() {
-        final Matrix4f projection = matrix(GL11.GL_PROJECTION_MATRIX);
-        final Matrix4f view = matrix(GL11.GL_MODELVIEW_MATRIX);
+        final Matrix4f projection = glMatrix(GL11.GL_PROJECTION_MATRIX);
+        final Matrix4f view = glMatrix(GL11.GL_MODELVIEW_MATRIX);
         final Matrix4f inverse = Matrix4f.mul(projection, view, null);
         if (inverse.invert() == null)
             return null;
@@ -53,8 +53,11 @@ public final class SkyPass {
         return MATRIX;
     }
 
+    /**
+     * One of GL's matrices as set now ({@code GL_PROJECTION_MATRIX}, {@code GL_MODELVIEW_MATRIX})
+     */
     @Nonnull
-    private static Matrix4f matrix(final int which) {
+    public static Matrix4f glMatrix(final int which) {
         MATRIX.clear();
         GL11.glGetFloat(which, MATRIX);
         final Matrix4f m = new Matrix4f();
@@ -116,7 +119,20 @@ public final class SkyPass {
     }
 
     /**
-     * Sets {@code count} vec4 uniforms (an array's elements, or one), from the vector at {@code first} of the values
+     * Sets a uniform matrix
+     */
+    public static void matrix(final int program, @Nonnull final String name, @Nonnull final Matrix4f matrix) {
+        final int location = ARBShaderObjects.glGetUniformLocationARB(program, name);
+        if (location < 0)
+            return;
+        MATRIX.clear();
+        matrix.store(MATRIX);
+        MATRIX.flip();
+        ARBShaderObjects.glUniformMatrix4ARB(location, false, MATRIX);
+    }
+
+    /**
+     * Sets {@code count} vec4 uniforms, at most 16 (an array's elements, or one), from the vector at {@code first} of the values
      */
     public static void vectors(final int program, @Nonnull final String name, @Nonnull final float[] values,
                                final int first, final int count) {

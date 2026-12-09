@@ -11,22 +11,18 @@
 package org.orecruncher.dsurround.effects.groundfog;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.client.shader.Framebuffer;
 import org.lwjgl.BufferUtils;
-import org.lwjgl.opengl.ARBShaderObjects;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
-import org.lwjgl.util.vector.Matrix4f;
 import org.orecruncher.dsurround.client.shader.Shaders;
 import org.orecruncher.dsurround.config.GroundFogQuality;
 import org.orecruncher.dsurround.effects.NoiseTexture;
+import org.orecruncher.dsurround.effects.SkyPass;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.lib.SceneDepth;
 import org.orecruncher.dsurround.lib.mc.Mth;
@@ -38,7 +34,6 @@ import org.orecruncher.lib.gfx.shaders.ShaderProgram;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 
 /**
@@ -117,8 +112,6 @@ public final class GroundFogVolume {
     private static final int DEPTH_UNIT = 2;
     private static final int GRID_UNIT = 3;
 
-    private static final FloatBuffer MATRIX = BufferUtils.createFloatBuffer(16);
-    private static final FloatBuffer VECTORS = BufferUtils.createFloatBuffer(GroundFogFrame.VECTORS * 4);
 
     // Once drawing fails, there is no ground fog until the game restarts
     private static final RenderFailSafe SAFE = new RenderFailSafe(
@@ -200,7 +193,7 @@ public final class GroundFogVolume {
         RenderManager view = mc.getRenderManager();
         var fog = fogRange();
         var values = GroundFogFrame.of(field, view.viewerPosX, view.viewerPosY, view.viewerPosZ, gridBaseY, gridHighest,
-                matrix(GL11.GL_PROJECTION_MATRIX), matrix(GL11.GL_MODELVIEW_MATRIX), width, height, drawn, strength,
+                SkyPass.glMatrix(GL11.GL_PROJECTION_MATRIX), SkyPass.glMatrix(GL11.GL_MODELVIEW_MATRIX), width, height, drawn, strength,
                 driftX, driftZ, seconds, fog[0], fog[1]);
         if (values == null)
             return;
@@ -252,7 +245,7 @@ public final class GroundFogVolume {
                 march.set("NoiseSampler", NOISE_UNIT);
                 march.set("Lightmap", LIGHTMAP_UNIT);
                 march.set("FogGrid", GRID_UNIT);
-                quad();
+                SkyPass.quad();
             } finally {
                 march.unUse();
             }
@@ -292,7 +285,7 @@ public final class GroundFogVolume {
         try {
             upload(program, values);
             program.set("MistSampler", MIST_UNIT);
-            quad();
+            SkyPass.quad();
         } finally {
             program.unUse();
         }
@@ -316,20 +309,8 @@ public final class GroundFogVolume {
     // The frame's matrix and vectors, to the program in use: what isn't used by a pass is left out of it
     private static void upload(ShaderProgram program, GroundFogFrame values) throws Exception {
         int id = program.getProgramId();
-        int matrix = ARBShaderObjects.glGetUniformLocationARB(id, "InvViewProj");
-        if (matrix >= 0) {
-            MATRIX.clear();
-            values.invViewProj().store(MATRIX);
-            MATRIX.flip();
-            ARBShaderObjects.glUniformMatrix4ARB(matrix, false, MATRIX);
-        }
-        int info = ARBShaderObjects.glGetUniformLocationARB(id, "Info");
-        if (info >= 0) {
-            VECTORS.clear();
-            VECTORS.put(values.vec4s());
-            VECTORS.flip();
-            ARBShaderObjects.glUniform4ARB(info, VECTORS);
-        }
+        SkyPass.matrix(id, "InvViewProj", values.invViewProj());
+        SkyPass.vectors(id, "Info", values.vec4s(), 0, GroundFogFrame.VECTORS);
         program.set("DepthSampler", DEPTH_UNIT);
     }
 
@@ -346,18 +327,6 @@ public final class GroundFogVolume {
         return new float[]{GL11.glGetFloat(GL11.GL_FOG_START), GL11.glGetFloat(GL11.GL_FOG_END)};
     }
 
-    // A quad over the whole of what is bound, its corners in clip space (the vertex shader ignores the matrices)
-    private static void quad() {
-        var tessellator = Tessellator.getInstance();
-        BufferBuilder buffer = tessellator.getBuffer();
-        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
-        buffer.pos(-1, -1, 0).endVertex();
-        buffer.pos(1, -1, 0).endVertex();
-        buffer.pos(1, 1, 0).endVertex();
-        buffer.pos(-1, 1, 0).endVertex();
-        tessellator.draw();
-    }
-
     /**
      * A framebuffer of the mist's size, made or sized again; read a texel at a time
      */
@@ -371,15 +340,6 @@ public final class GroundFogVolume {
         }
         target.setFramebufferFilter(GL11.GL_NEAREST);
         return target;
-    }
-
-    @Nonnull
-    private static Matrix4f matrix(int which) {
-        MATRIX.clear();
-        GL11.glGetFloat(which, MATRIX);
-        var m = new Matrix4f();
-        m.load(MATRIX);
-        return m;
     }
 
     /**

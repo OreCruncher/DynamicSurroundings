@@ -11,20 +11,16 @@
 package org.orecruncher.dsurround.effects.aurora;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.client.shader.Framebuffer;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import org.lwjgl.BufferUtils;
-import org.lwjgl.opengl.ARBShaderObjects;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.vector.Matrix4f;
 import org.orecruncher.dsurround.client.handlers.AuroraEffectHandler;
 import org.orecruncher.dsurround.client.shader.Shaders;
+import org.orecruncher.dsurround.effects.SkyPass;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.lib.SceneDepth;
 import org.orecruncher.lib.gfx.OpenGlState;
@@ -33,7 +29,6 @@ import org.orecruncher.lib.gfx.shaders.ShaderProgram;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.nio.FloatBuffer;
 
 /**
  * Draws a {@link CinematicAurora}: a pass over the whole screen that follows each pixel's line of sight up through the
@@ -51,8 +46,6 @@ import java.nio.FloatBuffer;
 @SideOnly(Side.CLIENT)
 public final class CinematicAuroraRenderer {
 
-    private static final FloatBuffer MATRIX = BufferUtils.createFloatBuffer(16);
-    private static final FloatBuffer VECTORS = BufferUtils.createFloatBuffer(CinematicAurora.MAX_RIBBONS * 4);
 
     // Where Fast draws it, made on first use
     private static Framebuffer reduced;
@@ -105,8 +98,8 @@ public final class CinematicAuroraRenderer {
 
         // From the screen back to directions: the inverse of the projection and the view as the world was drawn (view
         // bobbing and all)
-        final Matrix4f projection = matrix(GL11.GL_PROJECTION_MATRIX);
-        final Matrix4f view = matrix(GL11.GL_MODELVIEW_MATRIX);
+        final Matrix4f projection = SkyPass.glMatrix(GL11.GL_PROJECTION_MATRIX);
+        final Matrix4f view = SkyPass.glMatrix(GL11.GL_MODELVIEW_MATRIX);
         final Matrix4f inverse = Matrix4f.mul(projection, view, null);
         if (inverse.invert() == null)
             return;
@@ -192,24 +185,21 @@ public final class CinematicAuroraRenderer {
         program.use();
         try {
             final int id = program.getProgramId();
-            MATRIX.clear();
-            inverse.store(MATRIX);
-            MATRIX.flip();
-            ARBShaderObjects.glUniformMatrix4ARB(location(id, "InvViewProj"), false, MATRIX);
-            vectors(id, "Frame", frame.header, 0, 1);
-            vectors(id, "Look", frame.header, 1, 1);
-            vectors(id, "Edge", frame.header, 2, 1);
-            vectors(id, "RibbonAxis", frame.axis, 0, CinematicAurora.MAX_RIBBONS);
-            vectors(id, "RibbonFold", frame.fold, 0, CinematicAurora.MAX_RIBBONS);
-            vectors(id, "RibbonWave", frame.wave, 0, CinematicAurora.MAX_RIBBONS);
-            vectors(id, "RibbonLight", frame.light, 0, CinematicAurora.MAX_RIBBONS);
-            vectors(id, "RibbonCurl", frame.curl, 0, CinematicAurora.MAX_RIBBONS);
+            SkyPass.matrix(id, "InvViewProj", inverse);
+            SkyPass.vectors(id, "Frame", frame.header, 0, 1);
+            SkyPass.vectors(id, "Look", frame.header, 1, 1);
+            SkyPass.vectors(id, "Edge", frame.header, 2, 1);
+            SkyPass.vectors(id, "RibbonAxis", frame.axis, 0, CinematicAurora.MAX_RIBBONS);
+            SkyPass.vectors(id, "RibbonFold", frame.fold, 0, CinematicAurora.MAX_RIBBONS);
+            SkyPass.vectors(id, "RibbonWave", frame.wave, 0, CinematicAurora.MAX_RIBBONS);
+            SkyPass.vectors(id, "RibbonLight", frame.light, 0, CinematicAurora.MAX_RIBBONS);
+            SkyPass.vectors(id, "RibbonCurl", frame.curl, 0, CinematicAurora.MAX_RIBBONS);
             program.set("NoiseSampler", 0);
             program.set("DepthSampler", DEPTH_UNIT);
             program.set("DepthCull", depthOf != null ? 1F : 0F);
             if (depthOf != null)
                 program.set("DepthTexel", 1F / depthOf.framebufferWidth, 1F / depthOf.framebufferHeight);
-            quad();
+            SkyPass.quad();
         } finally {
             program.unUse();
         }
@@ -223,22 +213,10 @@ public final class CinematicAuroraRenderer {
         try {
             program.set("AuroraSampler", 0);
             program.set("HalfPixel", 0.5F / target.framebufferTextureWidth, 0.5F / target.framebufferTextureHeight);
-            quad();
+            SkyPass.quad();
         } finally {
             program.unUse();
-    }
-}
-
-    // A quad over the whole of what is bound, its corners in clip space (the shaders ignore the matrices)
-    private static void quad() {
-        final Tessellator tessellator = Tessellator.getInstance();
-        final BufferBuilder buffer = tessellator.getBuffer();
-        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
-        buffer.pos(-1, -1, 0).endVertex();
-        buffer.pos(1, -1, 0).endVertex();
-        buffer.pos(1, 1, 0).endVertex();
-        buffer.pos(-1, 1, 0).endVertex();
-        tessellator.draw();
+        }
     }
 
     @Nonnull
@@ -252,30 +230,5 @@ public final class CinematicAuroraRenderer {
             reduced.setFramebufferFilter(GL11.GL_LINEAR);
         }
         return reduced;
-    }
-
-    @Nonnull
-    private static Matrix4f matrix(final int which) {
-        MATRIX.clear();
-        GL11.glGetFloat(which, MATRIX);
-        final Matrix4f m = new Matrix4f();
-        m.load(MATRIX);
-        return m;
-    }
-
-    private static int location(final int program, @Nonnull final String name) {
-        return ARBShaderObjects.glGetUniformLocationARB(program, name);
-    }
-
-    // Uploads count vec4s of values, from the vector at first, to a uniform (an array's first element for an array)
-    private static void vectors(final int program, @Nonnull final String name, @Nonnull final float[] values,
-            final int first, final int count) {
-        final int location = location(program, name);
-        if (location < 0)
-            return;
-        VECTORS.clear();
-        VECTORS.put(values, first * 4, count * 4);
-        VECTORS.flip();
-        ARBShaderObjects.glUniform4ARB(location, VECTORS);
     }
 }

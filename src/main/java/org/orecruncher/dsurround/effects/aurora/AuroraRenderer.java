@@ -16,17 +16,17 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.client.shader.Shaders;
+import org.orecruncher.dsurround.effects.NoiseTexture;
 import org.orecruncher.dsurround.effects.QuadWriter;
+import org.orecruncher.dsurround.effects.ViewSides;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.profiling.AuroraSamples;
 import org.orecruncher.lib.gfx.OpenGlState;
 import org.orecruncher.lib.gfx.shaders.ShaderProgram;
-import org.orecruncher.lib.random.XorShiftRandom;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.nio.FloatBuffer;
-import java.util.Random;
 
 /**
  * Draws an aurora into the sky: each curtain a strip of quads, its lower edge following the curtain's path and its top
@@ -59,6 +59,8 @@ public final class AuroraRenderer {
     private static final AuroraCoverage COVERAGE = new AuroraCoverage();
     private static final FloatBuffer PROJECTION = BufferUtils.createFloatBuffer(16);
     private static final FloatBuffer MODEL_VIEW = BufferUtils.createFloatBuffer(16);
+    private static final float[] PROJECTION_VALUES = new float[16];
+    private static final float[] MODEL_VIEW_VALUES = new float[16];
     private static final float[] CLIP = new float[16];
 
     // Made on first use, on the render thread
@@ -151,14 +153,9 @@ public final class AuroraRenderer {
         MODEL_VIEW.clear();
         GlStateManager.getFloat(GL11.GL_PROJECTION_MATRIX, PROJECTION);
         GlStateManager.getFloat(GL11.GL_MODELVIEW_MATRIX, MODEL_VIEW);
-        for (int column = 0; column < 4; column++)
-            for (int row = 0; row < 4; row++) {
-                float sum = 0F;
-                for (int k = 0; k < 4; k++)
-                    sum += PROJECTION.get(k * 4 + row) * MODEL_VIEW.get(column * 4 + k);
-                CLIP[column * 4 + row] = sum;
-            }
-        return CLIP;
+        PROJECTION.get(PROJECTION_VALUES);
+        MODEL_VIEW.get(MODEL_VIEW_VALUES);
+        return ViewSides.clip(PROJECTION_VALUES, MODEL_VIEW_VALUES, CLIP);
     }
 
     private static void drawCurtains(@Nonnull final Aurora aurora, final float time,
@@ -217,21 +214,8 @@ public final class AuroraRenderer {
      */
     @Nonnull
     static DynamicTexture noiseTexture() {
-        if (noise == null) {
-            noise = new DynamicTexture(NOISE_SIZE, NOISE_SIZE);
-            final int[] pixels = noise.getTextureData();
-            final Random reds = new XorShiftRandom(NOISE_SEED);
-            final Random greens = new XorShiftRandom(NOISE_SEED ^ 0x9E3779B97F4A7C15L);
-            for (int i = 0; i < pixels.length; i++)
-                pixels[i] = 0xFF000000 | reds.nextInt(256) << 16 | greens.nextInt(256) << 8;
-            noise.updateDynamicTexture();
-            // Uploading leaves it nearest and repeating; the shader needs it read smoothly between texels
-            GlStateManager.bindTexture(noise.getGlTextureId());
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL11.GL_REPEAT);
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL11.GL_REPEAT);
-        }
+        if (noise == null)
+            noise = NoiseTexture.create(NOISE_SIZE, NOISE_SEED);
         return noise;
     }
 }

@@ -11,6 +11,7 @@ package org.orecruncher.dsurround.effects;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.nio.FloatBuffer;
 
@@ -55,20 +56,28 @@ public final class ViewSides {
     }
 
     /**
-     * The sides of the view from a projection and camera matrix, each as OpenGL keeps it (column by column); null
-     * if they make no view
+     * From a camera's coordinates to clip space: the projection times the camera matrix, each as OpenGL keeps it
+     * (column by column), into {@code clip}
      */
-    @Nullable
-    public static ViewSides of(final float[] projection, final float[] modelView) {
-        // clip = projection * modelView, column by column
-        final float[] c = new float[16];
+    @Nonnull
+    public static float[] clip(final float[] projection, final float[] modelView, @Nonnull final float[] clip) {
         for (int col = 0; col < 4; col++)
             for (int row = 0; row < 4; row++) {
                 float sum = 0F;
                 for (int k = 0; k < 4; k++)
                     sum += projection[k * 4 + row] * modelView[col * 4 + k];
-                c[col * 4 + row] = sum;
+                clip[col * 4 + row] = sum;
             }
+        return clip;
+    }
+
+    /**
+     * The sides of the view from a projection and camera matrix, each as OpenGL keeps it (column by column); null
+     * if they make no view
+     */
+    @Nullable
+    public static ViewSides of(final float[] projection, final float[] modelView) {
+        final float[] c = clip(projection, modelView, new float[16]);
         final float[] planes = new float[16];
         // Left (w + x), right (w - x), bottom (w + y), top (w - y): rows of the clip matrix
         final int[] rows = {0, 0, 1, 1};
