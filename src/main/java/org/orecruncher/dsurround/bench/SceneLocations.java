@@ -139,6 +139,18 @@ final class SceneLocations {
 		return changes;
 	}
 
+	/**
+	 * Notes the mods loaded now as those the scenes were found with, if that isn't known (a file from before the list
+	 * was kept), so later sessions can say what changed
+	 */
+	void noteModsIfUnknown(final long seed) throws IOException {
+		if (!this.mods.isEmpty() || this.scenes.isEmpty())
+			return;
+		this.seed = seed;
+		this.mods = mods();
+		save();
+	}
+
 	void put(@Nonnull final String scene, @Nonnull final Location location, final long seed) throws IOException {
 		this.scenes.put(scene, location);
 		this.seed = seed;

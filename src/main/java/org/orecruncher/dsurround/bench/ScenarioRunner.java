@@ -341,6 +341,12 @@ public final class ScenarioRunner {
 		} catch (final IOException e) {
 			throw new IllegalStateException("unable to read the world's scenes", e);
 		}
+		try {
+			this.locations.noteModsIfUnknown(overworld.getSeed());
+		} catch (final IOException e) {
+			ModBase.log().warn("Bench: unable to note the mods with the scenes: %s", e);
+		}
+		// The mods that differ from those the remembered scenes were found with: worldgen mods move biomes
 		final JsonArray modChanges = new JsonArray();
 		this.locations.modChanges().forEach(modChanges::add);
 		this.manifest.add("modChangesSinceScenes", modChanges);
