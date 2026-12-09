@@ -223,6 +223,29 @@ public class HeatFieldTests {
     }
 
     @Test
+    void aChangeOutsideWhatWasReadOfAColumnIsLeftAlone() {
+        // Water settling in caves under freshly made ground had every column it ran through read again every 5 ticks
+        var source = new Surfaces().lava(0, 0, 60F);
+        var field = new HeatField(4);
+        field.update(source, 0.5, 64, 0.5);
+        int bottom = source.lastBottom, top = source.lastTop;
+        int refresh = HeatField.refreshPerTick(field.size());
+
+        source.looks = 0;
+        field.columnChanged(0, bottom - 1, 0);
+        field.columnChanged(1, top + HotColumns.MAX_CLIMB + 2, 0);
+        field.update(source, 0.5, 64, 0.5);
+        assertEquals(refresh, source.looks, "under the band, and over where a fall is followed up");
+
+        // The band's bottom, and the highest a fall into it is followed up
+        source.looks = 0;
+        field.columnChanged(0, bottom, 0);
+        field.columnChanged(1, top + HotColumns.MAX_CLIMB + 1, 0);
+        field.update(source, 0.5, 64, 0.5);
+        assertEquals(refresh + 2, source.looks, "within what was read");
+    }
+
+    @Test
     void aChunkArrivingIsLookedAtAgain() {
         var source = new Surfaces();
         var field = new HeatField(4);

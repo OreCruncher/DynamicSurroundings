@@ -278,6 +278,18 @@ public final class GroundFogField {
     }
 
     /**
+     * Has a column looked at again on the next update, if it is in the area and the block that changed could move its
+     * ground: the block the ground sits on or anything over it. The ground is found looking down from the top, so a
+     * change under it is never read (water settling in caves under freshly made ground had every column it ran
+     * through looked at again every 5 ticks)
+     */
+    public void columnChanged(int x, int y, int z) {
+        int slot = this.slot(x, z);
+        if (y >= this.slotHeight[slot] - 1)
+            this.columnChanged(x, z);
+    }
+
+    /**
      * Has a column looked at again on the next update, if it is in the area: a block in it was placed or broken
      */
     public void columnChanged(int x, int z) {

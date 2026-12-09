@@ -214,6 +214,24 @@ public class GroundFogFieldTests {
     }
 
     @Test
+    void aChangeUnderTheGroundIsLeftAlone() {
+        // Water settling in caves under freshly made ground had every column it ran through looked at every 5 ticks
+        var ground = new Ground(Integer.MAX_VALUE);
+        var field = new GroundFogField(8);
+        field.update(ground, 0.5, 0.5, Float.NaN);
+
+        ground.looks = 0;
+        field.columnChanged(2, GROUND - 2, 0);
+        field.update(ground, 0.5, 0.5, Float.NaN);
+        assertEquals(0, ground.looks, "under the block the ground sits on");
+
+        field.columnChanged(2, GROUND - 1, 0);
+        field.columnChanged(3, GROUND + 20, 0);
+        field.update(ground, 0.5, 0.5, Float.NaN);
+        assertEquals(2, ground.looks, "the block the ground sits on, and over it");
+    }
+
+    @Test
     void theCellsAreOnlyWorkedOutAgainWhenSomethingChanges() {
         // The cost per tick came from working out every cell again each tick
         var ground = new Ground(Integer.MAX_VALUE);

@@ -304,6 +304,19 @@ public final class HeatField {
     }
 
     /**
+     * Has a column looked at again on the next update, if it is in the area and the block that changed is in what
+     * was read of it: from its band's bottom up to {@link HotColumns#MAX_CLIMB} over its top, where lava falling
+     * into the band is followed up. Changes far below go by unnoticed: water settling in caves under freshly made
+     * ground had every column it ran through read again every 5 ticks (seen on 26.3, some 5 ms a time)
+     */
+    public void columnChanged(int x, int y, int z) {
+        int slot = this.slot(x, z);
+        int band = this.slotBand[slot];
+        if (y >= band - BAND_BELOW && y <= band + BAND_ABOVE + HotColumns.MAX_CLIMB + 1)
+            this.columnChanged(x, z);
+    }
+
+    /**
      * Has a column looked at again on the next update, if it is in the area: a block in it changed
      */
     public void columnChanged(int x, int z) {

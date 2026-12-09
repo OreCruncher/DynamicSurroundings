@@ -126,7 +126,7 @@ public class HeatHazeHandler extends EffectHandlerBase {
 
     @SubscribeEvent
     public void onBlockUpdate(@Nonnull final BlockUpdateEvent event) {
-        this.field.columnChanged(event.pos.getX(), event.pos.getZ());
+        this.field.columnChanged(event.pos.getX(), event.pos.getY(), event.pos.getZ());
     }
 
     @SubscribeEvent
