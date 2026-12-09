@@ -1,6 +1,7 @@
 #version 120
 // This file is part of Dynamic Surroundings, licensed under the MIT License (MIT). Copyright (c) OreCruncher
 // 26.x source: common/src/main/resources/assets/dsurround/shaders/core/clouds.vsh @ a67fcb1f85
+// 26.x not taken: de723b88da 26.3's uniform blocks (DynamicTransforms, Projection): GLSL 1.20 uniforms and gl_ModelViewProjectionMatrix here
 //
 // Dynamic Surroundings clouds (see CloudRenderer), GLSL 1.20 from the 26.x line's: blocks of cloud, each vertex's
 // color its shade, gray, and its alpha how much it hides. Positions are from the cloud grid's anchor; Offset moves them

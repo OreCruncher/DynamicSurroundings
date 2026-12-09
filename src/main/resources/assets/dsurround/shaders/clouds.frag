@@ -1,6 +1,7 @@
 #version 120
 // This file is part of Dynamic Surroundings, licensed under the MIT License (MIT). Copyright (c) OreCruncher
 // 26.x source: common/src/main/resources/assets/dsurround/shaders/core/clouds.fsh @ a67fcb1f85
+// 26.x not taken: 1345f070d1 newer Minecraft's uniforms (CloudColor, FogColor, FogStart, Light0...): gl_Fog and uniform arrays here
 //
 // Dynamic Surroundings clouds (see CloudRenderer), GLSL 1.20 from the 26.x line's. The vertex's shade times the light
 // on the clouds, which changes with the time of day and the weather without the blocks being built again. Fog is
