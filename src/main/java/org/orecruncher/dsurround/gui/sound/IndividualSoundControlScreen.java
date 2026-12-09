@@ -10,20 +10,16 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.text.TextFormatting;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.fml.client.config.GuiButtonExt;
-import net.minecraftforge.fml.client.event.ConfigChangedEvent;
-import net.minecraftforge.fml.common.eventhandler.Event;
 import org.lwjgl.input.Keyboard;
 import org.orecruncher.dsurround.ModBase;
-import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.client.gui.ConfigSaver;
 import org.orecruncher.dsurround.client.gui.ConfigTooltip;
 import org.orecruncher.dsurround.lib.gui.ColorPalette;
 import org.orecruncher.dsurround.lib.gui.TooltipDelay;
 import org.orecruncher.dsurround.lib.mc.Mth;
-import org.orecruncher.lib.ConfigProcessor;
 
 import javax.annotation.Nullable;
 import java.io.IOException;
@@ -349,15 +345,8 @@ public class IndividualSoundControlScreen extends GuiScreen {
     private void save() {
         final Configuration config = ModBase.config();
         config.getCategory(ModOptions.CATEGORY_SOUND).get(ModOptions.CONFIG_SOUND_SETTINGS).set(this.soundConfigList.getSettings());
-        config.save();
-        ConfigProcessor.process(config, ModOptions.class);
-
         // As Forge's config screen tells the mod its configuration changed: the registries load again on it
-        final boolean worldRunning = this.mc.world != null;
-        final ConfigChangedEvent event = new ConfigChangedEvent.OnConfigChangedEvent(ModInfo.MOD_ID, null, worldRunning, false);
-        MinecraftForge.EVENT_BUS.post(event);
-        if (event.getResult() != Event.Result.DENY)
-            MinecraftForge.EVENT_BUS.post(new ConfigChangedEvent.PostConfigChangedEvent(ModInfo.MOD_ID, null, worldRunning, false));
+        ConfigSaver.saveAndNotify(config);
 
         this.onClose();
     }

@@ -13,21 +13,15 @@ import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.text.TextFormatting;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
 import net.minecraftforge.fml.client.config.GuiConfig;
-import net.minecraftforge.fml.client.event.ConfigChangedEvent;
-import net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.input.Mouse;
 import org.orecruncher.dsurround.ModBase;
-import org.orecruncher.dsurround.ModInfo;
-import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.config.ConfigPreset;
 import org.orecruncher.dsurround.lib.gui.ColorPalette;
-import org.orecruncher.lib.ConfigProcessor;
 
 import javax.annotation.Nonnull;
 import java.io.IOException;
@@ -202,15 +196,8 @@ public class PresetConfirmScreen extends GuiScreen {
         final List<String> problems = preset.apply(config);
         for (final String problem : problems)
             ModBase.log().warn("[Presets] %s: %s", preset.id(), problem);
-        config.save();
-        ConfigProcessor.process(config, ModOptions.class);
+        ConfigSaver.saveAndNotify(config);
         ModBase.log().info("[Presets] Applied the %s preset", preset.id());
-
-        final boolean worldRunning = Minecraft.getMinecraft().world != null;
-        final ConfigChangedEvent event = new ConfigChangedEvent.OnConfigChangedEvent(ModInfo.MOD_ID, null, worldRunning, false);
-        MinecraftForge.EVENT_BUS.post(event);
-        if (event.getResult() != Event.Result.DENY)
-            MinecraftForge.EVENT_BUS.post(new ConfigChangedEvent.PostConfigChangedEvent(ModInfo.MOD_ID, null, worldRunning, false));
         return problems.size();
     }
 

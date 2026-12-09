@@ -36,7 +36,6 @@ import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.config.ConfigPreset;
 import org.orecruncher.dsurround.config.PresetLoader;
 import org.orecruncher.dsurround.gui.sound.IndividualSoundControlScreen;
-import org.orecruncher.lib.ConfigProcessor;
 import org.orecruncher.lib.gui.GuiConfigBase;
 
 import net.minecraft.client.gui.GuiScreen;
@@ -116,8 +115,7 @@ public class DynSurroundConfigGui extends GuiConfigBase {
 
 	@Override
 	protected void doFixups() {
-		this.config.save();
-		ConfigProcessor.process(this.config, ModOptions.class);
+		ConfigSaver.save(this.config);
 	}
 
 	/**
