@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/groundfog/GroundFogField.java @ d3c3c35165
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/groundfog/GroundFogField.java @ 171e257c50
 
 package org.orecruncher.dsurround.effects.groundfog;
 
