@@ -158,18 +158,21 @@ public final class WindService {
     public static void onWorldUnload(@Nonnull final WorldEvent.Unload event) {
         if (event.getWorld().isRemote) {
             SceneWind.clear();
+            // No world: still air until the next one's first tick says otherwise
+            still = true;
             percent = 0;
             stormWind = false;
             loopScale = 0F;
+        }
     }
-}
 
     /**
      * The wind's line for the diagnostics overlay: its speed, the way it blows, and whether a gust is passing
      */
     static String diagnosticText(@Nonnull final Wind wind) {
-        return String.format(Locale.ROOT, "Wind: %.2f toward %s (%.0f)%s", wind.speed(),
-                Wind.compassPoint(wind.bearing()), wind.bearing(), wind.isGusting() ? " gusting" : "");
+        return String.format(Locale.ROOT, "Wind: %.2f toward %s (%.0f)%s%s", wind.speed(),
+                Wind.compassPoint(wind.bearing()), wind.bearing(), wind.isGusting() ? " gusting" : "",
+                wind.isSet() ? " (set)" : "");
     }
 
     @SubscribeEvent
