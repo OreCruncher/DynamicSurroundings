@@ -9,7 +9,6 @@ import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.resources.I18n;
-import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.fml.client.config.GuiButtonExt;
 import org.lwjgl.input.Keyboard;
@@ -64,14 +63,9 @@ public class IndividualSoundControlScreen extends GuiScreen {
 
     private static final int TOOLTIP_Y_OFFSET = 30;
 
-    // The 26.x line's ColorPalette: ColorPalette.GOLD for its category volumes, LGRAY for the count, WHITE for the title
-    private static final int LGRAY = 0xC0C0C0;
-    private static final int WHITE = 0xFFFFFF;
-    private static final int HINT = 0x808080;
-    private static final int TOOLTIP_TEXT = 0xFFF5EE;
+    // The 26.x line's ColorPalette: ColorPalette.GOLD for its category volumes, ColorPalette.LGRAY for the count, ColorPalette.WHITE for the title
 
     private static final String FILTER_KEY = "dsurround.text.soundconfig.filter.";
-    private static final String SEARCH_HINT_KEY = "dsurround.text.soundconfig.search_hint";
     private static final String TITLE_KEY = "dsurround.cfg.individual";
 
     private static final int ID_CLEAR = 1;
@@ -194,11 +188,7 @@ public class IndividualSoundControlScreen extends GuiScreen {
 
     // A button's text cut short with an ellipsis where it would run past the button's edges
     private String fitted(String text, int buttonWidth) {
-        int room = buttonWidth - 8;
-        if (this.fontRenderer.getStringWidth(text) <= room)
-            return text;
-        String ellipsis = "...";
-        return this.fontRenderer.trimStringToWidth(text, room - this.fontRenderer.getStringWidth(ellipsis)) + ellipsis;
+        return SoundScreenText.fitted(this.fontRenderer, text, buttonWidth - 8);
     }
 
     private void clearFilter() {
@@ -281,14 +271,10 @@ public class IndividualSoundControlScreen extends GuiScreen {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         this.soundConfigList.drawScreen(mouseX, mouseY, partialTicks);
 
-        this.drawCenteredString(this.fontRenderer, I18n.format(TITLE_KEY), this.width / 2, TITLE_Y, WHITE);
+        this.drawCenteredString(this.fontRenderer, I18n.format(TITLE_KEY), this.width / 2, TITLE_Y, ColorPalette.WHITE);
         this.searchField.drawTextBox();
-        // Shown in the empty search box, focused as it always is
-        if (this.searchField.getText().isEmpty()) {
-            String hint = TextFormatting.ITALIC + I18n.format(SEARCH_HINT_KEY);
-            this.fontRenderer.drawStringWithShadow(hint, this.searchField.x + 4, this.searchField.y + (this.searchField.height - 8) / 2, HINT);
-        }
-        this.drawCenteredString(this.fontRenderer, this.countText, this.width / 2, COUNT_Y, LGRAY);
+        SoundScreenText.drawSearchHint(this.fontRenderer, this.searchField, this.searchField.height);
+        this.drawCenteredString(this.fontRenderer, this.countText, this.width / 2, COUNT_Y, ColorPalette.LGRAY);
 
         super.drawScreen(mouseX, mouseY, partialTicks);
 
@@ -306,7 +292,7 @@ public class IndividualSoundControlScreen extends GuiScreen {
         String headerKey = this.headerTooltipKey(mouseX, mouseY);
         if (headerKey != null) {
             owner = headerKey;
-            lines = Collections.singletonList(new ConfigTooltip.Line(I18n.format(headerKey), TOOLTIP_TEXT));
+            lines = Collections.singletonList(new ConfigTooltip.Line(I18n.format(headerKey), ColorPalette.SEASHELL));
         } else {
             var entry = this.soundConfigList.getEntryAt(mouseX, mouseY);
             if (entry != null) {

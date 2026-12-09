@@ -15,6 +15,7 @@ import net.minecraft.client.resources.I18n;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.fml.client.config.GuiButtonExt;
 import org.lwjgl.input.Keyboard;
+import org.orecruncher.dsurround.lib.gui.ColorPalette;
 import org.orecruncher.dsurround.lib.mc.Mth;
 
 import javax.annotation.Nullable;
@@ -42,7 +43,6 @@ public class ModPickerScreen extends GuiScreen {
 
     private static final String ALL_MODS_KEY = "dsurround.text.soundconfig.filter.mod.all";
     private static final String CHOICE_KEY = "dsurround.text.soundconfig.picker.choice";
-    private static final String SEARCH_HINT_KEY = "dsurround.text.soundconfig.search_hint";
 
     private final GuiScreen parent;
     private final List<IndividualSoundControlList.ModChoice> choices;
@@ -99,12 +99,9 @@ public class ModPickerScreen extends GuiScreen {
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         this.list.drawScreen(mouseX, mouseY, partialTicks);
-        this.drawCenteredString(this.fontRenderer, I18n.format("dsurround.text.soundconfig.picker.title"), this.width / 2, 8, 0xFFFFFF);
+        this.drawCenteredString(this.fontRenderer, I18n.format("dsurround.text.soundconfig.picker.title"), this.width / 2, 8, ColorPalette.WHITE);
         this.searchField.drawTextBox();
-        if (this.searchField.getText().isEmpty()) {
-            String hint = TextFormatting.ITALIC + I18n.format(SEARCH_HINT_KEY);
-            this.fontRenderer.drawStringWithShadow(hint, this.searchField.x + 4, this.searchField.y + (SEARCH_BAR_HEIGHT - 8) / 2, 0x808080);
-        }
+        SoundScreenText.drawSearchHint(this.fontRenderer, this.searchField, SEARCH_BAR_HEIGHT);
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
 

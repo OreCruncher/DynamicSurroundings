@@ -46,19 +46,6 @@ import java.util.Map;
  */
 public class IndividualSoundControlListEntry implements GuiListExtended.IGuiListEntry, AutoCloseable {
 
-    // The 26.x line's ColorPalette
-    private static final int SLATEGRAY = 0x708090;
-    private static final int FRESH_AIR = 0xA6E7FF;
-    private static final int APRICOT = 0xFBCEB1;
-    private static final int GREEN = 0x00FF00;
-    private static final int WHITE = 0xFFFFFF;
-    private static final int MC_DARKAQUA = 0x00AAAA;
-    private static final int KEY_LIME = 0xE8F48C;
-    private static final int ELECTRIC_GREEN = 0x00ED01;
-    private static final int RED = 0xFF0000;
-    private static final int LGRAY = 0xC0C0C0;
-    private static final int PUMPKIN_ORANGE = 0xFF7518;
-
     // Translation keys rather than prepared text, so a language change in game is picked up
     private static final String VANILLA_CREDIT_KEY = "dsurround.text.soundconfig.vanilla";
     private static final String VOLUME_HELP_KEY = "dsurround.text.soundconfig.volume.help";
@@ -78,9 +65,9 @@ public class IndividualSoundControlListEntry implements GuiListExtended.IGuiList
     private static final Map<SoundAction, Integer> ACTION_COLORS = new EnumMap<>(SoundAction.class);
 
     static {
-        ACTION_COLORS.put(SoundAction.DEFAULT, LGRAY);
-        ACTION_COLORS.put(SoundAction.CULL, PUMPKIN_ORANGE);
-        ACTION_COLORS.put(SoundAction.BLOCK, RED);
+        ACTION_COLORS.put(SoundAction.DEFAULT, ColorPalette.LGRAY);
+        ACTION_COLORS.put(SoundAction.CULL, ColorPalette.PUMPKIN_ORANGE);
+        ACTION_COLORS.put(SoundAction.BLOCK, ColorPalette.RED);
     }
 
     private final Minecraft mc = Minecraft.getMinecraft();
@@ -175,13 +162,7 @@ public class IndividualSoundControlListEntry implements GuiListExtended.IGuiList
      */
     public void setWidth(int width) {
         this.labelWidth = Math.max(MIN_LABEL_WIDTH, width - this.controlsWidth);
-        FontRenderer font = this.mc.fontRenderer;
-        if (font.getStringWidth(this.label) <= this.labelWidth) {
-            this.shownLabel = this.label;
-        } else {
-            String ellipsis = "...";
-            this.shownLabel = font.trimStringToWidth(this.label, this.labelWidth - font.getStringWidth(ellipsis)) + ellipsis;
-        }
+        this.shownLabel = SoundScreenText.fitted(this.mc.fontRenderer, this.label, this.labelWidth);
     }
 
     /**
@@ -200,7 +181,7 @@ public class IndividualSoundControlListEntry implements GuiListExtended.IGuiList
     @Override
     public void drawEntry(int slotIndex, int x, int y, int listWidth, int slotHeight, int mouseX, int mouseY, boolean isSelected, float partialTicks) {
         FontRenderer font = this.mc.fontRenderer;
-        font.drawStringWithShadow(this.shownLabel, x, y + (CONTROL_HEIGHT - font.FONT_HEIGHT) / 2 + 1, WHITE);
+        font.drawStringWithShadow(this.shownLabel, x, y + (CONTROL_HEIGHT - font.FONT_HEIGHT) / 2 + 1, ColorPalette.WHITE);
 
         this.updateResetButton();
         int cx = x + this.labelWidth + LABEL_GAP;
@@ -279,7 +260,7 @@ public class IndividualSoundControlListEntry implements GuiListExtended.IGuiList
     private void showPlaying(boolean playing) {
         if (this.playButton != null) {
             this.playButton.displayString = playLabel(playing);
-            this.playButton.packedFGColour = playing ? RED : ELECTRIC_GREEN;
+            this.playButton.packedFGColour = playing ? ColorPalette.RED : ColorPalette.ELECTRIC_GREEN;
         }
     }
 
@@ -349,8 +330,8 @@ public class IndividualSoundControlListEntry implements GuiListExtended.IGuiList
         }
 
         if (helpKey != null) {
-            generatedTip.add(new ConfigTooltip.Line(" ", WHITE));
-            generatedTip.add(new ConfigTooltip.Line(TextFormatting.ITALIC + I18n.format(helpKey), KEY_LIME));
+            generatedTip.add(new ConfigTooltip.Line(" ", ColorPalette.WHITE));
+            generatedTip.add(new ConfigTooltip.Line(TextFormatting.ITALIC + I18n.format(helpKey), ColorPalette.KEY_LIME));
         }
 
         return generatedTip;
@@ -365,15 +346,15 @@ public class IndividualSoundControlListEntry implements GuiListExtended.IGuiList
         if (this.modName != null)
             lines.add(new ConfigTooltip.Line(this.modName, ColorPalette.GOLD));
 
-        lines.add(new ConfigTooltip.Line(id.toString(), SLATEGRAY));
+        lines.add(new ConfigTooltip.Line(id.toString(), ColorPalette.SLATEGRAY));
 
         SoundMetadata metadata = RegistryManager.SOUND.getSoundMetadata(id);
         if (metadata != null && !StringUtils.isEmpty(metadata.getTitle()))
-            lines.add(new ConfigTooltip.Line(translated(metadata.getTitle()), WHITE));
+            lines.add(new ConfigTooltip.Line(translated(metadata.getTitle()), ColorPalette.WHITE));
 
         SoundCategory soundCategory = RegistryManager.SOUND.getSoundCategory(id);
         int volumePercent = soundCategory == SoundCategory.MASTER ? 100 : (int) (this.mc.gameSettings.getSoundLevel(soundCategory) * 100);
-        lines.add(new ConfigTooltip.Line(I18n.format("soundCategory." + soundCategory.getName()) + " (" + volumePercent + "%)", FRESH_AIR));
+        lines.add(new ConfigTooltip.Line(I18n.format("soundCategory." + soundCategory.getName()) + " (" + volumePercent + "%)", ColorPalette.FRESH_AIR));
 
         // The mod's category volume it belongs to (Footsteps, Biomes, Animals, Block Ambience), in gold as its slider is
         VolumeCategory volumeCategory = IndividualSoundControlList.volumeCategoryOf(id);
@@ -383,23 +364,23 @@ public class IndividualSoundControlListEntry implements GuiListExtended.IGuiList
         // The game's subtitle: 1.12.2's sound metadata has none of its own
         String subtitle = IndividualSoundControlList.subtitleOf(id);
         if (subtitle != null)
-            lines.add(new ConfigTooltip.Line(TextFormatting.ITALIC + subtitle, APRICOT));
+            lines.add(new ConfigTooltip.Line(TextFormatting.ITALIC + subtitle, ColorPalette.APRICOT));
 
         if (metadata != null) {
             for (SoundCredit credit : metadata.getCredits()) {
-                lines.add(new ConfigTooltip.Line(" ", WHITE));
-                lines.add(new ConfigTooltip.Line(credit.getName(), GREEN));
+                lines.add(new ConfigTooltip.Line(" ", ColorPalette.WHITE));
+                lines.add(new ConfigTooltip.Line(credit.getName(), ColorPalette.GREEN));
                 if (!credit.getAuthor().isEmpty())
-                    lines.add(new ConfigTooltip.Line(credit.getAuthor(), WHITE));
+                    lines.add(new ConfigTooltip.Line(credit.getAuthor(), ColorPalette.WHITE));
                 if (credit.getWebsite() != null)
-                    lines.add(new ConfigTooltip.Line(credit.getWebsite(), WHITE));
+                    lines.add(new ConfigTooltip.Line(credit.getWebsite(), ColorPalette.WHITE));
                 if (credit.getLicense() != null)
-                    lines.add(new ConfigTooltip.Line(TextFormatting.ITALIC + credit.getLicense(), MC_DARKAQUA));
+                    lines.add(new ConfigTooltip.Line(TextFormatting.ITALIC + credit.getLicense(), ColorPalette.MC_DARKAQUA));
             }
         }
 
         if (id.getResourceDomain().equals("minecraft"))
-            lines.add(new ConfigTooltip.Line(I18n.format(VANILLA_CREDIT_KEY), WHITE));
+            lines.add(new ConfigTooltip.Line(I18n.format(VANILLA_CREDIT_KEY), ColorPalette.WHITE));
     }
 
     // A title may be a translation key or the text itself
