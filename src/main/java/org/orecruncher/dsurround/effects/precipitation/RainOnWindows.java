@@ -160,7 +160,7 @@ public final class RainOnWindows {
         final boolean drips = dripsOff(world, at, side, bottomY);
         double bottom = bottomY + (drips ? WINDOW_DRIP_MARGIN : WINDOW_BOTTOM_MARGIN);
         final int light = world.getCombinedLight(window.offset(side), 0);
-        streaks.add(at.x, at.y, at.z, face(side), bottom, drips, size, light, random);
+        streaks.add(at.x, at.y, at.z, Landings.face(side), bottom, drips, size, light, random);
     }
 
     /**
@@ -226,20 +226,4 @@ public final class RainOnWindows {
                 * (side.getAxis() == EnumFacing.Axis.X ? side.getFrontOffsetX() : side.getFrontOffsetZ());
         return standsOut < -1.0E-3D;
     }
-
-    /**
-     * The streak face for a side of a block
-     */
-    static byte face(@Nonnull final EnumFacing side) {
-        switch (side) {
-        case WEST:
-            return WindowStreaks.FACE_WEST;
-        case EAST:
-            return WindowStreaks.FACE_EAST;
-        case NORTH:
-            return WindowStreaks.FACE_NORTH;
-        default:
-            return WindowStreaks.FACE_SOUTH;
-    }
-        }
-    }
+}

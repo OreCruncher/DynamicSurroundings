@@ -258,7 +258,7 @@ public final class WindowRain {
      */
     private static void corner(@Nonnull final QuadWriter buffer, final byte face, final double x, final double y,
             final double z, final float u, final float v, final int color, final int light) {
-        final boolean alongZ = face == WindowStreaks.FACE_WEST || face == WindowStreaks.FACE_EAST;
+        final boolean alongZ = face == SnowFlecks.FACE_WEST || face == SnowFlecks.FACE_EAST;
         buffer.vertex((float) (alongZ ? x : x + u), (float) (y + v), (float) (alongZ ? z + u : z), 0F, 0F, color, light);
     }
 

@@ -24,12 +24,6 @@ public final class WindowStreaks {
         void drip(double x, double y, double z);
     }
 
-    // The side of the glass a drop is on: which way it looks
-    public static final byte FACE_WEST = 1;
-    public static final byte FACE_EAST = 2;
-    public static final byte FACE_NORTH = 3;
-    public static final byte FACE_SOUTH = 4;
-
     // Ticks a drop lasts at most; how long it takes to fade in, and to fade out once it has run off onto what is below
     static final int MAX_LIFETIME = 300;
     static final int FADE_IN = 3;
@@ -62,7 +56,7 @@ public final class WindowStreaks {
     // How big the drop was, 0 to 1
     final float[] size;
     final int[] age, lifetime, light;
-    // The side of the glass it is on (see FACE_WEST)
+    // The side of the glass it is on (see SnowFlecks.FACE_WEST)
     final byte[] face;
     // Whether there is open air under the glass's bottom edge, so it drips off there
     final boolean[] dripsOff;
@@ -96,24 +90,10 @@ public final class WindowStreaks {
     }
 
     /**
-     * Which way a face looks along x: -1 for west, 1 for east, otherwise 0
-     */
-    static int normalX(final byte face) {
-        return face == FACE_WEST ? -1 : face == FACE_EAST ? 1 : 0;
-    }
-
-    /**
-     * Which way a face looks along z: -1 for north, 1 for south, otherwise 0
-     */
-    static int normalZ(final byte face) {
-        return face == FACE_NORTH ? -1 : face == FACE_SOUTH ? 1 : 0;
-    }
-
-    /**
      * Adds a drop on a window
      *
      * @param x        where on the glass: the side is at {@code x} (west or east) or {@code z} (north or south)
-     * @param face     the side of the glass it is on (see {@link #FACE_WEST})
+     * @param face     the side of the glass it is on (see {@link SnowFlecks#FACE_WEST})
      * @param bottom   the lowest it can run to: where the glass ends
      * @param dripsOff whether there is open air under that edge, so it drips off there rather than running onto
      *                 whatever is below
@@ -126,8 +106,8 @@ public final class WindowStreaks {
             return;
         int i = this.count++;
         float lift = LIFT + random.nextFloat() * LIFT_RANGE;
-        this.x[i] = x + normalX(face) * lift;
-        this.z[i] = z + normalZ(face) * lift;
+        this.x[i] = x + SnowFlecks.normalX(face) * lift;
+        this.z[i] = z + SnowFlecks.normalZ(face) * lift;
         this.y[i] = this.prevY[i] = (float) y;
         this.trailTop[i] = this.prevTrailTop[i] = (float) y;
         this.bottom[i] = (float) Math.min(bottom, y);

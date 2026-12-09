@@ -24,7 +24,7 @@ public class WindowStreaksTests {
 
     private static WindowStreaks oneDrop(double y, double bottom, float size) {
         var streaks = new WindowStreaks(10);
-        streaks.add(10, y, 4.5, WindowStreaks.FACE_WEST, bottom, false, size, 0xF000F0, Randomizer.create(3));
+        streaks.add(10, y, 4.5, SnowFlecks.FACE_WEST, bottom, false, size, 0xF000F0, Randomizer.create(3));
         return streaks;
     }
 
@@ -86,7 +86,7 @@ public class WindowStreaksTests {
     @Test
     public void overOpenAirItDripsOffTheEdgeAndIsGone() {
         var streaks = new WindowStreaks(10);
-        streaks.add(10, 68.2, 4.5, WindowStreaks.FACE_WEST, 68.01, true, 1F, 0xF000F0, Randomizer.create(3));
+        streaks.add(10, 68.2, 4.5, SnowFlecks.FACE_WEST, 68.01, true, 1F, 0xF000F0, Randomizer.create(3));
         var random = Randomizer.create(9);
         final List<double[]> drips = new ArrayList<>();
         for (int t = 0; t < WindowStreaks.MAX_LIFETIME && streaks.count() > 0; t++) {
@@ -129,8 +129,8 @@ public class WindowStreaksTests {
     public void liesJustOffTheGlass() {
         var streaks = new WindowStreaks(10);
         var random = Randomizer.create(13);
-        streaks.add(10, 70.5, 4.5, WindowStreaks.FACE_WEST, 68, false, 0.5F, 0, random);
-        streaks.add(3.5, 70.5, 8, WindowStreaks.FACE_SOUTH, 68, false, 0.5F, 0, random);
+        streaks.add(10, 70.5, 4.5, SnowFlecks.FACE_WEST, 68, false, 0.5F, 0, random);
+        streaks.add(3.5, 70.5, 8, SnowFlecks.FACE_SOUTH, 68, false, 0.5F, 0, random);
         assertTrue(streaks.x[0] < 10F && streaks.x[0] > 10F - 0.02F);
         assertEquals(4.5F, streaks.z[0], 1e-5F);
         assertTrue(streaks.z[1] > 8F && streaks.z[1] < 8F + 0.02F);
@@ -150,7 +150,7 @@ public class WindowStreaksTests {
         var streaks = new WindowStreaks(5);
         var random = Randomizer.create(15);
         for (int i = 0; i < 10; i++)
-            streaks.add(i, 70, 0, WindowStreaks.FACE_NORTH, 68, false, 0.5F, 0, random);
+            streaks.add(i, 70, 0, SnowFlecks.FACE_NORTH, 68, false, 0.5F, 0, random);
         assertEquals(5, streaks.count());
         streaks.clear();
         assertEquals(0, streaks.count());
