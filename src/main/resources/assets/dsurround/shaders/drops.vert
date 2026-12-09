@@ -27,6 +27,8 @@ uniform vec4 Offset;
 // The camera's left and up, as particles are turned
 uniform vec3 Left;
 uniform vec3 Up;
+// Where the camera's eye is, relative to the viewer's feet that positions are relative to
+uniform vec3 Eye;
 // x: the field's radius
 uniform vec4 Field;
 uniform vec3 RainColor;
@@ -109,8 +111,8 @@ void main() {
             float len = RAIN_MIN_LENGTH + RAIN_LENGTH_RANGE * size;
             float halfWidth = RAIN_MIN_HALF_WIDTH + RAIN_HALF_WIDTH_RANGE * size;
             vec3 v = Direction;
-            // Across the streak: square to both its length and the line to the camera
-            vec3 across = cross(v, p);
+            // Across the streak: square to both its length and the line to the camera's eye
+            vec3 across = cross(v, p - Eye);
             float l = dot(across, across);
             across = l > 1.0e-6 ? across * (halfWidth * inversesqrt(l)) : Left * halfWidth;
             vec3 tail = p - v * len;

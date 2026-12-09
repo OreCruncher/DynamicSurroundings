@@ -53,7 +53,7 @@ public final class GpuDrops {
     private double anchorX, anchorY, anchorZ;
     // The program's attribute and uniform locations, looked up on first use
     private int[] attributes;
-    private int offset, left, up, field, rainColor, fog, sampler, lightmap;
+    private int offset, left, up, eye, field, rainColor, fog, sampler, lightmap;
     private final RenderFailSafe safe = new RenderFailSafe(
             "Particle weather couldn't be drawn on the GPU; it is built on the CPU from now on");
 
@@ -170,6 +170,7 @@ public final class GpuDrops {
                     (float) (this.anchorY - cameraY), (float) (this.anchorZ - cameraZ), partialTick);
             ARBShaderObjects.glUniform3fARB(this.left, view.leftX, view.leftY, view.leftZ);
             ARBShaderObjects.glUniform3fARB(this.up, view.upX, view.upY, view.upZ);
+            ARBShaderObjects.glUniform3fARB(this.eye, view.eyeX, view.eyeY, view.eyeZ);
             ARBShaderObjects.glUniform4fARB(this.field, radius, 0F, 0F, 0F);
             ARBShaderObjects.glUniform3fARB(this.rainColor, color.red, color.green, color.blue);
             ARBShaderObjects.glUniform4fARB(this.fog, fogMode(), 0F, 0F, 0F);
@@ -216,6 +217,7 @@ public final class GpuDrops {
             this.attributes[i] = GL20.glGetAttribLocation(program, ATTRIBUTES[i]);
         this.offset = ARBShaderObjects.glGetUniformLocationARB(program, "Offset");
         this.left = ARBShaderObjects.glGetUniformLocationARB(program, "Left");
+        this.eye = ARBShaderObjects.glGetUniformLocationARB(program, "Eye");
         this.up = ARBShaderObjects.glGetUniformLocationARB(program, "Up");
         this.field = ARBShaderObjects.glGetUniformLocationARB(program, "Field");
         this.rainColor = ARBShaderObjects.glGetUniformLocationARB(program, "RainColor");

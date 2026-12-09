@@ -25,6 +25,7 @@ import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -301,11 +302,15 @@ public final class ParticleWeather {
      */
     private static DropRenderer.View view(@Nonnull final Minecraft mc) {
         final RenderManager manager = mc.getRenderManager();
+        // The camera relative to the viewer's feet, as the world is drawn (its eye height, and in third person where it
+        // was moved back to)
+        final Vec3d eye = ActiveRenderInfo.getCameraPosition();
         return new DropRenderer.View(manager.viewerPosX, manager.viewerPosY,
                 // As vanilla turns particles: left is (X, 0, Z), up is (YZ, XZ, XY)
                 manager.viewerPosZ, ActiveRenderInfo.getRotationX(), 0F, ActiveRenderInfo.getRotationZ(),
                 ActiveRenderInfo.getRotationYZ(), ActiveRenderInfo.getRotationXZ(), ActiveRenderInfo.getRotationXY(),
-                mc.gameSettings.thirdPersonView != 0 ? 4F : 0F, ViewSides.ofDrawing());
+                mc.gameSettings.thirdPersonView != 0 ? 4F : 0F, ViewSides.ofDrawing(), (float) eye.x, (float) eye.y,
+                (float) eye.z);
     }
 
     /**

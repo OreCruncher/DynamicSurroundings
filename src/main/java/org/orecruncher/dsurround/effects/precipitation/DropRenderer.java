@@ -154,6 +154,9 @@ public final class DropRenderer {
         final float leftX, leftY, leftZ, upX, upY, upZ, lookX, lookY, lookZ;
         // How far behind the position the camera can be (third person), so drops between are kept
         final float behind;
+        // Where the camera's eye is, relative to the position: 1.12.2 draws relative to the viewer's feet, where the
+        // 26.x line draws relative to the camera, so what faces the camera or fades with distance measures from here
+        final float eyeX, eyeY, eyeZ;
         // The edges of the view, to leave out what is past them; null to leave out only what is behind
         @Nullable
         final ViewSides sides;
@@ -169,6 +172,18 @@ public final class DropRenderer {
          */
         public View(final double x, final double y, final double z, final float leftX, final float leftY, final float leftZ,
                 final float upX, final float upY, final float upZ, final float behind, @Nullable final ViewSides sides) {
+            this(x, y, z, leftX, leftY, leftZ, upX, upY, upZ, behind, sides, 0F, 0F, 0F);
+        }
+
+        /**
+         * @param eyeX where the camera's eye is, relative to the position (the viewer's feet in 1.12.2)
+         */
+        public View(final double x, final double y, final double z, final float leftX, final float leftY, final float leftZ,
+                final float upX, final float upY, final float upZ, final float behind, @Nullable final ViewSides sides,
+                final float eyeX, final float eyeY, final float eyeZ) {
+            this.eyeX = eyeX;
+            this.eyeY = eyeY;
+            this.eyeZ = eyeZ;
             this.x = x;
             this.y = y;
             this.z = z;
@@ -272,8 +287,9 @@ public final class DropRenderer {
                 // Along the way the drop is moving, its tail trailing up and upwind, turned about its own length to
                 // face the camera
                 float vx = r[at + PackedDrops.A], vy = r[at + PackedDrops.B], vz = r[at + PackedDrops.C];
-                // Across the streak: square to both its length and the line to the camera
-                float sx = vy * z - vz * y, sy = vz * x - vx * z, sz = vx * y - vy * x;
+                // Across the streak: square to both its length and the line to the camera's eye
+                final float ex = x - view.eyeX, ey = y - view.eyeY, ez = z - view.eyeZ;
+                float sx = vy * ez - vz * ey, sy = vz * ex - vx * ez, sz = vx * ey - vy * ex;
                 float across = sx * sx + sy * sy + sz * sz;
                 if (across > 1.0E-6F) {
                     final float scale = halfWidth / Mth.sqrt(across);
@@ -371,7 +387,9 @@ public final class DropRenderer {
             if (!view.sees(x, y, z, Mth.sqrt(cx * cx + cz * cz)))
                 continue;
             if (fogged) {
-                a *= 1F - smoothstep((Mth.sqrt(x * x + y * y + z * z) - fogStart) / (fogEnd - fogStart));
+                // As GL's fog, from the eye
+                final float ex = x - view.eyeX, ey = y - view.eyeY, ez = z - view.eyeZ;
+                a *= 1F - smoothstep((Mth.sqrt(ex * ex + ey * ey + ez * ez) - fogStart) / (fogEnd - fogStart));
                 if (a <= 0F)
                     continue;
             }
