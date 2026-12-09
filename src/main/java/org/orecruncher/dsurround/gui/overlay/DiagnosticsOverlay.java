@@ -40,6 +40,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -188,7 +189,7 @@ public final class DiagnosticsOverlay extends AbstractOverlay {
         this.addToTextOutput(null, BIOME_DIAGNOSTIC_HEADER_COLOR);
 
         for (var soundType : SoundType.values()) {
-            var title = soundType.getName().toUpperCase();
+            var title = soundType.getName().toUpperCase(Locale.ROOT);
             if (soundType == SoundType.SPOT)
                 title += " (" + info.describeSpotSoundChance() + ")";
             this.addToTextOutput(DiagnosticsLayout.UNDERLINE + title, BIOME_DIAGNOSTIC_TITLE_COLOR);
