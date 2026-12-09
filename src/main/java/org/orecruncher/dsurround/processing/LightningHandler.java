@@ -3,7 +3,7 @@
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/LightningHandler.java @ d3c3c35165
 
-// 26.x not taken: 6f9c6e1c96 optional hooks' status is FeatureConflict's here
+// 26.x not taken: 6f9c6e1c96 no optional hook table (26.x's OptionalHook): whether an optional injector applied isn't checked
 // 26.x not taken: de723b88da newer Minecraft's rendering API; drawn at RenderWorldLastEvent
 // 26.x not taken: 7edbb63d59 no shader-pack lightning here: under a pack the game's bolts are drawn
 // 26.x not taken: 1345f070d1 26.x's dynamic clouds aren't in this line; distant strikes dim with the fog (Strikes.visibility)

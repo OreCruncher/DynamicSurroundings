@@ -3,7 +3,7 @@
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/ProfileEnvironment.java @ 79daa1c5c1
 // 26.x not taken: 79daa1c5c1 the mods come from Forge's Loader here
-// 26.x not taken: d60f61c04d handler ticks are recorded by EffectManager here; optional hooks' status is FeatureConflict's
+// 26.x not taken: d60f61c04d handler ticks are recorded by EffectManager here; no optional hook table (26.x's OptionalHook): whether an optional injector applied isn't checked
 // 26.x not taken: 2e383ee09e 26.x's platform API; the environment is read from 1.12.2's
 
 package org.orecruncher.dsurround.profiling;

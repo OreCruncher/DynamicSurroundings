@@ -2,7 +2,7 @@
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/ProfileFeature.java @ d3c3c35165
-// 26.x not taken: d60f61c04d handler ticks are recorded by EffectManager here; optional hooks' status is FeatureConflict's
+// 26.x not taken: d60f61c04d handler ticks are recorded by EffectManager here; no optional hook table (26.x's OptionalHook): whether an optional injector applied isn't checked
 
 package org.orecruncher.dsurround.profiling;
 
@@ -36,12 +36,12 @@ import java.util.stream.Collectors;
  * One thing a recording's times depend on besides the machine, written into it once (see {@link FeatureEvent}): whether
  * a feature stands aside for another mod or a shader pack, or a setting's value. Nothing in it names the player: the
  * features and settings are the mod's own, and a mod a feature stands aside for is one of those it knows. Text settings
- * are left out, as what a player types could be anything. 26.x's optional hooks aren't here: every mixin of this line's
- * is required. Uses nothing from {@code jdk.jfr}.
+ * are left out, as what a player types could be anything. 26.x's optional hooks aren't recorded: this line's optional
+ * injectors ({@code require = 0} in the particle, sound manager and client world mixins) aren't checked for whether
+ * they applied, so there is nothing to say. Uses nothing from {@code jdk.jfr}.
  */
 final class ProfileFeature {
 
-    static final String HOOK = "hook";
     static final String CONFLICT = "conflict";
     static final String SETTING = "setting";
 
@@ -51,7 +51,7 @@ final class ProfileFeature {
     final boolean usual;
 
     /**
-     * @param kind  {@link #CONFLICT} or {@link #SETTING} ({@link #HOOK} is 26.x's)
+     * @param kind  {@link #CONFLICT} or {@link #SETTING} (26.x also writes "hook")
      * @param name  the feature's name, or the setting's path in the config ({@code weatherOptions.storms.enableLightning})
      * @param state what it is: "on" or "off (mod installed)", or the setting's value
      * @param usual whether it is as it is out of the box: the feature not standing aside, the setting at its default

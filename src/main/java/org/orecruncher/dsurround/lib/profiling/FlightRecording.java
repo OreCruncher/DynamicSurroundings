@@ -5,7 +5,7 @@
 // 26.x not taken: 2c52567582 26.x's particle layer timers and realistic aurora; particles are timed by MixinParticleManager here
 // 26.x not taken: a469ef76a3 newer Minecraft's API; the aurora's samples are AuroraSamples here
 // 26.x not taken: b68f3f9e4a the random block samples are here (RandomBlockSamples); the one sampler isn't (RandomBlockEffectScanner's note)
-// 26.x not taken: d60f61c04d handler ticks are recorded by EffectManager here; optional hooks' status is FeatureConflict's
+// 26.x not taken: d60f61c04d handler ticks are recorded by EffectManager here; no optional hook table (26.x's OptionalHook): whether an optional injector applied isn't checked
 // 26.x package: not followed (lib/profiling holds the generic part of the profiling, nothing from the mod in it)
 
 package org.orecruncher.dsurround.lib.profiling;

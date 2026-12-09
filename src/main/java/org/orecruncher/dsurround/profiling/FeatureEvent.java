@@ -27,7 +27,7 @@ import java.util.List;
 public final class FeatureEvent extends Event {
 
     @Label("Kind")
-    @Description("hook, conflict or setting")
+    @Description("conflict or setting (hook is the 26.x line's)")
     String kind;
 
     @Label("Name")
@@ -37,7 +37,7 @@ public final class FeatureEvent extends Event {
     String state;
 
     @Label("Usual")
-    @Description("Whether it is as it is out of the box: the hook applied, the feature not standing aside, the setting at its default")
+    @Description("Whether it is as it is out of the box: the feature not standing aside, the setting at its default")
     boolean usual;
 
     static void write(List<ProfileFeature> features) {

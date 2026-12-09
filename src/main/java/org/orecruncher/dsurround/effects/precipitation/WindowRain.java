@@ -8,7 +8,7 @@
 // 26.x not taken: c959c1cc47 flecks and streaks on the GPU: 0.03-0.06 ms of CPU in snow after the culling, not worth a buffer and shader of their own (2026-12-04)
 // 26.x not taken: aa0cd52f73 GPU dust, flecks and streaks and dust storms aren't here; light is packed whole and columns are asked again as the ground changes already, and the drops' one buffer is reused across worlds
 // 26.x not taken: d4e4bbe6c4 the dust is still StormRenderer's sheets in this line
-// 26.x not taken: 6f9c6e1c96 optional hooks' status is FeatureConflict's here
+// 26.x not taken: 6f9c6e1c96 no optional hook table (26.x's OptionalHook): whether an optional injector applied isn't checked
 // 26.x not taken: de723b88da newer Minecraft's rendering API; drawn from RenderWeather
 // 26.x not taken: 18d035ce5a the damp spots and the drops' timers are ParticleWeather's here
 // 26.x not taken: 06f925dd43 Fabulous graphics' weather target is newer Minecraft's

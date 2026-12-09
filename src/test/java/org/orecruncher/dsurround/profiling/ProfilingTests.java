@@ -17,7 +17,7 @@
 // 26.x not taken: a469ef76a3 newer Minecraft's API; the aurora's samples are AuroraSamples here
 // 26.x not taken: 2ba736fe38 frames are recorded (FramesEvent); the weather's build ahead isn't here (ParticleWeather's note)
 // 26.x not taken: b68f3f9e4a the random block samples are here (RandomBlockSamples); the one sampler isn't (RandomBlockEffectScanner's note)
-// 26.x not taken: d60f61c04d handler ticks are recorded by EffectManager here; optional hooks' status is FeatureConflict's
+// 26.x not taken: d60f61c04d handler ticks are recorded by EffectManager here; no optional hook table (26.x's OptionalHook): whether an optional injector applied isn't checked
 // 26.x not taken: 2e383ee09e 26.x's platform API; the environment is read from 1.12.2's
 // 26.x not taken: 1aab600b5e 26.x's platform API; the environment is read from 1.12.2's
 
