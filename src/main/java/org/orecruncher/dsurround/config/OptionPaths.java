@@ -60,6 +60,49 @@ public final class OptionPaths {
      */
     @Nonnull
     public static Resolved resolve(@Nonnull Configuration config, @Nonnull String path) {
+        final Walk walk = walk(path);
+        final Field field = walk.field;
+        final String category = walk.category;
+        boolean restart = walk.restart;
+        final Option option = field.getAnnotation(Option.class);
+        final RestartRequired fieldRestart = field.getAnnotation(RestartRequired.class);
+        restart |= fieldRestart != null && fieldRestart.server();
+        if (!config.hasCategory(category))
+            throw new IllegalArgumentException("setting '" + path + "' has no category in the config");
+        final ConfigCategory holder = config.getCategory(category);
+        final Property property = holder.get(option.value());
+        if (property == null)
+            throw new IllegalArgumentException("setting '" + path + "' has no property in the config");
+        restart |= property.requiresMcRestart() || property.requiresWorldRestart();
+        return new Resolved(property, holder, restart);
+    }
+
+    /**
+     * The ModOptions field at a path, read without a config (the shader pack table's switches)
+     *
+     * @throws IllegalArgumentException naming what is wrong with the path, if there is none
+     */
+    @Nonnull
+    public static Field field(@Nonnull String path) {
+        return walk(path).field;
+    }
+
+    // A path followed through ModOptions' groups to its option: the field, the config category holding it, and
+    // whether a group on the way needs a restart
+    private static final class Walk {
+        final Field field;
+        final String category;
+        final boolean restart;
+
+        Walk(@Nonnull Field field, @Nonnull String category, boolean restart) {
+            this.field = field;
+            this.category = category;
+            this.restart = restart;
+        }
+    }
+
+    @Nonnull
+    private static Walk walk(@Nonnull String path) {
         final String[] parts = path.split("\\.");
         if (parts.length < 2)
             throw new IllegalArgumentException("setting '" + path + "' needs a group and a field (auroraOptions.classic.maxBands)");
@@ -85,18 +128,8 @@ public final class OptionPaths {
         } catch (final NoSuchFieldException e) {
             throw new IllegalArgumentException("setting '" + path + "': no field '" + parts[parts.length - 1] + "'");
         }
-        final Option option = field.getAnnotation(Option.class);
-        if (option == null)
+        if (field.getAnnotation(Option.class) == null)
             throw new IllegalArgumentException("setting '" + path + "' isn't a config option");
-        final RestartRequired fieldRestart = field.getAnnotation(RestartRequired.class);
-        restart |= fieldRestart != null && fieldRestart.server();
-        if (!config.hasCategory(category))
-            throw new IllegalArgumentException("setting '" + path + "' has no category in the config");
-        final ConfigCategory holder = config.getCategory(category);
-        final Property property = holder.get(option.value());
-        if (property == null)
-            throw new IllegalArgumentException("setting '" + path + "' has no property in the config");
-        restart |= property.requiresMcRestart() || property.requiresWorldRestart();
-        return new Resolved(property, holder, restart);
+        return new Walk(field, category, restart);
     }
 }

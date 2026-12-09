@@ -29,12 +29,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Field;
 
+import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.config.OptionPaths;
+
 import org.junit.jupiter.api.Test;
 
 public class ShaderPackFeatureTests {
 
-	private static Field switchOf(final ShaderPackFeature feature) throws ReflectiveOperationException {
-		return ShaderPackFeature.field(feature.option());
+	private static Field switchOf(final ShaderPackFeature feature) {
+		return OptionPaths.field(feature.option());
 	}
 
 	@Test
@@ -47,6 +50,38 @@ public class ShaderPackFeatureTests {
 
 	@Test
 	public void switchedOnFollowsTheOptions() throws ReflectiveOperationException {
+		// What the effects also need, on: each is then on or off with its own switch
+		final boolean scary = ModOptions.scaryContent.allowScaryContent;
+		final boolean actors = ModOptions.worldActorOptions.enableWorldActors;
+		ModOptions.scaryContent.allowScaryContent = true;
+		ModOptions.worldActorOptions.enableWorldActors = true;
+		try {
+			eachFollowsItsSwitch();
+		} finally {
+			ModOptions.scaryContent.allowScaryContent = scary;
+			ModOptions.worldActorOptions.enableWorldActors = actors;
+		}
+	}
+
+	@Test
+	public void lightningAndApparitionsNeedScaryContent() {
+		final boolean scary = ModOptions.scaryContent.allowScaryContent;
+		final boolean lightning = ModOptions.weatherOptions.storms.enableLightning;
+		final boolean apparitions = ModOptions.worldActorOptions.enableApparitions;
+		ModOptions.weatherOptions.storms.enableLightning = true;
+		ModOptions.worldActorOptions.enableApparitions = true;
+		ModOptions.scaryContent.allowScaryContent = false;
+		try {
+			assertFalse(ShaderPackFeature.LIGHTNING.isSwitchedOn());
+			assertFalse(ShaderPackFeature.APPARITIONS.isSwitchedOn());
+		} finally {
+			ModOptions.scaryContent.allowScaryContent = scary;
+			ModOptions.weatherOptions.storms.enableLightning = lightning;
+			ModOptions.worldActorOptions.enableApparitions = apparitions;
+		}
+	}
+
+	private static void eachFollowsItsSwitch() throws ReflectiveOperationException {
 		for (final ShaderPackFeature feature : ShaderPackFeature.values()) {
 			final Field option = switchOf(feature);
 			final boolean was = option.getBoolean(null);

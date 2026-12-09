@@ -19,7 +19,7 @@ public class GlobalVariables extends Variables {
     public GlobalVariables() {
         super("global");
         bool("global.allowScary", () -> ModOptions.scaryContent.allowScaryContent);
-        bool("global.allowLightning", () -> ModOptions.scaryContent.allowScaryContent && ModOptions.weatherOptions.storms.enableLightning);
+        bool("global.allowLightning", ModOptions.scaryContent::lightningAllowed);
         bool("global.playCreativeMusic", () -> ModOptions.musicManagerOptions.playCreativeMusicWhileSurvival);
     }
 }

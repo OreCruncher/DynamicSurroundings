@@ -22,19 +22,19 @@
  * THE SOFTWARE.
  */
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/compat/ShaderPackFeature.java @ abd369f0db
-// 26.x not taken: 48e34397ec rainbows aren't in this line
 // 26.x not taken: f8271f30fc switches for features this line hasn't (realistic auroras, clouds, burning flames, soft particles); a pack's are logged as it comes into use
 
 package org.orecruncher.dsurround.lib.compat;
 
-import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
 
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.config.OptionPaths;
 
 /**
  * The effects that are off while an OptiFine shader pack is in use ({@link ShaderPacks#inUse}): the pack draws the
@@ -49,11 +49,16 @@ public enum ShaderPackFeature {
 	FOG("Fog processing", "fogOptions.enableFogEffects"),
 	PARTICLE_WEATHER("Particle weather", "weatherOptions.precipitation.enableParticlePrecipitation"),
 	WINDOW_FROST("Window frost", "weatherOptions.enableWindowFrost"),
-	POINT_LIGHTS("Firefly lights", "fireflyOptions.enableLight"),
+	FIREFLY_LIGHTS("Firefly lights", "fireflyOptions.enableLight"),
+	/**
+	 * The flame jets' and firespouts' lights (PointLights, which a pack turns off for every light)
+	 */
+	FLAME_LIGHTS("Flame lights", "flameJetOptions.enableLight"),
 	/**
 	 * The pack draws the world to targets of its own; the game's own bolts are drawn instead
 	 */
-	LIGHTNING("Branched lightning", "weatherOptions.storms.enableLightning"),
+	LIGHTNING("Branched lightning", "weatherOptions.storms.enableLightning",
+			() -> ModOptions.scaryContent.allowScaryContent),
 	/**
 	 * A pass over the screen of ours, which a pack's own drawing of the world doesn't take
 	 */
@@ -74,14 +79,23 @@ public enum ShaderPackFeature {
 	/**
 	 * Drawn in passes of their own, which the pack's own drawing of the world doesn't take
 	 */
-	APPARITIONS("Apparitions", "worldActorOptions.enableApparitions");
+	APPARITIONS("Apparitions", "worldActorOptions.enableApparitions",
+			() -> ModOptions.worldActorOptions.enableWorldActors && ModOptions.scaryContent.allowScaryContent);
 
 	private final String feature;
 	private final String option;
+	// What else the effect needs to be on, beside its switch (Scary Content, say): or it isn't kept off by a pack
+	private final BooleanSupplier requires;
 
 	ShaderPackFeature(@Nonnull final String feature, @Nonnull final String option) {
+		this(feature, option, () -> true);
+	}
+
+	ShaderPackFeature(@Nonnull final String feature, @Nonnull final String option,
+			@Nonnull final BooleanSupplier requires) {
 		this.feature = feature;
 		this.option = option;
+		this.requires = requires;
 	}
 
 	/**
@@ -102,24 +116,14 @@ public enum ShaderPackFeature {
 	}
 
 	/**
-	 * Whether it is switched on, so a shader pack is what keeps it off
+	 * Whether it is switched on, with what else it needs, so a shader pack is what keeps it off
 	 */
 	public boolean isSwitchedOn() {
 		try {
-			return field(this.option).getBoolean(null);
-		} catch (final ReflectiveOperationException e) {
+			return OptionPaths.field(this.option).getBoolean(null) && this.requires.getAsBoolean();
+		} catch (final IllegalAccessException e) {
 			throw new IllegalStateException("No option " + this.option, e);
 		}
-	}
-
-	/**
-	 * The field a ModOptions path names (nested groups are nested classes)
-	 */
-	@Nonnull
-	static Field field(@Nonnull final String path) throws ReflectiveOperationException {
-		final int dot = path.lastIndexOf('.');
-		return Class.forName(ModOptions.class.getName() + "$" + path.substring(0, dot).replace('.', '$'))
-				.getField(path.substring(dot + 1));
 	}
 
 	/**

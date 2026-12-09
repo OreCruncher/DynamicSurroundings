@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/LightningHandler.java @ d3c3c35165
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/LightningHandler.java @ d3c3c35165
+
 // 26.x not taken: 6f9c6e1c96 optional hooks' status is FeatureConflict's here
 // 26.x not taken: ebac971e54 26.x's dynamic clouds aren't in this line
 // 26.x not taken: de723b88da newer Minecraft's rendering API; drawn at RenderWorldLastEvent
@@ -131,8 +132,7 @@ public class LightningHandler extends EffectHandlerBase {
      * lightning of its own)
      */
     public static boolean isActive() {
-        return ModOptions.weatherOptions.storms.enableLightning && ModOptions.scaryContent.allowScaryContent
-                && LightningRenderer.isUsable()
+        return ModOptions.scaryContent.lightningAllowed() && LightningRenderer.isUsable()
                 && !FeatureConflict.WEATHER_RENDERER.isBlocked();
     }
 

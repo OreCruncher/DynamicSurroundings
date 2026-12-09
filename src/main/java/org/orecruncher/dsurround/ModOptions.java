@@ -409,6 +409,14 @@ public final class ModOptions {
 		@LangKey(ModOptions.PREFIX + ".scarycontent.AllowScaryContent")
 		@Comment("Enables content that is considered scary: scary sounds (wolves howling at night, a growl underground, a heartbeat when hurt), branched lightning, and apparitions")
 		public static boolean allowScaryContent = true;
+
+		/**
+		 * Whether branched lightning is drawn as far as the options go: switched on, and scary content allowed (the
+		 * 26.x line's lightningAllowed)
+		 */
+		public static boolean lightningAllowed() {
+			return allowScaryContent && weatherOptions.storms.enableLightning;
+		}
 	}
 
 	@Category(CATEGORY_FOOTSTEPS)
