@@ -24,11 +24,11 @@ import org.orecruncher.dsurround.runtime.weather.Shelter;
  */
 public class FlameSpark extends SoftPuffParticle {
 
-    // Its colour as it cools: white-yellow, then orange, then a dull red
-    private static final float[] HOT = {1F, 0.9F, 0.55F};
-    private static final float[] WARM = {1F, 0.5F, 0.1F};
-    private static final float[] COOL = {0.6F, 0.12F, 0.03F};
-    private static final float WARM_AT = 0.35F;
+    // Its color as it cools: white-yellow, then orange, then a dull red
+    private static final FlameTongue.Palette PALETTE = new FlameTongue.Palette(
+            new float[]{1F, 0.9F, 0.55F},
+            new float[]{1F, 0.5F, 0.1F},
+            new float[]{0.6F, 0.12F, 0.03F}, 0.35F);
     // Its weight, as a particle's gravity: enough to arc it over in its short life
     private static final float WEIGHT = 0.35F;
     private static final float DRAG = 0.97F;
@@ -85,35 +85,11 @@ public class FlameSpark extends SoftPuffParticle {
                        float leftX, float leftY, float leftZ, float upX, float upY, float upZ) {
         float life = this.lifeFraction(partialTick);
         float twinkle = 1F - TWINKLE * (0.5F + 0.5F * Mth.sin((this.age + partialTick) * TWINKLE_RATE + this.twinklePhase));
-        float[] color = colorAt(life);
+        float[] color = PALETTE.colorAt(life);
         // Its twinkle as its brightness: added light, so dimmer is darker
         this.rCol = color[0] * twinkle;
         this.gCol = color[1] * twinkle;
         this.bCol = color[2] * twinkle;
         super.render(quads, partialTick, camX, camY, camZ, leftX, leftY, leftZ, upX, upY, upZ);
-    }
-
-    // Reused for the colour as it is drawn: particles are drawn on the render thread only
-    private static final float[] COLOR = new float[3];
-
-    /**
-     * Its colour at a point in its life, 0 to 1: from white-yellow through orange to a dull red. The array is reused.
-     */
-    static float[] colorAt(float life) {
-        float[] from, to;
-        float t;
-        if (life < WARM_AT) {
-            from = HOT;
-            to = WARM;
-            t = life / WARM_AT;
-        } else {
-            from = WARM;
-            to = COOL;
-            t = (life - WARM_AT) / (1F - WARM_AT);
-        }
-        t = Mth.clamp(t, 0F, 1F);
-        for (int i = 0; i < 3; i++)
-            COLOR[i] = Mth.lerp(t, from[i], to[i]);
-        return COLOR;
     }
 }

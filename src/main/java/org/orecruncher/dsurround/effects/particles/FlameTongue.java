@@ -54,18 +54,45 @@ public class FlameTongue extends SoftPuffParticle {
     static final float LIGHT_RADIUS = 3.5F;
 
     /**
-     * The colors a flame burns through: hottest when new, {@code warm} through the middle of its life, {@code cool}
-     * as it dies. A class, not the 26.x line's record (Jabel can't compile records).
+     * The colors a flame, spark or drop of molten rock burns through: hottest when new, {@code warm} at
+     * {@code warmAt} of its life, {@code cool} as it dies. A class, not the 26.x line's record (Jabel can't compile
+     * records); the warm point is its own here, shared by the sparks and drops, whose ramps were copies.
      */
     public static final class Palette {
+        // Reused for the color as it is drawn: particles are drawn on the render thread only
+        private static final float[] COLOR = new float[3];
+
         private final float[] hot;
         private final float[] warm;
         private final float[] cool;
+        private final float warmAt;
 
-        public Palette(float[] hot, float[] warm, float[] cool) {
+        public Palette(float[] hot, float[] warm, float[] cool, float warmAt) {
             this.hot = hot;
             this.warm = warm;
             this.cool = cool;
+            this.warmAt = warmAt;
+        }
+
+        /**
+         * The color at a point in its life, 0 to 1. The array is reused.
+         */
+        public float[] colorAt(float life) {
+            float[] from, to;
+            float t;
+            if (life < this.warmAt) {
+                from = this.hot;
+                to = this.warm;
+                t = life / this.warmAt;
+            } else {
+                from = this.warm;
+                to = this.cool;
+                t = (life - this.warmAt) / (1F - this.warmAt);
+            }
+            t = Mth.clamp(t, 0F, 1F);
+            for (int i = 0; i < 3; i++)
+                COLOR[i] = Mth.lerp(t, from[i], to[i]);
+            return COLOR;
         }
 
         public float[] hot() {
@@ -87,14 +114,7 @@ public class FlameTongue extends SoftPuffParticle {
     public static final Palette FIRE = new Palette(
             new float[]{1F, 0.95F, 0.7F},
             new float[]{1F, 0.55F, 0.12F},
-            new float[]{0.75F, 0.15F, 0.04F});
-    /**
-     * Soul fire: white-cyan, then cyan, then deep blue
-     */
-    public static final Palette SOUL = new Palette(
-            new float[]{0.8F, 1F, 1F},
-            new float[]{0.25F, 0.85F, 1F},
-            new float[]{0.08F, 0.3F, 0.85F});
+            new float[]{0.75F, 0.15F, 0.04F}, WARM_AT);
 
     private final float flickerPhase;
     private final float windExposure;
@@ -170,7 +190,7 @@ public class FlameTongue extends SoftPuffParticle {
     @Override
     public void render(QuadWriter quads, float partialTick, double camX, double camY, double camZ,
                        float leftX, float leftY, float leftZ, float upX, float upY, float upZ) {
-        this.setColor(colorAt(this.lifeFraction(partialTick), this.palette));
+        this.setColor(this.palette.colorAt(this.lifeFraction(partialTick)));
         super.render(quads, partialTick, camX, camY, camZ, leftX, leftY, leftZ, upX, upY, upZ);
 
         if (this.carriesLight && this.peakAlpha > 0F && PointLights.flameLightsOn())
@@ -200,36 +220,5 @@ public class FlameTongue extends SoftPuffParticle {
                 (float) (Mth.lerp(partialTick, this.yo, this.y) - camY),
                 (float) (Mth.lerp(partialTick, this.zo, this.z) - camZ),
                 this.rCol, this.gCol, this.bCol, LIGHT_STRENGTH * this.brightness(partialTick), this.lightRadius);
-    }
-
-    // Reused for the color as it is drawn: particles are drawn on the render thread only
-    private static final float[] COLOR = new float[3];
-
-    /**
-     * Its color at a point in its life, 0 to 1: from white-yellow through orange to red. The array is reused.
-     */
-    static float[] colorAt(float life) {
-        return colorAt(life, FIRE);
-    }
-
-    /**
-     * Its color at a point in its life, 0 to 1, burning through a palette's colors. The array is reused.
-     */
-    static float[] colorAt(float life, Palette palette) {
-        float[] from, to;
-        float t;
-        if (life < WARM_AT) {
-            from = palette.hot();
-            to = palette.warm();
-            t = life / WARM_AT;
-        } else {
-            from = palette.warm();
-            to = palette.cool();
-            t = (life - WARM_AT) / (1F - WARM_AT);
-        }
-        t = Mth.clamp(t, 0F, 1F);
-        for (int i = 0; i < 3; i++)
-            COLOR[i] = Mth.lerp(t, from[i], to[i]);
-        return COLOR;
     }
 }
