@@ -31,6 +31,30 @@ public class ShoreWaveHandlerTests {
     }
 
     @Test
+    void aChangingStormNeitherSkipsNorDoublesAWave() {
+        // The storm rising and falling across the waves: a column's waves stay between a storm's period and a calm one's
+        // apart, one at a time
+        for (int column = 0; column < 40; column++) {
+            final int delay = ShoreWaveHandler.pulseDelay(column * 7, -column * 3);
+            double clock = 0D;
+            long last = -1;
+            for (long tick = 0; tick < 4000; tick++) {
+                final float storm = (float) (0.5 + 0.5 * Math.sin(tick / 37D + column));
+                final double next = clock + ShoreWaveHandler.CALM_PULSE_TICKS / (double) ShoreWaveHandler.pulseTicks(storm);
+                if (ShoreWaveHandler.pulses(clock, next, delay)) {
+                    if (last >= 0) {
+                        final long gap = tick - last;
+                        assertTrue(gap >= ShoreWaveHandler.STORM_PULSE_TICKS - 1 && gap <= ShoreWaveHandler.CALM_PULSE_TICKS + 1,
+                                "a gap of " + gap + " ticks");
+                    }
+                    last = tick;
+                }
+                clock = next >= ShoreWaveHandler.CALM_PULSE_TICKS ? next - ShoreWaveHandler.CALM_PULSE_TICKS : next;
+            }
+        }
+    }
+
+    @Test
     void aPulseSweepsAlongTheCoast() {
         assertTrue(ShoreWaveHandler.pulseHere(0, 0, 0, 120));
         // Far enough along, it isn't there yet
