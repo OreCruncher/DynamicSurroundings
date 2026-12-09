@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.shader.Framebuffer;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -115,7 +116,12 @@ public final class PointLights {
         lastAdded = System.nanoTime();
     }
 
-    @SubscribeEvent
+    /**
+     * LOW: after everything that records lights as it draws at NORMAL (the wisps' and flames' puffs, MistPuffs), and
+     * before the ground fog (LOW too, but subscribed only on connecting, after this at startup), which hides what is in
+     * the mist, these lights' too
+     */
+    @SubscribeEvent(priority = EventPriority.LOW)
     public static void onRenderWorldLast(@Nonnull final RenderWorldLastEvent event) {
         final int n = LIGHTS.size();
         drawn = 0;

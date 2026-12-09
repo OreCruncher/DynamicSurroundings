@@ -113,6 +113,11 @@ public class LightningHandler extends EffectHandlerBase {
     public LightningHandler() {
         super("Lightning");
         instance = this;
+    }
+
+    @Override
+    public void onConnect() {
+        // Every handler is made by now, whatever order EffectManager makes them in
         final CloudHandler clouds = CloudHandler.instance();
         if (clouds != null)
             clouds.setLightSource(this::lightClouds);

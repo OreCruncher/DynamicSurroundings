@@ -105,7 +105,6 @@ public class EffectManager {
 		register(new FxHandler());
 		register(new BoatRingHandler());
 		register(new ShoreWaveHandler());
-		// Before the lightning, which lights the clouds from inside
 		register(new CloudHandler());
 		register(new RainbowHandler());
 		// After the clouds, whose coverage it reads
