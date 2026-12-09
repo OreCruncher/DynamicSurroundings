@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/block/RayWalk.java @ a5871807c2
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/block/RayWalk.java @ a5871807c2
+
 // 26.x not taken: afda7be0c7 skipping air sections is for 26.x's sound traces; RayWalk here follows a few blocks at most (landings, streaks)
 
 package org.orecruncher.dsurround.lib.block;
@@ -97,6 +98,9 @@ public final class RayWalk {
     static AxisAlignedBB shapeOf(@Nonnull final IBlockAccess blocks, @Nonnull final BlockPos pos) {
         final IBlockState state = blocks.getBlockState(pos);
         if (state.getMaterial().isLiquid()) {
+            // Vanilla's water as it is drawn: full under more of it (a waterfall's column), as 26.x's fluid shape is
+            if (state.getBlock() instanceof BlockLiquid)
+                return new AxisAlignedBB(0D, 0D, 0D, 1D, BlockLiquid.getBlockLiquidHeight(state, blocks, pos), 1D);
             final int level = state.getPropertyKeys().contains(BlockLiquid.LEVEL) ? state.getValue(BlockLiquid.LEVEL)
                     : 0;
             return new AxisAlignedBB(0D, 0D, 0D, 1D, 1D - BlockLiquid.getLiquidHeightPercent(level), 1D);
