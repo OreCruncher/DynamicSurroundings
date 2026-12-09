@@ -181,5 +181,5 @@ public final class Shelter {
         public boolean isRoof(final BlockPos pos, final IBlockState state) {
             return Shelter.isRoof(this.world, pos, state);
         }
-        }
     }
+}

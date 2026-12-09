@@ -34,7 +34,7 @@ public final class AuroraNight {
         Activity(final float surgeGain, final float speedBoost) {
             this.surgeGain = surgeGain;
             this.speedBoost = speedBoost;
-    }
+        }
 
         boolean breaksUp() {
             return this != QUIET;

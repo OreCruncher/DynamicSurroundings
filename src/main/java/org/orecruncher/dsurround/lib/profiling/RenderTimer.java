@@ -193,7 +193,7 @@ public final class RenderTimer {
                         this.queries = new int[FRAMES * 2];
                         for (int i = 0; i < this.queries.length; i++)
                             this.queries[i] = GL15.glGenQueries();
-            }
+                    }
                 } catch (final RuntimeException e) {
                     ok = false;
                 }

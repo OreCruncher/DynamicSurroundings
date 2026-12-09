@@ -154,5 +154,5 @@ public class RecordingTests {
         now[0] = 2_600_000_000L;
         timer.update(3_000_000);
         assertEquals(3D, timer.getPeakMSecs(), 1e-9);
-        }
     }
+}

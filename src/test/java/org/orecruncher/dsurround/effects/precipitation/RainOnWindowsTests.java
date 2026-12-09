@@ -238,7 +238,7 @@ public class RainOnWindowsTests {
         // A pane under a glass block: its glass is in the middle of its block, behind the edge the drop runs off
         final World world = new World().set(0, 70, 0, GLASS).set(0, 69, 0, PANE);
         assertTrue(RainOnWindows.dripsOff(world, new Vec3d(0, 70.5, 0.5), EnumFacing.WEST, 70));
-        }
+    }
 
     @Test
     public void underAPaneItDripsWhereThePaneIs() {

@@ -40,5 +40,5 @@ public class WindSoundsTests {
         // Once on, it stays on until the wind drops further
         assertTrue(WindSounds.isStormWind(60F, true));
         assertFalse(WindSounds.isStormWind(54F, true));
-        }
     }
+}

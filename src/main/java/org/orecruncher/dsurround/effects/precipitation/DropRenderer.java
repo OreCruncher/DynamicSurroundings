@@ -107,11 +107,11 @@ public final class DropRenderer {
             b.put(i + 5, color);
             b.put(i + 6, light);
             this.at = i + VERTEX_INTS;
-    }
+        }
 
-    /**
+        /**
          * Draws the quads with what is bound and set
-     */
+         */
         public void draw() {
             if (this.at == 0)
                 return;
@@ -135,12 +135,12 @@ public final class DropRenderer {
         final int b = (int) (blue * 255F) & 0xFF;
         final int a = (int) (Mth.clamp(alpha, 0F, 1F) * 255F) & 0xFF;
         return LITTLE_ENDIAN ? a << 24 | b << 16 | g << 8 | r : r << 24 | g << 16 | b << 8 | a;
-        }
+    }
 
-        /**
+    /**
      * Packed light as the vertex format holds it: block light's short, then sky light's (as BufferBuilder.lightmap
      * writes them), which on a little-endian machine is the packed light as it is
-         */
+     */
     static int light(final int packed) {
         return LITTLE_ENDIAN ? packed : (packed & 0xFFFF) << 16 | packed >>> 16;
     }
@@ -445,7 +445,7 @@ public final class DropRenderer {
      */
     static float thinned(final float thinning, final float distance, final float radius) {
         return Mth.clamp((shareDrawn(distance, radius) - thinning) / THIN_FADE + 1F, 0F, 1F);
-        }
+    }
 
     /**
      * A rain streak's length, for a drop of the given size, 0 to 1

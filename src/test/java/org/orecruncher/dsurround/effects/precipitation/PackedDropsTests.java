@@ -111,7 +111,7 @@ public class PackedDropsTests {
                     assertEquals(1F, a * a + b * b + c * c, 1e-3F, "the way it falls, a unit vector");
                     assertTrue(b < 0F, "falling");
                 break;
-                }
+            }
             case PrecipitationField.SNOW:
                     assertEquals(PrecipitationField.snowSize(d, i), r[at + PackedDrops.SIZE]);
                     assertEquals(d.spinCos[i], r[at + PackedDrops.A]);

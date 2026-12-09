@@ -84,20 +84,20 @@ public class LandingsTests {
         World set(final int x, final int y, final int z, @Nonnull final IBlockState state) {
             this.blocks.put(new BlockPos(x, y, z), state);
             return this;
-    }
+        }
 
         @Override
         @Nonnull
         public IBlockState getBlockState(@Nonnull final BlockPos pos) {
             final IBlockState state = this.blocks.get(pos.toImmutable());
             return state == null ? Blocks.AIR.getDefaultState() : state;
-    }
+        }
 
         @Override
         @Nullable
         public TileEntity getTileEntity(@Nonnull final BlockPos pos) {
             return null;
-    }
+        }
 
         @Override
         public int getCombinedLight(@Nonnull final BlockPos pos, final int lightValue) {
@@ -130,8 +130,8 @@ public class LandingsTests {
         public boolean isSideSolid(@Nonnull final BlockPos pos, @Nonnull final EnumFacing side,
                 final boolean _default) {
             return getBlockState(pos).isSideSolid(this, pos, side);
+        }
     }
-}
 
     @Test
     public void aFleckLiesOnTheFaceThatWasHit() {

@@ -231,7 +231,7 @@ public final class FrostFaces {
                 if (cut1 <= span[0] || cut0 >= span[1]) {
                     left.add(span);
                     continue;
-        }
+                }
                 if (cut0 > span[0])
                     left.add(new double[] { span[0], cut0 });
                 if (cut1 < span[1])

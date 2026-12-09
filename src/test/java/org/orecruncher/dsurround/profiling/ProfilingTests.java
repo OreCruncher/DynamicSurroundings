@@ -110,7 +110,7 @@ public class ProfilingTests {
                     handlers.add(event.getString("handler"));
                 else if (event.getEventType().getName().equals("dsurround.Frames"))
                     frames += event.getInt("frames");
-        }
+            }
         }
         assertEquals(2, handlers.size());
         assertEquals(5, frames);
@@ -155,5 +155,5 @@ public class ProfilingTests {
         // 1 ms a tick, 20 ticks a second over 40 frames: half a millisecond a frame
         summary.timer("Rain Splashes", 0, 1, true);
         assertTrue(summary.text("general").contains("Rain Splashes 0.00/0.50"), summary.text("general"));
-        }
     }
+}

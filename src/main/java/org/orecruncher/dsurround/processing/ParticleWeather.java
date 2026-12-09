@@ -404,7 +404,7 @@ public final class ParticleWeather {
             if (this.snow.count() > 0) {
                 mc.getTextureManager().bindTexture(Snowflakes.TEXTURE);
                 this.snow.draw();
-        }
+            }
         }
         // The flecks, cut from the snow texture as the falling flakes are (plain without one)
         if (this.fleckQuads.count() > 0) {
@@ -415,8 +415,8 @@ public final class ParticleWeather {
             } else {
                 mc.getTextureManager().bindTexture(Snowflakes.TEXTURE);
                 this.fleckQuads.draw();
+            }
         }
-    }
 
         GlStateManager.depthMask(true);
         GlStateManager.enableCull();

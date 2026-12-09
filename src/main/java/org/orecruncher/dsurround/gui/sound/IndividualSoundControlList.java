@@ -49,10 +49,10 @@ public class IndividualSoundControlList extends GuiListExtended implements AutoC
         private final int count;
 
         /**
-     * @param namespace its namespace
-     * @param name      its name, or its namespace when it has none
-     * @param count     how many sounds it has
-     */
+         * @param namespace its namespace
+         * @param name      its name, or its namespace when it has none
+         * @param count     how many sounds it has
+         */
         public ModChoice(String namespace, String name, int count) {
             this.namespace = namespace;
             this.name = name;

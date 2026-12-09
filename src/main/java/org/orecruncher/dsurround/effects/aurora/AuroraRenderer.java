@@ -120,7 +120,7 @@ public final class AuroraRenderer {
                 shader.set("AuroraTime", time);
                 shader.set("Alpha", strength);
                 shader.set("NoiseSampler", 0);
-        });
+            });
             try {
                 final AuroraCoverage coverage = AuroraSamples.isRecording() ? COVERAGE : null;
                 if (coverage != null)
@@ -133,7 +133,7 @@ public final class AuroraRenderer {
                 }
             } finally {
                 program.unUse();
-    }
+            }
         } catch (final Throwable t) {
             SAFE.failed(t);
         } finally {

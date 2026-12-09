@@ -54,7 +54,7 @@ public interface IColumnSource {
      */
     default int dustColor(final int x, final int y, final int z) {
         return NOT_A_DUST_SOURCE;
-}
+    }
 
     /**
      * The color of the dust where none of the ground around gives it one, as 0xRRGGBB

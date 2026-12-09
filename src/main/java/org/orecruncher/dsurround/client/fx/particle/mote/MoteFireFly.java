@@ -126,7 +126,7 @@ public class MoteFireFly extends MoteMotionBase {
      */
     public float glow(final float partialTicks) {
         return this.flash.brightness(this.age + partialTicks);
-        }
+    }
 
     /**
      * Draws the firefly itself, with the firefly texture bound: the lit part of it, at newer Minecraft's size. Its
@@ -199,5 +199,5 @@ public class MoteFireFly extends MoteMotionBase {
         ParticleQuad.vertex(2, x + rx + rxy, y + rz, z + ryz + rxz, u1, v1, color, light);
         ParticleQuad.vertex(3, x + rx - rxy, y - rz, z + ryz - rxz, u1, v2, color, light);
         ParticleQuad.draw(buffer);
-        }
     }
+}

@@ -324,7 +324,7 @@ public final class FlightRecording {
     private static void register(@Nonnull final List<Source> sources) {
         for (final Source source : sources)
             FlightRecorder.register(source.type);
-        }
+    }
 
     private static void enable(@Nonnull final Recording recording, @Nonnull final List<Source> sources) {
         for (final Source source : sources) {
@@ -338,5 +338,5 @@ public final class FlightRecording {
     private static void stop(@Nonnull final List<Source> sources) {
         for (var source : sources)
             source.stop.run();
-        }
     }
+}

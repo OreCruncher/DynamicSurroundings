@@ -37,7 +37,7 @@ public final class RenderTimers {
     public static RenderTimer add(@Nonnull final RenderTimer timer) {
         ALL.add(timer);
         return timer;
-}
+    }
 
     @Nonnull
     public static List<RenderTimer> all() {

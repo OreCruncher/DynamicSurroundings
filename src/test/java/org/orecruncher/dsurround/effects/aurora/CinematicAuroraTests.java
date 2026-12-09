@@ -68,7 +68,7 @@ public class CinematicAuroraTests {
                         final float[] moved = CinematicAurora.twist(px, pz, 0F, 0F, curl.radius, twist, ax, az);
                         final double distance = Math.hypot(moved[0] - px, moved[1] - pz);
                         assertTrue(distance <= reach + 1e-3, distance + " past " + reach);
-        }
+                    }
             }
         }
     }
@@ -102,7 +102,7 @@ public class CinematicAuroraTests {
                 quiet = n;
             else if (n.activity == AuroraNight.Activity.STORM)
                 busy = n;
-            }
+        }
         assertTrue(busy != null && quiet != null);
         // Quiet: no breakup all night, only gathering strength
         assertEquals(0F, quiet.at(0.5F).surge);

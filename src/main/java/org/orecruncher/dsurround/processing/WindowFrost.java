@@ -152,7 +152,7 @@ public final class WindowFrost {
         if (!drawnThisFrame)
             draw();
         drawnThisFrame = false;
-        }
+    }
 
     private static void draw() {
         drawn = 0;

@@ -150,14 +150,14 @@ public final class GpuDrops {
         OpenGlHelper.glBufferData(OpenGlHelper.GL_ARRAY_BUFFER, this.bytes, GL15.GL_STREAM_DRAW);
         OpenGlHelper.glBindBuffer(OpenGlHelper.GL_ARRAY_BUFFER, 0);
         this.bytes.clear();
-        }
+    }
 
-        /**
+    /**
      * Draws the drops last uploaded, with the snow texture bound to the first texture unit and the lightmap to the
      * second, and the blend set
-         *
+     *
      * @return false if it failed, and is off from now on
-         */
+     */
     public boolean draw(final double cameraX, final double cameraY, final double cameraZ, final float partialTick,
             @Nonnull final DropRenderer.View view, final float radius, @Nonnull final RainColor color) {
         if (this.vertices == 0)
@@ -210,7 +210,7 @@ public final class GpuDrops {
                 if (location >= 0)
                     GL20.glDisableVertexAttribArray(location);
         OpenGlHelper.glBindBuffer(OpenGlHelper.GL_ARRAY_BUFFER, 0);
-            }
+    }
 
     private void locate(final int program) {
         this.attributes = new int[ATTRIBUTES.length];
@@ -225,6 +225,6 @@ public final class GpuDrops {
         this.fog = ARBShaderObjects.glGetUniformLocationARB(program, "Fog");
         this.sampler = ARBShaderObjects.glGetUniformLocationARB(program, "Sampler0");
         this.lightmap = ARBShaderObjects.glGetUniformLocationARB(program, "Lightmap");
-        }
-
     }
+
+}

@@ -170,13 +170,13 @@ public final class SoundFilter {
         private final @Nullable VolumeCategory volumeCategory;
 
         /**
-     * @param config         the settings the row edits
-     * @param defaults       what the mod ships for the sound
-     * @param modName        its mod's (or resource pack's) name, or its namespace
-     * @param searchText     its ID, mod name, title and subtitle, in lower case, for the search's words
-     * @param source         the game's category it plays in
-     * @param volumeCategory the mod's category volume it is in, or null
-     */
+         * @param config         the settings the row edits
+         * @param defaults       what the mod ships for the sound
+         * @param modName        its mod's (or resource pack's) name, or its namespace
+         * @param searchText     its ID, mod name, title and subtitle, in lower case, for the search's words
+         * @param source         the game's category it plays in
+         * @param volumeCategory the mod's category volume it is in, or null
+         */
         public Row(IndividualSoundConfigEntry config, SoundConfigDefaults.Policy defaults, String modName,
                    String searchText, SoundCategory source, @Nullable VolumeCategory volumeCategory) {
             this.config = config;

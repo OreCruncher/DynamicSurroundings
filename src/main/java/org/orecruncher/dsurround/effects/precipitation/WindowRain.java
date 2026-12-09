@@ -248,7 +248,7 @@ public final class WindowRain {
                 corner(buffer, face, x, y, z, width, half, trailColor, light);
                 corner(buffer, face, x, y, z, width, half + trail, clear, light);
                 corner(buffer, face, x, y, z, -width, half + trail, clear, light);
-        }
+            }
         }
     }
 

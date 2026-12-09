@@ -59,7 +59,7 @@ public final class PointLightList {
         this.lights[i + 6] = strength;
         this.lights[i + 7] = radius;
             this.count++;
-        }
+    }
 
     public int size() {
         return this.count;

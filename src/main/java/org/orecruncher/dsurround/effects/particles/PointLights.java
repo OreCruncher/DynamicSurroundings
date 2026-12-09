@@ -132,8 +132,8 @@ public final class PointLights {
                 draw(event);
         } finally {
             LIGHTS.clear();
+        }
     }
-}
 
     private static void draw(RenderWorldLastEvent frame) {
         final ShaderProgram program = Shaders.POINT_LIGHT;

@@ -41,7 +41,7 @@ final class ProfileSources {
     static final String NAMESPACE = "dsurround.";
 
     private ProfileSources() {
-        }
+    }
 
     @Nonnull
     static List<Source> sources() {
@@ -201,4 +201,4 @@ final class ProfileSources {
             this.share = 0;
         }
     }
-    }
+}

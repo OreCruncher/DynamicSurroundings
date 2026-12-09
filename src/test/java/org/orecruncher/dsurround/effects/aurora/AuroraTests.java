@@ -58,7 +58,7 @@ public class AuroraTests {
                         assertTrue(reach < Aurora.MAX_REACH, "reach " + reach + " on night " + night);
                         // Always above the viewer, toward the north (-Z), as auroras lie toward the pole
                         assertTrue(bottom[1] > 0.5F && top[1] > bottom[1]);
-            }
+                    }
         }
     }
 
@@ -75,5 +75,5 @@ public class AuroraTests {
     public void thePalettesAreTheOriginalsDistinct() {
         assertEquals(AuroraPalette.PALETTES.size(), new HashSet<>(AuroraPalette.PALETTES).size());
         assertTrue(AuroraPalette.PALETTES.size() >= 18, AuroraPalette.PALETTES.size() + " palettes");
-        }
     }
+}
