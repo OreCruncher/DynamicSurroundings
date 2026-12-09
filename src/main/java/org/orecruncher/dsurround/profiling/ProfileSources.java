@@ -8,6 +8,7 @@
 // 26.x not taken: b9a6b6aead enhanced sound processing isn't in this line
 // 26.x not taken: 5205b1f63e the JFR warm-up is ProfileSources.warmUp here; the drops' copy an array at a time is PrecipitationField's
 // 26.x not taken: 2e383ee09e 26.x's platform API; the environment is read from 1.12.2's
+// 26.x not taken: 2c52567582 the realistic aurora isn't in this line; the empty Runnable is FlightRecording.Source.NOTHING
 // 26.x not taken: 1aab600b5e 26.x's platform API; the environment is read from 1.12.2's
 
 package org.orecruncher.dsurround.profiling;

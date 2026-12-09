@@ -3,6 +3,7 @@
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/gui/sound/ModPickerScreen.java @ d3c3c351
 // 26.x not taken: b96e815a99 newer Minecraft's widgets; the screen is on 1.12.2's
+// 26.x not taken: d3c3c35165 the callback for a picker left another way: the sound screen stops its preview as the picker replaces it, so nothing is held
 
 package org.orecruncher.dsurround.gui.sound;
 
