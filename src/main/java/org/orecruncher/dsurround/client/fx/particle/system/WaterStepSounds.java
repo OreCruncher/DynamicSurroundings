@@ -28,8 +28,6 @@ package org.orecruncher.dsurround.client.fx.particle.system;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import java.util.function.ToDoubleFunction;
 
 import javax.annotation.Nonnull;
@@ -39,8 +37,6 @@ import org.orecruncher.dsurround.client.sound.PositionedEmitter;
 import org.orecruncher.dsurround.client.sound.Sounds;
 import org.orecruncher.dsurround.lib.random.Randomizer;
 
-import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.math.Vec3d;
 import net.minecraftforge.fml.relauncher.Side;
@@ -60,9 +56,7 @@ public final class WaterStepSounds {
 	static final double SOUND_RANGE_SQ = 16 * 16;
 	static final int SOUND_CHECK_INTERVAL = 10;
 
-	private static final Set<ParticleWaterStep> STEPS = new ReferenceOpenHashSet<>();
-	private static final Map<ParticleWaterStep, PositionedEmitter> SOUNDS = new Reference2ObjectOpenHashMap<>();
-	private static int ticks;
+	private static final LoopedEmitters<ParticleWaterStep> SOUNDS = new LoopedEmitters<>(SOUND_CHECK_INTERVAL);
 
 	private WaterStepSounds() {
 	}
@@ -92,23 +86,18 @@ public final class WaterStepSounds {
 	}
 
 	static void track(@Nonnull final ParticleWaterStep step) {
-		STEPS.add(step);
+		SOUNDS.track(step);
 	}
 
 	static void untrack(@Nonnull final ParticleWaterStep step) {
-		STEPS.remove(step);
-		final PositionedEmitter emitter = SOUNDS.remove(step);
-		if (emitter != null)
-			emitter.stop();
+		SOUNDS.untrack(step);
 	}
 
 	/**
 	 * Stops every step sound and forgets the steps (disconnecting)
 	 */
 	public static void clear() {
-		SOUNDS.values().forEach(PositionedEmitter::stop);
 		SOUNDS.clear();
-		STEPS.clear();
 	}
 
 	/**
@@ -116,38 +105,25 @@ public final class WaterStepSounds {
 	 * starting and stopping sounds to match
 	 */
 	public static void update(@Nonnull final EntityPlayer player) {
-		if (STEPS.isEmpty() && SOUNDS.isEmpty())
-			return;
-		if (++ticks % SOUND_CHECK_INTERVAL == 0)
-			choose(player.getPositionEyes(1F));
-		SOUNDS.values().forEach(PositionedEmitter::update);
+		SOUNDS.update(player, WaterStepSounds::choose);
 	}
 
 	private static void choose(@Nonnull final Vec3d listener) {
 		final List<ParticleWaterStep> heard = heard(ModOptions.waterfallOptions.waterfallCutoff)
-				? chooseNearest(STEPS, s -> s.distanceSq(listener), SOUND_CAP, SOUND_RANGE_SQ)
+				? chooseNearest(SOUNDS.sources(), s -> s.distanceSq(listener), SOUND_CAP, SOUND_RANGE_SQ)
 				: new ArrayList<>();
-		final Set<ParticleWaterStep> keep = new ReferenceOpenHashSet<>(heard);
-		SOUNDS.entrySet().removeIf(e -> {
-			if (keep.contains(e.getKey()))
-				return false;
-			e.getValue().stop();
-			return true;
+		SOUNDS.play(heard, step -> {
+			final PositionedEmitter emitter = new PositionedEmitter(Sounds.WATERFALL1, step.getLocation());
+			emitter.setPitch(Randomizer.current().nextFloat(0.8F, 1.2F));
+			return emitter;
 		});
-		for (final ParticleWaterStep step : heard) {
-			if (!SOUNDS.containsKey(step)) {
-				final PositionedEmitter emitter = new PositionedEmitter(Sounds.WATERFALL1, step.getLocation());
-				emitter.setPitch(Randomizer.current().nextFloat(0.8F, 1.2F));
-				SOUNDS.put(step, emitter);
-			}
-		}
 	}
 
 	/**
 	 * Whether the step's loop is one of those playing, for the diagnostics overlay's EFFECTS page
 	 */
 	public static boolean isPlaying(@Nonnull final ParticleWaterStep step) {
-		return SOUNDS.containsKey(step);
+		return SOUNDS.isPlaying(step);
 	}
 
 	/**
@@ -155,6 +131,6 @@ public final class WaterStepSounds {
 	 */
 	@Nonnull
 	public static String diagnostic() {
-		return String.format("Water steps: %d, sounds %d", STEPS.size(), SOUNDS.size());
+		return String.format("Water steps: %d, sounds %d", SOUNDS.tracked(), SOUNDS.playingCount());
 	}
 }

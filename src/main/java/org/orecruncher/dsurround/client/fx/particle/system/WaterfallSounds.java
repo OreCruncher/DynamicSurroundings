@@ -31,7 +31,6 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.ToDoubleFunction;
 import java.util.function.ToIntFunction;
 
@@ -45,7 +44,6 @@ import org.orecruncher.dsurround.client.sound.Sounds;
 import org.orecruncher.lib.random.XorShiftRandom;
 
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.Sound;
 import net.minecraft.client.audio.SoundEventAccessor;
@@ -75,12 +73,10 @@ public final class WaterfallSounds {
 	// A loop plays a little beyond where it can be heard, so it is there as the player comes nearer
 	static final double SOUND_RANGE_MARGIN = 4D;
 
-	private static final Set<ParticleWaterSplash> WATERFALLS = new ReferenceOpenHashSet<>();
-	private static final Map<ParticleWaterSplash, PositionedEmitter> SOUNDS = new Reference2ObjectOpenHashMap<>();
+	private static final LoopedEmitters<ParticleWaterSplash> SOUNDS = new LoopedEmitters<>(SOUND_CHECK_INTERVAL);
 	// Each tier's squared play range, from its volume in sounds.json
 	private static final Map<SoundEffect, Double> RANGE_SQ = new Reference2ObjectOpenHashMap<>();
 	private static final XorShiftRandom RANDOM = new XorShiftRandom();
-	private static int ticks;
 
 	private WaterfallSounds() {
 	}
@@ -174,37 +170,28 @@ public final class WaterfallSounds {
 	 * A splash that is alive (idempotent)
 	 */
 	static void track(@Nonnull final ParticleWaterSplash waterfall) {
-		WATERFALLS.add(waterfall);
+		SOUNDS.track(waterfall);
 	}
 
 	/**
 	 * A splash that has gone: its sound stops
 	 */
 	static void untrack(@Nonnull final ParticleWaterSplash waterfall) {
-		WATERFALLS.remove(waterfall);
-		stop(waterfall);
+		SOUNDS.untrack(waterfall);
 	}
 
 	/**
 	 * A splash whose drop changed: its sound stops, and the next check starts the one for the new strength
 	 */
 	static void restart(@Nonnull final ParticleWaterSplash waterfall) {
-		stop(waterfall);
-	}
-
-	private static void stop(@Nonnull final ParticleWaterSplash waterfall) {
-		final PositionedEmitter emitter = SOUNDS.remove(waterfall);
-		if (emitter != null)
-			emitter.stop();
+		SOUNDS.stop(waterfall);
 	}
 
 	/**
 	 * Stops every waterfall sound and forgets the splashes (disconnecting)
 	 */
 	public static void clear() {
-		SOUNDS.values().forEach(PositionedEmitter::stop);
 		SOUNDS.clear();
-		WATERFALLS.clear();
 		// Resource packs may differ next time
 		RANGE_SQ.clear();
 	}
@@ -214,39 +201,24 @@ public final class WaterfallSounds {
 	 * to match
 	 */
 	public static void update(@Nonnull final EntityPlayer player) {
-		if (WATERFALLS.isEmpty() && SOUNDS.isEmpty())
-			return;
-		if (++ticks % SOUND_CHECK_INTERVAL == 0)
-			choose(player.getPositionEyes(1F));
-		SOUNDS.values().forEach(PositionedEmitter::update);
+		SOUNDS.update(player, WaterfallSounds::choose);
 	}
 
 	private static void choose(@Nonnull final Vec3d listener) {
-		final List<ParticleWaterSplash> heard = chooseHeard(WATERFALLS, ParticleWaterSplash::getStrength,
-				w -> w.distanceSq(listener), SOUND_INSTANCE_CAP, w -> rangeSq(w.getStrength()),
-				ModOptions.waterfallOptions.waterfallCutoff);
-		final Set<ParticleWaterSplash> keep = new ReferenceOpenHashSet<>(heard);
-		SOUNDS.entrySet().removeIf(e -> {
-			if (keep.contains(e.getKey()))
-				return false;
-			e.getValue().stop();
-			return true;
-		});
-		for (final ParticleWaterSplash w : heard) {
-			if (!SOUNDS.containsKey(w)) {
-				final PositionedEmitter emitter = new PositionedEmitter(soundFor(w.getStrength()),
-						new BlockPos(w.getPosX(), w.getPosY(), w.getPosZ()));
-				emitter.setPitch(1F + 0.2F * (RANDOM.nextFloat() - RANDOM.nextFloat()));
-				SOUNDS.put(w, emitter);
-			}
-		}
+		SOUNDS.play(chooseHeard(SOUNDS.sources(), ParticleWaterSplash::getStrength, w -> w.distanceSq(listener),
+				SOUND_INSTANCE_CAP, w -> rangeSq(w.getStrength()), ModOptions.waterfallOptions.waterfallCutoff), w -> {
+					final PositionedEmitter emitter = new PositionedEmitter(soundFor(w.getStrength()),
+							new BlockPos(w.getPosX(), w.getPosY(), w.getPosZ()));
+					emitter.setPitch(1F + 0.2F * (RANDOM.nextFloat() - RANDOM.nextFloat()));
+					return emitter;
+				});
 	}
 
 	/**
 	 * Whether the waterfall's loop is one of those playing, for the diagnostics overlay's EFFECTS page
 	 */
 	public static boolean isPlaying(@Nonnull final ParticleWaterSplash waterfall) {
-		return SOUNDS.containsKey(waterfall);
+		return SOUNDS.isPlaying(waterfall);
 	}
 
 	/**
@@ -254,6 +226,6 @@ public final class WaterfallSounds {
 	 */
 	@Nonnull
 	public static String diagnostic() {
-		return String.format("Waterfalls: %d, sounds %d", WATERFALLS.size(), SOUNDS.size());
+		return String.format("Waterfalls: %d, sounds %d", SOUNDS.tracked(), SOUNDS.playingCount());
 	}
 }
