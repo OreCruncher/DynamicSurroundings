@@ -108,23 +108,27 @@ final class PackedDrops {
         r[at + LIFETIME] = d.lifetime[i];
         r[at + THINNING] = d.thinning[i];
         r[at + PICK] = PrecipitationField.pick(d, i);
-        if (kind == PrecipitationField.RAIN) {
+        switch (kind) {
+            case PrecipitationField.RAIN -> {
                 r[at + SIZE] = PrecipitationField.rainSize(d, i);
                 float vx = d.windX[i], vy = -d.speed[i], vz = d.windZ[i];
-            final float inverse = (float) (1D / Math.sqrt(vx * vx + vy * vy + vz * vz));
+                float inverse = Mth.invSqrt(vx * vx + vy * vy + vz * vz);
                 r[at + A] = vx * inverse;
                 r[at + B] = vy * inverse;
                 r[at + C] = vz * inverse;
-        } else if (kind == PrecipitationField.SNOW) {
+            }
+            case PrecipitationField.SNOW -> {
                 r[at + SIZE] = PrecipitationField.snowSize(d, i);
                 r[at + A] = d.spinCos[i];
                 r[at + B] = d.spinSin[i];
                 r[at + C] = 0F;
-        } else {
+            }
+            default -> {
                 r[at + SIZE] = PrecipitationField.dustSize(d, i);
                 r[at + A] = d.spinCos[i];
                 r[at + B] = d.spinSin[i];
                 r[at + C] = whole(d.color[i]);
+            }
         }
         return at + STRIDE;
     }

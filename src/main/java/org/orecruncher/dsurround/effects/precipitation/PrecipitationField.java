@@ -496,8 +496,11 @@ public final class PrecipitationField {
         int j = 0;
         while (j < to.count) {
             // Eased toward the wind where the drop is, so a passing gust shows as a ripple through the drops
-            final float response = to.kind[j] == SNOW ? SNOW_WIND_RESPONSE
-                    : to.kind[j] == DUST ? DUST_WIND_RESPONSE : RAIN_WIND_RESPONSE;
+            float response = switch (to.kind[j]) {
+                case SNOW -> SNOW_WIND_RESPONSE;
+                case DUST -> DUST_WIND_RESPONSE;
+                default -> RAIN_WIND_RESPONSE;
+            };
             if (to.covered[j] > 0) {
                 // Out of the wind: it slows to a drift
                 to.windX[j] *= COVER_DRAG;
@@ -741,18 +744,22 @@ public final class PrecipitationField {
             d.x[i] = d.prevX[i] = px;
             d.y[i] = d.prevY[i] = (float) py;
             d.z[i] = d.prevZ[i] = pz;
-            if (what == PrecipitationKind.SNOW) {
+            switch (what) {
+                case SNOW -> {
                     d.kind[i] = SNOW;
                     d.speed[i] = SNOW_SPEED_MIN + random.nextFloat() * SNOW_SPEED_RANGE;
-            } else if (what == PrecipitationKind.DUST) {
+                }
+                case DUST -> {
                     d.kind[i] = DUST;
                     d.speed[i] = 0F;
                     d.lifetime[i] = DUST_MIN_LIFETIME + random.nextInt(DUST_LIFETIME_RANGE);
                     d.color[i] = this.columns.dustColorAt(column);
                     d.dustCount++;
-            } else {
+                }
+                default -> {
                     d.kind[i] = RAIN;
                     d.speed[i] = RAIN_SPEED_MIN + rainDropSize(rainLevel, random) * RAIN_SPEED_RANGE;
+                }
             }
             // Already moving with the wind, rather than starting from still and visibly catching up
             d.drift[i] = MIN_DRIFT + random.nextFloat() * DRIFT_RANGE;
@@ -808,7 +815,11 @@ public final class PrecipitationField {
      * How long a drop of this kind lasts under cover, in ticks
      */
     static int coverTicks(byte kind) {
-        return kind == SNOW ? SNOW_COVER_TICKS : kind == DUST ? DUST_COVER_TICKS : RAIN_COVER_TICKS;
+        return switch (kind) {
+            case SNOW -> SNOW_COVER_TICKS;
+            case DUST -> DUST_COVER_TICKS;
+            default -> RAIN_COVER_TICKS;
+        };
     }
 
     /**
@@ -882,13 +893,11 @@ public final class PrecipitationField {
      */
     static float fade(byte kind, float ticksOld, float lifetime, float covered, float partialTick) {
         var age = ticksOld + partialTick;
-        float fade;
-        if (kind == SNOW)
-            fade = Math.min(1F, age / SNOW_FADE_IN);
-        else if (kind == DUST)
-            fade = Mth.clamp(Math.min(age, lifetime - age) / DUST_FADE, 0F, 1F);
-        else
-            fade = Math.min(1F, age / RAIN_FADE_IN);
+        float fade = switch (kind) {
+            case SNOW -> Math.min(1F, age / SNOW_FADE_IN);
+            case DUST -> Mth.clamp(Math.min(age, lifetime - age) / DUST_FADE, 0F, 1F);
+            default -> Math.min(1F, age / RAIN_FADE_IN);
+        };
         // Under cover it fades out as it drifts in
         if (covered > 0F)
             fade *= coverFade(covered - 1 + partialTick, coverTicks(kind));

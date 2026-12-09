@@ -50,9 +50,10 @@ public final class WindSounds {
      */
     public static float loopScale(float speed, float exposure) {
         var share = Math.max(speed, 0F) / Wind.speedOfPercent(100);
-        final float scale = share <= 1F ? CALM_FLOOR + (1F - CALM_FLOOR) * share
+        var scale = share <= 1F
+                ? Mth.lerp(share, CALM_FLOOR, 1F)
                 : Math.min(1F + (share - 1F) * BEYOND_RATE, LOUDEST);
-        return scale * (SHELTERED + (1F - SHELTERED) * Mth.clamp(exposure, 0F, 1F));
+        return scale * Mth.lerp(Mth.clamp(exposure, 0F, 1F), SHELTERED, 1F);
     }
 
     /**

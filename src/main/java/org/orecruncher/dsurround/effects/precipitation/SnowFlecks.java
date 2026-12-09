@@ -171,6 +171,6 @@ public final class SnowFlecks {
      * How big a fleck is drawn, as a share of the flake it fell as, for how much of it is left
      */
     static float sizeFor(float remaining) {
-        return MELTED_SIZE + (1F - MELTED_SIZE) * remaining;
+        return Mth.lerp(remaining, MELTED_SIZE, 1F);
     }
 }

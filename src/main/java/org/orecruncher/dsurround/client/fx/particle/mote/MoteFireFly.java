@@ -141,15 +141,11 @@ public class MoteFireFly extends MoteMotionBase {
         if (body < MIN_VISIBLE)
             return;
         final int block = Math.max(this.blX16, (int) (glow * 240F));
-        final int color = ParticleQuad.color((int) (lerp(glow, BODY_RED, LIGHT_RED) * 255F),
-                (int) (lerp(glow, BODY_GREEN, LIGHT_GREEN) * 255F), (int) (lerp(glow, BODY_BLUE, LIGHT_BLUE) * 255F),
+        final int color = ParticleQuad.color((int) (Mth.lerp(glow, BODY_RED, LIGHT_RED) * 255F),
+                (int) (Mth.lerp(glow, BODY_GREEN, LIGHT_GREEN) * 255F), (int) (Mth.lerp(glow, BODY_BLUE, LIGHT_BLUE) * 255F),
                 (int) (body * 255F));
         quad(buffer, partialTicks, this.dotSize, this.dot.u0, this.dot.u1, this.dot.v0, this.dot.v1, color, block,
                 rotX, rotZ, rotYZ, rotXY, rotXZ);
-    }
-
-    private static float lerp(final float t, final float from, final float to) {
-        return from + (to - from) * t;
     }
 
     /**
