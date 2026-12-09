@@ -181,8 +181,8 @@ public class WispGlow extends SoftPuffParticle {
 
     @Override
     protected boolean lightsSurroundings() {
-        // Its light, and its halo, larger than its quad's size
-        return true;
+        // Its light, and its halo, larger than its quad's size; a mote adds no light, and is culled as any puff
+        return !this.mote;
     }
 
     @Override
