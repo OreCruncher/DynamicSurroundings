@@ -4,6 +4,7 @@
 package org.orecruncher.dsurround.lib.music;
 
 import net.minecraft.client.audio.MusicTicker;
+import net.minecraft.init.Bootstrap;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
 import net.minecraftforge.client.EnumHelperClient;
@@ -16,6 +17,11 @@ import static org.junit.jupiter.api.Assertions.*;
  * game's situations' music may replace the song playing (newer Minecraft's), and the key a song is named by.
  */
 public class MusicTests {
+
+    static {
+        // The game's music types name its sounds, which want the registries
+        Bootstrap.register();
+    }
 
     @Test
     void theWaitIsShortenedByThePercentage() {
