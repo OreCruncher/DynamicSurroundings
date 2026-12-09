@@ -126,11 +126,7 @@ public abstract class SoftPuffParticle {
         this.oRoll = this.roll;
         this.roll += this.rollSpeed;
         if (this.light != UNREAD && (this.age + this.lightPhase) % LIGHT_TICKS == 0)
-            this.light = this.readLight();
-    }
-
-    private int readLight() {
-        return this.lightAt();
+            this.light = this.lightAt();
     }
 
     /**
@@ -194,7 +190,7 @@ public abstract class SoftPuffParticle {
             fade = fade * fade * (3F - 2F * fade);
         this.alpha = this.peakAlpha * fade;
         if (this.light == UNREAD)
-            this.light = this.readLight();
+            this.light = this.lightAt();
 
         float size = this.getQuadSize(partialTick);
         float angle = Mth.lerp(partialTick, this.oRoll, this.roll);

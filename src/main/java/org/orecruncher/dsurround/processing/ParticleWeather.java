@@ -258,6 +258,8 @@ public final class ParticleWeather {
         // landings land. The drops run a tick behind the world, which nobody sees.
         if (this.field.finish(this.columns))
             this.uploadDue = true;
+        // 26.x tells the field here when dust storms are switched (weatherChanged): no column gives dust here, the
+        // sheets drawing it, so there is nothing the columns can't see changing
         final IRandomizer random = Randomizer.forThisThread();
         final int particles = Minecraft.getMinecraft().gameSettings.particleSetting;
         this.landings.land(world, this.field, this.flecks, this.dampSpots, SPLASHES, particles,

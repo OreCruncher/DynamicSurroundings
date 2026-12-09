@@ -53,6 +53,10 @@ public final class WorldColumns implements IColumnSource {
         return this.season.getPrecipitationHeight(this.pos.setPos(x, 0, z)).getY();
     }
 
+    /**
+     * Rain or snow, as the season says. Never dust: 1.12.2's dust storms are still drawn as sheets
+     * (StormRenderer's dustOnly), so the field's dust, 26.x's, is kept for when they come over but never falls.
+     */
     @Override
     @Nonnull
     public PrecipitationKind precipitation(final int x, final int y, final int z) {

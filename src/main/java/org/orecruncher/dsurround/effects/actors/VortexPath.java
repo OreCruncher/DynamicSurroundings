@@ -234,10 +234,6 @@ public final class VortexPath implements ActorPath {
         this.swayPhaseZ = random.nextFloat() * Mth.TWO_PI;
     }
 
-    public Shape shape() {
-        return this.shape;
-    }
-
     @Override
     public int lifetime() {
         return this.lifetime;

@@ -68,13 +68,6 @@ public final class BlockQuerySamples {
             this.units = units;
             this.nanos = nanos;
         }
-
-        /**
-         * A unit's time, in nanoseconds; 0 with none
-         */
-        double nanosPerUnit() {
-            return this.units == 0 ? 0 : (double) this.nanos / this.units;
-        }
     }
 
     /**

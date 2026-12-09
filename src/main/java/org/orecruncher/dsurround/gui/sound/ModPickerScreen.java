@@ -49,12 +49,9 @@ public class ModPickerScreen extends GuiScreen {
     private final int total;
     private final @Nullable String current;
     private final Consumer<String> onPick;
-    private final Runnable onLeft;
     private GuiTextField searchField;
     private @Nullable ChoiceList list;
     private String searchText = "";
-    // Set when going back to the parent, the one way of leaving that doesn't call onLeft
-    private boolean returning;
 
     /**
      * @param parent  the sound settings screen, returned to
@@ -62,16 +59,14 @@ public class ModPickerScreen extends GuiScreen {
      * @param total   how many sounds there are in all
      * @param current the namespace shown now, or null for all
      * @param onPick  told the namespace picked, or null for all
-     * @param onLeft  run if another screen replaces this one, so the parent is never returned to (a disconnect)
      */
     public ModPickerScreen(GuiScreen parent, List<IndividualSoundControlList.ModChoice> choices, int total, @Nullable String current,
-                           Consumer<String> onPick, Runnable onLeft) {
+                           Consumer<String> onPick) {
         this.parent = parent;
         this.choices = choices;
         this.total = total;
         this.current = current;
         this.onPick = onPick;
-        this.onLeft = onLeft;
     }
 
     /**
@@ -152,15 +147,12 @@ public class ModPickerScreen extends GuiScreen {
     }
 
     private void back() {
-        this.returning = true;
         this.mc.displayGuiScreen(this.parent);
     }
 
     @Override
     public void onGuiClosed() {
         Keyboard.enableRepeatEvents(false);
-        if (!this.returning)
-            this.onLeft.run();
     }
 
     private static String label(String name, int count, boolean selected) {

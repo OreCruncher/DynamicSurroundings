@@ -69,10 +69,6 @@ public class GroundFogHandler extends EffectHandlerBase {
     static final float EASE_PER_TICK = 0.02F;
     // Weaker than this, there is nothing to see
     static final float MIN_STRENGTH = 0.005F;
-    /**
-     * Where the noise the drift moves repeats, in blocks: the drift wraps there, so the wrap can't be seen
-     */
-    public static final float NOISE_WRAP = GroundFogVolume.NOISE_WRAP;
 
     @Nullable
     private static GroundFogHandler instance;
@@ -189,32 +185,6 @@ public class GroundFogHandler extends EffectHandlerBase {
     }
 
     /**
-     * The field of the columns around the camera, for the renderer
-     */
-    @Nonnull
-    public GroundFogField field() {
-        return this.field;
-    }
-
-    /**
-     * How strong the mist is, 0 to 1
-     */
-    public float strength() {
-        return this.strength;
-    }
-
-    /**
-     * How far the mist has drifted, in blocks, wrapped at {@link #NOISE_WRAP}
-     */
-    public float driftX() {
-        return this.driftX;
-    }
-
-    public float driftZ() {
-        return this.driftZ;
-    }
-
-    /**
      * Seconds of the mist's own clock, for its noise's slow churning, at a part of a tick
      */
     public float seconds(final float partialTick) {
@@ -278,7 +248,7 @@ public class GroundFogHandler extends EffectHandlerBase {
      * Keeps the drift to a float's precision, wrapping where the noise it moves repeats, so the wrap can't be seen
      */
     private static float wrap(final float drift) {
-        return drift % NOISE_WRAP;
+        return drift % GroundFogVolume.NOISE_WRAP;
     }
 
     /**

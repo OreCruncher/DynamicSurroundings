@@ -6,7 +6,6 @@
 package org.orecruncher.dsurround.effects.groundfog;
 
 import org.junit.jupiter.api.Test;
-import org.orecruncher.dsurround.processing.GroundFogHandler;
 import org.orecruncher.dsurround.testing.ShaderSources;
 
 import java.io.IOException;
@@ -30,7 +29,6 @@ public class GroundFogVolumeTests {
     @Test
     void theShaderWrapsWhereTheModDoes() throws IOException {
         assertEquals(GroundFogVolume.NOISE_WRAP, ShaderSources.constant(shader(), "const float WRAP = ([0-9.]+);"), 1e-6F);
-        assertEquals(GroundFogVolume.NOISE_WRAP, GroundFogHandler.NOISE_WRAP, 1e-6F);
     }
 
     @Test

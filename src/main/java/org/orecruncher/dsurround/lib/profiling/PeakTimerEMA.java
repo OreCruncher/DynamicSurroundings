@@ -51,11 +51,6 @@ public class PeakTimerEMA {
         this.ema = Double.isNaN(this.ema) ? nanos : nanos * this.factor + this.ema * (1 - this.factor);
     }
 
-    @Nonnull
-    public String name() {
-        return this.name;
-    }
-
     /**
      * The average, in milliseconds; 0 before any sample
      */

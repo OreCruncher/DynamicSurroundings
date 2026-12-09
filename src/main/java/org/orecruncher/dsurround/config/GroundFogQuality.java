@@ -15,29 +15,16 @@ package org.orecruncher.dsurround.config;
  */
 public enum GroundFogQuality {
     // Fast's 12 steps rather than 16 cost nothing to see (bench, 2026-10-30: the march 17% cheaper)
-    FAST("fast", 3, 12),
-    FANCY("fancy", 2, 24),
-    FABULOUS("fabulous", 1, 24);
+    FAST(3, 12),
+    FANCY(2, 24),
+    FABULOUS(1, 24);
 
-    // Its name in the options
-    private final String name;
     private final int scale;
     private final int maxSteps;
 
-    GroundFogQuality(String name, int scale, int maxSteps) {
-        this.name = name;
+    GroundFogQuality(int scale, int maxSteps) {
         this.scale = scale;
         this.maxSteps = maxSteps;
-    }
-
-    /**
-     * The quality an option names (fast, fancy or fabulous), fancy for any other
-     */
-    public static GroundFogQuality of(String name) {
-        for (var quality : values())
-            if (quality.name.equalsIgnoreCase(name))
-                return quality;
-        return FANCY;
     }
 
     /**

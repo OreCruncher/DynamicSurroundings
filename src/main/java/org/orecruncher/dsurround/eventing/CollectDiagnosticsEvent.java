@@ -95,10 +95,6 @@ public final class CollectDiagnosticsEvent extends Event {
         this.getSectionText(panel).add(new Line(text, color));
     }
 
-    public void clear() {
-        this.data.forEach((key, value) -> value.clear());
-    }
-
     public List<Line> getSectionText(Section section) {
         return this.data.computeIfAbsent(section, ignored -> new ArrayList<>());
     }

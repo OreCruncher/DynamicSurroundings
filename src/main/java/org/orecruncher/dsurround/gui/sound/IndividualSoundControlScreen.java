@@ -206,8 +206,7 @@ public class IndividualSoundControlScreen extends GuiScreen {
     // should the picker be left for another screen
     private void pickMod() {
         this.mc.displayGuiScreen(new ModPickerScreen(this, this.soundConfigList.modChoices(), this.soundConfigList.totalCount(),
-                this.filter.mod(), mod -> this.setFilter(this.filter.withMod(mod)), () -> {
-                }));
+                this.filter.mod(), mod -> this.setFilter(this.filter.withMod(mod))));
     }
 
     @Override

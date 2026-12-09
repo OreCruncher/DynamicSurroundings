@@ -26,10 +26,4 @@ public class GroundFogQualityTests {
         for (var quality : drawn)
             assertTrue(quality.scale() >= 1 && quality.maxSteps() <= 24, quality.name());
     }
-
-    @Test
-    void anUnknownNameIsFancy() {
-        assertEquals(GroundFogQuality.FAST, GroundFogQuality.of("fast"));
-        assertEquals(GroundFogQuality.FANCY, GroundFogQuality.of("nonsense"));
-    }
 }
