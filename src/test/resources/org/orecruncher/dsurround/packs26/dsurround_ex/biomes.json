@@ -20,7 +20,7 @@
     ]
   },
   {
-    "biomeSelector": "OVERWORLD && OCEAN",
+    "biomeSelector": "OVERWORLD && (OCEAN || SHALLOW_OCEAN || DEEP_OCEAN)",
     "_comment": "Music for Oceans",
     "acoustics": [
       {

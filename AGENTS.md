@@ -454,10 +454,19 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   the owl's; the rest at 1, as their siblings). With them 26.3's fog: the frozen ocean's (#DCDBDF, 0.55: 26.x's normal,
   lighter than the 0.4 that stands for its medium), the spooky biomes' (0.4, in the game's fog color 192,216,255: the
   default here is the swamp's green; not Biomes O' Plenty's, which have fog of their own), and the savanna's loops only
-  out of the rain. 26.3's wolves (temperate forests, and snowy and cold woods; Forge's FOREST jungle edge too, as 26.3's
+  out of the rain. 26.3's wolves (temperate forests, and snowy and cold woods; Forge's FOREST jungle edge too, as 26.3's sparse
   jungles), its lush deserts (`def.isArid() && LUSH`, not savannas or jungles, which have their loops) and deep oceans
   by kind (`def.isDeepOcean()`, the name pattern `BiomeInfo.isDeepOcean` uses). 26.3 doesn't apply `fogColor` at all
   (its biome mixin is commented out), so its fog is the game's color everywhere; 1.12.2's colors are its own.
+- 26.3 5.4.0's biome sound fixes (8df6e776, 4236a8bb; 2026-12-10): the savanna, jungle and deep ocean rules no longer
+  clear the sounds before them (here that took only their winds: the storm wind is added last, a pack's music after).
+  Savannas have `jackal` (0.314, as the wolf) and `fish_eagle`, not the coyote, raptors or bison (North America's). No wolves in dense
+  jungles, and no hill wind where a sandy wasteland has the desert's. Mutated
+  savannas (Forge types one MOUNTAIN, the other HILLS) have the hills' quiet wind, as 26.x's Windswept Savanna, not
+  the mountains'; jungle hills none, jungle mountains the mountains'. 26.x halves the call chance in savannas and
+  sparse jungles, where one animal calls alone; here insects, elephants and rattlesnakes share it, so only in
+  mountainous savannas, and sandy ones at night. The calls have no pitch range: a biome acoustic takes one pitch
+  (`SoundFactoryConfig.pitchValue`). `ModBiomeSoundsTests` covers mods' biomes.
 - Times of day, from the 26.x line (2e143e91, #174; 165297c8), in `scripts.json` and `biomes.json`: the day's and
   night's loops (forests, plains, savanna, bog, crickets) play through sunset and sunrise at volumes that cross
   (`def.dayShare()`, `def.nightShare()`: square roots, as loud together as either alone), where there were some 48 s of
@@ -557,9 +566,9 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   the countdown running on as vanilla's.
 - 26.3's resource packs (`packs/` in the 26.x repository: Seasons, Extended) run unchanged, from a player's resource
   packs folder (1.12.2 asks once to load a pack made for format 34; 26.x refuses a `pack_format` of 3 beside its
-  `min_format`, so the packs can't say both). For them: the biome rules' OVERWORLD, TAIGA, DESERT, FLORAL, CAVE and
-  UNDERGROUND (`registry/biome/LineTag`: not Nether/End/void/fake; coniferous forest; hot, dry and sandy; "flower" in
-  the name or id; none), `season.isSpring`... `isLate` (no seasons is spring and every part of it, as 26.x's vanilla
+  `min_format`, so the packs can't say both). For them: the biome rules' OVERWORLD, TAIGA, DESERT, FLORAL,
+  SHALLOW_OCEAN, DEEP_OCEAN, CAVE and UNDERGROUND (`registry/biome/LineTag`: not Nether/End/void/fake; coniferous
+  forest; hot, dry and sandy; "flower" in the name or id; an ocean by whether its name is a deep one's; none), `season.isSpring`... `isLate` (no seasons is spring and every part of it, as 26.x's vanilla
   seasons), `state.isInVillage`, 26.x's category names in factories (`"MUSIC"`, `"BLOCKS"`), and `ds_title` with the
   credits read from every namespace's `sounds.json` (only entries with the mod's keys, so other sounds keep their
   guessed categories). `ResourcePackMusicTests` loads their config files and sounds.json (copies in

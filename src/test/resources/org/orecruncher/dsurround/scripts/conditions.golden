@@ -16,10 +16,14 @@
   => T F F F T T T T
 !weather.canWaterFreeze() && def.hasDayCycle()
   => T T T F T T F F
+def.isFairDay()
+  => T F F F T T F F
 def.isFairDayOrNight()
   => T F F T T T F F
 def.isFairDaylight()
   => T F F T T T T T
+def.isFairNight()
+  => F F F F F F F F
 def.isFairNight() && global.allowScary
   => F F F F F F F F
 def.isFairNightOrTwilight()

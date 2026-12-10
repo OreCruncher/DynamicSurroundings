@@ -42,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * The 26.x line's two resource packs (Seasons, Extended: their config files and sounds.json, in packs26), loaded as a
  * player's resource pack gives them, run unchanged: every acoustic is music with the packs' waits, every biome
- * selector (OVERWORLD, TAIGA, DESERT, FLORAL, CAVE, UNDERGROUND, which Forge's types haven't) and condition compiles,
+ * selector (OVERWORLD, TAIGA, DESERT, FLORAL, SHALLOW_OCEAN, CAVE..., which Forge's types haven't) and condition compiles,
  * the vanilla biomes get the music the packs mean them to, and the tracks carry their titles and credits.
  */
 public class ResourcePackMusicTests {
@@ -145,6 +145,7 @@ public class ResourcePackMusicTests {
         final Map<String, Set<String>> music = musicByBiome();
         assertTrue(music.get("minecraft:desert").contains("dsurround_ex:music.vopna"));
         assertTrue(music.get("minecraft:ocean").contains("dsurround_ex:music.wonderful_fairytail"));
+        assertTrue(music.get("minecraft:deep_ocean").contains("dsurround_ex:music.wonderful_fairytail"));
         assertTrue(music.get("minecraft:mutated_forest").contains("dsurround_ex:music.enchanted"), "the flower forest");
         assertTrue(music.get("minecraft:mutated_plains").contains("dsurround_ex:music.enchanted"), "sunflower plains");
         assertTrue(music.get("minecraft:taiga_cold").contains("dsurround_ex:music.wintersong"));

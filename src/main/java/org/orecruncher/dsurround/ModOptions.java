@@ -387,7 +387,7 @@ public final class ModOptions {
 			@DefaultValue("100")
 			@LangKey(LANG_SOUND + ".VolumeAnimals")
 			@RangeInt(min = 0, max = 400)
-			@Comment("Volume of the animal calls the mod plays: birds, owls, wolves, coyotes, seagulls, whales, frogs, insects. 100 plays them as they are; it multiplies the slider each plays under. At 0 they aren't played at all")
+			@Comment("Volume of the animal calls the mod plays: birds, owls, wolves, coyotes, jackals, seagulls, whales, frogs, insects. 100 plays them as they are; it multiplies the slider each plays under. At 0 they aren't played at all")
 			public static int animals = 100;
 
 			@Option("Block Ambience")

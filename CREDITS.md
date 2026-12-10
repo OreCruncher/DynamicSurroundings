@@ -162,6 +162,12 @@ whether LPs can be monetized on the various streaming services.
      <li>S: <a href="https://www.freesound.org/people/dkaufman/sounds/256533/">coyote barks and howls</a> by <a href="https://www.freesound.org/people/dkaufman/">dkaufman</a> | License: Creative Commons 0</li> 
 </ul>
 
+*dsurround:jackal*
+
+<ul>
+     <li>S: <a href="https://commons.wikimedia.org/wiki/File:Lupulella_mesomelas_%26_Corvus_albus,_2022-09-24_18h25,_Dinokeng,_a.mp3">Lupulella mesomelas &amp; Corvus albus, 2022-09-24 18h25, Dinokeng, a</a> by <a href="https://commons.wikimedia.org/wiki/User:JMK">JMK</a> | License: <a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0</a> | Modified: three calls cut, filtered, denoised, levels matched; the clips are under the same license</li> 
+</ul>
+
 *dsurround:underwater*
 
 <ul>
@@ -258,6 +264,12 @@ whether LPs can be monetized on the various streaming services.
 
 <ul>
      <li>S: <a href="https://freesound.org/people/Kinoton/sounds/832476/">Bald Eagle Calls / Chirps</a> by <a href="https://freesound.org/people/Kinoton/">Kinoton</a> | License: Creative Commons 0 | Modified: four phrases cut, high-passed, highs softened, levels matched</li> 
+</ul>
+
+*dsurround:fish_eagle*
+
+<ul>
+     <li>S: <a href="https://freesound.org/people/dawidsounds/sounds/130501/">VISARENDE.mp3</a> by <a href="https://freesound.org/people/dawidsounds/">dawidsounds</a> | License: Creative Commons 0 | Modified: three phrases cut, filtered, denoised, gated between calls, highs softened, levels matched</li> 
 </ul>
 
 *dsurround:wolf*

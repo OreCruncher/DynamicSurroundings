@@ -1804,6 +1804,32 @@
 			"dsurround:ambient/coyote/coyote6"
 		]
 	},
+	"jackal": {
+		"category": "ambient",
+		"ds_volume_category": "animals",
+		"ds_credits": [
+			{
+				"name": "Lupulella mesomelas & Corvus albus, 2022-09-24 18h25, Dinokeng, a",
+				"author": "JMK",
+				"website": "https://commons.wikimedia.org/wiki/User:JMK",
+				"license": "Creative Commons Attribution-ShareAlike 4.0"
+			}
+		],
+		"sounds": [
+			{
+				"name": "dsurround:ambient/jackal/jackal1",
+				"volume": 0.314
+			},
+			{
+				"name": "dsurround:ambient/jackal/jackal2",
+				"volume": 0.314
+			},
+			{
+				"name": "dsurround:ambient/jackal/jackal3",
+				"volume": 0.314
+			}
+		]
+	},
 	"wolf": {
 		"category": "ambient",
 		"ds_volume_category": "animals",
@@ -2795,6 +2821,29 @@
 			{
 				"name": "dsurround:ambient/owl/barred3",
 				"volume": 0.356
+			}
+		]
+	},
+	"fish_eagle": {
+		"category": "ambient",
+		"ds_volume_category": "animals",
+		"ds_credits": [
+			{
+				"name": "VISARENDE.mp3",
+				"author": "dawidsounds",
+				"website": "https://freesound.org/people/dawidsounds/",
+				"license": "Creative Commons 0"
+			}
+		],
+		"sounds": [
+			{
+				"name": "dsurround:ambient/birds/fish_eagle1"
+			},
+			{
+				"name": "dsurround:ambient/birds/fish_eagle2"
+			},
+			{
+				"name": "dsurround:ambient/birds/fish_eagle3"
 			}
 		]
 	},

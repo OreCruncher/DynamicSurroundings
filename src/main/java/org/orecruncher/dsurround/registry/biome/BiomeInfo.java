@@ -131,7 +131,7 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 
 		this.isRiver = this.biome.getTypes().contains(Type.RIVER);
 		this.isOcean = this.biome.getTypes().contains(Type.OCEAN);
-		this.isDeepOcean = this.isOcean && getBiomeName().matches("(?i).*deep.*ocean.*|.*abyss.*");
+		this.isDeepOcean = isDeepOcean(getBiomeTypes(), getBiomeName());
 	
 		this.traits = getBiomeTypes().stream().map(BiomeDictionary.Type::getName).collect(Collectors.joining(" "));
 	}
@@ -193,6 +193,13 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 
 	public boolean isOcean() {
 		return this.isOcean;
+	}
+
+	/**
+	 * Forge has no deep ocean type: an ocean with a deep ocean's name ({@code def.isDeepOcean()} in scripts.json too)
+	 */
+	static boolean isDeepOcean(@Nonnull final Set<Type> types, @Nonnull final String name) {
+		return types.contains(Type.OCEAN) && name.matches("(?i).*deep.*ocean.*|.*abyss.*");
 	}
 
 	public boolean isDeepOcean() {

@@ -56,6 +56,24 @@ enum LineTag {
         }
     },
     /**
+     * An ocean that isn't a deep one
+     */
+    SHALLOW_OCEAN {
+        @Override
+        boolean test(@Nonnull final Set<Type> types, final boolean fake, @Nonnull final String name, @Nullable final ResourceLocation id) {
+            return !fake && types.contains(Type.OCEAN) && !BiomeInfo.isDeepOcean(types, name);
+        }
+    },
+    /**
+     * A deep ocean, by its name
+     */
+    DEEP_OCEAN {
+        @Override
+        boolean test(@Nonnull final Set<Type> types, final boolean fake, @Nonnull final String name, @Nullable final ResourceLocation id) {
+            return !fake && BiomeInfo.isDeepOcean(types, name);
+        }
+    },
+    /**
      * A cave biome: 1.12.2 has none
      */
     CAVE {

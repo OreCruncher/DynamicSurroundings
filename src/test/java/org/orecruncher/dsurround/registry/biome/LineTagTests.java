@@ -51,6 +51,17 @@ public class LineTagTests {
     }
 
     @Test
+    void anOceanIsShallowOrDeepByItsName() {
+        Set<Type> ocean = ImmutableSet.of(Type.OCEAN, Type.WATER);
+        assertTrue(test(LineTag.SHALLOW_OCEAN, ocean, false, "Ocean", "minecraft:ocean"));
+        assertFalse(test(LineTag.DEEP_OCEAN, ocean, false, "Ocean", "minecraft:ocean"));
+        assertTrue(test(LineTag.DEEP_OCEAN, ocean, false, "Deep Ocean", "minecraft:deep_ocean"));
+        assertFalse(test(LineTag.SHALLOW_OCEAN, ocean, false, "Deep Ocean", "minecraft:deep_ocean"));
+        assertFalse(test(LineTag.SHALLOW_OCEAN, ImmutableSet.of(Type.PLAINS), false, "Plains", "minecraft:plains"));
+        assertFalse(test(LineTag.DEEP_OCEAN, ocean, true, "UnderDOCN", null));
+    }
+
+    @Test
     void thereAreNoCaveOrUndergroundBiomes() {
         assertFalse(test(LineTag.CAVE, ImmutableSet.of(), false, "Caves", "somemod:caves"));
         assertFalse(test(LineTag.UNDERGROUND, ImmutableSet.of(), true, "Underground", null));
