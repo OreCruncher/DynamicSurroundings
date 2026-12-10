@@ -271,6 +271,15 @@ tasks.named('runClient', RunMinecraftTask).configure {
     // runClient loads the mod from the class path, where FML doesn't look for coremods. Not for runObfClient: there
     // the jar is in the mods folder, and a miss before it is on the class path is remembered, failing that one too
     systemProperty 'fml.coreMods.load', propertyString('coremod_class')
+    // -PsafepointTimeout[=<ms>]: Java names, on the console, the threads that hold up a stop of the whole JVM for longer
+    // than that (20 ms if not given), which a recording can't (its jdk.SafepointBegin has only how long)
+    if (project.hasProperty('safepointTimeout')) {
+        def given = project.findProperty('safepointTimeout').toString()
+        if (given && !(given ==~ /[1-9]\d*/))
+            throw new GradleException("-PsafepointTimeout=${given}: milliseconds, a whole number from 1")
+        def safepointArgs = ['-XX:+SafepointTimeout', "-XX:SafepointTimeoutDelay=${given ?: '20'}".toString()]
+        jvmArgumentProviders.add({ safepointArgs } as CommandLineArgumentProvider)
+    }
     if (benchRun) {
         def folder = file('run-bench')
         workingDir = folder

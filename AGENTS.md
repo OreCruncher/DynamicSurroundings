@@ -207,6 +207,10 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   counterpart, so stay 0; `scripts/bench/biome-queries.json`). Not 26.x's `RealisticAurora` and
   `EnhancedSounds` (no such features here). Each sampler uses nothing from `jdk.jfr` and costs nothing while nothing
   records.
+- A long frame can be the whole JVM stopped, waiting for one thread to reach a safepoint, whatever the client thread is
+  shown in: look at `jfr print --events jdk.SafepointBegin` first. `./gradlew runClient -PsafepointTimeout[=<ms>]` (20)
+  has Java name the threads it waits for on the console. Its lists also have threads that hold nothing up, in native
+  code at the time (Netty's, polling): look for the one that comes back in the long waits besides them.
 - While a profile waits and records, `ProfileOverlay` shows the time left at the top of the screen (`Profiler.state()`,
   `secondsLeft()`), and under it a bench run's caption (`Profiler.setCaption`, through the warm-up too).
 
