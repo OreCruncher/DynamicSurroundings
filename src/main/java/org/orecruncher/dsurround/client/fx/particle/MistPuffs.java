@@ -25,7 +25,8 @@
 package org.orecruncher.dsurround.client.fx.particle;
 
 import java.util.HashSet;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 
 import javax.annotation.Nonnull;
@@ -88,8 +89,9 @@ public final class MistPuffs {
 			e -> e.puff.tick(), e -> e.puff.isAlive(),
 			"Waterfall mist couldn't be drawn; waterfalls have no mist until the game restarts");
 	// The textures and blends there have been puffs in (alpha, or added for fire), in the order first seen: a draw for
-	// each, the puffs of a group drawn together
-	private static final Set<Group> GROUPS = new LinkedHashSet<>();
+	// each, the puffs of a group drawn together. By itself: the one instance every puff of the group has, as the
+	// drawing tells groups apart by identity
+	private static final Map<Group, Group> GROUPS = new LinkedHashMap<>();
 	// Textures drawn smoothed (linear filtering): small sprites seen big, whose texels would show
 	private static final Set<ResourceLocation> SMOOTHED = new HashSet<>();
 
@@ -117,9 +119,15 @@ public final class MistPuffs {
 	 */
 	public static void add(@Nonnull final SoftPuffParticle puff, @Nonnull final ResourceLocation texture,
 			final boolean additive) {
-		final Group group = new Group(texture, additive);
-		GROUPS.add(group);
-		PUFFS.add(new Entry(puff, group));
+		PUFFS.add(new Entry(puff, group(texture, additive)));
+	}
+
+	/**
+	 * The group of a texture and blend, the same instance each time
+	 */
+	@Nonnull
+	static Group group(@Nonnull final ResourceLocation texture, final boolean additive) {
+		return GROUPS.computeIfAbsent(new Group(texture, additive), g -> g);
 	}
 
 	public static int count() {
@@ -145,7 +153,7 @@ public final class MistPuffs {
 	}
 
 	// What puffs are drawn together: those of a texture and a blend
-	private static final class Group {
+	static final class Group {
 		final ResourceLocation texture;
 		final boolean additive;
 
@@ -211,7 +219,7 @@ public final class MistPuffs {
 			// Puffs past the edges of the view are left out (the game's particles are drawn whole, but these are
 			// drawn here, and a dust devil's are many)
 			final ViewSides sides = ViewSides.ofDrawing();
-			for (final Group group : GROUPS) {
+			for (final Group group : GROUPS.values()) {
 				boolean begun = false;
 				for (int i = 0; i < PUFFS.size(); i++) {
 					final Entry entry = PUFFS.get(i);
