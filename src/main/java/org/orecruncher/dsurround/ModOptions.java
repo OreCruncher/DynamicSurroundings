@@ -927,6 +927,18 @@ public final class ModOptions {
 			@LangKey(ModOptions.PREFIX + ".seasons.simulated.Temperature")
 			@Comment("The season warms and cools the world: snow instead of rain in winter where it is cool enough, frost and breath when it is cold")
 			public static boolean seasonalTemperature = true;
+
+			@Option("Seasonal Leaf Colors")
+			@DefaultValue("true")
+			@LangKey(ModOptions.PREFIX + ".seasons.simulated.LeafColors")
+			@Comment("Leaves turn yellow, orange and red in autumn, tree by tree, brown in winter and fresh green in spring")
+			public static boolean seasonalLeafColors = true;
+
+			@Option("Seasonal Grass Colors")
+			@DefaultValue("true")
+			@LangKey(ModOptions.PREFIX + ".seasons.simulated.GrassColors")
+			@Comment("Grass yellows and browns through autumn, dulls to straw in winter and greens again in spring")
+			public static boolean seasonalGrassColors = true;
 		}
 	}
 

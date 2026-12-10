@@ -37,6 +37,7 @@ import org.orecruncher.dsurround.processing.CloudHandler;
 import org.orecruncher.dsurround.processing.GroundFogHandler;
 import org.orecruncher.dsurround.processing.HeatHazeHandler;
 import org.orecruncher.dsurround.processing.HaloHandler;
+import org.orecruncher.dsurround.processing.SeasonalTintHandler;
 import org.orecruncher.dsurround.processing.LightningHandler;
 import org.orecruncher.dsurround.processing.RainbowHandler;
 import org.orecruncher.dsurround.processing.WorldActorHandler;
@@ -109,6 +110,7 @@ public class EffectManager {
 		register(new RainbowHandler());
 		// After the clouds, whose coverage it reads
 		register(new HaloHandler());
+		register(new SeasonalTintHandler());
 		register(new LightningHandler());
 		register(new GroundFogHandler());
 		register(new HeatHazeHandler());

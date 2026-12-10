@@ -69,6 +69,9 @@ public final class BlockTags {
 	public static final String WATERSPOUT_DEBRIS = effects("waterspout_debris");
 	public static final String WISP_GROUNDS = effects("wisp_grounds");
 
+	// Leaves that stay green all year: they never turn in autumn or thin in winter (the 26.x line's)
+	public static final String EVERGREEN_LEAVES = effects("evergreen_leaves");
+
 	/**
 	 * Every tag the mod uses, whose files are read
 	 */

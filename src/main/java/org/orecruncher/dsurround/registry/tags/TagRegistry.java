@@ -162,8 +162,12 @@ public final class TagRegistry extends Registry {
 		}
 	}
 
+	/**
+	 * The block states a config entry names: a block as written elsewhere in the configs (with states) or
+	 * {@code ore:<name>}; none, with the reason logged, for an entry that names nothing
+	 */
 	@Nonnull
-	private static Collection<IBlockState> statesOf(@Nonnull final String entry) {
+	public static Collection<IBlockState> statesOf(@Nonnull final String entry) {
 		if (entry.startsWith("ore:"))
 			return oreStates(entry.substring(4));
 		final BlockStateMatcher matcher = BlockStateMatcher.create(entry);

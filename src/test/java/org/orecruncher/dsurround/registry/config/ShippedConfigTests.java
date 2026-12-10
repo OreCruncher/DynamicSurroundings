@@ -221,11 +221,13 @@ public class ShippedConfigTests {
 		final List<String> problems = new ArrayList<>();
 		for (final Path file : newFiles()) {
 			final Type kind = KINDS.get(file.getFileName().toString());
-			// Checked by their own tests: the scripts as the engine reads them, the presets against the options (PresetsTests)
-			if (file.getFileName().toString().equals("scripts.json") || file.getFileName().toString().equals("presets.json"))
+			// Checked by their own tests: the scripts as the engine reads them, the presets against the options
+			// (PresetsTests), the leaf palettes as their loader reads them (SeasonalLeavesTests)
+			if (file.getFileName().toString().equals("scripts.json") || file.getFileName().toString().equals("presets.json")
+					|| file.getFileName().toString().equals("seasonal_leaves.json"))
 				continue;
 			if (kind == null)
-				problems.add(name(file) + ": not a kind of config file (" + String.join(", ", KINDS.keySet()) + ", scripts.json, presets.json)");
+				problems.add(name(file) + ": not a kind of config file (" + String.join(", ", KINDS.keySet()) + ", scripts.json, presets.json, seasonal_leaves.json)");
 			else
 				checkKeys(lenient(read(file)), kind, name(file), problems);
 		}

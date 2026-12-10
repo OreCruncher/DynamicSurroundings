@@ -10,6 +10,8 @@
 	"client": [
 		"MixinEntityRenderer",
 		"MixinWorldClient",
+		"MixinBlockColors",
+		"MixinBiomeColorHelper",
 		"MixinParticle",
 		"MixinParticleManager",
 		"MixinRenderLightningBolt",

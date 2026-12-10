@@ -1044,8 +1044,22 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   `getProviderName()` (the diagnostics overlay's Season line) and `yearPlace()` (where in the year, changing once a
   day: Serene's from its cycle through `SeasonCalendar.fromCycle`, as 26.3's) are 26.x's; the leaf thinning, falling
   leaves and windstorms to come read `yearPlace()`, so they follow Serene Seasons too.
-- To come, in 26.3's order and with its lessons (memory: simulated seasons from 26.x): leaf and grass colors, leaf
-  thinning, falling leaves, windstorms, the season-change ring rebuild and its benches.
+- Colors (`seasonalLeafColors`, `seasonalGrassColors`; simulated seasons only, Serene colors its own), 26.3's
+  (`effects/seasons`: `SeasonalColors`, `LeafPatches`, `LeafPalette`, `SeasonalLeaves`, tested; `SeasonalTints`):
+  `MixinBlockColors` hooks `colorMultiplier`, where every block color handler is asked (chunk building, vanilla's and
+  Forge's renderers, breaking particles; not items: no world or position), and `MixinBiomeColorHelper` notes which
+  biome color the handler asked for (grass or foliage, a mod's included); leaves with a fixed color (birch) by their
+  material. Autumn from tree-sized Voronoi patches (5-block cells, position only), each turning on its own day, a
+  palette per kind of leaves (`dsconfigs/seasonal_leaves.json`: blocks with states, or a mod's block tag);
+  `dsurround:effects/evergreen_leaves` (spruce, jungle, acacia) never turn; the shift is scaled by the base color's
+  greenness, so an autumnal or blue biome keeps its own. Not 26.3's leaf litter (1.12.2 has no dry foliage) nor its
+  `no_seasonal_tint` biome tag (no biome tags).
+- `processing/SeasonalTintHandler` hands a new `Look` over once a day (or on a setting, hold, world or tag reload)
+  and has the chunks in view built again a ring of columns at a time over 100 ticks (`RingRebuild`, 26.3's: all at
+  once held a frame 36-122 ms there), through `RenderGlobal.markBlockRangeForRenderUpdate` (never the immediate
+  rebuild), each column keeping its old look until built. The diagnostics overlay has its line.
+- To come, in 26.3's order and with its lessons (memory: simulated seasons from 26.x): leaf thinning, falling leaves,
+  windstorms, the benches.
 
 ## Fireflies
 - From the 26.x line (`effects/particles`, tested; `MoteFireFly` stays among the motes, whose package-private parts
