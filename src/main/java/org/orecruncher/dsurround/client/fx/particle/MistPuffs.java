@@ -195,19 +195,6 @@ public final class MistPuffs {
 		final ShaderProgram program = Shaders.SOFT_PARTICLE;
 		RENDER_TIMER.begin();
 		try {
-			if (soft) {
-				final Framebuffer framebuffer = mc.getFramebuffer();
-				GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit + DEPTH_UNIT);
-				SceneDepth.bind(event, framebuffer.framebufferWidth, framebuffer.framebufferHeight);
-				GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);
-				program.use();
-				program.set("Sampler0", 0);
-				program.set("Lightmap", 1);
-				program.set("DepthSampler", DEPTH_UNIT);
-				program.set("ScreenSize", (float) framebuffer.framebufferWidth, (float) framebuffer.framebufferHeight);
-				program.set("SoftDistance", SOFT_DISTANCE);
-				program.set("Fog", GlFogState.shaderMode(), 0F, 0F, 0F);
-			}
 			PassParticles.beginDraw(mc, true);
 
 			// The camera's left and up, as vanilla turns particles: left is (X, 0, Z), up is (YZ, XZ, XY)
@@ -219,6 +206,7 @@ public final class MistPuffs {
 			// Puffs past the edges of the view are left out (the game's particles are drawn whole, but these are
 			// drawn here, and a dust devil's are many)
 			final ViewSides sides = ViewSides.ofDrawing();
+			boolean drawing = false;
 			for (final Group group : GROUPS.values()) {
 				boolean begun = false;
 				for (int i = 0; i < PUFFS.size(); i++) {
@@ -227,6 +215,10 @@ public final class MistPuffs {
 							|| !entry.puff.inView(sides, partialTicks, view.viewerPosX, view.viewerPosY, view.viewerPosZ))
 						continue;
 					if (!begun) {
+						// Only once a puff is in view: copying the depth is most of what the pass costs the GPU
+						if (soft && !drawing)
+							beginSoft(mc, event, program);
+						drawing = true;
 						begin(mc, group);
 						QUADS.begin(PUFFS.size());
 						begun = true;
@@ -237,7 +229,7 @@ public final class MistPuffs {
 				if (begun)
 					QUADS.draw();
 			}
-			if (soft)
+			if (soft && drawing)
 				program.unUse();
 		} catch (final Throwable t) {
 			PUFFS.failed(t);
@@ -250,6 +242,22 @@ public final class MistPuffs {
 			PassParticles.endDraw(mc, true);
 			RENDER_TIMER.end();
 		}
+	}
+
+	// The soft shader, with the frame's depth for it to fade the puffs against
+	private static void beginSoft(@Nonnull final Minecraft mc, @Nonnull final RenderWorldLastEvent event,
+			@Nonnull final ShaderProgram program) throws Exception {
+		final Framebuffer framebuffer = mc.getFramebuffer();
+		GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit + DEPTH_UNIT);
+		SceneDepth.bind(event, framebuffer.framebufferWidth, framebuffer.framebufferHeight);
+		GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);
+		program.use();
+		program.set("Sampler0", 0);
+		program.set("Lightmap", 1);
+		program.set("DepthSampler", DEPTH_UNIT);
+		program.set("ScreenSize", (float) framebuffer.framebufferWidth, (float) framebuffer.framebufferHeight);
+		program.set("SoftDistance", SOFT_DISTANCE);
+		program.set("Fog", GlFogState.shaderMode(), 0F, 0F, 0F);
 	}
 
 	// A group's texture, smoothed where it asks to be, and blend

@@ -797,7 +797,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   `WaterfallSpray`'s mist part, with their tests): 4 puffs each splash spawn (half at Decreased or past 16 blocks), churned
   around a ring about the landing (the air the falling water drives), wobbling, rising, drifting with `SceneWind`.
   Drawn soft by `MistPuffs` after the water: `shaders/soft_particle.*` (26.3's, GLSL 1.20) fades a puff within 0.4
-  blocks of what is behind it, against `lib/SceneDepth`, the frame's depth copied once and shared with `PointLights`;
+  blocks of what is behind it, against `lib/SceneDepth`, the frame's depth copied once and shared with `PointLights`
+  (only with a puff in view: the copy was most of the mist's GPU time, and was made with every puff off screen too);
   plain without shaders or under an OptiFine shader pack (the overlay's "Waterfall mist: N (soft)"). That depth has
   no water in it, so puffs start on the surface, not under it as 26.3's do (its vanilla style's placement). Only the
   Mist style: 26.3's Vanilla style uses newer Minecraft's geyser sprites. Sprites: `textures/particles/waterfall_mist.png`.
