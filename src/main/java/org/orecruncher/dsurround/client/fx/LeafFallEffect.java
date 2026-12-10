@@ -49,10 +49,19 @@ public class LeafFallEffect extends BlockEffect {
     @Override
     public boolean canTrigger(@Nonnull final IBlockAccessEx provider, @Nonnull final IBlockState state,
             @Nonnull final BlockPos pos, @Nonnull final Random random) {
+        // The registry leaves the effect out when the option is off as it loads; asked again for a change in memory (the
+        // bench's settings), which reloads nothing
+        if (!ModOptions.seasonOptions.seasonalFallingLeaves)
+            return false;
+        // Rolled first: most samples are turned down past the most the season and wind could give, before either is
+        // worked out (they were 0.05 ms a tick in a forest, the samplers' whole time 0.075)
+        final float roll = random.nextFloat();
+        if (roll >= LeafFall.ceiling(BASE_CHANCE))
+            return false;
         float factor = SeasonalTints.leafFall(state, provider, pos);
         if (ModOptions.particleTweaks.windBlowsParticles)
             factor *= LeafFall.wind(SceneWind.strength(pos.getX() + 0.5D, pos.getZ() + 0.5D));
-        if (random.nextFloat() >= LeafFall.chance(BASE_CHANCE, factor))
+        if (roll >= LeafFall.chance(BASE_CHANCE, factor))
             return false;
         final BlockPos below = pos.down();
         return !provider.getBlockState(below).isSideSolid(provider, below, EnumFacing.UP) && conditionsMet();

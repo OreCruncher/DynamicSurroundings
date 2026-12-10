@@ -26,6 +26,7 @@ way as the 26.x line's `BENCHMARKS.md`. Kept as a baseline: after a change to an
   - [Since the 2026-12-03 chain](#since-the-2026-12-03-chain)
   - [Still to look into](#still-to-look-into)
 - [Results, 2026-12-08: apparitions](#results-2026-12-08-apparitions)
+- [Results, 2026-12-10: simulated seasons](#results-2026-12-10-simulated-seasons)
 - [Rerunning](#rerunning)
 
 ## Method
@@ -562,6 +563,69 @@ recording drew it every frame all the same. A run with ground fog off (`appariti
 so it isn't the fog. The scenario was changed for this run: summoned with the sheet as the warm-up started, in the
 same tick, the apparitions stood on the ground below it (`apparitions-20261208-114337`, not used), so they are
 summoned just before the screenshot now, as `world-actors.json` summons its actors.
+
+## Results, 2026-12-10: simulated seasons
+
+The 26.x line's `seasons.json`, `seasons-mesh.json` and `seasons-far.json` (26.3 5.4.0's, in 1.12.2's gamerules), on
+the seasons just ported (commits `45869cad`, `61ce2ec6`, `cfe6b6fa`, then the fixes below; render distance 16, 32 for
+`seasons-far`). The season changes in the recordings come from `recordCommands` (10 and 20 seconds in: mid summer to
+late autumn, then early winter); `scripts/change-windows.py` gives the longest frame and lowest fps in the 6 seconds
+after each, from the once-a-second frame samples. `-PseasonRebuildAtOnce` marks every chunk in view at once, to
+compare with the rings.
+
+**The change of season.** Longest frame after each change (ms) and lowest fps then, forest at render distance 16, two
+repeats each; the off runs change the season too, with nothing built again:
+
+| Session | turn-on, 10 s | turn-on, 20 s | turn-off (its own spikes) | after a change |
+|---|---|---|---|---|
+| columns, all at once (`seasons-mesh-20261210-132412`) | 89, 92 ms | 199, 71 ms | 6-31 ms | frame CPU 2.5 to 4.4 ms for the rest of the run |
+| columns, in rings (`-131456`) | 58, 57 ms | 48, 49 ms | 10-36 ms | the same |
+| sections holding blocks, in rings (`-144222`) | 61, 53 ms | 44, 43 ms | 15-32 ms | back to 2.1 ms 5-6 s on |
+| and the sections near the eye two a tick (`-151404`) | 40, 26 ms | 17, 24 ms | 10-34 ms | back after about 7 s |
+
+Marking whole columns as 26.3 marks its sections left the game searching the whole view again every frame
+(`RenderGlobal.setupTerrain`, 50% of the client thread against 7% off) for the rest of the 30-second recording, at
+about 205 fps against 365: `updateChunks` hands chunks to the builders only within what is left of a quarter of the
+frame, mostly one a frame, and while any chunk in view waits `setupTerrain` starts over. The sky's empty sections were
+most of what waited. Marking only sections that hold blocks ends it with the rings (100 ticks). The frame right after
+a change was still 50-60 ms: `setupTerrain` builds dirty sections within about 28 blocks of the eye on the client
+thread at once ("build near"), and the first two rings held a few dozen of them. Held back and marked two a tick,
+the change's longest frame is within the off runs' own spikes, as 26.3 found after its rings. What is left is frame
+CPU some 1.5 ms higher (about 250 fps against 350) for the 7 seconds the rings take, once a game day.
+
+At render distance 32 (`seasons-far`) the bench world runs at about 35 fps, frames 27 ms of CPU and 15 of GPU with or
+without seasons, and the off runs' own spikes reach 100-180 ms: rings 71-81 ms against 95-167 at once (columns), 72-115
+with sections; too slow a state to read more into.
+
+**Standing seasons** (`seasons-20261210-152231`, the leaf fall roll below in; the gale pair from
+`seasons-gale-20261210-154406`, three repeats, after the fix to its setting):
+
+| Run | fps | Frame GPU ms | Frame CPU ms | Falling leaves CPU ms | Random block effects ms a tick |
+|---|---:|---|---|---|---|
+| summer off | 354 | 1.075 | 2.196 | 0.018 | 0.080 |
+| summer on | 358 | 1.071 | 2.189 | 0.018 | 0.099 |
+| late autumn off | 358 | 1.076 | 2.212 | 0.018 | 0.075 |
+| late autumn on | 358 | 1.054 | 2.213 | 0.042 | 0.114 |
+| early winter off | 356 | 1.085 | 2.197 | 0.018 | 0.073 |
+| early winter on (thinned) | 354 | 1.004 | 2.213 | 0.021 | 0.104 |
+| early winter on, not thinned | 359 | 1.151 | 2.176 | 0.021 | 0.102 |
+| roofed forest winter off | 312 | 1.837 | 2.576 | 0.022 | 0.070 |
+| roofed forest winter on | 314 | 1.788 | 2.575 | 0.027 | 0.096 |
+| gale (100% wind), no falling leaves | 376 | 1.037 | 1.953 | - | 0.062 |
+| gale, falling leaves | 372 | 1.051 | 2.104 | 0.163 | 0.170 |
+
+Standing seasons cost nothing on the frame: the colors and thinning live in the meshes. Thinned winter leaves draw
+faster (GPU 1.004 ms against 1.085 off and 1.151 unthinned; 26.3: 0.758 against 0.820). Falling leaves in late autumn
+are 0.02 ms of CPU a frame, in a gale 0.15 ms (1% fps; 26.3 about 2%) with 0.11 ms a tick more on the samplers,
+spawning them. The leaf fall check cost the samplers 0.05 ms a tick in summer at first (the season factor, biome and
+wind worked out for every sampled leaf block): rolled first against the most the season and wind could give, it is
+0.02 (0.128 to 0.099 in summer, 0.146 to 0.114 in late autumn). Flying over forest in late autumn, chunks built as
+they come into view: 401-403 fps on, 402-404 off (`-151404`).
+
+A fix from the runs: the falling leaves option was read only as the block registry loads, so the bench's
+`gale-no-falling` (an option set in memory) still dropped leaves; `LeafFallEffect` asks it again. And an oddity: the Heat Haze
+timer reads 0.074 ms of GPU in some forest runs (unthinned winter, the first gale run), with nothing hot there; not
+looked into yet.
 
 ## Rerunning
 

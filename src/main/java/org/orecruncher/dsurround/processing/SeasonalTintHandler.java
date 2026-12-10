@@ -6,11 +6,15 @@
 
 package org.orecruncher.dsurround.processing;
 
+import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
@@ -52,6 +56,13 @@ import java.util.function.Consumer;
  */
 public class SeasonalTintHandler extends EffectHandlerBase {
 
+    // For the bench (-PseasonRebuildAtOnce): every chunk in view marked at once, to measure the ring rebuild against
+    private static final boolean AT_ONCE = Boolean.getBoolean("dsurround.seasonRebuildAtOnce");
+    // RenderGlobal builds a dirty section on the client thread at once within sqrt(768) blocks of the eye; a margin
+    // for the camera moving on while they are marked
+    private static final double NEAR_DISTANCE_SQ = 36D * 36D;
+    private static final int NEAR_SECTIONS_A_TICK = 2;
+
     // Set by a reload: the chunks in view are built again on the next tick
     private boolean rebuildWanted;
     // The rings of chunk columns still to mark, around the column the camera was in when the look changed
@@ -61,6 +72,11 @@ public class SeasonalTintHandler extends EffectHandlerBase {
     private World rebuildLevel;
     private int rebuildX;
     private int rebuildZ;
+    // The camera's eye when the look changed, and the sections near it still to mark, a few a tick (see markColumn)
+    private double eyeX;
+    private double eyeY;
+    private double eyeZ;
+    private final LongArrayFIFOQueue nearSections = new LongArrayFIFOQueue();
 
     public SeasonalTintHandler() {
         super("Seasonal Tints");
@@ -118,6 +134,12 @@ public class SeasonalTintHandler extends EffectHandlerBase {
         this.rebuildWanted = false;
         if (this.rebuild != null && (this.rebuildLevel != level || !this.rebuild.tick(this::markRing)))
             this.rebuild = null;
+        if (this.rebuildLevel != level)
+            this.nearSections.clear();
+        for (int i = 0; i < NEAR_SECTIONS_A_TICK && !this.nearSections.isEmpty(); i++) {
+            final long section = this.nearSections.dequeueLong();
+            markSection(BlockPos.fromLong(section));
+        }
     }
 
     @Override
@@ -125,6 +147,7 @@ public class SeasonalTintHandler extends EffectHandlerBase {
         SeasonalTints.publish(SeasonalTints.Look.OFF);
         this.rebuild = null;
         this.rebuildLevel = null;
+        this.nearSections.clear();
     }
 
     @Nonnull
@@ -156,10 +179,24 @@ public class SeasonalTintHandler extends EffectHandlerBase {
         final Entity camera = mc.getRenderViewEntity() != null ? mc.getRenderViewEntity() : mc.player;
         if (camera == null)
             return;
-        this.rebuild = new RingRebuild(mc.gameSettings.renderDistanceChunks + 1);
+        // Not the render distance and one more, as 26.3's: 1.12.2's view of chunks is the render distance each way,
+        // and a column past it lands on the far side's (ViewFrustum wraps around)
+        this.rebuild = new RingRebuild(mc.gameSettings.renderDistanceChunks);
         this.rebuildLevel = level;
         this.rebuildX = MathHelper.floor(camera.posX) >> 4;
         this.rebuildZ = MathHelper.floor(camera.posZ) >> 4;
+        this.eyeX = camera.posX;
+        this.eyeY = camera.posY + camera.getEyeHeight();
+        this.eyeZ = camera.posZ;
+        this.nearSections.clear();
+        if (AT_ONCE) {
+            final int rings = mc.gameSettings.renderDistanceChunks;
+            for (int ring = 0; ring <= rings; ring++)
+                markRing(ring);
+            while (!this.nearSections.isEmpty())
+                markSection(BlockPos.fromLong(this.nearSections.dequeueLong()));
+            this.rebuild = null;
+        }
     }
 
     /**
@@ -168,24 +205,54 @@ public class SeasonalTintHandler extends EffectHandlerBase {
     private void markRing(int ring) {
         if (this.rebuildLevel == null)
             return;
-        int x = this.rebuildX, z = this.rebuildZ;
-        markColumns(x - ring, z - ring, x + ring, z - ring);
-        if (ring == 0)
-            return;
-        markColumns(x - ring, z + ring, x + ring, z + ring);
-        markColumns(x - ring, z - ring + 1, x - ring, z + ring - 1);
-        markColumns(x + ring, z - ring + 1, x + ring, z + ring - 1);
+        final World level = this.rebuildLevel;
+        final int x = this.rebuildX, z = this.rebuildZ;
+        for (int i = -ring; i <= ring; i++) {
+            markColumn(level, x + i, z - ring);
+            if (ring > 0)
+                markColumn(level, x + i, z + ring);
+        }
+        for (int i = -ring + 1; i <= ring - 1; i++) {
+            markColumn(level, x - ring, z + i);
+            markColumn(level, x + ring, z + i);
+        }
     }
 
     /**
-     * Marks the chunk columns from one to the other for building again, top to bottom. RenderGlobal widens what it is
-     * given by a block each way, which would reach into the next columns: the blocks handed over stop a block short.
+     * Marks a loaded column's sections that hold blocks for building again; the empty ones (the sky over the ground,
+     * most of what is in view) have nothing that follows the season. That matters on 1.12.2: RenderGlobal hands chunks
+     * to the builders only within what is left of a quarter of the frame, which by then is mostly one a frame, and
+     * redoes its whole search of what is in view every frame while any chunk in view waits. Marking whole columns
+     * (2026-12-10 bench) kept that up some 20 seconds after a change at render distance 16, frames 2.5 to 4.4 ms of
+     * CPU. Sections near the eye are held back and marked a few a tick: RenderGlobal builds those it finds dirty within
+     * about 28 blocks on the client thread at once ("build near"), and the first rings' together held a frame 50-60 ms.
      */
-    private static void markColumns(final int x1, final int z1, final int x2, final int z2) {
-        if (x2 < x1 || z2 < z1)
+    private void markColumn(@Nonnull final World level, final int cx, final int cz) {
+        final Chunk chunk = level.getChunkFromChunkCoords(cx, cz);
+        if (chunk.isEmpty())
             return;
-        Minecraft.getMinecraft().renderGlobal.markBlockRangeForRenderUpdate((x1 << 4) + 1, 1, (z1 << 4) + 1,
-                (x2 << 4) + 14, 254, (z2 << 4) + 14);
+        final ExtendedBlockStorage[] sections = chunk.getBlockStorageArray();
+        for (final ExtendedBlockStorage section : sections) {
+            if (section == Chunk.NULL_BLOCK_STORAGE || section.isEmpty())
+                continue;
+            final BlockPos origin = new BlockPos(cx << 4, section.getYLocation(), cz << 4);
+            final double dx = origin.getX() + 8 - this.eyeX;
+            final double dy = origin.getY() + 8 - this.eyeY;
+            final double dz = origin.getZ() + 8 - this.eyeZ;
+            if (dx * dx + dy * dy + dz * dz < NEAR_DISTANCE_SQ)
+                this.nearSections.enqueue(origin.toLong());
+            else
+                markSection(origin);
+        }
+    }
+
+    /**
+     * Marks the section at {@code origin} for building again. RenderGlobal widens what it is given by a block each way,
+     * which would reach into the next sections: the blocks handed over stop a block short.
+     */
+    private static void markSection(@Nonnull final BlockPos origin) {
+        Minecraft.getMinecraft().renderGlobal.markBlockRangeForRenderUpdate(origin.getX() + 1, origin.getY() + 1,
+                origin.getZ() + 1, origin.getX() + 14, origin.getY() + 14, origin.getZ() + 14);
     }
 
     @SubscribeEvent

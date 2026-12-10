@@ -78,6 +78,14 @@ public final class LeafFall {
         return chance <= vanilla ? chance : Math.min(chance, Math.max(vanilla, MAX_CHANCE));
     }
 
+    /**
+     * The most {@link #chance} can give for a block whose game's chance is {@code vanilla}, whatever the season and
+     * wind: a roll at or past it needs neither worked out
+     */
+    public static float ceiling(float vanilla) {
+        return Math.max(vanilla, MAX_CHANCE);
+    }
+
     private static float lerp(float a, float b, float t) {
         return a + (b - a) * t;
     }

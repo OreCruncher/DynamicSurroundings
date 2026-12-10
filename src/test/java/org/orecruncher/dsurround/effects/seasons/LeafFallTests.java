@@ -52,4 +52,15 @@ class LeafFallTests {
         assertEquals(LeafFall.MAX_CHANCE, LeafFall.chance(0.1F, 10F), 1e-6F);
         assertEquals(0.5F, LeafFall.chance(0.5F, 10F), 1e-6F);
     }
+
+    @Test
+    void noChanceIsPastTheCeiling() {
+        // LeafFallEffect turns a roll at or past the ceiling down before working the factors out
+        for (float vanilla : new float[]{0.01F, 0.1F, 0.5F})
+            for (float season = 0F; season <= 6F; season += 0.25F)
+                for (float wind = 0F; wind <= 2F; wind += 0.1F) {
+                    float chance = LeafFall.chance(vanilla, season * LeafFall.wind(wind));
+                    assertTrue(chance <= LeafFall.ceiling(vanilla), vanilla + " " + season + " " + wind + ": " + chance);
+                }
+    }
 }

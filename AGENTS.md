@@ -1057,7 +1057,13 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - `processing/SeasonalTintHandler` hands a new `Look` over once a day (or on a setting, hold, world or tag reload)
   and has the chunks in view built again a ring of columns at a time over 100 ticks (`RingRebuild`, 26.3's: all at
   once held a frame 36-122 ms there), through `RenderGlobal.markBlockRangeForRenderUpdate` (never the immediate
-  rebuild), each column keeping its old look until built. The diagnostics overlay has its line.
+  rebuild), each column keeping its old look until built, out to the render distance (a column past it lands on the
+  far side's: `ViewFrustum` wraps). Only sections holding blocks are marked: `RenderGlobal.updateChunks` hands chunks
+  to the builders within what is left of a quarter of the frame, mostly one a frame, and `setupTerrain` searches the
+  whole view again every frame while any chunk in view waits, so whole columns (the sky's sections too) kept frames
+  at 4.4 ms of CPU instead of 2.5 for some 20 seconds after a change. Sections within 36 blocks of the eye are marked
+  two a tick: `setupTerrain` builds those it finds dirty near the eye on the client thread at once, and the first
+  rings' together held a frame 50-60 ms. The diagnostics overlay has its line.
 - Leaf thinning (`seasonOptions.seasonalLeafThinning`, on; any seasons, through `yearPlace()`; Fancy graphics only),
   26.3's (`LeafThinning`, tested; `ThinnedLeaves`): `MixinTextureMap` registers three thinned copies of each leaf
   texture (`leaves` in its path) at `loadTextureAtlas`, Forge custom sprites made from the original's pixels (25, 45,
@@ -1084,7 +1090,14 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   least a storm's, gusts closer together); the wind line says "windstorm"; `SceneWind.strength` is 26.x's.
 - `scripts/port-conform.py` keeps a file's `// 26.x not taken:` lines (it rebuilt the header from the marker alone
   and dropped them, found 2026-12-10).
-- To come: the benches.
+- Benches (`scripts/bench`, 26.3's in 1.12.2's gamerules): `seasons.json` (forest in summer, late autumn, early
+  winter, thinned and not, a roofed forest in winter, a gale with and without falling leaves: seasons cost nothing
+  standing, thinned winter leaves draw faster), `seasons-mesh.json` (the season changed during the recording through
+  `recordCommands`, and a flight over forest; a `once` run makes the terrain first) and `seasons-far.json` (the same
+  at render distance 32, the run's `video.renderDistance`: about 35 fps on this machine, too slow for its frames to
+  say much). `scripts/change-windows.py` gives the longest frame and lowest fps in the seconds after each timed
+  command. `./gradlew runClientBench -PseasonRebuildAtOnce` marks every chunk in view at once, to compare with the
+  rings. Results in BENCHMARKS.md, 2026-12-10.
 
 ## Fireflies
 - From the 26.x line (`effects/particles`, tested; `MoteFireFly` stays among the motes, whose package-private parts
