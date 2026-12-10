@@ -3,7 +3,7 @@
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/seasons/ThinnedLeaves.java @ 0656894b4f
 // 26.x not taken: 6dab5682bf its sprite loader and section compiler hooks: 1.12.2 registers the copies as the block atlas is loaded (MixinTextureMap, Forge's custom sprite loaders) and swaps the model as BlockRendererDispatcher draws a block (MixinBlockRendererDispatcher); quads have no layer, so the block's layer (cutout) decides
-// 26.x not taken: 85f211a3b9 its section build samples for /dsprofile: 1.12.2's recordings have no section build events
+// 26.x not taken: df1d939951 its section build samples for /dsprofile: 1.12.2's recordings have no section build events
 
 package org.orecruncher.dsurround.effects.seasons;
 

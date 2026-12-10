@@ -889,6 +889,18 @@ public final class ModOptions {
 		@Comment("Trees thin out as their leaves fall in late autumn, are bare through winter and are in leaf again by spring. With simulated seasons or Serene Seasons, and Fancy graphics only")
 		public static boolean seasonalLeafThinning = true;
 
+		@Option("Seasonal Falling Leaves")
+		@DefaultValue("true")
+		@LangKey(ModOptions.PREFIX + ".seasons.FallingLeaves")
+		@Comment("Leaves drift down from the trees now and then, as in newer Minecraft: many more as they thin in autumn and few from bare ones in winter, and more in a strong wind when Wind Blows Particles is on")
+		public static boolean seasonalFallingLeaves = true;
+
+		@Option("Windstorms")
+		@DefaultValue("true")
+		@LangKey(ModOptions.PREFIX + ".seasons.Windstorms")
+		@Comment("On some autumn days, and often in early spring, a dry windstorm blows through for a few hours, as strong as a storm's wind with no rain. Needs simulated seasons or Serene Seasons")
+		public static boolean enableWindstorms = true;
+
 		@Category("simulated")
 		@LangKey(ModOptions.PREFIX + ".seasons.simulated")
 		@Comment("The mod's own seasons, for when no seasons mod is installed: the year, how long each season lasts, and what changes with it only there")

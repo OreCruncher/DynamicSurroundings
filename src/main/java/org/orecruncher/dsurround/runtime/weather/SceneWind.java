@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/SceneWind.java @ 4924dfd187
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/SceneWind.java @ 0656894b4f
 
 package org.orecruncher.dsurround.runtime.weather;
 
@@ -59,6 +59,15 @@ public final class SceneWind {
     public static float z(double x, double z) {
         var current = wind;
         return current == null ? 0F : current.z() * gustAt(current, x, z);
+    }
+
+    /**
+     * How strong the wind is at a place, a passing gust included, as a share of a full storm's steady wind: 0 in still
+     * air, about 0.1 in a breeze, 1 in a full storm and more in a gust
+     */
+    public static float strength(double x, double z) {
+        var current = wind;
+        return current == null ? 0F : current.speed() * gustAt(current, x, z) / Wind.MAX_SPEED;
     }
 
     private static float gustAt(@Nullable final Wind current, final double x, final double z) {

@@ -1,0 +1,86 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
+
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/Windstorms.java @ 0656894b4f
+
+package org.orecruncher.dsurround.runtime.weather;
+
+import org.orecruncher.dsurround.lib.random.Mixers;
+
+/**
+ * Dry windstorms that blow through in autumn and early spring (in like a lion, out like a lamb): on some days, for a few hours, the wind rises to a storm's with
+ * no rain, building and dying away at either end. When, how long and how strong come from the day alone, so every
+ * player in a world has the same windstorm at the same time. A storm can start late one day and blow on past midnight.
+ */
+public final class Windstorms {
+
+    // Keeps the windstorms' random numbers apart from other per-day ones
+    private static final long SALT = 0x3C6EF372FE94F82BL;
+    static final int TICKS_PER_DAY = 24000;
+    /**
+     * The share of days a windstorm blows on: autumn's, and spring's early, mid and late
+     */
+    static final float AUTUMN_CHANCE = 0.3F;
+    static final float[] SPRING_CHANCE = {0.35F, 0.15F, 0.03F};
+    // How long one blows, in ticks (about 3 to 8 hours of the game's day)
+    static final int MIN_TICKS = 4000;
+    static final int TICKS_RANGE = 6000;
+    // How strong, as a share of a full storm's wind
+    static final float MIN_STRENGTH = 0.6F;
+    static final float STRENGTH_RANGE = 0.6F;
+    // The share of its length it takes to build at the start and to die away at the end
+    static final float RAMP = 0.2F;
+
+    private Windstorms() {
+    }
+
+    /**
+     * The share of days a windstorm blows on in a season: autumn's all through, spring's mostly early and next to
+     * none late; none in summer or winter
+     *
+     * @param part 0 early, 1 mid, 2 late
+     */
+    public static float chance(boolean spring, boolean autumn, int part) {
+        if (autumn)
+            return AUTUMN_CHANCE;
+        if (spring)
+            return SPRING_CHANCE[Math.max(0, Math.min(2, part))];
+        return 0F;
+    }
+
+    /**
+     * The windstorm's wind at a time, as a share of a full storm's: 0 when none is blowing
+     *
+     * @param clockTime the world's clock, in ticks
+     * @param chance    the share of days one blows on now (see {@link #chance})
+     */
+    public static float strength(long clockTime, float chance) {
+        if (chance <= 0F)
+            return 0F;
+        long day = Math.floorDiv(clockTime, TICKS_PER_DAY);
+        return Math.max(ofDay(day, clockTime, chance), ofDay(day - 1, clockTime, chance));
+    }
+
+    // The windstorm of one day at a time, which may be after that day has ended
+    static float ofDay(long day, long clockTime, float chance) {
+        long hash = Mixers.splitMix64(day ^ SALT);
+        if (unit(hash, 0) >= chance)
+            return 0F;
+        double start = day * (double) TICKS_PER_DAY + unit(hash, 16) * TICKS_PER_DAY;
+        double length = MIN_TICKS + unit(hash, 32) * TICKS_RANGE;
+        float t = (float) ((clockTime - start) / length);
+        if (t <= 0F || t >= 1F)
+            return 0F;
+        float strength = MIN_STRENGTH + unit(hash, 48) * STRENGTH_RANGE;
+        float envelope = t < RAMP ? smooth(t / RAMP) : t > 1F - RAMP ? smooth((1F - t) / RAMP) : 1F;
+        return strength * envelope;
+    }
+
+    private static float unit(long hash, int shift) {
+        return ((hash >>> shift) & 0xFFFF) / 65536F;
+    }
+
+    private static float smooth(float t) {
+        return t * t * (3F - 2F * t);
+    }
+}

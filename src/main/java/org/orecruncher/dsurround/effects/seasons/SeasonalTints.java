@@ -5,6 +5,7 @@
 // 26.x not taken: 6dab5682bf its tint source wrapper, color resolvers and leaf litter: 1.12.2's BlockColors.colorMultiplier is hooked (MixinBlockColors), BiomeColorHelper says which biome color a block asked for (MixinBiomeColorHelper), and 1.12.2 has no dry foliage
 // 26.x not taken: 6dab5682bf its leaves known by tag: 1.12.2 has no leaves tag, so by material (Material.LEAVES)
 // 26.x not taken: 6dab5682bf its no_seasonal_tint biome tag: 1.12.2 has no biome tags (a biome too warm or snowy has no seasons, and one whose colors aren't green keeps them)
+// 26.x not taken: df1d939951 its section build samples for /dsprofile: 1.12.2's recordings have no section build events
 
 package org.orecruncher.dsurround.effects.seasons;
 
@@ -342,6 +343,21 @@ public final class SeasonalTints {
         if (bareness <= 0F || biomeWeight(blocks, pos) <= 0F)
             return shade;
         return shade + (1F - shade) * bareness * LEAF_SHADE_LIFT;
+    }
+
+    /**
+     * How much more often than the base rate leaves fall from a block now (see {@link LeafFall#season}): 1 for blocks
+     * that never turn, in a biome without seasons, or without seasons. Client thread (display ticks).
+     */
+    public static float leafFall(IBlockState state, IBlockAccess world, BlockPos pos) {
+        var current = look;
+        if (!current.falling() || !current.seasonal() || failed)
+            return 1F;
+        var profile = profile(state);
+        if (!profile.leaves || profile.evergreen || biomeWeight(world, pos) <= 0F)
+            return 1F;
+        float shift = patchShift(pos.getX(), pos.getZ());
+        return current.place().blended(p -> LeafFall.season(p, shift));
     }
 
     /**

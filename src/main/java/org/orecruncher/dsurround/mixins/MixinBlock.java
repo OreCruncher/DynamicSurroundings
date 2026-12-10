@@ -2,6 +2,7 @@
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinBlockModelLighterCache.java @ 0656894b4f
+// 26.x not taken: 209e15d77f its BlockModelLighter cache hook: 1.12.2's ambient occlusion asks Block.getAmbientOcclusionLightValue, with no position
 
 package org.orecruncher.dsurround.mixins;
 

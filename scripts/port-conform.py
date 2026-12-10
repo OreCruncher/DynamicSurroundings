@@ -159,7 +159,9 @@ def conform(rel, dry_run):
     theirs = source.replace("\r\n", "\n")
 
     # The SPDX header (this repository's), our marker, then the rest
-    _, body = header_of(text)
+    head, body = header_of(text)
+    # What the file says it didn't take from its source stays with the marker (verify passes over those commits)
+    notes = [l for l in head if l.startswith("// 26.x not taken:")]
     marker = f"// 26.x source: {path} @ {sha}"
     body[0] = f"package {new_pkg};"
     # Four spaces for each leading tab
@@ -167,7 +169,7 @@ def conform(rel, dry_run):
     _, their_body = header_of(theirs)
     body = sort_imports(body, their_body)
     body, taken = adopt_lines(body, their_body)
-    out = "\n".join(HEADER + ["", marker] + ([stays.group(0)] if stays else []) + [""] + body)
+    out = "\n".join(HEADER + ["", marker] + ([stays.group(0)] if stays else []) + notes + [""] + body)
     if crlf:
         out = out.replace("\n", "\r\n")
     print(f"{rel} -> {new_rel}: {taken} lines as 26.x's")

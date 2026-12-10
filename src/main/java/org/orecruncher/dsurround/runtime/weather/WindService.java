@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/WindService.java @ abd369f0db
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/WindService.java @ 0656894b4f
 
 package org.orecruncher.dsurround.runtime.weather;
 
@@ -15,6 +15,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilityDimensionInfo;
 import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
 import org.orecruncher.dsurround.capabilities.dimension.IDimensionInfo;
@@ -26,10 +27,13 @@ import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.lib.TickFailSafe;
 import org.orecruncher.dsurround.lib.random.IRandomizer;
 import org.orecruncher.dsurround.lib.random.Randomizer;
+import org.orecruncher.dsurround.lib.seasons.SeasonCalendar;
+import org.orecruncher.dsurround.lib.seasons.SubSeason;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
 
 import javax.annotation.Nonnull;
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * The one wind of the scene, as the 26.x line's wind service. Particle rain and snow are carried by it, and other
@@ -137,13 +141,28 @@ public final class WindService {
         final double eyeY = camera.posY + camera.getEyeHeight();
         final boolean dusty = rainLevel > 0F && isDusty(world, new BlockPos(camera.posX, eyeY, camera.posZ));
         WIND.setReach(PrecipitationField.DEFAULT_RADIUS);
-        WIND.tick(rainLevel, world.isThundering(), dusty, world.getWorldTime() / 24000L, RANDOM);
+        WIND.tick(rainLevel, world.isThundering(), dusty, windstorm(world), world.getWorldTime() / 24000L, RANDOM);
         SceneWind.update(WIND, camera.posX, camera.posZ);
 
         percent = Wind.percentOfFullStorm(WIND.speed());
         stormWind = WindSounds.isStormWind(percent, stormWind);
         final float exposure = Shelter.exposure(world, new BlockPos(camera.posX, eyeY, camera.posZ));
         loopScale = WindSounds.loopScale(WIND.speed() * WIND.gustFactor(0F, 0F), exposure);
+    }
+
+    /**
+     * A dry windstorm's wind now, as a share of a full storm's (see {@link Windstorms}), from wherever the world's
+     * seasons come from; 0 without seasons or with windstorms off
+     */
+    private static float windstorm(@Nonnull final World world) {
+        if (!ModOptions.seasonOptions.enableWindstorms)
+            return 0F;
+        final ISeasonInfo season = CapabilitySeasonInfo.getCapability(world);
+        final Optional<SeasonCalendar.Place> place = season.yearPlace();
+        if (!place.isPresent())
+            return 0F;
+        final SubSeason sub = SubSeason.at(place.get().position());
+        return Windstorms.strength(world.getWorldTime(), Windstorms.chance(sub.season() == 0, sub.season() == 2, sub.part()));
     }
 
     /**
@@ -170,8 +189,9 @@ public final class WindService {
      * The wind's line for the diagnostics overlay: its speed, the way it blows, and whether a gust is passing
      */
     static String diagnosticText(@Nonnull final Wind wind) {
-        return String.format(Locale.ROOT, "Wind: %.2f toward %s (%.0f)%s%s", wind.speed(),
+        return String.format(Locale.ROOT, "Wind: %.2f toward %s (%.0f)%s%s%s", wind.speed(),
                 Wind.compassPoint(wind.bearing()), wind.bearing(), wind.isGusting() ? " gusting" : "",
+                wind.isWindstorm() ? " windstorm" : "",
                 wind.isSet() ? " (set)" : "");
     }
 

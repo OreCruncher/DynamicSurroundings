@@ -3,6 +3,8 @@
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinSectionCompiler.java @ 0656894b4f
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinSimpleModelWrapper.java @ 0656894b4f
+// 26.x not taken: 0455e50f7e its section compiler and model wrapper hooks: 1.12.2's BlockRendererDispatcher.renderBlock is where a chunk's block gets its model
+// 26.x not taken: df1d939951 its section build timing for /dsprofile: 1.12.2's recordings have no section build events
 
 package org.orecruncher.dsurround.mixins;
 

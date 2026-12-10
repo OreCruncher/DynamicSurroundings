@@ -264,6 +264,8 @@ block | [minecraft:deadbush] | reset null, effect reset null, chance 200
   sound | dsurround:insectcrawl | weather.isNotRaining && diurnal.isDay && !(biome.isCold || biome.isSnowy) | BACKGROUND | category null, volume 1.0, pitch 1.0, weight 10, variable true, repeat 0+0, wind false, step false, title 
 block | [minecraft:red_flower, minecraft:yellow_flower, minecraft:double_plant] | reset null, effect reset null, chance null
   effect | firefly | weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || weather.canWaterFreeze) | chance 30
+block | [minecraft:leaves, minecraft:leaves2, ore:treeLeaves] | reset null, effect reset null, chance null
+  effect | leaffall |  | chance 1
 block | [animania:block_wild_hive, animania:block_hive] | reset null, effect reset null, chance 5
   sound | dsurround:bees | diurnal.isDay && weather.isNotRaining | BACKGROUND | category null, volume 1.0, pitch 1.0, weight 10, variable true, repeat 0+0, wind false, step false, title 
 block | [arsmagica2:liquid_essence] | reset null, effect reset null, chance null

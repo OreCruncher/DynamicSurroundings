@@ -140,10 +140,11 @@ public class SeasonalTintHandler extends EffectHandlerBase {
         final boolean grass = simulated && ModOptions.seasonOptions.simulated.seasonalGrassColors;
         final boolean thinning = ModOptions.seasonOptions.seasonalLeafThinning
                 && Minecraft.getMinecraft().gameSettings.fancyGraphics && ThinnedLeaves.available();
-        if (!leaves && !grass && !thinning)
+        final boolean falling = ModOptions.seasonOptions.seasonalFallingLeaves;
+        if (!leaves && !grass && !thinning && !falling)
             return SeasonalTints.Look.OFF;
         return new SeasonalTints.Look(leaves, grass, thinning, place.get(), level, SeasonInfoSimulated.hasSeasons(level),
-                false);
+                falling);
     }
 
     /**
@@ -164,10 +165,10 @@ public class SeasonalTintHandler extends EffectHandlerBase {
     /**
      * The columns of a ring: the square's north and south edges, then its west and east between them
      */
-    private void markRing(final int ring) {
+    private void markRing(int ring) {
         if (this.rebuildLevel == null)
             return;
-        final int x = this.rebuildX, z = this.rebuildZ;
+        int x = this.rebuildX, z = this.rebuildZ;
         markColumns(x - ring, z - ring, x + ring, z - ring);
         if (ring == 0)
             return;

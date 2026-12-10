@@ -33,6 +33,7 @@ import org.orecruncher.dsurround.client.fx.particle.FoamPatches;
 import org.orecruncher.dsurround.client.fx.particle.MistPuffs;
 import org.orecruncher.dsurround.client.fx.particle.WaterRings;
 import org.orecruncher.dsurround.client.fx.particle.mote.IParticleMote;
+import org.orecruncher.dsurround.client.fx.particle.mote.MoteFallingLeaf;
 import org.orecruncher.dsurround.client.fx.particle.mote.MoteFireFly;
 import org.orecruncher.dsurround.client.fx.particle.mote.MoteFootprint;
 import org.orecruncher.dsurround.client.fx.particle.mote.MoteRainSplash;
@@ -75,6 +76,9 @@ public final class ParticleCollections {
 	private final static CollectionHelper theSprays = new CollectionHelper("Water Spray", SPRAY_TEXTURE);
 	private final static CollectionHelper thePrints = new CollectionHelper("Footprints",
 			ParticleCollectionFootprint.FACTORY, FOOTPRINT_TEXTURE);
+	private static final ResourceLocation FALLING_LEAF_TEXTURE = new ResourceLocation(ModInfo.RESOURCE_ID,
+			"textures/particles/falling_leaf.png");
+	private final static CollectionHelper theLeaves = new CollectionHelper("Falling Leaves", FALLING_LEAF_TEXTURE);
 	private final static CollectionHelper theFireFlies = new CollectionHelper("Fireflies",
 			ParticleCollectionFireFly.FACTORY, FIREFLY_TEXTURE);
 
@@ -128,6 +132,15 @@ public final class ParticleCollections {
 			thePrints.get().addParticle(mote);
 		}
 		return mote;
+	}
+
+	/**
+	 * A leaf falling from a leaf block (LeafFallEffect), in the block's color
+	 */
+	public static void addFallingLeaf(@Nonnull final World world, @Nonnull final net.minecraft.block.state.IBlockState state,
+			@Nonnull final net.minecraft.util.math.BlockPos from, final double x, final double y, final double z) {
+		if (theLeaves.get().canFit())
+			theLeaves.get().addParticle(new MoteFallingLeaf(world, state, from, x, y, z));
 	}
 
 	public static void addFireFly(@Nonnull final World world, final double x, final double y, final double z) {

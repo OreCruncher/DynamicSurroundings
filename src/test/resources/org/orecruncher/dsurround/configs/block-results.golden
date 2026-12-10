@@ -8,6 +8,8 @@ minecraft:dirt =>NO SOUNDS; effects [type: dust conditions: []; chance:500 DustJ
 minecraft:double_plant =>NO SOUNDS; effects [type: firefly conditions: [weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || weather.canWaterFreeze)]; chance:30 FireFlyEffect,]
 minecraft:ice => chance:10000; sounds [dsurround:ice(), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:lava =>NO SOUNDS; effects [type: fire conditions: []; chance:1800 FireJetEffect,]
+minecraft:leaves =>NO SOUNDS; effects [type: leaffall conditions: []; chance:1 LeafFallEffect,]
+minecraft:leaves2 =>NO SOUNDS; effects [type: leaffall conditions: []; chance:1 LeafFallEffect,]
 minecraft:monster_egg => chance:600; sounds [dsurround:hiss(), v:1.0, p:1.0, t:BACKGROUND,dsurround:insectcrawl(), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:nether_brick => chance:8000; sounds [dsurround:breathing(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:nether_brick_fence => chance:8000; sounds [dsurround:breathing(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
@@ -28,6 +30,8 @@ minecraft:dirt =>NO SOUNDS; effects [type: dust conditions: []; chance:500 DustJ
 minecraft:double_plant =>NO SOUNDS; effects [type: firefly conditions: [weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || weather.canWaterFreeze)]; chance:30 FireFlyEffect,]
 minecraft:ice => chance:10000; sounds [dsurround:ice(), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:lava =>NO SOUNDS; effects [type: fire conditions: []; chance:1800 FireJetEffect,]
+minecraft:leaves =>NO SOUNDS; effects [type: leaffall conditions: []; chance:1 LeafFallEffect,]
+minecraft:leaves2 =>NO SOUNDS; effects [type: leaffall conditions: []; chance:1 LeafFallEffect,]
 minecraft:monster_egg => chance:600; sounds [dsurround:hiss(), v:1.0, p:1.0, t:BACKGROUND,dsurround:insectcrawl(), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:nether_brick => chance:8000; sounds [dsurround:breathing(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:nether_brick_fence => chance:8000; sounds [dsurround:breathing(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
@@ -48,6 +52,8 @@ minecraft:dirt =>NO SOUNDS; effects [type: dust conditions: []; chance:500 DustJ
 minecraft:double_plant =>NO SOUNDS; effects [type: firefly conditions: [weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || weather.canWaterFreeze)]; chance:30 FireFlyEffect,]
 minecraft:ice => chance:10000; sounds [dsurround:ice(), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:lava =>NO SOUNDS; effects [type: fire conditions: []; chance:1800 FireJetEffect,]
+minecraft:leaves =>NO SOUNDS; effects [type: leaffall conditions: []; chance:1 LeafFallEffect,]
+minecraft:leaves2 =>NO SOUNDS; effects [type: leaffall conditions: []; chance:1 LeafFallEffect,]
 minecraft:monster_egg => chance:600; sounds [dsurround:hiss(), v:1.0, p:1.0, t:BACKGROUND,dsurround:insectcrawl(), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:nether_brick => chance:8000; sounds [dsurround:breathing(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:nether_brick_fence => chance:8000; sounds [dsurround:breathing(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
@@ -68,6 +74,8 @@ minecraft:dirt =>NO SOUNDS; effects [type: dust conditions: []; chance:500 DustJ
 minecraft:double_plant =>NO SOUNDS; effects [type: firefly conditions: [weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || weather.canWaterFreeze)]; chance:30 FireFlyEffect,]
 minecraft:ice => chance:10000; sounds [dsurround:ice(), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:lava =>NO SOUNDS; effects [type: fire conditions: []; chance:1800 FireJetEffect,]
+minecraft:leaves =>NO SOUNDS; effects [type: leaffall conditions: []; chance:1 LeafFallEffect,]
+minecraft:leaves2 =>NO SOUNDS; effects [type: leaffall conditions: []; chance:1 LeafFallEffect,]
 minecraft:monster_egg => chance:600; sounds [dsurround:hiss(), v:1.0, p:1.0, t:BACKGROUND,dsurround:insectcrawl(), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:nether_brick => chance:8000; sounds [dsurround:breathing(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS
 minecraft:nether_brick_fence => chance:8000; sounds [dsurround:breathing(dim.id == -1), v:1.0, p:1.0, t:BACKGROUND]; NO EFFECTS

@@ -190,5 +190,19 @@
 				"chance": 30
 			}
 		]
+	},
+	{
+		"_comment": "Leaves falling now and then, more as the trees thin in autumn (Seasonal Falling Leaves); the effect works out its own chance, newer Minecraft's",
+		"blocks": [
+			"minecraft:leaves",
+			"minecraft:leaves2",
+			"ore:treeLeaves"
+		],
+		"effects": [
+			{
+				"effect": "leaffall",
+				"chance": 1
+			}
+		]
 	}
 ]

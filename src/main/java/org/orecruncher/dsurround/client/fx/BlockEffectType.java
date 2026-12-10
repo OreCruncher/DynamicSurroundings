@@ -52,6 +52,12 @@ public enum BlockEffectType {
 	/**
 	 * Firefly mote effect
 	 */
+	LEAFFALL("leaffall", LeafFallEffect::new) {
+		@Override
+		public boolean isEnabled() {
+			return ModOptions.seasonOptions.seasonalFallingLeaves;
+		}
+	},
 	FIREFLY("firefly", FireFlyEffect::new) {
 		@Override
 		public boolean isEnabled() {
