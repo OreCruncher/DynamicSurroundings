@@ -207,6 +207,11 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   counterpart, so stay 0; `scripts/bench/biome-queries.json`). Not 26.x's `RealisticAurora` and
   `EnhancedSounds` (no such features here). Each sampler uses nothing from `jdk.jfr` and costs nothing while nothing
   records.
+- Not `jdk.CPULoad`: on Windows, Java 8's recorder reading it once a second held up the JVM's stops, and every thread
+  with them, for 20 to 114 ms (found 2026-12-10; a bare program recording it alone had 236): the longest frames, and
+  handlers' longest ticks, of Windows recordings from before may be that. `dsurround.MachineLoad` (this line's own) has
+  the machine's and the game's load instead, through the JVM's management bean, which the JVM doesn't wait for; the
+  summary's "CPU:" line. Java 25 (26.x) showed no such stops.
 - A long frame can be the whole JVM stopped, waiting for one thread to reach a safepoint, whatever the client thread is
   shown in: look at `jfr print --events jdk.SafepointBegin` first. `./gradlew runClient -PsafepointTimeout[=<ms>]` (20)
   has Java name the threads it waits for on the console. Its lists also have threads that hold nothing up, in native

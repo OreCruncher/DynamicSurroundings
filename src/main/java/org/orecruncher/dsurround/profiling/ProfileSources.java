@@ -30,9 +30,9 @@ import java.util.List;
  * ({@link EnvironmentEvent}, a {@link FeatureEvent} for each feature and setting, a {@link ModEvent} for each installed
  * mod), each client tick handler's time every tick ({@link HandlerTickEvent}), and once a second the render timers
  * ({@link RenderTimerEvent}), the frames ({@link FramesEvent}), what random block effects did by distance
- * ({@link RandomBlockSamplesEvent}), the classic aurora ({@link AuroraEvent}), the particles ({@link ParticlesEvent})
- * and the block queries ({@link BlockQueriesEvent}). Uses {@code jdk.jfr}: {@link Profiler} only calls it once it
- * knows the recorder is there.
+ * ({@link RandomBlockSamplesEvent}), the classic aurora ({@link AuroraEvent}), the particles ({@link ParticlesEvent}),
+ * the block queries ({@link BlockQueriesEvent}) and how busy the machine was ({@link MachineLoadEvent}). Uses
+ * {@code jdk.jfr}: {@link Profiler} only calls it once it knows the recorder is there.
  */
 final class ProfileSources {
 
@@ -64,7 +64,8 @@ final class ProfileSources {
                 Source.sampled(ParticlesEvent.class, ProfileSources::writeParticles, ParticleSamples::start,
                         ParticleSamples::stop),
                 Source.sampled(BlockQueriesEvent.class, ProfileSources::writeBlockQueries, BlockQuerySamples::start,
-                        BlockQuerySamples::stop));
+                        BlockQuerySamples::stop),
+                Source.periodic(MachineLoadEvent.class, MachineLoadEvent::write, MachineLoadEvent::prime, Source.NOTHING));
     }
 
     static boolean isWarm() {

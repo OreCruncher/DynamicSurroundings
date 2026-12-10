@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
 /**
  * A short summary of a recording, for players to paste where they ask for help (an issue, Discord) when sending the
  * recording itself is too much: what it was made on, the frames, what each effect cost, the client ticks, the block
- * queries, GC, what stands aside and the settings that aren't as they come. In English, for the mod's authors; kept
+ * queries, GC, how busy the machine was, what stands aside and the settings that aren't as they come. In English, for the mod's authors; kept
  * to {@link #LIMIT} characters, a Discord message's worth, dropping the cheapest effects and the last changed settings
  * if it must. Made from the finished recording, which holds nothing private, so neither can this. Uses
  * {@code jdk.jfr}: only loaded once a recording has been made. Ported from the 26.x line.
@@ -61,6 +61,8 @@ final class ProfileSummary {
     private final Map<Long, Long> ticks = new TreeMap<>();
     private final Map<String, Long> handlerTotals = new HashMap<>();
     private final List<Double> pauses = new ArrayList<>();
+    // How busy the processor was, each second: the whole machine and the game, shares of all of it
+    private final List<double[]> loads = new ArrayList<>();
     private final List<String> standingAside = new ArrayList<>();
     private final List<String> changed = new ArrayList<>();
     // Block and biome queries: each kind's units and nanoseconds, added up over the seconds (see BlockQuerySamples)
@@ -115,6 +117,9 @@ final class ProfileSummary {
         case "jdk.GCPhasePause":
             pause(event.getDuration().toNanos() / 1_000_000D);
             break;
+        case "dsurround.MachineLoad":
+            load(event.getDouble("machine"), event.getDouble("game"));
+            break;
         case "dsurround.BlockQueries":
             query("scanner", "block", event.getLong("scannerBlocks"), event.getLong("scannerNanos"));
             query("rays", "block", event.getLong("rayBlocks"), event.getLong("traceNanos"));
@@ -166,6 +171,10 @@ final class ProfileSummary {
 
     void pause(double ms) {
         this.pauses.add(ms);
+    }
+
+    void load(double machine, double game) {
+        this.loads.add(new double[]{machine, game});
     }
 
     /**
@@ -349,6 +358,11 @@ final class ProfileSummary {
             lines.add(f("GC: %d pauses, median %.1f ms, longest %.1f ms", sorted.length, sorted[sorted.length / 2],
                     sorted[sorted.length - 1]));
         }
+        if (!this.loads.isEmpty())
+            lines.add(f("CPU: machine %.0f%% (busiest second %.0f%%), the game %.0f%%",
+                    100D * this.loads.stream().mapToDouble(l -> l[0]).average().orElse(0D),
+                    100D * this.loads.stream().mapToDouble(l -> l[0]).max().orElse(0D),
+                    100D * this.loads.stream().mapToDouble(l -> l[1]).average().orElse(0D)));
         if (!this.standingAside.isEmpty())
             lines.add("Standing aside: " + String.join(", ", this.standingAside));
 

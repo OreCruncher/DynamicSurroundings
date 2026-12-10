@@ -54,10 +54,14 @@ public final class FlightRecording {
      * threads waiting (locks, parking, sleeping), the JIT compiler, safepoints and VM operations, and the JVM's number
      * and switch flags (the heap's size, the collector). Any other is left out until it has been looked at for what it
      * carries: one that can carry anything private goes in {@link #PRIVATE} instead.
+     * <p>
+     * Not {@code jdk.CPULoad}, though it holds nothing private: on Windows, Java 8's recorder reads it once a second in
+     * a way the whole JVM can't stop during, so any stop that came then (a collection, a lock's bias) held every thread
+     * until it was done, 20 to 114 ms. Those were the longest frames of the recordings.
      */
     public static final Set<String> ALLOWED = ImmutableSet.of(
             // The machine
-            "jdk.CPUInformation", "jdk.CPULoad", "jdk.CPUTimeStampCounter", "jdk.ThreadCPULoad",
+            "jdk.CPUInformation", "jdk.CPUTimeStampCounter", "jdk.ThreadCPULoad",
             "jdk.ThreadContextSwitchRate", "jdk.PhysicalMemory", "jdk.SwapSpace", "jdk.ResidentSetSize",
             "jdk.NativeMemoryUsage", "jdk.NativeMemoryUsageTotal", "jdk.VirtualizationInformation",
             // What threads run and allocate (Java 8 samples allocation by TLAB)

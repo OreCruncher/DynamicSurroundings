@@ -68,6 +68,8 @@ public class RecordingTests {
         assertFalse(FlightRecording.isAllowed("dsurround.", "jdk.InitialSystemProperty"));
         assertFalse(FlightRecording.isAllowed("dsurround.", "jdk.JVMInformation"));
         assertFalse(FlightRecording.isAllowed("dsurround.", "minecraft.NetworkSummary"));
+        // Reading it held up the JVM's stops, and every thread with them
+        assertFalse(FlightRecording.isAllowed("dsurround.", "jdk.CPULoad"));
     }
 
     @Test

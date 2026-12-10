@@ -91,6 +91,32 @@ public class ProfilingSamplesTests {
         return events.stream().filter(e -> e.getEventType().getName().equals(name)).collect(Collectors.toList());
     }
 
+    // ---- The machine's load
+
+    @Test
+    public void aRecordingHasTheMachinesLoad() throws Exception {
+        final List<RecordedEvent> events = record(3, () -> {
+        }, () -> {
+        });
+        assertTrue(named(events, "jdk.CPULoad").isEmpty());
+        final List<RecordedEvent> loads = named(events, "dsurround.MachineLoad");
+        assertFalse(loads.isEmpty());
+        for (final RecordedEvent load : loads) {
+            assertTrue(load.getDouble("machine") >= 0D && load.getDouble("machine") <= 1D, load.toString());
+            assertTrue(load.getDouble("game") >= 0D && load.getDouble("game") <= 1D, load.toString());
+        }
+    }
+
+    @Test
+    public void theSummaryHasTheMachinesLoad() {
+        final ProfileSummary summary = new ProfileSummary();
+        assertFalse(summary.text("general").contains("CPU: machine"));
+        summary.load(0.2D, 0.1D);
+        summary.load(0.6D, 0.2D);
+        assertTrue(summary.text("general").contains("CPU: machine 40% (busiest second 60%), the game 15%"),
+                summary.text("general"));
+    }
+
     // ---- Features
 
     private static ProfileFeature feature(final List<ProfileFeature> features, final String name) {
