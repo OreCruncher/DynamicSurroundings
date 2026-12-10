@@ -77,6 +77,13 @@ Every measuring scenario, one after another, unattended (as `BENCHMARKS.md`'s ba
 - **Flying**: a scene's `"flySpeed"` flies the player east in blocks a tick at height 230, from the warm-up on, for
   what moving through terrain costs (the always-on block scan, chunk loading).
 
+- **Timed commands**: a scene's `"recordCommands": [{"at": 10, "commands": ["dsseason late_autumn"]}]` run that many
+  seconds into the recording, for what a change costs as it happens; the manifest lists the tick each ran on.
+- **Once**: a run with `"once": true` is made a single time, first, before every repeat of the others (a flight that
+  generates the terrain, or one to take the session's first run, which reads high).
+- **Render distance**: `video.renderDistance` (or a run's own `"video": {"renderDistance": 32}`) sets it for the
+  runs; the session's own is put back at the end.
+
 - **The window's size** (`video.width` and `height`, both) is set for the session, out of fullscreen: what a GPU
   draws scales with the pixels, so runs to compare need the same size (the manifest's `window` says what it was).
 

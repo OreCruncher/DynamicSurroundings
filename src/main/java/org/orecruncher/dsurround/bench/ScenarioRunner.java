@@ -156,6 +156,8 @@ public final class ScenarioRunner {
 	// Every setting any run sets, as they were when the session started
 	@Nullable
 	private Map<String, JsonElement> baseline;
+	// The session's render distance, put back at the end
+	private int sessionRenderDistance;
 	// How fast the player is flown east in this scene
 	private double flySpeed;
 
@@ -359,6 +361,7 @@ public final class ScenarioRunner {
 		}
 		if (this.scenario.maxFps != null)
 			mc.gameSettings.limitFramerate = this.scenario.maxFps;
+		this.sessionRenderDistance = mc.gameSettings.renderDistanceChunks;
 		if (this.scenario.width != null && this.scenario.height != null)
 			setWindowSize(this.scenario.width, this.scenario.height);
 		if (this.scenario.volume != null)
@@ -415,6 +418,9 @@ public final class ScenarioRunner {
 		step(tag + ": settings", () -> {
 			BenchSettings.apply(this.baseline);
 			BenchSettings.apply(run.settings);
+			final int distance = run.renderDistance != null ? run.renderDistance
+					: this.scenario.renderDistance != null ? this.scenario.renderDistance : this.sessionRenderDistance;
+			setRenderDistance(distance);
 			// The last scene's /dsweather holds go with it: a ground fog held at 100% carried into the runs after it
 			// (the fog's field then asked no biomes), as a wind or frost held would
 			CommandDSWeather.releaseHolds();
@@ -513,6 +519,23 @@ public final class ScenarioRunner {
 				}
 				return false;
 			}
+			// The scene's timed commands, counted from when the recording started, each listed in the manifest
+			if (arrival.recordingTick == 0 && Profiler.isRecording())
+				arrival.recordingTick = this.stepTicks;
+			while (arrival.recordingTick > 0 && arrival.timedRun < scene.recordCommands.size()) {
+				final Scenario.Timed timed = scene.recordCommands.get(arrival.timedRun);
+				if (this.stepTicks - arrival.recordingTick < Math.round(timed.seconds * TICKS_PER_SECOND))
+					break;
+				for (final String command : timed.commands)
+					command(command);
+				final JsonObject ran = new JsonObject();
+				ran.addProperty("at", timed.seconds);
+				ran.addProperty("tick", this.stepTicks - arrival.recordingTick);
+				if (!result.has("recordCommands"))
+					result.add("recordCommands", new JsonArray());
+				result.getAsJsonArray("recordCommands").add(ran);
+				arrival.timedRun++;
+			}
 			// The screenshot as recording starts, without the HUD: hidden for a couple of ticks, so a frame is drawn
 			// without it, then taken and the HUD shown again. The scene's shot commands run as the HUD is hidden, and
 			// the shot waits their delay
@@ -553,6 +576,18 @@ public final class ScenarioRunner {
 		long shotFrame;
 		boolean shot;
 		volatile boolean recorded;
+		// The tick recording started on, and how many of the scene's timed commands have run
+		int recordingTick;
+		int timedRun;
+	}
+
+	/**
+	 * Sets the render distance as the video settings screen does (the chunks in view loaded again)
+	 */
+	private static void setRenderDistance(final int distance) {
+		final Minecraft mc = Minecraft.getMinecraft();
+		if (distance > 0 && mc.gameSettings.renderDistanceChunks != distance)
+			mc.gameSettings.setOptionFloatValue(net.minecraft.client.settings.GameSettings.Options.RENDER_DISTANCE, distance);
 	}
 
 	private static double sq(final double v) {
@@ -873,6 +908,8 @@ public final class ScenarioRunner {
 		Profiler.setCaption(null);
 		this.flySpeed = 0D;
 		Minecraft.getMinecraft().gameSettings.hideGUI = false;
+		if (this.sessionRenderDistance > 0)
+			setRenderDistance(this.sessionRenderDistance);
 		if (this.baseline != null) {
 			try {
 				BenchSettings.apply(this.baseline);

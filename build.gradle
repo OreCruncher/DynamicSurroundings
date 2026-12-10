@@ -289,6 +289,10 @@ tasks.named('runClient', RunMinecraftTask).configure {
         // A throwaway run before the first (bench-chain.py asks for it): the first run after the game starts reads high
         if (project.hasProperty('benchThrowaway'))
             systemProperty 'dsurround.benchThrowaway', 'true'
+        // -PseasonRebuildAtOnce: a change of season marks every chunk in view at once, as before the ring rebuild, to
+        // measure against it
+        if (project.hasProperty('seasonRebuildAtOnce'))
+            systemProperty 'dsurround.seasonRebuildAtOnce', 'true'
         doFirst { folder.mkdirs() }
     }
 }
