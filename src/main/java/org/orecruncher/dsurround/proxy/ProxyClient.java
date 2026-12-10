@@ -53,6 +53,7 @@ import org.orecruncher.dsurround.commands.CommandDSConfig;
 import org.orecruncher.dsurround.commands.CommandDSDump;
 import org.orecruncher.dsurround.commands.CommandDSMusic;
 import org.orecruncher.dsurround.commands.CommandDSActor;
+import org.orecruncher.dsurround.commands.CommandDSSeason;
 import org.orecruncher.dsurround.commands.CommandDSWeather;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
@@ -170,6 +171,7 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 		ClientCommandHandler.instance.registerCommand(new CommandDSActor());
 		ClientCommandHandler.instance.registerCommand(new CommandDSDump());
 		ClientCommandHandler.instance.registerCommand(new CommandDSMusic());
+		ClientCommandHandler.instance.registerCommand(new CommandDSSeason());
 		FrameTimes.register();
 		OverlayManager.register();
 		ProfileFiles.prune(Profiler.folder(), Profiler.FILE_PREFIX, ProfileFiles.KEPT, ModBase.log());
@@ -253,6 +255,8 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 			// A wind held by /dsweather is for the world it was set in
 			WindService.wind().clearSet();
 			WindowFrost.disconnect();
+			// So is a season held by /dsseason
+			CommandDSSeason.releaseHold();
 			BiomeSurvey.forgetWorld();
 		});
 	}

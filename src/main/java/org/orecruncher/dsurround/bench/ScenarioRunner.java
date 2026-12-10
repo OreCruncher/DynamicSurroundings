@@ -21,7 +21,8 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/bench/ScenarioRunner.java @ 4924dfd187
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/bench/ScenarioRunner.java @ 4924dfd187
+
 // 26.x not taken: 68bfe18310 26.x's command sources; commands run as the player through 1.12.2's own sender here
 // 26.x not taken: b9a6b6aead enhanced sound processing isn't in this line
 // 26.x not taken: 9eb88952bc 1.12.2 has no inactivity frame limit
@@ -50,6 +51,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.commands.CommandDSSeason;
 import org.orecruncher.dsurround.commands.CommandDSWeather;
 import org.orecruncher.dsurround.profiling.ProfileScene;
 import org.orecruncher.dsurround.profiling.Profiler;
@@ -416,6 +418,7 @@ public final class ScenarioRunner {
 			// The last scene's /dsweather holds go with it: a ground fog held at 100% carried into the runs after it
 			// (the fog's field then asked no biomes), as a wind or frost held would
 			CommandDSWeather.releaseHolds();
+			CommandDSSeason.releaseHold();
 			result.addProperty("started", LocalDateTime.now().toString());
 			// In the manifest from the start, so a run that fails says how far it got; a throwaway run apart from the
 			// runs, which the summaries read

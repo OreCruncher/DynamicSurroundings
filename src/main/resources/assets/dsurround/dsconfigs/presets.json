@@ -11,7 +11,8 @@
 //   Combat & RPG (RPG): pop-offs, crit words, swing and jump sounds, footprints, apparitions, projectile trails
 //   Weather & sky (Atmosphere): particle rain and snow, window streaks and frost, ground fog, heat haze, clouds, branched
 //     lightning, fog, auroras, rainbows and halos, world actors but apparitions, wind on particles, rain ripples, thunder and rain on surfaces
-//   World details (World): steam, bubble, dust and fountain jets, flame jets, waterfalls, fireflies, breath, water rings
+//   World details (World): steam, bubble, dust and fountain jets, flame jets, waterfalls, fireflies, breath, water rings,
+//   simulated seasons
 //   Sound polish: ambience, remapped sounds, footstep accents, rain on surfaces
 // 26.x's options this line hasn't (bow pull, burning flames, death mist, skull flames, the toolbar sound, tracked
 // footprints, animal breath, brush steps, storm simulation, dust storms, after-rain drips, steam and mist styles, the
@@ -112,7 +113,7 @@
     }
   },
   {
-    // World details: waterfalls, flame jets, fireflies, steam, jets, breath, water rings
+    // World details: waterfalls, flame jets, fireflies, steam, jets, breath, water rings, simulated seasons
     "id": "world",
     "values": {
       "blockEffects.steamColumnEnabled": true,
@@ -131,7 +132,8 @@
       "entityEffects.enableBreathEffect": true,
       "entityEffects.enableSplashRings": true,
       "entityEffects.enableBobbingRings": true,
-      "blockEffects.enableBeachWaves": true
+      "blockEffects.enableBeachWaves": true,
+      "seasonOptions.simulated.enableSimulatedSeasons": true
     }
   },
   {
@@ -208,7 +210,8 @@
       "waterfallOptions.enableRings": true,
       "fireflyOptions.enableGlow": true,
       "fireflyOptions.enableLight": true,
-      "particleTweaks.suppressProjectileParticleTrails": true
+      "particleTweaks.suppressProjectileParticleTrails": true,
+      "seasonOptions.simulated.enableSimulatedSeasons": false
     }
   },
   {

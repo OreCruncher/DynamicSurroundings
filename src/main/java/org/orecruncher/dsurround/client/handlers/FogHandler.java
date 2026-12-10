@@ -37,12 +37,10 @@ import org.orecruncher.dsurround.client.handlers.fog.GlFogState;
 import org.orecruncher.dsurround.client.handlers.fog.HazeFogRangeCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.HolisticFogColorCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.HolisticFogRangeCalculator;
-import org.orecruncher.dsurround.client.handlers.fog.MorningFogRangeCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.SeasonFogRangeCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.WeatherExposure;
 import org.orecruncher.dsurround.client.handlers.fog.WeatherFogRangeCalculator;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
-import org.orecruncher.dsurround.lib.compat.ModEnvironment;
 import org.orecruncher.dsurround.registry.RegistryDataEvent;
 import org.orecruncher.dsurround.registry.effect.EffectRegistry;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
@@ -216,12 +214,9 @@ public class FogHandler extends EffectHandlerBase {
 		if (ModOptions.fogOptions.enableElevationHaze)
 			this.fogRange.add(new HazeFogRangeCalculator());
 
-		if (ModOptions.fogOptions.enableMorningFog) {
-			if (ModEnvironment.SereneSeasons.isLoaded())
-				this.fogRange.add(new SeasonFogRangeCalculator());
-			else
-				this.fogRange.add(new MorningFogRangeCalculator());
-		}
+		// The season's morning fog, Serene Seasons' or the simulated seasons': with no season, the plain morning fog
+		if (ModOptions.fogOptions.enableMorningFog)
+			this.fogRange.add(new SeasonFogRangeCalculator());
 
 		if (ModOptions.fogOptions.enableBedrockFog)
 			this.fogRange.add(new BedrockFogRangeCalculator());

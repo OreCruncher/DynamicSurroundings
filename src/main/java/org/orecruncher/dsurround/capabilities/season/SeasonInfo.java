@@ -216,8 +216,9 @@ public class SeasonInfo implements ISeasonInfo {
 			ModBase.log().debug("Serene Seasons is installed but the dimension %s is not whitelisted", dimName);
 		}
 
+		// Simulated seasons, which answer as the default while they are off (or Serene Seasons is installed)
 		ModBase.log().debug("Creating default SeasonInfo for dimension %s", dimName);
-		return new SeasonInfo(world);
+		return new SeasonInfoSimulated(world);
 	}
 
 }

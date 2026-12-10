@@ -81,6 +81,7 @@ public class DynSurroundConfigGui extends GuiConfigBase {
 		addConfigCategory(ModOptions.CATEGORY_FOOTSTEPS);
 		addConfigCategory(ModOptions.CATEGORY_PARTICLES);
 		addConfigCategory(ModOptions.CATEGORY_WEATHER);
+		addConfigCategory(ModOptions.CATEGORY_SEASONS);
 		addConfigCategory(ModOptions.CATEGORY_FOG);
 		addConfigCategory(ModOptions.CATEGORY_AURORA);
 		addConfigCategory(ModOptions.CATEGORY_WORLD_ACTORS);

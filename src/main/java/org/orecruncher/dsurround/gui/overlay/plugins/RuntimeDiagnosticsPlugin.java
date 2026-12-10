@@ -7,6 +7,7 @@ package org.orecruncher.dsurround.gui.overlay.plugins;
 
 import com.google.common.collect.ImmutableList;
 import net.minecraft.client.Minecraft;
+import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
 import org.orecruncher.dsurround.lib.music.DSurroundMusicTicker;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
@@ -42,6 +43,10 @@ public class RuntimeDiagnosticsPlugin implements IDiagnosticPlugin {
             return;
 
         event.add(CollectDiagnosticsEvent.Section.Header, "Minecraft Date: " + EnvironState.getClock().toString());
+        // As the 26.x line's, with where the seasons come from
+        var seasons = CapabilitySeasonInfo.getCapability(mc.world);
+        event.add(CollectDiagnosticsEvent.Section.Header,
+                "Season: " + seasons.getSeasonString() + " (" + seasons.getProviderName() + ")");
 
         event.add(CollectDiagnosticsEvent.Section.Systems, "Particle Manager: " + mc.effectRenderer.getStatistics());
         // What the mod's music manager is playing and how long until the next song, where it is the game's

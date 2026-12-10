@@ -79,6 +79,7 @@ public final class ModOptions {
 	public static final String CATEGORY_PARTICLES = "particles";
 	public static final String CATEGORY_WEATHER = "weather";
 	public static final String CATEGORY_SOUND_VOLUMES = "sound.categoryvolumes";
+	public static final String CATEGORY_SEASONS = "seasons";
 	public static final String CATEGORY_FOG = "fog";
 	public static final String CATEGORY_AURORA = "aurora";
 	public static final String CATEGORY_SPEECH_BUBBLES = "speechbubbles";
@@ -874,6 +875,58 @@ public final class ModOptions {
 			@LangKey(LANG_RAIN + ".HaloChance")
 			@Comment("How likely a quarter of a day of cold fair weather is to have a halo, as a percent")
 			public static int haloChance = 25;
+		}
+	}
+
+	@Category(CATEGORY_SEASONS)
+	@LangKey(ModOptions.PREFIX + ".seasons")
+	@Comment("What follows the season, and the mod's own simulated seasons, for when no seasons mod is installed")
+	public static class seasonOptions {
+
+		@Category("simulated")
+		@LangKey(ModOptions.PREFIX + ".seasons.simulated")
+		@Comment("The mod's own seasons, for when no seasons mod is installed: the year, how long each season lasts, and what changes with it only there")
+		public static class simulated {
+
+			@Option("Enable Simulated Seasons")
+			@DefaultValue("false")
+			@LangKey(ModOptions.PREFIX + ".seasons.simulated.Enable")
+			@Comment("Enable/disable simulated seasons: a year of four seasons, three parts each, that looks different as it goes. Purely visual, and off while a seasons mod is installed")
+			public static boolean enableSimulatedSeasons = false;
+
+			@Option("Spring Days")
+			@DefaultValue("8")
+			@RangeInt(min = 0, max = 30)
+			@LangKey(ModOptions.PREFIX + ".seasons.simulated.SpringDays")
+			@Comment("How many days each part of spring lasts (early, mid and late spring): 0 skips spring")
+			public static int springDays = 8;
+
+			@Option("Summer Days")
+			@DefaultValue("8")
+			@RangeInt(min = 0, max = 30)
+			@LangKey(ModOptions.PREFIX + ".seasons.simulated.SummerDays")
+			@Comment("How many days each part of summer lasts: 0 skips summer")
+			public static int summerDays = 8;
+
+			@Option("Autumn Days")
+			@DefaultValue("8")
+			@RangeInt(min = 0, max = 30)
+			@LangKey(ModOptions.PREFIX + ".seasons.simulated.AutumnDays")
+			@Comment("How many days each part of autumn lasts: 0 skips autumn")
+			public static int autumnDays = 8;
+
+			@Option("Winter Days")
+			@DefaultValue("8")
+			@RangeInt(min = 0, max = 30)
+			@LangKey(ModOptions.PREFIX + ".seasons.simulated.WinterDays")
+			@Comment("How many days each part of winter lasts: 0 skips winter. With every season at 0, the year stands still in mid spring")
+			public static int winterDays = 8;
+
+			@Option("Seasonal Temperature")
+			@DefaultValue("true")
+			@LangKey(ModOptions.PREFIX + ".seasons.simulated.Temperature")
+			@Comment("The season warms and cools the world: snow instead of rain in winter where it is cool enough, frost and breath when it is cold")
+			public static boolean seasonalTemperature = true;
 		}
 	}
 

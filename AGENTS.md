@@ -1023,6 +1023,30 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   bench scene, `flowing_lava`: the game's `lava` is still and doesn't spread until a neighbor changes.
 - Still to come: maybe an inferior mirage (the sky near the horizon).
 
+## Seasons
+- Simulated seasons, from the 26.x line (26.3 5.4.0; `seasonOptions.simulated`, off; the World preset turns them on):
+  `lib/seasons` (`SeasonCalendar`, `SubSeason`, tested: 26.x's arithmetic; `SimulatedSeasons`, the calendar's state,
+  tested) and `capabilities/season/SeasonInfoSimulated`, the season capability of every world without a seasons mod
+  (`SeasonInfo.factory`'s default), which answers as `SeasonInfo` while they are off or Serene Seasons is installed
+  (`FeatureConflict.SIMULATED_SEASONS`): no restart. The day is the world's clock (`getWorldTime`, the overworld's in
+  every dimension), turning at midnight; 12 sub-seasons of `springDays`..`winterDays` (0 to 30, 8; 0 skips a season,
+  eased over its last 4 days; all 0 stands still in mid spring: this line's config screen can't refuse it as 26.3's
+  does). Worked out once a day (`Today`), not each question.
+- Temperature (`seasonalTemperature`): 26.x's offsets, eased between sub-season middles, added in
+  `floatTemperature` for biomes 0.15 to 0.8 in worlds with sky light that are surface worlds; with it rain or snow
+  (the mod's weather renderer and particle weather ask the capability, so 26.3's `getPrecipitationAt` hook isn't
+  needed), freezing water, frost and breath. The season scripts and `SeasonFogRangeCalculator`'s seasonal morning fog
+  follow the simulated season, as they did Serene's.
+- `/dsseason [sub_season | clear]` (`CommandDSSeason`) holds one; the bench and disconnecting let it go.
+- Providers, as 26.x's (`ISeasonalInformation` and its providers): `ISeasonInfo` with a class for each source
+  (`SeasonInfo`, `SeasonInfoNether`, `SeasonInfoSereneSeasons`, `SeasonInfoSimulated`), chosen per world by
+  `SeasonInfo.factory` (26.3 picks one at startup; here Serene Seasons' dimension list decides per world).
+  `getProviderName()` (the diagnostics overlay's Season line) and `yearPlace()` (where in the year, changing once a
+  day: Serene's from its cycle through `SeasonCalendar.fromCycle`, as 26.3's) are 26.x's; the leaf thinning, falling
+  leaves and windstorms to come read `yearPlace()`, so they follow Serene Seasons too.
+- To come, in 26.3's order and with its lessons (memory: simulated seasons from 26.x): leaf and grass colors, leaf
+  thinning, falling leaves, windstorms, the season-change ring rebuild and its benches.
+
 ## Fireflies
 - From the 26.x line (`effects/particles`, tested; `MoteFireFly` stays among the motes, whose package-private parts
   it shares): each flashes in one of three rhythms (`FireflyFlash`), dark most of its life, and wanders

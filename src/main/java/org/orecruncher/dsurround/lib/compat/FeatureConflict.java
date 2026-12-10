@@ -58,7 +58,12 @@ public enum FeatureConflict {
 	/**
 	 * ActualMusic plays the music itself: the mod's music manager in place of the game's would play over it
 	 */
-	MUSIC_MANAGER("The music manager", ModEnvironment.ActualMusic);
+	MUSIC_MANAGER("The music manager", ModEnvironment.ActualMusic),
+	/**
+	 * Serene Seasons has seasons of its own, as the 26.x line's simulated seasons stand aside for Serene and Ecliptic
+	 * Seasons
+	 */
+	SIMULATED_SEASONS("Simulated seasons", ModEnvironment.SereneSeasons);
 
 	private final String feature;
 	private final List<ModEnvironment> mods;
