@@ -1058,8 +1058,19 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   and has the chunks in view built again a ring of columns at a time over 100 ticks (`RingRebuild`, 26.3's: all at
   once held a frame 36-122 ms there), through `RenderGlobal.markBlockRangeForRenderUpdate` (never the immediate
   rebuild), each column keeping its old look until built. The diagnostics overlay has its line.
-- To come, in 26.3's order and with its lessons (memory: simulated seasons from 26.x): leaf thinning, falling leaves,
-  windstorms, the benches.
+- Leaf thinning (`seasonOptions.seasonalLeafThinning`, on; any seasons, through `yearPlace()`; Fancy graphics only),
+  26.3's (`LeafThinning`, tested; `ThinnedLeaves`): `MixinTextureMap` registers three thinned copies of each leaf
+  texture (`leaves` in its path) at `loadTextureAtlas`, Forge custom sprites made from the original's pixels (25, 45,
+  65% gone in 2x2 blobs grown from its gaps, nested), not stitched where the original is animated, translucent or
+  solid; their frames have the original's mipmap levels (one level crashed `generateMipmapData`).
+  `MixinBlockRendererDispatcher` swaps a leaf block's model where `renderBlock` hands it to the block model renderer
+  (vanilla's and Forge's light pipeline both draw it), only in the cutout layers, for a per-thread wrapper whose quads
+  use the copy of the block's stage, worked out once a block; past 40% bare, blocks inside the crown lose their leaf
+  quads. `MixinBlock` lifts a thinning leaf's ambient occlusion shade (`getAmbientOcclusionLightValue`, no position
+  there: the block being built's patch stands for its neighbor's). Leaves by material, evergreen by tag. Bench seen in
+  a forest, birch forest and roofed forest from late autumn to late winter.
+- To come, in 26.3's order and with its lessons (memory: simulated seasons from 26.x): falling leaves, windstorms, the
+  benches.
 
 ## Fireflies
 - From the 26.x line (`effects/particles`, tested; `MoteFireFly` stays among the motes, whose package-private parts

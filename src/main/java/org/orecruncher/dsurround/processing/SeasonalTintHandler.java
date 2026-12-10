@@ -22,6 +22,7 @@ import org.orecruncher.dsurround.config.data.ConfigReader;
 import org.orecruncher.dsurround.effects.seasons.RingRebuild;
 import org.orecruncher.dsurround.effects.seasons.SeasonalLeaves;
 import org.orecruncher.dsurround.effects.seasons.SeasonalTints;
+import org.orecruncher.dsurround.effects.seasons.ThinnedLeaves;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.lib.resources.ConfigFile;
 import org.orecruncher.dsurround.lib.resources.ConfigFiles;
@@ -42,7 +43,8 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
- * Keeps what follows the season in chunks (see {@link SeasonalTints}) up to date: simulated seasons' colors. Once a
+ * Keeps what follows the season in chunks (see {@link SeasonalTints}) up to date: simulated seasons' colors, and
+ * leaves thinning in winter under any seasons ({@link ThinnedLeaves}). Once a
  * day, or as the settings, the held sub-season or the world change, it hands the new look over and has the chunks in
  * view built again. They are marked as a block change marks them, so each keeps its old look on screen until it is
  * built again, a ring of columns at a time from the camera outward over {@link RingRebuild#SPREAD_TICKS} ticks (all at
@@ -131,13 +133,16 @@ public class SeasonalTintHandler extends EffectHandlerBase {
         final Optional<SeasonCalendar.Place> place = info.yearPlace();
         if (!place.isPresent())
             return SeasonalTints.Look.OFF;
-        // Colors are simulated seasons' alone: Serene Seasons colors leaves and grass itself
+        // Colors are simulated seasons' alone: Serene Seasons colors leaves and grass itself. Thinning follows any
+        // seasons, with Fancy leaves (Fast ones have no gaps to see through)
         final boolean simulated = info instanceof SeasonInfoSimulated && SimulatedSeasons.isActive();
         final boolean leaves = simulated && ModOptions.seasonOptions.simulated.seasonalLeafColors;
         final boolean grass = simulated && ModOptions.seasonOptions.simulated.seasonalGrassColors;
-        if (!leaves && !grass)
+        final boolean thinning = ModOptions.seasonOptions.seasonalLeafThinning
+                && Minecraft.getMinecraft().gameSettings.fancyGraphics && ThinnedLeaves.available();
+        if (!leaves && !grass && !thinning)
             return SeasonalTints.Look.OFF;
-        return new SeasonalTints.Look(leaves, grass, false, place.get(), level, SeasonInfoSimulated.hasSeasons(level),
+        return new SeasonalTints.Look(leaves, grass, thinning, place.get(), level, SeasonInfoSimulated.hasSeasons(level),
                 false);
     }
 

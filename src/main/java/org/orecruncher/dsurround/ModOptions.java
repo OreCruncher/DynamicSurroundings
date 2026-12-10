@@ -883,6 +883,12 @@ public final class ModOptions {
 	@Comment("What follows the season, and the mod's own simulated seasons, for when no seasons mod is installed")
 	public static class seasonOptions {
 
+		@Option("Seasonal Leaf Thinning")
+		@DefaultValue("true")
+		@LangKey(ModOptions.PREFIX + ".seasons.LeafThinning")
+		@Comment("Trees thin out as their leaves fall in late autumn, are bare through winter and are in leaf again by spring. With simulated seasons or Serene Seasons, and Fancy graphics only")
+		public static boolean seasonalLeafThinning = true;
+
 		@Category("simulated")
 		@LangKey(ModOptions.PREFIX + ".seasons.simulated")
 		@Comment("The mod's own seasons, for when no seasons mod is installed: the year, how long each season lasts, and what changes with it only there")

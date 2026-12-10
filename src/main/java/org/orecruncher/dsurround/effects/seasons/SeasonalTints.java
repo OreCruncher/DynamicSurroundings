@@ -3,12 +3,14 @@
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/seasons/SeasonalTints.java @ 0656894b4f
 // 26.x not taken: 6dab5682bf its tint source wrapper, color resolvers and leaf litter: 1.12.2's BlockColors.colorMultiplier is hooked (MixinBlockColors), BiomeColorHelper says which biome color a block asked for (MixinBiomeColorHelper), and 1.12.2 has no dry foliage
+// 26.x not taken: 6dab5682bf its leaves known by tag: 1.12.2 has no leaves tag, so by material (Material.LEAVES)
 // 26.x not taken: 6dab5682bf its no_seasonal_tint biome tag: 1.12.2 has no biome tags (a biome too warm or snowy has no seasons, and one whose colors aren't green keeps them)
 
 package org.orecruncher.dsurround.effects.seasons;
 
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
@@ -138,6 +140,8 @@ public final class SeasonalTints {
     static final float BLOCK_SHIFT = 0.1F;
     // How much lighter or darker a block's autumn color can be than its patch's
     static final float BRIGHTNESS_SPREAD = 0.12F;
+    // How much of the shade a fully bare leaf block no longer casts on the corners of the blocks around it
+    static final float LEAF_SHADE_LIFT = 0.8F;
 
     private static final ThreadLocal<Call> CALL = ThreadLocal.withInitial(Call::new);
 
@@ -292,6 +296,52 @@ public final class SeasonalTints {
         float shift = (LeafPatches.unit(patch, 32) * 2F - 1F) * PATCH_SHIFT + (LeafPatches.unit(block, 16) * 2F - 1F) * BLOCK_SHIFT;
         float brightness = 1F + (LeafPatches.unit(block, 32) - 0.5F) * BRIGHTNESS_SPREAD;
         return SeasonalColors.leaves(color, position, autumn, shift, brightness, weight);
+    }
+
+    /**
+     * The thinned copy of its textures a leaf block is drawn with (see {@link ThinnedLeaves}): 0 for none, up to
+     * {@link LeafThinning#STAGES}, or {@link ThinnedLeaves#REMOVED} for a block inside a bare crown that is left out
+     * (see {@link LeafThinning#removed}), its leaf neighbors read from {@code blocks}. Worked out once a block.
+     */
+    static int thinningStage(Look current, IBlockAccess blocks, IBlockState state, int x, int y, int z, BlockPos.MutableBlockPos scratch) {
+        if (!current.thinning() || failed)
+            return 0;
+        var profile = profile(state);
+        if (!profile.leaves || profile.evergreen)
+            return 0;
+        float shift = patchShift(x, z);
+        float bareness = current.place().blended(p -> LeafThinning.bareness(p, shift));
+        if (bareness <= 0F || biomeWeight(blocks, scratch.setPos(x, y, z)) <= 0F)
+            return 0;
+        long block = LeafPatches.block(x, y, z);
+        if (bareness > LeafThinning.REMOVAL_FROM) {
+            int neighbors = 0;
+            for (var direction : EnumFacing.VALUES)
+                if (profile(blocks.getBlockState(scratch.setPos(x + direction.getFrontOffsetX(), y + direction.getFrontOffsetY(), z + direction.getFrontOffsetZ()))).leaves)
+                    neighbors++;
+            if (LeafThinning.removed(bareness, neighbors, LeafPatches.unit(block, 40)))
+                return ThinnedLeaves.REMOVED;
+        }
+        return LeafThinning.stage(bareness, LeafPatches.unit(block, 48));
+    }
+
+    /**
+     * How much a leaf block shades the corners of the blocks around it (the game's ambient occlusion: 0.2 for a full
+     * block, 1 for none), lighter as it thins: hidden and thinned leaves would otherwise still darken a trunk inside
+     * the crown nearly to black
+     */
+    static float shadeBrightness(IBlockState state, IBlockAccess blocks, BlockPos pos, float shade) {
+        var current = look;
+        if (!current.thinning() || failed || shade >= 1F)
+            return shade;
+        var profile = profile(state);
+        if (!profile.leaves || profile.evergreen)
+            return shade;
+        float shift = patchShift(pos.getX(), pos.getZ());
+        float bareness = current.place().blended(p -> LeafThinning.bareness(p, shift));
+        if (bareness <= 0F || biomeWeight(blocks, pos) <= 0F)
+            return shade;
+        return shade + (1F - shade) * bareness * LEAF_SHADE_LIFT;
     }
 
     /**
