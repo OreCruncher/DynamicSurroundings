@@ -112,7 +112,6 @@ public final class ScenarioRunner {
 	private static final int ARRIVE_SECONDS = 60;
 	// How far above or below the scene's place the player may be and have arrived, in blocks
 	private static final double ARRIVE_DRIFT = 6D;
-	private static final int DRAWN_SECONDS = 90;
 	// At least this long after arriving before the terrain is taken as drawn: it starts out with nothing to draw
 	private static final int SETTLE_SECONDS = 3;
 	private static final int TICKS_PER_SECOND = 20;
@@ -424,7 +423,6 @@ public final class ScenarioRunner {
 			// The last scene's /dsweather holds go with it: a ground fog held at 100% carried into the runs after it
 			// (the fog's field then asked no biomes), as a wind or frost held would
 			CommandDSWeather.releaseHolds();
-			CommandDSSeason.releaseHold();
 			result.addProperty("started", LocalDateTime.now().toString());
 			// In the manifest from the start, so a run that fails says how far it got; a throwaway run apart from the
 			// runs, which the summaries read
@@ -467,6 +465,10 @@ public final class ScenarioRunner {
 				arrival.loaded = server().callFromMainThread(ScenarioRunner::sceneLoaded);
 			if (!arrival.loaded.isDone() || !getDone(arrival.loaded))
 				return false;
+			// The last scene's season hold goes here, in the same tick as this scene's commands, which may hold one
+			// again: let go a tick before, the year's own season showed, and two changes of look each had the whole
+			// view built again (minutes at render distance 32, where the builders get a section a frame)
+			CommandDSSeason.releaseHold();
 			for (final String command : scene.commands)
 				command(command);
 			return true;
@@ -476,7 +478,7 @@ public final class ScenarioRunner {
 				return false;
 			if (Minecraft.getMinecraft().renderGlobal.hasNoChunkUpdates())
 				return true;
-			if (this.stepTicks >= DRAWN_SECONDS * TICKS_PER_SECOND) {
+			if (this.stepTicks >= this.scenario.terrainWait * TICKS_PER_SECOND) {
 				// Recorded anyway, and said so: some scenes keep sections changing (flowing water)
 				result.addProperty("terrainNotSettled", true);
 				return true;

@@ -31,6 +31,8 @@ Every measuring scenario, one after another, unattended (as `BENCHMARKS.md`'s ba
   "seed": 20261126,            // seed to make it with
   "setup": ["gamerule doDaylightCycle false"],   // commands once the world is open
   "warmup": 15,                // seconds after the terrain is drawn, before recording
+  "terrainWait": 90,           // the longest wait for the terrain to be drawn, in seconds; past it the run goes on,
+                               // marked "terrainNotSettled" in the manifest
   "record": 60,                // seconds recorded a run
   "repeats": 2,                // the runs this many times, every other time reversed (A B, B A)
                                // (-PbenchThrowaway, as bench-chain.py runs it: the first run is played once before,
@@ -82,7 +84,12 @@ Every measuring scenario, one after another, unattended (as `BENCHMARKS.md`'s ba
 - **Once**: a run with `"once": true` is made a single time, first, before every repeat of the others (a flight that
   generates the terrain, or one to take the session's first run, which reads high).
 - **Render distance**: `video.renderDistance` (or a run's own `"video": {"renderDistance": 32}`) sets it for the
-  runs; the session's own is put back at the end.
+  runs; the session's own is put back at the end. At 32, give a scenario that has the view built again (a change of
+  season) a long `terrainWait`: 1.12.2 hands the chunk builders about one section a frame once a frame runs past a
+  quarter of its time, some 40 a second there, so the whole view takes minutes, and until it is done the game searches
+  the view again every frame (about 41 fps against 60 settled on the bench machine, for some 2.5 minutes).
+- **Season holds**: the last scene's `/dsseason` hold is let go in the same tick as the next scene's commands run, so
+  a scene holding the same season changes nothing, and one holding another changes the look once.
 
 - **The window's size** (`video.width` and `height`, both) is set for the session, out of fullscreen: what a GPU
   draws scales with the pixels, so runs to compare need the same size (the manifest's `window` says what it was).

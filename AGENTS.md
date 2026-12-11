@@ -1094,8 +1094,10 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   winter, thinned and not, a roofed forest in winter, a gale with and without falling leaves: seasons cost nothing
   standing, thinned winter leaves draw faster), `seasons-mesh.json` (the season changed during the recording through
   `recordCommands`, and a flight over forest; a `once` run makes the terrain first) and `seasons-far.json` (the same
-  at render distance 32, the run's `video.renderDistance`: about 35 fps on this machine, too slow for its frames to
-  say much). `scripts/change-windows.py` gives the longest frame and lowest fps in the seconds after each timed
+  at render distance 32, the run's `video.renderDistance`, with a `terrainWait` of 600 s: 1.12.2 hands the builders about
+  one section a frame there, so a change of look takes minutes to build, at about 41 fps against 60 settled, some 2.5 minutes; its
+  first results, 2026-12-10, were all taken before that ended). The bench lets a scene's season hold go in the same
+  tick as the next scene's commands, so holding the same season again rebuilds nothing. `scripts/change-windows.py` gives the longest frame and lowest fps in the seconds after each timed
   command. `./gradlew runClientBench -PseasonRebuildAtOnce` marks every chunk in view at once, to compare with the
   rings. Results in BENCHMARKS.md, 2026-12-10.
 

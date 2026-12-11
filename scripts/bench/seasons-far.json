@@ -19,6 +19,9 @@
   "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260, "renderDistance": 32},
   // Longer: 32 chunks take a while to load and build
   "warmup": 20,
+  // Each change of look (on and off, a season held) has the whole view built again, which takes minutes at 32: the
+  // builders get about a section a frame (README.md, Render distance). Runs recorded before it ends measured that.
+  "terrainWait": 600,
   "record": 30,
   "repeats": 2,
   "scenes": {

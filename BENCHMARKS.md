@@ -593,9 +593,19 @@ thread at once ("build near"), and the first two rings held a few dozen of them.
 the change's longest frame is within the off runs' own spikes, as 26.3 found after its rings. What is left is frame
 CPU some 1.5 ms higher (about 250 fps against 350) for the 7 seconds the rings take, once a game day.
 
-At render distance 32 (`seasons-far`) the bench world runs at about 35 fps, frames 27 ms of CPU and 15 of GPU with or
-without seasons, and the off runs' own spikes reach 100-180 ms: rings 71-81 ms against 95-167 at once (columns), 72-115
-with sections; too slow a state to read more into.
+At render distance 32 (`seasons-far-20261210-172849`, each run waiting for the terrain to be built, `terrainWait`
+600 s): settled, the bench world runs 60-62 fps with seasons or without (winter 60 on, 62 off; frame CPU 15.8 and 15.5
+ms, GPU 12.5 and 12.2), the client thread spending most of it in `renderEntities`, which walks every visible section
+twice a frame (Forge's two passes). A change of season holds no frame longer than the off runs' own (37-51 ms at the
+change against 30-53), but brings the game down to about 41 fps for some 2.5 minutes, once a game day (the change runs'
+mean 48-53 fps against 59-63): once a frame runs past a quarter of its time, `RenderGlobal.updateChunks` hands the
+builders one section a frame and takes one upload back, some 40 a second here (the twelve builders nearly idle), and
+until the last is built `setupTerrain` searches the whole view again every frame (5% of the client thread settled, 46%
+waiting). The rings can't shorten that; raising vanilla's floor while a rebuild runs (a mixin) would, and is set aside
+for now. The first runs at 32 (`seasons-far-20261210-133314`, `-135406`, `-145047`: about 35 fps, "too slow a state")
+were all taken before the terrain was built again: each run let the last scene's season hold go before the next held
+its own, two changes of look, and the bench went on after 90 s. It now lets go in the same tick and waits as the
+scenario says.
 
 **Standing seasons** (`seasons-20261210-152231`, the leaf fall roll below in; the gale pair from
 `seasons-gale-20261210-154406`, three repeats, after the fix to its setting):

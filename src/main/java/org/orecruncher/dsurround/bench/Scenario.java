@@ -145,6 +145,8 @@ final class Scenario {
 	final Long seed;
 	final List<String> setup;
 	final int warmup;
+	// The longest wait for the terrain to be drawn before a run goes on anyway (marked terrainNotSettled), in seconds
+	final int terrainWait;
 	final int record;
 	final int repeats;
 	@Nullable
@@ -222,6 +224,7 @@ final class Scenario {
 		this.seed = json.has("seed") ? json.get("seed").getAsLong() : null;
 		this.setup = strings(json, "setup");
 		this.warmup = json.has("warmup") ? json.get("warmup").getAsInt() : 15;
+		this.terrainWait = json.has("terrainWait") ? Math.max(1, json.get("terrainWait").getAsInt()) : 90;
 		this.record = json.has("record") ? json.get("record").getAsInt() : 60;
 		this.repeats = json.has("repeats") ? Math.max(1, json.get("repeats").getAsInt()) : 1;
 		this.vsync = video.has("vsync") ? video.get("vsync").getAsBoolean() : null;
