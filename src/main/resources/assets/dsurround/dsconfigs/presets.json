@@ -233,6 +233,8 @@
       "auroraOptions.cinematic.quality": "FAST",
       "blockEffects.blockEffectRange": 32,
       "entityEffects.entityEffectRange": 32,
+      "weatherOptions.precipitation.precipitationDensity": 50,
+      "weatherOptions.precipitation.precipitationRange": 10,
       "waterfallOptions.enableMist": false,
       "waterfallOptions.enableFroth": false,
       "waterfallOptions.enableRings": false,
@@ -251,6 +253,8 @@
       "auroraOptions.cinematic.quality": "FAST",
       "blockEffects.blockEffectRange": 40,
       "entityEffects.entityEffectRange": 32,
+      "weatherOptions.precipitation.precipitationDensity": 100,
+      "weatherOptions.precipitation.precipitationRange": 14,
       "waterfallOptions.enableMist": true,
       "waterfallOptions.enableFroth": true,
       "waterfallOptions.enableRings": true,
@@ -261,7 +265,7 @@
     }
   },
   {
-    // For fast computers: the cinematic aurora at full size, block and entity effects farther out
+    // For fast computers: the cinematic aurora at full size, block and entity effects and particle rain farther out
     "id": "high",
     "group": "performance",
     "values": {
@@ -269,6 +273,8 @@
       "auroraOptions.cinematic.quality": "FANCY",
       "blockEffects.blockEffectRange": 64,
       "entityEffects.entityEffectRange": 48,
+      "weatherOptions.precipitation.precipitationDensity": 100,
+      "weatherOptions.precipitation.precipitationRange": 20,
       "waterfallOptions.enableMist": true,
       "waterfallOptions.enableFroth": true,
       "waterfallOptions.enableRings": true,

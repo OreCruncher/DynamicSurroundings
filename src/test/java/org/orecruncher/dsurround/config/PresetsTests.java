@@ -39,7 +39,8 @@ public class PresetsTests {
     private static final List<String> FEATURES = Arrays.asList("vanillaPlus", "atmosphere", "world", "rpg", "defaults");
     private static final List<String> PERFORMANCE = Arrays.asList("low", "medium", "high");
     private static final List<String> QUALITY_AND_RANGES = Arrays.asList("fogOptions.groundFogQuality",
-            "auroraOptions.cinematic.quality", "blockEffects.blockEffectRange", "entityEffects.entityEffectRange");
+            "auroraOptions.cinematic.quality", "blockEffects.blockEffectRange", "entityEffects.entityEffectRange",
+            "weatherOptions.precipitation.precipitationDensity", "weatherOptions.precipitation.precipitationRange");
 
     private static List<ConfigPreset> ours(Configuration config, List<String> problems) {
         return PresetLoader.load(ShippedConfigs.ours(), null, config, problems::add);
@@ -118,7 +119,10 @@ public class PresetsTests {
         assertEquals("fast", OptionPaths.resolve(config, "fogOptions.groundFogQuality").property.getString());
         assertEquals(32, OptionPaths.resolve(config, "blockEffects.blockEffectRange").property.getInt());
         assertFalse(OptionPaths.resolve(config, "waterfallOptions.enableMist").property.getBoolean());
+        assertEquals(50, OptionPaths.resolve(config, "weatherOptions.precipitation.precipitationDensity").property.getInt());
+        assertEquals(10, OptionPaths.resolve(config, "weatherOptions.precipitation.precipitationRange").property.getInt());
         get(presets, "high").apply(config);
+        assertEquals(20, OptionPaths.resolve(config, "weatherOptions.precipitation.precipitationRange").property.getInt());
         assertEquals(64, OptionPaths.resolve(config, "blockEffects.blockEffectRange").property.getInt());
         assertEquals("fancy", OptionPaths.resolve(config, "auroraOptions.cinematic.quality").property.getString());
         assertTrue(OptionPaths.resolve(config, "weatherOptions.sky.enableDynamicClouds").property.getBoolean());

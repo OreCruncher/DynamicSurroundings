@@ -946,12 +946,46 @@ public class PrecipitationFieldTests {
         // Looking north, toward negative z: left is west, up is up
         final DropRenderer.View view = new DropRenderer.View(0, 0, 0, -1F, 0F, 0F, 0F, 1F, 0F, 0F);
         // The margin the renderer keeps: the longest streak or the largest flake, and room to spare
-        final float margin = Math.max(DropRenderer.rainLength(1F),
-                DropRenderer.SNOW_MIN_HALF_SIZE + DropRenderer.SNOW_HALF_SIZE_RANGE) + DropRenderer.BEHIND_SPARE;
+        final float margin = DropRenderer.behindMargin(DropScales.USUAL);
         assertTrue(view.sees(0F, 0F, -5F, margin), "ahead");
         assertTrue(view.sees(4F, 0F, 0F, margin), "beside");
         assertTrue(view.sees(0F, 0F, margin - 0.1F, margin), "just behind: a streak could reach into view");
         assertFalse(view.sees(0F, 0F, 5F, margin), "well behind");
+    }
+
+    @Test
+    public void theMarginBehindTheCameraCoversTheLargestDropAtAnyScale() {
+        for (final DropScales scales : new DropScales[]{DropScales.USUAL, new DropScales(0.5F, 0.5F), new DropScales(2.5F, 2F)}) {
+            final float margin = DropRenderer.behindMargin(scales);
+            final float snow = (DropRenderer.SNOW_MIN_HALF_SIZE + DropRenderer.SNOW_HALF_SIZE_RANGE) * scales.snow;
+            assertTrue(margin > DropRenderer.rainLength(1F, scales.rain), "the longest streak, at " + scales);
+            assertTrue(margin > snow, "the largest flake, at " + scales);
+        }
+        assertTrue(DropRenderer.behindMargin(new DropScales(2.5F, 1F)) > DropRenderer.behindMargin(DropScales.USUAL),
+                "grows with long streaks");
+    }
+
+    @Test
+    public void smallerRainIsShorterButNoThinner() {
+        assertEquals(DropRenderer.rainLength(0.5F, 1F) * 0.5F, DropRenderer.rainLength(0.5F, 0.5F), 1.0E-6F);
+        assertEquals(DropRenderer.rainHalfWidth(0.5F, 1F), DropRenderer.rainHalfWidth(0.5F, 0.5F), 1.0E-6F,
+                "thinner would flicker");
+    }
+
+    @Test
+    public void largerRainWidensLessThanItLengthens() {
+        final float length = DropRenderer.rainLength(0.5F, 2F) / DropRenderer.rainLength(0.5F, 1F);
+        final float width = DropRenderer.rainHalfWidth(0.5F, 2F) / DropRenderer.rainHalfWidth(0.5F, 1F);
+        assertEquals(2F, length, 1.0E-5F);
+        assertTrue(width > 1F && width < length, "wider, but less: " + width);
+    }
+
+    @Test
+    public void theUsualScalesDrawDropsAsBefore() {
+        // The sizes before they could be scaled
+        assertEquals(DropRenderer.RAIN_MIN_LENGTH + DropRenderer.RAIN_LENGTH_RANGE * 0.3F, DropRenderer.rainLength(0.3F, 1F), 1.0E-6F);
+        assertEquals(DropRenderer.RAIN_MIN_HALF_WIDTH + DropRenderer.RAIN_HALF_WIDTH_RANGE * 0.3F, DropRenderer.rainHalfWidth(0.3F, 1F),
+                1.0E-6F);
     }
 
     // A perspective projection as OpenGL keeps it (column by column): 90 degrees up and down, square, near 0.05

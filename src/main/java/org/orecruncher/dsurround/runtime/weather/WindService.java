@@ -22,7 +22,6 @@ import org.orecruncher.dsurround.capabilities.dimension.IDimensionInfo;
 import org.orecruncher.dsurround.capabilities.season.ISeasonInfo;
 import org.orecruncher.dsurround.capabilities.season.PrecipitationType;
 import org.orecruncher.dsurround.client.weather.Weather;
-import org.orecruncher.dsurround.effects.precipitation.PrecipitationField;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.lib.TickFailSafe;
 import org.orecruncher.dsurround.lib.random.IRandomizer;
@@ -140,7 +139,8 @@ public final class WindService {
         final float rainLevel = MathHelper.clamp(Weather.getIntensityLevel(), 0F, 1F);
         final double eyeY = camera.posY + camera.getEyeHeight();
         final boolean dusty = rainLevel > 0F && isDusty(world, new BlockPos(camera.posX, eyeY, camera.posZ));
-        WIND.setReach(PrecipitationField.DEFAULT_RADIUS);
+        // A gust's front starts as far upwind as the drops are drawn, so it sweeps the whole of them
+        WIND.setReach(ModOptions.weatherOptions.precipitation.precipitationRange);
         WIND.tick(rainLevel, world.isThundering(), dusty, windstorm(world), world.getWorldTime() / 24000L, RANDOM);
         SceneWind.update(WIND, camera.posX, camera.posZ);
 

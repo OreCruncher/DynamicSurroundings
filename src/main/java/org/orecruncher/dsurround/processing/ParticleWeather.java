@@ -39,6 +39,7 @@ import org.orecruncher.dsurround.client.fx.ParticleCollections;
 import org.orecruncher.dsurround.client.renderer.weather.RenderWeather;
 import org.orecruncher.dsurround.effects.precipitation.DampSpots;
 import org.orecruncher.dsurround.effects.precipitation.DropRenderer;
+import org.orecruncher.dsurround.effects.precipitation.DropScales;
 import org.orecruncher.dsurround.effects.precipitation.GpuDrops;
 import org.orecruncher.dsurround.effects.precipitation.Landings;
 import org.orecruncher.dsurround.effects.precipitation.PrecipitationField;
@@ -50,6 +51,7 @@ import org.orecruncher.dsurround.effects.precipitation.WorldColumns;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
+import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.lib.random.IRandomizer;
 import org.orecruncher.dsurround.lib.random.Randomizer;
@@ -82,17 +84,18 @@ import java.util.concurrent.Executors;
 public final class ParticleWeather {
 
     /**
-     * Drops at full strength, at the field's range; the 26.x line's default
+     * Drops at a storm's full strength, at the field's default range ({@link PrecipitationField#DEFAULT_RADIUS}). A
+     * field at another range holds as many for its area, so the drops are as dense at any range.
      */
     static final int MAX_DROPS = 6000;
     /**
-     * Snow flecks at once, the 26.x line's default. Snow lands far more slowly than rain, and the flecks melt in a few
-     * seconds.
+     * Snow flecks at once, at the default range; as many more for the area at a wider one. Snow lands far more slowly
+     * than rain, and the flecks melt in a few seconds.
      */
     static final int MAX_SNOW_FLECKS = 1024;
     /**
-     * Damp spots at once, the 26.x line's at the default range. They last a few seconds, so this is a few seconds of a
-     * heavy rain's landings on soft ground.
+     * Damp spots at once, at the default range; as many more for the area at a wider one. They last a few seconds, so
+     * this is a few seconds of a heavy rain's landings on soft ground.
      */
     static final int MAX_DAMP_SPOTS = 2048;
     private static final ResourceLocation DAMP_SPOT_TEXTURE = new ResourceLocation(ModInfo.RESOURCE_ID,
@@ -134,11 +137,12 @@ public final class ParticleWeather {
 
     private static final ParticleWeather INSTANCE = new ParticleWeather();
 
-    private final PrecipitationField field = new PrecipitationField(MAX_DROPS);
+    // Made again, sized for its area, when the range option changes (fitRange), with the flecks and damp spots
+    private PrecipitationField field = new PrecipitationField(MAX_DROPS);
     private final WorldColumns columns = new WorldColumns();
     private final Snowflakes snowflakes = new Snowflakes();
-    private final SnowFlecks flecks = new SnowFlecks(MAX_SNOW_FLECKS);
-    private final DampSpots dampSpots = new DampSpots(MAX_DAMP_SPOTS);
+    private SnowFlecks flecks = new SnowFlecks(MAX_SNOW_FLECKS);
+    private DampSpots dampSpots = new DampSpots(MAX_DAMP_SPOTS);
     private final Landings landings = new Landings(state -> RegistryManager.TAGS.is(BlockTags.RAIN_ABSORBING, state));
     // The step's own, used only on its thread
     private final IRandomizer stepRandom = Randomizer.create(System.nanoTime());
@@ -255,6 +259,8 @@ public final class ParticleWeather {
             this.field.idle();
             return;
         }
+        if (this.fitRange(ModOptions.weatherOptions.precipitation.precipitationRange))
+            this.uploadDue = true;
         // The drops' last tick, made while the frames since were drawn: its drops are drawn from now on, and its
         // landings land. The drops run a tick behind the world, which nobody sees.
         if (this.field.finish(this.columns))
@@ -267,7 +273,33 @@ public final class ParticleWeather {
                 ModOptions.weatherOptions.precipitation.enableSnowOnSides, WindowRain.isActive() ? WINDOWS : null, random);
         // Last: once started, the drops being stepped are the step's until the next tick
         this.field.start(this.columns, camera.posX, camera.posY + camera.getEyeHeight(), camera.posZ, rainLevel,
-                density(particles), WindService.wind(), this.stepRandom, STEPPER);
+                density(ModOptions.weatherOptions.precipitation.precipitationDensity, particles), WindService.wind(),
+                this.stepRandom, STEPPER);
+    }
+
+    /**
+     * Makes the field, the damp spots and the snow flecks again if the range they are drawn to has changed, sized for
+     * its area. The drops and spots of the old ones go with them; the new field fills in a few ticks.
+     *
+     * @return whether they were made again
+     */
+    private boolean fitRange(final int range) {
+        if (this.field.radius() == range)
+            return false;
+        // Its step under way is waited out and dropped
+        this.field.clear();
+        this.field = new PrecipitationField(capacityFor(range), range);
+        this.dampSpots = new DampSpots(PrecipitationField.forArea(MAX_DAMP_SPOTS, range));
+        this.flecks = new SnowFlecks(PrecipitationField.forArea(MAX_SNOW_FLECKS, range));
+        return true;
+    }
+
+    /**
+     * The drops a field holds at full strength to be as dense at the given range as at the default one: as many more
+     * as its area is larger
+     */
+    static int capacityFor(final int range) {
+        return PrecipitationField.forArea(MAX_DROPS, range);
     }
 
     /**
@@ -293,11 +325,23 @@ public final class ParticleWeather {
     }
 
     /**
-     * The share of the drops a storm calls for that there are: all of them, half or a quarter as the Particles option
-     * is All, Decreased or Minimal
+     * The share of the drops a storm calls for that there are: the density option, lowered further by the Particles
+     * video setting, as vanilla lowers its own particles (half at Decreased, a quarter at Minimal)
+     *
+     * @param densityPercent  the density option, 25 to 100
+     * @param particleSetting the Particles setting: 0 All, 1 Decreased, 2 Minimal
      */
-    static float density(final int particleSetting) {
-        return particleSetting <= 0 ? 1F : particleSetting == 1 ? 0.5F : 0.25F;
+    static float density(final int densityPercent, final int particleSetting) {
+        final float density = Mth.clamp(densityPercent / 100F, 0F, 1F);
+        return particleSetting <= 0 ? density : particleSetting == 1 ? density / 2F : density / 4F;
+    }
+
+    /**
+     * How big rain and snow are drawn, from the options
+     */
+    static DropScales scales() {
+        return new DropScales(ModOptions.weatherOptions.precipitation.rainDropScale / 100F,
+                ModOptions.weatherOptions.precipitation.snowflakeScale / 100F);
     }
 
     /**
@@ -365,7 +409,10 @@ public final class ParticleWeather {
         final DropRenderer.View view = view(mc);
         final List<Snowflakes.Flake> flakes = this.snowflakes.flakes(mc.getResourceManager());
         final boolean onGpu = ModOptions.weatherOptions.precipitation.gpuDrops && this.gpu.isAvailable();
-        DropRenderer.build(this.flecks, this.fleckQuads, view, partialTicks, flakes, this.snowflakes.largest());
+        final DropScales scales = scales();
+        final RainColor rainColor = RainColor.ofTint(ModOptions.weatherOptions.precipitation.rainTint);
+        DropRenderer.build(this.flecks, this.fleckQuads, view, partialTicks, flakes, this.snowflakes.largest(),
+                scales.snow);
         if (onGpu) {
             // Uploaded once a tick; the shader makes each frame's quads
             if (this.uploadDue) {
@@ -375,7 +422,7 @@ public final class ParticleWeather {
         } else {
             this.uploadDue = true;
             DropRenderer.build(this.field, this.rain, this.snow, view, partialTicks, flakes,
-                    this.snowflakes.largest(), RainColor.USUAL);
+                    this.snowflakes.largest(), scales, rainColor);
             this.dropsDrawn = this.rain.count() + this.snow.count();
             if (this.rain.count() == 0 && this.snow.count() == 0 && this.fleckQuads.count() == 0)
             return;
@@ -399,7 +446,7 @@ public final class ParticleWeather {
             mc.getTextureManager().bindTexture(Snowflakes.TEXTURE);
             this.dropsDrawn = this.field.count();
             if (this.field.count() > 0)
-                this.gpu.draw(view.x, view.y, view.z, partialTicks, view, this.field.radius(), RainColor.USUAL);
+                this.gpu.draw(view.x, view.y, view.z, partialTicks, view, this.field.radius(), scales, rainColor);
         } else {
             GlStateManager.disableTexture2D();
             this.rain.draw();

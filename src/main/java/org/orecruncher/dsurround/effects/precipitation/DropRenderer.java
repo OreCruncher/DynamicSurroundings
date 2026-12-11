@@ -220,10 +220,12 @@ public final class DropRenderer {
      *
      * @param snowflakes the flakes of the snow texture; empty to draw plain flakes (untextured, with the rain)
      * @param largest    the largest of them, in pixels: the others are drawn in proportion
+     * @param scales     how big rain and snow are drawn
+     * @param rainColor  the rain's color
      */
     public static void build(@Nonnull final PrecipitationField field, @Nonnull final Quads rain, @Nonnull final Quads snow,
             @Nonnull final View view, final float partialTick, @Nonnull final List<Snowflakes.Flake> snowflakes,
-            final int largest, @Nonnull final RainColor rainColor) {
+            final int largest, @Nonnull final DropScales scales, @Nonnull final RainColor rainColor) {
         final PrecipitationField.Drops d = field.drops();
         final int falling = d.count - d.dustCount;
         rain.begin(falling);
@@ -232,7 +234,7 @@ public final class DropRenderer {
             return;
 
         float radius = field.radius();
-        final float margin = Math.max(rainLength(1F), SNOW_MIN_HALF_SIZE + SNOW_HALF_SIZE_RANGE) + BEHIND_SPARE;
+        final float margin = behindMargin(scales);
         // How much further each snowflake has turned since its last tick: the same for all, so worked out once
         float snowTurn = partialTick * PrecipitationField.SNOW_SWAY_RATE * SNOW_SPIN;
         float snowCos = Mth.cos(snowTurn), snowSin = Mth.sin(snowTurn);
@@ -270,7 +272,7 @@ public final class DropRenderer {
                 float spinCos = r[at + PackedDrops.A], spinSin = r[at + PackedDrops.B];
                 float cos = spinCos * snowCos - spinSin * snowSin;
                 float sin = spinSin * snowCos + spinCos * snowSin;
-                float half = SNOW_MIN_HALF_SIZE + SNOW_HALF_SIZE_RANGE * size;
+                float half = (SNOW_MIN_HALF_SIZE + SNOW_HALF_SIZE_RANGE * size) * scales.snow;
                 if (snowflakes.isEmpty()) {
                     // Plain flakes, drawn untextured with the rain
                     billboard(rain, view, x, y, z, cos, sin, half, 0F, 0F, 0F, 0F, c, light);
@@ -282,8 +284,8 @@ public final class DropRenderer {
                     billboard(snow, view, x, y, z, cos, sin, half, flake.u0, flake.v0, flake.u1, flake.v1, c, light);
                 }
             } else {
-                final float length = rainLength(size);
-                final float halfWidth = RAIN_MIN_HALF_WIDTH + RAIN_HALF_WIDTH_RANGE * size;
+                final float length = rainLength(size, scales.rain);
+                final float halfWidth = rainHalfWidth(size, scales.rain);
                 // Along the way the drop is moving, its tail trailing up and upwind, turned about its own length to
                 // face the camera
                 float vx = r[at + PackedDrops.A], vy = r[at + PackedDrops.B], vz = r[at + PackedDrops.C];
@@ -320,12 +322,14 @@ public final class DropRenderer {
      *
      * @param snowflakes the flakes of the snow texture; empty to draw plain flecks
      * @param largest    the largest of them, in pixels: the others are drawn in proportion
+     * @param scale      how big snow is drawn: the flecks are the flakes they fell as
      */
     public static void build(@Nonnull final SnowFlecks flecks, @Nonnull final Quads quads, @Nonnull final View view,
-            final float partialTick, @Nonnull final List<Snowflakes.Flake> snowflakes, final int largest) {
+            final float partialTick, @Nonnull final List<Snowflakes.Flake> snowflakes, final int largest,
+            final float scale) {
         quads.begin(flecks.count);
         // As far as the largest fleck's corners reach
-        final float reach = (SNOW_MIN_HALF_SIZE + SNOW_HALF_SIZE_RANGE) * SQRT_OF_TWO;
+        final float reach = (SNOW_MIN_HALF_SIZE + SNOW_HALF_SIZE_RANGE) * scale * SQRT_OF_TWO;
         for (int i = 0; i < flecks.count; i++) {
             float remaining = flecks.remaining(i, partialTick);
             if (remaining <= 0F)
@@ -335,7 +339,8 @@ public final class DropRenderer {
             final float z = (float) (flecks.z[i] - view.z);
             if (!view.sees(x, y, z, reach))
                 continue;
-            float half = (SNOW_MIN_HALF_SIZE + SNOW_HALF_SIZE_RANGE * flecks.size[i]) * SnowFlecks.sizeFor(remaining);
+            float half = (SNOW_MIN_HALF_SIZE + SNOW_HALF_SIZE_RANGE * flecks.size[i]) * scale
+                    * SnowFlecks.sizeFor(remaining);
             float u0 = 0F, v0 = 0F, u1 = 0F, v1 = 0F;
             if (!snowflakes.isEmpty()) {
                 final Snowflakes.Flake flake = snowflakes.get(PackedDrops.variant(flecks.variant[i], snowflakes.size()));
@@ -448,10 +453,29 @@ public final class DropRenderer {
     }
 
     /**
-     * A rain streak's length, for a drop of the given size, 0 to 1
+     * A rain streak's length, for a drop of the given size, 0 to 1, drawn at the given scale
      */
-    static float rainLength(final float dropSize) {
-        return RAIN_MIN_LENGTH + RAIN_LENGTH_RANGE * dropSize;
+    static float rainLength(final float dropSize, final float scale) {
+        return (RAIN_MIN_LENGTH + RAIN_LENGTH_RANGE * dropSize) * scale;
+    }
+
+    /**
+     * A rain streak's half width, for a drop of the given size, 0 to 1, drawn at the given scale. Smaller than usual
+     * is shown by the streak being shorter only: thinner, a streak a few blocks off is under a pixel wide and
+     * flickers. Larger widens it less than it lengthens it, so a big streak doesn't look like a rod.
+     */
+    static float rainHalfWidth(final float dropSize, final float scale) {
+        return (RAIN_MIN_HALF_WIDTH + RAIN_HALF_WIDTH_RANGE * dropSize) * Mth.sqrt(Math.max(scale, 1F));
+    }
+
+    /**
+     * How far behind the camera a drop can be and still reach into view, at the given scales: the larger of a
+     * streak's length and a flake's half size, with room to spare. Drops further behind are not drawn.
+     */
+    static float behindMargin(@Nonnull final DropScales scales) {
+        final float rain = rainLength(1F, scales.rain);
+        final float snow = (SNOW_MIN_HALF_SIZE + SNOW_HALF_SIZE_RANGE) * scales.snow;
+        return Math.max(rain, snow) + BEHIND_SPARE;
     }
 
     /**

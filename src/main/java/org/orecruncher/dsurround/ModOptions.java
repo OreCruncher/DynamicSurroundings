@@ -823,6 +823,41 @@ public final class ModOptions {
 			@MovedFrom(category = "rain")
 			public static boolean gpuDrops = true;
 
+			@Option("Precipitation Density")
+			@DefaultValue("100")
+			@RangeInt(min = 25, max = 100)
+			@LangKey(LANG_RAIN + ".PrecipitationDensity")
+			@Comment("How many drops of particle rain and snow there are, as a percent of the most (the Particles video setting lowers it further)")
+			public static int precipitationDensity = 100;
+
+			@Option("Precipitation Range")
+			@DefaultValue("14")
+			@RangeInt(min = 8, max = 32)
+			@LangKey(LANG_RAIN + ".PrecipitationRange")
+			@Comment("How far from the player, in blocks, particle rain and snow are drawn")
+			public static int precipitationRange = 14;
+
+			@Option("Rain Drop Size")
+			@DefaultValue("100")
+			@RangeInt(min = 50, max = 250)
+			@LangKey(LANG_RAIN + ".RainDropScale")
+			@Comment("How big particle rain drops are drawn, as a percent of their usual size")
+			public static int rainDropScale = 100;
+
+			@Option("Rain Tint")
+			@DefaultValue("15")
+			@RangeInt(min = 0, max = 100)
+			@LangKey(LANG_RAIN + ".RainTint")
+			@Comment("How blue particle rain is, falling and running down windows: 0 is a nearly colorless pale gray, 100 a deep blue")
+			public static int rainTint = 15;
+
+			@Option("Snowflake Size")
+			@DefaultValue("100")
+			@RangeInt(min = 50, max = 200)
+			@LangKey(LANG_RAIN + ".SnowflakeScale")
+			@Comment("How big particle snowflakes are drawn, as a percent of their usual size")
+			public static int snowflakeScale = 100;
+
 			@Option("Snow on Sides")
 			@DefaultValue("true")
 			@LangKey(LANG_RAIN + ".SnowOnSides")

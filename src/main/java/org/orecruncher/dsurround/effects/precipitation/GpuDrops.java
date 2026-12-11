@@ -159,7 +159,8 @@ public final class GpuDrops {
      * @return false if it failed, and is off from now on
      */
     public boolean draw(final double cameraX, final double cameraY, final double cameraZ, final float partialTick,
-            @Nonnull final DropRenderer.View view, final float radius, @Nonnull final RainColor color) {
+            @Nonnull final DropRenderer.View view, final float radius, @Nonnull final DropScales scales,
+            @Nonnull final RainColor color) {
         if (this.vertices == 0)
             return true;
         final ShaderProgram program = Shaders.DROPS;
@@ -172,7 +173,7 @@ public final class GpuDrops {
             ARBShaderObjects.glUniform3fARB(this.left, view.leftX, view.leftY, view.leftZ);
             ARBShaderObjects.glUniform3fARB(this.up, view.upX, view.upY, view.upZ);
             ARBShaderObjects.glUniform3fARB(this.eye, view.eyeX, view.eyeY, view.eyeZ);
-            ARBShaderObjects.glUniform4fARB(this.field, radius, 0F, 0F, 0F);
+            ARBShaderObjects.glUniform4fARB(this.field, radius, scales.rain, scales.snow, 0F);
             ARBShaderObjects.glUniform3fARB(this.rainColor, color.red, color.green, color.blue);
             ARBShaderObjects.glUniform4fARB(this.fog, GlFogState.shaderMode(), 0F, 0F, 0F);
             ARBShaderObjects.glUniform1iARB(this.sampler, 0);

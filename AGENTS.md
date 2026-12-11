@@ -331,6 +331,13 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   with `ActiveRenderInfo`'s left (X, 0, Z) and up (YZ, XZ, XY); the other order shears the flakes.
 - Bench: `scripts/bench/particle-weather.json` (sheets, CPU, GPU). At 1920x1080 the GPU drops cost 0.05 ms of CPU a
   frame, the sheets 0.13, the CPU-built drops 0.32.
+- Tuning, 26.3's options (`weatherOptions.precipitation`): Precipitation Density (25-100%, times the Particles setting's
+  half or quarter), Precipitation Range (8-32 blocks, 14 as 26.x: the field, its flecks and damp spots made again for
+  the area, `ParticleWeather.fitRange`, so the drops are as dense at any range; the wind's gusts sweep it), Rain Drop
+  Size (50-250%: longer streaks, wider by the square root), Snowflake Size (50-200%, the flecks too), Rain Tint (0-100,
+  15 the old color; the window streaks too, with the sheets as well). The sizes reach `drops.vert` through `Field`'s
+  y and z. The range was 12, fixed, before (`PrecipitationField.DEFAULT_RADIUS` stays 12, the capacities' base):
+  14 is a third more drops. Low takes 50% and 10, Medium 100% and 14, High 100% and 20, as 26.3's presets.
 - Culled to the view's edges (26.3's, b8cc8697): `effects/ViewSides`, the view's four side planes from OpenGL's
   projection and modelview as the world is drawn (relative to the viewer's feet, as `RenderManager.viewerPos`), each
   pushed out by a drop's reach and a slack of 5% of its distance. The CPU-built drops and the flecks (in GPU mode too)

@@ -186,7 +186,7 @@ public final class WindowRain {
 
             QUADS.begin(STREAKS.count());
             build(STREAKS, QUADS, manager.viewerPosX, manager.viewerPosY, manager.viewerPosZ, partialTicks,
-                    RainColor.USUAL, ViewSides.ofDrawing());
+                    RainColor.ofTint(ModOptions.weatherOptions.precipitation.rainTint), ViewSides.ofDrawing());
             QUADS.draw();
 
         } catch (final Throwable t) {
