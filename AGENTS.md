@@ -804,7 +804,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   part, with their tests): each splash spawn (every 4 ticks) throws 2 plus a third of the drop's patches onto the water
   beside the landing, half at Decreased or past 16 blocks, none at Minimal or past 64. A patch rides the surface and its
   slope, is steered by the current (the surface and flow worked out once a block for half a second and shared), turns,
-  grows and fades, in the biome's water color 85% toward white. Water is vanilla's (`BlockLiquid.getBlockLiquidHeight`, in
+  grows and fades, in the biome's water color 85% toward white; never made on or kept under more water, which has no
+  surface (`WaterFoam.underWater`). Water is vanilla's (`BlockLiquid.getBlockLiquidHeight`, in
   the block: `getLiquidHeight` is the world height, which once put every patch 70 blocks up, fading unseen; and
   the flow from `getSlopeAngle`, as its `getFlow` isn't public) or a Forge fluid block of water
   (`getFluidHeightForRender`, `getFlowVector`). Drawn after the water by `FoamPatches`, as the steam is: 1.12.2 draws
@@ -818,7 +819,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   once off the water it isn't carried on while it fades (it sailed half a block out from an edge): over a drop it
   falls, at a bank it stops. Mods' Forge fluids keep 26.x's surface. Tested in `WaterFoamFlowTests`.
 - Steps (with the foam, 26.3's `WaterStepEffectSystem`): where flowing water drops a single block
-  (`WaterfallColumn.isStep`: falling water with non-falling water above it, landing on something; a drop of two or more
+  (`WaterfallColumn.isStep`: falling water with non-falling water above it, landing on something, with room to
+  spread sideways, so not in a walled shaft as a village well, 26.3's 46ce45bf; a drop of two or more
   is a waterfall, so the two never overlap), the splash block effect starts a `ParticleWaterStep`: every 4 ticks 2 foam
   patches around its foot (1 at Decreased, none at Minimal or past 64 blocks), a vanilla splash a quarter of the time,
   rechecked every half second. Every step down a slope has its own, which is what fills out a cascade: foam at the

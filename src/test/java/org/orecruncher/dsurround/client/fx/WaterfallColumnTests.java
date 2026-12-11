@@ -22,7 +22,7 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/systems/WaterfallColumnTests.java @ 4924dfd187
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/systems/WaterfallColumnTests.java @ 46ce45bf12
 
 package org.orecruncher.dsurround.client.fx;
 
@@ -229,5 +229,24 @@ public class WaterfallColumnTests {
 		assertFalse(isStep(FLOWING, FALLING, FLOWING), "lands on more moving water");
 		assertFalse(isStep(STONE, FLOWING, FLOWING), "not falling");
 		assertFalse(isStep(STONE, SOURCE, SOURCE), "still water");
+	}
+
+	// Blocks at y 0, 1 and 2 at x 0 z 0 as isStep's, with {@code around} beside the one at y 1 on every side
+	private static World walled(@Nonnull final IBlockState around, @Nonnull final IBlockState... column) {
+		final World world = new World();
+		for (int y = 0; y < column.length; y++)
+			world.set(0, y, 0, column[y]);
+		world.set(1, 1, 0, around).set(-1, 1, 0, around).set(0, 1, 1, around).set(0, 1, -1, around);
+		return world;
+	}
+
+	@Test
+	public void notAStepWhereItCantSpread() {
+		// A village well: still water over flowing water in a shaft walled in stone, or in more full water
+		final BlockPos step = new BlockPos(0, 1, 0);
+		assertFalse(WaterfallColumn.isStep(walled(STONE, STONE, FALLING, SOURCE), step), "walled in");
+		assertFalse(WaterfallColumn.isStep(walled(SOURCE, STONE, FALLING, SOURCE), step), "under a pool");
+		assertTrue(WaterfallColumn.isStep(walled(STONE, STONE, FALLING, SOURCE).set(1, 1, 0, FLOWING), step),
+				"spreading out one side");
 	}
 }

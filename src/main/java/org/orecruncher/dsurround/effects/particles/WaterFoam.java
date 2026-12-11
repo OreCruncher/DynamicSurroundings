@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/WaterFoam.java @ 63878dc579
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/WaterFoam.java @ 46ce45bf12
 
 package org.orecruncher.dsurround.effects.particles;
 
@@ -177,7 +177,8 @@ public class WaterFoam implements FoamPatch {
             var side = EnumFacing.HORIZONTALS[random.nextInt(EnumFacing.HORIZONTALS.length)];
             neighbor.setPos(pos.getX() + side.getFrontOffsetX(), pos.getY(), pos.getZ() + side.getFrontOffsetZ());
             var state = level.getBlockState(neighbor);
-            if (Double.isNaN(fluidHeight(level, neighbor, state)))
+            // Not under more water, which has no surface to lie on
+            if (Double.isNaN(fluidHeight(level, neighbor, state)) || underWater(level, neighbor))
                 continue;
 
             double across = random.nextDouble() * 0.8D - 0.4D;
@@ -196,6 +197,13 @@ public class WaterFoam implements FoamPatch {
      *
      * @param xd starting velocity across the water, in blocks per tick; the current then takes over
      */
+    /**
+     * Whether the water at {@code pos} has more liquid over it, so no surface of its own
+     */
+    static boolean underWater(IBlockAccess level, BlockPos pos) {
+        return level.getBlockState(pos.up()).getMaterial().isLiquid();
+    }
+
     public static WaterFoam create(World level, double x, double y, double z, double xd, double zd, RandomSource random) {
         return create(level, x, y, z, xd, zd, 1F, random);
     }
@@ -299,6 +307,15 @@ public class WaterFoam implements FoamPatch {
                 this.xd = 0D;
                 this.zd = 0D;
             }
+            return;
+        }
+
+        // Under more water (carried into a pool's side where it is deeper, or the water rose over it), where there is
+        // no surface: it goes as it would off the water, without falling
+        if (underWater(this.level, pos)) {
+            this.lifetime = Math.min(this.lifetime, this.age + 5);
+            this.xd = 0D;
+            this.zd = 0D;
             return;
         }
 
