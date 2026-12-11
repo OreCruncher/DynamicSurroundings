@@ -664,11 +664,16 @@ Thirty burning mobs cost about 0.1 ms of CPU a frame and 0.02 ms of GPU (the fla
 light 0.02 ms of GPU); a wave of 13 deaths every 6 seconds costs the mist pass 0.1 ms of GPU while it shows; the drips
 0.03 ms of CPU a frame, vanilla's own particles (drip particles ticked: 6,900-7,100 a recording on, 260-410 off,
 vanilla's leaves dripping as the rain ends). Seen in the screenshots: the mist where bodies vanish, and the burning
-mobs' light on the ground. Their flames show mostly as they rise above the head, faint on the body: as in 26.3's own
+mobs' light on the ground. Their flames show mostly as they rise above the head, faint on the body (looked at in game: right as they are), as in 26.3's own
 screenshot of the scene (its flames are soft against the body's depth too, a 0.3 block fade to this line's 0.4).
 
-The Heat Haze timer reads 0.35-0.41 ms of GPU in every run of the plains scenes (flames or not), night and noon, with
-nothing hot in view: to look into (a hot column the sky-open rule still counts there).
+The Heat Haze timer reads 0.35-0.41 ms of GPU in every run of the plains scenes (flames or not), night and noon. Not
+the effect: `heat-haze.json`'s lava scenes stood on the plains place every scenario found by `minecraft:plains` shares
+(1296, 72, -79), and left lava falling from a pillar and a roof 10 blocks up, 11 blocks in front of the player, which
+these scenes' fills (5 blocks high) didn't reach. Those scenes now stand 96 blocks south (`offset`), and the lava was
+cleared from the bench world; a recording there afterwards has no Heat Haze timer. Frame GPU in the tables above
+includes it alike for each feature and its off run. Plains results from 2026-12-07 on (the heat haze bench's first
+lava scenes) may carry the same pass.
 
 ## Rerunning
 
