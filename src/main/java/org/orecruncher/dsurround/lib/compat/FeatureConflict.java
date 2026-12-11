@@ -24,7 +24,6 @@
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/platform/FeatureConflict.java @ ba1ae7c5e6
 // 26.x not taken: ba1ae7c5e6 async particles, soft particles and Sound Physics Perfected are newer Minecraft's mods
 // 26.x not taken: 1ff1dc3929 Iris and Distant Horizons are newer Minecraft's
-// 26.x not taken: 5e51b75e91 burning mobs' flames aren't in this line
 
 package org.orecruncher.dsurround.lib.compat;
 
@@ -63,7 +62,12 @@ public enum FeatureConflict {
 	 * Serene Seasons has seasons of its own, as the 26.x line's simulated seasons stand aside for Serene and Ecliptic
 	 * Seasons
 	 */
-	SIMULATED_SEASONS("Simulated seasons", ModEnvironment.SereneSeasons);
+	SIMULATED_SEASONS("Simulated seasons", ModEnvironment.SereneSeasons),
+	/**
+	 * Dynamic Lights' on-fire module already lights the world around burning entities, as the 26.x line stands aside
+	 * for LambDynamicLights
+	 */
+	BURNING_MOB_LIGHT("Light from burning mobs' flames", ModEnvironment.DynamicLightsOnFire);
 
 	private final String feature;
 	private final List<ModEnvironment> mods;

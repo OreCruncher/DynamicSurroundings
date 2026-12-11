@@ -33,6 +33,7 @@ import org.orecruncher.lib.collections.ObjectArray;
 import com.google.common.collect.ImmutableList;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -93,8 +94,10 @@ public class EntityEffectHandler extends EntityEffectStateBase implements IEntit
 	 * EntityEffects that are attached.
 	 */
 	public void update() {
-		if (!isAlive())
+		if (!isAlive()) {
+			this.updateDying();
 			return;
+		}
 
 		this.isAlive = isSubjectAlive();
 
@@ -114,6 +117,29 @@ public class EntityEffectHandler extends EntityEffectStateBase implements IEntit
 						}
 				}
 			}
+		}
+	}
+
+	/**
+	 * While a living entity dies (its health gone, not yet removed: its body tips over for a second), the effects that
+	 * ask for it are called each tick, as the 26.x line's {@code tickDying}: a burning body keeps its flames.
+	 */
+	protected void updateDying() {
+		if (this.activeEffects == null)
+			return;
+		final Entity entity = this.subject.get();
+		if (!(entity instanceof EntityLivingBase) || entity.isDead)
+			return;
+		for (int i = 0; i < this.activeEffects.size(); i++) {
+			final EntityEffect e = this.activeEffects.get(i);
+			if (e.receiveDyingTicks())
+				try {
+					e.updateDying((EntityLivingBase) entity);
+				} catch (final Throwable t) {
+					EntityEffectFailures.report(e.name(), entity, t);
+					this.activeEffects.remove(e);
+					i--;
+				}
 		}
 	}
 

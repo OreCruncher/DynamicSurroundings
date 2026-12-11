@@ -8,14 +8,15 @@
 // place in ModOptions (weatherOptions.sky.enableDynamicClouds); a choice by its name in any case ("FAST").
 // Presets add up: each sets only the options it lists, so Vanilla+ then RPG gives RPG feedback in an otherwise plain
 // world. The options fall into four themes, a preset to turn each on:
-//   Combat & RPG (RPG): pop-offs, crit words, swing and jump sounds, footprints, apparitions, projectile trails
-//   Weather & sky (Atmosphere): particle rain and snow, window streaks and frost, ground fog, heat haze, clouds, branched
+//   Combat & RPG (RPG): pop-offs, crit words, swing and jump sounds, burning flames, death mist, footprints, apparitions,
+//     projectile trails
+//   Weather & sky (Atmosphere): particle rain and snow, after-rain drips, window streaks and frost, ground fog, heat haze, clouds, branched
 //     lightning, fog, auroras, rainbows and halos, world actors but apparitions, wind on particles, rain ripples, thunder and rain on surfaces
 //   World details (World): steam, bubble, dust and fountain jets, flame jets, waterfalls, fireflies, breath, water rings,
 //   simulated seasons
 //   Sound polish: ambience, remapped sounds, footstep accents, rain on surfaces
-// 26.x's options this line hasn't (bow pull, burning flames, death mist, skull flames, the toolbar sound, tracked
-// footprints, animal breath, brush steps, storm simulation, dust storms, after-rain drips, steam and mist styles, the
+// 26.x's options this line hasn't (bow pull, skull flames, the toolbar sound, tracked footprints, animal breath,
+// brush steps, storm simulation, dust storms, steam and mist styles, the
 // target portrait, precipitation density and range) are left out; this line's own
 // branched lightning switch is a weather effect here (26.x's is Scary Content's), and its dust and fountain jets world
 // details. Dynamic clouds are on as the mod comes, as in 26.x: Low turns them off.
@@ -37,11 +38,14 @@
       "entityEffects.enableFootprints": false,
       "entityEffects.enableSplashRings": false,
       "entityEffects.enableBobbingRings": false,
+      "entityEffects.enableBurningEffect": false,
+      "entityEffects.enableDeathPuffs": false,
       "blockEffects.enableBeachWaves": false,
 
       "weatherOptions.precipitation.enableParticlePrecipitation": false,
       "weatherOptions.precipitation.enableSnowOnSides": false,
       "weatherOptions.precipitation.enableWindowStreaks": false,
+      "weatherOptions.precipitation.enableAfterRainDrips": false,
       "weatherOptions.enableWindowFrost": false,
       "fogOptions.enableGroundFog": false,
       "fogOptions.enableHeatHaze": false,
@@ -88,6 +92,7 @@
       "weatherOptions.precipitation.enableParticlePrecipitation": true,
       "weatherOptions.precipitation.enableSnowOnSides": true,
       "weatherOptions.precipitation.enableWindowStreaks": true,
+      "weatherOptions.precipitation.enableAfterRainDrips": true,
       "weatherOptions.enableWindowFrost": true,
       "fogOptions.enableGroundFog": true,
       "fogOptions.enableHeatHaze": true,
@@ -145,6 +150,8 @@
       "entityEffects.enableSwingEffect": true,
       "entityEffects.enableJumpSound": true,
       "entityEffects.enableFootprints": true,
+      "entityEffects.enableBurningEffect": true,
+      "entityEffects.enableDeathPuffs": true,
       "worldActorOptions.enableApparitions": true,
       "particleTweaks.suppressProjectileParticleTrails": false
     }
@@ -161,10 +168,13 @@
       "entityEffects.enableFootprints": true,
       "entityEffects.enableSplashRings": true,
       "entityEffects.enableBobbingRings": true,
+      "entityEffects.enableBurningEffect": true,
+      "entityEffects.enableDeathPuffs": true,
       "blockEffects.enableBeachWaves": true,
       "weatherOptions.precipitation.enableParticlePrecipitation": true,
       "weatherOptions.precipitation.enableSnowOnSides": true,
       "weatherOptions.precipitation.enableWindowStreaks": true,
+      "weatherOptions.precipitation.enableAfterRainDrips": true,
       "weatherOptions.enableWindowFrost": true,
       "fogOptions.enableGroundFog": true,
       "fogOptions.enableHeatHaze": true,

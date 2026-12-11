@@ -56,7 +56,9 @@ public enum ModEnvironment {
 	CosmeticArmorReworked("cosmeticarmorreworked"),
 	ConnectedTextures("ctm"),
 	LittleTiles("littletiles"),
-	ConstructArmory("conarm");
+	ConstructArmory("conarm"),
+	// AtomicStryker's Dynamic Lights: its module that lights burning entities
+	DynamicLightsOnFire("dynamiclights_onfire");
 	//@formatter:on
 
 	protected final String modId;

@@ -1165,6 +1165,40 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   box, 2 over a full top and 1 (smaller and lower) otherwise; air above only. Ripe nether wart (`age=3`, 1 in 200)
   has the effect, as in 26.x; 1.12.2 has no lava cauldron.
 
+## Burning mobs and death mist
+- From the 26.x line's (`effects/entity`, tested): Burning Mob Flames (`entityEffects.enableBurningEffect`) draws a
+  burning mob's fire as a flame jet's (`BurningEffect`: `FlameTongue`s along the path it moved this tick, sparks and
+  smoke; more for a bigger body, fewer far off, a crowd sharing 120 tongues a tick, `FlameBudget`), with one
+  flickering light at the middle of its body (`BurningLight`, the flame jets' light option, `PointLights`). Vanilla's
+  fire sheets are left off for it by `MixinRender` (a redirect of `canRenderOnFire` in `doRenderShadowAndFire`,
+  optional): `BurningEntities` holds the ids the effect drew for, each counting for its tick and the next, as
+  1.12.2's effects are dropped without being told (26.x's `deactivate`), and none until the hook has been seen to
+  run. Vanilla's fire stays past the entity effect range, at Particles Minimal, under an OptiFine shader pack
+  (`ShaderPackFeature.BURNING_FLAMES`) and for the camera's own body in first person; the light stands aside for
+  Dynamic Lights' on-fire module (`FeatureConflict.BURNING_MOB_LIGHT`, as 26.x's for LambDynamicLights). The light is
+  added as the mob is drawn, once a frame (`PointLights.frame()`), not gathered as 26.x's render states are.
+- A dying mob keeps its effects that ask for it (`EntityEffect.receiveDyingTicks`, `updateDying`; 26.x's
+  `tickDying`): its body burns as it tips over. Before, 1.12.2 called an entity's effects once more when its health
+  reached 0 and then never.
+- Death Mist (`entityEffects.enableDeathPuffs`): `DeathPuffs` puts dark `DeathMist` puffs (soft, in `MistPuffs`, lit
+  by the world, drifting with the wind) where a body vanishes, in place of vanilla's 20 white `EXPLOSION_NORMAL`
+  particles, which `MixinEntityLivingBase` leaves out (a redirect in `onDeathUpdate`, optional, decided once a body).
+  Vanilla's stay at Particles Minimal; past 32 blocks neither shows. Mobs that end their own deaths (the dragon) keep
+  theirs.
+- Each logs a throw once and leaves vanilla's until a restart. Benches: `scripts/bench/burning-lights.json` (26.3's
+  crowd of 30 burning zombies at night: default, no light, no flames) and `death-puffs.json` (waves of cows killed
+  during the recording: mist, vanilla's).
+
+## Drips after rain
+- From the 26.x line's (`weatherOptions.precipitation.enableAfterRainDrips`, on; `effects/precipitation/
+  AfterRainDrips`, tested): after the rain stops, vanilla's dripping water hangs from the lowest leaves of a tree, and
+  from overhanging edges (eaves, ledges: a top block with open air under it and lower ground beside it) while it rains
+  too, for 60 seconds, easing off from as hard as it rained (`Weather.getIntensityLevel()`). A few columns within 16
+  blocks are looked at a tick, only where the season provider says rain. Leaves by material; ground at the
+  precipitation height. Ticked by `processing/AfterRainDripHandler`, an `EffectManager` handler, with the sheets or
+  particle weather (26.x ticks it from its `PrecipitationHandler`). Bench: `scripts/bench/after-rain-drips.json` (a
+  forest, the rain stopped as recording starts: on, off).
+
 ## Mote particles
 - Motes (`client/fx/particle/mote`: water spray and rain splashes, ripples, footprints, fireflies) write each quad
   whole: `drawVertex(corner, ...)` for the four corners, then `drawQuad(buffer)`, through `ParticleQuad` and

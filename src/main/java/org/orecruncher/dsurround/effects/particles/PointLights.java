@@ -6,7 +6,7 @@
 // 26.x not taken: 8a9c9beb45 the projection's inverse is GLSL 1.20's gl_ProjectionMatrixInverse, worked out by the driver
 // 26.x not taken: de723b88da 26.3's render pipelines and world render event; drawn at RenderWorldLastEvent with GlStateManager
 // 26.x not taken: a469ef76a3 1.21.11's buffer API; drawn through QuadWriter
-// 26.x not taken: 8d3af9cfde light sources run before drawing (26.x's burning mobs); no such lights here, each adds its own as drawn
+// 26.x not taken: 8d3af9cfde light sources run before drawing (26.x's burning mobs): 1.12.2 draws mobs before the lights, so BurningLight adds its own as each is drawn
 
 package org.orecruncher.dsurround.effects.particles;
 
@@ -67,6 +67,8 @@ public final class PointLights {
     private static final RenderFailSafe SAFE = new RenderFailSafe(
             "Point lights couldn't be drawn; fireflies, wisps and flames won't light their surroundings");
     private static int drawn;
+    // Frames gone by, for frame()
+    private static int frame;
 
     private PointLights() {
     }
@@ -92,6 +94,14 @@ public final class PointLights {
      */
     public static boolean flameLightsOn() {
         return ModOptions.flameJetOptions.enableLight && isAvailable();
+    }
+
+    /**
+     * Counts the frames whose lights were drawn (or none were recorded): lights recorded under the same count are the
+     * same frame's, for those that record a light per thing drawn and could be drawn twice ({@code BurningLight})
+     */
+    public static int frame() {
+        return frame;
     }
 
     /**
@@ -123,6 +133,7 @@ public final class PointLights {
     public static void onRenderWorldLast(@Nonnull final RenderWorldLastEvent event) {
         final int n = LIGHTS.size();
         drawn = 0;
+        frame++;
         if (n == 0)
             return;
         try {

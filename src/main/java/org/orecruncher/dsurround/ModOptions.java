@@ -562,7 +562,7 @@ public final class ModOptions {
 		@Option("Enable Flame Jet Light")
 		@DefaultValue("true")
 		@LangKey(LANG_EFFECTS + ".FlameJetLight")
-		@Comment("Enable/disable the flicker of flame jets' light on their surroundings (needs shaders; not with a shader pack)")
+		@Comment("Enable/disable the flicker of flame jets' and burning mobs' light on their surroundings (needs shaders; not with a shader pack)")
 		public static boolean enableLight = true;
 	}
 
@@ -669,6 +669,18 @@ public final class ModOptions {
 		@Comment("Enable/disable rings on the water from a player or mob bobbing at the surface, and the wake of one moving through it")
 		@MovedFrom(category = "effects")
 		public static boolean enableBobbingRings = true;
+
+		@Option("Burning Mob Flames")
+		@DefaultValue("true")
+		@LangKey(LANG_EFFECTS + ".BurningEffect")
+		@Comment("Enable/disable flames like a flame jet's on burning mobs, in place of vanilla's flat fire. Vanilla's fire stays past the entity effect range, with Particles on Minimal and while a shader pack is in use")
+		public static boolean enableBurningEffect = true;
+
+		@Option("Death Mist")
+		@DefaultValue("true")
+		@LangKey(LANG_EFFECTS + ".DeathPuffs")
+		@Comment("Enable/disable dark mist where a mob's body vanishes when it dies, in place of vanilla's white puffs")
+		public static boolean enableDeathPuffs = true;
 	}
 
 	@Category(CATEGORY_PARTICLES)
@@ -824,6 +836,12 @@ public final class ModOptions {
 			@Comment("Rain runs down the windward side of windows near the player, and drips off their bottom edge")
 			@MovedFrom(category = "rain")
 			public static boolean enableWindowStreaks = true;
+
+			@Option("Drips After Rain")
+			@DefaultValue("true")
+			@LangKey(LANG_RAIN + ".AfterRainDrips")
+			@Comment("Water drips from leaves and overhanging edges for a while after the rain stops")
+			public static boolean enableAfterRainDrips = true;
 
 			@Option("Enable Netherrack and Magma Splash Effect")
 			@DefaultValue("true")

@@ -31,6 +31,7 @@ import java.util.function.BiConsumer;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.processing.AfterRainDripHandler;
 import org.orecruncher.dsurround.processing.BoatRingHandler;
 import org.orecruncher.dsurround.processing.RecordDuckingHandler;
 import org.orecruncher.dsurround.processing.CloudHandler;
@@ -105,6 +106,7 @@ public class EffectManager {
 
 		register(new FxHandler());
 		register(new BoatRingHandler());
+		register(new AfterRainDripHandler());
 		register(new ShoreWaveHandler());
 		register(new CloudHandler());
 		register(new RainbowHandler());

@@ -22,7 +22,7 @@
  * THE SOFTWARE.
  */
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/compat/ShaderPackFeature.java @ abd369f0db
-// 26.x not taken: f8271f30fc switches for features this line hasn't (realistic auroras, clouds, burning flames, soft particles); a pack's are logged as it comes into use
+// 26.x not taken: f8271f30fc switches for features this line hasn't (realistic auroras, clouds, soft particles); a pack's are logged as it comes into use
 
 package org.orecruncher.dsurround.lib.compat;
 
@@ -51,9 +51,13 @@ public enum ShaderPackFeature {
 	WINDOW_FROST("Window frost", "weatherOptions.enableWindowFrost"),
 	FIREFLY_LIGHTS("Firefly lights", "fireflyOptions.enableLight"),
 	/**
-	 * The flame jets' and firespouts' lights (PointLights, which a pack turns off for every light)
+	 * The flame jets', firespouts' and burning mobs' lights (PointLights, which a pack turns off for every light)
 	 */
 	FLAME_LIGHTS("Flame lights", "flameJetOptions.enableLight"),
+	/**
+	 * Burning mobs' flames: the game's own fire is drawn ({@code BurningEffect})
+	 */
+	BURNING_FLAMES("Flames on burning mobs (the game's own fire is drawn)", "entityEffects.enableBurningEffect"),
 	/**
 	 * The pack draws the world to targets of its own; the game's own bolts are drawn instead
 	 */

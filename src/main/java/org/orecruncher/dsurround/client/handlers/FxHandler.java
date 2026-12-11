@@ -46,6 +46,8 @@ import org.orecruncher.dsurround.client.handlers.effects.EntityHealthPopoffEffec
 import org.orecruncher.dsurround.client.handlers.effects.EntitySwingEffect;
 import org.orecruncher.dsurround.client.handlers.effects.PlayerToolBarSoundEffect;
 import org.orecruncher.dsurround.client.handlers.effects.VillagerChatEffect;
+import org.orecruncher.dsurround.effects.entity.BurningEffect;
+import org.orecruncher.dsurround.effects.entity.BurningEntities;
 import org.orecruncher.dsurround.effects.entity.WaterBobEffect;
 import org.orecruncher.dsurround.effects.entity.WaterSplashEffect;
 import org.orecruncher.dsurround.client.sound.ISoundInstance;
@@ -93,6 +95,7 @@ public class FxHandler extends EffectHandlerBase {
 		library.register(EntityHealthPopoffEffect.DEFAULT_FILTER, new EntityHealthPopoffEffect.Factory());
 		library.register(WaterSplashEffect.DEFAULT_FILTER, WaterSplashEffect.FACTORY);
 		library.register(WaterBobEffect.DEFAULT_FILTER, WaterBobEffect.FACTORY);
+		library.register(BurningEffect.DEFAULT_FILTER, BurningEffect.FACTORY);
 	}
 
 	private final EventEffectLibrary eventLibrary = new EventEffectLibrary(PARTICLE_HELPER, SOUND_HELPER);
@@ -205,7 +208,8 @@ public class FxHandler extends EffectHandlerBase {
 
 		final int count = EnvironState.getWorld().getEntitiesWithinAABBExcludingEntity(EnvironState.getPlayer(), box)
 				.size() + 1;
-		event.add(CollectDiagnosticsEvent.Section.Systems, "Effected Entities: " + count);
+		event.add(CollectDiagnosticsEvent.Section.Systems, "Effected Entities: " + count + ", burning "
+				+ BurningEntities.count(EnvironState.getTickCounter()));
 	}
 
 }
