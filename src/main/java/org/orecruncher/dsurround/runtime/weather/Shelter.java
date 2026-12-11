@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/Shelter.java @ de723b88da
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/Shelter.java @ de723b88da
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/Roofs.java @ 592a40e649
 // 26.x not taken: de723b88da 26.3 rebuilt blocksMotion; 1.12.2's material blocksMovement is the original (a cobweb doesn't block)
 
 package org.orecruncher.dsurround.runtime.weather;
@@ -19,6 +20,8 @@ import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import org.orecruncher.dsurround.lib.mc.Mth;
+import org.orecruncher.dsurround.registry.RegistryManager;
+import org.orecruncher.dsurround.registry.tags.BlockTags;
 
 import javax.annotation.Nonnull;
 
@@ -128,14 +131,58 @@ public final class Shelter {
     }
 
     /**
-     * Whether a block is a roof over what is below it: it blocks motion, spreads over at least {@link #MIN_FOOTPRINT}
-     * of its block seen from below (not a ladder), and isn't leaves or foliage (a mod's too, by what the block says),
-     * a fence, a fence gate, a wall, or iron bars or a pane: rain and wind get through trees, and past a fence rail or
-     * the top of a wall overhead. The inside check ({@code CeilingCoverage}) takes the same roofs, as the 26.x line's
-     * does, so the two agree about a building
+     * Whether a block is in one of the mod's block tags (a stand-in in tests, where the tags aren't loaded)
+     */
+    interface Tagged {
+        boolean is(String tag, IBlockState state);
+    }
+
+    // The mod's tags, once loaded; none before
+    private static final Tagged TAGS = (tag, state) -> RegistryManager.TAGS != null && RegistryManager.TAGS.is(tag, state);
+
+    /**
+     * Whether a block is a roof over what is below it, for the weather: it blocks motion and spreads over at least
+     * {@link #MIN_FOOTPRINT} of its block seen from below (not a ladder), and isn't open. Two block tags, which mods and
+     * resource packs can add to, set apart what is still open, as the 26.x line's {@code Roofs}:
+     * <ul>
+     * <li>{@code dsurround:effects/not_roofs} isn't a roof at all. Leaves or foliage (a mod's too, by what the block
+     * says), fences, fence gates, walls, iron bars and panes never are, by their kind: rain and wind get through trees,
+     * and past a fence rail or the top of a wall overhead.</li>
+     * <li>{@code dsurround:effects/open_roofs} is a roof for the weather but doesn't make the player inside
+     * ({@link #makesInside}): glass. Under a glass dome the biome is still heard (#547), though the glass keeps the rain
+     * and wind out.</li>
+     * </ul>
+     * A block in both is a roof for the weather (open_roofs says it is one), and open for being inside.
      */
     public static boolean isRoof(@Nonnull final IBlockAccess world, @Nonnull final BlockPos pos,
             @Nonnull final IBlockState state) {
+        return isRoof(world, pos, state, TAGS);
+    }
+
+    static boolean isRoof(IBlockAccess world, BlockPos pos, IBlockState state, Tagged tags) {
+        if (!coversBelow(world, pos, state))
+            return false;
+        // open_roofs wins over not_roofs: it says the block is a roof, only not one that makes the player inside
+        return !tags.is(BlockTags.NOT_ROOFS, state) || tags.is(BlockTags.OPEN_ROOFS, state);
+    }
+
+    /**
+     * Whether a block overhead makes the player inside, for the inside check ({@code CeilingCoverage}): a roof that
+     * isn't open, so the two agree about a building
+     */
+    public static boolean makesInside(@Nonnull final IBlockAccess world, @Nonnull final BlockPos pos,
+            @Nonnull final IBlockState state) {
+        return makesInside(world, pos, state, TAGS);
+    }
+
+    static boolean makesInside(IBlockAccess world, BlockPos pos, IBlockState state, Tagged tags) {
+        return coversBelow(world, pos, state) && !tags.is(BlockTags.NOT_ROOFS, state)
+                && !tags.is(BlockTags.OPEN_ROOFS, state);
+    }
+
+    // Solid enough, of a kind that can be one, and covering enough of its block seen from below, to be a roof by its
+    // shape
+    private static boolean coversBelow(IBlockAccess world, BlockPos pos, IBlockState state) {
         if (!blocksMotion(state))
             return false;
         final Block block = state.getBlock();

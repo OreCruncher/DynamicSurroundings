@@ -308,8 +308,9 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   weather or not (the storm's strength, harder in thunder and dust, its direction from the day; still air where the
   dimension has no weather), and publishes it through `SceneWind`; its line is on the diagnostics overlay.
 - Particles drift with it (`particleTweaks.windBlowsParticles`) as far as they are out in the weather (`Shelter.exposure`:
-  sky light, and a roof under the precipitation height; leaves, fences, walls, panes and ladders aren't roofs; the
-  inside check, `CeilingCoverage`, takes the same roofs, `Shelter.isRoof`, as 26.x's does).
+  sky light, and a roof under the precipitation height; leaves, fences, walls, panes and ladders aren't roofs, nor
+  what the `not_roofs` tag lists; the inside check, `CeilingCoverage`, takes the same roofs less the `open_roofs` tag's,
+  glass, `Shelter.makesInside`, as 26.x's `Roofs` does: under a glass dome the biome is still heard, #547).
   `MixinParticle` adds the drift to a marked particle's move; `MixinParticleManager` marks vanilla smoke, large smoke,
   clouds and poofs; `IWindBlown.blow` marks ours (frost breath); both hooks are optional and guarded (`WindFailSafe`, 26.x's: a throw logs once and stops the drift until a restart); steam (`ParticleSteamCloud`, 26.x's `SteamPuff`'s motion: it rises, sways and grows) knows its drag and takes `SceneWind.push` itself. `ParticleDust` overrides
   `move`, so it never drifts (cave dust, mostly sheltered anyway).

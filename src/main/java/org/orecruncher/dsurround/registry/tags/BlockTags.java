@@ -21,7 +21,7 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/tags/BlockEffectTags.java @ d7ca43d0fa
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/tags/BlockEffectTags.java @ 592a40e649
 // 26.x not taken: 6574562852 tracked footprints aren't in this line
 // 26.x not taken: 1380ff216b skull flames aren't in this line
 // 26.x not taken: 2fec8c8404 frogs are newer Minecraft's
@@ -68,6 +68,11 @@ public final class BlockTags {
 	public static final String SNOWSPOUT_SOURCES = effects("snowspout_sources");
 	public static final String WATERSPOUT_DEBRIS = effects("waterspout_debris");
 	public static final String WISP_GROUNDS = effects("wisp_grounds");
+
+	// What overhead doesn't make a roof (see Shelter.isRoof): not at all, or only not for being inside (glass: a roof
+	// for the weather, but the biome is still heard; the 26.x line's)
+	public static final String NOT_ROOFS = effects("not_roofs");
+	public static final String OPEN_ROOFS = effects("open_roofs");
 
 	// Leaves that stay green all year: they never turn in autumn or thin in winter (the 26.x line's)
 	public static final String EVERGREEN_LEAVES = effects("evergreen_leaves");

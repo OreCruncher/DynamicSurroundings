@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/runtime/weather/ShelterTests.java @ de723b88da
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/runtime/weather/ShelterTests.java @ 592a40e649
 
 package org.orecruncher.dsurround.runtime.weather;
 
@@ -17,6 +17,7 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.WorldType;
 import net.minecraft.world.biome.Biome;
 import org.junit.jupiter.api.Test;
+import org.orecruncher.dsurround.registry.tags.BlockTags;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -142,6 +143,40 @@ public class ShelterTests {
                 "a closed trapdoor is: open only at the side");
         world.put(0, 5, 0, Blocks.STONE_SLAB);
         assertEquals(Shelter.ROOF_SHARE, Shelter.roofShare(world, new BlockPos(0, 1, 0)), "a slab above them is");
+    }
+
+    // The shipped open_roofs tag, as the tests have no tags loaded
+    private static final Shelter.Tagged GLASS_OPEN = (tag, state) -> tag.equals(BlockTags.OPEN_ROOFS)
+            && (state.getBlock() == Blocks.GLASS || state.getBlock() == Blocks.STAINED_GLASS);
+
+    @Test
+    public void glassKeepsTheWeatherOutButDoesntMakeItInside() {
+        // #547: under a glass dome the biome is still heard
+        var world = new World();
+        var pos = new BlockPos(0, 3, 0);
+        world.put(0, 3, 0, Blocks.GLASS);
+        var glass = world.getBlockState(pos);
+        assertTrue(Shelter.isRoof(world, pos, glass, GLASS_OPEN));
+        assertFalse(Shelter.makesInside(world, pos, glass, GLASS_OPEN));
+        world.put(0, 3, 0, Blocks.STONE);
+        var stone = world.getBlockState(pos);
+        assertTrue(Shelter.isRoof(world, pos, stone, GLASS_OPEN));
+        assertTrue(Shelter.makesInside(world, pos, stone, GLASS_OPEN));
+    }
+
+    @Test
+    public void aBlockTaggedNotARoofIsNone() {
+        var world = new World();
+        var pos = new BlockPos(0, 3, 0);
+        world.put(0, 3, 0, Blocks.HAY_BLOCK);
+        var hay = world.getBlockState(pos);
+        Shelter.Tagged notRoof = (tag, state) -> tag.equals(BlockTags.NOT_ROOFS);
+        assertFalse(Shelter.isRoof(world, pos, hay, notRoof));
+        assertFalse(Shelter.makesInside(world, pos, hay, notRoof));
+        // In both, it is a roof for the weather, open for being inside
+        Shelter.Tagged both = (tag, state) -> true;
+        assertTrue(Shelter.isRoof(world, pos, hay, both));
+        assertFalse(Shelter.makesInside(world, pos, hay, both));
     }
 
     @Test
