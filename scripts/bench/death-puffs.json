@@ -1,7 +1,7 @@
 // Death mist (entityEffects.enableDeathPuffs): waves of 13 cows summoned and killed in front of the player every
 // 6 seconds of the recording, each body leaving the mod's dark mist or vanilla's white poof as it vanishes, 20 ticks
-// after it dies (cows: zombies would burn at noon). The screenshot is taken as a wave vanishes. See README.md for the
-// format.
+// after it dies (cows: zombies would burn at noon). The screenshot is taken as a wave vanishes, before the
+// recording's first (at 2 seconds). See README.md for the format.
 {
   "world": "bench",
   "setup": [
@@ -39,7 +39,7 @@
       ],
       "recordCommands": [
         {
-          "at": 1,
+          "at": 2,
           "commands": [
             "summon cow ~-6 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
             "summon cow ~-6 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
@@ -57,13 +57,13 @@
           ]
         },
         {
-          "at": 4,
+          "at": 5,
           "commands": [
             "kill @e[type=cow]"
           ]
         },
         {
-          "at": 7,
+          "at": 8,
           "commands": [
             "summon cow ~-6 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
             "summon cow ~-6 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
@@ -81,13 +81,13 @@
           ]
         },
         {
-          "at": 10,
+          "at": 11,
           "commands": [
             "kill @e[type=cow]"
           ]
         },
         {
-          "at": 13,
+          "at": 14,
           "commands": [
             "summon cow ~-6 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
             "summon cow ~-6 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
@@ -105,13 +105,13 @@
           ]
         },
         {
-          "at": 16,
+          "at": 17,
           "commands": [
             "kill @e[type=cow]"
           ]
         },
         {
-          "at": 19,
+          "at": 20,
           "commands": [
             "summon cow ~-6 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
             "summon cow ~-6 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
@@ -129,13 +129,13 @@
           ]
         },
         {
-          "at": 22,
+          "at": 23,
           "commands": [
             "kill @e[type=cow]"
           ]
         },
         {
-          "at": 25,
+          "at": 26,
           "commands": [
             "summon cow ~-6 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
             "summon cow ~-6 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
@@ -153,7 +153,7 @@
           ]
         },
         {
-          "at": 28,
+          "at": 29,
           "commands": [
             "kill @e[type=cow]"
           ]
