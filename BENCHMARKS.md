@@ -27,6 +27,7 @@ way as the 26.x line's `BENCHMARKS.md`. Kept as a baseline: after a change to an
   - [Still to look into](#still-to-look-into)
 - [Results, 2026-12-08: apparitions](#results-2026-12-08-apparitions)
 - [Results, 2026-12-10: simulated seasons](#results-2026-12-10-simulated-seasons)
+- [Results, 2026-12-10: burning mobs, death mist, drips after rain](#results-2026-12-10-burning-mobs-death-mist-drips-after-rain)
 - [Rerunning](#rerunning)
 
 ## Method
@@ -641,6 +642,33 @@ a field holding any surface had the pass drawn over the whole screen (0.148 ms i
 others' none). Surfaces not under the sky are now left out while the camera is in the open (AGENTS.md, Heat haze);
 the scenes of `heat-haze-20261210-183819` draw as before (0.229 ms in the desert, 0.47-0.49 over lava pools and
 falls), and the forest after the roofed forest (`haze-repro-20261210-183539`, a scratch scenario) draws none.
+
+## Results, 2026-12-10: burning mobs, death mist, drips after rain
+
+The three features ported from 26.3 (commit `123d8cc0`; the death mist rerun at `52d38784` with its waves after the
+screenshot), each against itself off, two repeats, frame times at 1920x1080 (`burning-lights-20261210-204945`,
+`death-puffs-20261210-210916`, `after-rain-drips-20261210-210159`). The bench folder's entity effect range is 24, so
+the outermost of the 30 burning zombies keep vanilla's fire, as they would in play.
+
+| Run | fps | Frame GPU ms | Frame CPU ms | Their pass, GPU/CPU ms |
+|---|---:|---|---|---|
+| burning, default | 444-454 | 1.27-1.28 | 1.94-2.01 | flames 0.08/0.12-0.13, lights 0.02/0.01 |
+| burning, no light | 449-451 | 1.25 | 1.92-1.96 | flames 0.07-0.08/0.12-0.13 |
+| burning, no flames (vanilla's) | 434-453 | 1.25-1.26 | 1.80-1.94 | - |
+| death mist | 473-486 | 1.23-1.24 | 1.40-1.47 | mist 0.07-0.11/0.02 |
+| death, vanilla's poof | 475-482 | 1.21 | 1.43-1.45 | - |
+| drips on | 636-646 | 0.82 | 1.40-1.41 | - |
+| drips off | 649-651 | 0.82 | 1.37 | - |
+
+Thirty burning mobs cost about 0.1 ms of CPU a frame and 0.02 ms of GPU (the flames drawn in the mist pass, their
+light 0.02 ms of GPU); a wave of 13 deaths every 6 seconds costs the mist pass 0.1 ms of GPU while it shows; the drips
+0.03 ms of CPU a frame, vanilla's own particles (drip particles ticked: 6,900-7,100 a recording on, 260-410 off,
+vanilla's leaves dripping as the rain ends). Seen in the screenshots: the mist where bodies vanish, and the burning
+mobs' light on the ground. Their flames show mostly as they rise above the head, faint on the body: as in 26.3's own
+screenshot of the scene (its flames are soft against the body's depth too, a 0.3 block fade to this line's 0.4).
+
+The Heat Haze timer reads 0.35-0.41 ms of GPU in every run of the plains scenes (flames or not), night and noon, with
+nothing hot in view: to look into (a hot column the sky-open rule still counts there).
 
 ## Rerunning
 
