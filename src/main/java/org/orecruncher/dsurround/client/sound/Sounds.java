@@ -41,26 +41,6 @@ public final class Sounds {
 	}
 
 	public final static SoundEffect CRAFTING;
-	public final static SoundEffect SWORD_EQUIP;
-	public final static SoundEffect SWORD_SWING;
-	public final static SoundEffect AXE_EQUIP;
-	public final static SoundEffect AXE_SWING;
-	public final static SoundEffect BOW_EQUIP;
-	public final static SoundEffect BOW_PULL;
-	public final static SoundEffect TOOL_EQUIP;
-	public final static SoundEffect TOOL_SWING;
-	public final static SoundEffect UTILITY_EQUIP;
-	public final static SoundEffect FOOD_EQUIP;
-	public final static SoundEffect SHIELD_EQUIP;
-	public final static SoundEffect SHIELD_USE;
-
-	public final static SoundEffect LEATHER_ARMOR_EQUIP;
-	public final static SoundEffect CHAIN_ARMOR_EQUIP;
-	public final static SoundEffect PLATE_ARMOR_EQUIP;
-	public final static SoundEffect CRYSTAL_ARMOR_EQUIP;
-
-	public final static SoundEffect BOOK_EQUIP;
-	public final static SoundEffect POTION_EQUIP;
 
 	public final static SoundEffect THUNDER;
 
@@ -93,27 +73,6 @@ public final class Sounds {
 
 		// SoundEffects
 		CRAFTING = new SoundEffect.Builder("crafting", SoundCategory.PLAYERS).build();
-
-		SWORD_EQUIP = new SoundEffect.Builder("sword.equip", SoundCategory.PLAYERS).setVolume(0.5F).build();
-		SWORD_SWING = new SoundEffect.Builder("sword.swing", SoundCategory.PLAYERS).build();
-		AXE_EQUIP = new SoundEffect.Builder("blunt.equip", SoundCategory.PLAYERS).setVolume(0.35F).build();
-		AXE_SWING = new SoundEffect.Builder("blunt.swing", SoundCategory.PLAYERS).build();
-		BOW_EQUIP = new SoundEffect.Builder("bow.equip", SoundCategory.PLAYERS).setVolume(0.30F).build();
-		BOW_PULL = new SoundEffect.Builder("bow.pull", SoundCategory.PLAYERS).build();
-		TOOL_EQUIP = new SoundEffect.Builder("tool.equip", SoundCategory.PLAYERS).setVolume(0.30F).build();
-		TOOL_SWING = new SoundEffect.Builder("tool.swing", SoundCategory.PLAYERS).build();
-		UTILITY_EQUIP = new SoundEffect.Builder("utility.equip", SoundCategory.PLAYERS).setVolume(0.35F).build();
-		FOOD_EQUIP = new SoundEffect.Builder("food.equip", SoundCategory.PLAYERS).setVolume(0.35F).build();
-		SHIELD_EQUIP = new SoundEffect.Builder("shield.equip", SoundCategory.PLAYERS).setVolume(0.30F).build();
-		SHIELD_USE = new SoundEffect.Builder("shield.use", SoundCategory.PLAYERS).setVolume(0.30F).build();
-
-		LEATHER_ARMOR_EQUIP = new SoundEffect.Builder("armor.light_walk", SoundCategory.PLAYERS).build();
-		CHAIN_ARMOR_EQUIP = new SoundEffect.Builder("armor.medium_walk", SoundCategory.PLAYERS).build();
-		PLATE_ARMOR_EQUIP = new SoundEffect.Builder("armor.heavy_walk", SoundCategory.PLAYERS).build();
-		CRYSTAL_ARMOR_EQUIP = new SoundEffect.Builder("armor.crystal_walk", SoundCategory.PLAYERS).build();
-
-		BOOK_EQUIP = new SoundEffect.Builder("pageflip", SoundCategory.PLAYERS).build();
-		POTION_EQUIP = new SoundEffect.Builder("potion.equip", SoundCategory.PLAYERS).build();
 
 		THUNDER = new SoundEffect.Builder("thunder", SoundCategory.WEATHER).setVolume(10000F).build();
 

@@ -96,6 +96,26 @@ public final class SoundFactory {
 		return this.category;
 	}
 
+	public float getVolume() {
+		return this.volume;
+	}
+
+	public float getPitchMin() {
+		return this.pitchMin;
+	}
+
+	public float getPitchMax() {
+		return this.pitchMax;
+	}
+
+	/**
+	 * The category it plays in: its own, else its sound's metadata's, else Ambient
+	 */
+	@Nonnull
+	public SoundCategory getCategory() {
+		return this.categoryOf();
+	}
+
 	// The factory's category, else the sound's metadata's, else Ambient (as the 26.x line's factories default)
 	@Nonnull
 	private SoundCategory categoryOf() {

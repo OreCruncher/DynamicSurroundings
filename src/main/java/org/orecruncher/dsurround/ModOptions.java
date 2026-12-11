@@ -282,19 +282,6 @@ public final class ModOptions {
 		@Comment("Play sounds the configs map to other sounds (bow shots) as those sounds")
 		public static boolean remapSounds = true;
 
-		@Option("Equip Sound")
-		@DefaultValue("true")
-		@LangKey(LANG_SOUND + ".Equip")
-		@Comment("Enable Weapon/Tool Equip sound effect")
-		public static boolean enableEquipSound = true;
-
-		@Option("Sword Equip as Tool")
-		@DefaultValue("false")
-		@LangKey(LANG_SOUND + ".SwordEquipAsTool")
-		@Comment("Enable Sword Equip sound as Tool")
-		@RestartRequired(server = true)
-		public static boolean swordEquipAsTool = false;
-
 		@Option("Crafting Sound")
 		@DefaultValue("true")
 		@LangKey(LANG_SOUND + ".Craft")
@@ -627,6 +614,19 @@ public final class ModOptions {
 		@Comment("Enable/disable item swing sounds")
 		@MovedFrom(category = "sound")
 		public static boolean enableSwingEffect = true;
+
+		@Option("Toolbar Sound")
+		@DefaultValue("true")
+		@LangKey(LANG_SOUND + ".Equip")
+		@Comment("Play an item's sound as it is taken in hand: another hotbar slot selected, an empty hand taking something up")
+		@MovedFrom(category = "sound", value = "Equip Sound")
+		public static boolean enablePlayerToolbarEffect = true;
+
+		@Option("Bow Pull Sound")
+		@DefaultValue("true")
+		@LangKey(LANG_SOUND + ".BowPull")
+		@Comment("Play the sound of a bow drawn")
+		public static boolean enableBowPull = true;
 
 		@Option("Damage Popoffs")
 		@DefaultValue("true")

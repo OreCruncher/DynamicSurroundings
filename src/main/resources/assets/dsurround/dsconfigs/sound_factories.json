@@ -128,5 +128,169 @@
 			"min": 0.8,
 			"max": 1.1
 		}
+	},
+	// Items in hand (the 26.x line's toolbar and armor factories, by item class: ItemClass): .equip as one is
+	// taken in hand, .swing as it swings, an armor class's equip for both, toolbar.shield.use raised, bow_pull drawn.
+	// The volumes are what this line played them at, the pitch ranges 26.x's
+	{
+		"location": "dsurround:toolbar.none.equip",
+		"soundEvent": "dsurround:utility.equip",
+		"volume": 0.35,
+		"pitch": { "min": 0.9, "max": 1.1 },
+		"category": "player"
+	},
+	{
+		"location": "dsurround:toolbar.tool.equip",
+		"soundEvent": "dsurround:tool.equip",
+		"volume": 0.3,
+		"pitch": { "min": 0.8, "max": 1.2 },
+		"category": "player"
+	},
+	{
+		"location": "dsurround:toolbar.tool.swing",
+		"soundEvent": "dsurround:tool.swing",
+		"volume": 1.0,
+		"pitch": { "min": 0.8, "max": 1.2 },
+		"category": "player"
+	},
+	{
+		"location": "dsurround:toolbar.sword.equip",
+		"soundEvent": "dsurround:sword.equip",
+		"volume": 0.5,
+		"pitch": { "min": 0.8, "max": 1.2 },
+		"category": "player"
+	},
+	{
+		"location": "dsurround:toolbar.sword.swing",
+		"soundEvent": "dsurround:sword.swing",
+		"volume": 1.0,
+		"pitch": { "min": 0.8, "max": 1.2 },
+		"category": "player"
+	},
+	{
+		"location": "dsurround:toolbar.axe.equip",
+		"soundEvent": "dsurround:blunt.equip",
+		"volume": 0.35,
+		"pitch": { "min": 0.8, "max": 1.2 },
+		"category": "player"
+	},
+	{
+		"location": "dsurround:toolbar.axe.swing",
+		"soundEvent": "dsurround:blunt.swing",
+		"volume": 1.0,
+		"pitch": { "min": 0.8, "max": 1.2 },
+		"category": "player"
+	},
+	{
+		"location": "dsurround:toolbar.pickaxe.equip",
+		"soundEvent": "dsurround:blunt.equip",
+		"volume": 0.35,
+		"pitch": { "min": 0.8, "max": 1.2 },
+		"category": "player"
+	},
+	{
+		"location": "dsurround:toolbar.pickaxe.swing",
+		"soundEvent": "dsurround:blunt.swing",
+		"volume": 1.0,
+		"pitch": { "min": 0.8, "max": 1.2 },
+		"category": "player"
+	},
+	{
+		"location": "dsurround:toolbar.shield.equip",
+		"soundEvent": "dsurround:shield.equip",
+		"volume": 0.3,
+		"pitch": { "min": 0.8, "max": 1.2 },
+		"category": "player"
+	},
+	{
+		"location": "dsurround:toolbar.shield.swing",
+		"soundEvent": "dsurround:tool.swing",
+		"volume": 1.0,
+		"pitch": { "min": 0.8, "max": 1.2 },
+		"category": "player"
+	},
+	{
+		"location": "dsurround:toolbar.bow.equip",
+		"soundEvent": "dsurround:bow.equip",
+		"volume": 0.3,
+		"pitch": { "min": 0.8, "max": 1.2 },
+		"category": "player"
+	},
+	{
+		"location": "dsurround:toolbar.bow.swing",
+		"soundEvent": "dsurround:tool.swing",
+		"volume": 1.0,
+		"pitch": { "min": 0.8, "max": 1.2 },
+		"category": "player"
+	},
+	{
+		"location": "dsurround:toolbar.potion.equip",
+		"soundEvent": "dsurround:potion.equip",
+		"volume": 1.0,
+		"pitch": { "min": 0.8, "max": 1.2 },
+		"category": "player"
+	},
+	{
+		"location": "dsurround:toolbar.potion.swing",
+		"soundEvent": "dsurround:potion.equip",
+		"volume": 1.0,
+		"pitch": { "min": 0.8, "max": 1.2 },
+		"category": "player"
+	},
+	{
+		"location": "dsurround:toolbar.book.equip",
+		"soundEvent": "dsurround:pageflip",
+		"volume": 1.0,
+		"pitch": { "min": 0.8, "max": 1.2 },
+		"category": "player"
+	},
+	{
+		"location": "dsurround:toolbar.book.swing",
+		"soundEvent": "dsurround:pageflipheavy",
+		"volume": 1.0,
+		"pitch": { "min": 0.8, "max": 1.2 },
+		"category": "player"
+	},
+	{
+		"location": "dsurround:toolbar.shield.use",
+		"soundEvent": "dsurround:shield.use",
+		"volume": 0.3,
+		"pitch": { "min": 0.8, "max": 1.2 },
+		"category": "player"
+	},
+	{
+		"location": "dsurround:bow_pull",
+		"soundEvent": "dsurround:bow.pull",
+		"volume": 1.0,
+		"pitch": { "min": 0.9, "max": 1.1 },
+		"category": "player"
+	},
+	{
+		"location": "dsurround:armor.leather.equip",
+		"soundEvent": "minecraft:item.armor.equip_leather",
+		"volume": 0.25,
+		"pitch": { "min": 0.8, "max": 1.2 },
+		"category": "player"
+	},
+	{
+		"location": "dsurround:armor.chain.equip",
+		"soundEvent": "minecraft:item.armor.equip_chain",
+		"volume": 0.25,
+		"pitch": { "min": 0.8, "max": 1.2 },
+		"category": "player"
+	},
+	{
+		"location": "dsurround:armor.plate.equip",
+		"soundEvent": "minecraft:item.armor.equip_iron",
+		"volume": 0.25,
+		"pitch": { "min": 0.8, "max": 1.2 },
+		"category": "player"
+	},
+	{
+		"location": "dsurround:armor.crystal.equip",
+		"soundEvent": "minecraft:item.armor.equip_diamond",
+		"volume": 0.25,
+		"pitch": { "min": 0.8, "max": 1.2 },
+		"category": "player"
 	}
 ]

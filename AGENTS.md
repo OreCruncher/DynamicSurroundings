@@ -402,6 +402,32 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   (about 0.95), so 26.x's factory volume x 6.33 (0.3 is `190`, 0.25 is `158`). The game plays anything over 1 at 1, as
   loud as the step and not twice as loud, and heard further (16 blocks x the volume).
 
+## Toolbar and item sounds
+- From the 26.x line's (`ItemLibrary`, `ItemBehavior`, `ArmorFamily`, `ToolbarEffect`; 2026-12-11): an item's class
+  (`registry/item/ItemClass`: none, the armor classes leather, chain, crystal, plate, then shield, sword, axe,
+  pickaxe, bow, tool, book, potion) is found in 26.x's order (`ItemRegistry.resolveClass`, cached per item): the
+  `items.json` lists (an item's name, then its Java class: where 26.x has tags), then what it does
+  (`ItemBehavior`: drawn like a bow, raised like a shield, a drink with a potion in it, Forge's `isShield`, the tool
+  classes axe, pickaxe, shovel, attack damage in the hand), then a piece of armor's class by its material's equip
+  sound (iron and gold plate, diamond crystal: a mod's armor that reuses one clanks as it, walking accents too).
+  The food class is gone, as in 26.x (a pack's `FOOD` list is passed over): food clicks as any item.
+- Each class's sounds are factories in `sound_factories.json` (`dsurround:toolbar.<class>.equip` and `.swing`, an
+  armor class's `dsurround:armor.<class>.equip` for both, 26.x's quiet vanilla equip sounds; `toolbar.shield.use`,
+  `bow_pull`), at the volumes this line played them, with 26.x's pitch ranges (`SoundEffect.Builder.setPitchRange`);
+  a pack can change or take any away (`ItemSounds`, made once, cleared on a registry reload). An item of no class
+  sounds as itself (`ItemSounds.own`, 0.25, 0.8-1.2): a bucket its fill sound by what is in it (a mod's fluid's own),
+  armor of no class its material's equip sound; else `toolbar.none.equip` in hand, nothing swung.
+- Toolbar Sounds (`entityEffects.enablePlayerToolbarEffect`, moved from Equip Sound with `@MovedFrom`): another
+  hotbar slot selected, and (this line's) an item of another class coming into either hand, or the hands swapped;
+  not an item turning into another of its class (a lava bucket emptied) or going (`handToSound`,
+  `ToolbarTriggerTests`). Sword Equip as Tool is gone. Bow Pull Sound (`entityEffects.enableBowPull`, 26.x's).
+  Kept from this line: the shield's raise and the bow's draw as use sounds, no swing sound when a block is clicked,
+  the slow weapons' swing fix (#763), the armor walking accents' own acoustics, Construct Armory's armor.
+- `/dsdump items` writes every item to `config/dsurround/dumps/items-<time>.csv` (26.x's `ItemAudit` as a file):
+  its class and why, and the sounds it makes in hand, swung, used and worn; a count per mod and class to the log.
+  `ItemResultsTests` holds every vanilla item's class and sounds in `configs/item-results.golden`.
+- For 26.3: its `toolbar.shield.swing` factory names `item.shield.swing`, which its `sounds.json` hasn't.
+
 ## Footsteps
 - `client/footsteps`: a `Generator` (`GeneratorQP` on four legs) per living entity within `entityEffects.entityEffectRange`
   (32), run from `FxHandler`'s `LivingUpdateEvent`, so inside the entity's own update: `EntityFootprintEffect` catches

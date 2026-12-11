@@ -75,6 +75,8 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 	private SoundCategory category;
 	private float volume;
 	private float pitch;
+	// The top of a pitch range starting at pitch (a sound factory's, 26.x's), or NaN for none
+	private float pitchMax = Float.NaN;
 	private int weight;
 	private boolean variable;
 	private int repeatDelayRandom;
@@ -245,6 +247,8 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 	}
 
 	protected float getPitch(final Random rand) {
+		if (rand != null && !Float.isNaN(this.pitchMax))
+			return this.pitch + rand.nextFloat() * (this.pitchMax - this.pitch);
 		if (rand != null && this.variable)
 			return this.pitch + pitchDelta[rand.nextInt(pitchDelta.length)];
 		return this.pitch;
@@ -449,6 +453,15 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 			}
 
 			setSoundCategory(sc);
+		}
+
+		/**
+		 * A pitch picked from min to max each time it plays, as a sound factory's range
+		 */
+		public Builder setPitchRange(final float min, final float max) {
+			this.effect.setPitch(min);
+			this.effect.pitchMax = Math.max(min, max);
+			return this;
 		}
 
 		public Builder setFollowsWind(final boolean flag) {

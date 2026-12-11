@@ -21,10 +21,12 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/entity/ToolbarEffect.java @ 592a40e649
+
 package org.orecruncher.dsurround.client.handlers.effects;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.function.Function;
 
 import javax.annotation.Nonnull;
 
@@ -32,100 +34,66 @@ import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.effects.EntityEffect;
 import org.orecruncher.dsurround.client.effects.IEntityEffectFactory;
 import org.orecruncher.dsurround.client.effects.IEntityEffectFactoryFilter;
-import org.orecruncher.dsurround.client.effects.IEntityEffectHandlerState;
 import org.orecruncher.dsurround.client.sound.ISoundInstance;
 import org.orecruncher.dsurround.client.sound.SoundEffect;
 import org.orecruncher.dsurround.registry.effect.EntityEffectInfo;
-import org.orecruncher.dsurround.registry.item.IItemData;
 import org.orecruncher.dsurround.registry.item.ItemUtils;
 
 import com.google.common.collect.ImmutableList;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumHand;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The sound of an item taken in hand, as the 26.x line's ToolbarEffect: when another hotbar slot is selected, and
+ * (this line's own, the off hand too) when an item of another kind comes into a hand (its item class: picked up into
+ * an empty hand, a sword put where an axe was) and when the hands swap what they hold. Not when the item in hand turns
+ * into another of its kind (a lava bucket emptied, both of no class) or goes (the last of a stack eaten), which the
+ * 26.x line doesn't play either, nor for a spectator.
+ */
 @SideOnly(Side.CLIENT)
 public class PlayerToolBarSoundEffect extends EntityEffect {
 
-	protected static class HandTracker {
-
-		protected final EnumHand hand;
-		protected Item lastHeld;
-
-		public HandTracker(@Nonnull final EntityPlayer player) {
-			this(player, EnumHand.OFF_HAND);
-		}
-
-		protected HandTracker(@Nonnull final EntityPlayer player, @Nonnull final EnumHand hand) {
-			this.hand = hand;
-			this.lastHeld = getItemForHand(player, hand);
-		}
-
-		protected Item getItemForHand(final EntityPlayer player, final EnumHand hand) {
-			final ItemStack stack = player.getHeldItem(hand);
-			return stack.getItem();
-		}
-
-		protected boolean triggerNewEquipSound(@Nonnull final EntityPlayer player) {
-			final Item heldItem = getItemForHand(player, this.hand);
-			return heldItem != this.lastHeld;
-		}
-
-		protected void clearState() {
-			this.lastHeld = null;
-		}
-
-		public void update(@Nonnull final IEntityEffectHandlerState state) {
-			Optional<Entity> e = state.subject();
-			if (e.isPresent()) {
-				final EntityPlayer player = (EntityPlayer) e.get();
-				if (triggerNewEquipSound(player)) {
-					clearState();
-					final ItemStack currentStack = player.getHeldItem(this.hand);
-					final IItemData data = ItemUtils.getItemData(currentStack.getItem());
-					final SoundEffect soundEffect = data.getEquipSound(currentStack);
-					if (soundEffect != null) {
-						final ISoundInstance snd = state.createSound(soundEffect, player);
-						state.playSound(snd);
-						this.lastHeld = currentStack.getItem();
-					}
-				}
-			}
-		}
-	}
-
-	protected static class MainHandTracker extends HandTracker {
-
-		protected int lastSlot;
-
-		public MainHandTracker(@Nonnull final EntityPlayer player) {
-			super(player, EnumHand.MAIN_HAND);
-			this.lastSlot = player.inventory.currentItem;
-		}
-
-		@Override
-		protected boolean triggerNewEquipSound(@Nonnull final EntityPlayer player) {
-			return this.lastSlot != player.inventory.currentItem || super.triggerNewEquipSound(player);
-		}
-
-		@Override
-		public void update(@Nonnull final IEntityEffectHandlerState state) {
-			super.update(state);
-			state.subject().ifPresent(e -> this.lastSlot = ((EntityPlayer) e).inventory.currentItem);
-		}
-	}
-
-	protected final MainHandTracker mainHand;
-	protected final HandTracker offHand;
+	private int lastSlot;
+	private Item lastMain;
+	private Item lastOff;
 
 	public PlayerToolBarSoundEffect(@Nonnull final EntityPlayer player) {
-		this.mainHand = new MainHandTracker(player);
-		this.offHand = new HandTracker(player);
+		this.lastSlot = player.inventory.currentItem;
+		this.lastMain = player.getHeldItemMainhand().getItem();
+		this.lastOff = player.getHeldItemOffhand().getItem();
+	}
+
+	/**
+	 * Which hand's item to sound, or null for none: from what the hands held and the slot selected last tick and
+	 * now, and how to tell an item's kind. On a swap, the hand the item went to, the main one if both hold something.
+	 */
+	static EnumHand handToSound(final int lastSlot, final int slot, @Nonnull final Item lastMain,
+			@Nonnull final Item main, @Nonnull final Item lastOff, @Nonnull final Item off,
+			@Nonnull final Function<Item, Object> kind) {
+		final boolean swapped = main != lastMain && main == lastOff && off == lastMain;
+		if (swapped)
+			return main != Items.AIR ? EnumHand.MAIN_HAND : EnumHand.OFF_HAND;
+		if (main != Items.AIR && (slot != lastSlot || newKind(lastMain, main, kind)))
+			return EnumHand.MAIN_HAND;
+		if (off != Items.AIR && newKind(lastOff, off, kind))
+			return EnumHand.OFF_HAND;
+		return null;
+	}
+
+	private static boolean newKind(@Nonnull final Item before, @Nonnull final Item now,
+			@Nonnull final Function<Item, Object> kind) {
+		return before == Items.AIR || (now != before && kind.apply(now) != kind.apply(before));
+	}
+
+	private static Object kindOf(@Nonnull final Item item) {
+		return ItemUtils.getItemData(item).getItemClass();
 	}
 
 	@Nonnull
@@ -136,10 +104,25 @@ public class PlayerToolBarSoundEffect extends EntityEffect {
 
 	@Override
 	public void update(@Nonnull final Entity subject) {
-		if (ModOptions.soundOptions.enableEquipSound) {
-			this.mainHand.update(getState());
-			this.offHand.update(getState());
+		final EntityPlayer player = (EntityPlayer) subject;
+		final int slot = player.inventory.currentItem;
+		final Item main = player.getHeldItemMainhand().getItem();
+		final Item off = player.getHeldItemOffhand().getItem();
+		if (ModOptions.entityEffects.enablePlayerToolbarEffect && !player.isSpectator()) {
+			final EnumHand hand = handToSound(this.lastSlot, slot, this.lastMain, main, this.lastOff, off,
+					PlayerToolBarSoundEffect::kindOf);
+			if (hand != null) {
+				final ItemStack stack = player.getHeldItem(hand);
+				final SoundEffect sound = ItemUtils.getItemData(stack.getItem()).getEquipSound(stack);
+				if (sound != null) {
+					final ISoundInstance instance = getState().createSound(sound, player);
+					getState().playSound(instance);
+				}
+			}
 		}
+		this.lastSlot = slot;
+		this.lastMain = main;
+		this.lastOff = off;
 	}
 
 	public static final IEntityEffectFactoryFilter DEFAULT_FILTER = (@Nonnull final Entity e,

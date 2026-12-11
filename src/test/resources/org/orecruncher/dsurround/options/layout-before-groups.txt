@@ -2,6 +2,7 @@
 # 4.1.0's options before then; 4.0.x's Special Effect Range is ModOptionsMigrationTests'). The ripple and footprint
 # styles are saved as 4.0.x's ordinals. Written from ModOptions before the regrouping; ModOptionsLayoutTests reads
 # every one through the move.
+# Sword Equip as Tool (sound) is gone: a sword sounds as a sword, its sound a factory a pack can change.
 # category|option name|saved type (LIST: a string list)|where it is now (ModOptions' group classes, then the field)
 asm|Enable Weather Control|BOOLEAN|weatherOptions.enableWeatherASM
 asm|Disable Arrow Critical Particle Trail|BOOLEAN|particleTweaks.suppressProjectileParticleTrails
@@ -83,8 +84,7 @@ sound|Thunder Volume|DOUBLE|soundOptions.thunderVolume
 sound|Replace Thunder|BOOLEAN|soundOptions.replaceThunderSounds
 sound|Remap Sounds|BOOLEAN|soundOptions.remapSounds
 sound|Jump Sound|BOOLEAN|entityEffects.enableJumpSound
-sound|Equip Sound|BOOLEAN|soundOptions.enableEquipSound
-sound|Sword Equip as Tool|BOOLEAN|soundOptions.swordEquipAsTool
+sound|Equip Sound|BOOLEAN|entityEffects.enablePlayerToolbarEffect
 sound|Crafting Sound|BOOLEAN|soundOptions.enableCraftingSound
 sound|Footsteps as Quadruped|BOOLEAN|soundOptions.foostepsQuadruped
 sound|First Person Footstep Cadence|BOOLEAN|soundOptions.firstPersonFootstepCadence
