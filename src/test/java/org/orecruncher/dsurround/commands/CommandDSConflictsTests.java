@@ -10,6 +10,7 @@ import net.minecraft.util.text.TextComponentTranslation;
 import org.junit.jupiter.api.Test;
 import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.lib.compat.ShaderPackFeature;
+import org.orecruncher.dsurround.mixinutils.OptionalHook;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -39,24 +40,33 @@ public class CommandDSConflictsTests {
     @Test
     void nothingOffSaysSo() {
         assertEquals(Collections.singletonList("dsurround.command.dsconflicts.none"),
-                keys(CommandDSConflicts.messages(Collections.emptyList(), null, NONE, NONE)));
+                keys(CommandDSConflicts.messages(Collections.emptyList(), NONE, null, NONE, NONE)));
+    }
+
+    @Test
+    void aMissingHookAloneComesUnderTheHeading() {
+        assertEquals(Arrays.asList("dsurround.command.dsconflicts.header", "dsurround.command.dsconflicts.hook"),
+                keys(CommandDSConflicts.messages(Collections.emptyList(),
+                        Collections.singletonList("dsurround.hook.death_mist"), null, NONE, NONE)));
     }
 
     @Test
     void aShaderPackWithNothingSwitchedOnStillSaysItIsInUse() {
         assertEquals(Collections.singletonList("dsurround.command.dsconflicts.shader_pack"),
-                keys(CommandDSConflicts.messages(Collections.emptyList(), NONE, NONE, NONE)));
+                keys(CommandDSConflicts.messages(Collections.emptyList(), NONE, NONE, NONE, NONE)));
     }
 
     @Test
     void eachPartComesAfterItsHeading() {
         List<ITextComponent> messages = CommandDSConflicts.messages(
                 Collections.singletonList(new CommandDSConflicts.Conflict("dsurround.conflict.music_manager", "actualmusic")),
+                Collections.singletonList("dsurround.hook.sound_pruning"),
                 Collections.singletonList("dsurround.shader_pack.ground_fog"),
                 Collections.singletonList("The aurora couldn't be drawn"),
                 Collections.singletonList("Handler [Fog] failed; it still runs"));
         assertEquals(Arrays.asList(
                 "dsurround.command.dsconflicts.header", "dsurround.command.dsconflicts.entry",
+                "dsurround.command.dsconflicts.hook",
                 "dsurround.command.dsconflicts.shader_pack", "dsurround.command.dsconflicts.shader_pack_entry",
                 "dsurround.command.dsconflicts.failed", "dsurround.command.dsconflicts.line",
                 "dsurround.command.dsconflicts.errors", "dsurround.command.dsconflicts.line"), keys(messages));
@@ -78,7 +88,9 @@ public class CommandDSConflictsTests {
             assertTrue(keys.contains(conflict.translationKey()), conflict.translationKey());
         for (ShaderPackFeature feature : ShaderPackFeature.values())
             assertTrue(keys.contains(feature.translationKey()), feature.translationKey());
-        for (String part : new String[] { "header", "entry", "none", "shader_pack", "shader_pack_entry", "failed",
+        for (OptionalHook hook : OptionalHook.values())
+            assertTrue(keys.contains(hook.translationKey()), hook.translationKey());
+        for (String part : new String[] { "header", "entry", "hook", "none", "shader_pack", "shader_pack_entry", "failed",
                 "errors", "line" })
             assertTrue(keys.contains("dsurround.command.dsconflicts." + part), part);
     }

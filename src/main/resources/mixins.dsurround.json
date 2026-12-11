@@ -2,6 +2,7 @@
 	"package": "org.orecruncher.dsurround.mixins",
 	"required": true,
 	"refmap": "mixins.dsurround.refmap.json",
+	"plugin": "org.orecruncher.dsurround.mixinutils.MixinPlugin",
 	"target": "@env(DEFAULT)",
 	"minVersion": "0.8",
 	"compatibilityLevel": "JAVA_8",

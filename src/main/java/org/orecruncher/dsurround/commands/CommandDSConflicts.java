@@ -19,6 +19,7 @@ import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
 import org.orecruncher.dsurround.lib.compat.ShaderPackFeature;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
+import org.orecruncher.dsurround.mixinutils.OptionalHook;
 
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
@@ -34,7 +35,8 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  * /dsconflicts lists in chat what of the mod's is off, and why: the features that stand aside for another mod
  * installed (naming it), and while a shader pack is in use the effects it keeps off among those switched on, as the
  * 26.x line's. This line adds what its fail-safes did this session: the features an error turned off until a restart,
- * and the errors logged where a feature carries on (the log has the errors). 26.x's optional hook check isn't here yet.
+ * and the errors logged where a feature carries on (the log has the errors). The hooks another mod's change to the
+ * game's code left unapplied are listed with the other mods' conflicts, as 26.x's (OptionalHook).
  */
 @SideOnly(Side.CLIENT)
 public final class CommandDSConflicts extends ClientCommandBase {
@@ -65,7 +67,9 @@ public final class CommandDSConflicts extends ClientCommandBase {
 						.map(ModEnvironment::getModId).collect(Collectors.joining(", "))));
 		final List<String> shaderPackKeeps = ShaderPacks.inUse() ? ShaderPackFeature.switchedOn().stream()
 				.map(ShaderPackFeature::translationKey).collect(Collectors.toList()) : null;
-		for (final ITextComponent message : messages(conflicts, shaderPackKeeps, FailSafes.turnedOff(),
+		final List<String> hooks = OptionalHook.missing().stream().map(OptionalHook::translationKey)
+				.collect(Collectors.toList());
+		for (final ITextComponent message : messages(conflicts, hooks, shaderPackKeeps, FailSafes.turnedOff(),
 				FailSafes.logged()))
 			sender.sendMessage(message);
 	}
@@ -86,19 +90,23 @@ public final class CommandDSConflicts extends ClientCommandBase {
 	/**
 	 * The messages, each part after a heading of its own, or one saying nothing is off
 	 *
+	 * @param missingHooks    the text keys of the optional hooks that didn't apply
 	 * @param shaderPackKeeps the text keys of the effects switched on that a shader pack keeps off, or null when no
 	 *                        pack is in use
 	 */
 	@Nonnull
 	static List<ITextComponent> messages(@Nonnull final List<Conflict> conflicts,
-			@Nullable final List<String> shaderPackKeeps, @Nonnull final List<String> turnedOff,
-			@Nonnull final List<String> logged) {
+			@Nonnull final List<String> missingHooks, @Nullable final List<String> shaderPackKeeps,
+			@Nonnull final List<String> turnedOff, @Nonnull final List<String> logged) {
 		final List<ITextComponent> messages = new ArrayList<>();
-		if (!conflicts.isEmpty()) {
+		if (!conflicts.isEmpty() || !missingHooks.isEmpty()) {
 			messages.add(new TextComponentTranslation("dsurround.command.dsconflicts.header"));
 			for (final Conflict conflict : conflicts)
 				messages.add(new TextComponentTranslation("dsurround.command.dsconflicts.entry",
 						new TextComponentTranslation(conflict.key), conflict.mods));
+			for (final String key : missingHooks)
+				messages.add(new TextComponentTranslation("dsurround.command.dsconflicts.hook",
+						new TextComponentTranslation(key)));
 		}
 		if (shaderPackKeeps != null) {
 			messages.add(new TextComponentTranslation("dsurround.command.dsconflicts.shader_pack"));

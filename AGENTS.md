@@ -1306,8 +1306,21 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   on that it keeps off (`ShaderPackFeature`), and, this line's own, what the fail-safes turned off this session and
   the errors logged where a feature carries on (`FailSafes`). Each table entry has its text in `en_us`
   (`dsurround.conflict.<name>`, `dsurround.shader_pack.<name>`; `CommandDSConflictsTests` checks); the fail-safes'
-  lines are the log's English. 26.x's optional hook check (a Mixin config plugin finding hooks another mod's changes
-  left uncalled, `OptionalHook`) isn't here yet: the next step, to be checked under each Mixin provider.
+  lines are the log's English. The optional hooks another mod's change to the game's code left unapplied come under
+  the other mods' heading (below).
+
+## Optional hooks
+- From the 26.x line's (`mixinutils/OptionalHook`, 2026-12-11; tested): the injections marked `require = 0` (seasonal
+  colors, leaf thinning and shade, wind drift, particle profiling, burning flames, death mist, sound pruning, the
+  display tick samples), each with the feature lost and its text (`dsurround.hook.<name>`). `mixinutils/MixinPlugin`
+  (`"plugin"` in `mixins.dsurround.json`, Mixin's own 0.8 API) hands each class a hook's mixin was applied to over;
+  a hook applied if that class's code calls its handler (by name, or as Mixin renamed it, `...$<name>`), looked at
+  once asked (the class whole by then) and kept. `OptionalHookReport` logs one line of every hook's status at the
+  main menu and some 10 seconds into the first world (the biome colors' class loads only there), and each missing
+  one (an error in development, where it means a target moved or a mod tried with it changes that code).
+  `OptionalHookTests` holds the list to the mixins: each handler in its mixin, every `require = 0` handler listed.
+  A new optional injection goes in the list. Checked 2026-12-11: all applied under FermiumBooter and MixinBooter
+  (in a world) and MixinBootstrap 1.0.2 (release jar, main menu; the biome colors unknown there, as expected).
 
 ## Config files (26.3's layout)
 - The shipped configs are in the 26.x line's layout: `assets/<namespace>/dsconfigs/*.json` (ours `dsurround`, each
