@@ -13,12 +13,18 @@ on: [push, pull_request, workflow_dispatch]
 # shut up action.
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  # Downloads retried more often and further apart than Gradle's 3 at 125 ms: a rate limit or a dropped connection
+  # failed whole runs
+  GRADLE_RETRY: -Dorg.gradle.internal.repository.max.retries=6 -Dorg.gradle.internal.repository.initial.backoff=2000
   # The OreLib branch built when gradle.properties' orelib_file is empty (the OreLib this needs isn't on CurseForge
   # yet): the build then uses the jar in an OreLib checkout beside this one, as it does locally
   ORELIB_REF: OreCruncher/1.12.2-3.7.0
 
 jobs:
   build:
+    # A push to a branch here runs the build already: its pull request's run would only download everything again
+    # at the same moment (Maven Central answers 429 to shared runners). Pull requests from forks still build
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
 
     runs-on: ubuntu-latest
 
@@ -56,15 +62,19 @@ jobs:
         if [ -f OreLib/gradlew ]; then chmod +x OreLib/gradlew; fi
     - name: Setup Gradle
       uses: gradle/actions/wrapper-validation@v6
+    # The cache is saved by pushes to any branch, not only the default one, so a branch's runs restore its
+    # dependencies (Jabel, the Minecraft and MCP data) rather than downloading them each time
     - uses: gradle/actions/setup-gradle@v6
+      with:
+        cache-read-only: ${{ github.event_name == 'pull_request' }}
     - name: Build OreLib
       if: steps.orelib.outputs.local == 'true'
       working-directory: OreLib
-      run: ./gradlew build -x test
+      run: ./gradlew build -x test $GRADLE_RETRY
     # build runs the unit tests (check -> test) and checkReleaseJar
     - name: Build and Test
       working-directory: DynamicSurroundings
-      run: ./gradlew build
+      run: ./gradlew build $GRADLE_RETRY
     - name: Upload Artifacts
       uses: actions/upload-artifact@v7
       with:
