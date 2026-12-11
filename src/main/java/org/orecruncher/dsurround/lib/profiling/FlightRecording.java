@@ -135,6 +135,12 @@ public final class FlightRecording {
         };
 
         final Class<? extends Event> type;
+        /**
+         * The write, one at a time: JFR's periodic thread runs it once a second and the recording's own thread once
+         * more as it ends, and the two could meet. A sampler's take is several counters read one after another, so
+         * the two takes split a second's counts between them (one had a kind's particles, the other their time or the
+         * ticks), and the event committed after the recording stopped was lost, leaving the recording's sums at odds
+         */
         @Nullable
         final Runnable write;
         final boolean flush;
@@ -144,10 +150,19 @@ public final class FlightRecording {
         public Source(@Nonnull final Class<? extends Event> type, @Nullable final Runnable write, final boolean flush,
                 @Nonnull final Runnable start, @Nonnull final Runnable stop) {
             this.type = type;
-            this.write = write;
+            this.write = write == null ? null : serial(write);
             this.flush = flush;
             this.start = start;
             this.stop = stop;
+        }
+
+        private static Runnable serial(final Runnable write) {
+            final Object lock = new Object();
+            return () -> {
+                synchronized (lock) {
+                    write.run();
+                }
+            };
         }
 
         /**
