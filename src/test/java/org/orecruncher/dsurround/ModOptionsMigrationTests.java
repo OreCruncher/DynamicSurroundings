@@ -122,7 +122,7 @@ public class ModOptionsMigrationTests {
 		assertSame(FootprintStyle.LOWRES_SQUARE, ModOptions.entityEffects.footprintStyle);
 		assertSame(AuroraStyle.CLASSIC, ModOptions.auroraOptions.style);
 		assertSame(AuroraQuality.FAST, ModOptions.auroraOptions.cinematic.quality);
-		assertSame(GroundFogQuality.FANCY, ModOptions.fogOptions.groundFogQuality);
+		assertSame(GroundFogQuality.FAST, ModOptions.fogOptions.groundFogQuality);
 		assertEquals("lowres_square", config.getCategory(ModOptions.CATEGORY_ENTITY_EFFECTS).get("Footprint Style").getString());
 	}
 

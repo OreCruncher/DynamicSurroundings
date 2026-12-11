@@ -553,7 +553,9 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   `BenchSettings`). Read as the screen opens or the command runs, not held.
 - `dsconfigs/presets.json`: 26.3's themes in this line's options (its header lists what 26.x has that this line
   hasn't); the branched lightning switch is a weather effect here, the dust and fountain jets world details; dynamic
-  clouds are on as the mod comes, and Low turns them off, as in 26.x.
+  clouds are on as the mod comes and Low leaves them on (26.x's turns them off: here they cost no more than vanilla's).
+  The performance presets lean toward slow machines (2026-12-10): ground fog Fast as the mod comes (High Fancy), the
+  aurora's style classic on Low and Medium (cinematic on High), beach waves off on Low.
   `ConfigPresetTests`, `PresetsTests`: every value applies, Medium and Defaults change nothing on a fresh config,
   Defaults puts back whatever a feature preset set, the themes don't overlap, quality and ranges are the performance
   presets' only, every preset and group has its text, and a modpack's file adds, replaces, hides and can't reach Scary

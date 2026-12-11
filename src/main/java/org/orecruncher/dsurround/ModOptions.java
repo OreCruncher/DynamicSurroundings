@@ -1074,10 +1074,10 @@ public final class ModOptions {
 		public static boolean enableGroundFog = true;
 
 		@Option("Ground Fog Quality")
-		@DefaultValue("fancy")
+		@DefaultValue("fast")
 		@LangKey(LANG_FOG + ".GroundFogQuality")
 		@Comment("How finely the ground fog is drawn: fast (a third of the screen's size each way), fancy (half) or fabulous (full size: the most GPU work)")
-		public static GroundFogQuality groundFogQuality = GroundFogQuality.FANCY;
+		public static GroundFogQuality groundFogQuality = GroundFogQuality.FAST;
 
 		@Option("Heat Haze")
 		@DefaultValue("true")

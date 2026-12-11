@@ -19,12 +19,15 @@
 // brush steps, storm simulation, dust storms, steam and mist styles, the
 // target portrait, precipitation density and range) are left out; this line's own
 // branched lightning switch is a weather effect here (26.x's is Scary Content's), and its dust and fountain jets world
-// details. Dynamic clouds are on as the mod comes, as in 26.x: Low turns them off.
+// details. Dynamic clouds are on as the mod comes, as in 26.x, and Low leaves them on (26.x's Low turns them off): here
+// they cost no more GPU than vanilla's clouds and 0.1 ms a tick (bench, 2026-12-06).
 // Left out on purpose: Scary Content (a comfort choice no preset turns back on), ranges and quality (the performance
 // presets'), technical settings, and anything that needs a restart.
 // The performance presets (Low, Medium, High) set quality and ranges, and the costliest details: waterfall mist, froth
-// and rings, dynamic clouds, the light from flame jets and fireflies, and heat haze (this line's own: a pass over the
-// screen in the Nether or near lava, as dear as Fancy ground fog). Those are also features, so a feature preset
+// and rings, the light from flame jets and fireflies, heat haze (this line's own: a pass over the screen in the Nether
+// or near lava, as dear as Fancy ground fog), beach waves (0.26 ms of CPU a frame by a stormy shore) and the aurora's
+// style (Low and Medium classic, High cinematic: the cinematic one at Fast is 2.1 ms of GPU at 1080, classic 0.01).
+// Ground fog is Fast as the mod comes (Fancy 0.25 ms more GPU at 1080): High makes it Fancy. Those are also features, so a feature preset
 // applied after Low turns them back on: accepted. A test checks every path names an option and every value fits it.
 [
   {
@@ -231,6 +234,8 @@
     "values": {
       "fogOptions.groundFogQuality": "FAST",
       "auroraOptions.cinematic.quality": "FAST",
+      "auroraOptions.style": "CLASSIC",
+      "blockEffects.enableBeachWaves": false,
       "blockEffects.blockEffectRange": 32,
       "entityEffects.entityEffectRange": 32,
       "weatherOptions.precipitation.precipitationDensity": 50,
@@ -238,7 +243,6 @@
       "waterfallOptions.enableMist": false,
       "waterfallOptions.enableFroth": false,
       "waterfallOptions.enableRings": false,
-      "weatherOptions.sky.enableDynamicClouds": false,
       "flameJetOptions.enableLight": false,
       "fireflyOptions.enableLight": false,
       "fogOptions.enableHeatHaze": false
@@ -249,8 +253,10 @@
     "id": "medium",
     "group": "performance",
     "values": {
-      "fogOptions.groundFogQuality": "FANCY",
+      "fogOptions.groundFogQuality": "FAST",
       "auroraOptions.cinematic.quality": "FAST",
+      "auroraOptions.style": "CLASSIC",
+      "blockEffects.enableBeachWaves": true,
       "blockEffects.blockEffectRange": 40,
       "entityEffects.entityEffectRange": 32,
       "weatherOptions.precipitation.precipitationDensity": 100,
@@ -258,19 +264,20 @@
       "waterfallOptions.enableMist": true,
       "waterfallOptions.enableFroth": true,
       "waterfallOptions.enableRings": true,
-      "weatherOptions.sky.enableDynamicClouds": true,
       "flameJetOptions.enableLight": true,
       "fireflyOptions.enableLight": true,
       "fogOptions.enableHeatHaze": true
     }
   },
   {
-    // For fast computers: the cinematic aurora at full size, block and entity effects and particle rain farther out
+    // For fast computers: the cinematic aurora at full size, fancy ground fog, block and entity effects and particle rain farther out
     "id": "high",
     "group": "performance",
     "values": {
       "fogOptions.groundFogQuality": "FANCY",
       "auroraOptions.cinematic.quality": "FANCY",
+      "auroraOptions.style": "CINEMATIC",
+      "blockEffects.enableBeachWaves": true,
       "blockEffects.blockEffectRange": 64,
       "entityEffects.entityEffectRange": 48,
       "weatherOptions.precipitation.precipitationDensity": 100,
@@ -278,7 +285,6 @@
       "waterfallOptions.enableMist": true,
       "waterfallOptions.enableFroth": true,
       "waterfallOptions.enableRings": true,
-      "weatherOptions.sky.enableDynamicClouds": true,
       "flameJetOptions.enableLight": true,
       "fireflyOptions.enableLight": true,
       "fogOptions.enableHeatHaze": true

@@ -129,14 +129,14 @@ public class ConfigPresetTests {
                 + "\"entityEffects.enableJumpSound\": true, "
                 + "\"blockEffects.blockEffectRange\": 50, "
                 + "\"weatherOptions.storms.stormThunderThreshold\": 0.5, "
-                + "\"fogOptions.groundFogQuality\": \"FAST\", "
+                + "\"fogOptions.groundFogQuality\": \"FABULOUS\", "
                 + "\"blockEffects.waterRippleStyle\": \"circle\"}}");
         assertTrue(preset.apply(config).isEmpty());
         assertEquals("true", value(config, "entityEffects.enableJumpSound"));
         assertEquals("50", value(config, "blockEffects.blockEffectRange"));
         assertEquals(0.5D, Double.parseDouble(value(config, "weatherOptions.storms.stormThunderThreshold")), 1e-9D);
         // A choice as the option saves it, whatever case the preset wrote it in
-        assertEquals("fast", value(config, "fogOptions.groundFogQuality"));
+        assertEquals("fabulous", value(config, "fogOptions.groundFogQuality"));
         assertEquals("circle", value(config, "blockEffects.waterRippleStyle"));
     }
 
@@ -158,7 +158,7 @@ public class ConfigPresetTests {
                 + "\"blockEffects.blockEffectRange\": 50.5}}").apply(config);
         assertEquals(4, problems.size(), problems::toString);
         assertEquals("false", value(config, "entityEffects.enableJumpSound"));
-        assertEquals("fancy", value(config, "fogOptions.groundFogQuality"));
+        assertEquals("fast", value(config, "fogOptions.groundFogQuality"));
     }
 
     @Test
@@ -175,7 +175,7 @@ public class ConfigPresetTests {
         final ConfigPreset preset = preset("{\"id\": \"a\", \"values\": {"
                 + "\"blockEffects.blockEffectRange\": 40, "
                 + "\"entityEffects.enableJumpSound\": true, "
-                + "\"fogOptions.groundFogQuality\": \"FANCY\", "
+                + "\"fogOptions.groundFogQuality\": \"FAST\", "
                 + "\"no.such\": true}}");
         final List<ConfigPreset.Change> changes = preset.changes(config);
         assertEquals(1, changes.size());
@@ -190,7 +190,7 @@ public class ConfigPresetTests {
         final Configuration config = fresh();
         final ConfigPreset preset = preset("{\"id\": \"a\", \"values\": {"
                 + "\"blockEffects.blockEffectRange\": 50, \"entityEffects.enableJumpSound\": true, "
-                + "\"fogOptions.groundFogQuality\": \"FAST\"}}");
+                + "\"fogOptions.groundFogQuality\": \"FABULOUS\"}}");
         final ConfigPreset before = preset.current(config);
         preset.apply(config);
         assertFalse(before.changes(config).isEmpty());
