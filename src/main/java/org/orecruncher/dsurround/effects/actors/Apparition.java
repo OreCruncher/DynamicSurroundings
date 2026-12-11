@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/actors/Apparition.java @ 6f9c6e1c
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/actors/Apparition.java @ 592a40e649
 
 package org.orecruncher.dsurround.effects.actors;
 
@@ -148,9 +148,8 @@ public final class Apparition implements IActor {
     @Nullable
     private long[] route;
     private int step;
-    // Going away (counting down) or showing again (counting up) after a player came near; 0 when neither
-    private float goingOut;
-    private float showing = SHOW_TICKS;
+    // Going away as a player comes near, and showing again after
+    private final Shyness shyness = new Shyness(GO_OUT_TICKS, SHOW_TICKS);
     // Where it glances when there is nothing to watch, from its body's heading, and until when
     private float glanceYaw;
     private float glancePitch;
@@ -264,7 +263,6 @@ public final class Apparition implements IActor {
      * Where it is and how it stands, between the last tick and this one
      */
     public Pose pose(float partialTick) {
-        float shy = this.goingOut > 0F ? this.goingOut / GO_OUT_TICKS : this.showing / SHOW_TICKS;
         float age = this.age + partialTick;
         return new Pose(
                 Mth.lerp(partialTick, this.lastX, this.x),
@@ -273,7 +271,7 @@ public final class Apparition implements IActor {
                 Mth.rotLerp(partialTick, this.lastBodyYaw, this.bodyYaw),
                 Mth.lerp(partialTick, this.lastHeadYaw, this.headYaw),
                 Mth.lerp(partialTick, this.lastHeadPitch, this.headPitch),
-                this.path.presence(age) * Mth.clamp(shy, 0F, 1F),
+                this.path.presence(age) * this.shyness.shown(),
                 this.look);
     }
 
@@ -302,7 +300,7 @@ public final class Apparition implements IActor {
 
     // The haunt it is with now, for this player
     private int haunt() {
-        return Math.floorMod(this.path.hauntAt(this.age) + this.shift, ApparitionPath.HAUNTS);
+        return this.path.haunts().at(this.age, this.shift);
     }
 
     /**
@@ -437,38 +435,24 @@ public final class Apparition implements IActor {
      * Fades away as a player comes near, then shows again at its haunt farthest from them
      */
     private void keepAway(World level, @Nullable EntityPlayer player) {
-        if (this.goingOut > 0F) {
-            if (--this.goingOut <= 0F) {
-                this.goingOut = 0F;
-                this.showing = 0F;
-                if (player != null)
-                    this.reappearFarFrom(level, player.posX, player.posZ);
-            }
-            return;
-        }
-        this.showing = Math.min(SHOW_TICKS, this.showing + 1F);
-        if (player != null && Math.abs(player.posY - this.y) < SHY_HEIGHT
-                && Mth.lengthSquared(player.posX - this.x, player.posZ - this.z) < SHY_RANGE * SHY_RANGE)
-            this.goingOut = GO_OUT_TICKS * Math.max(0.1F, this.showing / SHOW_TICKS);
+        boolean near = player != null && Math.abs(player.posY - this.y) < SHY_HEIGHT
+                && Mth.lengthSquared(player.posX - this.x, player.posZ - this.z) < SHY_RANGE * SHY_RANGE;
+        if (this.shyness.tick(near) && player != null)
+            this.reappearFarFrom(level, player.posX, player.posZ);
     }
 
-    // Shows again at its haunt farthest from a place, standing there
+    // Shows again at its haunt farthest from a place that it can stand at, standing there
     private void reappearFarFrom(World level, double px, double pz) {
-        int now = this.path.hauntAt(this.age);
-        int bestShift = this.shift;
+        var haunts = this.path.haunts();
+        int bestShift = -1;
         BlockPos best = null;
-        double far = -1D;
-        for (int shift = 0; shift < ApparitionPath.HAUNTS; shift++) {
-            int haunt = Math.floorMod(now + shift, ApparitionPath.HAUNTS);
-            var distance = Mth.lengthSquared(this.path.hauntX(haunt) - px, this.path.hauntZ(haunt) - pz);
-            if (distance <= far)
-                continue;
-            var footing = ground(level, Mth.floor(this.path.hauntX(haunt)), Mth.floor(this.path.hauntZ(haunt)));
-            if (footing == null)
-                continue;
-            far = distance;
-            bestShift = shift;
-            best = footing;
+        for (int shift : haunts.farthestFirst(this.age, px, pz)) {
+            int haunt = haunts.at(this.age, shift);
+            best = ground(level, Mth.floor(haunts.x(haunt)), Mth.floor(haunts.z(haunt)));
+            if (best != null) {
+                bestShift = shift;
+                break;
+            }
         }
         if (best == null)
             return;

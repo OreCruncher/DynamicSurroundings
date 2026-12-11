@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/actors/WispPath.java @ d3c3c351
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/actors/WispPath.java @ 592a40e649
 
 package org.orecruncher.dsurround.effects.actors;
 
@@ -25,7 +25,7 @@ public final class WispPath implements ActorPath {
     // Its lights, and its haunts: the first where it started, the others this far from it, in blocks
     private static final int MIN_LIGHTS = 1;
     private static final int MAX_LIGHTS = 4;
-    static final int HAUNTS = 4;
+    static final int HAUNTS = Haunts.COUNT;
     private static final float MIN_HAUNT_DISTANCE = 12F;
     private static final float MAX_HAUNT_DISTANCE = 24F;
     // How long it stays at a haunt, in ticks, and how long it takes to go out before it moves and show after
@@ -116,10 +116,8 @@ public final class WispPath implements ActorPath {
         }
     }
 
-    private final double[] hauntX = new double[HAUNTS];
-    private final double[] hauntZ = new double[HAUNTS];
+    private final Haunts haunts;
     private final int lifetime;
-    private final int hauntTicks;
     private final float groupRate;
     private final float groupPhase;
     private final Light[] lights;
@@ -131,17 +129,7 @@ public final class WispPath implements ActorPath {
     private WispPath(double x, double z, long seed) {
         var random = Randomizer.create(seed);
         this.lifetime = MIN_LIFETIME + random.nextInt(MAX_LIFETIME - MIN_LIFETIME + 1);
-        this.hauntTicks = MIN_HAUNT_TICKS + random.nextInt(MAX_HAUNT_TICKS - MIN_HAUNT_TICKS + 1);
-        this.hauntX[0] = x;
-        this.hauntZ[0] = z;
-        // Spread around where it started, a quarter turn or so apart, so the next is never next to the last
-        var turn = random.nextFloat() * Mth.TWO_PI;
-        for (int i = 1; i < HAUNTS; i++) {
-            turn += Mth.HALF_PI + (random.nextFloat() - 0.5F);
-            var distance = Mth.lerp(random.nextFloat(), MIN_HAUNT_DISTANCE, MAX_HAUNT_DISTANCE);
-            this.hauntX[i] = x + Mth.cos(turn) * distance;
-            this.hauntZ[i] = z + Mth.sin(turn) * distance;
-        }
+        this.haunts = new Haunts(random, x, z, MIN_HAUNT_DISTANCE, MAX_HAUNT_DISTANCE, MIN_HAUNT_TICKS, MAX_HAUNT_TICKS);
         this.groupRate = Mth.TWO_PI / Mth.lerp(random.nextFloat(), MIN_GROUP_TICKS, MAX_GROUP_TICKS) * (random.nextBoolean() ? 1F : -1F);
         this.groupPhase = random.nextFloat() * Mth.TWO_PI;
         this.lights = new Light[MIN_LIGHTS + random.nextInt(MAX_LIGHTS - MIN_LIGHTS + 1)];
@@ -184,40 +172,48 @@ public final class WispPath implements ActorPath {
      * The haunt it is at, at an age
      */
     public int hauntAt(float age) {
-        return Math.floorMod((int) (age / this.hauntTicks), HAUNTS);
+        return this.haunts.at(age);
     }
 
     /**
      * How much it shows as it goes from one haunt to the next, 0 to 1: out at the change, and showing again after
      */
     public float hauntFade(float age) {
-        var t = age % this.hauntTicks;
+        int hauntTicks = this.haunts.ticks();
+        var t = age % hauntTicks;
         // Not at the very start: it is already fading in with its life
-        if (age < this.hauntTicks)
-            return Mth.clamp((this.hauntTicks - t) / HAUNT_FADE, 0F, 1F);
-        return Mth.clamp(Math.min(t, this.hauntTicks - t) / HAUNT_FADE, 0F, 1F);
+        if (age < hauntTicks)
+            return Mth.clamp((hauntTicks - t) / HAUNT_FADE, 0F, 1F);
+        return Mth.clamp(Math.min(t, hauntTicks - t) / HAUNT_FADE, 0F, 1F);
     }
 
     /**
      * Where a haunt is
      */
     public double hauntX(int haunt) {
-        return this.hauntX[haunt];
+        return this.haunts.x(haunt);
     }
 
     public double hauntZ(int haunt) {
-        return this.hauntZ[haunt];
+        return this.haunts.z(haunt);
     }
+    /**
+     * The haunts, for one keeping away from a player
+     */
+    Haunts haunts() {
+        return this.haunts;
+    }
+
 
     /**
      * Where its group is at a haunt, at an age: looping slowly around it
      */
     public double groupX(int haunt, float age) {
-        return this.hauntX[haunt] + Mth.cos(age * this.groupRate + this.groupPhase) * GROUP_LOOP;
+        return this.haunts.x(haunt) + Mth.cos(age * this.groupRate + this.groupPhase) * GROUP_LOOP;
     }
 
     public double groupZ(int haunt, float age) {
-        return this.hauntZ[haunt] + Mth.sin(age * this.groupRate + this.groupPhase) * GROUP_LOOP;
+        return this.haunts.z(haunt) + Mth.sin(age * this.groupRate + this.groupPhase) * GROUP_LOOP;
     }
 
     /**
