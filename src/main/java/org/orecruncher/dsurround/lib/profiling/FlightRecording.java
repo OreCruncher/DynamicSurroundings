@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/ProfileRecording.java @ 23d6611341
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/ProfileRecording.java @ 592a40e649
 // 26.x not taken: 2c52567582 26.x's particle layer timers and realistic aurora; particles are timed by MixinParticleManager here
 // 26.x not taken: a469ef76a3 newer Minecraft's API; the aurora's samples are AuroraSamples here
 // 26.x not taken: b68f3f9e4a the random block samples are here (RandomBlockSamples); the one sampler isn't (RandomBlockEffectScanner's note)

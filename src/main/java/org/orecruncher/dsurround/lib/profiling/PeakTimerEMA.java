@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/math/TimerEMA.java @ 4924dfd187
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/math/TimerEMA.java @ 592a40e649
 // 26.x package: not followed (lib/profiling holds the generic part of the profiling, nothing from the mod in it)
 
 package org.orecruncher.dsurround.lib.profiling;

@@ -1,8 +1,9 @@
 #version 120
 // This file is part of Dynamic Surroundings, licensed under the MIT License (MIT). Copyright (c) OreCruncher
-// 26.x source: common/src/main/resources/assets/dsurround/shaders/core/window_frost.fsh @ 3b48d7343b
+// 26.x source: common/src/main/resources/assets/dsurround/shaders/core/window_frost.fsh @ 592a40e649
 // 26.x not taken: 3b48d7343b newer Minecraft's fog uniforms; GLSL 1.20's gl_Fog here
 // 26.x not taken: 6a57d07729 newer Minecraft's fog and color uniforms (above)
+// 26.x not taken: 00f03910ff its depth copy test against stained glass; an ordinary depth test here
 //
 // Frost on windows (FrostRenderer, frost.vert), ported from the 26.x line: shows the texels of the frost texture that
 // have frosted by how far the frost has grown at this point (the vertex color's alpha). Premultiplied, drawn "over".

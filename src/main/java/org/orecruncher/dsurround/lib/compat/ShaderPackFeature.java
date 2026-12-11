@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/compat/ShaderPackFeature.java @ abd369f0db
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/compat/ShaderPackFeature.java @ 592a40e649
 // 26.x not taken: f8271f30fc switches for features this line hasn't (realistic auroras, clouds, soft particles); a pack's are logged as it comes into use
 
 package org.orecruncher.dsurround.lib.compat;

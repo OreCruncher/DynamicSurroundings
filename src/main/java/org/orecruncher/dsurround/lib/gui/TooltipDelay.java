@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/gui/TooltipDelay.java @ df0c23ef
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/gui/TooltipDelay.java @ 592a40e649
 
 package org.orecruncher.dsurround.lib.gui;
 

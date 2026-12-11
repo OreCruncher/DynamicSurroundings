@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/profiling/ProfilingTests.java @ d3c3c35165
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/profiling/ProfilingTests.java @ 592a40e649
 // 26.x not taken: 8d13bb4f8b only allowed events are kept: FlightRecording.ALLOWED here
 // 26.x not taken: 5205b1f63e the JFR warm-up is ProfileSources.warmUp here; the drops' copy an array at a time is PrecipitationField's
 // 26.x not taken: 2ba736fe38 frames are recorded (FramesEvent); the weather's build ahead isn't here (ParticleWeather's note)
+// 26.x not taken: df1d939951 the section build event (SectionBuilds): 1.12.2's chunk builds aren't instrumented; its seasons were benched by frame times
 
 package org.orecruncher.dsurround.profiling;
 

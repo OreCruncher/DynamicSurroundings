@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/entity/FlameBudget.java @ df0c23ef5e
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/entity/FlameBudget.java @ 592a40e649
 
 package org.orecruncher.dsurround.effects.entity;
 

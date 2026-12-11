@@ -21,13 +21,14 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/bench/ScenarioTests.java @ 792bfb9642
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/bench/ScenarioTests.java @ 592a40e649
 // 26.x not taken: 792bfb9642 a command with nothing to change isn't a failure here either (ScenarioRunner)
 // 26.x not taken: ff0ddde998 scenes take offsetX and offsetZ here
 // 26.x not taken: 5601cf5daa settled commands are here; 1.12.2 has one graphics API
 // 26.x not taken: 68bfe18310 26.x's command sources; commands run as the player through 1.12.2's own sender here
 // 26.x not taken: b9a6b6aead enhanced sound processing isn't in this line
 // 26.x not taken: 7edbb63d59 no shader-pack lightning here
+// 26.x not taken: df1d939951 scenes in another dimension and a run's own window size: this line's bench has neither
 
 package org.orecruncher.dsurround.bench;
 

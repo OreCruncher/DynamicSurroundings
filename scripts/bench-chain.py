@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-# 26.x source: scripts/bench-chain.py @ d3c3c35165
+# 26.x source: scripts/bench-chain.py @ 592a40e649
 
 """
 Runs bench scenarios (scripts/bench/README.md) one after another, unattended: a chain, as BENCHMARKS.md's baselines

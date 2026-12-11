@@ -21,11 +21,12 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/bench/ScenarioRunner.java @ 4924dfd187
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/bench/ScenarioRunner.java @ 592a40e649
 
 // 26.x not taken: 68bfe18310 26.x's command sources; commands run as the player through 1.12.2's own sender here
 // 26.x not taken: b9a6b6aead enhanced sound processing isn't in this line
 // 26.x not taken: 9eb88952bc 1.12.2 has no inactivity frame limit
+// 26.x not taken: 792bfb9642 1.12.2's /gamerule and /time set don't fail when nothing changes
 
 package org.orecruncher.dsurround.bench;
 

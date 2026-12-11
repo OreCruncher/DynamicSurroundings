@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/commands/handlers/MusicManagerCommandHandler.java @ 903e76848c
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/commands/MusicManagerCommand.java @ 903e76848c
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/commands/handlers/MusicManagerCommandHandler.java @ 592a40e649
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/commands/MusicManagerCommand.java @ 592a40e649
 
 package org.orecruncher.dsurround.commands;
 

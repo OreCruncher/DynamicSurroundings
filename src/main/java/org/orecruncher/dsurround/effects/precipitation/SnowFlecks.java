@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/SnowFlecks.java @ 4924dfd187
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/SnowFlecks.java @ 592a40e649
+// 26.x not taken: c959c1cc47 flecks made on the GPU: measured, not taken; built on the CPU in GPU mode too
 
 package org.orecruncher.dsurround.effects.precipitation;
 

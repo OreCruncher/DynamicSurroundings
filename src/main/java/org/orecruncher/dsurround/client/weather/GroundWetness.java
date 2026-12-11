@@ -21,7 +21,7 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/GroundWetness.java @ 4c5af1d9c9
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/GroundWetness.java @ 592a40e649
 
 package org.orecruncher.dsurround.client.weather;
 

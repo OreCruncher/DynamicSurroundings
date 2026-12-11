@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/Landings.java @ 58686c49e1
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/Landings.java @ 592a40e649
+// 26.x not taken: ba1ae7c5e6 Landings' other parts, followed in Landings.java
+// 26.x not taken: ab54749d00 Landings' other parts, followed in Landings.java
 
 package org.orecruncher.dsurround.effects.precipitation;
 

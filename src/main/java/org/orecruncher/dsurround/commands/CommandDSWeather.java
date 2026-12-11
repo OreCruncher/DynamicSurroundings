@@ -21,8 +21,9 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/commands/handlers/WeatherCommandHandler.java @ 48e34397ec
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/commands/handlers/WeatherCommandHandler.java @ 592a40e649
 // 26.x not taken: 6a57d07729 26.x's command API; /dsweather frost is here on 1.12.2's
+// 26.x not taken: ae6efac036 its own clear and status names; here releaseHolds and each hold's clear, the same holds
 
 package org.orecruncher.dsurround.commands;
 

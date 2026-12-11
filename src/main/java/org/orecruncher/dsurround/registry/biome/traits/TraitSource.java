@@ -21,7 +21,7 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/config/biome/biometraits/TraitSource.java @ 0dba507bfd
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/config/biome/biometraits/TraitSource.java @ 592a40e649
 
 package org.orecruncher.dsurround.registry.biome.traits;
 

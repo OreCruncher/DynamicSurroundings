@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/Handlers.java @ 6b5a00414d
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/Handlers.java @ 592a40e649
 // 26.x not taken: d60f61c04d handler ticks are recorded by EffectManager here; no optional hook table (26.x's OptionalHook): whether an optional injector applied isn't checked
 // 26.x not taken: ce1dd05237 footprints are 1.12.2's own, registered elsewhere
 

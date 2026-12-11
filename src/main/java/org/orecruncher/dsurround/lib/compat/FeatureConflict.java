@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/platform/FeatureConflict.java @ ba1ae7c5e6
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/platform/FeatureConflict.java @ 592a40e649
 // 26.x not taken: ba1ae7c5e6 async particles, soft particles and Sound Physics Perfected are newer Minecraft's mods
 // 26.x not taken: 1ff1dc3929 Iris and Distant Horizons are newer Minecraft's
 

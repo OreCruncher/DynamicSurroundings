@@ -22,7 +22,9 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/SteamPuff.java @ 4924dfd187
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/SteamPuff.java @ 592a40e649
+// 26.x not taken: 8833bc01eb newer Minecraft's geyser puffs: 1.12.2 has none
+// 26.x not taken: 1b26136831 the steam style option: 1.12.2's steam is vanilla's smoke texture, its one style
 
 package org.orecruncher.dsurround.client.fx.particle;
 

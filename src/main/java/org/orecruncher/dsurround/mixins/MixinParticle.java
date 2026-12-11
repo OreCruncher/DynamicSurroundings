@@ -21,7 +21,7 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinParticle.java @ 47c0556cf7
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinParticle.java @ 592a40e649
 
 package org.orecruncher.dsurround.mixins;
 

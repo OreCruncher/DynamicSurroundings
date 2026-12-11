@@ -1,6 +1,8 @@
 #version 120
 // This file is part of Dynamic Surroundings, licensed under the MIT License (MIT). Copyright (c) OreCruncher
-// 26.x source: common/src/main/resources/assets/dsurround/shaders/core/point_light.vsh @ 45394002f7
+// 26.x source: common/src/main/resources/assets/dsurround/shaders/core/point_light.vsh @ 592a40e649
+// 26.x not taken: 9cfff1da2a one pass for every light: measured slower here (0.40 ms of GPU against 0.22)
+// 26.x not taken: de723b88da newer Minecraft's vertex formats; GLSL 1.20 here
 //
 // A point light (a firefly's), from the 26.x line's point_light.vsh: a small light, lighting whatever is near it on
 // screen. All four vertices of a light are at its center, relative to the camera; this spreads them into a square

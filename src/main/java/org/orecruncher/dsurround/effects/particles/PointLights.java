@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/PointLights.java @ 9cfff1da2a
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/PointLights.java @ 592a40e649
 // 26.x not taken: 9cfff1da2a one pass for every light (a uniform array, a quad over their screen area) measured slower here, 0.40 ms of GPU against 0.22 for a quad a light culled by depth (2026-12-04)
 // 26.x not taken: 8a9c9beb45 the projection's inverse is GLSL 1.20's gl_ProjectionMatrixInverse, worked out by the driver
 // 26.x not taken: de723b88da 26.3's render pipelines and world render event; drawn at RenderWorldLastEvent with GlStateManager

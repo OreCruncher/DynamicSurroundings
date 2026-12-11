@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/RenderTimer.java @ c14bf0fa69
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/RenderTimer.java @ 592a40e649
 // 26.x not taken: d4a4db3073 Vulkan's timestamp pool and its tick length: OpenGL's timer queries count nanoseconds
 // 26.x package: not followed (lib/profiling holds the generic part of the profiling, nothing from the mod in it)
 

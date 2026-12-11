@@ -22,7 +22,8 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/WaterfallSounds.java @ 4924dfd187
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/WaterfallSounds.java @ 592a40e649
+// 26.x not taken: 5c384a1a0c Block Ambience at 0: SoundEffectHandler.playSound refuses a silenced sound, and a playing loop stops at volume 0
 
 package org.orecruncher.dsurround.client.fx.particle.system;
 

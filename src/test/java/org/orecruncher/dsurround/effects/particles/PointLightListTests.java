@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/particles/PointLightFrameTests.java @ e870e2d239
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/particles/PointLightFrameTests.java @ 592a40e649
+// 26.x not taken: 9cfff1da2a one pass for every light: measured slower here
 
 package org.orecruncher.dsurround.effects.particles;
 

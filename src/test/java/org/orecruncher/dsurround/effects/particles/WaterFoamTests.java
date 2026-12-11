@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/particles/WaterFoamTests.java @ d3c3c35165
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/particles/WaterFoamTests.java @ 592a40e649
+// 26.x not taken: 63878dc579 1.12.2's own foam fix, taken to 26.3: tested here in WaterFoamFlowTests (drawnCorner)
 
 package org.orecruncher.dsurround.effects.particles;
 

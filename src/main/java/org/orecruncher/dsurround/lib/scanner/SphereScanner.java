@@ -21,7 +21,7 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/scanner/SphereScanner.java @ 4924dfd187
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/scanner/SphereScanner.java @ 592a40e649
 
 package org.orecruncher.dsurround.lib.scanner;
 

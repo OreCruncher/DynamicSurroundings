@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/GroundFogHandler.java @ d3c3c35165
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/GroundFogHandler.java @ 592a40e649
 // 26.x not taken: f510ca6e56 Particle Rain is newer Minecraft's; FeatureConflict has no 1.12.2 mod to stand aside for
 // 26.x not taken: de723b88da newer Minecraft's rendering API; drawn at RenderWorldLastEvent
 

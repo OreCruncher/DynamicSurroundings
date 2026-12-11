@@ -21,8 +21,9 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/config/biome/biometraits/BiomeTraits.java @ 4924dfd187
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/config/biome/biometraits/BiomeTraits.java @ 592a40e649
 // 26.x not taken: c18f8fe18b 26.x's biome definitions; traits here are Forge's biome dictionary types (BiomeTraits)
+// 26.x not taken: 88e8fe8fb2 26.x's biome definition files: 1.12.2 reads the decorator; an unregistered biome is resolved late in BiomeUtil
 
 package org.orecruncher.dsurround.registry.biome.traits;
 

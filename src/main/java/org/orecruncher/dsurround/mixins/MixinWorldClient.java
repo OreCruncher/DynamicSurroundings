@@ -22,7 +22,15 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinClientLevel.java @ 73a51f280d
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinClientLevel.java @ 592a40e649
+// 26.x not taken: 6dab5682bf 26.x's MixinClientLevel's other hooks (seasons, rain sounds, lightning, clouds): here only the display tick samples
+// 26.x not taken: 85f211a3b9 26.x's MixinClientLevel's other hooks (seasons, rain sounds, lightning, clouds): here only the display tick samples
+// 26.x not taken: dbc5ebf25b 26.x's MixinClientLevel's other hooks (seasons, rain sounds, lightning, clouds): here only the display tick samples
+// 26.x not taken: 283d004e67 26.x's MixinClientLevel's other hooks (seasons, rain sounds, lightning, clouds): here only the display tick samples
+// 26.x not taken: d7ca43d0fa 26.x's MixinClientLevel's other hooks (seasons, rain sounds, lightning, clouds): here only the display tick samples
+// 26.x not taken: 7f9b86c394 26.x's MixinClientLevel's other hooks (seasons, rain sounds, lightning, clouds): here only the display tick samples
+// 26.x not taken: 1ff1dc3929 26.x's MixinClientLevel's other hooks (seasons, rain sounds, lightning, clouds): here only the display tick samples
+// 26.x not taken: cfed72ab50 26.x's MixinClientLevel's other hooks (seasons, rain sounds, lightning, clouds): here only the display tick samples
 
 package org.orecruncher.dsurround.mixins;
 

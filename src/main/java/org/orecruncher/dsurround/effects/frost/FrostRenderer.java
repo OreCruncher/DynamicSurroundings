@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/frost/FrostRenderer.java @ ad407bd117
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/frost/FrostRenderer.java @ 592a40e649
+// 26.x not taken: de723b88da newer Minecraft's render passes and depth copy; an ordinary depth test here
 
 package org.orecruncher.dsurround.effects.frost;
 
