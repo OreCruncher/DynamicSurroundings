@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/gui/credits/CreditsFinderTests.java @ 1eb19f8f38
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/gui/credits/CreditsFinderTests.java @ 592a40e649
 
 package org.orecruncher.dsurround.gui.credits;
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/gui/credits/CreditsScreen.java @ 4a241de347
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/gui/credits/CreditsScreen.java @ 592a40e649
 // 26.x not taken: 4a241de347 its button on the game's Credits & Attribution screen, which 1.12.2 hasn't
 // 26.x not taken: 1eb19f8f38 newer Minecraft's screen layout, buttons and list: drawn by hand
 
