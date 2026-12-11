@@ -257,6 +257,11 @@ processResources {
     ]
     inputs.properties(props)
     filesMatching('mcmod.info') { it.expand(props) }
+    // The Attributions screen (gui/credits) shows CREDITS.md from the mod's assets, as the 26.x line's jar has it
+    from('CREDITS.md') {
+        into 'assets/dsurround'
+        rename { 'credits.md' }
+    }
 }
 
 // The development bench (org.orecruncher.dsurround.bench: scenario runs, /dsbench; scripts/bench/README.md). With

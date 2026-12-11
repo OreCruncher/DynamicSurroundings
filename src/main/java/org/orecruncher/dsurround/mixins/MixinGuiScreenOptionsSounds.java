@@ -24,6 +24,7 @@
 package org.orecruncher.dsurround.mixins;
 
 import org.orecruncher.dsurround.client.gui.CategoryVolumeSlider;
+import org.orecruncher.dsurround.client.gui.CreditsButton;
 import org.orecruncher.dsurround.client.gui.SoundConfigButton;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -40,7 +41,8 @@ import net.minecraft.client.gui.GuiScreenOptionsSounds;
  * The mod's category volumes (Footsteps, Biomes, Animals, Block Ambience) as sliders of their own after the game's,
  * as the 26.x line has them (CategoryVolumeSlider), in place of the sound categories once added to the game's enum
  * for its own sliders to show. The rows are 22 high instead of 24, so the screen still ends above Done. Left of
- * Done, "Configure Sounds" opens the individual sound configuration (SoundConfigButton), as the 26.x line's footer has.
+ * Done, "Configure Sounds" opens the individual sound configuration (SoundConfigButton), and right of it
+ * "Attributions" the credits screen (CreditsButton), as the 26.x line's footer has.
  */
 @Mixin(GuiScreenOptionsSounds.class)
 public abstract class MixinGuiScreenOptionsSounds extends GuiScreen {
@@ -54,11 +56,12 @@ public abstract class MixinGuiScreenOptionsSounds extends GuiScreen {
 	private void dsurround$addCategoryVolumes(final CallbackInfo ci) {
 		CategoryVolumeSlider.addTo(this.buttonList, this.width, this.height);
 		SoundConfigButton.addTo(this.buttonList, this.width);
+		CreditsButton.addTo(this.buttonList, this.width);
 	}
 
 	@Inject(method = "actionPerformed(Lnet/minecraft/client/gui/GuiButton;)V", at = @At("HEAD"), cancellable = true)
 	private void dsurround$configureSounds(final GuiButton button, final CallbackInfo ci) {
-		if (button.enabled && SoundConfigButton.pressed(button, this))
+		if (button.enabled && (SoundConfigButton.pressed(button, this) || CreditsButton.pressed(button, this)))
 			ci.cancel();
 	}
 
@@ -67,5 +70,6 @@ public abstract class MixinGuiScreenOptionsSounds extends GuiScreen {
 			final CallbackInfo ci) {
 		CategoryVolumeSlider.drawTooltip(this.buttonList, mouseX, mouseY, this.width, this.height);
 		SoundConfigButton.drawTooltip(this.buttonList, mouseX, mouseY, this.width, this.height);
+		CreditsButton.drawTooltip(this.buttonList, mouseX, mouseY, this.width, this.height);
 	}
 }

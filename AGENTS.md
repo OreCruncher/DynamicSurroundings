@@ -629,6 +629,22 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   Windows), then every namespace's through the resource manager, ours too: a resource pack's entries for the mod's
   sounds that carry its keys take their place, keeping the sound's category where they give none.
 
+## Attributions (credits screen)
+- From the 26.x line's (`gui/credits`): "Attributions", right of Done on Music & Sounds (`client/gui/CreditsButton`,
+  the three footer buttons one width), opens `CreditsScreen`: a list of credits down the left, the one picked on the
+  right in a scrolling `gui/TextPanel`, its links underlined, their hover text shown, opened on a click (after
+  vanilla's confirmation where Prompt on Links is on). The mod's own first (`assets/dsurround/credits.md`, the
+  repository's `CREDITS.md` copied by `processResources`), then each active resource pack's (its root `CREDITS.md` or
+  `credits.md`, read from its file in the resource pack folder, else an `assets/<namespace>/credits.md`), highest
+  first, then each mod's `assets/<namespace>/credits.md` (Forge's pack for it, `GamePacks`), a text already listed
+  left out (`CreditsFinder`, tested with no game in it).
+- `lib/markdown` is 26.x's Markdown parser (headings, bold, italic, `__underline__`, `~~strike~~`, lists, quotes,
+  `<color:...>`, links with titles), records made classes and the font left out (1.12.2 has one). In place of 26.x's
+  text components it gives `Run`s, each with its RGB color and the font's formatting codes, which `RunLines` wraps
+  (tested); 1.12.2's components know only the 16 chat colors. The screen, its list and `ScrollBox` are drawn by hand.
+- `CREDITS.md` is Markdown now, not HTML lists (`<ul><li><a href>`), which the parser shows as text;
+  `CreditsDocumentTests` fails one that renders with Markdown or HTML left over.
+
 ## World actors
 - From the 26.x line (`effects/actors`, `processing/WorldActorHandler`, `/dsactor [kind] [seed]`, `CommandDSActor`):
   things that move through the world on their own, client side, no entities: dust devils and snowspouts
