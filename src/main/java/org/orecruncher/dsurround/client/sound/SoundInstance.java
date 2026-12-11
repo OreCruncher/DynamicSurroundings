@@ -183,6 +183,10 @@ public class SoundInstance extends PositionedSound implements ISoundInstance {
 		builder.append("Sound{");
 		builder.append(getSoundLocation().toString());
 		builder.append(", ").append(getCategory().toString());
+		// The mod's volume group, which scales the game's slider for the category (Ambient times Biomes)
+		final VolumeCategory group = VolumeCategories.of(this);
+		if (group != null)
+			builder.append('/').append(group.name());
 		builder.append(", ").append(getAttenuationType().toString());
 		builder.append(", ").append(getState().toString());
 		builder.append(", v:").append(getVolume());
