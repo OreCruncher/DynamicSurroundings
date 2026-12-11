@@ -29,7 +29,15 @@ public class HeatFieldTests {
         }
 
         Surfaces hot(int x, int z, float surface, float heat) {
-            this.hot.put(key(x, z), new float[]{surface, heat, surface});
+            this.hot.put(key(x, z), new float[]{surface, heat, surface, 1F});
+            return this;
+        }
+
+        /**
+         * Lava not under the sky: in a cave
+         */
+        Surfaces buried(int x, int z, float surface) {
+            this.hot.put(key(x, z), new float[]{surface, 1F, surface, 0F});
             return this;
         }
 
@@ -37,7 +45,7 @@ public class HeatFieldTests {
          * Lava falling from a surface down to where it lands
          */
         Surfaces fall(int x, int z, float surface, float bottom) {
-            this.hot.put(key(x, z), new float[]{surface, 1F, bottom});
+            this.hot.put(key(x, z), new float[]{surface, 1F, bottom, 1F});
             return this;
         }
 
@@ -61,6 +69,7 @@ public class HeatFieldTests {
             into[0] = found[0];
             into[1] = found[1];
             into[2] = found[2];
+            into[3] = found[3];
             return true;
         }
     }
@@ -274,6 +283,41 @@ public class HeatFieldTests {
         field.clear();
         assertTrue(field.isIdle());
         assertTrue(field.isEmpty());
+        assertFalse(field.hasSurfaces(false));
+    }
+
+    @Test
+    void lavaInACaveIsSeenOnlyFromOutOfTheOpen() {
+        var field = new HeatField(4);
+        field.update(new Surfaces().buried(1, 1, 60.9F), 0.5, 64, 0.5);
+        assertFalse(field.isEmpty(), "its cells are still worked out");
+        assertEquals(1, field.hotColumns());
+        assertEquals(0, field.skyColumns());
+        assertFalse(field.hasSurfaces(true), "from out in the open");
+        assertTrue(field.hasSurfaces(false), "from in the cave");
+    }
+
+    @Test
+    void aPoolInTheOpenIsSeenFromAnywhere() {
+        var field = new HeatField(4);
+        field.update(new Surfaces().buried(1, 1, 60.9F).lava(-2, 0, 62.9F), 0.5, 64, 0.5);
+        assertEquals(2, field.hotColumns());
+        assertEquals(1, field.skyColumns());
+        assertTrue(field.hasSurfaces(true));
+        assertTrue(field.hasSurfaces(false));
+    }
+
+    @Test
+    void aPoolCoveredOverIsLookedAtAgain() {
+        var source = new Surfaces().lava(1, 1, 60.9F);
+        var field = new HeatField(4);
+        field.update(source, 0.5, 64, 0.5);
+        assertTrue(field.hasSurfaces(true));
+        source.buried(1, 1, 60.9F);
+        field.columnChanged(1, 1);
+        field.update(source, 0.5, 64, 0.5);
+        assertFalse(field.hasSurfaces(true));
+        assertEquals(1, field.hotColumns());
     }
 
     @Test
@@ -385,9 +429,10 @@ public class HeatFieldTests {
         int cx = x + random.nextInt(25) - 12, cz = z + random.nextInt(25) - 12;
         float surface = 58 + random.nextInt(8) + 0.9F;
         float heat = new float[]{1F, 0.5F, 0.3F}[random.nextInt(3)];
-        switch (random.nextInt(4)) {
+        switch (random.nextInt(5)) {
             case 0 -> source.cool(cx, cz);
             case 1 -> source.fall(cx, cz, surface, surface - 1 - random.nextInt(6));
+            case 2 -> source.buried(cx, cz, surface);
             default -> source.hot(cx, cz, surface, heat);
         }
         return new int[]{cx, cz};
@@ -397,6 +442,8 @@ public class HeatFieldTests {
         assertEquals(expected.originX(), actual.originX(), "step " + step);
         assertEquals(expected.originZ(), actual.originZ(), "step " + step);
         assertEquals(expected.hotCells(), actual.hotCells(), "hot cells, step " + step);
+        assertEquals(expected.hotColumns(), actual.hotColumns(), "hot columns, step " + step);
+        assertEquals(expected.skyColumns(), actual.skyColumns(), "columns under the sky, step " + step);
         assertEquals(expected.lowest(), actual.lowest(), "lowest, step " + step);
         assertEquals(expected.highest(), actual.highest(), "highest, step " + step);
         for (int j = 0; j < expected.size(); j++)

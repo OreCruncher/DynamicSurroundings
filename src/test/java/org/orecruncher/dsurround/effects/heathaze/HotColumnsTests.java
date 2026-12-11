@@ -25,7 +25,17 @@ class HotColumnsTests {
         private static final int STONE = -1;
         private static final int MAGMA = -2;
         final Map<Long, Integer> set = new HashMap<>();
+        // Where the sky's light stops in a column (a cave's roof): no sky at or below it, by (x, z)
+        final Map<Long, Integer> roofs = new HashMap<>();
         int reads;
+
+        /**
+         * A roof over a column at {@code y}: the sky's light doesn't reach below it (the roof's blocks set apart)
+         */
+        Blocks roof(int x, int z, int y) {
+            this.roofs.put(key(x, 0, z), y);
+            return this;
+        }
 
         Blocks lava(int x, int y, int z, int level) {
             this.set.put(key(x, y, z), level);
@@ -99,6 +109,12 @@ class HotColumnsTests {
         }
 
         @Override
+        public boolean underSky(int x, int y, int z) {
+            Integer roof = this.roofs.get(key(x, 0, z));
+            return roof == null || y > roof;
+        }
+
+        @Override
         public float top(int x, int y, int z) {
             Integer b = this.at(x, y, z);
             if (b == null || b < 0)
@@ -108,7 +124,7 @@ class HotColumnsTests {
     }
 
     private static float[] find(Blocks blocks, int x, int z, int top, int bottom) {
-        float[] into = new float[3];
+        float[] into = new float[4];
         assertTrue(HotColumns.find(blocks, x, z, top, bottom, into), "a hot surface");
         return into;
     }
@@ -151,7 +167,7 @@ class HotColumnsTests {
     void aCoveredSourceOverAClosedShaftIsNotFound() {
         var blocks = new Blocks().stone(0, 71, 0).lava(0, 70, 0, 0).fall(0, 0, 69, 60).walls(0, 0, 70, 60)
                 .stone(0, 59, 0);
-        assertFalse(HotColumns.find(blocks, 0, 0, 80, 40, new float[3]));
+        assertFalse(HotColumns.find(blocks, 0, 0, 80, 40, new float[4]));
     }
 
     @Test
@@ -206,14 +222,14 @@ class HotColumnsTests {
         // Every block of a long closed shaft read again for each one above it would be some 40 times the reads
         var blocks = new Blocks().stone(0, 101, 0).lava(0, 100, 0, 0).fall(0, 0, 99, 41).walls(0, 0, 100, 41)
                 .stone(0, 40, 0);
-        assertFalse(HotColumns.find(blocks, 0, 0, 100, 20, new float[3]));
+        assertFalse(HotColumns.find(blocks, 0, 0, 100, 20, new float[4]));
         assertTrue(blocks.reads < 600, "reads " + blocks.reads);
     }
 
     @Test
     void aCoveredLakeWithNoFallIsNotFound() {
         var blocks = new Blocks().stone(0, 71, 0).lava(0, 70, 0, 0).stone(0, 69, 0);
-        assertFalse(HotColumns.find(blocks, 0, 0, 80, 40, new float[3]));
+        assertFalse(HotColumns.find(blocks, 0, 0, 80, 40, new float[4]));
     }
 
     @Test
@@ -222,5 +238,44 @@ class HotColumnsTests {
         float[] into = find(blocks, 0, 0, 80, 40);
         assertEquals(LavaLevels.heat(7), into[1], EPSILON);
         assertEquals(60 + 1F - 8F / 9F, into[0], EPSILON);
+    }
+
+    @Test
+    void aPoolInTheOpenIsUnderTheSky() {
+        var blocks = new Blocks().lava(0, 60, 0, 0).stone(0, 59, 0);
+        assertEquals(1F, find(blocks, 0, 0, 80, 40)[3]);
+    }
+
+    @Test
+    void aPoolInACaveIsNotUnderTheSky() {
+        // The bench forest's: lava on a cave floor, the ground over the cave's roof
+        var blocks = new Blocks().stone(0, 70, 0).lava(0, 60, 0, 0).stone(0, 59, 0).roof(0, 0, 70);
+        float[] into = find(blocks, 0, 0, 80, 40);
+        assertEquals(60 + SOURCE_TOP, into[0], EPSILON);
+        assertEquals(0F, into[3]);
+    }
+
+    @Test
+    void aPoolUnderAnOverhangLitFromTheSideIsUnderTheSky() {
+        // Sky light reaching in from the side: the roof is above the pool, but the air over it has some
+        var blocks = new Blocks().stone(0, 63, 0).lava(0, 60, 0, 0).stone(0, 59, 0);
+        assertEquals(1F, find(blocks, 0, 0, 80, 40)[3]);
+    }
+
+    @Test
+    void aFallOutOfACaveRoofIntoTheOpenIsUnderTheSky() {
+        // Covered lava over a fall that comes out down a cliff face: the air beside its foot is lit
+        var blocks = new Blocks().stone(0, 71, 0).lava(0, 70, 0, 0).fall(0, 0, 69, 60).walls(0, 0, 70, 66)
+                .stone(0, 59, 0).roof(0, 0, 71);
+        float[] into = find(blocks, 0, 0, 80, 40);
+        assertEquals(60F, into[2], EPSILON);
+        assertEquals(1F, into[3]);
+    }
+
+    @Test
+    void aFallInsideACaveIsNotUnderTheSky() {
+        var blocks = new Blocks().stone(0, 71, 0).lava(0, 70, 0, 0).fall(0, 0, 69, 60).walls(0, 0, 70, 66)
+                .stone(0, 59, 0).roof(0, 0, 71).roof(1, 0, 75).roof(-1, 0, 75).roof(0, 1, 75).roof(0, -1, 75);
+        assertEquals(0F, find(blocks, 0, 0, 80, 40)[3]);
     }
 }

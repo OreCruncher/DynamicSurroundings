@@ -634,8 +634,13 @@ they come into view: 401-403 fps on, 402-404 off (`-151404`).
 
 A fix from the runs: the falling leaves option was read only as the block registry loads, so the bench's
 `gale-no-falling` (an option set in memory) still dropped leaves; `LeafFallEffect` asks it again. And an oddity: the Heat Haze
-timer reads 0.074 ms of GPU in some forest runs (unthinned winter, the first gale run), with nothing hot there; not
-looked into yet.
+timer reads 0.074 ms of GPU in some forest runs (unthinned winter, the first gale run), with nothing hot there. Each
+was the first forest run after the roofed forest's, where the player arrived a fraction of a block lower: the eye
+under Y 72 moved the heat field's band a step down (Y 32 to 80), onto lava in a cave 40 blocks under the forest, and
+a field holding any surface had the pass drawn over the whole screen (0.148 ms in those runs, averaged with the
+others' none). Surfaces not under the sky are now left out while the camera is in the open (AGENTS.md, Heat haze);
+the scenes of `heat-haze-20261210-183819` draw as before (0.229 ms in the desert, 0.47-0.49 over lava pools and
+falls), and the forest after the roofed forest (`haze-repro-20261210-183539`, a scratch scenario) draws none.
 
 ## Rerunning
 

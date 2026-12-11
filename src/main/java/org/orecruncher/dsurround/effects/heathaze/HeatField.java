@@ -24,6 +24,9 @@ import java.util.Arrays;
  * never mixes in a cell with no surface. They are kept by slot as the cache is, and worked out again only around the
  * columns that changed (the spread one cell from them, the heights one and two further) or that came into the area:
  * {@code HeatFieldTests} holds that to working every cell out afresh.
+ * <p>
+ * Each column also keeps whether its hot air is under the sky ({@link IHeatSource}): from out in the open, only those
+ * can be seen ({@link #hasSurfaces}), lava in a cave under the camera's feet being behind the ground.
  */
 public final class HeatField {
 
@@ -66,6 +69,7 @@ public final class HeatField {
     private final float[] slotSurface;
     private final float[] slotHeat;
     private final float[] slotBottom;
+    private final boolean[] slotSky;
     private final boolean[] slotStale;
     // The slots told of a change, to look at on the next update
     private final int[] staleSlots;
@@ -92,7 +96,7 @@ public final class HeatField {
     // Strips of the area worked out again whole after a move, in cells: from i, to i, from j, to j (to exclusive)
     private final int[] strips = new int[16];
     private int stripCount;
-    private final float[] found = new float[3];
+    private final float[] found = new float[4];
 
     private int originX = Integer.MIN_VALUE;
     private int originZ = Integer.MIN_VALUE;
@@ -105,6 +109,9 @@ public final class HeatField {
     private boolean bandPending;
 
     private int hotCells;
+    // Columns with a hot surface, and those of them under the sky
+    private int hotColumns;
+    private int skyColumns;
     private float lowest;
     private float highest;
     private int version;
@@ -123,6 +130,7 @@ public final class HeatField {
         this.slotSurface = new float[cells];
         this.slotHeat = new float[cells];
         this.slotBottom = new float[cells];
+        this.slotSky = new boolean[cells];
         this.slotStale = new boolean[cells];
         this.staleSlots = new int[cells];
         this.heat = new float[cells];
@@ -278,12 +286,16 @@ public final class HeatField {
      */
     private void look(IHeatSource source, int slot, int x, int z, boolean mark) {
         float surface = 0F, heat = 0F, bottom = 0F;
+        boolean sky = false;
+        this.found[3] = 1F;
         if (source.hotSurface(x, z, this.band + BAND_ABOVE, this.band - BAND_BELOW, this.found)) {
             surface = this.found[0];
             heat = Mth.clamp(this.found[1], 0F, 1F);
             bottom = Math.min(this.found[2], surface);
+            sky = heat > 0F && this.found[3] != 0F;
         }
         boolean changed = this.slotX[slot] != x || this.slotZ[slot] != z || this.slotHeat[slot] != heat
+                || this.slotSky[slot] != sky
                 || (heat > 0F && (this.slotSurface[slot] != surface || this.slotBottom[slot] != bottom));
         this.slotX[slot] = x;
         this.slotZ[slot] = z;
@@ -291,6 +303,7 @@ public final class HeatField {
         this.slotSurface[slot] = surface;
         this.slotHeat[slot] = heat;
         this.slotBottom[slot] = bottom;
+        this.slotSky[slot] = sky;
         this.slotStale[slot] = false;
         if (changed && mark)
             this.markDirty(slot);
@@ -480,7 +493,7 @@ public final class HeatField {
      * The totals over every cell (a plain pass, far cheaper than the steps), and the changed columns forgotten
      */
     private void finish() {
-        int hot = 0;
+        int hot = 0, columns = 0, sky = 0;
         float lowest = Float.MAX_VALUE, highest = -Float.MAX_VALUE;
         for (int slot = 0; slot < this.heat.length; slot++) {
             if (this.heat[slot] > 0F) {
@@ -488,8 +501,15 @@ public final class HeatField {
                 lowest = Math.min(lowest, this.spreadBottom[slot]);
                 highest = Math.max(highest, this.spreadSurface[slot]);
             }
+            if (this.slotHeat[slot] > 0F) {
+                columns++;
+                if (this.slotSky[slot])
+                    sky++;
+            }
         }
         this.hotCells = hot;
+        this.hotColumns = columns;
+        this.skyColumns = sky;
         this.lowest = hot > 0 ? lowest : 0F;
         this.highest = hot > 0 ? highest : 0F;
         for (int n = 0; n < this.dirtyCount; n++)
@@ -521,6 +541,8 @@ public final class HeatField {
         Arrays.fill(this.heat, 0F);
         Arrays.fill(this.hasSurface, false);
         this.hotCells = 0;
+        this.hotColumns = 0;
+        this.skyColumns = 0;
         this.lowest = 0F;
         this.highest = 0F;
         this.version++;
@@ -542,6 +564,25 @@ public final class HeatField {
 
     public boolean isEmpty() {
         return this.hotCells == 0;
+    }
+
+    /**
+     * Whether any hot surface can be seen: from out in the open (the camera under the sky) only those under the sky,
+     * else (in a cave, a building, the Nether) any
+     */
+    public boolean hasSurfaces(boolean fromOpen) {
+        return fromOpen ? this.skyColumns > 0 : this.hotColumns > 0;
+    }
+
+    /**
+     * Columns with a hot surface, and those of them under the sky
+     */
+    public int hotColumns() {
+        return this.hotColumns;
+    }
+
+    public int skyColumns() {
+        return this.skyColumns;
     }
 
     /**

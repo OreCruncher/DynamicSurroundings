@@ -10,6 +10,9 @@ package org.orecruncher.dsurround.effects.heathaze;
  * falling block with an open side: a fall down a cliff or out of a ceiling hazes its height, one in a closed shaft
  * doesn't (no one sees that air), and inside a wide curtain of falls only the columns at its edges reach down. A hot
  * liquid covered over (a source in the ceiling, a lake under rock) counts only through such a fall under it.
+ * <p>
+ * Each surface also says whether its hot air is under the sky (some sky light reaches it): lava in a cave isn't, so
+ * the haze isn't drawn for it while the camera is out in the open, where the ground hides it.
  */
 public final class HotColumns {
 
@@ -58,6 +61,13 @@ public final class HotColumns {
         default int skipEmpty(int x, int y, int z) {
             return y;
         }
+
+        /**
+         * Whether the sky's light reaches the block (any sky light at all): in the open, or not far in from it
+         */
+        default boolean underSky(int x, int y, int z) {
+            return true;
+        }
     }
 
     private HotColumns() {
@@ -82,7 +92,8 @@ public final class HotColumns {
             while (topY < WORLD_TOP && topY < from + MAX_CLIMB && isHotLiquid(blocks, x, topY + 1, z))
                 topY++;
             if (topY >= WORLD_TOP || topY >= from + MAX_CLIMB || blocks.isOpen(x, topY + 1, z)) {
-                report(blocks, x, z, from + 1, blocks.heat(x, topY, z), from + 1F, to, into);
+                final boolean sky = topY >= WORLD_TOP || topY >= from + MAX_CLIMB || blocks.underSky(x, topY + 1, z);
+                report(blocks, x, z, from + 1, blocks.heat(x, topY, z), from + 1F, to, sky, into);
                 return true;
             }
             openAbove = false;
@@ -101,7 +112,8 @@ public final class HotColumns {
             final float heat = blocks.heat(x, y, z);
             if (heat > 0F) {
                 if (openAbove) {
-                    report(blocks, x, z, y, heat, y + blocks.top(x, y, z), to, into);
+                    report(blocks, x, z, y, heat, y + blocks.top(x, y, z), to, y + 1 > WORLD_TOP
+                            || blocks.underSky(x, y + 1, z), into);
                     return true;
                 }
                 if (blocks.isLiquid(x, y, z) && y - 1 >= to && blocks.isFalling(x, y - 1, z)) {
@@ -112,6 +124,7 @@ public final class HotColumns {
                         into[0] = isHotLiquid(blocks, x, y + 1, z) ? y + 1F : y + blocks.top(x, y, z);
                         into[1] = heat;
                         into[2] = exposed;
+                        into[3] = skyBeside(blocks, x, z, exposed) ? 1F : 0F;
                         return true;
                     }
                     // A closed shaft: on below its foot, without reading it again
@@ -127,14 +140,27 @@ public final class HotColumns {
     }
 
     /**
-     * Puts a surface found in {@code into}: its height, its heat, and the bottom of its hot air, the lowest falling
-     * block with an open side under it (from {@code y}, the block at the surface or the band's top), else the surface
+     * Puts a surface found in {@code into}: its height, its heat, the bottom of its hot air, the lowest falling block
+     * with an open side under it (from {@code y}, the block at the surface or the band's top), else the surface, and
+     * whether that air is under the sky: over the surface ({@code sky}) or beside the fall's foot
      */
-    private static void report(IBlocks blocks, int x, int z, int y, float heat, float surface, int to, float[] into) {
+    private static void report(IBlocks blocks, int x, int z, int y, float heat, float surface, int to, boolean sky,
+            float[] into) {
         into[0] = surface;
         into[1] = heat;
         final int exposed = lowestExposed(blocks, x, z, y - 1, footOf(blocks, x, z, y, to));
         into[2] = exposed != NONE ? exposed : surface;
+        into[3] = sky || exposed != NONE && skyBeside(blocks, x, z, exposed) ? 1F : 0F;
+    }
+
+    /**
+     * Whether any open block beside a fall's block is under the sky
+     */
+    private static boolean skyBeside(IBlocks blocks, int x, int z, int y) {
+        return blocks.isOpen(x + 1, y, z) && blocks.underSky(x + 1, y, z)
+                || blocks.isOpen(x - 1, y, z) && blocks.underSky(x - 1, y, z)
+                || blocks.isOpen(x, y, z + 1) && blocks.underSky(x, y, z + 1)
+                || blocks.isOpen(x, y, z - 1) && blocks.underSky(x, y, z - 1);
     }
 
     /**

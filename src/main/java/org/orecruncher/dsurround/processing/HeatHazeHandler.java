@@ -64,6 +64,12 @@ public class HeatHazeHandler extends EffectHandlerBase {
     static final float EASE_PER_TICK = 0.03F;
     // Weaker than this, there is nothing to see
     static final float MIN_STRENGTH = 0.01F;
+    /**
+     * Sky light at the eyes from which the camera is out in the open: hot surfaces not under the sky (lava in a cave
+     * below) are then behind the ground, and don't have the haze drawn for them alone. Below it (a cave, a building
+     * with no windows, the Nether, which has no sky light), any surface does
+     */
+    static final int OPEN_SKY_LIGHT = 8;
 
     @Nullable
     private static HeatHazeHandler instance;
@@ -85,6 +91,7 @@ public class HeatHazeHandler extends EffectHandlerBase {
     // The ticks between looks at the season (Serene Seasons' sub-seasons last days)
     private static final int SEASON_TICKS = 100;
     private final BlockPos.MutableBlockPos eyes = new BlockPos.MutableBlockPos();
+    private final BlockPos.MutableBlockPos drawnEyes = new BlockPos.MutableBlockPos();
 
     private final HeatField field = new HeatField();
     private final WorldSource source = new WorldSource();
@@ -116,6 +123,10 @@ public class HeatHazeHandler extends EffectHandlerBase {
         final Minecraft mc = Minecraft.getMinecraft();
         final Entity camera = mc.getRenderViewEntity();
         if (camera == null || mc.world == null)
+            return;
+        // Only hot surfaces under the sky can be seen from out in the open: lava in a cave under the camera's feet
+        // drew the pass over the whole screen for nothing
+        if (this.strength < MIN_STRENGTH && !this.field.hasSurfaces(fromOpen(mc.world, camera)))
             return;
         // From inside water or lava the game's own fog is all there is to see
         if (ActiveRenderInfo.getBlockStateAtEntityViewpoint(mc.world, camera, event.getPartialTicks()).getMaterial().isLiquid())
@@ -197,6 +208,14 @@ public class HeatHazeHandler extends EffectHandlerBase {
     }
 
     /**
+     * Whether the camera is out in the open ({@link #OPEN_SKY_LIGHT})
+     */
+    private boolean fromOpen(@Nonnull final World level, @Nonnull final Entity camera) {
+        return level.getLightFor(EnumSkyBlock.SKY, this.drawnEyes.setPos(camera.posX, camera.posY + camera.getEyeHeight(),
+                camera.posZ)) >= OPEN_SKY_LIGHT;
+    }
+
+    /**
      * Seconds of the haze's own clock, at a part of a tick
      */
     public float seconds(final float partialTick) {
@@ -240,12 +259,13 @@ public class HeatHazeHandler extends EffectHandlerBase {
         else if (!this.isActive())
             text = "Heat haze: off (no shaders, drawing failed, or a shader pack in use)";
         else
-            text = String.format(Locale.ROOT, "Heat haze: strength %.2f (for %.2f: dimension %.2f, biomes %.2f x %.2f) x %d%%%s, hot cells %d%s",
+            text = String.format(Locale.ROOT, "Heat haze: strength %.2f (for %.2f: dimension %.2f, biomes %.2f x %.2f) x %d%%%s, hot cells %d%s, columns %d (%d under the sky)",
                     this.strength, this.target, this.dimensionPart, this.biomesPart, this.conditionsPart,
                     ModOptions.fogOptions.heatHazeStrength,
                     Float.isNaN(this.forced) ? "" : String.format(Locale.ROOT, " (set to %.0f%%)", this.forced * 100F),
                     this.field.hotCells(), this.field.isEmpty() ? ""
-                            : String.format(Locale.ROOT, " (Y %.1f to %.1f)", this.field.lowest(), this.field.highest()));
+                            : String.format(Locale.ROOT, " (Y %.1f to %.1f)", this.field.lowest(), this.field.highest()),
+                    this.field.hotColumns(), this.field.skyColumns());
         event.add(CollectDiagnosticsEvent.Section.Systems, text);
     }
 
@@ -276,6 +296,7 @@ public class HeatHazeHandler extends EffectHandlerBase {
             this.chunk = null;
             this.state = null;
         }
+        private final BlockPos.MutableBlockPos lightAt = new BlockPos.MutableBlockPos();
         @Nullable
         private IBlockState state;
         private int stateX, stateY = -1, stateZ;
@@ -332,6 +353,16 @@ public class HeatHazeHandler extends EffectHandlerBase {
                 return y;
             final ExtendedBlockStorage section = chunk.getBlockStorageArray()[y >> 4];
             return section == Chunk.NULL_BLOCK_STORAGE || section.isEmpty() ? (y & ~15) - 1 : y;
+        }
+
+        @Override
+        public boolean underSky(final int x, final int y, final int z) {
+            if (y > 255)
+                return true;
+            if (y < 0)
+                return false;
+            final Chunk chunk = this.chunkAt(x, z);
+            return chunk != null && chunk.getLightFor(EnumSkyBlock.SKY, this.lightAt.setPos(x, y, z)) > 0;
         }
 
         @Override

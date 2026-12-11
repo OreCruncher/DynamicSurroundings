@@ -1017,8 +1017,15 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   M and F M, typed neither mesa nor sandy), arid land with plants 0.6 (BoP's Xeric Shrubland, Lush Desert), and hot
   dry land (1.0 and up, 0.4 rain or less, not wet, watery, jungle or cold) 0.4: savannas, BoP's Brushland. Not the
   Nether's or the End's biomes (the dimension's), nor the fake ones.
+- What can be seen (2026-12-10): each column also keeps whether its hot air is under the sky (`HotColumns`: any sky
+  light over the surface, or beside a fall's foot; `IHeatSource`'s fourth value). With the camera out in the open
+  (sky light 8 or more at the eyes, `HeatHazeHandler.OPEN_SKY_LIGHT`) the pass is drawn for those only
+  (`HeatField.hasSurfaces`); in a cave, a closed building or the Nether (no sky light), for any. The band reaches 32 to
+  39 blocks under the eyes, so lava in a cave under a forest drew the pass over the whole screen for nothing (0.15 ms
+  of GPU at 1080 in the seasons bench, where the player stood a fraction lower on some arrivals). Lava deeper in a
+  cave isn't hazed seen from its mouth.
 - `/dsweather haze 0-100|clear` holds the strength anywhere; the diagnostics overlay's Systems line (with
-  the hot cells); timer `Heat Haze`. Bench: `scripts/bench/heat-haze.json` (a desert at noon held at 100%: off, on,
+  the hot cells, the hot columns and those under the sky); timer `Heat Haze`. Bench: `scripts/bench/heat-haze.json` (a desert at noon held at 100%: off, on,
   200%; a lava pool in the plains with a wall beyond, nothing held: off, on; lava poured off a pillar: off, on). In a
   bench scene, `flowing_lava`: the game's `lava` is still and doesn't spread until a neighbor changes.
 - Still to come: maybe an inferior mirage (the sky near the horizon).
