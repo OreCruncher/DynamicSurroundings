@@ -2,6 +2,7 @@
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
 // 26.x source: common/src/test/java/org/orecruncher/dsurround/commands/handlers/ConflictsCommandHandlerTests.java @ 592a40e649
+// 26.x not taken: f8271f30fc its shader pack test reads 26.x's Configuration; ours checks the en_us keys and the message order
 
 package org.orecruncher.dsurround.commands;
 
