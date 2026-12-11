@@ -1055,7 +1055,6 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   the hot cells, the hot columns and those under the sky); timer `Heat Haze`. Bench: `scripts/bench/heat-haze.json` (a desert at noon held at 100%: off, on,
   200%; a lava pool in the plains with a wall beyond, nothing held: off, on; lava poured off a pillar: off, on). In a
   bench scene, `flowing_lava`: the game's `lava` is still and doesn't spread until a neighbor changes.
-- Still to come: maybe an inferior mirage (the sky near the horizon).
 
 ## Seasons
 - Simulated seasons, from the 26.x line (26.3 5.4.0; `seasonOptions.simulated`, off; the World preset turns them on):
