@@ -29,6 +29,7 @@ import java.util.Set;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.FailSafes;
 
 import net.minecraft.entity.Entity;
 import net.minecraftforge.fml.relauncher.Side;
@@ -53,8 +54,10 @@ public final class EntityEffectFailures {
 	public static void report(@Nonnull final String what, @Nonnull final Entity entity, @Nonnull final Throwable t) {
 		if (t instanceof VirtualMachineError)
 			throw (VirtualMachineError) t;
-		if (LOGGED.add(what + "|" + entity.getClass().getName()))
+		if (LOGGED.add(what + "|" + entity.getClass().getName())) {
 			ModBase.log().error(String.format("Entity effect %s failed for %s at %s and is off for it", what,
 					entity.getName(), entity.getPosition()), t);
+			FailSafes.logged(String.format("Entity effect %s failed for %s and is off for it", what, entity.getName()));
+		}
 	}
 }

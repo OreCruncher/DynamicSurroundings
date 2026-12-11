@@ -66,7 +66,10 @@ public final class RenderFailSafe {
 	 * @param message what is logged when drawing fails: what couldn't be drawn and what happens instead
 	 */
 	public RenderFailSafe(@Nonnull final String message) {
-		this(message, (m, t) -> ModBase.log().error(m, t), RenderFailSafe::tidySharedState);
+		this(message, (m, t) -> {
+			ModBase.log().error(m, t);
+			FailSafes.turnedOff(m);
+		}, RenderFailSafe::tidySharedState);
 	}
 
 	RenderFailSafe(@Nonnull final String message, @Nonnull final BiConsumer<String, Throwable> report,

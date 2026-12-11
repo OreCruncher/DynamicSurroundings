@@ -28,6 +28,7 @@ import java.util.function.Consumer;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.FailSafes;
 
 /**
  * The wind's hold on particles, turned off for the rest of the game if it throws (a mod's world it can't make sense
@@ -36,8 +37,11 @@ import org.orecruncher.dsurround.ModBase;
  */
 public final class WindFailSafe {
 
-	private static final WindFailSafe INSTANCE = new WindFailSafe(t -> ModBase.log().error(
-			"The wind failed to carry a particle; particles won't drift with the wind until the game restarts", t));
+	private static final String MESSAGE = "The wind failed to carry a particle; particles won't drift with the wind until the game restarts";
+	private static final WindFailSafe INSTANCE = new WindFailSafe(t -> {
+		ModBase.log().error(MESSAGE, t);
+		FailSafes.turnedOff(MESSAGE);
+	});
 
 	private final Consumer<Throwable> report;
 	private volatile boolean failed;

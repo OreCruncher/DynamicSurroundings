@@ -45,6 +45,7 @@ import org.orecruncher.dsurround.processing.WorldActorHandler;
 import org.orecruncher.dsurround.processing.ShoreWaveHandler;
 import org.orecruncher.dsurround.profiling.HandlerTicks;
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.FailSafes;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
@@ -227,9 +228,11 @@ public class EffectManager {
 
 	private void handlerFailed(@Nonnull final EffectHandlerBase handler, @Nonnull final Throwable t) {
 		// Logged once a connection; it is still ticked, as what failed may pass (a block that is gone again)
-		if (this.reportedFailures.add(handler.getHandlerName()))
+		if (this.reportedFailures.add(handler.getHandlerName())) {
 			ModBase.log().error(String.format("Handler [%s] failed; it is logged once until the next connection",
 					handler.getHandlerName()), t);
+			FailSafes.logged(String.format("Handler [%s] failed; it still runs", handler.getHandlerName()));
+		}
 	}
 
 	@SubscribeEvent

@@ -27,6 +27,7 @@ package org.orecruncher.dsurround.client.fx.particle;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.FailSafes;
 import org.orecruncher.dsurround.client.fx.ParticleCollections;
 import org.orecruncher.dsurround.client.handlers.SoundEffectHandler;
 import org.orecruncher.dsurround.client.sound.SoundEffect;
@@ -82,6 +83,7 @@ public class ParticleDripOverride extends ParticleDrip {
 			splashFailed = true;
 			ModBase.log().error("A water drip's splash failed to spawn; drips land without splashes until a restart",
 					e);
+			FailSafes.turnedOff("A water drip's splash failed to spawn; drips land without splashes until a restart");
 		}
 	}
 

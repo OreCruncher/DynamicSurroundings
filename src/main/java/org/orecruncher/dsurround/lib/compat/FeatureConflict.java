@@ -88,6 +88,14 @@ public enum FeatureConflict {
 	/**
 	 * The mods it stands aside for
 	 */
+	/**
+	 * Its name in the language files ({@code dsurround.conflict.<name>}), for /dsconflicts
+	 */
+	@Nonnull
+	public String translationKey() {
+		return "dsurround.conflict." + name().toLowerCase(java.util.Locale.ROOT);
+	}
+
 	@Nonnull
 	public List<ModEnvironment> mods() {
 		return this.mods;

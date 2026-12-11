@@ -13,6 +13,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.FailSafes;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.random.IRandomizer;
 import org.orecruncher.dsurround.lib.random.Randomizer;
@@ -94,6 +95,7 @@ public final class FrostTexture {
             } catch (final Throwable t) {
                 failed = true;
                 ModBase.log().error("The window frost's texture couldn't be made; no frost until the game restarts", t);
+                FailSafes.turnedOff("The window frost's texture couldn't be made; no frost until the game restarts");
             } finally {
                 making = null;
             }

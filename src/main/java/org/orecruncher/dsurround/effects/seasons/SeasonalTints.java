@@ -17,6 +17,7 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.FailSafes;
 import org.orecruncher.dsurround.lib.seasons.SeasonCalendar;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.tags.BlockTags;
@@ -245,6 +246,7 @@ public final class SeasonalTints {
             // Turned off rather than failing every block of every chunk
             failed = true;
             ModBase.log().error(String.format("Seasonal colors failed for %s at %s, and are off until the game restarts", state, pos), e);
+            FailSafes.turnedOff(String.format("Seasonal colors failed for %s, and are off until the game restarts", state));
             return color;
         }
     }

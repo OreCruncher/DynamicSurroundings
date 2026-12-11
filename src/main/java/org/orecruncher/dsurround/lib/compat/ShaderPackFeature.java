@@ -114,6 +114,14 @@ public enum ShaderPackFeature {
 	 * The ModOptions path of the switch that turns it on: its groups, then the field
 	 * ({@code weatherOptions.precipitation.enableParticlePrecipitation})
 	 */
+	/**
+	 * Its name in the language files ({@code dsurround.shader_pack.<name>}), for /dsconflicts
+	 */
+	@Nonnull
+	public String translationKey() {
+		return "dsurround.shader_pack." + name().toLowerCase(java.util.Locale.ROOT);
+	}
+
 	@Nonnull
 	public String option() {
 		return this.option;

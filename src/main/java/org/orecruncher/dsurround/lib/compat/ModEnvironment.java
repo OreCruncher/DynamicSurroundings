@@ -72,6 +72,14 @@ public enum ModEnvironment {
 		return this.isLoaded;
 	}
 
+	/**
+	 * The mod's id, as Forge knows it
+	 */
+	@Nonnull
+	public String getModId() {
+		return this.modId.toLowerCase(Locale.ROOT);
+	}
+
 	public static void initialize() {
 		for (final ModEnvironment me : ModEnvironment.values())
 			me.isLoaded = Loader.isModLoaded(me.modId.toLowerCase(Locale.ROOT));

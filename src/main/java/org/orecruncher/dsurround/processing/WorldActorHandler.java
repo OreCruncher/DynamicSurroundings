@@ -19,6 +19,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.FailSafes;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.handlers.EffectHandlerBase;
@@ -300,9 +301,11 @@ public class WorldActorHandler extends EffectHandlerBase {
         } catch (final VirtualMachineError fatal) {
             throw fatal;
         } catch (final Throwable t) {
-            if (this.failedKinds.add(actor.kind()))
+            if (this.failedKinds.add(actor.kind())) {
                 ModBase.log().error(String.format("A world actor (%s) failed and was dropped (logged once a kind)",
                         actor.kind()), t);
+                FailSafes.logged(String.format("A world actor (%s) failed and was dropped", actor.kind()));
+            }
             return false;
         }
     }

@@ -1295,6 +1295,19 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   PassParticles` (the player's world only, a cap, the drawing's fail-safe, the GL state they draw in), which ticks
   them through `TickGuard`: a particle that throws (a mod fluid's flow or height) is dropped, logged once per pass.
 - All of them rethrow `VirtualMachineError` (out of memory, stack overflow).
+- Each records what it did in `lib/FailSafes` for `/dsconflicts`: `turnedOff` (the `RenderFailSafe` and
+  `TickFailSafe` defaults, the wind, the one-off ones that stop a feature, in the log's words) and `logged` (a
+  handler's failure, an entity effect taken off an entity type, a pass's particle dropped, a world actor dropped). A
+  new fail-safe records itself the same way.
+
+## /dsconflicts
+- From the 26.x line's (`commands/CommandDSConflicts`, 2026-12-11; tested): in chat, the features standing aside for
+  another mod installed (`FeatureConflict`, naming the mod's id), while a shader pack is in use the effects switched
+  on that it keeps off (`ShaderPackFeature`), and, this line's own, what the fail-safes turned off this session and
+  the errors logged where a feature carries on (`FailSafes`). Each table entry has its text in `en_us`
+  (`dsurround.conflict.<name>`, `dsurround.shader_pack.<name>`; `CommandDSConflictsTests` checks); the fail-safes'
+  lines are the log's English. 26.x's optional hook check (a Mixin config plugin finding hooks another mod's changes
+  left uncalled, `OptionalHook`) isn't here yet: the next step, to be checked under each Mixin provider.
 
 ## Config files (26.3's layout)
 - The shipped configs are in the 26.x line's layout: `assets/<namespace>/dsconfigs/*.json` (ours `dsurround`, each

@@ -29,6 +29,7 @@ import java.util.Set;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.FailSafes;
 
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -58,8 +59,10 @@ final class TickGuard {
 		} catch (final VirtualMachineError e) {
 			throw e;
 		} catch (final Throwable t) {
-			if (LOGGED.add(what))
+			if (LOGGED.add(what)) {
 				ModBase.log().error(String.format("%s: a particle couldn't tick and was dropped (logged once)", what), t);
+				FailSafes.logged(String.format("%s: a particle couldn't tick and was dropped", what));
+			}
 			return false;
 		}
 	}

@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.FailSafes;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.effects.particles.DeathMist;
 import org.orecruncher.dsurround.lib.mc.Mth;
@@ -58,6 +59,7 @@ public final class DeathPuffs {
         } catch (final Throwable t) {
             failed = true;
             ModBase.log().error("The death mist failed; mobs leave vanilla's poof until a restart", t);
+            FailSafes.turnedOff("The death mist failed; mobs leave vanilla's poof until a restart");
             return false;
         }
     }

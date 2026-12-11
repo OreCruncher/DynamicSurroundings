@@ -113,6 +113,8 @@ public abstract class MixinSoundManager {
 			dsurround$pruningFailed = true;
 			try {
 				ModBase.log().error("Sound pruning failed; sounds play as the game has them until a restart", t);
+				org.orecruncher.dsurround.lib.FailSafes
+						.turnedOff("Sound pruning failed; sounds play as the game has them until a restart");
 			} catch (final Exception | LinkageError ignore) {
 				// DS may not have loaded (#819)
 			}

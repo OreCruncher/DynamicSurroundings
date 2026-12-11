@@ -10,6 +10,7 @@ import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import net.minecraft.entity.Entity;
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.FailSafes;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 
 /**
@@ -102,6 +103,7 @@ public final class BurningEntities {
             failed = true;
             hooked = false;
             ModBase.log().error("Leaving vanilla's fire off burning mobs failed; the game's own fire is drawn until a restart", t);
+            FailSafes.turnedOff("Leaving vanilla's fire off burning mobs failed; the game's own fire is drawn until a restart");
             return true;
         }
     }

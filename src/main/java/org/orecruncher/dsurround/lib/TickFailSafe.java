@@ -53,7 +53,10 @@ public final class TickFailSafe {
 	 * @param message what is logged when the tick fails: what stopped and what happens instead
 	 */
 	public TickFailSafe(@Nonnull final String message) {
-		this(message, (m, t) -> ModBase.log().error(m, t));
+		this(message, (m, t) -> {
+			ModBase.log().error(m, t);
+			FailSafes.turnedOff(m);
+		});
 	}
 
 	TickFailSafe(@Nonnull final String message, @Nonnull final BiConsumer<String, Throwable> report) {
