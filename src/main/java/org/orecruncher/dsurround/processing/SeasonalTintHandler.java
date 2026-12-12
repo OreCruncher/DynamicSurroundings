@@ -25,6 +25,7 @@ import org.orecruncher.dsurround.client.handlers.EffectHandlerBase;
 import org.orecruncher.dsurround.config.data.ConfigReader;
 import org.orecruncher.dsurround.effects.seasons.RingRebuild;
 import org.orecruncher.dsurround.effects.seasons.SeasonalLeaves;
+import org.orecruncher.dsurround.effects.seasons.SeasonalSections;
 import org.orecruncher.dsurround.effects.seasons.SeasonalTints;
 import org.orecruncher.dsurround.effects.seasons.ThinnedLeaves;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
@@ -52,7 +53,9 @@ import java.util.function.Consumer;
  * day, or as the settings, the held sub-season or the world change, it hands the new look over and has the chunks in
  * view built again. They are marked as a block change marks them, so each keeps its old look on screen until it is
  * built again, a ring of columns at a time from the camera outward over {@link RingRebuild#SPREAD_TICKS} ticks (all at
- * once held a frame up to 120 ms in the 26.x line).
+ * once held a frame up to 120 ms in the 26.x line). When only the place in the year changes (a new day, a held
+ * sub-season), only the sections that drew something the season changes are marked ({@link SeasonalSections}, recorded
+ * as they were built); any other change marks every section holding blocks.
  */
 public class SeasonalTintHandler extends EffectHandlerBase {
 
@@ -77,6 +80,13 @@ public class SeasonalTintHandler extends EffectHandlerBase {
     private double eyeY;
     private double eyeZ;
     private final LongArrayFIFOQueue nearSections = new LongArrayFIFOQueue();
+    // Whether this rebuild marks only the sections recorded as seasonal, and what it marked and passed over so far
+    private boolean selective;
+    private int markedSections;
+    private int skippedSections;
+    // The world the record of seasonal sections is for
+    @Nullable
+    private World recordLevel;
 
     public SeasonalTintHandler() {
         super("Seasonal Tints");
@@ -126,14 +136,23 @@ public class SeasonalTintHandler extends EffectHandlerBase {
         final World level = player.world;
         final SeasonalTints.Look next = look(level);
         final SeasonalTints.Look current = SeasonalTints.look();
+        if (this.recordLevel != level) {
+            // A new world draws differently (the look's level changes too), so everything in view is built again
+            SeasonalSections.clear();
+            this.recordLevel = level;
+        }
         final boolean changed = next.differsFrom(current);
         if (changed)
             SeasonalTints.publish(next);
         if ((changed || this.rebuildWanted) && (next.any() || current.any()))
-            startRebuild(level);
+            startRebuild(level, !this.rebuildWanted && next.drawsAlike(current));
         this.rebuildWanted = false;
-        if (this.rebuild != null && (this.rebuildLevel != level || !this.rebuild.tick(this::markRing)))
+        if (this.rebuild != null && this.rebuildLevel != level)
             this.rebuild = null;
+        if (this.rebuild != null && !this.rebuild.tick(this::markRing)) {
+            this.rebuild = null;
+            logRebuild();
+        }
         if (this.rebuildLevel != level)
             this.nearSections.clear();
         for (int i = 0; i < NEAR_SECTIONS_A_TICK && !this.nearSections.isEmpty(); i++) {
@@ -148,6 +167,8 @@ public class SeasonalTintHandler extends EffectHandlerBase {
         this.rebuild = null;
         this.rebuildLevel = null;
         this.nearSections.clear();
+        this.recordLevel = null;
+        SeasonalSections.clear();
     }
 
     @Nonnull
@@ -173,22 +194,33 @@ public class SeasonalTintHandler extends EffectHandlerBase {
     /**
      * Every chunk in view is to be built again, keeping its old look until then: the camera's column now, the rest
      * ring by ring (a change while one is under way starts again from the middle)
+     *
+     * @param selective only the sections recorded as seasonal: the look differs from the last only in the place in
+     *                  the year. A change while a full rebuild is under way is no longer selective, or the rings the
+     *                  full one hadn't reached would be passed over.
      */
-    private void startRebuild(@Nonnull final World level) {
+    private void startRebuild(@Nonnull final World level, final boolean selective) {
         final Minecraft mc = Minecraft.getMinecraft();
         final Entity camera = mc.getRenderViewEntity() != null ? mc.getRenderViewEntity() : mc.player;
         if (camera == null)
             return;
+        // A full rebuild with rings not all marked, or near sections still queued, which may not be in the record yet
+        final boolean unfinishedFull = !this.selective && (this.rebuild != null || !this.nearSections.isEmpty());
         // Not the render distance and one more, as 26.3's: 1.12.2's view of chunks is the render distance each way,
         // and a column past it lands on the far side's (ViewFrustum wraps around)
         this.rebuild = new RingRebuild(mc.gameSettings.renderDistanceChunks);
         this.rebuildLevel = level;
+        this.selective = selective && !unfinishedFull;
+        this.markedSections = 0;
+        this.skippedSections = 0;
         this.rebuildX = MathHelper.floor(camera.posX) >> 4;
         this.rebuildZ = MathHelper.floor(camera.posZ) >> 4;
         this.eyeX = camera.posX;
         this.eyeY = camera.posY + camera.getEyeHeight();
         this.eyeZ = camera.posZ;
         this.nearSections.clear();
+        // Sections left behind are recorded again as they come back into view and are built
+        SeasonalSections.keepNear(this.rebuildX, this.rebuildZ, mc.gameSettings.renderDistanceChunks + 2);
         if (AT_ONCE) {
             final int rings = mc.gameSettings.renderDistanceChunks;
             for (int ring = 0; ring <= rings; ring++)
@@ -196,7 +228,14 @@ public class SeasonalTintHandler extends EffectHandlerBase {
             while (!this.nearSections.isEmpty())
                 markSection(BlockPos.fromLong(this.nearSections.dequeueLong()));
             this.rebuild = null;
+            logRebuild();
         }
+    }
+
+    private void logRebuild() {
+        ModBase.log().info("[Seasons] %s: %d of %d sections holding blocks built again",
+                this.selective ? "the place in the year changed" : "the look changed", this.markedSections,
+                this.markedSections + this.skippedSections);
     }
 
     /**
@@ -235,6 +274,11 @@ public class SeasonalTintHandler extends EffectHandlerBase {
         for (final ExtendedBlockStorage section : sections) {
             if (section == Chunk.NULL_BLOCK_STORAGE || section.isEmpty())
                 continue;
+            if (this.selective && !SeasonalSections.contains(cx, section.getYLocation() >> 4, cz)) {
+                this.skippedSections++;
+                continue;
+            }
+            this.markedSections++;
             final BlockPos origin = new BlockPos(cx << 4, section.getYLocation(), cz << 4);
             final double dx = origin.getX() + 8 - this.eyeX;
             final double dy = origin.getY() + 8 - this.eyeY;
@@ -260,7 +304,7 @@ public class SeasonalTintHandler extends EffectHandlerBase {
         final SeasonalTints.Look look = SeasonalTints.look();
         if (look.any())
             event.add(CollectDiagnosticsEvent.Section.Systems, String.format(Locale.ROOT,
-                    "Seasonal tints: leaves %s, grass %s, thinning %s, at %.2f of the year's 12", look.leaves(),
-                    look.grass(), look.thinning(), look.position()));
+                    "Seasonal tints: leaves %s, grass %s, thinning %s, at %.2f of the year's 12; %d sections seasonal",
+                    look.leaves(), look.grass(), look.thinning(), look.position(), SeasonalSections.size()));
     }
 }

@@ -122,6 +122,16 @@ public final class SeasonalTints {
                     || this.falling != other.falling || !this.place.equals(other.place) || this.level != other.level
                     || this.seasonal != other.seasonal;
         }
+
+        /**
+         * Whether both draw the same parts of chunks (colors, thinning, the world), differing at most in the place in
+         * the year (or the falling leaves, which chunks don't draw): what {@link SeasonalSections} recorded under one
+         * holds for the other
+         */
+        public boolean drawsAlike(Look other) {
+            return this.any() && other.any() && this.leaves == other.leaves && this.grass == other.grass
+                    && this.thinning == other.thinning && this.level == other.level && this.seasonal == other.seasonal;
+        }
     }
 
     /**
@@ -254,10 +264,13 @@ public final class SeasonalTints {
     private static int seasonal(Look current, int resolver, IBlockState state, IBlockAccess world, BlockPos pos, int color) {
         final boolean leaves;
         if (resolver == GRASS) {
+            // Recorded whether or not its part of the look is on now: the record holds for any place in the year
+            SeasonalSections.touched(pos.getX(), pos.getY(), pos.getZ());
             if (!current.grass())
                 return color & 0xFFFFFF;
             leaves = false;
         } else if (resolver == FOLIAGE || (resolver == 0 && profile(state).leaves)) {
+            SeasonalSections.touched(pos.getX(), pos.getY(), pos.getZ());
             if (!current.leaves())
                 return color & 0xFFFFFF;
             leaves = true;

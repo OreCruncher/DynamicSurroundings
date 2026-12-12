@@ -1132,6 +1132,13 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   at 4.4 ms of CPU instead of 2.5 for some 20 seconds after a change. Sections within 36 blocks of the eye are marked
   two a tick: `setupTerrain` builds those it finds dirty near the eye on the client thread at once, and the first
   rings' together held a frame 50-60 ms. The diagnostics overlay has its line.
+  When only the place in the year changes (`Look.drawsAlike`: a new day, a held sub-season), only the sections in
+  `effects/seasons/SeasonalSections` are marked: those that drew something the season changes as they were built
+  (a seasonal color in `SeasonalTints.seasonal`, a leaf block that can thin, or corners a thinning leaf shades, in
+  `ThinnedLeaves`), recorded from whatever builds chunks (the game's builders, Nothirium's workers). Anything else (a
+  setting, the look turning on, a reload, a new world, a change while a full rebuild is unfinished) marks every
+  section holding blocks, as the record only grows while the look is on. Each rebuild logs how many it marked of how
+  many hold blocks (`[Seasons] ... sections holding blocks built again`).
 - Leaf thinning (`seasonOptions.seasonalLeafThinning`, on; any seasons, through `yearPlace()`; Fancy graphics only),
   26.3's (`LeafThinning`, tested; `ThinnedLeaves`): `MixinTextureMap` registers three thinned copies of each leaf
   texture (`leaves` in its path) at `loadTextureAtlas`, Forge custom sprites made from the original's pixels (25, 45,
@@ -1141,7 +1148,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   (vanilla's and Forge's light pipeline both draw it), only in the cutout layers, for a per-thread wrapper whose quads
   use the copy of the block's stage, worked out once a block; past 40% bare, blocks inside the crown lose their leaf
   quads. `MixinBlock` lifts a thinning leaf's ambient occlusion shade (`getAmbientOcclusionLightValue`, no position
-  there: the block being built's patch stands for its neighbor's). Leaves by material, evergreen by tag. Bench seen in
+  there: the block being built's patch stands for its neighbor's). The block being built is noted in every layer, not
+  only the cutout ones the model is swapped in, or a solid trunk inside a bare crown kept its full shade. Leaves by material, evergreen by tag. Bench seen in
   a forest, birch forest and roofed forest from late autumn to late winter.
 - Falling leaves (`seasonOptions.seasonalFallingLeaves`, on): 1.12.2's leaves drop none, so a block effect does
   (`leaffall` on `minecraft:leaves`, `leaves2`, `ore:treeLeaves` in `blocks.json`; `client/fx/LeafFallEffect`): a

@@ -243,25 +243,32 @@ public final class ThinnedLeaves {
 
     /**
      * From MixinBlockRendererDispatcher, the model a block of a chunk being built is drawn with: a leaf block's
-     * thinned, as its season draws it
+     * thinned, as its season draws it. Every block built in any layer is noted as the one being built, for
+     * {@link #shade}
      */
     public static IBakedModel model(IBlockAccess blocks, IBakedModel model, IBlockState state, BlockPos pos) {
         var look = SeasonalTints.look();
         if (!look.thinning())
             return model;
         var layer = MinecraftForgeClient.getRenderLayer();
-        // Not outside a chunk build, and not in the solid layer (Fast leaves)
-        if (layer != BlockRenderLayer.CUTOUT && layer != BlockRenderLayer.CUTOUT_MIPPED)
+        // Not outside a chunk build
+        if (layer == null)
             return model;
+        // Every block built is noted, whatever its layer, for the shade of the leaves beside it: a solid trunk inside
+        // a bare crown is lit as the crown thins
         var meshing = MESHING.get();
         meshing.active = true;
         meshing.blocks = blocks;
         meshing.x = pos.getX();
         meshing.y = pos.getY();
         meshing.z = pos.getZ();
-        if (sprites.isEmpty())
+        // Only leaves in a cutout layer thin (Fast leaves are solid: there is nothing under a hole)
+        if (layer != BlockRenderLayer.CUTOUT && layer != BlockRenderLayer.CUTOUT_MIPPED || sprites.isEmpty())
             return model;
         var clean = state instanceof IExtendedBlockState ? ((IExtendedBlockState) state).getClean() : state;
+        // Any leaf block that can thin, bare or not now: the record holds for any place in the year
+        if (SeasonalTints.isTurningLeaves(clean))
+            SeasonalSections.touched(meshing.x, meshing.y, meshing.z);
         int stage = SeasonalTints.thinningStage(look, blocks, clean, meshing.x, meshing.y, meshing.z, meshing.scratch);
         if (stage == 0)
             return model;
@@ -295,6 +302,9 @@ public final class ThinnedLeaves {
         var meshing = MESHING.get();
         if (!meshing.active || meshing.blocks == null)
             return shade;
+        // The block being built is shaded by leaves that can thin, perhaps from the next section
+        if (SeasonalTints.isTurningLeaves(state))
+            SeasonalSections.touched(meshing.x, meshing.y, meshing.z);
         return SeasonalTints.shadeBrightness(state, meshing.blocks, meshing.scratch.setPos(meshing.x, meshing.y, meshing.z), shade);
     }
 
