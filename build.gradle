@@ -157,6 +157,8 @@ def copyOrelibToObfMods = tasks.register('copyOrelibToObfMods', Copy) {
     into file('run/obfuscated/mods')
 }
 tasks.matching { it.name == 'runObfClient' }.configureEach { dependsOn copyOrelibToObfMods }
+// The jars copied in above aren't its outputs, so an up-to-date sync left an earlier run's -PobfMods jars in the folder
+tasks.matching { it.name == 'prepareObfModsFolder' }.configureEach { outputs.upToDateWhen { false } }
 
 dependencies {
     // Mixin: compiled against SpongePowered's own Mixin, whose annotation processor writes the refmap (Fabric's build
