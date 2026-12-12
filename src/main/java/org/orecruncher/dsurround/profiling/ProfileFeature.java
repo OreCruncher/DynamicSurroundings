@@ -103,7 +103,9 @@ final class ProfileFeature {
     static List<ProfileFeature> capture() {
         final Configuration config = ModBase.config();
         return of(ModOptions.class,
-                conflict -> conflict.blockingMods().stream().map(ModEnvironment::name).collect(Collectors.toList()),
+                // A feature using its own setting isn't off for the mod (the setting says whether it is on)
+                conflict -> conflict.isBlocked() ? conflict.blockingMods().stream().map(ModEnvironment::name).collect(Collectors.toList())
+                        : java.util.Collections.emptyList(),
                 feature -> ShaderPacks.inUse() && feature.isSwitchedOn(),
                 config != null && config.hasCategory(ModOptions.CATEGORY_PROFILES) ? config.getCategory(ModOptions.CATEGORY_PROFILES) : null);
     }

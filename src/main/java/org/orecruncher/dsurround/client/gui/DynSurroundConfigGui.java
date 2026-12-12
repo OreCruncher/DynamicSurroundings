@@ -70,6 +70,10 @@ public class DynSurroundConfigGui extends GuiConfigBase {
 		// The categories as sections that fold open, as the 26.x line's screen has (TreeConfigEntries): its groups
 		// in its order, this line's own (speech bubbles, profiles, commands) before diagnostics
 		addConfigCategory(ModOptions.CATEGORY_GENERAL);
+		// A page of Yes/No for the features turned off automatically for an installed mod, as the 26.x line's
+		// Compatibility group has (its list option is hidden)
+		this.configElements.add(new DummyCategoryElement("Compatibility", "dsurround.cfg.compatibility",
+				Collections.emptyList(), CompatibilityEntry.class));
 		addConfigCategory(ModOptions.CATEGORY_SOUND_SYSTEM);
 		addConfigCategory(ModOptions.CATEGORY_SOUND);
 		addConfigCategory(ModOptions.CATEGORY_SCARY_CONTENT);

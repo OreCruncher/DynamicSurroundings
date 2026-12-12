@@ -26,10 +26,13 @@ package org.orecruncher.dsurround.client.gui;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import javax.annotation.Nonnull;
 
 import org.apache.commons.lang3.StringUtils;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
+import org.orecruncher.dsurround.lib.compat.ModEnvironment;
 import org.orecruncher.dsurround.lib.gui.ColorPalette;
 
 import net.minecraft.client.gui.FontRenderer;
@@ -54,6 +57,9 @@ public final class ConfigTooltip {
 
 	// The 26.x line's ColorPalette: SEASHELL, TAN, CORN_FLOWER_BLUE, RED
 	static final int DESCRIPTION_COLOR = ColorPalette.SEASHELL;
+	// The names, as the config screen colors them (TreeConfigEntries)
+	static final int GROUP_COLOR = ColorPalette.GOLDENROD;
+	static final int OPTION_COLOR = ColorPalette.WHEAT;
 	static final int DEFAULT_COLOR = ColorPalette.TAN;
 	static final int RANGE_COLOR = ColorPalette.CORN_FLOWER_BLUE;
 	static final int RESTART_COLOR = ColorPalette.RED;
@@ -83,6 +89,7 @@ public final class ConfigTooltip {
 	@Nonnull
 	static List<Line> ofGroup(@Nonnull final IConfigElement element) {
 		final List<Line> lines = new ArrayList<>();
+		lines.add(new Line(nameOf(element), GROUP_COLOR));
 		description(element, lines);
 		return lines;
 	}
@@ -94,9 +101,12 @@ public final class ConfigTooltip {
 	@Nonnull
 	static List<Line> ofOption(@Nonnull final IConfigElement element) {
 		final List<Line> lines = new ArrayList<>();
+		lines.add(new Line(nameOf(element), OPTION_COLOR));
 		description(element, lines);
-		if (!lines.isEmpty())
-			lines.add(new Line(" ", DESCRIPTION_COLOR));
+		// A toggle standing for part of a list (NoDefault) has no default of its own to show, as the 26.x line's
+		if (element instanceof NoDefault)
+			return lines;
+		lines.add(new Line(" ", DESCRIPTION_COLOR));
 		lines.add(new Line(I18n.format(KEY + "defaultValue", defaultText(element)), DEFAULT_COLOR));
 
 		final String range = rangeText(element);
@@ -110,7 +120,52 @@ public final class ConfigTooltip {
 			lines.add(new Line(" ", DESCRIPTION_COLOR));
 			lines.add(new Line(I18n.format(KEY + "worldRestartRequired"), RESTART_COLOR));
 		}
+
+		// A setting another mod turns off says why, or that it is used anyway
+		for (final FeatureConflict conflict : FeatureConflict.forSetting(element.getLanguageKey())) {
+			lines.add(new Line(" ", DESCRIPTION_COLOR));
+			final String mods = modsOf(conflict);
+			if (!conflict.isBlocked())
+				lines.add(new Line(I18n.format("dsurround.cfg.tooltip.conflict.overridden", mods), DESCRIPTION_COLOR));
+			else if (conflict.overriding() == FeatureConflict.Overriding.NEVER)
+				lines.add(new Line(I18n.format("dsurround.cfg.tooltip.conflict.never", mods), RESTART_COLOR));
+			else
+				lines.add(new Line(I18n.format("dsurround.cfg.tooltip.conflict", mods), RESTART_COLOR));
+		}
 		return lines;
+	}
+
+	/**
+	 * What follows an option's name while another mod turns it off: {@code [Off: livinghorizons]} in red, else nothing
+	 */
+	@Nonnull
+	static String conflictMarker(@Nonnull final IConfigElement element) {
+		final StringBuilder marker = new StringBuilder();
+		for (final FeatureConflict conflict : FeatureConflict.forSetting(element.getLanguageKey()))
+			if (conflict.isBlocked())
+				marker.append(' ').append(TextFormatting.RED)
+						.append(I18n.format("dsurround.cfg.conflict.marker", modsOf(conflict)));
+		return marker.toString();
+	}
+
+	@Nonnull
+	private static String modsOf(@Nonnull final FeatureConflict conflict) {
+		return conflict.blockingMods().stream().map(ModEnvironment::getModId).collect(Collectors.joining(", "));
+	}
+
+	/**
+	 * Marks an option whose tooltip leaves out its default and range: a toggle standing for a name in a list
+	 */
+	public interface NoDefault {
+	}
+
+	/**
+	 * An option's or group's name, as Forge's ListEntryBase names it: its language key's text, else its name
+	 */
+	@Nonnull
+	static String nameOf(@Nonnull final IConfigElement element) {
+		final String text = I18n.format(element.getLanguageKey());
+		return text.equals(element.getLanguageKey()) ? element.getName() : text;
 	}
 
 	// The language key's ".tooltip", else the comment, as Forge picks it

@@ -1326,6 +1326,17 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   (`dsurround.conflict.<name>`, `dsurround.shader_pack.<name>`; `CommandDSConflictsTests` checks); the fail-safes'
   lines are the log's English. The optional hooks another mod's change to the game's code left unapplied come under
   the other mods' heading (below).
+- A feature can use its own setting with its mod installed (26.x's 9b47be85, 2026-12-12; tested): its id
+  (`beach_waves`) in `compatibility.useOursAnyway`, a hidden `String[]` option (`FeatureConflict.isBlocked()` reads it
+  each time). The config screen's Compatibility entry (`client/gui/CompatibilityEntry`) opens a page of Yes/No for each
+  conflict whose mod is installed and writes the list on Done; `/dsconflicts` lines carry a button putting
+  `/dsconflicts override <id> true|false` in the chat box (`ConflictOverrides` writes and saves). Presets set the whole
+  list (`ConfigPreset` keeps it joined with commas). `Overriding.NEVER` (weather renderer, server rain, music manager,
+  simulated seasons) ignores the list; the option's comment names them (a test checks). No RESTART here: every
+  conflict is asked each time.
+- `FeatureConflict.settings()` lists the `ModOptions` paths a conflict turns off (26.x's 6fe0a435); a config row is
+  matched by its language key (`languageKeyOf`), and `ConfigTooltip` puts a red `[Off: <mod>]` after its label and a
+  line in its tooltip (a test checks each path is a boolean with a key).
 
 ## Optional hooks
 - From the 26.x line's (`mixinutils/OptionalHook`, 2026-12-11; tested): the injections marked `require = 0` (seasonal

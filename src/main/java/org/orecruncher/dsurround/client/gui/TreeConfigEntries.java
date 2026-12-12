@@ -35,12 +35,10 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
-import org.orecruncher.dsurround.lib.gui.ColorPalette;
 import org.orecruncher.dsurround.lib.gui.TooltipDelay;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
-import net.minecraft.client.resources.I18n;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.util.text.TextFormatting;
@@ -70,9 +68,10 @@ public class TreeConfigEntries extends GuiConfigEntries {
 	private static final int CONTROL_WIDTH = 160;
 	private static final int MIN_CONTROL_WIDTH = 90;
 
-	// The 26.x line's config screen colors (its ColorPalette's GOLDENROD for groups, WHEAT for options)
-	private static final int GROUP_COLOR = ColorPalette.GOLDENROD;
-	private static final int OPTION_COLOR = ColorPalette.WHEAT;
+	// The 26.x line's config screen colors (its ColorPalette's GOLDENROD for groups, WHEAT for options), as the
+	// tooltips name them too
+	private static final int GROUP_COLOR = ConfigTooltip.GROUP_COLOR;
+	private static final int OPTION_COLOR = ConfigTooltip.OPTION_COLOR;
 	private static final int INVALID_COLOR = 0xFF5555;
 
 	// Forge draws an option's label itself, gray with a color code; the list draws it instead, in the option color
@@ -125,7 +124,8 @@ public class TreeConfigEntries extends GuiConfigEntries {
 						if (DRAW_LABEL.getBoolean(entry)) {
 							DRAW_LABEL.setBoolean(entry, false);
 							TOOL_TIP.set(entry, null);
-							this.labels.put(entry, labelOf(entry.getConfigElement()));
+							this.labels.put(entry, ConfigTooltip.nameOf(entry.getConfigElement())
+									+ ConfigTooltip.conflictMarker(entry.getConfigElement()));
 							this.tooltips.put(entry, ConfigTooltip.ofOption(entry.getConfigElement()));
 						}
 					} catch (final IllegalAccessException ignored) {
@@ -144,13 +144,6 @@ public class TreeConfigEntries extends GuiConfigEntries {
 			ModBase.log().warn("Config screen: Forge's option labels can't be colored (%s)", e.toString());
 			return null;
 		}
-	}
-
-	// As ListEntryBase names an option: its language key's text, else its name
-	@Nonnull
-	private static String labelOf(@Nonnull final IConfigElement element) {
-		final String text = I18n.format(element.getLanguageKey());
-		return text.equals(element.getLanguageKey()) ? element.getName() : text;
 	}
 
 	@Override

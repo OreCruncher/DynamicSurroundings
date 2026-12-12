@@ -9,11 +9,13 @@ package org.orecruncher.dsurround.commands;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import org.orecruncher.dsurround.client.gui.ConflictOverrides;
 import org.orecruncher.dsurround.lib.FailSafes;
 import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
@@ -27,7 +29,11 @@ import net.minecraft.command.WrongUsageException;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentString;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraft.util.text.TextFormatting;
+import net.minecraft.util.text.event.ClickEvent;
+import net.minecraft.util.text.event.HoverEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -42,6 +48,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public final class CommandDSConflicts extends ClientCommandBase {
 
 	private static final String COMMAND = "dsconflicts";
+	private static final String OVERRIDE = "override";
 
 	@Override
 	@Nonnull
@@ -52,18 +59,22 @@ public final class CommandDSConflicts extends ClientCommandBase {
 	@Override
 	@Nonnull
 	public String getUsage(@Nonnull final ICommandSender sender) {
-		return "/" + COMMAND;
+		return "/" + COMMAND + " [" + OVERRIDE + " <feature> <true|false>]";
 	}
 
 	@Override
 	public void execute(@Nullable final MinecraftServer server, @Nonnull final ICommandSender sender,
 			@Nonnull final String[] args) throws CommandException {
+		if (args.length == 3 && OVERRIDE.equalsIgnoreCase(args[0])) {
+			sender.sendMessage(override(args[1].toLowerCase(Locale.ROOT), parseBoolean(args[2])));
+			return;
+		}
 		if (args.length != 0)
 			throw new WrongUsageException(getUsage(sender));
 		final List<Conflict> conflicts = new ArrayList<>();
 		for (final FeatureConflict conflict : FeatureConflict.values())
-			if (conflict.isBlocked())
-				conflicts.add(new Conflict(conflict.translationKey(), conflict.blockingMods().stream()
+			if (!conflict.blockingMods().isEmpty())
+				conflicts.add(new Conflict(conflict, conflict.blockingMods().stream()
 						.map(ModEnvironment::getModId).collect(Collectors.joining(", "))));
 		final List<String> shaderPackKeeps = ShaderPacks.inUse() ? ShaderPackFeature.switchedOn().stream()
 				.map(ShaderPackFeature::translationKey).collect(Collectors.toList()) : null;
@@ -75,16 +86,91 @@ public final class CommandDSConflicts extends ClientCommandBase {
 	}
 
 	/**
-	 * A feature standing aside, by its text key, and the mods it stands aside for
+	 * Has a feature use its own setting though a mod doing the same is installed, or turn off automatically again,
+	 * and saves the configuration
+	 */
+	@Nonnull
+	static ITextComponent override(@Nonnull final String id, final boolean on) {
+		final FeatureConflict conflict = FeatureConflict.byId(id);
+		if (conflict == null || conflict.overriding() == FeatureConflict.Overriding.NEVER)
+			return new TextComponentTranslation("dsurround.command.dsconflicts.override.unknown", id);
+		ConflictOverrides.set(id, on);
+		return new TextComponentTranslation(on ? "dsurround.command.dsconflicts.override.on"
+				: "dsurround.command.dsconflicts.override.off", new TextComponentTranslation(conflict.translationKey()));
+	}
+
+	/**
+	 * The ids of the features that can use their own setting, for tab completion
+	 */
+	@Nonnull
+	static List<String> overridable() {
+		final List<String> ids = new ArrayList<>();
+		for (final FeatureConflict conflict : FeatureConflict.values())
+			if (conflict.overriding() != FeatureConflict.Overriding.NEVER)
+				ids.add(conflict.id());
+		return ids;
+	}
+
+	@Override
+	@Nonnull
+	public List<String> getTabCompletions(@Nonnull final MinecraftServer server, @Nonnull final ICommandSender sender,
+			@Nonnull final String[] args, @Nullable final BlockPos targetPos) {
+		if (args.length == 1)
+			return getListOfStringsMatchingLastWord(args, OVERRIDE);
+		if (args.length == 2 && OVERRIDE.equalsIgnoreCase(args[0]))
+			return getListOfStringsMatchingLastWord(args, overridable());
+		if (args.length == 3 && OVERRIDE.equalsIgnoreCase(args[0]))
+			return getListOfStringsMatchingLastWord(args, "true", "false");
+		return Collections.emptyList();
+	}
+
+	/**
+	 * A feature standing aside, or using its own setting as the player chose, and the mods it is for
 	 */
 	static final class Conflict {
 		final String key;
 		final String mods;
+		// Its id, or null where it can't use its own setting (the button left out)
+		@Nullable
+		final String id;
+		final boolean overridden;
 
-		Conflict(@Nonnull final String key, @Nonnull final String mods) {
+		Conflict(@Nonnull final String key, @Nonnull final String mods, @Nullable final String id, final boolean overridden) {
 			this.key = key;
 			this.mods = mods;
+			this.id = id;
+			this.overridden = overridden;
 		}
+
+		Conflict(@Nonnull final String key, @Nonnull final String mods) {
+			this(key, mods, null, false);
+		}
+
+		Conflict(@Nonnull final FeatureConflict conflict, @Nonnull final String mods) {
+			this(conflict.translationKey(), mods,
+					conflict.overriding() == FeatureConflict.Overriding.NEVER ? null : conflict.id(),
+					conflict.isOverridden());
+		}
+	}
+
+	/**
+	 * A conflict's line: off, or using its own setting, with a button putting the command that changes that in the
+	 * chat box (as the 26.x line's; a click running it would ask nothing)
+	 */
+	@Nonnull
+	static ITextComponent entry(@Nonnull final Conflict conflict) {
+		final ITextComponent line = new TextComponentTranslation(conflict.overridden
+				? "dsurround.command.dsconflicts.overridden" : "dsurround.command.dsconflicts.entry",
+				new TextComponentTranslation(conflict.key), conflict.mods);
+		if (conflict.id == null)
+			return line;
+		final String command = "/" + COMMAND + " " + OVERRIDE + " " + conflict.id + " " + !conflict.overridden;
+		final ITextComponent button = new TextComponentTranslation(conflict.overridden
+				? "dsurround.command.dsconflicts.stand_aside" : "dsurround.command.dsconflicts.use_ours");
+		button.getStyle().setColor(TextFormatting.AQUA)
+				.setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, command))
+				.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponentString(command)));
+		return line.appendText(" ").appendSibling(button);
 	}
 
 	/**
@@ -102,8 +188,7 @@ public final class CommandDSConflicts extends ClientCommandBase {
 		if (!conflicts.isEmpty() || !missingHooks.isEmpty()) {
 			messages.add(new TextComponentTranslation("dsurround.command.dsconflicts.header"));
 			for (final Conflict conflict : conflicts)
-				messages.add(new TextComponentTranslation("dsurround.command.dsconflicts.entry",
-						new TextComponentTranslation(conflict.key), conflict.mods));
+				messages.add(entry(conflict));
 			for (final String key : missingHooks)
 				messages.add(new TextComponentTranslation("dsurround.command.dsconflicts.hook",
 						new TextComponentTranslation(key)));

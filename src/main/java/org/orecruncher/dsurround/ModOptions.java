@@ -86,6 +86,8 @@ public final class ModOptions {
 	public static final String CATEGORY_DIAGNOSTICS = "diagnostics";
 	public static final String CATEGORY_COMMANDS = "commands";
 	public static final String CATEGORY_PROFILES = "profiles";
+	public static final String CATEGORY_COMPATIBILITY = "compatibility";
+	public static final String CONFIG_USE_OURS_ANYWAY = "Use Ours Anyway";
 	public static final String CONFIG_SOUND_SETTINGS = "Sound Settings";
 
 	// The options keep the language keys they had before they were grouped as the 26.x line's are, so that
@@ -95,6 +97,7 @@ public final class ModOptions {
 	private static final String LANG_RAIN = PREFIX + ".rain";
 	private static final String LANG_FOG = PREFIX + ".fog";
 	private static final String LANG_GENERAL = PREFIX + ".general";
+	private static final String LANG_COMPATIBILITY = PREFIX + ".compatibility";
 	private static final String LANG_AURORA = PREFIX + ".aurora";
 	private static final String LANG_BIOMES = PREFIX + ".biomes";
 	private static final String LANG_EFFECTS = PREFIX + ".effects";
@@ -1261,6 +1264,21 @@ public final class ModOptions {
 		@Comment("Enable/disable display of food/water badges over Animania mobs")
 		@RestartRequired(server = true)
 		public static boolean enableAnimaniaBadges = true;
+	}
+
+	// Shown on the config screen as a toggle for each conflict whose mod is installed (CompatibilityEntry), not as
+	// a list to edit
+	@Category(CATEGORY_COMPATIBILITY)
+	@LangKey(LANG_COMPATIBILITY)
+	@Comment("Options that only apply when certain other mods are present")
+	public static class compatibility {
+
+		@Option(CONFIG_USE_OURS_ANYWAY)
+		@Hidden
+		@DefaultValue("")
+		@LangKey(LANG_COMPATIBILITY + ".UseOursAnyway")
+		@Comment("Features that don't turn off automatically for a mod doing the same, by the names /dsconflicts gives (beach_waves, rain_ripples...): their own settings decide. weather_renderer, server_rain, music_manager and simulated_seasons always turn off.")
+		public static String[] useOursAnyway = {};
 	}
 
 	@Category(CATEGORY_DIAGNOSTICS)

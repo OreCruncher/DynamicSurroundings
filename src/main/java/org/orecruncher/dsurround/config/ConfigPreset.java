@@ -8,6 +8,7 @@
 package org.orecruncher.dsurround.config;
 
 import com.google.common.collect.ImmutableList;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
@@ -312,7 +313,10 @@ public final class ConfigPreset {
                 continue;
             }
             final String limited = clamp(target.property, value);
-            target.property.set(limited);
+            if (target.property.isList())
+                target.property.set(names(limited));
+            else
+                target.property.set(limited);
             if (!limited.equals(value))
                 problems.add(path + ": " + entry.getValue() + " is outside its range");
         }
@@ -331,6 +335,13 @@ public final class ConfigPreset {
             if (target == null)
                 continue;
             final Property property = target.property;
+            if (property.isList()) {
+                final JsonArray array = new JsonArray();
+                for (final String name : property.getStringList())
+                    array.add(name);
+                now.put(path, array);
+                continue;
+            }
             switch (property.getType()) {
             case BOOLEAN:
                 now.put(path, new JsonPrimitive(property.getBoolean()));
@@ -379,7 +390,8 @@ public final class ConfigPreset {
             final String value = target == null ? null : convert(target.property, entry.getValue());
             if (value == null)
                 continue;
-            final String from = target.property.getString();
+            final String from = target.property.isList() ? joined(target.property.getStringList())
+                    : target.property.getString();
             final String to = clamp(target.property, value);
             if (!same(target.property, from, to))
                 changes.add(new Change(entry.getKey(), target, from, to));
@@ -412,7 +424,9 @@ public final class ConfigPreset {
      */
     @Nullable
     static String convert(@Nonnull Property property, @Nonnull JsonElement value) {
-        if (property.isList() || !value.isJsonPrimitive())
+        if (property.isList())
+            return list(value);
+        if (!value.isJsonPrimitive())
             return null;
         final JsonPrimitive primitive = value.getAsJsonPrimitive();
         switch (property.getType()) {
@@ -442,6 +456,37 @@ public final class ConfigPreset {
         default:
             return null;
         }
+    }
+
+    /**
+     * A list of names (the 26.x line's StringListValue: {@code compatibility.useOursAnyway}), the whole list, as text
+     * kept for {@link #apply}: the names tidied (trimmed, in lower case, blanks and repeats dropped) and joined with
+     * commas, which no name has. Null if it isn't an array of text.
+     */
+    @Nullable
+    private static String list(@Nonnull JsonElement value) {
+        if (!value.isJsonArray())
+            return null;
+        final List<String> names = new ArrayList<>();
+        for (final JsonElement element : value.getAsJsonArray()) {
+            if (!element.isJsonPrimitive() || !element.getAsJsonPrimitive().isString())
+                return null;
+            final String name = element.getAsString().trim().toLowerCase(Locale.ROOT);
+            if (!name.isEmpty() && !name.contains(",") && !names.contains(name))
+                names.add(name);
+        }
+        return String.join(",", names);
+    }
+
+    // A list's names as list() keeps them, and back
+    @Nonnull
+    private static String joined(@Nonnull String[] names) {
+        return String.join(",", names);
+    }
+
+    @Nonnull
+    private static String[] names(@Nonnull String joined) {
+        return joined.isEmpty() ? new String[0] : joined.split(",");
     }
 
     /**

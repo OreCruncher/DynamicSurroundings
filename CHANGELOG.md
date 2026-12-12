@@ -18,6 +18,8 @@
 * Beach waves, as in the 26.x line (new option: Beach Waves, on): foam lapping up the shores of oceans and large lakes, closer together, further up the beach and thicker as a storm builds
 * Boat wakes, as in the 26.x line (with the Bobbing Rings option): rings from boats, rocking or under way, and foam from the stern of a fast one. With Wakes Reforged installed, the wake rings and foam stand aside for its wakes
 * With Living Horizons installed, beach waves, rain's ripples on water, rings from players, mobs and boats, boats' wakes and foam, waterfall mist, the weather's fog and auroras stand aside for its own; `/dsconflicts` lists what stands aside for which mod
+* A feature turned off automatically for another mod can use its own setting instead, for when that mod's own is turned off: Compatibility in the config screen, or the [Use its own setting] button in `/dsconflicts`. Modpacks can set it in a preset
+* The config screen marks a setting another mod has turned off, [Off: <mod>] after its name, and its tooltip says why; tooltips start with the setting's name
 * Waterfall rings, as in the 26.x line (new option: Waterfall Rings, on): rings spreading on still water where waterfalls land
 * Waterfall mist, as in the 26.x line (new option: Waterfall Mist, on): puffs that churn in the air where waterfalls land, fading softly into the rock
 * Water froth, as in the 26.x line (new option: Water Froth, on): foam on the water, carried along by the current, where waterfalls land and on every step where flowing water drops a block, the nearest steps with a gentle burble

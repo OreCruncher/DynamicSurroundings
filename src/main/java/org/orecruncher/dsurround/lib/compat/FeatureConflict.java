@@ -32,8 +32,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.ModOptions;
 
 /**
  * The mod's features that stand aside for other mods: each is off while any of its mods is installed. Kept in one
@@ -45,11 +47,11 @@ public enum FeatureConflict {
 	/**
 	 * Weather2 has weather of its own, and ours drawn over it cut its rain sounds and hid its overcast (#322, #574)
 	 */
-	WEATHER_RENDERER("The weather renderer (rain and snow, splashes, rain sounds)", ModEnvironment.Weather2),
+	WEATHER_RENDERER("The weather renderer (rain and snow, splashes, rain sounds)", Overriding.NEVER, ModEnvironment.Weather2),
 	/**
 	 * With Weather2 the server leaves the rain to vanilla's, which Weather2 works from
 	 */
-	SERVER_RAIN("The server's rain intensity", ModEnvironment.Weather2),
+	SERVER_RAIN("The server's rain intensity", Overriding.NEVER, ModEnvironment.Weather2),
 	/**
 	 * Weather2 draws clouds of its own, as the 26.x line stands its clouds aside for Distant Horizons'
 	 */
@@ -57,12 +59,12 @@ public enum FeatureConflict {
 	/**
 	 * ActualMusic plays the music itself: the mod's music manager in place of the game's would play over it
 	 */
-	MUSIC_MANAGER("The music manager", ModEnvironment.ActualMusic),
+	MUSIC_MANAGER("The music manager", Overriding.NEVER, ModEnvironment.ActualMusic),
 	/**
 	 * Serene Seasons has seasons of its own, as the 26.x line's simulated seasons stand aside for Serene and Ecliptic
 	 * Seasons
 	 */
-	SIMULATED_SEASONS("Simulated seasons", ModEnvironment.SereneSeasons),
+	SIMULATED_SEASONS("Simulated seasons", Overriding.NEVER, ModEnvironment.SereneSeasons),
 	/**
 	 * Dynamic Lights' on-fire module already lights the world around burning entities, as the 26.x line stands aside
 	 * for LambDynamicLights
@@ -98,12 +100,126 @@ public enum FeatureConflict {
 	 */
 	AURORA("Auroras", ModEnvironment.LivingHorizons);
 
+	/**
+	 * Whether a player can have a feature use its own setting with its mod installed (the 26.x line's, without its
+	 * RESTART: every conflict here is asked each time)
+	 */
+	public enum Overriding {
+		/**
+		 * Yes, followed at once
+		 */
+		LIVE,
+		/**
+		 * No: both at once would break something (two weather renderers, two music managers, two calendars, the
+		 * server's rain)
+		 */
+		NEVER
+	}
+
 	private final String feature;
+	private final Overriding overriding;
 	private final List<ModEnvironment> mods;
 
 	FeatureConflict(@Nonnull final String feature, @Nonnull final ModEnvironment... mods) {
+		this(feature, Overriding.LIVE, mods);
+	}
+
+	FeatureConflict(@Nonnull final String feature, @Nonnull final Overriding overriding,
+			@Nonnull final ModEnvironment... mods) {
 		this.feature = feature;
+		this.overriding = overriding;
 		this.mods = Arrays.asList(mods);
+	}
+
+	/**
+	 * Its name in {@code compatibility.useOursAnyway}, and the end of its text key: {@code beach_waves}
+	 */
+	@Nonnull
+	public String id() {
+		return name().toLowerCase(java.util.Locale.ROOT);
+	}
+
+	@Nonnull
+	public Overriding overriding() {
+		return this.overriding;
+	}
+
+	/**
+	 * The options it turns off, by their paths in {@link ModOptions} ({@code waterfallOptions.enableMist}): the config
+	 * screen marks them while it does. None for a feature with no switch of its own.
+	 */
+	@Nonnull
+	public List<String> settings() {
+		switch (this) {
+			case DYNAMIC_CLOUDS:
+				return Arrays.asList("weatherOptions.sky.enableDynamicClouds");
+			case MUSIC_MANAGER:
+				return Arrays.asList("musicManagerOptions.replaceMusicManager");
+			case SIMULATED_SEASONS:
+				return Arrays.asList("seasonOptions.simulated.enableSimulatedSeasons");
+			case BEACH_WAVES:
+				return Arrays.asList("blockEffects.enableBeachWaves");
+			case WEATHER_FOG:
+				return Arrays.asList("fogOptions.enableWeatherFog");
+			case ENTITY_WATER_RINGS:
+				return Arrays.asList("entityEffects.enableSplashRings", "entityEffects.enableBobbingRings");
+			case WATERFALL_MIST:
+				return Arrays.asList("waterfallOptions.enableMist");
+			case AURORA:
+				return Arrays.asList("auroraOptions.enableAuroras");
+			default:
+				return java.util.Collections.emptyList();
+		}
+	}
+
+	/**
+	 * The language key of an option {@link #settings()} names, which the config screen's rows carry
+	 */
+	@Nonnull
+	public static String languageKeyOf(@Nonnull final String path) {
+		final String[] parts = path.split("\\.");
+		Class<?> type = ModOptions.class;
+		try {
+			for (int i = 0; i < parts.length - 1; i++) {
+				Class<?> next = null;
+				for (final Class<?> nested : type.getDeclaredClasses())
+					if (nested.getSimpleName().equals(parts[i]))
+						next = nested;
+				if (next == null)
+					throw new IllegalArgumentException("No option group " + parts[i] + " in " + path);
+				type = next;
+			}
+			final org.orecruncher.lib.ConfigProcessor.LangKey key = type.getField(parts[parts.length - 1])
+					.getAnnotation(org.orecruncher.lib.ConfigProcessor.LangKey.class);
+			if (key == null)
+				throw new IllegalArgumentException("No language key on " + path);
+			return key.value();
+		} catch (final NoSuchFieldException e) {
+			throw new IllegalArgumentException("No option " + path, e);
+		}
+	}
+
+	/**
+	 * The conflicts naming the option with this language key (see {@link #settings()}) whose mod is installed: those
+	 * turning it off, or that the player has had use its own setting
+	 */
+	@Nonnull
+	public static List<FeatureConflict> forSetting(@Nonnull final String languageKey) {
+		return Arrays.stream(values())
+				.filter(c -> !c.blockingMods().isEmpty())
+				.filter(c -> c.settings().stream().anyMatch(p -> languageKeyOf(p).equals(languageKey)))
+				.collect(Collectors.toList());
+	}
+
+	/**
+	 * The conflict with this id, or null
+	 */
+	@Nullable
+	public static FeatureConflict byId(@Nonnull final String id) {
+		for (final FeatureConflict conflict : values())
+			if (conflict.id().equals(id))
+				return conflict;
+		return null;
 	}
 
 	/**
@@ -115,27 +231,48 @@ public enum FeatureConflict {
 	}
 
 	/**
-	 * The mods it stands aside for
-	 */
-	/**
 	 * Its name in the language files ({@code dsurround.conflict.<name>}), for /dsconflicts
 	 */
 	@Nonnull
 	public String translationKey() {
-		return "dsurround.conflict." + name().toLowerCase(java.util.Locale.ROOT);
+		return "dsurround.conflict." + id();
 	}
 
+	/**
+	 * The mods it stands aside for
+	 */
 	@Nonnull
 	public List<ModEnvironment> mods() {
 		return this.mods;
 	}
 
 	/**
-	 * Whether one of its mods is installed, so it is off ({@link ModEnvironment#initialize()} first)
+	 * Whether it is off: one of its mods is installed ({@link ModEnvironment#initialize()} first), and the player
+	 * hasn't had it use its own setting
 	 */
 	public boolean isBlocked() {
+		// The mods first: without them (nearly always) the list isn't looked at
 		for (final ModEnvironment mod : this.mods)
 			if (mod.isLoaded())
+				return !isOverridden();
+		return false;
+	}
+
+	/**
+	 * Whether the player has had it use its own setting though one of its mods may be installed
+	 */
+	public boolean isOverridden() {
+		return isListed(ModOptions.compatibility.useOursAnyway);
+	}
+
+	/**
+	 * Whether {@code ids} overrides it: listed (case and spaces aside), and one that can be overridden
+	 */
+	public boolean isListed(@Nonnull final String[] ids) {
+		if (this.overriding == Overriding.NEVER)
+			return false;
+		for (final String id : ids)
+			if (id != null && id.trim().toLowerCase(java.util.Locale.ROOT).equals(id()))
 				return true;
 		return false;
 	}
@@ -153,8 +290,20 @@ public enum FeatureConflict {
 	 */
 	public static void logBlocked() {
 		for (final FeatureConflict conflict : values())
-			if (conflict.isBlocked())
-				ModBase.log().info("%s is off: %s installed", conflict.feature(),
-						conflict.blockingMods().stream().map(ModEnvironment::name).collect(Collectors.joining(", ")));
+			describe(conflict).ifPresent(line -> ModBase.log().info("%s", line));
+	}
+
+	/**
+	 * A line saying it is off and why, or that it uses its own setting, if one of its mods is installed: for the log
+	 * and the diagnostics overlay
+	 */
+	@Nonnull
+	public static java.util.Optional<String> describe(@Nonnull final FeatureConflict conflict) {
+		final List<ModEnvironment> mods = conflict.blockingMods();
+		if (mods.isEmpty())
+			return java.util.Optional.empty();
+		final String names = mods.stream().map(ModEnvironment::name).collect(Collectors.joining(", "));
+		return java.util.Optional.of(conflict.isOverridden() ? conflict.feature() + " uses its own setting: " + names + " installed"
+				: conflict.feature() + " is off: " + names + " installed");
 	}
 }

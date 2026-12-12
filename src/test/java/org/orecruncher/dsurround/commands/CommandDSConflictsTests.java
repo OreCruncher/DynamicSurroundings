@@ -77,6 +77,43 @@ public class CommandDSConflictsTests {
     }
 
     @Test
+    void aConflictThatCanUseItsOwnSettingCarriesAButtonThatChangesIt() {
+        ITextComponent off = CommandDSConflicts.entry(new CommandDSConflicts.Conflict("dsurround.conflict.beach_waves",
+                "livinghorizons", "beach_waves", false));
+        assertEquals("dsurround.command.dsconflicts.entry", ((TextComponentTranslation) off).getKey());
+        ITextComponent button = off.getSiblings().get(off.getSiblings().size() - 1);
+        assertEquals("dsurround.command.dsconflicts.use_ours", ((TextComponentTranslation) button).getKey());
+        assertEquals("/dsconflicts override beach_waves true", button.getStyle().getClickEvent().getValue());
+
+        ITextComponent on = CommandDSConflicts.entry(new CommandDSConflicts.Conflict("dsurround.conflict.beach_waves",
+                "livinghorizons", "beach_waves", true));
+        assertEquals("dsurround.command.dsconflicts.overridden", ((TextComponentTranslation) on).getKey());
+        ITextComponent back = on.getSiblings().get(on.getSiblings().size() - 1);
+        assertEquals("dsurround.command.dsconflicts.stand_aside", ((TextComponentTranslation) back).getKey());
+        assertEquals("/dsconflicts override beach_waves false", back.getStyle().getClickEvent().getValue());
+    }
+
+    @Test
+    void aConflictThatCantHasNoButton() {
+        ITextComponent line = CommandDSConflicts.entry(new CommandDSConflicts.Conflict("dsurround.conflict.music_manager",
+                "actualmusic"));
+        assertTrue(line.getSiblings().isEmpty());
+        assertTrue(CommandDSConflicts.overridable().contains("beach_waves"));
+        for (FeatureConflict conflict : FeatureConflict.values())
+            assertEquals(conflict.overriding() != FeatureConflict.Overriding.NEVER,
+                    CommandDSConflicts.overridable().contains(conflict.id()), conflict.name());
+    }
+
+    @Test
+    void anOverrideIsPutInOrTakenOutAndTheRestKept() {
+        String[] list = { "someone_elses", " Beach_Waves ", "" };
+        assertEquals(Arrays.asList("someone_elses"),
+                Arrays.asList(org.orecruncher.dsurround.client.gui.ConflictOverrides.with(list, "beach_waves", false)));
+        assertEquals(Arrays.asList("someone_elses", "beach_waves"),
+                Arrays.asList(org.orecruncher.dsurround.client.gui.ConflictOverrides.with(list, "beach_waves", true)));
+    }
+
+    @Test
     void everyFeatureAndCommandLineHasItsText() throws IOException {
         Set<String> keys = new HashSet<>();
         for (String line : Files.readAllLines(Paths.get("src/main/resources/assets/dsurround/lang/en_us.lang"),
@@ -92,7 +129,7 @@ public class CommandDSConflictsTests {
         for (OptionalHook hook : OptionalHook.values())
             assertTrue(keys.contains(hook.translationKey()), hook.translationKey());
         for (String part : new String[] { "header", "entry", "hook", "none", "shader_pack", "shader_pack_entry", "failed",
-                "errors", "line" })
+                "errors", "line", "overridden", "use_ours", "stand_aside", "override.on", "override.off", "override.unknown" })
             assertTrue(keys.contains("dsurround.command.dsconflicts." + part), part);
     }
 }

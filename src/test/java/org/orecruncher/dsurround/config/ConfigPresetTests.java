@@ -123,6 +123,30 @@ public class ConfigPresetTests {
     }
 
     @Test
+    void aListIsReplacedWholeTidiedAndReadBackAsAnArray() {
+        final Configuration config = fresh();
+        final ConfigPreset preset = preset("{\"id\": \"a\", \"values\": {"
+                + "\"compatibility.useOursAnyway\": [\" Beach_Waves \", \"fog\", \"FOG\", \"\"]}}");
+        assertEquals(1, preset.changes(config).size());
+        assertTrue(preset.apply(config).isEmpty(), () -> preset.apply(config).toString());
+        final String[] names = OptionPaths.resolve(config, "compatibility.useOursAnyway").property.getStringList();
+        assertEquals(Arrays.asList("beach_waves", "fog"), Arrays.asList(names));
+        // Applied again, nothing changes
+        assertTrue(preset.changes(config).isEmpty());
+        assertEquals(new JsonParser().parse("[\"beach_waves\", \"fog\"]"),
+                preset.current(config).values().get("compatibility.useOursAnyway"));
+    }
+
+    @Test
+    void aListMustBeAnArrayOfText() {
+        final Configuration config = fresh();
+        for (String bad : new String[] { "\"beach_waves\"", "[\"a\", 1]", "[{}]" }) {
+            final ConfigPreset preset = preset("{\"id\": \"a\", \"values\": {\"compatibility.useOursAnyway\": " + bad + "}}");
+            assertEquals(1, preset.apply(config).size(), bad);
+        }
+    }
+
+    @Test
     void setsEachTypeOfValue() {
         final Configuration config = fresh();
         final ConfigPreset preset = preset("{\"id\": \"a\", \"values\": {"

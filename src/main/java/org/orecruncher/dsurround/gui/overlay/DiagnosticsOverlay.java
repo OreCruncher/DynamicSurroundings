@@ -43,7 +43,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /***
  * Our debug and diagnostics overlay.  Derived from Minecraft's debug overlay. Drawn on its own, not with the game's
@@ -294,13 +293,13 @@ public final class DiagnosticsOverlay extends AbstractOverlay {
             for (var mod : ModEnvironment.values())
                 if (mod.isLoaded())
                     lines.add(ITALIC + "MOD: " + mod.name());
-            for (var conflict : FeatureConflict.values())
-                if (conflict.isBlocked())
-                    lines.add(ITALIC + conflict.feature() + " is off: " + conflict.blockingMods().stream()
-                            .map(ModEnvironment::name).collect(Collectors.joining(", ")) + " installed");
             this.specialMods = ImmutableList.copyOf(lines);
         }
-        return this.specialMods;
+        // The conflicts asked each time, as the player can have a feature use its own setting while playing
+        var lines = new ArrayList<>(this.specialMods);
+        for (var conflict : FeatureConflict.values())
+            FeatureConflict.describe(conflict).ifPresent(line -> lines.add(ITALIC + line));
+        return lines;
     }
 
     @Override
