@@ -28,6 +28,7 @@ import org.orecruncher.dsurround.effects.groundfog.IGroundFogSource;
 import org.orecruncher.dsurround.event.BlockUpdateEvent;
 import org.orecruncher.dsurround.event.SectionLightEvent;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.registry.RegistryManager;
@@ -99,7 +100,7 @@ public class GroundFogHandler extends EffectHandlerBase {
      * shader pack, and the dimension has it
      */
     public boolean isActive() {
-        return ModOptions.fogOptions.enableGroundFog && GroundFogVolume.isUsable() && !ShaderPacks.inUse()
+        return ModOptions.fogOptions.enableGroundFog && !FeatureConflict.GROUND_FOG.isBlocked() && GroundFogVolume.isUsable() && !ShaderPacks.inUse()
                 && EnvironState.getDimensionInfo().hasGroundFog();
     }
 
@@ -231,6 +232,8 @@ public class GroundFogHandler extends EffectHandlerBase {
         final GroundFogQuality quality = ModOptions.fogOptions.groundFogQuality;
         if (!ModOptions.fogOptions.enableGroundFog)
             text = "Ground fog: off";
+        else if (FeatureConflict.GROUND_FOG.isBlocked())
+            text = "Ground fog: another mod's (" + FeatureConflict.GROUND_FOG.blockingMods().get(0).getModId() + ")";
         else if (!this.isActive())
             text = "Ground fog: off (no shaders, drawing failed, a shader pack in use, or not in this dimension)";
         else {

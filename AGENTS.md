@@ -205,7 +205,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   streaks, cloud quads, lightning strikes. Handler ticks come from `EffectManager`'s loop, frames from Forge's render
   tick (`FrameTimes`).
 - The rest of 26.3's mod events, with its names and fields (`ProfileSources` is the table; `ProfilingSamplesTests`
-  holds every `*Event` class to a row): `Feature` (each `FeatureConflict` and `ShaderPackFeature`, and each option of
+  holds every `*Event` class to a row): `Feature` (each `FeatureConflict` and `ShaderPackFeature`, the latter named `SHADER_PACK:<name>` as some
+  share a conflict's name, and each option of
   `ModOptions` and the profiles but text ones, with whether it is at its default; the summary's "Standing aside:" and
   "Changed:"), `Particles` (each of the mod's particle classes and all others, ticked and drawn, timed by
   `MixinParticleManager` only while recording, its hooks optional), `Aurora` (the classic one's shape and screen

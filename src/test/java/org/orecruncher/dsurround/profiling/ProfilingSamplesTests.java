@@ -145,8 +145,9 @@ public class ProfilingSamplesTests {
             assertFalse(weather2.usual);
             assertEquals("on", feature(features, "SERVER_RAIN").state);
             assertTrue(feature(features, "SERVER_RAIN").usual);
-            assertEquals("off (shader pack)", feature(features, "GROUND_FOG").state);
-            assertTrue(feature(features, "FOG").usual);
+            assertEquals("off (shader pack)", feature(features, "SHADER_PACK:GROUND_FOG").state);
+            assertTrue(feature(features, "SHADER_PACK:FOG").usual);
+            assertEquals("on", feature(features, "GROUND_FOG").state);
 
             final ProfileFeature lightningSetting = feature(features, "weatherOptions.storms.enableLightning");
             assertEquals("false", lightningSetting.state);
@@ -162,6 +163,8 @@ public class ProfilingSamplesTests {
             assertTrue(features.stream().filter(f -> f.kind.equals(ProfileFeature.SETTING)).allMatch(f -> f.name.contains(".")));
             assertEquals(FeatureConflict.values().length + ShaderPackFeature.values().length,
                     features.stream().filter(f -> f.kind.equals(ProfileFeature.CONFLICT)).count());
+            // and no two share a name
+            assertEquals(features.size(), features.stream().map(f -> f.kind + "/" + f.name).distinct().count());
         } finally {
             ModOptions.weatherOptions.storms.enableLightning = lightning;
             ModOptions.entityEffects.entityEffectRange = range;

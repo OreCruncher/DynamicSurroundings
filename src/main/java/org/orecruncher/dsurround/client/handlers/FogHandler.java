@@ -75,10 +75,10 @@ public class FogHandler extends EffectHandlerBase {
 		super("Fog Handler");
 	}
 
-	// Not under an OptiFine shader pack (ShaderPackFeature.FOG)
+	// Not under an OptiFine shader pack (ShaderPackFeature.FOG), nor with a mod doing the fog itself
 	private boolean doFog() {
-		return ModOptions.fogOptions.enableFogEffects && EnvironState.getDimensionInfo().hasFog()
-				&& !ShaderPacks.inUse();
+		return ModOptions.fogOptions.enableFogEffects && !FeatureConflict.FOG_EFFECTS.isBlocked()
+				&& EnvironState.getDimensionInfo().hasFog() && !ShaderPacks.inUse();
 	}
 
 	@Override

@@ -80,7 +80,8 @@ final class ProfileFeature {
         }
         for (var feature : ShaderPackFeature.values()) {
             boolean off = shaderPackOn.test(feature);
-            features.add(new ProfileFeature(CONFLICT, feature.name(), off ? "off (shader pack)" : "on", !off));
+            // Named apart from the conflicts, some of which share a name (GROUND_FOG)
+            features.add(new ProfileFeature(CONFLICT, "SHADER_PACK:" + feature.name(), off ? "off (shader pack)" : "on", !off));
         }
         var settings = new ArrayList<ProfileFeature>();
         settings(options, "", settings);

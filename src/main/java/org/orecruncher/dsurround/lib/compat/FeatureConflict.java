@@ -98,7 +98,16 @@ public enum FeatureConflict {
 	/**
 	 * Living Horizons draws its own aurora curtains over snowy land, as the 26.x line's stand aside for it and Cirrus
 	 */
-	AURORA("Auroras", ModEnvironment.LivingHorizons);
+	AURORA("Auroras", ModEnvironment.LivingHorizons),
+	/**
+	 * Living Horizons has fog of its own on low ground and water, in hollows at night and over swamps (26.x's d0b5a2d9)
+	 */
+	GROUND_FOG("Ground fog", ModEnvironment.LivingHorizons),
+	/**
+	 * Living Horizons gives each biome its own colored air and a distance haze, so none of the mod's fog effects:
+	 * morning, biome or weather fog (26.x's d0b5a2d9)
+	 */
+	FOG_EFFECTS("Fog effects: morning, biome and weather fog", ModEnvironment.LivingHorizons);
 
 	/**
 	 * Whether a player can have a feature use its own setting with its mod installed (the 26.x line's, without its
@@ -167,6 +176,10 @@ public enum FeatureConflict {
 				return Arrays.asList("waterfallOptions.enableMist");
 			case AURORA:
 				return Arrays.asList("auroraOptions.enableAuroras");
+			case GROUND_FOG:
+				return Arrays.asList("fogOptions.enableGroundFog");
+			case FOG_EFFECTS:
+				return Arrays.asList("fogOptions.enableFogEffects");
 			default:
 				return java.util.Collections.emptyList();
 		}
