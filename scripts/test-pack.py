@@ -4,7 +4,9 @@
   test-pack.py [PACK] [--list]
 
 PACK is a file in scripts/test-packs (perf by default): Modrinth slugs ("slug" or "slug@version_number") under
-"modrinth", dependencies to leave out under "exclude", and under "manual" mods Modrinth doesn't have, only listed. Each slug's newest Forge 1.12.2 version (or the
+"modrinth", dependencies to leave out under "exclude", CurseForge slugs under "curseforge" (the newest Forge 1.12.2
+file, read through api.cfwidget.com, which gives no hash: checked by size only; dependencies not followed, so list
+them), and under "manual" mods neither has, only listed. Each Modrinth slug's newest Forge 1.12.2 version (or the
 pinned one) and its required dependencies are downloaded, SHA-512 checked, into build/test-packs/<pack>/; jars an
 earlier fetch put there and no longer wanted are removed (listed in fetched.txt there), jars put there by hand kept.
 Then run
@@ -73,6 +75,25 @@ def download(version, folder):
     return target
 
 
+def curseforge(slug, folder):
+    """The newest Forge 1.12.2 file of a CurseForge project, downloaded unless the folder has it at its size"""
+    project = get_json(f"https://api.cfwidget.com/minecraft/mc-mods/{urllib.parse.quote(slug)}")
+    files = [f for f in project.get("files", []) if GAME in f.get("versions", []) and "Forge" in f.get("versions", [])]
+    if not files:
+        sys.exit(f"{slug}: no Forge {GAME} file on CurseForge")
+    file = max(files, key=lambda f: f["uploaded_at"])
+    target = folder / file["name"]
+    if not (target.exists() and target.stat().st_size == file["filesize"]):
+        fid = file["id"]
+        url = f"https://mediafilez.forgecdn.net/files/{fid // 1000}/{fid % 1000}/{urllib.parse.quote(file['name'])}"
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": USER_AGENT})) as r:
+            data = r.read()
+        if len(data) != file["filesize"]:
+            sys.exit(f"{file['name']}: size doesn't match CurseForge's")
+        target.write_bytes(data)
+    return project["title"], file, target
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("pack", nargs="?", default="perf")
@@ -89,6 +110,13 @@ def main():
         print(f"  {title} {version['version_number']} ({slug})")
         if not args.list:
             wanted.add(download(version, folder).name)
+    for slug in spec.get("curseforge", []):
+        if args.list:
+            print(f"  {slug} (CurseForge)")
+            continue
+        title, file, target = curseforge(slug, folder)
+        print(f"  {title} {file['display']} ({slug}, CurseForge)")
+        wanted.add(target.name)
     if not args.list:
         record = folder / "fetched.txt"
         before = set(record.read_text(encoding="utf-8").split()) if record.exists() else set()
