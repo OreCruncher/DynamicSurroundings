@@ -1,5 +1,7 @@
 #version 120
 // This file is part of Dynamic Surroundings, licensed under the MIT License (MIT). Copyright (c) OreCruncher
+// 26.x source: common/src/main/resources/assets/dsurround/shaders/core/aurora.fsh @ 592a40e649
+// 26.x source: common/src/main/resources/assets/dsurround/shaders/include/noise.glsl @ 592a40e649
 // Ported from the 26.x line (shaders/core/aurora.fsh, include/noise.glsl).
 
 // Dynamic Surroundings aurora: one curtain of light, drawn with additive blending.

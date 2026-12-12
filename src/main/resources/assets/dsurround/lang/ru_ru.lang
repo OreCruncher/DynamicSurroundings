@@ -22,10 +22,6 @@ dsurround.format.Sunrise=Рассвет
 dsurround.format.Sunset=Закат
 dsurround.format.Daytime=День
 dsurround.format.Nighttime=Ночь
-dsurround.format.Play=Проиграть
-dsurround.format.Stop=Стоп
-dsurround.format.Block=Выкл
-dsurround.format.Cull=Отобр.
 
 # Привязки клавиш
 dsurround.cfg.keybind.SelectionBox=Переключить выделение

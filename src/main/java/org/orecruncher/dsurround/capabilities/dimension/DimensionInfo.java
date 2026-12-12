@@ -55,8 +55,8 @@ public final class DimensionInfo implements IDimensionInfoEx {
 	// Rain/weather tracking data. Some of the data is synchronized from the server.
 	private float intensity = 0.0F;
 	private float currentIntensity = 0.0F;
-	private float minIntensity = ModOptions.rain.defaultMinRainStrength;
-	private float maxIntensity = ModOptions.rain.defaultMaxRainStrength;
+	private float minIntensity = ModOptions.weatherOptions.storms.defaultMinRainStrength;
+	private float maxIntensity = ModOptions.weatherOptions.storms.defaultMaxRainStrength;
 	private int thunderTimer = 0;
 
 	// Attributes about the dimension. This is information is loaded from
@@ -67,12 +67,18 @@ public final class DimensionInfo implements IDimensionInfoEx {
 	protected int skyHeight;
 	protected int cloudHeight;
 	protected int spaceHeight;
+	// The registry load the attributes below were worked out at
+	private int generation;
 	protected boolean hasHaze = false;
 	protected boolean hasAuroras = false;
 	protected boolean hasWeather = false;
 	protected boolean hasFog = false;
+	protected boolean hasGroundFog = false;
 	protected boolean alwaysOutside = false;
 	protected boolean playBiomeSounds = true;
+	protected boolean worldActors = false;
+	protected boolean dynamicClouds = false;
+	protected float heatHaze = 0F;
 
 	public DimensionInfo() {
 		this.world = null;
@@ -82,20 +88,47 @@ public final class DimensionInfo implements IDimensionInfoEx {
 
 	public DimensionInfo(@Nonnull final World world) {
 		this.world = world;
-
-		// Attributes that come from the world object itself. Set
-		// now because the config may override.
 		this.dimensionId = world.provider.getDimension();
 		this.name = world.provider.getDimensionType().getName();
+		configure();
+	}
+
+	/**
+	 * Works the dimension's attributes out again where the registries have loaded since (/ds reload, a config
+	 * change, a resource pack): they were worked out once, as the world was made, and kept until the player left
+	 */
+	private void current() {
+		if (this.world != null && this.generation != RegistryManager.DIMENSION.generation())
+			configure();
+	}
+
+	// The world's own attributes, then the config's over them
+	private void configure() {
+		final World world = this.world;
+		this.generation = RegistryManager.DIMENSION.generation();
+		this.hasHaze = false;
+		this.hasAuroras = false;
+		this.hasWeather = false;
+		this.hasFog = false;
+		this.hasGroundFog = false;
+		this.alwaysOutside = false;
+		this.playBiomeSounds = true;
+		this.heatHaze = 0F;
 		this.seaLevel = world.getSeaLevel();
 		this.skyHeight = world.getActualHeight();
 		this.cloudHeight = this.skyHeight;
 		this.spaceHeight = this.skyHeight + SPACE_HEIGHT_OFFSET;
 
+		// As the 26.x line: a dimension with sky light (the Nether's dimensions.json entry turns them on there)
+		this.worldActors = world.provider.hasSkyLight();
+		// Where vanilla draws its clouds (RenderGlobal.renderClouds): a surface world
+		this.dynamicClouds = world.provider.isSurfaceWorld();
+
 		if (world.provider.isSurfaceWorld() && world.provider.hasSkyLight()) {
 			this.hasWeather = true;
 			this.hasAuroras = true;
 			this.hasFog = true;
+			this.hasGroundFog = true;
 		}
 
 		// Force sea level based on known world types that give heartburn
@@ -103,12 +136,12 @@ public final class DimensionInfo implements IDimensionInfoEx {
 
 		if (wt == WorldType.FLAT)
 			this.seaLevel = 0;
-		else if (this.dimensionId == 0 && ModOptions.biomes.worldSealevelOverride > 0)
-			this.seaLevel = ModOptions.biomes.worldSealevelOverride;
+		else if (this.dimensionId == 0 && ModOptions.generalOptions.worldSealevelOverride > 0)
+			this.seaLevel = ModOptions.generalOptions.worldSealevelOverride;
 
 		final String dim = Integer.toString(this.dimensionId);
-		for (int i = 0; i < ModOptions.biomes.dimensionBlacklist.length; i++)
-			if (dim.equals(ModOptions.biomes.dimensionBlacklist[i])) {
+		for (int i = 0; i < ModOptions.soundOptions.dimensionBlacklist.length; i++)
+			if (dim.equals(ModOptions.soundOptions.dimensionBlacklist[i])) {
 				this.playBiomeSounds = false;
 				break;
 			}
@@ -132,8 +165,16 @@ public final class DimensionInfo implements IDimensionInfoEx {
 				this.cloudHeight = this.hasHaze ? this.skyHeight / 2 : this.skyHeight;
 			if (entry.hasFog != null)
 				this.hasFog = entry.hasFog;
+			if (entry.hasGroundFog != null)
+				this.hasGroundFog = entry.hasGroundFog;
 			if (entry.alwaysOutside != null)
 				this.alwaysOutside = entry.alwaysOutside;
+			if (entry.worldActors != null)
+				this.worldActors = entry.worldActors;
+			if (entry.dynamicClouds != null)
+				this.dynamicClouds = entry.dynamicClouds;
+			if (entry.heatHaze != null)
+				this.heatHaze = Math.max(0F, Math.min(1F, entry.heatHaze));
 
 			this.spaceHeight = this.skyHeight + SPACE_HEIGHT_OFFSET;
 		}
@@ -156,51 +197,85 @@ public final class DimensionInfo implements IDimensionInfoEx {
 
 	@Override
 	public int getSeaLevel() {
+		current();
 		return this.seaLevel;
 	}
 
 	@Override
 	public int getSkyHeight() {
+		current();
 		return this.skyHeight;
 	}
 
 	@Override
 	public int getCloudHeight() {
+		current();
 		return this.cloudHeight;
 	}
 
 	@Override
 	public int getSpaceHeight() {
+		current();
 		return this.spaceHeight;
 	}
 
 	@Override
 	public boolean hasHaze() {
+		current();
 		return this.hasHaze;
 	}
 
 	@Override
 	public boolean hasAuroras() {
+		current();
 		return this.hasAuroras;
 	}
 
 	@Override
 	public boolean hasWeather() {
+		current();
 		return this.hasWeather;
 	}
 
 	@Override
 	public boolean hasFog() {
+		current();
 		return this.hasFog;
 	}
 
 	@Override
+	public boolean hasGroundFog() {
+		current();
+		return this.hasGroundFog;
+	}
+
+	@Override
+	public boolean worldActors() {
+		current();
+		return this.worldActors;
+	}
+
+	@Override
+	public boolean dynamicClouds() {
+		current();
+		return this.dynamicClouds;
+	}
+
+	@Override
+	public float heatHaze() {
+		current();
+		return this.heatHaze;
+	}
+
+	@Override
 	public boolean playBiomeSounds() {
+		current();
 		return this.playBiomeSounds;
 	}
 
 	@Override
 	public boolean alwaysOutside() {
+		current();
 		return this.alwaysOutside;
 	}
 

@@ -1,0 +1,52 @@
+// What simulated seasons cost the chunk builds. A change of season: the chunks in view are built again a ring at a time
+// (SeasonalTintHandler, RingRebuild), here mid summer to late autumn 10 seconds into the recording and to early winter
+// at 20; the worst second's 95th percentile and the longest frame (bench-summary.py) say whether it hitches. Off, the
+// season changes all the same and nothing is built. Then flying over forest in late autumn, chunks built as they come
+// into view, each block through the block colors, leaf patches and thinned quads. From the 26.x line's (26.3 5.4.0), in
+// 1.12.2's gamerules; no seasons mod in the bench, so simulated seasons run. A world of its own: the first flight
+// ("prime", made once, before every measured run) generates the terrain, so the runs after it fly over terrain already
+// made, and it takes the session's first run, which reads high, off the measured labels (see README.md for the format).
+{
+  "world": "bench-seasons-mesh",
+  "seed": 20261209,
+  "setup": [
+    "gamemode creative",
+    "gamerule doDaylightCycle false",
+    "gamerule doWeatherCycle false",
+    "gamerule doMobSpawning false",
+    "weather clear 999999"
+  ],
+  "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},
+  "warmup": 12,
+  "record": 30,
+  "repeats": 2,
+  "scenes": {
+    "forest-turn": {
+      "biome": "minecraft:forest",
+      "pitch": 5,
+      "commands": ["time set 6000", "dsseason mid_summer"],
+      "recordCommands": [
+        {"at": 10, "commands": ["dsseason late_autumn"]},
+        {"at": 20, "commands": ["dsseason early_winter"]}
+      ],
+      "profile": "general"
+    },
+    "forest-flying": {
+      "biome": "minecraft:forest",
+      "commands": ["time set 6000", "dsseason late_autumn"],
+      "flySpeed": 0.55,
+      "profile": "general"
+    }
+  },
+  "settingSets": {
+    "off": {"seasonOptions.simulated.enableSimulatedSeasons": false},
+    "on": {"seasonOptions.simulated.enableSimulatedSeasons": true}
+  },
+  "runs": [
+    {"label": "prime", "scene": "forest-flying", "use": "off", "once": true, "caption": "generating the terrain"},
+    {"label": "turn-off", "scene": "forest-turn", "use": "off"},
+    {"label": "turn-on", "scene": "forest-turn", "use": "on"},
+    {"label": "flying-off", "scene": "forest-flying", "use": "off"},
+    {"label": "flying-on", "scene": "forest-flying", "use": "on"}
+  ]
+}

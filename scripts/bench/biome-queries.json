@@ -1,0 +1,47 @@
+// The mod's biome lookups and surveys (BlockQuerySamples: the recording's dsurround.BlockQueries biome and biome
+// survey fields): standing still, flying through fresh terrain (the biome scanner's and fog's surveys each block the
+// player moves), a thunderstorm with the sheets and with particle weather (the weather's columns), and ground fog in
+// a swamp. See README.md.
+{
+  "world": "bench",
+  "seed": 20261126,
+  "setup": ["gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false",
+            "weather clear 999999"],
+  "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},
+  "warmup": 10,
+  "record": 30,
+  "repeats": 2,
+  "scenes": {
+    "bq-still": {
+      "biome": "minecraft:forest",
+      "commands": ["time set 6000", "weather clear 999999"],
+      "profile": "general"
+    },
+    "bq-flying": {
+      "biome": "minecraft:forest",
+      "yaw": -90,
+      "pitch": 10,
+      "flySpeed": 0.8,
+      "commands": ["time set 6000", "weather clear 999999"],
+      "profile": "general"
+    },
+    "bq-storm": {
+      "biome": "minecraft:plains",
+      "commands": ["time set 6000", "weather thunder 999999", "ds setstr rain 100"],
+      "profile": "weather"
+    },
+    "bq-swamp": {
+      "biome": "minecraft:swampland",
+      "commands": ["time set 23500", "weather clear 999999"],
+      "settledCommands": ["dsweather groundfog 100"],
+      "profile": "general"
+    }
+  },
+  "runs": [
+    {"label": "still", "scene": "bq-still"},
+    {"label": "flying", "scene": "bq-flying"},
+    {"label": "storm-sheets", "scene": "bq-storm", "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": false}},
+    {"label": "storm-particles", "scene": "bq-storm", "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": true}},
+    {"label": "swamp-fog", "scene": "bq-swamp", "settings": {"fogOptions.enableGroundFog": true}}
+  ]
+}

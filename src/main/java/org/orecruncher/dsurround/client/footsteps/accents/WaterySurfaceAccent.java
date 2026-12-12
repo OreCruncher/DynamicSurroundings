@@ -21,6 +21,9 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/accents/WaterySurfaceAccent.java @ 8676383eb9
+// 26.x not taken: 4c5af1d9c9 1.12.2 has no sound filters: the slap's high-pass is baked into footsteps/wet_slap
+
 package org.orecruncher.dsurround.client.footsteps.accents;
 
 import javax.annotation.Nonnull;
@@ -141,7 +144,7 @@ public class WaterySurfaceAccent implements IFootstepAccentProvider {
 	@Override
 	public void provide(@Nonnull final EntityLivingBase entity, @Nullable final BlockPos pos,
 			@Nonnull final ObjectArray<IAcoustic> in) {
-		if (!ModOptions.sound.enablePuddleSound || pos == null)
+		if (!ModOptions.footstepAccents.enableWetSurfaceAccents || pos == null)
 			return;
 		final IAcoustic[] splash = RegistryManager.FOOTSTEPS.WET_SURFACE;
 		final IAcoustic[] mud = RegistryManager.FOOTSTEPS.WET_MUD;

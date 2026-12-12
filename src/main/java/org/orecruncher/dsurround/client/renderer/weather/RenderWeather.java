@@ -26,13 +26,13 @@ package org.orecruncher.dsurround.client.renderer.weather;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.effects.precipitation.WindowRain;
+import org.orecruncher.dsurround.processing.ParticleWeather;
+import org.orecruncher.dsurround.processing.WindowFrost;
 import org.orecruncher.dsurround.profiling.RenderTimers;
 import org.orecruncher.dsurround.capabilities.CapabilityDimensionInfo;
 import org.orecruncher.dsurround.capabilities.dimension.IDimensionInfo;
 import org.orecruncher.dsurround.client.weather.Weather;
-import org.orecruncher.dsurround.client.weather.frost.WindowFrost;
-import org.orecruncher.dsurround.client.weather.particle.ParticleWeather;
-import org.orecruncher.dsurround.client.weather.streaks.WindowRain;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
@@ -69,6 +69,15 @@ public final class RenderWeather extends IRenderHandler {
 	}
 		
 	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Weather"));
+	// Its parts, as the 26.x line's precipitation's: right after it, which a recording's summary reads them as. The
+	// particle weather's field and landings, worked out on the first frame of each tick; its drops (and snow flecks)
+	// built and drawn on the CPU, or uploaded and drawn on the GPU; its damp spots, built and drawn on the CPU; the
+	// sheets (the dust, or all of it without particle weather)
+	public static final RenderTimer FIELD_TIMER = RenderTimers.add(new RenderTimer("- Field", true, false));
+	public static final RenderTimer DROPS_TIMER = RenderTimers.add(new RenderTimer("- Drops"));
+	public static final RenderTimer GPU_DROPS_TIMER = RenderTimers.add(new RenderTimer("- Drops on the GPU"));
+	public static final RenderTimer DAMP_SPOTS_TIMER = RenderTimers.add(new RenderTimer("- Damp Spots"));
+	private static final RenderTimer SHEETS_TIMER = RenderTimers.add(new RenderTimer("- Sheets"));
 	// Rain splashes and their sounds are made on the tick, and only fill the particle manager
 	private static final RenderTimer SPLASH_TIMER = RenderTimers.add(new RenderTimer("Rain Splashes", true, false));
 
@@ -110,12 +119,23 @@ public final class RenderWeather extends IRenderHandler {
 				if (camera != null && (info == null || info.hasWeather()))
 					ParticleWeather.render(mc.entityRenderer, world, camera, getRendererUpdateCount(),
 							MathHelper.clamp(Weather.getIntensityLevel(), 0F, 1F), partialTicks);
-				this.stormRenderer.render(mc.entityRenderer, partialTicks, true);
+				// The drops and flakes in the field, as 26.x's weather timer counts
+				RENDER_TIMER.count(ParticleWeather.drops());
+				renderSheets(mc, partialTicks, true);
 			} else {
-				this.stormRenderer.render(mc.entityRenderer, partialTicks, false);
+				renderSheets(mc, partialTicks, false);
 			}
 		} finally {
 			RENDER_TIMER.end();
+		}
+	}
+
+	private void renderSheets(@Nonnull final Minecraft mc, final float partialTicks, final boolean dustOnly) {
+		SHEETS_TIMER.begin();
+		try {
+			this.stormRenderer.render(mc.entityRenderer, partialTicks, dustOnly);
+		} finally {
+			SHEETS_TIMER.end();
 		}
 	}
 
@@ -125,7 +145,7 @@ public final class RenderWeather extends IRenderHandler {
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public static void onWorldLoad(@Nonnull final WorldEvent.Load e) {
 
-		if (!ModOptions.asm.enableWeatherASM || !e.getWorld().isRemote)
+		if (!ModOptions.weatherOptions.enableWeatherASM || !e.getWorld().isRemote)
 			return;
 
 		// Off for a mod with weather of its own (logged at startup)

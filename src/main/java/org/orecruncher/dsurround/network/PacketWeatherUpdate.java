@@ -61,6 +61,10 @@ public final class PacketWeatherUpdate implements IMessage {
 
 	@Override
 	public void fromBytes(@Nonnull final ByteBuf buf) {
+		if (Network.dropsServerPackets()) {
+			buf.skipBytes(buf.readableBytes());
+			return;
+		}
 		this.dimension = buf.readInt();
 		this.intensity = buf.readFloat();
 		this.maxIntensity = buf.readFloat();
@@ -85,8 +89,10 @@ public final class PacketWeatherUpdate implements IMessage {
 		@Override
 		@Nullable
 		public IMessage onMessage(@Nonnull final PacketWeatherUpdate message, @Nullable final MessageContext ctx) {
+			if (Network.dropsServerPackets())
+				return null;
 			if (ctx != null) {
-				Network.postEvent(new WeatherUpdateEvent(message.dimension, message.intensity, message.maxIntensity,
+				Network.postEvent(ctx, new WeatherUpdateEvent(message.dimension, message.intensity, message.maxIntensity,
 						message.nextRainChange, message.thunderStrength, message.thunderChange, message.thunderEvent));
 			}
 			return null;

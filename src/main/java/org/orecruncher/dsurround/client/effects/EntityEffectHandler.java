@@ -32,9 +32,8 @@ import org.orecruncher.lib.collections.ObjectArray;
 
 import com.google.common.collect.ImmutableList;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -57,11 +56,6 @@ public class EntityEffectHandler extends EntityEffectStateBase implements IEntit
 		public void update() {
 		}
 
-		@Override
-		public boolean isDummy() {
-			return true;
-		}
-
 		@Nonnull
 		@Override
 		public List<String> getAttachedEffects() {
@@ -71,7 +65,6 @@ public class EntityEffectHandler extends EntityEffectStateBase implements IEntit
 
 	protected final ObjectArray<EntityEffect> activeEffects;
 	protected boolean isAlive = true;
-	protected double rangeToPlayer;
 
 	protected EntityEffectHandler(@Nonnull final Entity entity)
 	{
@@ -79,18 +72,21 @@ public class EntityEffectHandler extends EntityEffectStateBase implements IEntit
 		this.activeEffects = null;
 	}
 
-	public EntityEffectHandler(@Nonnull final Entity entity, @Nonnull final IParticleHelper ph,
-			@Nonnull final ISoundHelper sh) {
-		super(entity, ph, sh);
-		this.activeEffects = null;
-	}
-
 	public EntityEffectHandler(@Nonnull final Entity entity, @Nonnull final ObjectArray<EntityEffect> effects,
 			@Nonnull final IParticleHelper ph, @Nonnull final ISoundHelper sh) {
 		super(entity, ph, sh);
 		this.activeEffects = effects;
-		for (final EntityEffect ee : this.activeEffects)
-			ee.initialize(this);
+		// One that can't start is left out (EntityEffectFailures)
+		for (int i = 0; i < this.activeEffects.size(); i++) {
+			final EntityEffect ee = this.activeEffects.get(i);
+			try {
+				ee.initialize(this);
+			} catch (final Throwable t) {
+				EntityEffectFailures.report(ee.name(), entity, t);
+				this.activeEffects.remove(ee);
+				i--;
+			}
+		}
 	}
 
 	/**
@@ -98,34 +94,53 @@ public class EntityEffectHandler extends EntityEffectStateBase implements IEntit
 	 * EntityEffects that are attached.
 	 */
 	public void update() {
-		if (!isAlive())
+		if (!isAlive()) {
+			this.updateDying();
 			return;
+		}
 
 		this.isAlive = isSubjectAlive();
 
 		if (this.activeEffects != null) {
 			final Entity entity = this.subject.get();
 			if (entity != null) {
-				final EntityPlayer player = Minecraft.getMinecraft().player;
-				this.rangeToPlayer = entity.getDistanceSq(player);
-
 				for (int i = 0; i < this.activeEffects.size(); i++) {
 					final EntityEffect e = this.activeEffects.get(i);
 					if (this.isAlive || e.receiveLastCall())
-						e.update(entity);
+						try {
+							e.update(entity);
+						} catch (final Throwable t) {
+							// Taken off this entity (EntityEffectFailures), the rest still run
+							EntityEffectFailures.report(e.name(), entity, t);
+							this.activeEffects.remove(e);
+							i--;
+						}
 				}
 			}
 		}
 	}
 
 	/**
-	 * Used for metric collection to distinguish between active handlers and
-	 * dummies.
-	 *
-	 * @return true if it is an active handler, false for a dummy
+	 * While a living entity dies (its health gone, not yet removed: its body tips over for a second), the effects that
+	 * ask for it are called each tick, as the 26.x line's {@code tickDying}: a burning body keeps its flames.
 	 */
-	public boolean isDummy() {
-		return false;
+	protected void updateDying() {
+		if (this.activeEffects == null)
+			return;
+		final Entity entity = this.subject.get();
+		if (!(entity instanceof EntityLivingBase) || entity.isDead)
+			return;
+		for (int i = 0; i < this.activeEffects.size(); i++) {
+			final EntityEffect e = this.activeEffects.get(i);
+			if (e.receiveDyingTicks())
+				try {
+					e.updateDying((EntityLivingBase) entity);
+				} catch (final Throwable t) {
+					EntityEffectFailures.report(e.name(), entity, t);
+					this.activeEffects.remove(e);
+					i--;
+				}
+		}
 	}
 
 	/**

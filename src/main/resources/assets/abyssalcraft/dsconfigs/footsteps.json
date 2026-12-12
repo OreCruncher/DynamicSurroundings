@@ -1,0 +1,14 @@
+// Converted from data/abyssalcraft.json by scripts/convert-configs.py
+{
+	"footsteps": {
+		"abyssalcraft:abyfence+bigger": "brickstone",
+		"abyssalcraft:dsbfence+bigger": "brickstone",
+		"abyssalcraft:dreadbrickfence+bigger": "brickstone",
+		"abyssalcraft:abydreadbrickfence+bigger": "brickstone",
+		"abyssalcraft:cstonebrickfence+bigger": "brickstone",
+		"abyssalcraft:ethaxiumfence+bigger": "brickstone",
+		"abyssalcraft:darkethaxiumfence+bigger": "brickstone",
+		"abyssalcraft:dltfence": "#fence",
+		"abyssalcraft:drtfence": "#fence"
+	}
+}

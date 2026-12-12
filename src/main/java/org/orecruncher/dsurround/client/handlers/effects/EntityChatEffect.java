@@ -27,8 +27,9 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Map;
+import java.util.Locale;
 import java.util.Map.Entry;
+import java.util.Map;
 import java.util.Random;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -97,7 +98,9 @@ public class EntityChatEffect extends EntityEffect {
 				}
 			}
 
-		} catch (final Throwable ignore) {
+		} catch (final Throwable t) {
+			// Villagers then don't repeat the game's splash texts
+			ModBase.log().debug("Unable to read the game's splash texts: %s", t.toString());
 		}
 
 	}
@@ -127,7 +130,7 @@ public class EntityChatEffect extends EntityEffect {
 
 			final Matcher matcher1 = this.TYPE_PATTERN.matcher(input.getKey());
 			if (matcher1.matches()) {
-				final String key = matcher1.group(1).toLowerCase();
+				final String key = matcher1.group(1).toLowerCase(Locale.ROOT);
 				final Matcher matcher2 = this.WEIGHT_PATTERN.matcher(input.getValue());
 				if (matcher2.matches()) {
 					EntityChatData data = messages.get(key);
@@ -232,7 +235,7 @@ public class EntityChatEffect extends EntityEffect {
 
 	protected String getChatMessage() {
 		String txt = this.data.table.next();
-		return txt != null ? xlate.loadString(getSpeechFormatted(txt)) : "NO TEXT";
+		return txt != null ? getSpeechFormatted(txt) : "NO TEXT";
 	}
 
 	protected int getNextChatTime() {
@@ -241,7 +244,7 @@ public class EntityChatEffect extends EntityEffect {
 
 	@Override
 	public void update(@Nonnull final Entity subject) {
-		if (!ModOptions.speechbubbles.enableEntityChat)
+		if (!ModOptions.speechBubbles.enableEntityChat)
 			return;
 
 		final long ticks = getWorldTicks(subject);
@@ -249,7 +252,7 @@ public class EntityChatEffect extends EntityEffect {
 		if (delta <= 0) {
 			final ISpeechData data = CapabilitySpeechData.getCapability(subject);
 			if (data != null) {
-				final int expiry = (int) (ModOptions.speechbubbles.speechBubbleDuration * 20F);
+				final int expiry = (int) (ModOptions.speechBubbles.speechBubbleDuration * 20F);
 				data.addMessage(getChatMessage(), expiry);
 			}
 			genNextChatTime();

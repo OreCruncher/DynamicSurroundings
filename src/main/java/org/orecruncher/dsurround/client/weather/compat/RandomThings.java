@@ -50,7 +50,10 @@ public final class RandomThings {
 
 	}
 
-	public static boolean shouldRain(final World world, final BlockPos pos) {
+	/**
+	 * Whether a Random Things rain shield keeps the rain off this column (its own shouldRain says false there)
+	 */
+	public static boolean isRainShielded(final World world, final BlockPos pos) {
 		return shouldRain.isAvailable() && !shouldRain.invoke(null, world, pos);
 	}
 }

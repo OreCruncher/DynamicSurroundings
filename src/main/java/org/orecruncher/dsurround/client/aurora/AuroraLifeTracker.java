@@ -31,11 +31,6 @@ public class AuroraLifeTracker {
 		this.isFading = f;
 	}
 
-	public void kill() {
-		this.isAlive = false;
-		this.timer = 0;
-	}
-
 	public float ageRatio() {
 		return (float) this.timer / (float) this.peakAge;
 	}

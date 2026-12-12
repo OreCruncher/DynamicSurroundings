@@ -21,6 +21,9 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/config/biome/biometraits/TraitGroup.java @ 4924dfd187
+// 26.x not taken: 0dba507bfd 26.x's own traits; here Forge's biome dictionary types
+
 package org.orecruncher.dsurround.registry.biome.traits;
 
 import java.util.Arrays;

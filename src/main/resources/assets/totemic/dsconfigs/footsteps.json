@@ -1,0 +1,10 @@
+// Converted from data/totemic.json by scripts/convert-configs.py
+{
+	"footsteps": {
+		"totemic:wind_chime": "metalbar",
+		"totemic:tipi": "rug",
+		"totemic:dummy_tipi": "rug",
+		"totemic:totem_torch": "woodutility",
+		"totemic:totem_torch+bigger": "woodutility"
+	}
+}

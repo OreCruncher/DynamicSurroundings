@@ -26,24 +26,35 @@ package org.orecruncher.dsurround.proxy;
 
 import java.util.Arrays;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import org.orecruncher.dsurround.client.gui.MissingMixinException;
-import org.orecruncher.dsurround.client.weather.particle.ParticleWeather;
+import org.orecruncher.dsurround.effects.particles.PointLights;
+import org.orecruncher.dsurround.effects.precipitation.WindowRain;
 import org.orecruncher.dsurround.launch.MixinSetup;
-import org.orecruncher.dsurround.client.weather.frost.WindowFrost;
-import org.orecruncher.dsurround.client.weather.streaks.WindowRain;
+import org.orecruncher.dsurround.client.fx.particle.FoamPatches;
+import org.orecruncher.dsurround.client.fx.particle.MistPuffs;
+import org.orecruncher.dsurround.client.fx.particle.WaterRings;
 import org.orecruncher.dsurround.client.fx.particle.SteamClouds;
-import org.orecruncher.dsurround.client.weather.wind.WindService;
+import org.orecruncher.dsurround.processing.ParticleWeather;
+import org.orecruncher.dsurround.processing.WindowFrost;
+import org.orecruncher.dsurround.runtime.weather.WindService;
 
 import javax.annotation.Nonnull;
 
 import org.apache.commons.lang3.StringUtils;
+import org.orecruncher.dsurround.lib.music.DSurroundMusicTicker;
 import org.orecruncher.dsurround.lib.profiling.ProfileFiles;
 import org.orecruncher.dsurround.profiling.Profiler;
 import org.orecruncher.dsurround.profiling.BenchHook;
 import org.orecruncher.dsurround.profiling.FrameTimes;
 import org.orecruncher.dsurround.commands.CommandDSProfile;
+import org.orecruncher.dsurround.commands.CommandDSConfig;
+import org.orecruncher.dsurround.commands.CommandDSConflicts;
 import org.orecruncher.dsurround.commands.CommandDSDump;
+import org.orecruncher.dsurround.commands.CommandDSMusic;
+import org.orecruncher.dsurround.commands.CommandDSActor;
+import org.orecruncher.dsurround.commands.CommandDSSeason;
 import org.orecruncher.dsurround.commands.CommandDSWeather;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
@@ -52,13 +63,12 @@ import org.orecruncher.dsurround.capabilities.CapabilityEntityFXData;
 import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
 import org.orecruncher.dsurround.capabilities.CapabilitySpeechData;
 import org.orecruncher.dsurround.client.fx.ParticleCollections;
-import org.orecruncher.dsurround.client.fx.light.PointLights;
 import org.orecruncher.dsurround.client.fx.particle.ParticleDripOverride;
 import org.orecruncher.dsurround.client.gui.HumDinger;
 import org.orecruncher.dsurround.client.handlers.EffectManager;
-import org.orecruncher.dsurround.client.hud.GuiHUDHandler;
-import org.orecruncher.dsurround.client.hud.InspectionHUD;
 import org.orecruncher.dsurround.client.keyboard.KeyHandler;
+import org.orecruncher.dsurround.gui.overlay.OverlayManager;
+import org.orecruncher.dsurround.gui.overlay.plugins.ServerStatsPlugin;
 import org.orecruncher.dsurround.client.renderer.AnimaniaBadge;
 import org.orecruncher.dsurround.client.renderer.weather.RenderWeather;
 import org.orecruncher.dsurround.client.sound.BackgroundMute;
@@ -66,9 +76,10 @@ import org.orecruncher.dsurround.client.sound.SoundEngine;
 import org.orecruncher.dsurround.client.weather.Weather;
 import org.orecruncher.dsurround.commands.CommandCalc;
 import org.orecruncher.dsurround.client.handlers.effects.EntitySwingEffect;
+import org.orecruncher.dsurround.client.handlers.scanners.BiomeSurvey;
 import org.orecruncher.dsurround.event.WorldEventDetector;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
-import org.orecruncher.dsurround.registry.RegistryDataEvent;
+import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.lib.ForgeUtils;
 import org.orecruncher.lib.Localization;
 import org.orecruncher.lib.chunk.ClientChunkCache;
@@ -77,13 +88,13 @@ import org.orecruncher.lib.task.Scheduler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.IReloadableResourceManager;
 import net.minecraft.client.resources.IResourceManager;
+import net.minecraft.client.resources.ResourcePackRepository;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.IThreadListener;
 import net.minecraftforge.client.ClientCommandHandler;
 import net.minecraftforge.client.resource.IResourceType;
 import net.minecraftforge.client.resource.ISelectiveResourceReloadListener;
 import net.minecraftforge.client.resource.VanillaResourceType;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.ModMetadata;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
@@ -108,7 +119,6 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 		super.eventBusRegistrations();
 
 		register(HumDinger.class);
-		register(InspectionHUD.class);
 		register(KeyHandler.class);
 		register(BackgroundMute.class);
 		register(RenderWeather.class);
@@ -116,7 +126,11 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 		register(WindService.class);
 		register(WindowFrost.class);
 		register(WindowRain.class);
+		register(org.orecruncher.dsurround.effects.seasons.ThinnedLeaves.class);
 		register(SteamClouds.class);
+		register(FoamPatches.class);
+		register(MistPuffs.class);
+		register(WaterRings.class);
 		register(Weather.class);
 		register(WorldEventDetector.class);
 		register(ParticleCollections.class);
@@ -155,22 +169,38 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 		ClientCommandHandler.instance.registerCommand(new CommandCalc());
 		ClientCommandHandler.instance.registerCommand(new CommandDSProfile());
 		ClientCommandHandler.instance.registerCommand(new CommandDSWeather());
+		ClientCommandHandler.instance.registerCommand(new CommandDSConfig());
+		ClientCommandHandler.instance.registerCommand(new CommandDSActor());
 		ClientCommandHandler.instance.registerCommand(new CommandDSDump());
+		ClientCommandHandler.instance.registerCommand(new CommandDSConflicts());
+		ClientCommandHandler.instance.registerCommand(new CommandDSMusic());
+		ClientCommandHandler.instance.registerCommand(new CommandDSSeason());
 		FrameTimes.register();
+		OverlayManager.register();
 		ProfileFiles.prune(Profiler.folder(), Profiler.FILE_PREFIX, ProfileFiles.KEPT, ModBase.log());
 		// The development bench (scenario runs, /dsbench), in development runs only
 		BenchHook.start();
 
-		if (ModOptions.effects.disableWaterSuspendParticle)
+		if (ModOptions.particleTweaks.disableWaterSuspendParticle)
 			Minecraft.getMinecraft().effectRenderer.registerParticle(EnumParticleTypes.SUSPENDED.getParticleID(), null);
 
 		if (ModEnvironment.AmbientSounds.isLoaded())
 			SoundEngine.configureSound(null);
 	}
 
+	// The resource packs the configs were last read with, by name
+	private String configPacks;
+
+	private static String resourcePacks() {
+		return Minecraft.getMinecraft().getResourcePackRepository().getRepositoryEntries().stream()
+				.map(ResourcePackRepository.Entry::getResourcePackName).collect(Collectors.joining("|"));
+	}
+
 	@Override
 	public void postInit(@Nonnull final FMLPostInitializationEvent event) {
 		super.postInit(event);
+		// The registries have read the configs, with these packs
+		this.configPacks = resourcePacks();
 
 		// Patch up metadata
 		final ModMetadata data = ForgeUtils.getModMetadata(ModInfo.MOD_ID);
@@ -189,6 +219,9 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 		if (ModEnvironment.Animania.isLoaded())
 			AnimaniaBadge.initialize();
 
+		// The mod's music manager in place of the game's music ticker, made by now
+		DSurroundMusicTicker.install(Minecraft.getMinecraft());
+
 		sizeChunkCache();
 	}
 
@@ -197,7 +230,7 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 	 * neighbors through it, footsteps the blocks under the feet), and 32 at least
 	 */
 	public static int chunkCacheRange() {
-		return Math.max(32, Math.max(ModOptions.effects.blockEffectRange, ModOptions.effects.entityEffectRange)) + 2;
+		return Math.max(32, Math.max(ModOptions.blockEffects.blockEffectRange, ModOptions.entityEffects.entityEffectRange)) + 2;
 	}
 
 	/**
@@ -205,14 +238,13 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 	 * Called again when that changes.
 	 */
 	public static void sizeChunkCache() {
-		ClientChunkCache.initialize(chunkCacheRange(), !ModOptions.general.enableClientChunkCaching);
+		ClientChunkCache.initialize(chunkCacheRange(), !ModOptions.generalOptions.enableClientChunkCaching);
 	}
 
 	@Override
 	public void clientConnect(@Nonnull final ClientConnectedToServerEvent event) {
 		Scheduler.schedule(Side.CLIENT, () -> {
 			EffectManager.connect();
-			GuiHUDHandler.register();
 			Weather.register(ModBase.isInstalledOnServer());
 		});
 	}
@@ -221,11 +253,14 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 	public void clientDisconnect(@Nonnull final ClientDisconnectionFromServerEvent event) {
 		Scheduler.schedule(Side.CLIENT, () -> {
 			EffectManager.disconnect();
-			GuiHUDHandler.unregister();
+			ServerStatsPlugin.clear();
 			Weather.unregister();
 			// A wind held by /dsweather is for the world it was set in
 			WindService.wind().clearSet();
 			WindowFrost.disconnect();
+			// So is a season held by /dsseason
+			CommandDSSeason.releaseHold();
+			BiomeSurvey.forgetWorld();
 		});
 	}
 
@@ -233,7 +268,14 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 	public void onResourceManagerReload(@Nonnull final IResourceManager resourceManager,
 			@Nonnull final Predicate<IResourceType> resourcePredicate) {
 		if (resourcePredicate.test(VanillaResourceType.SOUNDS)) {
-			MinecraftForge.EVENT_BUS.post(new RegistryDataEvent.Resources(resourceManager));
+			// A resource pack's config files and sounds.json (titles, credits) are part of what the configs read:
+			// enabling or disabling one reads them again, as a change to the mod's own config does
+			final String packs = resourcePacks();
+			if (this.configPacks != null && !packs.equals(this.configPacks)) {
+				ModBase.log().info("Resource packs changed: reading the configs again");
+				RegistryManager.doReload();
+			}
+			this.configPacks = packs;
 		}
 		if (resourcePredicate.test(VanillaResourceType.TEXTURES))
 			ParticleWeather.reload();

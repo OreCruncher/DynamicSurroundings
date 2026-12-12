@@ -1,0 +1,111 @@
+// Converted from data/traverse.json by scripts/convert-configs.py
+[
+	{
+		"biomeSelector": "biome.name == 'Badlands'",
+		"_comment": "Makes Badlands sound like somewhat like a savanna.",
+		"clearSounds": true,
+		"acoustics": [
+			{
+				"factory": "dsurround:savanna.day",
+				"conditions": "weather.isNotRaining && diurnal.isDay"
+			},
+			{
+				"factory": "dsurround:savanna.night",
+				"conditions": "weather.isNotRaining && diurnal.isNight"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.name == 'Canyon'",
+		"_comment": "More wind for the Canyon, along with Mesa-esque noises.",
+		"clearSounds": true,
+		"acoustics": [
+			{
+				"factory": "dsurround:wind"
+			},
+			{
+				"factory": "dsurround:rattlesnake",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:coyote",
+				"conditions": "weather.isNotRaining && diurnal.isNight",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.name == 'Cliffs'",
+		"_comment": "More wind for Cliffs.",
+		"clearSounds": true,
+		"acoustics": [
+			{
+				"factory": "dsurround:wind"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.name == 'Crag Cliffs'",
+		"_comment": "More wind for Crag Cliffs.",
+		"clearSounds": true,
+		"acoustics": [
+			{
+				"factory": "dsurround:wind"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.name == 'Desert Shrubland'",
+		"_comment": "Make Desert Shrubland sound a little more lively.",
+		"clearSounds": true,
+		"acoustics": [
+			{
+				"factory": "dsurround:desert.wind.vol0_15"
+			},
+			{
+				"factory": "dsurround:savanna.day",
+				"conditions": "weather.isNotRaining && diurnal.isDay"
+			},
+			{
+				"factory": "dsurround:savanna.night",
+				"conditions": "weather.isNotRaining && diurnal.isNight"
+			},
+			{
+				"factory": "dsurround:rattlesnake",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.name == 'Lush Hills'",
+		"_comment": "Makes Lush Hills sound more like a Forest/Plains.",
+		"clearSounds": true,
+		"acoustics": [
+			{
+				"factory": "dsurround:plains",
+				"conditions": "weather.isNotRaining && diurnal.isDay"
+			},
+			{
+				"factory": "dsurround:crickets",
+				"conditions": "weather.isNotRaining && diurnal.isNight"
+			},
+			{
+				"factory": "dsurround:bird",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:owl",
+				"conditions": "weather.isNotRaining && diurnal.isNight",
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:woodpecker",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"type": "mood"
+			}
+		]
+	}
+]

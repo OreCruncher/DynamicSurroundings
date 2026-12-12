@@ -1,0 +1,56 @@
+// Simulated seasons at render distance 32, about four times the chunks of the default 16: a change of season (mid
+// summer to late autumn 10 seconds into the recording, early winter at 20), whose rebuild goes out a ring at a time
+// over the same 5 seconds (RingRebuild), so each ring holds more; and early winter standing still, the most leaf blocks
+// thinned or left out. Off and on. The longest frame and the worst second's 95th percentile (bench-summary.py) say
+// whether a change hitches; compare with seasons-mesh.json's at 16. The render distance goes back to the session's at
+// the end. From the 26.x line's (26.3 5.4.0), in 1.12.2's gamerules; the seasons.json world, its forest already found.
+// "prime" is made once, before every measured run, as the session's first run reads high (see README.md for the
+// format).
+{
+  "world": "bench-seasons",
+  "seed": 20261209,
+  "setup": [
+    "gamemode creative",
+    "gamerule doDaylightCycle false",
+    "gamerule doWeatherCycle false",
+    "gamerule doMobSpawning false",
+    "weather clear 999999"
+  ],
+  "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260, "renderDistance": 32},
+  // Longer: 32 chunks take a while to load and build
+  "warmup": 20,
+  // Each change of look (on and off, a season held) has the whole view built again, which takes minutes at 32: the
+  // builders get about a section a frame (README.md, Render distance). Runs recorded before it ends measured that.
+  "terrainWait": 600,
+  "record": 30,
+  "repeats": 2,
+  "scenes": {
+    "forest-turn": {
+      "biome": "minecraft:forest",
+      "pitch": 5,
+      "commands": ["time set 6000", "dsseason mid_summer"],
+      "recordCommands": [
+        {"at": 10, "commands": ["dsseason late_autumn"]},
+        {"at": 20, "commands": ["dsseason early_winter"]}
+      ],
+      "profile": "general"
+    },
+    "forest-winter": {
+      "biome": "minecraft:forest",
+      "pitch": 5,
+      "commands": ["time set 6000", "dsseason early_winter"],
+      "profile": "general"
+    }
+  },
+  "settingSets": {
+    "off": {"seasonOptions.simulated.enableSimulatedSeasons": false},
+    "on": {"seasonOptions.simulated.enableSimulatedSeasons": true}
+  },
+  "runs": [
+    {"label": "prime", "scene": "forest-winter", "use": "off", "once": true, "caption": "settling in, not measured"},
+    {"label": "turn-off", "scene": "forest-turn", "use": "off"},
+    {"label": "turn-on", "scene": "forest-turn", "use": "on"},
+    {"label": "winter-off", "scene": "forest-winter", "use": "off"},
+    {"label": "winter-on", "scene": "forest-winter", "use": "on"}
+  ]
+}

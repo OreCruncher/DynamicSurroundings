@@ -30,20 +30,20 @@ import java.util.function.Consumer;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import org.orecruncher.dsurround.client.sound.VolumeCategory;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.footsteps.accents.FootstepAccents;
 import org.orecruncher.dsurround.client.fx.ParticleCollections;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
-import org.orecruncher.dsurround.client.sound.SoundEngine;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.acoustics.AcousticRegistry;
+import org.orecruncher.dsurround.registry.acoustics.ConfigOptions;
 import org.orecruncher.dsurround.registry.acoustics.EventType;
 import org.orecruncher.dsurround.registry.acoustics.IAcoustic;
 import org.orecruncher.dsurround.registry.footstep.BlockMap;
 import org.orecruncher.dsurround.registry.footstep.FootprintStyle;
 import org.orecruncher.dsurround.registry.footstep.Substrate;
 import org.orecruncher.dsurround.registry.footstep.Variator;
-import org.orecruncher.dsurround.registry.sound.SoundRegistry;
 import org.orecruncher.lib.TimeUtils;
 import org.orecruncher.lib.chunk.ClientChunkCache;
 import org.orecruncher.lib.collections.ObjectArray;
@@ -135,6 +135,8 @@ public class Generator {
 		if ((entity instanceof EntityPlayer) && ((EntityPlayer) entity).isSpectator())
 			return;
 
+		this.soundPlayer.setCategory(entity.getSoundCategory());
+
 		// Clear starting state
 		this.didJump = false;
 		this.stepThisFrame = false;
@@ -158,12 +160,13 @@ public class Generator {
 			this.pedometer++;
 
 		// Player jump breath
-		if (this.didJump && ModOptions.sound.enableJumpSound && this.VAR.PLAY_JUMP && !this.isSneaking) {
+		if (this.didJump && ModOptions.entityEffects.enableJumpSound && this.VAR.PLAY_JUMP && !this.isSneaking) {
 			this.soundPlayer.playAcoustic(entity.getPositionVector(), RegistryManager.FOOTSTEPS.JUMP, EventType.JUMP,
 					null);
 		}
 
-		if (SoundEngine.getVolume(SoundRegistry.FOOTSTEPS) > 0) {
+		// The mod's footsteps in place of the game's (the game's muted), or the game's own
+		if (ModOptions.soundOptions.enableFootstepSounds) {
 			EntityUtil.setNextStepDistance(entity, Integer.MAX_VALUE);
 		} else {
 			final int dist = EntityUtil.getNextStepDistance(entity);
@@ -389,13 +392,20 @@ public class Generator {
 	 * Play an association.
 	 */
 	protected void playAssociation(@Nullable final Association assos, @Nonnull final EventType eventType) {
-		if (assos != null && !assos.isNotEmitter()) {
+		if (assos != null && !assos.isNotEmitter() && playsFootsteps()) {
 			this.soundPlayer.playAcoustic(assos, eventType);
 		}
 	}
 
+	/**
+	 * Whether the mod's footsteps are heard: on, and not turned all the way down (then not worked out at all)
+	 */
+	protected static boolean playsFootsteps() {
+		return ModOptions.soundOptions.enableFootstepSounds && VolumeCategory.FOOTSTEPS.percent() > 0;
+	}
+
 	protected boolean shouldProducePrint(@Nonnull final EntityLivingBase entity) {
-		return ModOptions.effects.enableFootprints && this.VAR.HAS_FOOTPRINT
+		return ModOptions.entityEffects.enableFootprints && this.VAR.HAS_FOOTPRINT
 				&& (entity.onGround || !(this.isJumping || entity.isAirBorne))
 				&& !entity.isInvisibleToPlayer(EnvironState.getPlayer());
 	}
@@ -432,7 +442,7 @@ public class Generator {
 			if (printPos != null) {
 				FootprintStyle style = this.VAR.FOOTPRINT_STYLE;
 				if (entity instanceof EntityPlayer) {
-					style = FootprintStyle.getStyle(ModOptions.effects.footprintStyle);
+					style = ModOptions.entityEffects.footprintStyle;
 				}
 				final Footprint print = Footprint.produce(style, entity, printPos, rotDegrees, this.VAR.FOOTPRINT_SCALE,
 						isRightFoot);
@@ -448,7 +458,7 @@ public class Generator {
 	 */
 	protected boolean playSpecialStoppingConditions(@Nonnull final EntityLivingBase entity) {
 		if (entity.isInWater()) {
-			if (proceedWithStep()) {
+			if (proceedWithStep() && playsFootsteps()) {
 				final float volume = (float) MathStuff.sqrt(entity.motionX * entity.motionX
 						+ entity.motionY * entity.motionY + entity.motionZ * entity.motionZ) * 1.25F;
 				final ConfigOptions options = new ConfigOptions();

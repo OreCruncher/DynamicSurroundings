@@ -23,6 +23,7 @@
  */
 package org.orecruncher.dsurround.client.shader;
 
+import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.lib.gfx.shaders.ShaderProgram;
 
@@ -31,27 +32,63 @@ import net.minecraft.util.ResourceLocation;
 
 public final class Shaders {
 
+	public static final ShaderProgram APPARITION;
+	public static final ShaderProgram APPARITION_DEPTH;
 	public static final ShaderProgram AURORA;
 	public static final ShaderProgram AURORA_CINEMATIC;
 	public static final ShaderProgram AURORA_COMPOSITE;
+	public static final ShaderProgram CLOUDS;
 	public static final ShaderProgram DROPS;
 	public static final ShaderProgram FROST;
+	public static final ShaderProgram GROUND_FOG;
+	public static final ShaderProgram HALO;
+	public static final ShaderProgram HEAT_HAZE;
+	public static final ShaderProgram GROUND_FOG_SMOOTH;
+	public static final ShaderProgram GROUND_FOG_COMPOSITE;
+	public static final ShaderProgram LIGHTNING_CHANNEL;
+	public static final ShaderProgram LIGHTNING_GLOW;
 	public static final ShaderProgram POINT_LIGHT;
+	public static final ShaderProgram RAINBOW;
+	public static final ShaderProgram SOFT_PARTICLE;
 
 	static {
 
+		APPARITION = register("Apparitions", new ResourceLocation(ModInfo.MOD_ID, "shaders/apparition.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/apparition.frag"));
+		APPARITION_DEPTH = register("Apparition Depth", new ResourceLocation(ModInfo.MOD_ID, "shaders/apparition.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/apparition_depth.frag"));
 		AURORA = register("Aurora", new ResourceLocation(ModInfo.MOD_ID, "shaders/aurora_classic.vert"),
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/aurora_classic.frag"));
 		AURORA_CINEMATIC = register("Cinematic Aurora", new ResourceLocation(ModInfo.MOD_ID, "shaders/aurora_cinematic.vert"),
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/aurora_cinematic.frag"));
 		AURORA_COMPOSITE = register("Aurora Composite", new ResourceLocation(ModInfo.MOD_ID, "shaders/aurora_composite.vert"),
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/aurora_composite.frag"));
+		CLOUDS = register("Dynamic Clouds", new ResourceLocation(ModInfo.MOD_ID, "shaders/clouds.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/clouds.frag"));
 		DROPS = register("Particle Weather", new ResourceLocation(ModInfo.MOD_ID, "shaders/drops.vert"),
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/drops.frag"));
 		FROST = register("Window Frost", new ResourceLocation(ModInfo.MOD_ID, "shaders/frost.vert"),
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/frost.frag"));
+		GROUND_FOG = register("Ground Fog", new ResourceLocation(ModInfo.MOD_ID, "shaders/ground_fog.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/ground_fog_volume.frag"));
+		GROUND_FOG_SMOOTH = register("Ground Fog Smoothing", new ResourceLocation(ModInfo.MOD_ID, "shaders/ground_fog.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/ground_fog_smooth.frag"));
+		GROUND_FOG_COMPOSITE = register("Ground Fog Composite", new ResourceLocation(ModInfo.MOD_ID, "shaders/ground_fog.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/ground_fog_composite.frag"));
+		HALO = register("Halo", new ResourceLocation(ModInfo.MOD_ID, "shaders/rainbow.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/halo.frag"));
+		HEAT_HAZE = register("Heat Haze", new ResourceLocation(ModInfo.MOD_ID, "shaders/heat_haze.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/heat_haze.frag"));
+		LIGHTNING_CHANNEL = register("Lightning", new ResourceLocation(ModInfo.MOD_ID, "shaders/lightning.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/lightning_channel.frag"));
+		LIGHTNING_GLOW = register("Lightning Cloud Glow", new ResourceLocation(ModInfo.MOD_ID, "shaders/lightning.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/lightning_glow.frag"));
 		POINT_LIGHT = register("Point Lights", new ResourceLocation(ModInfo.MOD_ID, "shaders/point_light.vert"),
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/point_light.frag"));
+		RAINBOW = register("Rainbow", new ResourceLocation(ModInfo.MOD_ID, "shaders/rainbow.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/rainbow.frag"));
+		SOFT_PARTICLE = register("Soft Particles", new ResourceLocation(ModInfo.MOD_ID, "shaders/soft_particle.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/soft_particle.frag"));
 	}
 
 	public static boolean areShadersSupported() {
@@ -63,7 +100,8 @@ public final class Shaders {
 		try {
 			return ShaderProgram.createProgram(name, vertex, fragment);
 		} catch (final Exception ex) {
-			ex.printStackTrace();
+			// The effects that need it then read no program, and draw their own way or not at all
+			ModBase.log().error("Shader [" + name + "] failed", ex);
 		}
 
 		return null;

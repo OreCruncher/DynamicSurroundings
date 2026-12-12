@@ -1,0 +1,30 @@
+// Converted from data/tconstruct.json by scripts/convert-configs.py
+{
+	"AXE": [
+		"slimeknights.tconstruct.tools.tools.Hatchet",
+		"slimeknights.tconstruct.tools.tools.LumberAxe",
+		"slimeknights.tconstruct.tools.tools.Scythe",
+		"slimeknights.tconstruct.tools.tools.Pickaxe",
+		"slimeknights.tconstruct.tools.tools.Mattock",
+		"slimeknights.tconstruct.tools.tools.Hammer",
+		"slimeknights.tconstruct.tools.melee.item.BattleSign",
+		"slimeknights.tconstruct.tools.melee.item.FryPan"
+	],
+	"TOOL": [
+		"slimeknights.tconstruct.tools.tools.Excavator",
+		"slimeknights.tconstruct.tools.tools.Kama",
+		"slimeknights.tconstruct.tools.tools.Shovel",
+		"slimeknights.tconstruct.gadgets.item.ItemSlimeSling"
+	],
+	"BOW": [
+		"slimeknights.tconstruct.tools.ranged.item.LongBow",
+		"slimeknights.tconstruct.tools.ranged.item.ShortBow",
+		"slimeknights.tconstruct.tools.ranged.item.CrossBow"
+	],
+	"SWORD": [
+		"slimeknights.tconstruct.tools.melee.item.BroadSword",
+		"slimeknights.tconstruct.tools.melee.item.Cleaver",
+		"slimeknights.tconstruct.tools.melee.item.LongSword",
+		"slimeknights.tconstruct.tools.melee.item.Rapier"
+	]
+}

@@ -1,0 +1,16 @@
+// Converted from data/harvestcraft.json by scripts/convert-configs.py
+[
+	{
+		"blocks": [
+			"harvestcraft:beehive",
+			"harvestcraft:apiary"
+		],
+		"chance": 5,
+		"acoustics": [
+			{
+				"factory": "dsurround:bees.variable_pitch",
+				"conditions": "diurnal.isDay && weather.isNotRaining"
+			}
+		]
+	}
+]

@@ -21,6 +21,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/scanner/CeilingScanner.java @ 592a40e649
+
 package org.orecruncher.dsurround.client.handlers.scanners;
 
 import java.util.ArrayList;
@@ -30,7 +32,7 @@ import java.util.List;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
-import org.orecruncher.dsurround.client.weather.wind.Shelter;
+import org.orecruncher.dsurround.runtime.weather.Shelter;
 import org.orecruncher.lib.chunk.ClientChunkCache;
 import org.orecruncher.lib.math.MathStuff;
 
@@ -134,9 +136,10 @@ public final class CeilingCoverage implements ITickable {
 
 				final IBlockState state = ClientChunkCache.instance().getBlockState(this.working);
 
-				// The same roofs as the weather's shelter, so the two agree about a building: a fence, wall, pane or
-				// bars overhead let the wind through but made the player inside, and the biome sounds stop
-				if (Shelter.isRoof(world, this.working, state)) {
+				// The weather's roofs, less the open ones (glass, see Shelter.isRoof), so the two agree about a
+				// building: a fence, wall, pane or bars overhead let the wind through but made the player inside,
+				// and the biome sounds stop; under a glass dome the biome is still heard (#547)
+				if (Shelter.makesInside(world, this.working, state)) {
 					// Cover block - no points for you!
 					return 0;
 				}

@@ -40,7 +40,6 @@ import org.orecruncher.dsurround.registry.item.SimpleItemData;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.item.Item;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
@@ -84,8 +83,6 @@ public class ConstructArmoryProducer implements IItemDataProducer {
 			this.leggings = null;
 			this.boots = null;
 		}
-		MinecraftForge.EVENT_BUS.register(ConstructArmoryProducer.class);
-
 	}
 
 	protected boolean isValid() {

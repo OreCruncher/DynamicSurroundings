@@ -27,25 +27,17 @@ import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.event.WeatherUpdateEvent;
 
-import net.minecraft.util.SoundEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 @SideOnly(Side.CLIENT)
 public class ServerDrivenTracker extends SimulationTracker {
 
-	protected int nextRainChange = 0;
 	protected float thunderStrength = 0.0F;
-	protected int nextThunderChange = 0;
 
 	@Override
 	protected String type() {
 		return "SERVER";
-	}
-
-	@Override
-	public int getNextRainChange() {
-		return this.nextRainChange;
 	}
 
 	@Override
@@ -54,32 +46,13 @@ public class ServerDrivenTracker extends SimulationTracker {
 	}
 
 	@Override
-	public int getNextThunderChange() {
-		return this.nextThunderChange;
-	}
-
-	@Override
 	public float getCurrentVolume() {
 		return 0.05F + 0.95F * this.intensityLevel;
 	}
 
-	@Override
-	@Nonnull
-	public SoundEvent getCurrentStormSound() {
-		return this.intensity.getStormSound();
-	}
-
-	@Override
-	@Nonnull
-	public SoundEvent getCurrentDustSound() {
-		return this.intensity.getDustSound();
-	}
-
 	public void update(@Nonnull final WeatherUpdateEvent event) {
 		this.maxIntensityLevel = event.maxRainIntensity;
-		this.nextRainChange = event.nextRainChange;
 		this.thunderStrength = event.thunderStrength;
-		this.nextThunderChange = event.nextThunderChange;
 		this.nextThunderEvent = event.nextThunderEvent;
 		setCurrentIntensity(event.rainIntensity);
 	}

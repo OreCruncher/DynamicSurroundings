@@ -1,0 +1,104 @@
+# Every option as the config file held it before the options were grouped as the 26.x line's (4.0.x's layout, with
+# 4.1.0's options before then; 4.0.x's Special Effect Range is ModOptionsMigrationTests'). The ripple and footprint
+# styles are saved as 4.0.x's ordinals. Written from ModOptions before the regrouping; ModOptionsLayoutTests reads
+# every one through the move.
+# Sword Equip as Tool (sound) is gone: a sword sounds as a sword, its sound a factory a pack can change.
+# category|option name|saved type (LIST: a string list)|where it is now (ModOptions' group classes, then the field)
+asm|Enable Weather Control|BOOLEAN|weatherOptions.enableWeatherASM
+asm|Disable Arrow Critical Particle Trail|BOOLEAN|particleTweaks.suppressProjectileParticleTrails
+asm|Disable Potion Icons in Inventory Display|BOOLEAN|generalOptions.disablePotionIconsInInventory
+asm|Enable Search Option in Configuration|BOOLEAN|generalOptions.enableOptionSearchASM
+logging|Enable Debug Logging|BOOLEAN|diagnostics.enableDebugLogging
+logging|Enable Online Version Check|BOOLEAN|generalOptions.enableModUpdateChatMessage
+logging|Report Server Stats|BOOLEAN|diagnostics.reportServerStats
+logging|Debug Flag Mask|INTEGER|diagnostics.traceMask
+rain|Use Vanilla Algorithms|BOOLEAN|weatherOptions.storms.doVanillaRain
+rain|Use Vanilla Rain Sound|BOOLEAN|weatherOptions.storms.useVanillaRainSound
+rain|Rain on Surfaces|BOOLEAN|weatherOptions.storms.enableRainSurfaces
+rain|Particle Weather|BOOLEAN|weatherOptions.precipitation.enableParticlePrecipitation
+rain|Particle Weather on the GPU|BOOLEAN|weatherOptions.precipitation.gpuDrops
+rain|Window Frost|BOOLEAN|weatherOptions.enableWindowFrost
+rain|Window Streaks|BOOLEAN|weatherOptions.precipitation.enableWindowStreaks
+rain|Snow on Sides|BOOLEAN|weatherOptions.precipitation.enableSnowOnSides
+rain|Style of rain water ripple|INTEGER|blockEffects.waterRippleStyle
+rain|Branched Lightning|BOOLEAN|weatherOptions.storms.enableLightning
+rain|Enable Background Thunder|BOOLEAN|weatherOptions.storms.allowBackgroundThunder
+rain|Rain Intensity for Background Thunder|DOUBLE|weatherOptions.storms.stormThunderThreshold
+rain|Default Minimum Rain Strength|DOUBLE|weatherOptions.storms.defaultMinRainStrength
+rain|Default Maximum Rain Strength|DOUBLE|weatherOptions.storms.defaultMaxRainStrength
+rain|Enable Netherrack and Magma Splash Effect|BOOLEAN|weatherOptions.precipitation.enableNetherrackMagmaSplashEffect
+fog|Enable Fog Processing|BOOLEAN|fogOptions.enableFogEffects
+fog|Morning Fog|BOOLEAN|fogOptions.enableMorningFog
+fog|Weather Fog|BOOLEAN|fogOptions.enableWeatherFog
+fog|Bedrock Fog|BOOLEAN|fogOptions.enableBedrockFog
+fog|Desert Fog|BOOLEAN|fogOptions.allowDesertFog
+fog|Elevation Haze|BOOLEAN|fogOptions.enableElevationHaze
+fog|Biomes Fog|BOOLEAN|fogOptions.enableBiomeFog
+fog|Ground Fog|BOOLEAN|fogOptions.enableGroundFog
+fog|Ground Fog Quality|STRING|fogOptions.groundFogQuality
+fog|Morning Fog Chance|INTEGER|fogOptions.morningFogChance
+general|External Configuration Files|LIST|generalOptions.externalScriptFiles
+general|Startup Sound List|LIST|generalOptions.startupSoundList
+general|Enable Client Chunk Caching|BOOLEAN|generalOptions.enableClientChunkCaching
+aurora|Enabled|BOOLEAN|auroraOptions.enableAuroras
+aurora|Style|STRING|auroraOptions.style
+aurora|Cinematic Quality|STRING|auroraOptions.cinematic.quality
+aurora|Maximum Bands|INTEGER|auroraOptions.classic.maxBands
+biomes|Overworld Sealevel Override|INTEGER|generalOptions.worldSealevelOverride
+biomes|Biomes Alias|LIST|generalOptions.biomeAliases
+biomes|Dimension Blacklist|LIST|soundOptions.dimensionBlacklist
+effects|Block Effect Range|INTEGER|blockEffects.blockEffectRange
+effects|Entity Effect Range|INTEGER|entityEffects.entityEffectRange
+effects|Wind Blows Particles|BOOLEAN|particleTweaks.windBlowsParticles
+effects|Disable Water Suspend Particles|BOOLEAN|particleTweaks.disableWaterSuspendParticle
+effects|Waterfall Cutoff|INTEGER|waterfallOptions.waterfallCutoff
+effects|Enable Waterfall Mist|BOOLEAN|waterfallOptions.enableMist
+effects|Enable Waterfall Rings|BOOLEAN|waterfallOptions.enableRings
+effects|Enable Splash Rings|BOOLEAN|entityEffects.enableSplashRings
+effects|Enable Bobbing Rings|BOOLEAN|entityEffects.enableBobbingRings
+effects|Enable Beach Waves|BOOLEAN|blockEffects.enableBeachWaves
+effects|Enable Water Froth|BOOLEAN|waterfallOptions.enableFroth
+effects|Enable Steam|BOOLEAN|blockEffects.steamColumnEnabled
+effects|Enable FireJetEffect Jets|BOOLEAN|flameJetOptions.enableFlameJets
+effects|Enable Bubbles|BOOLEAN|blockEffects.bubbleColumnEnabled
+effects|Enable DustJetEffect Motes|BOOLEAN|blockEffects.enableDustJets
+effects|Enable FountainJetEffect|BOOLEAN|blockEffects.enableFountainJets
+effects|Enable Fireflies|BOOLEAN|fireflyOptions.enableFireflies
+effects|Enable Firefly Glow|BOOLEAN|fireflyOptions.enableGlow
+effects|Enable Firefly Light|BOOLEAN|fireflyOptions.enableLight
+effects|Enable Water Splash|BOOLEAN|waterfallOptions.enableWaterfalls
+effects|Damage Popoffs|BOOLEAN|entityEffects.enableDamagePopoffs
+effects|Show Crit Words|BOOLEAN|entityEffects.showCritWords
+effects|Footprints|BOOLEAN|entityEffects.enableFootprints
+effects|Footprint Style|INTEGER|entityEffects.footprintStyle
+effects|Show Frost Breath|BOOLEAN|entityEffects.enableBreathEffect
+sound|Battle Music|BOOLEAN|soundOptions.enableBattleMusic
+sound|Enable Biomes Sounds|BOOLEAN|soundOptions.enableBiomeSounds
+sound|Autoconfigure Channels|BOOLEAN|soundSystem.autoConfigureChannels
+sound|Number Normal Channels|INTEGER|soundSystem.normalSoundChannelCount
+sound|Number Streaming Channels|INTEGER|soundSystem.streamingChannels
+sound|Stream Buffer Size|INTEGER|soundSystem.streamBufferSize
+sound|Number of Stream Buffers per Channel|INTEGER|soundSystem.streamBufferCount
+sound|Mute when Background|BOOLEAN|soundSystem.muteWhenBackground
+sound|Thunder Volume|DOUBLE|soundOptions.thunderVolume
+sound|Replace Thunder|BOOLEAN|soundOptions.replaceThunderSounds
+sound|Remap Sounds|BOOLEAN|soundOptions.remapSounds
+sound|Jump Sound|BOOLEAN|entityEffects.enableJumpSound
+sound|Equip Sound|BOOLEAN|entityEffects.enablePlayerToolbarEffect
+sound|Crafting Sound|BOOLEAN|soundOptions.enableCraftingSound
+sound|Footsteps as Quadruped|BOOLEAN|soundOptions.foostepsQuadruped
+sound|First Person Footstep Cadence|BOOLEAN|soundOptions.firstPersonFootstepCadence
+sound|Armor Sound|BOOLEAN|footstepAccents.enableArmorAccents
+sound|Swing Sound|BOOLEAN|entityEffects.enableSwingEffect
+sound|Wet Steps|BOOLEAN|footstepAccents.enableWetSurfaceAccents
+sound|Floor Squeaks|BOOLEAN|footstepAccents.enableFloorSqueaks
+sound|Sound Culling Threshold|INTEGER|soundSystem.cullInterval
+sound|Sound Settings|LIST|soundOptions.soundSettings
+player|Suppress Potion Particles|BOOLEAN|particleTweaks.suppressPotionParticles
+player|Hurt Threshold|DOUBLE|soundOptions.playerHurtThreshold
+player|Hunger Threshold|INTEGER|soundOptions.playerHungerThreshold
+speechbubbles|Enable SpeechBubbles|BOOLEAN|speechBubbles.enableSpeechBubbles
+speechbubbles|Enable Entity Chat|BOOLEAN|speechBubbles.enableEntityChat
+speechbubbles|Display Duration|DOUBLE|speechBubbles.speechBubbleDuration
+speechbubbles|Visibility Range|DOUBLE|speechBubbles.speechBubbleRange
+speechbubbles|Animania Badges|BOOLEAN|speechBubbles.enableAnimaniaBadges

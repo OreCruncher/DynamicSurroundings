@@ -21,6 +21,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/accents/FloorSqueakAccent.java @ 4924dfd187
+
 package org.orecruncher.dsurround.client.footsteps.accents;
 
 import javax.annotation.Nonnull;
@@ -28,12 +30,13 @@ import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.footsteps.IFootstepAccentProvider;
+import org.orecruncher.dsurround.lib.random.IRandomizer;
+import org.orecruncher.dsurround.lib.random.Randomizer;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.acoustics.IAcoustic;
 import org.orecruncher.dsurround.registry.tags.BlockTags;
 import org.orecruncher.lib.chunk.ClientChunkCache;
 import org.orecruncher.lib.collections.ObjectArray;
-import org.orecruncher.lib.random.XorShiftRandom;
 
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.math.BlockPos;
@@ -49,7 +52,7 @@ public class FloorSqueakAccent implements IFootstepAccentProvider {
 	// One step in this many squeaks
 	static final int SQUEAK_ONE_IN = 10;
 
-	private final XorShiftRandom random = new XorShiftRandom();
+	private final IRandomizer random = Randomizer.current();
 
 	@Override
 	@Nonnull
@@ -60,7 +63,7 @@ public class FloorSqueakAccent implements IFootstepAccentProvider {
 	@Override
 	public void provide(@Nonnull final EntityLivingBase entity, @Nullable final BlockPos pos,
 			@Nonnull final ObjectArray<IAcoustic> in) {
-		if (!ModOptions.sound.enableFloorSqueaks || pos == null)
+		if (!ModOptions.footstepAccents.enableFloorSqueaks || pos == null)
 			return;
 		final IAcoustic[] squeak = RegistryManager.FOOTSTEPS.FLOOR_SQUEAK;
 		if (squeak == null || squeak.length == 0)

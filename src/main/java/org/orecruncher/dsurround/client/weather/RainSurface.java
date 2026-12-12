@@ -21,6 +21,9 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/RainSurface.java @ ba6f583ea8
+// 26.x not taken: d7ca43d0fa newer Minecraft's blocks; RainSurface sorts 1.12.2's by tag and sound type
+
 package org.orecruncher.dsurround.client.weather;
 
 import java.lang.reflect.Field;
@@ -65,8 +68,8 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  * enhanced sound processing (set by ear on its rain-surfaces bench, 2026-11-21), which are all 1.12.2 can use, having
  * no sound filters. A volume over 1 still makes the rain louder, as the rain plays well under the sound engine's limit
  * of 1. Leaves, metal, glass and water also have rain of their own ({@link #layer}), recordings played in place of most
- * of the rain there (see {@link RainMix}), as pitch can't add a ring, a tick or a patter. The inspection overlay gives a
- * block's surface and what sorted it ({@link #describe}), and the diagnostics overlay what the last rain sounds fell on
+ * of the rain there (see {@link RainMix}), as pitch can't add a ring, a tick or a patter. The diagnostics overlay gives
+ * a block's surface and what sorted it ({@link #describe}) in its block view, and what the last rain sounds fell on
  * ({@link RainSurfaceTally}).
  */
 @SideOnly(Side.CLIENT)
@@ -144,7 +147,7 @@ public enum RainSurface {
 	}
 
 	/**
-	 * What the block at a place is to the rain and why, for the inspection overlay: "metal (sound type METAL)",
+	 * What the block at a place is to the rain and why, for the diagnostics overlay: "metal (sound type METAL)",
 	 * "leaves (tag dsurround:effects/rain_on_leaves)"
 	 */
 	@Nonnull

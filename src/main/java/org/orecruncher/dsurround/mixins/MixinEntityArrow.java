@@ -47,6 +47,6 @@ public abstract class MixinEntityArrow extends Entity {
 
 	@Redirect(method = "onUpdate()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/projectile/EntityArrow;getIsCritical()Z"))
 	private boolean isCriticalCheck(EntityArrow self) {
-		return !ModOptions.asm.disableArrowParticleTrail && self.getIsCritical();
+		return !ModOptions.particleTweaks.suppressProjectileParticleTrails && self.getIsCritical();
 	}
 }

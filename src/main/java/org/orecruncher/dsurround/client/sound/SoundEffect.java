@@ -32,17 +32,19 @@ import org.apache.commons.lang3.StringUtils;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.client.fx.ISpecialEffect;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
+import org.orecruncher.dsurround.lib.music.Music;
 import org.orecruncher.dsurround.client.handlers.SoundEffectHandler;
 import org.orecruncher.dsurround.expression.ExpressionEngine;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.config.SoundConfig;
 import org.orecruncher.dsurround.registry.config.SoundType;
+import org.orecruncher.dsurround.registry.sound.SoundCategories;
 import org.orecruncher.dsurround.registry.sound.SoundMetadata;
 import org.orecruncher.lib.WeightTable;
 import org.orecruncher.lib.WeightTable.IEntrySource;
 import org.orecruncher.lib.WeightTable.IItem;
 import org.orecruncher.lib.chunk.IBlockAccessEx;
-import org.orecruncher.lib.expression.Script;
+import org.orecruncher.lib.scripting.Script;
 import org.orecruncher.lib.random.XorShiftRandom;
 
 import com.google.common.base.MoreObjects;
@@ -73,12 +75,23 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 	private SoundCategory category;
 	private float volume;
 	private float pitch;
+	// The top of a pitch range starting at pitch (a sound factory's, 26.x's), or NaN for none
+	private float pitchMax = Float.NaN;
 	private int weight;
 	private boolean variable;
 	private int repeatDelayRandom;
 	private int repeatDelay;
 	private String soundTitle = StringUtils.EMPTY;
 	private boolean followsWind;
+	// A background sound's volume now, 0 to 1 (an acoustic's volume script, the 26.x line's); none is always full
+	private String volumeScript;
+	private Script volumeCompiled;
+
+	// Music (SoundType.MUSIC): the waits after it and whether it may replace the music playing; made into a Music once
+	private int musicMinDelay = Music.DEFAULT_MIN_DELAY;
+	private int musicMaxDelay = Music.DEFAULT_MAX_DELAY;
+	private boolean musicReplace;
+	private Music music;
 
 	protected SoundEffect(final ResourceLocation resource, final SoundCategory category) {
 		this(resource, category, 1.0F, 1.0F, 0, false);
@@ -155,6 +168,53 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 		return this;
 	}
 
+	protected SoundEffect setVolumeScript(@Nullable final String script) {
+		this.volumeScript = script == null || script.trim().isEmpty() ? null : script;
+		this.volumeCompiled = null;
+		return this;
+	}
+
+	/**
+	 * Its volume now from its volume script, 0 to 1: always 1 without one. A script that gives no number, or not a
+	 * finite one, gives 0: a mistake silences the sound rather than playing it at full volume, as the 26.x line's
+	 */
+	/**
+	 * It as a song for the music manager: its sound, the waits after it and whether it may replace the music playing
+	 */
+	@Nonnull
+	public Music asMusic() {
+		if (this.music == null)
+			this.music = new Music(this.sound, this.musicMinDelay, this.musicMaxDelay, this.musicReplace);
+		return this.music;
+	}
+
+	protected SoundEffect setMusic(final int minDelay, final int maxDelay, final boolean replace) {
+		this.musicMinDelay = minDelay;
+		this.musicMaxDelay = maxDelay;
+		this.musicReplace = replace;
+		this.music = null;
+		return this;
+	}
+
+	public float volumeScale() {
+		if (this.volumeScript == null)
+			return 1F;
+		final Object value = ExpressionEngine.instance().eval(compiledVolume());
+		if (value instanceof Number) {
+			final double v = ((Number) value).doubleValue();
+			if (!Double.isNaN(v) && !Double.isInfinite(v))
+				return (float) Math.max(0D, Math.min(1D, v));
+		}
+		return 0F;
+	}
+
+	@Nonnull
+	private Script compiledVolume() {
+		if (this.volumeCompiled == null)
+			this.volumeCompiled = ExpressionEngine.instance().compile(this.volumeScript);
+		return this.volumeCompiled;
+	}
+
 	/**
 	 * Whether this is a wind loop, whose volume follows the wind (see WindSounds)
 	 */
@@ -187,6 +247,8 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 	}
 
 	protected float getPitch(final Random rand) {
+		if (rand != null && !Float.isNaN(this.pitchMax))
+			return this.pitch + rand.nextFloat() * (this.pitchMax - this.pitch);
 		if (rand != null && this.variable)
 			return this.pitch + pitchDelta[rand.nextInt(pitchDelta.length)];
 		return this.pitch;
@@ -253,12 +315,16 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 
 	@Override
 	public boolean equals(final Object anObj) {
-		return this == anObj || this.soundName.equals(((SoundEffect) anObj).soundName);
+		// By the sound's name: the biome sounds handler counts the same sound from several biomes as one
+		return this == anObj
+				|| (anObj instanceof SoundEffect && this.soundName.equals(((SoundEffect) anObj).soundName));
 	}
 
 	@Override
 	public int hashCode() {
-		return this.sound.hashCode();
+		// The name, as equals: the sound event's was its identity, which differs for one name across a sound
+		// registry reload, and is the same for every missing sound
+		return this.soundName.hashCode();
 	}
 
 	// WeightTable.IItem<T>
@@ -282,7 +348,7 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 	// IEntrySource<T>
 	@Override
 	public boolean matches() {
-		return compiledConditions().check();
+		return ExpressionEngine.instance().check(compiledConditions());
 	}
 
 	@Nonnull
@@ -299,6 +365,8 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 	 */
 	public void compileConditions(@Nonnull final String where) {
 		ExpressionEngine.instance().reportIfBroken(compiledConditions(), where);
+		if (this.volumeScript != null)
+			ExpressionEngine.instance().reportIfBroken(compiledVolume(), where);
 	}
 
 	@Override
@@ -307,10 +375,17 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 		builder.append(this.soundName);
 		builder.append('(').append(this.conditions).append(')');
 		builder.append(", v:").append(this.volume);
+		if (this.volumeScript != null)
+			builder.append(" x ").append(this.volumeScript);
 		builder.append(", p:").append(this.pitch);
 		builder.append(", t:").append(this.type);
-		if (this.type == SoundType.SPOT)
+		if (this.type == SoundType.SPOT || this.type == SoundType.MUSIC)
 			builder.append(", w:").append(this.weight);
+		if (this.type == SoundType.MUSIC) {
+			builder.append(", music:").append(this.musicMinDelay).append('-').append(this.musicMaxDelay);
+			if (this.musicReplace)
+				builder.append(" replaces");
+		}
 		if (this.repeatDelay != 0 || this.repeatDelayRandom != 0)
 			builder.append(", d:").append(this.repeatDelay).append('+').append(this.repeatDelayRandom);
 		return builder.toString();
@@ -341,6 +416,10 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 			setRepeatDelayRandom(record.repeatDelayRandom == null ? 0 : record.repeatDelayRandom);
 			setSoundTitle(record.title != null ? record.title : StringUtils.EMPTY);
 			setFollowsWind(record.followsWind != null && record.followsWind);
+			setVolumeScript(record.volumeScript);
+			this.effect.setMusic(record.musicMinDelay != null ? record.musicMinDelay : Music.DEFAULT_MIN_DELAY,
+					record.musicMaxDelay != null ? record.musicMaxDelay : Music.DEFAULT_MAX_DELAY,
+					record.musicReplace != null && record.musicReplace);
 
 			SoundType t = null;
 			if (record.soundType != null)
@@ -359,7 +438,7 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 
 			SoundCategory sc = null;
 			if (record.soundCategory != null)
-				sc = SoundCategory.getByName(record.soundCategory);
+				sc = SoundCategories.byName(record.soundCategory);
 
 			if (sc == null) {
 				// There isn't an override - defer to the category info in
@@ -376,8 +455,22 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 			setSoundCategory(sc);
 		}
 
+		/**
+		 * A pitch picked from min to max each time it plays, as a sound factory's range
+		 */
+		public Builder setPitchRange(final float min, final float max) {
+			this.effect.setPitch(min);
+			this.effect.pitchMax = Math.max(min, max);
+			return this;
+		}
+
 		public Builder setFollowsWind(final boolean flag) {
 			this.effect.setFollowsWind(flag);
+			return this;
+		}
+
+		public Builder setVolumeScript(@Nullable final String script) {
+			this.effect.setVolumeScript(script);
 			return this;
 		}
 
@@ -423,6 +516,11 @@ public final class SoundEffect implements ISpecialEffect, IEntrySource<SoundEffe
 
 		public Builder setRepeatDelayRandom(final int r) {
 			this.effect.setRepeatDelayRandom(r);
+			return this;
+		}
+
+		public Builder setMusic(final int minDelay, final int maxDelay, final boolean replace) {
+			this.effect.setMusic(minDelay, maxDelay, replace);
 			return this;
 		}
 

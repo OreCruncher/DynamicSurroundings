@@ -51,7 +51,7 @@ import net.minecraftforge.fml.relauncher.Side;
  * RLTweaker ("Environment Service Delay") cut to once a second by calling this only when the player's tick count is a
  * multiple of 20, as this now checks: the two together still check once a second.
  */
-public final class EnvironmentService extends Service {
+public final class EnvironmentService {
 
 	static final int CHECK_TICKS = 20;
 	static final int RESEND_TICKS = 200;
@@ -60,7 +60,6 @@ public final class EnvironmentService extends Service {
 	private final Map<EntityPlayer, Boolean> sent = new WeakHashMap<>();
 
 	EnvironmentService() {
-		super("EnvironmentService");
 	}
 
 	// RLTweaker finds this listener by its class and method name: keep both

@@ -23,7 +23,6 @@
 
 package org.orecruncher.dsurround.bench;
 
-import java.lang.reflect.Field;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -32,21 +31,19 @@ import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.config.OptionPaths;
 import org.orecruncher.lib.ConfigProcessor;
-import org.orecruncher.lib.ConfigProcessor.Category;
-import org.orecruncher.lib.ConfigProcessor.Option;
-import org.orecruncher.lib.ConfigProcessor.RestartRequired;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 
-import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
 
 /**
  * The settings a bench run sets, named by their place in {@link ModOptions}: the nested class, then the field
- * ({@code aurora.maxBands}, {@code rain.enableBackgroundThunder}, {@code commands.calc.commandNameCalc}). Each is the
+ * ({@code auroraOptions.classic.maxBands}, {@code weatherOptions.storms.allowBackgroundThunder},
+ * {@code commands.calc.commandNameCalc}). Each is the
  * Forge config property behind that field; a run sets the properties in memory and has {@link ConfigProcessor} bring
  * the fields in step, as the config screen does. Nothing is written to the config file, so a session that ends partway
  * leaves no setting changed. One that needs the game restarted is refused up front.
@@ -57,44 +54,15 @@ final class BenchSettings {
 	}
 
 	/**
-	 * The config property behind a ModOptions path
+	 * The config property behind a ModOptions path (see {@link OptionPaths})
 	 */
 	@Nonnull
 	static Property resolve(@Nonnull final String path) {
-		final String[] parts = path.split("\\.");
-		if (parts.length < 2)
-			throw new IllegalArgumentException("setting '" + path + "' needs a group and a field (aurora.maxBands)");
-		Class<?> group = ModOptions.class;
-		String category = null;
-		for (int i = 0; i < parts.length - 1; i++) {
-			Class<?> found = null;
-			for (final Class<?> c : group.getDeclaredClasses())
-				if (c.getSimpleName().equalsIgnoreCase(parts[i]) && c.getAnnotation(Category.class) != null)
-					found = c;
-			if (found == null)
-				throw new IllegalArgumentException("setting '" + path + "': no group '" + parts[i] + "'");
-			final String name = found.getAnnotation(Category.class).value();
-			category = category == null ? name : category + "." + name;
-			group = found;
-		}
-		final Field field;
-		try {
-			field = group.getField(parts[parts.length - 1]);
-		} catch (final NoSuchFieldException e) {
-			throw new IllegalArgumentException("setting '" + path + "': no field '" + parts[parts.length - 1] + "'");
-		}
-		final Option option = field.getAnnotation(Option.class);
-		if (option == null)
-			throw new IllegalArgumentException("setting '" + path + "' isn't a config option");
-		final RestartRequired restart = field.getAnnotation(RestartRequired.class);
-		final RestartRequired groupRestart = group.getAnnotation(RestartRequired.class);
-		if (restart != null && restart.server() || groupRestart != null && groupRestart.server())
+		final OptionPaths.Resolved resolved = OptionPaths.resolve(ModBase.config(), path);
+		// The game restarted, that is: one needing a world loaded again is set in memory as any other
+		if (resolved.property.requiresMcRestart())
 			throw new IllegalArgumentException("setting '" + path + "' needs the game restarted");
-		final Configuration config = ModBase.config();
-		final Property property = config.getCategory(category).get(option.value());
-		if (property == null)
-			throw new IllegalArgumentException("setting '" + path + "' has no property in the config");
-		return property;
+		return resolved.property;
 	}
 
 	/**

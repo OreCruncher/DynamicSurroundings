@@ -1,0 +1,29 @@
+// Converted from data/arsmagica2.json by scripts/convert-configs.py
+[
+	{
+		"blocks": [
+			"arsmagica2:liquid_essence"
+		],
+		"effects": [
+			{
+				"effect": "fountain",
+				"chance": 500
+			},
+			{
+				"effect": "bubble",
+				"chance": 1800
+			}
+		]
+	},
+	{
+		"blocks": [
+			"arsmagica2:frost"
+		],
+		"chance": 10000,
+		"acoustics": [
+			{
+				"factory": "dsurround:ice.novariable"
+			}
+		]
+	}
+]

@@ -31,12 +31,13 @@ import javax.annotation.Nonnull;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
+import org.orecruncher.dsurround.config.LegacySoundLevels;
+import org.orecruncher.dsurround.network.Network;
 import org.orecruncher.dsurround.proxy.IProxy;
 import org.orecruncher.lib.VersionChecker;
 import org.orecruncher.lib.VersionHelper;
 import org.orecruncher.lib.logging.ModLog;
 
-import net.minecraft.client.Minecraft;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.fml.common.Mod;
@@ -58,7 +59,6 @@ import net.minecraftforge.fml.common.network.FMLNetworkEvent.ClientConnectedToSe
 import net.minecraftforge.fml.common.network.FMLNetworkEvent.ClientDisconnectionFromServerEvent;
 import net.minecraftforge.fml.common.network.NetworkCheckHandler;
 import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
 
 //@formatter:off
 @Mod(
@@ -125,11 +125,6 @@ public class ModBase {
 		return isInitialized;
 	}
 
-	@SideOnly(Side.CLIENT)
-	public static boolean routePacketToServer() {
-		return ModBase.isInstalledOnServer() && !Minecraft.getMinecraft().isIntegratedServerRunning();
-	}
-
 	public ModBase() {
 		logger = ModLog.setLogger(ModInfo.MOD_ID, LogManager.getLogger(ModInfo.MOD_ID));
 
@@ -151,11 +146,16 @@ public class ModBase {
 		config = new Configuration(new File(dataDirectory, ModInfo.MOD_ID + ".cfg"), ModInfo.VERSION);
 
 		config.load();
+		// Before 4.1.0 the Footsteps and Biomes volumes were the game's sliders, in its options.txt
+		final boolean volumesSaved = config.hasCategory(ModOptions.CATEGORY_SOUND_VOLUMES);
 		ModOptions.load(config);
+		if (!volumesSaved && LegacySoundLevels.migrate(config,
+				new File(event.getModConfigurationDirectory().getParentFile(), "options.txt")))
+			ModOptions.load(config);
 		config.save();
 
-		logger.setDebug(ModOptions.logging.enableDebugLogging);
-		logger.setTraceMask(ModOptions.logging.debugFlagMask);
+		logger.setDebug(ModOptions.diagnostics.enableDebugLogging);
+		logger.setTraceMask(ModOptions.diagnostics.traceMask);
 
 		proxy.preInit(event);
 	}
@@ -189,11 +189,15 @@ public class ModBase {
 
 		if (side == Side.SERVER) {
 			installedOnServer = !StringUtils.isEmpty(modVersion);
+			Network.dropServerPackets(false);
 			if (installedOnServer) {
 				log().info("%s version %s is installed on the server", ModInfo.MOD_NAME, modVersion);
 				if (VersionHelper.compareVersions(modVersion, SERVER_VERSION) < 0) {
-					log().info("For the best experience the server should be running at least version %s",
-							SERVER_VERSION);
+					// Its messages are numbered differently: taken as a server without the mod, its packets dropped
+					installedOnServer = false;
+					Network.dropServerPackets(true);
+					log().warn("The server's %s is older than %s, whose messages this version can't read; it is "
+							+ "played as a server without the mod", ModInfo.MOD_NAME, SERVER_VERSION);
 				}
 			}
 		}
@@ -218,13 +222,14 @@ public class ModBase {
 	public void clientDisconnect(@Nonnull final ClientDisconnectionFromServerEvent event) {
 		proxy.clientDisconnect(event);
 		installedOnServer = false;
+		Network.dropServerPackets(false);
 	}
 
 	@SubscribeEvent
 	public void playerLogin(final PlayerLoggedInEvent event) {
 		// Only to whoever can act on it: the host in single player or LAN, operators on a server. Every player joining
 		// was told the server's mod had an update
-		if (ModOptions.logging.enableVersionChecking && runsTheServer(event.player))
+		if (ModOptions.generalOptions.enableModUpdateChatMessage && runsTheServer(event.player))
 			VersionChecker.doCheck(event, ModInfo.MOD_ID);
 	}
 

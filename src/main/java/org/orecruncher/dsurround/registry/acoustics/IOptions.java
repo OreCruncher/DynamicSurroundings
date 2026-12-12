@@ -27,6 +27,10 @@ package org.orecruncher.dsurround.registry.acoustics;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * How an acoustic plays: those going in ({@link ConfigOptions}: where in its volume range, scaled by how much), and
+ * those it hands the sound player (a {@link DelayedAcoustic}'s delay)
+ */
 @SideOnly(Side.CLIENT)
 public interface IOptions {
 
@@ -43,10 +47,6 @@ public interface IOptions {
 	}
 
 	default float getGlidingVolume() {
-		return 0;
-	}
-
-	default float getGlidingPitch() {
 		return 0;
 	}
 

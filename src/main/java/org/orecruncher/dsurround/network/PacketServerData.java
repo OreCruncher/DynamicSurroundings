@@ -31,8 +31,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
-import org.orecruncher.dsurround.client.handlers.DiagnosticHandler;
-import org.orecruncher.dsurround.client.handlers.EffectManager;
+import org.orecruncher.dsurround.gui.overlay.plugins.ServerStatsPlugin;
 
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.ints.Int2DoubleOpenHashMap;
@@ -65,6 +64,10 @@ public class PacketServerData implements IMessage {
 
 	@Override
 	public void fromBytes(@Nonnull final ByteBuf buf) {
+		if (Network.dropsServerPackets()) {
+			buf.skipBytes(buf.readableBytes());
+			return;
+		}
 		this.meanTickTime = buf.readDouble();
 		int len = buf.readInt();
 		this.tMap = new Int2DoubleOpenHashMap(len);
@@ -102,6 +105,8 @@ public class PacketServerData implements IMessage {
 		@Override
 		@Nullable
 		public IMessage onMessage(@Nonnull final PacketServerData message, @Nullable final MessageContext ctx) {
+			if (Network.dropsServerPackets())
+				return null;
 			if (ctx != null) {
 				ModBase.proxy().getThreadListener(ctx).addScheduledTask(() -> {
 					final ArrayList<String> data = new ArrayList<>();
@@ -122,8 +127,7 @@ public class PacketServerData implements IMessage {
 								getTpsFormatPrefix(tps1), entry.getDoubleValue(), tps1));
 					});
 					Collections.sort(data.subList(4, data.size()));
-					final DiagnosticHandler handler = EffectManager.instance().lookupService(DiagnosticHandler.class);
-					handler.setServerTPSReport(data);
+					ServerStatsPlugin.setReport(data);
 				});
 			}
 			return null;

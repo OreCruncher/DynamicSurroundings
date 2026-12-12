@@ -24,11 +24,11 @@
 
 package org.orecruncher.dsurround.client.handlers;
 
-import java.util.List;
 
 import javax.annotation.Nonnull;
 
 import org.apache.commons.lang3.StringUtils;
+import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilityDimensionInfo;
 import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
@@ -38,8 +38,8 @@ import org.orecruncher.dsurround.capabilities.season.ISeasonInfo;
 import org.orecruncher.dsurround.capabilities.season.TemperatureRating;
 import org.orecruncher.dsurround.client.handlers.scanners.BattleScanner;
 import org.orecruncher.dsurround.client.handlers.scanners.CeilingCoverage;
+import org.orecruncher.dsurround.client.sound.SoundEngine;
 import org.orecruncher.dsurround.client.weather.Weather;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
 import org.orecruncher.dsurround.expression.ExpressionEngine;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.biome.BiomeInfo;
@@ -50,14 +50,16 @@ import org.orecruncher.lib.DiurnalUtils.DayCycle;
 import org.orecruncher.lib.MinecraftClock;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.MobEffects;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
+import net.minecraftforge.client.IRenderHandler;
+import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
@@ -69,8 +71,8 @@ public class EnvironStateHandler extends EffectHandlerBase {
 	protected final static class EnvironStateData {
 		// State that is gathered from the various sources
 		// to avoid requery. Used during the tick.
-		public BiomeInfo playerBiome = RegistryManager.BIOME.WTF_INFO;
-		public BiomeInfo truePlayerBiome = RegistryManager.BIOME.WTF_INFO;
+		public BiomeInfo playerBiome = RegistryManager.BIOME.wtfInfo();
+		public BiomeInfo truePlayerBiome = RegistryManager.BIOME.wtfInfo();
 		public int dimensionId;
 		public String dimensionName = StringUtils.EMPTY;
 		public IDimensionInfo dimInfo = DimensionInfo.NONE;
@@ -160,17 +162,17 @@ public class EnvironStateHandler extends EffectHandlerBase {
 		}
 
 		public static boolean isPlayerHurt() {
-			if (ModOptions.player.playerHurtThreshold == 0)
+			if (ModOptions.soundOptions.playerHurtThreshold == 0)
 				return false;
 			final EntityPlayer player = getPlayer();
-			return !player.isCreative() && player.getHealth() <= (ModOptions.player.playerHurtThreshold * player.getMaxHealth());
+			return !player.isCreative() && player.getHealth() <= (ModOptions.soundOptions.playerHurtThreshold * player.getMaxHealth());
 		}
 
 		public static boolean isPlayerHungry() {
-			if (ModOptions.player.playerHungerThreshold == 0)
+			if (ModOptions.soundOptions.playerHungerThreshold == 0)
 				return false;
 			final EntityPlayer player = getPlayer();
-			return !player.isCreative()	&& player.getFoodStats().getFoodLevel() <= ModOptions.player.playerHungerThreshold;
+			return !player.isCreative()	&& player.getFoodStats().getFoodLevel() <= ModOptions.soundOptions.playerHungerThreshold;
 		}
 
 		public static boolean isPlayerBurning() {
@@ -227,7 +229,11 @@ public class EnvironStateHandler extends EffectHandlerBase {
 			return data.isInClouds;
 		}
 
-		public static ItemStack getPlayerItemStack() {
+		/**
+		 * The player's armor that sounds as it walks: the heavier of the chest piece and the leggings
+		 * (ItemClass.effectiveArmorStack), worked out once a tick
+		 */
+		public static ItemStack getPlayerArmorStack() {
 			return data.armorStack;
 		}
 
@@ -284,41 +290,38 @@ public class EnvironStateHandler extends EffectHandlerBase {
 		final BiomeRegistry biomes = RegistryManager.BIOME;
 		final ISeasonInfo season = CapabilitySeasonInfo.getCapability(world);
 
-		// Advance our tick counter if the game isn't paused
-		if (!Minecraft.getMinecraft().isGamePaused())
-			data.tickCounter++;
+		// Not while paused: checkReady passes the paused ticks over
+		data.tickCounter++;
+
+		// Where the player is, first: the weather and the inside check read the dimension and the position from
+		// here, and were updated before them, on last tick's (the old dimension's, the tick after a change)
+		data.dimInfo = CapabilityDimensionInfo.getCapability(world);
+		data.dimensionId = world.provider.getDimension();
+		data.dimensionName = world.provider.getDimensionType().getName();
+		data.playerPosition = new BlockPos(player.posX, player.getEntityBoundingBox().minY, player.posZ);
 
 		// Update scanners and things that feed into other operations
 		Weather.update();
 		this.ceiling.update();
 		data.clock.update(world);
 		data.battle.update(player);
-		
+
 		// Gather frequently accessed info
-		data.dimInfo = CapabilityDimensionInfo.getCapability(world);
 		data.playerBiome = biomes.getPlayerBiome(player, false);
-		data.dimensionId = world.provider.getDimension();
-		data.dimensionName = world.provider.getDimensionType().getName();
-		data.playerPosition = new BlockPos(player.posX, player.getEntityBoundingBox().minY, player.posZ);
 		data.inside = this.ceiling.isReallyInside();
 
 		data.truePlayerBiome = biomes.getPlayerBiome(player, true);
 
-		// Seen in the wild where the capability was not attached for some reason
-		if (season != null) {
-			data.playerTemperature = season.getPlayerTemperature();
-			data.biomeTemperature = season.getBiomeTemperature(data.playerPosition);
-		} else {
-			data.playerTemperature = TemperatureRating.MILD;
-			data.biomeTemperature = TemperatureRating.MILD;
-		}
+		// Never null: a world without the capability attached has a fallback of its own
+		data.playerTemperature = season.getPlayerTemperature();
+		data.biomeTemperature = season.getBiomeTemperature(data.playerPosition);
 
 		data.armorStack = ItemClass.effectiveArmorStack(player);
 		data.footArmorStack = ItemClass.footArmorStack(player);
 
-		data.isUnderground = data.playerBiome == biomes.UNDERGROUND_INFO;
-		data.isInSpace = data.playerBiome == biomes.OUTERSPACE_INFO;
-		data.isInClouds = data.playerBiome == biomes.CLOUDS_INFO;
+		data.isUnderground = data.playerBiome == BiomeRegistry.UNDERGROUND.getBiomeData();
+		data.isInSpace = data.playerBiome == BiomeRegistry.OUTERSPACE.getBiomeData();
+		data.isInClouds = data.playerBiome == BiomeRegistry.CLOUDS.getBiomeData();
 
 		final int blockLight = world.getLightFor(EnumSkyBlock.BLOCK, data.playerPosition);
 		final int skyLight = world.getLightFor(EnumSkyBlock.SKY, data.playerPosition) - world.calculateSkylightSubtracted(1.0F);
@@ -347,35 +350,21 @@ public class EnvironStateHandler extends EffectHandlerBase {
 		this.reset();
 	}
 
-	// Use the new scripting system to pull out data to display
-	// for debug. Good for testing.
-	private final static String[] scripts = {
-		//@formatter:off
-		"'Dim: ' + dim.id + '/' + dim.name",
-		"'Biome: ' + biome.name + ' (' + biome.id + '); Temp ' + biome.temperature + '/' + biome.temperatureValue + ' rainfall: ' + biome.rainfall + ' traits: ' + biome.traits",
-		"'Weather: ' + IF(weather.isRaining,'rainfall: ' + weather.rainfall,'not raining') + IF(weather.isThundering,' thundering','') + ' Temp: ' + weather.temperature + '/' + weather.temperatureValue + ' ice: ' + IF(weather.canWaterFreeze, 'true', 'false') + ' ' + IF(weather.temperatureValue < 0.2, '(breath)', '')",
-		"'Season: ' + season.season + IF(diurnal.isNight,' night',' day') + IF(player.isInside,' inside',' outside') + ' celestialAngle: ' + diurnal.celestialAngle",
-		"'Player: Temp ' + player.temperature + '; health ' + player.health + '/' + player.maxHealth + '; food ' + player.food.level + '; saturation ' + player.food.saturation + IF(player.isHurt,' isHurt','') + IF(player.isHungry,' isHungry','') + ' pos: (' + player.X + ',' + player.Y + ',' + player.Z + ') light: ' + player.lightLevel",
-		"'Village: ' + player.inVillage"
-		//@formatter:on
-	};
-
-	@SubscribeEvent(priority = EventPriority.HIGHEST)
-	public void diagnostics(final DiagnosticEvent.Gather event) {
-
-		event.output.add(TextFormatting.GREEN + "Minecraft Date: " + EnvironState.getClock().toString());
-
-		for (final String s : scripts) {
-			final String result = ExpressionEngine.instance().eval(s).toString();
-			event.output.add(TextFormatting.YELLOW + result);
+	/**
+	 * Logs the classes behind the client's world, with debug logging on: another mod's in place of the game's
+	 */
+	@SubscribeEvent(priority = EventPriority.LOWEST)
+	public void worldLoad(@Nonnull final WorldEvent.Load event) {
+		if (ModOptions.diagnostics.enableDebugLogging && event.getWorld() instanceof WorldClient) {
+			final IRenderHandler handler = event.getWorld().provider.getWeatherRenderer();
+			ModBase.log().debug("World class     : %s", event.getWorld().getClass().getName());
+			ModBase.log().debug("World Provider  : %s", event.getWorld().provider.getClass().getName());
+			ModBase.log().debug("Weather Renderer: %s", handler != null ? handler.getClass().getName() : "VANILLA");
+			ModBase.log().debug("Entity Renderer : %s", Minecraft.getMinecraft().entityRenderer.getClass().getName());
+			ModBase.log().debug("Particle Manager: %s", Minecraft.getMinecraft().effectRenderer.getClass().getName());
+			ModBase.log().debug("Music Ticker    : %s", Minecraft.getMinecraft().getMusicTicker().getClass().getName());
+			ModBase.log().debug("Sound Manager   : %s", SoundEngine.instance().getSoundManager().getClass().getName());
 		}
-
-		final List<String> badScripts = ExpressionEngine.instance().getNaughtyList();
-		for (final String s : badScripts) {
-			event.output.add("BAD SCRIPT: " + s);
-		}
-
-		event.output.add(TextFormatting.RED + EnvironState.getBattleScanner().toString());
 	}
 
 }

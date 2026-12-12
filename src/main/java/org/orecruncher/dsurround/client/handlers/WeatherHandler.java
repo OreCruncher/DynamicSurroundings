@@ -33,8 +33,9 @@ import org.orecruncher.dsurround.client.sound.Sounds;
 import org.orecruncher.dsurround.client.renderer.weather.StormSplashRenderer;
 import org.orecruncher.dsurround.client.weather.RainSurfaceTally;
 import org.orecruncher.dsurround.client.weather.Weather;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.event.ThunderEvent;
+import org.orecruncher.dsurround.processing.LightningHandler;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
@@ -69,11 +70,14 @@ public class WeatherHandler extends EffectHandlerBase {
 
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public void onThunderEvent(@Nonnull final ThunderEvent event) {
-		if (!ModOptions.rain.allowBackgroundThunder || EnvironState.getDimensionId() != event.dimId)
+		if (!ModOptions.weatherOptions.storms.allowBackgroundThunder || EnvironState.getDimensionId() != event.dimId)
+			return;
+		// The sky's lightning plays the storm's thunder, each with its strike
+		if (LightningHandler.takesThunder())
 			return;
 
 		final SoundInstance thunder = Sounds.THUNDER.createSoundAt(event.location)
-				.setVolume(ModOptions.sound.thunderVolume);
+				.setVolume(ModOptions.soundOptions.thunderVolume);
 		SoundEffectHandler.INSTANCE.playSound(thunder);
 
 		if (event.doFlash)
@@ -82,12 +86,12 @@ public class WeatherHandler extends EffectHandlerBase {
 	}
 
 	@SubscribeEvent
-	public void diagnostic(@Nonnull final DiagnosticEvent.Gather event) {
-		event.output.add(Weather.diagnostic());
-		if (ModOptions.rain.enableRainSurfaces) {
+	public void diagnostic(@Nonnull final CollectDiagnosticsEvent event) {
+		event.add(CollectDiagnosticsEvent.Section.Systems, Weather.diagnostic());
+		if (ModOptions.weatherOptions.storms.enableRainSurfaces) {
 			final String surfaces = StormSplashRenderer.RAIN_SURFACES.summary();
 			if (!surfaces.isEmpty())
-				event.output.add("Rain sounds on (last " + RainSurfaceTally.SIZE + "): " + surfaces);
+				event.add(CollectDiagnosticsEvent.Section.Systems, "Rain sounds on (last " + RainSurfaceTally.SIZE + "): " + surfaces);
 		}
 	}
 

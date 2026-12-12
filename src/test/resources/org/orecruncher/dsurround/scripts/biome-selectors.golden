@@ -1,0 +1,313 @@
+# The biomes each biome rule's script matches (registry/biome/BiomeMatcher): the shipped rules, then
+# each biome dictionary type alone, then the other names a rule can read. Biomes: 72
+# ~fake:X: a fake biome whose answer is the player's own biome's (its climate), so it depends on where
+# biome.isFake == TRUE matched nothing on OreLib's older engine (it compared 'true' with 'TRUE' as text);
+# it matches the fake biomes now
+!(biome.isMushroom || biome.isDead || biome.isSwamp || biome.isJungle || biome.isWasteland || biome.isOcean || biome.isSnowy || biome.isNether || biome.isEnd || biome.isFake || biome.isSavanna)
+  => minecraft:beaches minecraft:birch_forest minecraft:birch_forest_hills minecraft:desert minecraft:desert_hills minecraft:extreme_hills minecraft:extreme_hills_with_trees minecraft:forest minecraft:forest_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mutated_birch_forest minecraft:mutated_birch_forest_hills minecraft:mutated_desert minecraft:mutated_extreme_hills minecraft:mutated_extreme_hills_with_trees minecraft:mutated_forest minecraft:mutated_mesa minecraft:mutated_mesa_clear_rock minecraft:mutated_mesa_rock minecraft:mutated_plains minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_roofed_forest minecraft:mutated_taiga minecraft:plains minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:river minecraft:roofed_forest minecraft:smaller_extreme_hills minecraft:stone_beach minecraft:taiga minecraft:taiga_hills minecraft:void
+!(biome.isOcean || biome.isRiver || biome.isNether || biome.isEnd || biome.isMushroom) && !(biome.isFake || biome.isDry || biome.isJungle || biome.isHot || biome.isBeach || biome.isSwamp || biome.isWasteland)
+  => minecraft:birch_forest minecraft:birch_forest_hills minecraft:extreme_hills minecraft:extreme_hills_with_trees minecraft:forest minecraft:forest_hills minecraft:ice_mountains minecraft:mutated_birch_forest minecraft:mutated_birch_forest_hills minecraft:mutated_extreme_hills minecraft:mutated_extreme_hills_with_trees minecraft:mutated_forest minecraft:mutated_ice_flats minecraft:mutated_plains minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_roofed_forest minecraft:mutated_taiga minecraft:mutated_taiga_cold minecraft:plains minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:roofed_forest minecraft:smaller_extreme_hills minecraft:taiga minecraft:taiga_cold minecraft:taiga_cold_hills minecraft:taiga_hills minecraft:void
+!(biome.isOcean || biome.isRiver || biome.isNether || biome.isEnd || biome.isMushroom) && !(biome.isFake || biome.isSnowy || biome.isJungle || biome.isHot || biome.isBeach)
+  => minecraft:birch_forest minecraft:birch_forest_hills minecraft:extreme_hills minecraft:extreme_hills_with_trees minecraft:forest minecraft:forest_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mutated_birch_forest minecraft:mutated_birch_forest_hills minecraft:mutated_extreme_hills minecraft:mutated_extreme_hills_with_trees minecraft:mutated_forest minecraft:mutated_plains minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_roofed_forest minecraft:mutated_swampland minecraft:mutated_taiga minecraft:plains minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:roofed_forest minecraft:smaller_extreme_hills minecraft:swampland minecraft:taiga minecraft:taiga_hills minecraft:void
+!(biome.isOcean || biome.isRiver || biome.isNether || biome.isEnd || biome.isMushroom) && !(biome.isFake || biome.isSnowy || biome.isSandy || biome.isBeach || biome.isMountain)
+  => minecraft:birch_forest minecraft:birch_forest_hills minecraft:forest minecraft:forest_hills minecraft:jungle minecraft:jungle_edge minecraft:jungle_hills minecraft:mutated_birch_forest minecraft:mutated_forest minecraft:mutated_jungle_edge minecraft:mutated_mesa_rock minecraft:mutated_plains minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_savanna_rock minecraft:mutated_swampland minecraft:plains minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:roofed_forest minecraft:savanna minecraft:savanna_rock minecraft:swampland minecraft:taiga minecraft:taiga_hills minecraft:void
+!(biome.isOcean || biome.isRiver || biome.isNether || biome.isEnd || biome.isMushroom) && !(biome.isFake || biome.isSnowy || biome.isSwamp || biome.isJungle || biome.isBeach || biome.isWasteland || biome.isWet || biome.isSavanna)
+  => minecraft:birch_forest minecraft:birch_forest_hills minecraft:desert minecraft:desert_hills minecraft:extreme_hills minecraft:extreme_hills_with_trees minecraft:forest minecraft:forest_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mutated_birch_forest minecraft:mutated_birch_forest_hills minecraft:mutated_desert minecraft:mutated_extreme_hills minecraft:mutated_extreme_hills_with_trees minecraft:mutated_forest minecraft:mutated_mesa minecraft:mutated_mesa_clear_rock minecraft:mutated_mesa_rock minecraft:mutated_plains minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_roofed_forest minecraft:mutated_taiga minecraft:plains minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:roofed_forest minecraft:smaller_extreme_hills minecraft:taiga minecraft:taiga_hills minecraft:void
+!(def.isOtherDimension() || biome.isFake) && (def.isArid() || (biome.temperature >= 1.5 && biome.rainfall <= 0.1 && ((WASTELAND && DRY) || (HOT && DRY && !SAVANNA))))
+  => minecraft:desert minecraft:desert_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mutated_desert minecraft:mutated_mesa minecraft:mutated_mesa_clear_rock minecraft:mutated_mesa_rock
+(!biome.isMountain || biome.isSavanna) && !(biome.isSnowy && !(biome.isForest || biome.isConiferous || biome.isNether || biome.isEnd || biome.isFake)) && ((biome.isWasteland && !biome.isSwamp && !(biome.isSandy && biome.isDry && !(biome.isLush || biome.isPlains))) || (biome.isHills && !(biome.isForest || biome.isJungle)) || (biome.isMountain && biome.isSavanna))
+  => minecraft:desert_hills minecraft:mutated_mesa_rock minecraft:mutated_savanna minecraft:mutated_savanna_rock minecraft:mutated_swampland
+(biome.isCold || biome.isSnowy) && !(biome.isDead || biome.isSwamp || biome.isEnd)
+  => minecraft:cold_beach minecraft:frozen_ocean minecraft:frozen_river minecraft:ice_flats minecraft:ice_mountains minecraft:mutated_ice_flats minecraft:mutated_taiga minecraft:mutated_taiga_cold minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:taiga minecraft:taiga_cold minecraft:taiga_cold_hills minecraft:taiga_hills
+(biome.isForest || biome.isConiferous) && !(biome.isSwamp || biome.isWasteland || biome.isJungle || biome.isDead || biome.isNether || biome.isEnd || biome.isFake)
+  => minecraft:birch_forest minecraft:birch_forest_hills minecraft:extreme_hills_with_trees minecraft:forest minecraft:forest_hills minecraft:mutated_birch_forest minecraft:mutated_birch_forest_hills minecraft:mutated_forest minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_roofed_forest minecraft:mutated_taiga minecraft:mutated_taiga_cold minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:roofed_forest minecraft:taiga minecraft:taiga_cold minecraft:taiga_cold_hills minecraft:taiga_hills
+(biome.isForest || biome.isConiferous) && (biome.isSnowy || biome.isCold) && !(biome.isSwamp || biome.isDead || def.isOtherDimension())
+  => minecraft:mutated_taiga minecraft:mutated_taiga_cold minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:taiga minecraft:taiga_cold minecraft:taiga_cold_hills minecraft:taiga_hills
+(biome.isForest || biome.isConiferous) && (biome.isSnowy || biome.isCold) && !biome.isSwamp && !(biome.isForest && biome.temperature >= 0.2 && biome.temperature <= 1.0 && !(biome.isDead || biome.isWasteland))
+  => minecraft:mutated_taiga_cold minecraft:taiga_cold minecraft:taiga_cold_hills
+(biome.isSandy || biome.isMesa) && !(biome.isCold || biome.isSnowy)
+  => minecraft:desert minecraft:desert_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mutated_desert
+MATCH('(?i)(.*asteroids.*)', biome.name)
+  => (none)
+MATCH('(?i)(.*mars flat.*)', biome.name)
+  => (none)
+MATCH('(?i)(.*moon.*)', biome.name)
+  => (none)
+MATCH('(?i)(.*space.*)', biome.name)
+  => fake:OuterSpace
+MATCH('(?i)(.*venus.*)', biome.name)
+  => (none)
+NETHER
+  => minecraft:hell
+SAVANNA
+  => minecraft:mutated_savanna minecraft:mutated_savanna_rock minecraft:savanna minecraft:savanna_rock
+SAVANNA && !(biome.isFake || def.isOtherDimension())
+  => minecraft:mutated_savanna minecraft:mutated_savanna_rock minecraft:savanna minecraft:savanna_rock
+SAVANNA && MOUNTAIN && !(biome.isFake || def.isOtherDimension())
+  => minecraft:mutated_savanna
+SAVANNA && SANDY && !(MOUNTAIN || biome.isFake || def.isOtherDimension())
+  => (none)
+SNOWY && !(FOREST || MOUNTAIN || def.isAnyOcean() || RIVER || BEACH)
+  => minecraft:ice_flats minecraft:mutated_ice_flats
+SWAMP
+  => minecraft:mutated_swampland minecraft:swampland
+SWAMP && !SPOOKY
+  => minecraft:mutated_swampland minecraft:swampland
+TRUE
+  => minecraft:beaches minecraft:birch_forest minecraft:birch_forest_hills minecraft:cold_beach minecraft:deep_ocean minecraft:desert minecraft:desert_hills minecraft:extreme_hills minecraft:extreme_hills_with_trees minecraft:forest minecraft:forest_hills minecraft:frozen_ocean minecraft:frozen_river minecraft:hell minecraft:ice_flats minecraft:ice_mountains minecraft:jungle minecraft:jungle_edge minecraft:jungle_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mushroom_island minecraft:mushroom_island_shore minecraft:mutated_birch_forest minecraft:mutated_birch_forest_hills minecraft:mutated_desert minecraft:mutated_extreme_hills minecraft:mutated_extreme_hills_with_trees minecraft:mutated_forest minecraft:mutated_ice_flats minecraft:mutated_jungle minecraft:mutated_jungle_edge minecraft:mutated_mesa minecraft:mutated_mesa_clear_rock minecraft:mutated_mesa_rock minecraft:mutated_plains minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_roofed_forest minecraft:mutated_savanna minecraft:mutated_savanna_rock minecraft:mutated_swampland minecraft:mutated_taiga minecraft:mutated_taiga_cold minecraft:ocean minecraft:plains minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:river minecraft:roofed_forest minecraft:savanna minecraft:savanna_rock minecraft:sky minecraft:smaller_extreme_hills minecraft:stone_beach minecraft:swampland minecraft:taiga minecraft:taiga_cold minecraft:taiga_cold_hills minecraft:taiga_hills minecraft:void fake:Underground fake:Player fake:Underwater fake:UnderOCN fake:UnderDOCN fake:UnderRVR fake:OuterSpace fake:Clouds fake:Village fake:BattleMusic
+biome.id = 'erebus:elysian_fields'
+  => (none)
+biome.id = 'erebus:fields_sub_forest'
+  => (none)
+biome.id = 'erebus:fungal_forest'
+  => (none)
+biome.id = 'erebus:petrified_forest'
+  => (none)
+biome.id = 'erebus:submerged_swamp'
+  => (none)
+biome.id = 'erebus:subterranean_savannah'
+  => (none)
+biome.id = 'erebus:ulterior_outback'
+  => (none)
+biome.id = 'erebus:underground_jungle'
+  => (none)
+biome.id = 'erebus:volcanic_desert'
+  => (none)
+biome.id == 'aether_legacy:aether_highlands'
+  => (none)
+biome.isBeach
+  => minecraft:beaches minecraft:cold_beach minecraft:mushroom_island_shore minecraft:stone_beach
+biome.isBeach && !biome.isSnowy
+  => minecraft:beaches minecraft:mushroom_island_shore minecraft:stone_beach
+biome.isConiferous && !(biome.isSnowy || biome.isCold || biome.isForest || biome.isSwamp)
+  => (none)
+biome.isConiferous && !biome.isMountain
+  => minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:taiga minecraft:taiga_cold minecraft:taiga_cold_hills minecraft:taiga_hills
+biome.isEnd || biome.name == 'The Void'
+  => minecraft:sky minecraft:void
+biome.isForest && !(biome.isDead || biome.isWasteland || biome.isSwamp || biome.isOcean || biome.isJungle || biome.isSpooky || biome.isSparse) && biome.temperature >= 0.2 && biome.temperature <= 1.0
+  => minecraft:birch_forest minecraft:birch_forest_hills minecraft:forest minecraft:forest_hills minecraft:mutated_birch_forest minecraft:mutated_birch_forest_hills minecraft:mutated_forest minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_taiga minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:taiga minecraft:taiga_hills
+biome.isForest && !(biome.isEnd || biome.isNether || biome.isOcean || biome.isRiver || biome.isJungle)
+  => minecraft:birch_forest minecraft:birch_forest_hills minecraft:extreme_hills_with_trees minecraft:forest minecraft:forest_hills minecraft:mutated_birch_forest minecraft:mutated_birch_forest_hills minecraft:mutated_forest minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_roofed_forest minecraft:mutated_taiga minecraft:mutated_taiga_cold minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:roofed_forest minecraft:taiga minecraft:taiga_cold minecraft:taiga_cold_hills minecraft:taiga_hills
+biome.isForest && !(biome.isHot || biome.isSwamp || biome.isDead || biome.isCold || biome.isOcean || biome.isWasteland || biome.isJungle)
+  => minecraft:birch_forest minecraft:birch_forest_hills minecraft:extreme_hills_with_trees minecraft:forest minecraft:forest_hills minecraft:mutated_birch_forest minecraft:mutated_birch_forest_hills minecraft:mutated_forest minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_roofed_forest minecraft:roofed_forest
+biome.isForest && !biome.isSwamp && !(biome.isCold || biome.isSnowy || biome.isDead) && !(biome.isJungle && biome.isDense)
+  => minecraft:birch_forest minecraft:birch_forest_hills minecraft:extreme_hills_with_trees minecraft:forest minecraft:forest_hills minecraft:jungle_edge minecraft:mutated_birch_forest minecraft:mutated_birch_forest_hills minecraft:mutated_forest minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_roofed_forest minecraft:roofed_forest
+biome.isForest && biome.isSparse && !(biome.isDead || biome.isWasteland || biome.isSwamp || biome.isOcean || biome.isJungle || biome.isSpooky) && biome.temperature >= 0.2 && biome.temperature <= 1.0
+  => minecraft:extreme_hills_with_trees
+biome.isForest && biome.isSpooky && !(biome.isDead || biome.isWasteland || biome.isSwamp || biome.isOcean || biome.isJungle) && biome.temperature >= 0.2 && biome.temperature <= 1.0
+  => minecraft:mutated_roofed_forest minecraft:roofed_forest
+biome.isJungle && !biome.isOcean && (biome.isSparse || biome.isSwamp || !biome.isDense)
+  => minecraft:jungle_edge minecraft:mutated_jungle_edge
+biome.isJungle && biome.isDense && !(biome.isSparse || biome.isSwamp || biome.isOcean)
+  => minecraft:jungle minecraft:jungle_hills minecraft:mutated_jungle
+biome.isJungle && biome.isWet && !biome.isForest
+  => minecraft:jungle minecraft:jungle_hills minecraft:mutated_jungle
+biome.isMountain && !biome.isSavanna
+  => minecraft:extreme_hills minecraft:extreme_hills_with_trees minecraft:ice_mountains minecraft:mutated_birch_forest_hills minecraft:mutated_extreme_hills minecraft:mutated_extreme_hills_with_trees minecraft:mutated_jungle minecraft:mutated_mesa minecraft:mutated_mesa_clear_rock minecraft:mutated_roofed_forest minecraft:mutated_taiga minecraft:mutated_taiga_cold minecraft:smaller_extreme_hills
+biome.isNether
+  => minecraft:hell
+biome.isOcean && !def.isDeepOcean()
+  => minecraft:frozen_ocean minecraft:ocean
+biome.isOcean && biome.isSnowy
+  => minecraft:frozen_ocean
+biome.isPlains && !(biome.isHot || biome.isCold || biome.isSnowy || biome.isForest)
+  => minecraft:mutated_plains minecraft:plains
+biome.isPlains && !(biome.isSnowy || biome.isHot || biome.isForest)
+  => minecraft:mutated_plains minecraft:plains
+biome.isPlains && !(biome.isSnowy || biome.isSavanna)
+  => minecraft:mutated_plains minecraft:plains
+biome.isRiver && !(biome.isSnowy || biome.isDry || biome.isOcean)
+  => minecraft:river
+biome.isSandy && biome.isDry && !(biome.isLush || biome.isHills || biome.isMountain || biome.isPlains || biome.isSnowy)
+  => minecraft:desert minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mutated_desert
+biome.isSavanna
+  => minecraft:mutated_savanna minecraft:mutated_savanna_rock minecraft:savanna minecraft:savanna_rock
+biome.isSavanna && !biome.isDry
+  => minecraft:savanna minecraft:savanna_rock
+biome.isSnowy && !(biome.isForest || biome.isConiferous || biome.isNether || biome.isEnd || biome.isFake)
+  => minecraft:cold_beach minecraft:frozen_ocean minecraft:frozen_river minecraft:ice_flats minecraft:ice_mountains minecraft:mutated_ice_flats
+biome.isSpooky && !(biome.isNether || biome.isEnd || biome.isFake || biome.modid == 'biomesoplenty')
+  => minecraft:mutated_roofed_forest minecraft:roofed_forest
+biome.isSpooky && !(biome.isNether || biome.isEnd || biome.isFake)
+  => minecraft:mutated_roofed_forest minecraft:roofed_forest
+biome.isSwamp && !(biome.isDead || biome.isHills || biome.isMountain || biome.isCold || biome.isSnowy || biome.isForest)
+  => minecraft:swampland
+biome.isSwamp && !(biome.isForest || biome.isDead || biome.isCold)
+  => minecraft:mutated_swampland minecraft:swampland
+biome.isSwamp && !biome.isForest
+  => minecraft:mutated_swampland minecraft:swampland
+biome.isSwamp && (biome.isCold || biome.isForest)
+  => (none)
+biome.modid == 'erebus'
+  => (none)
+biome.modid == 'thebetweenlands'
+  => (none)
+biome.name == 'Abyssal Wastelands'
+  => (none)
+biome.name == 'Badlands'
+  => (none)
+biome.name == 'Canyon'
+  => (none)
+biome.name == 'Cliffs'
+  => (none)
+biome.name == 'Clouds'
+  => fake:Clouds
+biome.name == 'Cold Desert'
+  => (none)
+biome.name == 'Coralium Infested Ocean'
+  => (none)
+biome.name == 'Coralium Infested Swamp'
+  => (none)
+biome.name == 'Crag Cliffs'
+  => (none)
+biome.name == 'Darklands Forest'
+  => (none)
+biome.name == 'Darklands Highland'
+  => (none)
+biome.name == 'Darklands Mountains'
+  => (none)
+biome.name == 'Darklands Plains'
+  => (none)
+biome.name == 'Darklands'
+  => (none)
+biome.name == 'Degraded'
+  => (none)
+biome.name == 'Desert Shrubland'
+  => (none)
+biome.name == 'Eerie'
+  => (none)
+biome.name == 'Lush Hills'
+  => (none)
+biome.name == 'Meneglin'
+  => (none)
+biome.name == 'Mining Biome'
+  => (none)
+biome.name == 'Player'
+  => fake:Player
+biome.name == 'Sacred Springs'
+  => (none)
+biome.name == 'UnderDOCN'
+  => fake:UnderDOCN
+biome.name == 'UnderOCN'
+  => fake:UnderOCN
+biome.name == 'UnderRVR'
+  => fake:UnderRVR
+biome.name == 'Underground'
+  => fake:Underground
+biome.name == 'Underwater'
+  => fake:Underwater
+biome.name == 'Village'
+  => fake:Village
+biome.rainfall < 0.1 && (biome.isSandy || biome.isMesa || (biome.isWasteland && !(biome.isCold || biome.isSnowy || biome.isSwamp)))
+  => minecraft:desert minecraft:desert_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mutated_desert ~fake:Underground ~fake:Player ~fake:Underwater ~fake:UnderOCN ~fake:UnderDOCN ~fake:UnderRVR ~fake:OuterSpace ~fake:Clouds ~fake:Village ~fake:BattleMusic
+biome.temperature >= 1.0 && biome.rainfall <= 0.4 && !(WET || WATER || OCEAN || RIVER || BEACH || SWAMP || JUNGLE || SNOWY || COLD || def.isOtherDimension() || biome.isFake)
+  => minecraft:desert minecraft:desert_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mutated_desert minecraft:mutated_mesa minecraft:mutated_mesa_clear_rock minecraft:mutated_mesa_rock minecraft:mutated_savanna minecraft:mutated_savanna_rock minecraft:savanna minecraft:savanna_rock ~fake:Underground ~fake:Player ~fake:Underwater ~fake:UnderOCN ~fake:UnderDOCN ~fake:UnderRVR ~fake:OuterSpace ~fake:Clouds ~fake:Village ~fake:BattleMusic
+def.isAnyOcean() && !(COLD || SNOWY)
+  => minecraft:deep_ocean minecraft:ocean
+def.isArid() && !LUSH
+  => minecraft:desert minecraft:desert_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mutated_desert minecraft:mutated_mesa
+def.isArid() && LUSH && !(def.isOtherDimension() || biome.isFake)
+  => (none)
+def.isArid() && biome.isLush && !(biome.isSavanna || biome.isJungle)
+  => (none)
+def.isDeepOcean() && !biome.isSnowy
+  => minecraft:deep_ocean
+def.isHaunted()
+  => minecraft:mutated_roofed_forest minecraft:roofed_forest
+def.isOpenLand() && (biome.isSnowy || biome.isCold) && !(biome.isSwamp || biome.isBeach)
+  => minecraft:ice_flats minecraft:ice_mountains minecraft:mutated_ice_flats minecraft:mutated_taiga minecraft:mutated_taiga_cold minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:taiga minecraft:taiga_cold minecraft:taiga_cold_hills minecraft:taiga_hills
+def.isOpenLand() && biome.isSwamp && !(biome.isJungle || biome.isSnowy)
+  => minecraft:mutated_swampland minecraft:swampland
+def.isOpenLand() || (RIVER && !(def.isOtherDimension() || biome.isFake))
+  => minecraft:beaches minecraft:birch_forest minecraft:birch_forest_hills minecraft:cold_beach minecraft:desert minecraft:desert_hills minecraft:extreme_hills minecraft:extreme_hills_with_trees minecraft:forest minecraft:forest_hills minecraft:frozen_river minecraft:ice_flats minecraft:ice_mountains minecraft:jungle minecraft:jungle_edge minecraft:jungle_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mushroom_island minecraft:mushroom_island_shore minecraft:mutated_birch_forest minecraft:mutated_birch_forest_hills minecraft:mutated_desert minecraft:mutated_extreme_hills minecraft:mutated_extreme_hills_with_trees minecraft:mutated_forest minecraft:mutated_ice_flats minecraft:mutated_jungle minecraft:mutated_jungle_edge minecraft:mutated_mesa minecraft:mutated_mesa_clear_rock minecraft:mutated_mesa_rock minecraft:mutated_plains minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_roofed_forest minecraft:mutated_savanna minecraft:mutated_savanna_rock minecraft:mutated_swampland minecraft:mutated_taiga minecraft:mutated_taiga_cold minecraft:plains minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:river minecraft:roofed_forest minecraft:savanna minecraft:savanna_rock minecraft:smaller_extreme_hills minecraft:stone_beach minecraft:swampland minecraft:taiga minecraft:taiga_cold minecraft:taiga_cold_hills minecraft:taiga_hills minecraft:void
+match('.*Dreadlands.*', biome.name)
+  => (none)
+oneof(biome.id, 'minecraft:mesa', 'minecraft:mesa_clear_rock', 'minecraft:mesa_rock', 'minecraft:mutated_mesa', 'minecraft:mutated_mesa_clear_rock', 'minecraft:mutated_mesa_rock')
+  => minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mutated_mesa minecraft:mutated_mesa_clear_rock minecraft:mutated_mesa_rock
+biome.isBEACH
+  => minecraft:beaches minecraft:cold_beach minecraft:mushroom_island_shore minecraft:stone_beach
+biome.isCOLD
+  => minecraft:cold_beach minecraft:frozen_ocean minecraft:frozen_river minecraft:ice_flats minecraft:ice_mountains minecraft:mutated_ice_flats minecraft:mutated_taiga minecraft:mutated_taiga_cold minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:sky minecraft:taiga minecraft:taiga_cold minecraft:taiga_cold_hills minecraft:taiga_hills
+biome.isCONIFEROUS
+  => minecraft:mutated_taiga minecraft:mutated_taiga_cold minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:taiga minecraft:taiga_cold minecraft:taiga_cold_hills minecraft:taiga_hills
+biome.isDEAD
+  => (none)
+biome.isDENSE
+  => minecraft:jungle minecraft:jungle_hills minecraft:mutated_birch_forest minecraft:mutated_birch_forest_hills minecraft:mutated_jungle minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_roofed_forest minecraft:roofed_forest
+biome.isDRY
+  => minecraft:desert minecraft:desert_hills minecraft:hell minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mutated_desert minecraft:mutated_mesa minecraft:mutated_mesa_clear_rock minecraft:mutated_mesa_rock minecraft:mutated_savanna minecraft:mutated_savanna_rock minecraft:sky
+biome.isEND
+  => minecraft:sky
+biome.isFOREST
+  => minecraft:birch_forest minecraft:birch_forest_hills minecraft:extreme_hills_with_trees minecraft:forest minecraft:forest_hills minecraft:jungle_edge minecraft:mutated_birch_forest minecraft:mutated_birch_forest_hills minecraft:mutated_forest minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_roofed_forest minecraft:mutated_taiga minecraft:mutated_taiga_cold minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:roofed_forest minecraft:taiga minecraft:taiga_cold minecraft:taiga_cold_hills minecraft:taiga_hills
+biome.isHILLS
+  => minecraft:birch_forest_hills minecraft:desert_hills minecraft:extreme_hills minecraft:forest_hills minecraft:jungle_hills minecraft:mutated_birch_forest minecraft:mutated_forest minecraft:mutated_ice_flats minecraft:mutated_jungle_edge minecraft:mutated_mesa_rock minecraft:mutated_redwood_taiga_hills minecraft:mutated_savanna_rock minecraft:mutated_swampland minecraft:redwood_taiga_hills minecraft:taiga_cold_hills minecraft:taiga_hills
+biome.isHOT
+  => minecraft:desert minecraft:desert_hills minecraft:hell minecraft:jungle minecraft:jungle_edge minecraft:jungle_hills minecraft:mutated_desert minecraft:mutated_jungle minecraft:mutated_jungle_edge minecraft:mutated_mesa minecraft:mutated_mesa_clear_rock minecraft:mutated_mesa_rock minecraft:mutated_savanna minecraft:mutated_savanna_rock minecraft:savanna minecraft:savanna_rock
+biome.isJUNGLE
+  => minecraft:jungle minecraft:jungle_edge minecraft:jungle_hills minecraft:mutated_jungle minecraft:mutated_jungle_edge
+biome.isLUSH
+  => (none)
+biome.isMAGICAL
+  => (none)
+biome.isMESA
+  => minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock
+biome.isMOUNTAIN
+  => minecraft:extreme_hills minecraft:extreme_hills_with_trees minecraft:ice_mountains minecraft:mutated_birch_forest_hills minecraft:mutated_extreme_hills minecraft:mutated_extreme_hills_with_trees minecraft:mutated_jungle minecraft:mutated_mesa minecraft:mutated_mesa_clear_rock minecraft:mutated_roofed_forest minecraft:mutated_savanna minecraft:mutated_taiga minecraft:mutated_taiga_cold minecraft:smaller_extreme_hills
+biome.isMUSHROOM
+  => minecraft:mushroom_island minecraft:mushroom_island_shore
+biome.isNETHER
+  => minecraft:hell
+biome.isOCEAN
+  => minecraft:deep_ocean minecraft:frozen_ocean minecraft:ocean
+biome.isPLAINS
+  => minecraft:mutated_plains minecraft:plains minecraft:savanna minecraft:savanna_rock
+biome.isRARE
+  => minecraft:jungle_edge minecraft:mushroom_island minecraft:mushroom_island_shore minecraft:mutated_birch_forest minecraft:mutated_birch_forest_hills minecraft:mutated_desert minecraft:mutated_extreme_hills minecraft:mutated_extreme_hills_with_trees minecraft:mutated_forest minecraft:mutated_ice_flats minecraft:mutated_jungle minecraft:mutated_jungle_edge minecraft:mutated_mesa minecraft:mutated_mesa_clear_rock minecraft:mutated_mesa_rock minecraft:mutated_plains minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_roofed_forest minecraft:mutated_savanna minecraft:mutated_savanna_rock minecraft:mutated_swampland minecraft:mutated_taiga minecraft:mutated_taiga_cold minecraft:savanna_rock
+biome.isRIVER
+  => minecraft:frozen_river minecraft:river
+biome.isSANDY
+  => minecraft:desert minecraft:desert_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mutated_desert
+biome.isSAVANNA
+  => minecraft:mutated_savanna minecraft:mutated_savanna_rock minecraft:savanna minecraft:savanna_rock
+biome.isSNOWY
+  => minecraft:cold_beach minecraft:frozen_ocean minecraft:frozen_river minecraft:ice_flats minecraft:ice_mountains minecraft:mutated_ice_flats minecraft:mutated_taiga_cold minecraft:taiga_cold minecraft:taiga_cold_hills
+biome.isSPARSE
+  => minecraft:extreme_hills_with_trees minecraft:mesa_rock minecraft:mutated_extreme_hills minecraft:mutated_extreme_hills_with_trees minecraft:mutated_jungle_edge minecraft:mutated_mesa minecraft:mutated_mesa_clear_rock minecraft:mutated_mesa_rock minecraft:mutated_savanna minecraft:mutated_savanna_rock minecraft:savanna minecraft:savanna_rock
+biome.isSPOOKY
+  => minecraft:mutated_roofed_forest minecraft:roofed_forest
+biome.isSWAMP
+  => minecraft:mutated_swampland minecraft:swampland
+biome.isVOID
+  => minecraft:void
+biome.isWASTELAND
+  => minecraft:ice_flats
+biome.isWATER
+  => minecraft:deep_ocean minecraft:frozen_ocean minecraft:frozen_river minecraft:ocean minecraft:river
+biome.isWET
+  => minecraft:jungle minecraft:jungle_edge minecraft:jungle_hills minecraft:mutated_jungle minecraft:mutated_swampland minecraft:swampland
+biome.isFake
+  => fake:Underground fake:Player fake:Underwater fake:UnderOCN fake:UnderDOCN fake:UnderRVR fake:OuterSpace fake:Clouds fake:Village fake:BattleMusic
+biome.isLike('minecraft:desert')
+  => minecraft:desert minecraft:desert_hills minecraft:hell minecraft:jungle minecraft:jungle_edge minecraft:jungle_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mutated_desert minecraft:mutated_jungle minecraft:mutated_jungle_edge minecraft:mutated_mesa minecraft:mutated_mesa_clear_rock minecraft:mutated_mesa_rock minecraft:mutated_savanna minecraft:mutated_savanna_rock minecraft:savanna minecraft:savanna_rock minecraft:sky ~fake:Underground ~fake:Player ~fake:Underwater ~fake:UnderOCN ~fake:UnderDOCN ~fake:UnderRVR ~fake:OuterSpace ~fake:Clouds ~fake:Village ~fake:BattleMusic
+biome.isLike('minecraft:ocean')
+  => minecraft:deep_ocean minecraft:frozen_ocean minecraft:frozen_river minecraft:ocean minecraft:river ~fake:Underground ~fake:Player ~fake:Underwater ~fake:UnderOCN ~fake:UnderDOCN ~fake:UnderRVR ~fake:OuterSpace ~fake:Clouds ~fake:Village ~fake:BattleMusic
+biome.modid == 'minecraft'
+  => minecraft:beaches minecraft:birch_forest minecraft:birch_forest_hills minecraft:cold_beach minecraft:deep_ocean minecraft:desert minecraft:desert_hills minecraft:extreme_hills minecraft:extreme_hills_with_trees minecraft:forest minecraft:forest_hills minecraft:frozen_ocean minecraft:frozen_river minecraft:hell minecraft:ice_flats minecraft:ice_mountains minecraft:jungle minecraft:jungle_edge minecraft:jungle_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mushroom_island minecraft:mushroom_island_shore minecraft:mutated_birch_forest minecraft:mutated_birch_forest_hills minecraft:mutated_desert minecraft:mutated_extreme_hills minecraft:mutated_extreme_hills_with_trees minecraft:mutated_forest minecraft:mutated_ice_flats minecraft:mutated_jungle minecraft:mutated_jungle_edge minecraft:mutated_mesa minecraft:mutated_mesa_clear_rock minecraft:mutated_mesa_rock minecraft:mutated_plains minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_roofed_forest minecraft:mutated_savanna minecraft:mutated_savanna_rock minecraft:mutated_swampland minecraft:mutated_taiga minecraft:mutated_taiga_cold minecraft:ocean minecraft:plains minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:river minecraft:roofed_forest minecraft:savanna minecraft:savanna_rock minecraft:sky minecraft:smaller_extreme_hills minecraft:stone_beach minecraft:swampland minecraft:taiga minecraft:taiga_cold minecraft:taiga_cold_hills minecraft:taiga_hills minecraft:void
+biome.rainfall > 0.8
+  => minecraft:jungle minecraft:jungle_hills minecraft:mushroom_island minecraft:mushroom_island_shore minecraft:mutated_jungle minecraft:mutated_swampland minecraft:swampland ~fake:Underground ~fake:Player ~fake:Underwater ~fake:UnderOCN ~fake:UnderDOCN ~fake:UnderRVR ~fake:OuterSpace ~fake:Clouds ~fake:Village ~fake:BattleMusic
+biome.temperature < 0.2
+  => minecraft:cold_beach minecraft:frozen_ocean minecraft:frozen_river minecraft:ice_flats minecraft:ice_mountains minecraft:mutated_ice_flats minecraft:mutated_taiga_cold minecraft:taiga_cold minecraft:taiga_cold_hills ~fake:Underground ~fake:Player ~fake:Underwater ~fake:UnderOCN ~fake:UnderDOCN ~fake:UnderRVR ~fake:OuterSpace ~fake:Clouds ~fake:Village ~fake:BattleMusic
+biome.name == 'Desert'
+  => minecraft:desert
+biome.id == 'minecraft:desert'
+  => minecraft:desert
+biome.id == biomeType.desert
+  => minecraft:desert
+MATCH('.*Taiga.*', biome.name)
+  => minecraft:mutated_redwood_taiga minecraft:mutated_redwood_taiga_hills minecraft:mutated_taiga minecraft:mutated_taiga_cold minecraft:redwood_taiga minecraft:redwood_taiga_hills minecraft:taiga minecraft:taiga_cold minecraft:taiga_cold_hills minecraft:taiga_hills
+biome.isFake == TRUE
+  => fake:Underground fake:Player fake:Underwater fake:UnderOCN fake:UnderDOCN fake:UnderRVR fake:OuterSpace fake:Clouds fake:Village fake:BattleMusic
+biome.name + '!' == 'Desert!'
+  => minecraft:desert

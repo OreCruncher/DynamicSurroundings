@@ -1,0 +1,698 @@
+# Benchmarks
+
+What Dynamic Surroundings' effects cost on 1.12.2, measured by the bench runner (`scripts/bench/README.md`), the same
+way as the 26.x line's `BENCHMARKS.md`. Kept as a baseline: after a change to an effect, rerun its scenario and compare.
+
+## Contents
+
+- [Method](#method)
+  - [Machine and versions](#machine-and-versions)
+- [Results, 2026-12-03: the 4.1.0 chain](#results-2026-12-03-the-410-chain)
+  - [Ground fog (`ground-fog.json`)](#ground-fog-ground-fogjson)
+  - [Auroras (`aurora.json`, `aurora-cinematic.json`)](#auroras-aurorajson-aurora-cinematicjson)
+  - [Rain and snow (`particle-weather.json`, `weather.json`, `snow-flecks.json`, `window-streaks.json`)](#rain-and-snow-particle-weatherjson-weatherjson-snow-flecksjson-window-streaksjson)
+  - [Window frost (`window-frost.json`)](#window-frost-window-frostjson)
+  - [Lightning (`lightning.json`)](#lightning-lightningjson)
+  - [Beach waves (`shore.json`)](#beach-waves-shorejson)
+  - [Waterfalls, steam (`waterfalls.json`, `steam.json`)](#waterfalls-steam-waterfallsjson-steamjson)
+  - [Fireflies (`fireflies.json`)](#fireflies-firefliesjson)
+  - [Crowd (`crowd.json`)](#crowd-crowdjson)
+  - [World actors (`world-actors.json`)](#world-actors-world-actorsjson)
+  - [Busy scenes (`busy.json`)](#busy-scenes-busyjson)
+  - [Against the 26.x line](#against-the-26x-line)
+  - [To look into](#to-look-into)
+- [Results, 2026-12-06: render distance 16](#results-2026-12-06-render-distance-16)
+  - [Against 26.3 at the same distance](#against-263-at-the-same-distance)
+  - [Since the 2026-12-03 chain](#since-the-2026-12-03-chain)
+  - [Still to look into](#still-to-look-into)
+- [Results, 2026-12-08: apparitions](#results-2026-12-08-apparitions)
+- [Results, 2026-12-10: simulated seasons](#results-2026-12-10-simulated-seasons)
+- [Results, 2026-12-10: burning mobs, death mist, drips after rain](#results-2026-12-10-burning-mobs-death-mist-drips-after-rain)
+- [Rerunning](#rerunning)
+
+## Method
+
+The bench runner is a development client that plays a scenario by itself: for each run it applies some settings, goes
+to a scene in a fixed world (seed 20261126; the world actors in their own, 20261203), waits for the terrain and a
+warm-up, takes a screenshot and records a `/dsprofile`. Every scenario runs its list twice, the second time reversed
+(A B C, C B A), so a drift during the session falls on every label alike. `scripts/bench-chain.py` runs every
+measuring scenario one after another, unattended, each with a throwaway run first (`-PbenchThrowaway`: the first run
+after the game starts read 0.3-0.5 ms high on frame CPU, 2026-12-06; results before then don't have it).
+
+    python scripts/bench-chain.py --java-home <JDK 25>
+    python <DynamicSurroundingsFabric>/scripts/bench-summary.py run-bench/bench-results/<results folder> --spread
+
+The summary script is the 26.x line's: this line's recordings have its event names and fields.
+
+- **Frame GPU ms** is the GPU time to draw a frame (the world and the screen over it), mean over the recording; the
+  range after it is the lowest and highest of the two repeats. It is the number to compare: with vsync off and no
+  frame limit, fps mostly follows the CPU, and the effects mostly cost GPU.
+- **Frame CPU ms** is the render thread's time drawing a frame (Forge's render tick, start to end).
+- **Timer ms** are the mod's render timers (`dsurround.RenderTimer`), GPU/CPU a frame. A `*` timer runs on the tick;
+  its time is a tick's. A `- Part` is part of the timer before it.
+- **Handlers** are the client tick handlers' times, ms a tick.
+- Differences under about 0.05 ms of frame GPU are within the noise between repeats.
+
+### Machine and versions
+
+| | |
+|---|---|
+| CPU | AMD Ryzen 5 3600 (6 cores, 12 threads) |
+| Memory | 64 GB |
+| GPU | AMD Radeon RX 7600, OpenGL 4.6 Compatibility Profile Context 26.11.2.261114 |
+| OS | Windows 11 Home 10.0.26300 |
+| Java | 1.8.0_512 (Temurin), the dev runs' toolchain |
+| Game | Minecraft 1.12.2, Forge 14.23.5.2847, FermiumBooter 1.6.6 (the Mixin provider) |
+| Mod | 4.1.0, commit `d7f6cfe7` on `OreCruncher/1.12.2-4.1.0`; OreLib 3.7.0, commit `05d0c0f` on `OreCruncher/1.12.2-3.7.0` |
+| Video | 1920x1080, Fancy graphics, smooth lighting max, particles All, render distance 12, vsync off, no frame limit (260) |
+| Sound | none: no audio device was found (`Switching to No Sound`), so the sound handlers' times are without sounds playing |
+
+## Results, 2026-12-03: the 4.1.0 chain
+
+The first chain of the 1.12.2 line, by `bench-chain.py`: 16 scenarios, 2.2 hours, unattended, every one finished, no
+failed commands, every screenshot where its scene means it to be. Left out: `rain-surfaces.json` and
+`sound-remap.json` (for listening to). Results in `run-bench/bench-results/<scenario>-20261203-<time>`.
+
+| Scenario | Scene | Run | fps | Frame GPU ms | Frame CPU ms |
+|---|---|---|---:|---|---:|
+| `aurora` | tundra | aurora | 698 | 0.431 (0.430-0.433) | 1.256 |
+| `aurora-cinematic` | tundra | cinematic-fast | 329 | 2.431 (2.369-2.493) | 1.584 |
+| `aurora-cinematic` | tundra | cinematic-fancy | 130 | 6.751 (6.419-7.083) | 1.909 |
+| `busy` | crowd | crowd | 494 | 0.705 (0.621-0.789) | 1.562 |
+| `busy` | waterfall | waterfalls | 512 | 0.864 (0.811-0.916) | 1.807 |
+| `busy` | forest | forest | 798 | 0.794 (0.785-0.804) | 1.177 |
+| `busy` | flying | flying | 668 | 0.324 (0.323-0.324) | 1.429 |
+| `crowd` | pen | crowd-default | 446 | 0.724 (0.696-0.752) | 1.679 |
+| `crowd` | pen | crowd-noprints | 446 | 0.724 (0.691-0.758) | 1.462 |
+| `crowd` | pen | crowd-nobreath | 460 | 0.681 (0.680-0.681) | 1.551 |
+| `crowd` | pen | crowd-range16 | 456 | 0.800 (0.793-0.806) | 1.886 |
+| `crowd` | pen | crowd-range48 | 472 | 0.716 (0.709-0.723) | 1.361 |
+| `fireflies` | field | fireflies-default | 540 | 1.046 (1.043-1.050) | 1.356 |
+| `fireflies` | field | fireflies-nolights | 560 | 0.810 (0.807-0.812) | 1.260 |
+| `fireflies` | field | fireflies-noglow | 547 | 1.030 (1.029-1.032) | 1.372 |
+| `fireflies` | field | fireflies-off | 551 | 0.802 (0.800-0.803) | 1.168 |
+| `ground-fog` | swamp-fog | off | 605 | 0.675 (0.672-0.678) | 1.437 |
+| `ground-fog` | swamp-fog | fast | 596 | 0.946 (0.921-0.971) | 1.239 |
+| `ground-fog` | swamp-fog | fancy | 585 | 0.976 (0.958-0.995) | 1.227 |
+| `ground-fog` | swamp-fog | fabulous | 551 | 1.351 (1.285-1.418) | 1.558 |
+| `lightning` | thunderstorm | lightning-on | 525 | 0.694 (0.678-0.710) | 1.719 |
+| `lightning` | thunderstorm | lightning-off | 532 | 0.679 (0.678-0.681) | 1.774 |
+| `particle-weather` | plains | plains-sheets | 854 | 0.724 (0.710-0.738) | 1.011 |
+| `particle-weather` | plains | plains-cpu | 846 | 0.548 (0.548-0.549) | 1.048 |
+| `particle-weather` | plains | plains-gpu | 860 | 0.533 (0.532-0.534) | 0.806 |
+| `particle-weather` | tundra | tundra-sheets | 726 | 0.686 (0.682-0.691) | 1.284 |
+| `particle-weather` | tundra | tundra-cpu | 756 | 0.470 (0.461-0.479) | 1.291 |
+| `particle-weather` | tundra | tundra-gpu | 833 | 0.460 (0.458-0.461) | 1.001 |
+| `shore` | shore-calm | calm-waves | 444 | 0.700 (0.686-0.713) | 1.980 |
+| `shore` | shore-calm | calm-off | 498 | 0.685 (0.668-0.702) | 1.849 |
+| `shore` | shore-storm | storm-waves | 306 | 1.204 (1.157-1.251) | 2.832 |
+| `shore` | shore-storm | storm-off | 434 | 1.050 (1.049-1.050) | 2.179 |
+| `snow-flecks` | snow-wall | sides | 508 | 0.612 (0.538-0.686) | 1.832 |
+| `snow-flecks` | snow-wall | no-sides | 552 | 0.570 (0.519-0.620) | 1.351 |
+| `snow-flecks` | snow-wall | sheets | 515 | 0.644 (0.637-0.651) | 1.328 |
+| `steam` | vent-still | still | 601 | 0.651 (0.649-0.654) | 1.073 |
+| `steam` | vent-wind | wind | 612 | 0.641 (0.638-0.644) | 1.076 |
+| `waterfalls` | waterfall | waterfall-default | 596 | 0.846 (0.842-0.850) | 1.542 |
+| `waterfalls` | waterfall | waterfall-range32 | 598 | 0.847 (0.842-0.852) | 1.361 |
+| `waterfalls` | waterfall | waterfall-range64 | 475 | 0.860 (0.859-0.861) | 1.719 |
+| `waterfalls` | waterfall | waterfall-nofroth | 602 | 0.787 (0.739-0.836) | 1.396 |
+| `weather` | plains | thunderstorm | 702 | 0.832 (0.832-0.832) | 1.249 |
+| `window-frost` | natural | natural | 470 | 0.643 (0.622-0.664) | 1.672 |
+| `window-frost` | full | full | 480 | 0.624 (0.621-0.627) | 1.355 |
+| `window-frost` | full | off | 480 | 0.596 (0.579-0.613) | 1.362 |
+| `window-frost` | part | part | 450 | 0.683 (0.617-0.749) | 1.897 |
+| `window-streaks` | wall | sheets | 738 | 0.790 (0.788-0.793) | 1.192 |
+| `window-streaks` | wall | particles | 756 | 0.568 (0.568-0.568) | 0.992 |
+| `window-streaks` | wall | sheets-off | 767 | 0.779 (0.779-0.779) | 0.998 |
+| `world-actors` | actors-desert | dust-devil | 682 | 0.525 (0.520-0.530) | 1.538 |
+| `world-actors` | actors-desert | dust-devil-off | 812 | 0.393 (0.388-0.397) | 1.164 |
+| `world-actors` | actors-ice | snowspout | 604 | 0.589 (0.582-0.595) | 1.409 |
+| `world-actors` | actors-ice | snowspout-off | 565 | 0.485 (0.479-0.491) | 1.262 |
+| `world-actors` | actors-pool | waterspout | 539 | 0.750 (0.734-0.767) | 1.669 |
+| `world-actors` | actors-pool | waterspout-off | 608 | 0.430 (0.419-0.442) | 1.320 |
+| `world-actors` | actors-lava | firespout | 452 | 0.678 (0.657-0.700) | 2.240 |
+| `world-actors` | actors-lava | firespout-off | 546 | 0.575 (0.550-0.599) | 1.711 |
+| `world-actors` | actors-swamp | wisp | 676 | 0.948 (0.940-0.956) | 1.231 |
+| `world-actors` | actors-swamp | wisp-off | 695 | 0.908 (0.877-0.940) | 1.142 |
+
+### Ground fog (`ground-fog.json`)
+
+A swamp at dawn, standing on its ground, the fog held at its strongest (`/dsweather groundfog 100`).
+
+| Run | Frame GPU ms | Ground Fog GPU | March | Smooth | Composite | Ground Fog handler ms/tick |
+|---|---|---|---|---|---|---|
+| off | 0.675 | - | - | - | - | 0.001 |
+| Fast | 0.946 | 0.295 | 0.097 | 0.040 | 0.103 | 0.068 |
+| Fancy (default) | 0.976 | 0.428 | 0.249 | 0.052 | 0.084 | 0.068 |
+| Fabulous | 1.351 | 0.903 | 0.674 | 0.130 | 0.066 | 0.065 |
+
+The fog's own CPU time is 0.02-0.03 ms a frame at every quality. Fancy costs 0.3 ms of frame GPU over off, Fabulous
+0.68. Fast saves less than its timer says over Fancy: 0.03 ms of frame against 0.13 of timer (not looked into).
+
+### Auroras (`aurora.json`, `aurora-cinematic.json`)
+
+Snowy tundra at midnight, looking up at the aurora. No run without one: compare the styles.
+
+| Run | Frame GPU ms | Aurora GPU/CPU ms |
+|---|---|---|
+| classic (default) | 0.431 | 0.010 / 0.115 |
+| cinematic, Fast | 2.431 | 2.194 / 0.034 |
+| cinematic, Fancy | 6.751 | 6.509 / 0.078 |
+
+The classic aurora costs next to nothing on the GPU; its 0.1 ms of CPU is building the curtains each frame. The
+cinematic one is a pass over the screen: Fast (half size) 2.2 ms, Fancy 6.5. The tundra scenes also show Window Frost
+at 0.16 ms of CPU with nothing drawn (see [To look into](#to-look-into)).
+
+### Rain and snow (`particle-weather.json`, `weather.json`, `snow-flecks.json`, `window-streaks.json`)
+
+Plains in a thunderstorm and snowy tundra in a full storm: the sheets (particle weather off), the drops built on the
+CPU, and the drops made on the GPU (the default).
+
+| Run | Frame GPU ms | Frame CPU ms | Weather GPU/CPU | - Field CPU ms/tick | - Drops GPU/CPU | - Sheets GPU/CPU |
+|---|---|---|---|---|---|---|
+| plains, sheets | 0.724 | 1.011 | 0.261 / 0.105 | - | - | 0.261 / 0.103 |
+| plains, CPU drops | 0.548 | 1.048 | 0.026 / 0.320 | 0.506 | 0.026 / 0.261 | 0 / 0.044 |
+| plains, GPU drops | 0.533 | 0.806 | 0.026 / 0.077 | 0.495 | 0.026 / 0.019 | 0 / 0.044 |
+| tundra, sheets | 0.686 | 1.284 | 0.250 / 0.470 | - | - | 0.250 / 0.467 |
+| tundra, CPU drops | 0.470 | 1.291 | 0.007 / 0.404 | 0.585 | 0.007 / 0.338 | 0 / 0.046 |
+| tundra, GPU drops | 0.460 | 1.001 | 0.015 / 0.153 | 0.605 | 0.015 / 0.091 | 0 / 0.046 |
+
+- Particle weather is cheaper than the sheets on the GPU (0.02 ms against 0.25) and, made on the GPU, on the CPU too
+  (0.08 ms against 0.10 in rain, 0.15 against 0.47 in snow). Building the drops on the CPU costs 0.26-0.34 ms a frame.
+- The field (the drops' step and landings, once a tick) is 0.5-0.6 ms a tick, about 0.02 ms a frame at these frame
+  rates. It is the largest single tick cost the mod has in these scenes.
+- `weather.json`'s thunderstorm (sheets): Weather 0.318 ms GPU, rain splashes 0.08 ms a tick.
+- Snow flecks (`snow-flecks.json`, a wall in a snowstorm): sticking to walls costs about 0.1 ms of CPU a frame
+  (Weather 0.236 against 0.139 without); the repeats' frames are far apart (0.54-0.69 ms), so read the timers.
+- Window streaks (`window-streaks.json`, a glass wall in a thunderstorm): 0.002 ms GPU and 0.025 ms CPU. Particle
+  weather there costs 0.21 ms less GPU than the sheets.
+
+### Window frost (`window-frost.json`)
+
+A glass and pane wall in snowy tundra at noon: the frost as it comes, held at 100% and at 40% (`/dsweather frost`),
+and off.
+
+| Run | Frame GPU ms | Frame CPU ms | Window Frost GPU/CPU |
+|---|---|---|---|
+| as it comes | 0.643 | 1.672 | 0.045 / 0.373 |
+| held at 100% | 0.624 | 1.355 | 0.043 / 0.027 |
+| held at 40% | 0.683 | 1.897 | 0.042 / 0.196 |
+| off | 0.596 | 1.362 | - |
+
+Frost costs 0.03-0.05 ms of GPU. On the CPU it costs 0.03 ms held at its full strength, but 0.2-0.37 ms short of it
+(see [To look into](#to-look-into)).
+
+### Lightning (`lightning.json`)
+
+A beach at night in a held thunderstorm, 90 seconds a run, on and off.
+
+| Run | Frame GPU ms | Lightning GPU/CPU |
+|---|---|---|
+| on | 0.694 | 0.000 / 0.061 |
+| off | 0.679 | - |
+
+Within the noise on the GPU; 0.06 ms of CPU a frame for the strikes and their glow.
+
+### Beach waves (`shore.json`)
+
+A pool in the air with a sandstone rim level with the water, nearly 190 blocks of shore in range, calm and in a held
+storm.
+
+| Run | Frame GPU ms | Frame CPU ms | Water Foam GPU/CPU | Shore Waves ms/tick | Sound Effects ms/tick |
+|---|---|---|---|---|---|
+| calm, waves | 0.700 | 1.980 | 0.008 / 0.159 | 0.061 | 0.137 |
+| calm, off | 0.685 | 1.849 | - | 0.001 | 0.145 |
+| storm, waves | 1.204 | 2.832 | 0.040 / 0.487 | 0.092 | 0.238 |
+| storm, off | 1.050 | 2.179 | - | 0.000 | 0.176 |
+
+Calm, the waves cost little (0.13 ms of CPU a frame). In a storm they cost 0.15 ms of GPU and 0.65 ms of CPU a frame:
+the foam's patches (thicker and bigger in a storm) take 0.49 ms to build and draw. The costliest effect in the chain
+on the CPU (see [To look into](#to-look-into)).
+
+### Waterfalls, steam (`waterfalls.json`, `steam.json`)
+
+The 26.x line's waterfall stage (three waterfalls into a pool, a lava pool in front) at three block effect ranges, and
+without the foam.
+
+| Run | Frame GPU ms | Frame CPU ms | Waterfall Mist GPU/CPU | Water Foam CPU | Particle Systems ms/tick |
+|---|---|---|---|---|---|
+| range 40 (default) | 0.846 | 1.542 | 0.215 / 0.116 | 0.080 | 0.377 |
+| range 32 | 0.847 | 1.361 | 0.215 / 0.093 | 0.068 | 0.072 |
+| range 64 | 0.860 | 1.719 | 0.220 / 0.228 | 0.142 | 0.130 |
+| no foam | 0.787 | 1.396 | 0.164 / 0.085 | - | 0.051 |
+
+The mist is the waterfalls' main GPU cost (0.22 ms). The range changes the GPU little (0.01 ms from 32 to 64), the
+CPU more (at range 64 steam jets come into range too: Steam 0.177 ms CPU). The default range's Particle Systems tick
+reads 0.38 ms because of one tick of 531 ms in its first repeat, the session's first run (the world settling); its
+second repeat is 0.064 ms, as the other ranges.
+
+Steam (`steam.json`, a vent of nine jets): Steam 0.08 ms GPU and 0.09 ms CPU, still or in wind.
+
+### Fireflies (`fireflies.json`)
+
+A field of poppies at night.
+
+| Run | Frame GPU ms | Point Lights GPU/CPU | Fireflies (particles) CPU |
+|---|---|---|---|
+| default | 1.046 | 0.236 / 0.033 | 0.132 |
+| no lights | 0.810 | - | 0.103 |
+| no glow | 1.030 | 0.223 / 0.032 | 0.155 |
+| off | 0.802 | - | - |
+
+The lights are nearly all of the fireflies' cost: 0.24 ms of GPU. The glow costs nothing measurable.
+
+2026-12-05, after 26.3's dot (each firefly the lit pixel of `firefly.png`, its body seen between flashes) and culling
+to the view's edges (`fireflies-20261205-081149`):
+
+| Run | Frame GPU ms | Point Lights GPU/CPU | Fireflies (particles) CPU |
+|---|---|---|---|
+| default | 1.036 | 0.231 / 0.032 \* | 0.121 |
+| no lights | 0.818 | - | 0.066 |
+| no glow | 1.026 | 0.233 / 0.025 | 0.126 |
+| off | 0.786 | - | - |
+
+\* The second repeat's: in the first, a single 288 ms hitch in the point lights' timer raised its CPU mean to 0.161
+(its running average at the end was 0.032). The lights' code didn't change.
+
+The machine's speed drifted between that day's runs (the off run's frame CPU from 0.91 to 1.14 ms with nothing of
+the fireflies running), so the changes are compared in the same slow state:
+
+| Fireflies (particles) CPU, default / no lights | Sparkle, lit only | Dot, every body | Dot, culled |
+|---|---|---|---|
+| 2026-12-05 runs | 0.175 / 0.099 | 0.17-0.21 / 0.11-0.14 | 0.121 / 0.066 |
+
+Drawing every body, not only the lit ones, cost some 0.02-0.03 ms; leaving out what is off screen saves more than
+that. The GPU's frame time didn't move: a dot covers a few pixels. The render timer is named `Particles: firefly`
+since (it was `Particles: particles`, after vanilla's texture).
+
+### Crowd (`crowd.json`)
+
+48 cows, sheep and pigs wandering a fenced pen of snow over snowy plains. Wandering mobs make repeats differ, and
+snowspouts came by on their own in some runs (Waterfall Mist and World Actors in `noprints` and `range16`), which
+makes those frames read high.
+
+| Run | Frame GPU ms | Frame CPU ms |
+|---|---|---|
+| default | 0.724 | 1.679 |
+| no footprints | 0.724 | 1.462 |
+| no breath | 0.681 | 1.551 |
+| range 16 | 0.800 | 1.886 |
+| range 48 | 0.716 | 1.361 |
+
+Footprints cost about 0.2 ms of CPU a frame, breath 0.04 ms of GPU. The range runs are within the snowspouts' noise.
+
+### World actors (`world-actors.json`)
+
+Each kind summoned with a fixed seed ahead of the player, against the same scene with world actors off.
+
+| Run | Frame GPU ms | Off | Difference | Waterfall Mist GPU/CPU | World Actors ms/tick |
+|---|---|---|---|---|---|
+| dust devil | 0.525 | 0.393 | +0.13 | 0.118 / 0.149 | 0.045 |
+| snowspout | 0.589 | 0.485 | +0.10 | 0.139 / 0.136 | 0.026 |
+| waterspout | 0.750 | 0.430 | +0.32 | 0.315 / 0.274 | 0.051 |
+| firespout | 0.678 | 0.575 | +0.10 | 0.099 / 0.205 | 0.038 |
+| wisp | 0.948 | 0.908 | +0.04 | 0.050 / 0.049 | 0.028 |
+
+Their puffs, drawn with the waterfall mist, are what they cost: 0.1-0.3 ms of GPU while one is near. A waterspout
+over the open water ahead fills the most of the view. Their ticks are 0.03-0.05 ms.
+
+### Busy scenes (`busy.json`)
+
+| Scene | Frame GPU ms | Frame CPU ms | Notes |
+|---|---|---|---|
+| crowd (animals and villagers) | 0.705 | 1.562 | |
+| waterfalls and lava | 0.864 | 1.807 | Waterfall Mist 0.217 GPU |
+| dense forest, thunderstorm | 0.794 | 1.177 | Ground Fog 0.306 GPU, Weather 0.118 CPU |
+| flying through fresh terrain | 0.324 | 1.429 | Ground Fog handler 0.272 ms a tick |
+
+### Dynamic clouds (`clouds.json`, 2026-12-06, `700aa391`)
+
+A beach (sand by a desert, so dry: fair weather's puffs are few there), pitched up 15 degrees, render distance 12 (the
+cloud grid 18 cells out), each run against vanilla's fancy clouds: fair weather at 9000, a held thunderstorm's deck,
+and the storm with `/dsweather clouds 50 60` (half the sky in tall clouds). Lightning off. Vanilla's clouds have no
+timer, so the frame's difference is ours less theirs.
+
+| Run | fps | Frame GPU ms | Frame CPU ms | Clouds GPU/CPU | - Field ms a tick | Cloud Handler ms a tick |
+|---|---|---|---|---|---|---|
+| fair, dynamic | 906 | 0.297 | 1.058 | 0.017 / 0.009 | 0.087 | 0.093 |
+| fair, vanilla | 922 | 0.397 | 0.980 | - | - | 0.001 |
+| overcast, dynamic | 775 | 0.744 | 1.151 | 0.079 / 0.010 | 0.081 | 0.086 |
+| overcast, vanilla | 807 | 0.754 | 1.169 | - | - | 0.001 |
+| towers, dynamic | 808 | 0.693 | 1.207 | 0.049 / 0.010 | 0.074 | 0.081 |
+| towers, vanilla | 802 | 0.756 | 1.115 | - | - | 0.001 |
+
+On the GPU no more than vanilla's clouds, and less where there are few (vanilla's draw a whole sky of them): 0.02 to
+0.08 ms for ours. Drawing them is 0.01 ms of CPU a frame; laying them out 0.08-0.09 ms a tick, a third of 26.3's
+0.23-0.30 (its grid at the Cloud Distance option's default is 48 cells out, this one 18 at render distance 12). The
+frames' CPU moved by less than the runs' spread (+0.08, -0.02, +0.09 ms). The cloud field stays on the client thread.
+
+### Against the 26.x line
+
+The same scenes, by label, against the 26.x line's NeoForge chain of 2026-11-28 (`BENCHMARKS.md` there): Minecraft
+26.3 on Java 25 at render distance 16, against 1.12.2 on Java 8 at 12, so set an effect against its own off run, not
+the frames against each other.
+
+| Effect | 1.12.2, over its off run | 26.3, over its off run |
+|---|---|---|
+| Ground fog, Fast / Fancy / Fabulous (timer GPU) | 0.295 / 0.428 / 0.903 | 0.203 / 0.373 / 1.239 |
+| Cinematic aurora, Fast / Fancy (timer GPU) | 2.19 / 6.51 | 1.57 / 5.99 |
+| Firefly lights (frame GPU) | +0.24 | +0.21 |
+| Window frost (frame GPU) | +0.03 | +0.07 |
+| Lightning (frame GPU) | +0.015 | +0.017 |
+| Beach waves, calm / storm (frame GPU) | +0.015 / +0.15 | +0.05 / +0.08 |
+| Footprints / breath (frame GPU) | 0 / +0.04 | +0.06 / +0.03 |
+| Dynamic clouds, overcast (timer GPU; 26.3 at render distance 16, a grid 48 cells out) | 0.079 | 0.107-0.136 |
+
+The two lines cost about the same for the effects ported between them. The differences, not looked into: the
+cinematic aurora and the ground fog's Fast and Fancy cost more here and Fabulous less, and the storm's beach waves
+cost about twice as much on the GPU here.
+
+### To look into
+
+Found by this chain, not looked into yet:
+
+- **Window frost's CPU without glass.** In snowy scenes with no glass anywhere (the aurora's tundra, the particle
+  weather's), Window Frost takes 0.14-0.16 ms of CPU a frame and draws nothing. With glass, it takes 0.2-0.37 ms short
+  of its full strength and 0.03 held at it: something is worked out every frame while the frost changes.
+- **Beach waves in a storm:** 0.49 ms of CPU a frame for the foam, the most of any effect here. The shore's foam
+  patches (4096 at most) are built on the CPU each frame.
+- **Particle weather's field:** 0.5-0.6 ms a tick, the mod's largest tick cost in rain and snow.
+- **The ground fog handler while flying:** 0.27 ms a tick against 0.07 standing still (the field following the player
+  into new chunks).
+- **World actors come by on their own** in the bench scenes (snowspouts over the crowd's snowy plains), and make
+  those runs read high. Scenes measuring something else could turn them off.
+- **Sound:** run again with an audio device, so the sound handlers' times are with sounds playing (done 2026-12-06 for
+  the first seven scenarios).
+
+## Results, 2026-12-06: render distance 16
+
+The second chain, for comparing with 26.3's chain (2026-11-18, render distance 16) and setting the performance
+presets: 20 scenarios, 3.3 hours, unattended, every one finished at the first try, no failed commands. Commit
+`e1057672` on `OreCruncher/1.12.2-4.1.0`, OreLib `05d0c0f`; the machine above, driver 26.11.2, render distance 16
+(`run-bench/options.txt`), each scenario with a throwaway run first. Results in
+`run-bench/bench-results/<scenario>-2026120[67]-<time>`, logs in `build/bench-chain/20261206-212216`.
+
+Sound: crowd, busy, waterfalls, weather, lightning, shore and world-actors played with sound; the headphones
+disconnected during world-actors, so particle-weather and every scenario after it ran with no device (their sound
+handlers' times are without sounds playing). particle-weather was run again with sound at 4:35
+(`particle-weather-20261207-043508`); its rows below are that run.
+
+| Scenario | Run | fps | Frame GPU ms | Frame CPU ms |
+|---|---|---:|---|---:|
+| `crowd` | default | 300 | 1.222 (1.221-1.223) | 2.575 |
+| `crowd` | no footprints | 300 | 1.228 (1.226-1.230) | 2.526 |
+| `crowd` | no breath | 294 | 1.239 (1.222-1.256) | 2.632 |
+| `crowd` | range 16 | 292 | 1.258 (1.246-1.270) | 2.650 |
+| `crowd` | range 48 | 302 | 1.203 (1.196-1.210) | 2.486 |
+| `busy` | crowd | 364 | 0.984 (0.930-1.037) | 2.046 |
+| `busy` | waterfalls | 344 | 1.240 (1.151-1.329) | 2.657 |
+| `busy` | forest, thunderstorm | 751 | 0.907 (0.811-1.002) | 1.204 |
+| `busy` | flying | 441 | 0.317 (0.304-0.330) | 2.158 |
+| `waterfalls` | range 40 (default) | 404 | 1.229 (1.168-1.291) | 2.227 |
+| `waterfalls` | range 32 | 408 | 1.171 (1.163-1.179) | 2.194 |
+| `waterfalls` | range 64 | 402 | 1.180 (1.176-1.184) | 2.312 |
+| `waterfalls` | no foam | 408 | 1.212 (1.160-1.264) | 2.173 |
+| `weather` | thunderstorm (sheets) | 356 | 1.121 (1.095-1.147) | 2.096 |
+| `lightning` | on | 658 | 0.789 (0.787-0.791) | 1.393 |
+| `lightning` | off | 668 | 0.788 (0.786-0.791) | 1.409 |
+| `shore` | calm, waves | 326 | 1.152 (1.125-1.180) | 2.713 |
+| `shore` | calm, off | 333 | 1.119 (1.116-1.123) | 2.503 |
+| `shore` | storm, waves | 286 | 1.570 (1.555-1.585) | 3.019 |
+| `shore` | storm, off | 306 | 1.499 (1.498-1.500) | 2.761 |
+| `world-actors` | dust devil / off | 416 / 404 | 0.670 / 0.591 | 2.224 / 2.327 |
+| `world-actors` | snowspout / off | 337 / 358 | 0.900 / 0.788 | 2.759 / 2.587 |
+| `world-actors` | waterspout / off | 340 / 368 | 1.026 / 0.635 | 2.675 / 2.560 |
+| `world-actors` | firespout / off | 276 / 298 | 1.065 / 0.923 | 3.387 / 3.175 |
+| `world-actors` | wisp / off | 379 / 390 | 1.492 / 1.450 | 2.446 / 2.312 |
+| `particle-weather` | plains: sheets, CPU, GPU | 404, 404, 404 | 1.081, 0.872, 0.873 | 1.935, 2.022, 1.878 |
+| `particle-weather` | tundra: sheets, CPU, GPU | 504, 504, 504 | 0.895, 0.669, 0.669 | 1.546, 1.706, 1.543 |
+| `aurora` | classic | 692 | 0.418 (0.411-0.425) | 1.344 |
+| `aurora-cinematic` | Fast | 372 | 2.317 (2.236-2.399) | 1.105 |
+| `aurora-cinematic` | Fancy | 138 | 6.747 (6.319-7.174) | 1.393 |
+| `biome-queries` | still / flying | 546 / 376 | 0.806 / 0.471 | 1.593 / 2.497 |
+| `biome-queries` | storm: sheets / particles | 354 / 350 | 1.149 / 0.961 | 2.303 / 2.381 |
+| `biome-queries` | swamp fog | 346 | 1.614 | 2.421 |
+| `clouds` | fair: dynamic / vanilla | 507 / 507 | 0.490 / 0.575 | 1.874 / 1.803 |
+| `clouds` | overcast: dynamic / vanilla | 460 / 471 | 0.887 / 0.913 | 1.937 / 1.902 |
+| `clouds` | towers: dynamic / vanilla | 470 / 471 | 0.847 / 0.923 | 1.910 / 2.139 |
+| `dust-devils` | 4 / off / 12 | 436 / 546 / 376 | 0.585 / 0.395 / 0.599 | 2.119 / 1.723 / 2.413 |
+| `fireflies` | default | 372 | 1.313 (1.308-1.318) | 2.446 |
+| `fireflies` | no lights | 375 | 1.082 (1.082-1.082) | 2.154 |
+| `fireflies` | no glow | 374 | 1.292 (1.285-1.299) | 2.202 |
+| `fireflies` | off | 379 | 1.079 (1.079-1.079) | 2.085 |
+| `ground-fog` | off | 341 | 1.071 (1.065-1.076) | 2.325 |
+| `ground-fog` | Fast | 340 | 1.365 (1.357-1.373) | 2.345 |
+| `ground-fog` | Fancy | 344 | 1.566 (1.563-1.568) | 2.298 |
+| `ground-fog` | Fabulous | 338 | 2.133 (2.085-2.182) | 2.385 |
+| `rainbow` | both bows / Blocky / primary / off | 383 / 371 / 382 / 372 | 0.827 / 0.881 / 0.857 / 0.835 | 2.522 / 2.533 / 2.599 / 2.429 |
+| `snow-flecks` | sides / no sides / sheets | 320 / 322 / 328 | 0.883 / 0.885 / 0.962 | 2.404 / 2.360 / 2.265 |
+| `steam` | still / wind | 412 / 410 | 0.891 / 0.881 | 1.751 / 1.764 |
+| `window-frost` | as it comes / 100% / 40% / off | 333 / 335 / 334 / 334 | 0.934 / 0.995 / 0.977 / 0.921 | 2.178 / 2.191 / 2.298 / 2.229 |
+| `window-streaks` | sheets / particles / streaks off | 393 / 388 / 413 | 1.070 / 0.884 / 1.047 | 2.262 / 2.463 / 2.149 |
+
+The effects' own timers, GPU/CPU ms a frame unless noted:
+
+| Effect | Timer |
+|---|---|
+| Ground fog, Fast / Fancy / Fabulous | 0.306 / 0.550 / 1.290 GPU (march 0.100 / 0.320 / 0.968), 0.037 CPU |
+| Cinematic aurora, Fast / Fancy | 2.087 / 6.508 GPU |
+| Classic aurora | 0.013 / 0.115 |
+| Firefly lights (Point Lights) | 0.217 / 0.025; the fireflies' particles 0.109 CPU (0.067 without lights) |
+| Waterfall mist at range 32 / 40 / 64 | 0.214 / 0.281 / 0.215 GPU; Particle Systems 0.058 / 0.082 / 0.127 ms a tick |
+| Waterspout, dust devil, snowspout, firespout puffs (Waterfall Mist) | 0.379, 0.092, 0.083, 0.116 GPU |
+| Storm beach foam (Water Foam) | 0.037 / 0.139; Shore Waves 0.090 ms a tick |
+| Dynamic clouds, fair / overcast / towers | 0.026 / 0.096 / 0.060 GPU, 0.011 CPU; the field 0.11-0.13 ms a tick |
+| Weather, plains: sheets / CPU drops / GPU drops | 0.210/0.043, 0.023/0.244, 0.026/0.094 (Damp Spots 0.04 CPU of it) |
+| Weather, tundra: sheets / CPU drops / GPU drops | 0.252/0.052, 0.007/0.231, 0.012/0.075 |
+| Snow flecks on sides / not | Weather 0.150 / 0.120 CPU |
+| Window frost | 0.04-0.05 GPU, 0.01-0.02 CPU |
+| Lightning | 0 / 0.030-0.05 |
+| Rainbow, realistic / Blocky | 0.042 / 0.064 GPU, 0.02 CPU |
+| Steam | 0.07-0.08 / 0.05-0.06 |
+
+Area Block Effects is the largest handler in every scene, 0.13-0.19 ms a tick. Since 2026-12-07 it takes the blocks the game's own
+random display tick reads (`MixinWorldClient`, `VanillaDisplayTicks`), the same spreads it read a second time: 0.141
+to 0.049 ms a tick standing still and 0.114 to 0.052 flying, the random block queries 103 to 33 ns a sample
+(`tmp-display-ticks-20261207-094930`, a temporary switch back to back, each order twice), the effects found by distance
+the same (2.98 against 3.06 effect blocks a tick within 2 blocks, every band's rate within 1-2%).
+
+Sound Effects read 0.20-0.24 ms a tick in the shore scenes and up to 0.44 in their storm (0.015 inland): the shore
+pool floats 85 blocks up, and every drip from under it played its landing sound down there, silently (a drip is heard
+to 16 blocks), 5 a tick at about 43 µs each, after waiting some 210 ticks in the handler's queue (830 at once, gone
+through each tick). One storm tick took 273 ms. Since 2026-12-07 sounds that end before they could be heard and are
+out of range aren't played, nor kept waiting (`soundSystem.enableSoundPruning`, `SoundRange`, 26.3's): 0.234 to 0.079
+calm, 0.439 to 0.062 in the storm, inland 0.015 against 0.014, no tick over 0.5 ms
+(`tmp-pruning-20261207-111127`, back to back, each order twice).
+
+### Against 26.3 at the same distance
+
+| Effect | 1.12.2 | 26.3 (2026-11-18, 11-19) |
+|---|---|---|
+| Ground fog, Fast / Fancy / Fabulous (timer GPU) | 0.306 / 0.550 / 1.290 | 0.198 / 0.368 / 1.231 |
+| Firefly lights (timer GPU) | 0.217 | 0.232 |
+| Window frost, 100% (frame GPU over off) | +0.074 | +0.071 |
+| Dynamic clouds, overcast / towers (timer GPU) | 0.096 / 0.060 | 0.136 / 0.101 |
+| Cloud field (ms a tick) | 0.12 | 0.30 |
+| Dust devils, 4 / 12 (frame GPU over off; both seeded) | +0.19 / +0.20 | +0.13 / +0.39 |
+| Breath / footprints (frame GPU) | within noise | +0.02 / +0.02 |
+| Rainbow (timer GPU) | 0.042 | 0.026 |
+
+1.12.2's frame CPU is 1.1-3.4 ms against 26.3's 0.3-0.9, the games' own difference. The effects cost about the same;
+ground fog's Fast and Fancy cost 0.1-0.2 ms more GPU here at either distance (not looked into).
+
+### Since the 2026-12-03 chain
+
+- Render distance 16 against 12 raised most scenes' frames by 0.3-0.5 ms of GPU and about 0.9 ms of CPU (the off
+  runs too); the effects' timers barely moved but for the ground fog (Fancy 0.43 to 0.55, more to march over) and the
+  cloud field (0.09 to 0.12 ms a tick, a bigger grid).
+- Window frost's CPU short of full strength went from 0.2-0.37 ms to 0.02, and it no longer runs in scenes without glass.
+- The storm's beach foam from 0.49 ms of CPU to 0.14, and snow on walls from 0.10 ms extra to 0.03 (culling to the
+  view's edges).
+- The particle weather's field is on its own thread: the client thread waits 0.06-0.08 ms a tick for it.
+
+### Still to look into
+
+- **The ground fog handler while flying:** 0.25 ms a tick against 0.06 standing still, as on 2026-12-03. Since
+  2026-12-07 (`GroundFogField`: the cells worked out again only where a change reaches, the columns gone through only
+  where some came into the area or were flagged) 0.145 flying, 0.027 still, 0.032 in the storm, 0.026 in the swamp
+  (`biome-queries-20261207-081633`); the field alone, moving 0.8 blocks an update, 0.16 to 0.048 ms, and still 0.021
+  to 0.001. The fog draws the same (swamp 0.565 ms of GPU against 0.554, the screenshots alike). The rest while
+  flying is the world's lookups for the columns coming in.
+- **Waterfall-default** reads high (mist 0.28 against 0.21 at the other ranges, GPU 1.17-1.29) though a throwaway ran
+  first; it is the first label after it.
+- **Footprints** show no cost in the crowd (their timer 0, where 2026-12-03 had 0.2 ms of CPU): check the screenshots
+  for the mobs walking on the snow before reading it as a gain.
+- **The sheets renderer in the interpreter** (`StormRenderer.render`): in some sessions it is compiled during the first
+  run (plains sheets, rain only) and then runs interpreted from the second run on, for most of the session (the
+  recordings' execution samples: 382 of 830 client thread samples in it, every one marked Interpreted, spread over the
+  snow branch's lines). The tundra sheets then cost 0.37-0.47 ms of CPU against 0.05, and the dust-only pass 0.065
+  against 0.011. Seen in 2026-12-03's chain and 2026-12-06's particle-weather run, not in 12-04's, 12-07's or
+  snow-flecks'. It seemed to follow the audio device; it follows the JIT's timing in the session instead. The sound
+  engine has no error path in it: the silent logs show only the startup OpenAL failure, and the sound handlers' times
+  are the same. Each profile recording's start throws out all compiled code (Java 8 retransforms JFR's event
+  classes: 12,072 methods made not entrant at once, `-XX:+PrintCompilation`), and in those sessions `render` wasn't
+  compiled again. Not reproduced on demand (four tries), so measured with `render` held in the interpreter
+  (`-XX:CompileCommand=exclude`): 0.363 ms in the snow, as the slow sessions. Since 2026-12-07 its loop is a call a
+  column (`StormRenderer.column`, `rainColumn`, `snowOrDustColumn`): held in the interpreter 0.082 in the snow and
+  0.071 in the rain (from 0.363 and 0.279); compiled, back to back with the old code, the same (snow 0.058 against
+  0.055, the dust check 0.014 against 0.014). (The rerun's matching
+  fps, 404 and 504 in every label, is the means rounding alike: its recordings run 396-512 fps, CPU-bound.)
+
+## Results, 2026-12-08: apparitions
+
+`apparitions.json`, the 26.x line's, on the apparitions just ported (commit `539ce06d` with the scenario and these
+notes uncommitted; render distance 16, a throwaway run first): a sheet of grass at midnight built high over plains
+(one apparition, against them off) and over savanna (three, the most there can be), each summoned with a fixed seed
+16 blocks ahead just before the screenshot. Results in `run-bench/bench-results/apparitions-20261208-115131`.
+
+| Run | fps | Frame GPU ms | Frame CPU ms | Apparitions GPU/CPU | World Actors ms a tick |
+|---|---:|---|---|---|---|
+| 1 apparition (plains) | 460 | 0.909 (0.901-0.916) | 1.691 | 0.003 / 0.017 | 0.019 |
+| none (plains; `enableApparitions` off) | 456 | 0.920 (0.917-0.923) | 1.774 | - | 0.008 |
+| 3 apparitions (savanna) | 522 | 0.776 (0.769-0.784) | 1.705 | 0.009 / 0.034 | 0.059 |
+
+An apparition costs 0.003 ms of GPU and 0.017 ms of CPU a frame by its timer (both passes; 26.3 has no timer for
+them), each one after it adding about 0.003 and 0.009; the frame's own differences are within the noise (the off run
+read higher). Its tick, route finding included, is 0.01 ms (26.3: 0.03); three 0.05 ms, as they set off and make room
+for one another, summoned on one spot. The three, over savanna, aren't set against an off run of their own, as in
+26.3.
+
+The screenshots show them drawn as they should be, but for the first plains run: early in the session parts of the
+sheet weren't drawn yet (the fogged ground far below showed through them as pale walls, the off runs' screenshots
+too), and that run's apparition, summoned over one, most likely stood on the ground below, out of the shot; its
+recording drew it every frame all the same. A run with ground fog off (`apparitions-20261208-120108`) showed the same,
+so it isn't the fog. The scenario was changed for this run: summoned with the sheet as the warm-up started, in the
+same tick, the apparitions stood on the ground below it (`apparitions-20261208-114337`, not used), so they are
+summoned just before the screenshot now, as `world-actors.json` summons its actors.
+
+## Results, 2026-12-10: simulated seasons
+
+The 26.x line's `seasons.json`, `seasons-mesh.json` and `seasons-far.json` (26.3 5.4.0's, in 1.12.2's gamerules), on
+the seasons just ported (commits `45869cad`, `61ce2ec6`, `cfe6b6fa`, then the fixes below; render distance 16, 32 for
+`seasons-far`). The season changes in the recordings come from `recordCommands` (10 and 20 seconds in: mid summer to
+late autumn, then early winter); `scripts/change-windows.py` gives the longest frame and lowest fps in the 6 seconds
+after each, from the once-a-second frame samples. `-PseasonRebuildAtOnce` marks every chunk in view at once, to
+compare with the rings.
+
+**The change of season.** Longest frame after each change (ms) and lowest fps then, forest at render distance 16, two
+repeats each; the off runs change the season too, with nothing built again:
+
+| Session | turn-on, 10 s | turn-on, 20 s | turn-off (its own spikes) | after a change |
+|---|---|---|---|---|
+| columns, all at once (`seasons-mesh-20261210-132412`) | 89, 92 ms | 199, 71 ms | 6-31 ms | frame CPU 2.5 to 4.4 ms for the rest of the run |
+| columns, in rings (`-131456`) | 58, 57 ms | 48, 49 ms | 10-36 ms | the same |
+| sections holding blocks, in rings (`-144222`) | 61, 53 ms | 44, 43 ms | 15-32 ms | back to 2.1 ms 5-6 s on |
+| and the sections near the eye two a tick (`-151404`) | 40, 26 ms | 17, 24 ms | 10-34 ms | back after about 7 s |
+
+Marking whole columns as 26.3 marks its sections left the game searching the whole view again every frame
+(`RenderGlobal.setupTerrain`, 50% of the client thread against 7% off) for the rest of the 30-second recording, at
+about 205 fps against 365: `updateChunks` hands chunks to the builders only within what is left of a quarter of the
+frame, mostly one a frame, and while any chunk in view waits `setupTerrain` starts over. The sky's empty sections were
+most of what waited. Marking only sections that hold blocks ends it with the rings (100 ticks). The frame right after
+a change was still 50-60 ms: `setupTerrain` builds dirty sections within about 28 blocks of the eye on the client
+thread at once ("build near"), and the first two rings held a few dozen of them. Held back and marked two a tick,
+the change's longest frame is within the off runs' own spikes, as 26.3 found after its rings. What is left is frame
+CPU some 1.5 ms higher (about 250 fps against 350) for the 7 seconds the rings take, once a game day.
+
+At render distance 32 (`seasons-far-20261210-172849`, each run waiting for the terrain to be built, `terrainWait`
+600 s): settled, the bench world runs 60-62 fps with seasons or without (winter 60 on, 62 off; frame CPU 15.8 and 15.5
+ms, GPU 12.5 and 12.2), the client thread spending most of it in `renderEntities`, which walks every visible section
+twice a frame (Forge's two passes). A change of season holds no frame longer than the off runs' own (37-51 ms at the
+change against 30-53), but brings the game down to about 41 fps for some 2.5 minutes, once a game day (the change runs'
+mean 48-53 fps against 59-63): once a frame runs past a quarter of its time, `RenderGlobal.updateChunks` hands the
+builders one section a frame and takes one upload back, some 40 a second here (the twelve builders nearly idle), and
+until the last is built `setupTerrain` searches the whole view again every frame (5% of the client thread settled, 46%
+waiting). The rings can't shorten that; raising vanilla's floor while a rebuild runs (a mixin) would, and is set aside
+for now. The first runs at 32 (`seasons-far-20261210-133314`, `-135406`, `-145047`: about 35 fps, "too slow a state")
+were all taken before the terrain was built again: each run let the last scene's season hold go before the next held
+its own, two changes of look, and the bench went on after 90 s. It now lets go in the same tick and waits as the
+scenario says.
+
+**Standing seasons** (`seasons-20261210-152231`, the leaf fall roll below in; the gale pair from
+`seasons-gale-20261210-154406`, three repeats, after the fix to its setting):
+
+| Run | fps | Frame GPU ms | Frame CPU ms | Falling leaves CPU ms | Random block effects ms a tick |
+|---|---:|---|---|---|---|
+| summer off | 354 | 1.075 | 2.196 | 0.018 | 0.080 |
+| summer on | 358 | 1.071 | 2.189 | 0.018 | 0.099 |
+| late autumn off | 358 | 1.076 | 2.212 | 0.018 | 0.075 |
+| late autumn on | 358 | 1.054 | 2.213 | 0.042 | 0.114 |
+| early winter off | 356 | 1.085 | 2.197 | 0.018 | 0.073 |
+| early winter on (thinned) | 354 | 1.004 | 2.213 | 0.021 | 0.104 |
+| early winter on, not thinned | 359 | 1.151 | 2.176 | 0.021 | 0.102 |
+| roofed forest winter off | 312 | 1.837 | 2.576 | 0.022 | 0.070 |
+| roofed forest winter on | 314 | 1.788 | 2.575 | 0.027 | 0.096 |
+| gale (100% wind), no falling leaves | 376 | 1.037 | 1.953 | - | 0.062 |
+| gale, falling leaves | 372 | 1.051 | 2.104 | 0.163 | 0.170 |
+
+Standing seasons cost nothing on the frame: the colors and thinning live in the meshes. Thinned winter leaves draw
+faster (GPU 1.004 ms against 1.085 off and 1.151 unthinned; 26.3: 0.758 against 0.820). Falling leaves in late autumn
+are 0.02 ms of CPU a frame, in a gale 0.15 ms (1% fps; 26.3 about 2%) with 0.11 ms a tick more on the samplers,
+spawning them. The leaf fall check cost the samplers 0.05 ms a tick in summer at first (the season factor, biome and
+wind worked out for every sampled leaf block): rolled first against the most the season and wind could give, it is
+0.02 (0.128 to 0.099 in summer, 0.146 to 0.114 in late autumn). Flying over forest in late autumn, chunks built as
+they come into view: 401-403 fps on, 402-404 off (`-151404`).
+
+A fix from the runs: the falling leaves option was read only as the block registry loads, so the bench's
+`gale-no-falling` (an option set in memory) still dropped leaves; `LeafFallEffect` asks it again. And an oddity: the Heat Haze
+timer reads 0.074 ms of GPU in some forest runs (unthinned winter, the first gale run), with nothing hot there. Each
+was the first forest run after the roofed forest's, where the player arrived a fraction of a block lower: the eye
+under Y 72 moved the heat field's band a step down (Y 32 to 80), onto lava in a cave 40 blocks under the forest, and
+a field holding any surface had the pass drawn over the whole screen (0.148 ms in those runs, averaged with the
+others' none). Surfaces not under the sky are now left out while the camera is in the open (AGENTS.md, Heat haze);
+the scenes of `heat-haze-20261210-183819` draw as before (0.229 ms in the desert, 0.47-0.49 over lava pools and
+falls), and the forest after the roofed forest (`haze-repro-20261210-183539`, a scratch scenario) draws none.
+
+## Results, 2026-12-10: burning mobs, death mist, drips after rain
+
+The three features ported from 26.3 (commit `123d8cc0`; the death mist rerun at `52d38784` with its waves after the
+screenshot), each against itself off, two repeats, frame times at 1920x1080 (`burning-lights-20261210-204945`,
+`death-puffs-20261210-210916`, `after-rain-drips-20261210-210159`). The bench folder's entity effect range is 24, so
+the outermost of the 30 burning zombies keep vanilla's fire, as they would in play.
+
+| Run | fps | Frame GPU ms | Frame CPU ms | Their pass, GPU/CPU ms |
+|---|---:|---|---|---|
+| burning, default | 444-454 | 1.27-1.28 | 1.94-2.01 | flames 0.08/0.12-0.13, lights 0.02/0.01 |
+| burning, no light | 449-451 | 1.25 | 1.92-1.96 | flames 0.07-0.08/0.12-0.13 |
+| burning, no flames (vanilla's) | 434-453 | 1.25-1.26 | 1.80-1.94 | - |
+| death mist | 473-486 | 1.23-1.24 | 1.40-1.47 | mist 0.07-0.11/0.02 |
+| death, vanilla's poof | 475-482 | 1.21 | 1.43-1.45 | - |
+| drips on | 636-646 | 0.82 | 1.40-1.41 | - |
+| drips off | 649-651 | 0.82 | 1.37 | - |
+
+Thirty burning mobs cost about 0.1 ms of CPU a frame and 0.02 ms of GPU (the flames drawn in the mist pass, their
+light 0.02 ms of GPU); a wave of 13 deaths every 6 seconds costs the mist pass 0.1 ms of GPU while it shows; the drips
+0.03 ms of CPU a frame, vanilla's own particles (drip particles ticked: 6,900-7,100 a recording on, 260-410 off,
+vanilla's leaves dripping as the rain ends). Seen in the screenshots: the mist where bodies vanish, and the burning
+mobs' light on the ground. Their flames show mostly as they rise above the head, faint on the body (looked at in game: right as they are), as in 26.3's own
+screenshot of the scene (its flames are soft against the body's depth too, a 0.3 block fade to this line's 0.4).
+
+The Heat Haze timer reads 0.35-0.41 ms of GPU in every run of the plains scenes (flames or not), night and noon. Not
+the effect: `heat-haze.json`'s lava scenes stood on the plains place every scenario found by `minecraft:plains` shares
+(1296, 72, -79), and left lava falling from a pillar and a roof 10 blocks up, 11 blocks in front of the player, which
+these scenes' fills (5 blocks high) didn't reach. Those scenes now stand 96 blocks south (`offset`), and the lava was
+cleared from the bench world; a recording there afterwards has no Heat Haze timer. Frame GPU in the tables above
+includes it alike for each feature and its off run. Plains results from 2026-12-07 on (the heat haze bench's first
+lava scenes) may carry the same pass.
+
+## Rerunning
+
+- Run the chain from a clean tree, the machine otherwise idle, and note the commit (it is printed). Summarizing one
+  scenario's recordings while the next records shows in that run's CPU timers: summarize once the chain is done.
+- Have an audio device on before starting (each recording's log says `Sound engine started`, not `Switching to No
+  Sound`): wireless headphones that sleep when the machine is idle can be gone before the chain starts.
+  `bench-chain.py` runs the scenarios most about sound first (`SOUND_FIRST`: crowd, busy, waterfalls, weather,
+  lightning, shore, world actors, particle weather), so they record while the headphones are still connected, and
+  names in its summary any scenario recorded without sound, to run again with `--only`.
+- The first run of a session reads high (the world settling); in an A B C, C B A set it lands on the first label.
+  Compare that label's two repeats before trusting it.
+- Check each scenario's screenshots before trusting its numbers: the camera must be where the scenario means it to be.
+- Read `--spread`: when a label's repeats are further apart than the differences between labels, look for a hitch in
+  that run (`python scripts/jfr-summary.py <zip>`: the longest frame, GC) and rerun it rather than averaging it in.
+- Scenes are remembered by name per world, with what they build; a scene that needs a clean spot needs a biome of its
+  own, and moving one means renaming it.
+- Have each run set what it compares explicitly, the default included: the bench folder's config
+  (`run-bench/config/dsurround/dsurround.cfg`) is not at the defaults (it has the effect ranges at 24 and debug logging on).
+- Absolute numbers drift between sessions, so compare labels from the same session. To compare a change, run the old
+  and the new build back to back.
+- Add a dated section for a new baseline rather than overwriting this one, so the history stays comparable.

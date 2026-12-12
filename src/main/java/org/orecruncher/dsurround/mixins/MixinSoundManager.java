@@ -27,7 +27,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.client.sound.ISoundInstance;
 import org.orecruncher.dsurround.client.sound.SoundEngine;
+import org.orecruncher.dsurround.client.sound.SoundRange;
+import org.orecruncher.dsurround.client.sound.SoundState;
+import org.orecruncher.dsurround.ModOptions.Trace;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -83,6 +88,41 @@ public abstract class MixinSoundManager {
 			}
 		}
 	}
+
+	/**
+	 * Leaves a sound that is over before it could be heard and is out of the listener's range unplayed (SoundRange,
+	 * with soundSystem.enableSoundPruning), as the 26.x line's MixinSoundEngine does. Here the game has resolved the
+	 * sound (its volume known) and is about to make its source. Optional: without it every sound plays, as vanilla.
+	 */
+	@Inject(method = "playSound(Lnet/minecraft/client/audio/ISound;)V",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/audio/SoundManager;getClampedVolume(Lnet/minecraft/client/audio/ISound;)F"),
+			cancellable = true, require = 0)
+	private void dsurround$pruneOutOfRange(final ISound sound, final CallbackInfo ci) {
+		if (dsurround$pruningFailed)
+			return;
+		try {
+			if (SoundRange.prune(sound)) {
+				if (sound instanceof ISoundInstance)
+					((ISoundInstance) sound).setState(SoundState.DONE);
+				if (ModBase.log().testTrace(Trace.SOUND_PLAY))
+					ModBase.log().debug("TOO FAR: [%s]", sound.getSoundLocation());
+				ci.cancel();
+			}
+		} catch (final Exception | LinkageError t) {
+			// The sound plays as the game would have it, and so do all after it
+			dsurround$pruningFailed = true;
+			try {
+				ModBase.log().error("Sound pruning failed; sounds play as the game has them until a restart", t);
+				org.orecruncher.dsurround.lib.FailSafes
+						.turnedOff("Sound pruning failed; sounds play as the game has them until a restart");
+			} catch (final Exception | LinkageError ignore) {
+				// DS may not have loaded (#819)
+			}
+		}
+	}
+
+	@Unique
+	private static boolean dsurround$pruningFailed;
 
 	@Inject(method = "getClampedVolume(Lnet/minecraft/client/audio/ISound;)F", at = @At("HEAD"), cancellable = true)
 	private void getClampedVolume(ISound sound, CallbackInfoReturnable<Float> ci) {

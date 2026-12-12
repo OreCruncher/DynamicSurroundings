@@ -1,0 +1,9 @@
+// Converted from data/aroma1997sdimension.json by scripts/convert-configs.py
+[
+	{
+		"name": "MiningWorld",
+		"aurora": true,
+		"haze": false,
+		"seaLevel": 70
+	}
+]

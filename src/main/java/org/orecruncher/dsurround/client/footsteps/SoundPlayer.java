@@ -24,12 +24,15 @@
 package org.orecruncher.dsurround.client.footsteps;
 
 import java.util.Arrays;
+import java.util.Locale;
 import java.util.Random;
 import java.util.stream.Collectors;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import net.minecraft.util.SoundCategory;
+import org.orecruncher.dsurround.client.sound.VolumeCategory;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions.Trace;
 import org.orecruncher.dsurround.client.handlers.SoundEffectHandler;
@@ -39,7 +42,6 @@ import org.orecruncher.dsurround.registry.acoustics.EventType;
 import org.orecruncher.dsurround.registry.acoustics.IAcoustic;
 import org.orecruncher.dsurround.registry.acoustics.IOptions;
 import org.orecruncher.dsurround.registry.acoustics.ISoundPlayer;
-import org.orecruncher.dsurround.registry.sound.SoundRegistry;
 import org.orecruncher.lib.random.XorShiftRandom;
 
 import net.minecraft.util.SoundEvent;
@@ -60,9 +62,18 @@ public class SoundPlayer implements ISoundPlayer {
 
 	protected final Random random = XorShiftRandom.current();
 	protected final float scale;
+	// The stepping entity's own category (Players, Hostile, Friendly Creatures), as the game plays its steps
+	protected SoundCategory category = SoundCategory.PLAYERS;
 
 	public SoundPlayer(final float volumeScale) {
 		this.scale = volumeScale;
+	}
+
+	/**
+	 * The category the entity's footsteps play under: its own, as the game's steps do
+	 */
+	public void setCategory(@Nonnull final SoundCategory category) {
+		this.category = category;
 	}
 
 	public void playAcoustic(@Nonnull final Association assoc, @Nonnull final EventType event) {
@@ -73,7 +84,7 @@ public class SoundPlayer implements ISoundPlayer {
 		if (ModBase.log().isDebugging()) {
 			final String txt = Arrays.stream(acoustics).map(IAcoustic::getName).collect(Collectors.joining(","));
 			ModBase.log().debug(Trace.FOOTSTEP_ACOUSTIC, "Playing acoustic %s for event %s", txt,
-					event.toString().toUpperCase());
+					event.toString().toUpperCase(Locale.ROOT));
 		}
 	}
 
@@ -93,8 +104,10 @@ public class SoundPlayer implements ISoundPlayer {
 				? delayTicks(randAB(this.random, options.getDelayMin(), options.getDelayMax()))
 				: 0;
 		try {
-			final SoundInstance s = SoundBuilder.builder(sound, SoundRegistry.FOOTSTEPS).setPosition(location)
+			final SoundInstance s = SoundBuilder.builder(sound, this.category).setPosition(location)
 					.setVolume(volume * this.scale).setPitch(pitch).build();
+			// Every sound of the mod's footsteps, accents included, is under the Footsteps volume
+			s.setVolumeCategory(VolumeCategory.FOOTSTEPS);
 			SoundEffectHandler.INSTANCE.playSound(s, ticks);
 		} catch (final Throwable t) {
 			ModBase.log().error("Unable to play sound", t);

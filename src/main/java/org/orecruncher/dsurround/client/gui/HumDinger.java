@@ -58,7 +58,7 @@ public final class HumDinger {
 		if (!hasPlayed && event.getGui() instanceof GuiMainMenu) {
 			hasPlayed = true;
 			//@formatter:off
-			final List<String> possibles = Arrays.stream(ModOptions.general.startupSoundList)
+			final List<String> possibles = Arrays.stream(ModOptions.generalOptions.startupSoundList)
 				.map(s -> StringUtils.trim(s))
 				.filter(s -> s.length() > 0)
 				.collect(Collectors.toList());

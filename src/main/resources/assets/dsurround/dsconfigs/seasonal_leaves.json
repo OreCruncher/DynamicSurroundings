@@ -1,0 +1,37 @@
+// Autumn colors of leaves under simulated seasons (effects/seasons/SeasonalLeaves), as the 26.x line's. Each palette's
+// colors come with a weight, how often a patch of trees turns that color; "mix" is the share of a patch's blocks that
+// take a second pick, for trees of more than one color. Leaves name a palette by block, as blocks are written in the
+// other configs (with states, or ore:<name>), or by one of the mod's block tags (#dsurround:effects/...); tinted leaves
+// named nowhere take "default". Leaves in #dsurround:effects/evergreen_leaves never turn. A resource pack's or another
+// namespace's file replaces palettes, blocks and tags by name.
+{
+  "default": "oak",
+  "palettes": {
+    "oak": {
+      "mix": 0.2,
+      "colors": [["#D9A21F", 30], ["#D2691E", 35], ["#B53A1E", 10], ["#8B5A2B", 25]]
+    },
+    "birch": {
+      "mix": 0.1,
+      "colors": [["#E3C02A", 80], ["#C9961A", 20]]
+    },
+    "dark_oak": {
+      "mix": 0.2,
+      "colors": [["#7A4A22", 45], ["#8E2F1C", 30], ["#C0641E", 25]]
+    },
+    "vine": {
+      "mix": 0.25,
+      "colors": [["#A8281E", 50], ["#7E1F2B", 25], ["#C8561E", 25]]
+    },
+    "maple": {
+      "mix": 0.25,
+      "colors": [["#C8321E", 50], ["#E0601A", 30], ["#5E8C2A", 20]]
+    }
+  },
+  "leaves": {
+    "minecraft:leaves[variant=oak]": "oak",
+    "minecraft:leaves[variant=birch]": "birch",
+    "minecraft:leaves2[variant=dark_oak]": "dark_oak",
+    "minecraft:vine": "vine"
+  }
+}

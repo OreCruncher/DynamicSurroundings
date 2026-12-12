@@ -32,24 +32,22 @@ import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironStat
 import org.orecruncher.dsurround.client.handlers.fog.BedrockFogRangeCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.BiomeFogColorCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.BiomeFogRangeCalculator;
-import org.orecruncher.dsurround.client.handlers.fog.FixedFogRangeCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.FogResult;
+import org.orecruncher.dsurround.client.handlers.fog.GlFogState;
 import org.orecruncher.dsurround.client.handlers.fog.HazeFogRangeCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.HolisticFogColorCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.HolisticFogRangeCalculator;
-import org.orecruncher.dsurround.client.handlers.fog.MorningFogRangeCalculator;
 import org.orecruncher.dsurround.client.handlers.fog.SeasonFogRangeCalculator;
+import org.orecruncher.dsurround.client.handlers.fog.WeatherExposure;
 import org.orecruncher.dsurround.client.handlers.fog.WeatherFogRangeCalculator;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
-import org.orecruncher.dsurround.lib.OutOfBandTimerEMA;
-import org.orecruncher.dsurround.lib.compat.ModEnvironment;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.registry.RegistryDataEvent;
-import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.effect.EffectRegistry;
-import org.orecruncher.dsurround.registry.effect.theme.ThemeInfo;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.lib.Color;
-import org.orecruncher.lib.math.TimerEMA;
+import org.orecruncher.dsurround.lib.profiling.RenderTimer;
+import org.orecruncher.dsurround.profiling.RenderTimers;
 
 import net.minecraft.block.material.Material;
 import net.minecraft.client.renderer.GlStateManager;
@@ -58,16 +56,20 @@ import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 @SideOnly(Side.CLIENT)
 public class FogHandler extends EffectHandlerBase {
 
-	private final TimerEMA timer = new OutOfBandTimerEMA("Fog Render");
+	// The fog's work on the render thread, a frame's worth summed: the game sets the fog up to six times a frame, and
+	// the fog's color once
+	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Fog", false, false));
 	private long nanos;
 
-	private ThemeInfo theme;
+	// How open to the weather the player is, for the rain's and the dust's fog
+	private final WeatherExposure exposure = new WeatherExposure();
 
 	public FogHandler() {
 		super("Fog Handler");
@@ -75,7 +77,7 @@ public class FogHandler extends EffectHandlerBase {
 
 	// Not under an OptiFine shader pack (ShaderPackFeature.FOG)
 	private boolean doFog() {
-		return ModOptions.fog.enableFogProcessing && EnvironState.getDimensionInfo().hasFog()
+		return ModOptions.fogOptions.enableFogEffects && EnvironState.getDimensionInfo().hasFog()
 				&& !ShaderPacks.inUse();
 	}
 
@@ -83,12 +85,21 @@ public class FogHandler extends EffectHandlerBase {
 	public void process(@Nonnull final EntityPlayer player) {
 
 		if (doFog()) {
+			// Options changed without a reload (a bench's settings, set in memory): the calculators made again
+			if (calculatorFlags() != this.calculatorFlags)
+				setupCalculators();
+			this.exposure.tick(EnvironState.getWorld(), player);
 			this.fogRange.tick();
 			this.fogColor.tick();
 		}
+	}
 
-		this.timer.update(this.nanos);
-		this.nanos = 0;
+	@SubscribeEvent
+	public void frameEnd(@Nonnull final TickEvent.RenderTickEvent event) {
+		if (event.phase == TickEvent.Phase.END && this.nanos > 0) {
+			RENDER_TIMER.record(this.nanos);
+			this.nanos = 0;
+		}
 	}
 
 	protected HolisticFogColorCalculator fogColor = new HolisticFogColorCalculator();
@@ -116,8 +127,9 @@ public class FogHandler extends EffectHandlerBase {
 	@SubscribeEvent(priority = EventPriority.HIGHEST)
 	public void fogRenderEventBefore(final EntityViewRenderEvent.RenderFogEvent event) {
 		if (doFog()) {
-			this.fogStartBefore = GL11.glGetFloat(GL11.GL_FOG_START);
-			this.fogEndBefore = GL11.glGetFloat(GL11.GL_FOG_END);
+			// GlStateManager's copy of GL's fog, not GL's own (see GlFogState)
+			this.fogStartBefore = GlFogState.start();
+			this.fogEndBefore = GlFogState.end();
 		}
 	}
 
@@ -135,10 +147,10 @@ public class FogHandler extends EffectHandlerBase {
 				final FogResult result = this.fogRange.calculate(event);
 				float fogStart = result.getStart();
 				float fogEnd = result.getEnd();
-				final float currentStart = GL11.glGetFloat(GL11.GL_FOG_START);
-				final float currentEnd = GL11.glGetFloat(GL11.GL_FOG_END);
+				final float currentStart = GlFogState.start();
+				final float currentEnd = GlFogState.end();
 				final boolean othersFog = currentStart != this.fogStartBefore || currentEnd != this.fogEndBefore;
-				if (!othersFog || GL11.glGetInteger(GL11.GL_FOG_MODE) == GL11.GL_LINEAR) {
+				if (!othersFog || GlFogState.mode() == GL11.GL_LINEAR) {
 					if (othersFog) {
 						fogStart = Math.min(fogStart, currentStart);
 						fogEnd = Math.min(fogEnd, currentEnd);
@@ -152,18 +164,17 @@ public class FogHandler extends EffectHandlerBase {
 	}
 
 	@SubscribeEvent
-	public void diagnostics(final DiagnosticEvent.Gather event) {
-		event.output.add("Theme: " + this.theme.name());
+	public void diagnostics(final CollectDiagnosticsEvent event) {
 		if (doFog()) {
-			event.output.add("Fog Range: " + this.fogRange.toString());
-			event.output.add("Fog Color: " + this.fogColor.toString());
+			event.add(CollectDiagnosticsEvent.Section.Systems, "Fog Range: " + this.fogRange.toString());
+			event.add(CollectDiagnosticsEvent.Section.Systems, "Fog Color: " + this.fogColor.toString());
 		} else
-			event.output.add("FOG: IGNORED");
+			event.add(CollectDiagnosticsEvent.Section.Systems, "FOG: IGNORED");
 	}
 
 	@Override
 	public void onConnect() {
-		((DiagnosticHandler) EffectManager.instance().lookupService(DiagnosticHandler.class)).addTimer(this.timer);
+		this.exposure.reset();
 	}
 
 	@SubscribeEvent(priority = EventPriority.LOWEST)
@@ -172,48 +183,52 @@ public class FogHandler extends EffectHandlerBase {
 		if (!event.getWorld().isRemote)
 			return;
 
-		setupTheme(RegistryManager.EFFECTS);
+		this.exposure.reset();
+		setupCalculators();
 	}
 
 	@SubscribeEvent
 	public void onConfigurationChanged(@Nonnull final RegistryDataEvent.Reload event) {
 		if (event.reg instanceof EffectRegistry)
-			setupTheme((EffectRegistry) event.reg);
+			setupCalculators();
 	}
 
-	protected void setupTheme(@Nonnull final EffectRegistry reg) {
+	// Which calculators the options ask for, as bits
+	private int calculatorFlags = -1;
 
-		this.theme = reg.setTheme(EffectRegistry.DEFAULT_THEME);
-		// this.theme = ClientRegistry.EFFECTS.setTheme(new
-		// ResourceLocation("dsurround:gloamwood"));
+	private static int calculatorFlags() {
+		return (ModOptions.fogOptions.enableBiomeFog ? 1 : 0) | (ModOptions.fogOptions.enableElevationHaze ? 2 : 0)
+				| (ModOptions.fogOptions.enableMorningFog ? 4 : 0) | (ModOptions.fogOptions.enableBedrockFog ? 8 : 0)
+				| (weatherFog() ? 16 : 0);
+	}
 
+	private void setupCalculators() {
+		this.calculatorFlags = calculatorFlags();
 		this.fogColor = new HolisticFogColorCalculator();
 		this.fogRange = new HolisticFogRangeCalculator();
 		
-		if (this.theme.doBiomeFog()) {
+		if (ModOptions.fogOptions.enableBiomeFog) {
 			this.fogColor.add(new BiomeFogColorCalculator());
-			this.fogRange.add(new BiomeFogRangeCalculator());
+			this.fogRange.add(new BiomeFogRangeCalculator(this.exposure));
 		}
 
-		if (this.theme.doElevationHaze())
+		if (ModOptions.fogOptions.enableElevationHaze)
 			this.fogRange.add(new HazeFogRangeCalculator());
 
-		if (this.theme.doMorningFog()) {
-			if (ModEnvironment.SereneSeasons.isLoaded())
-				this.fogRange.add(new SeasonFogRangeCalculator());
-			else
-				this.fogRange.add(new MorningFogRangeCalculator());
-		}
+		// The season's morning fog, Serene Seasons' or the simulated seasons': with no season, the plain morning fog
+		if (ModOptions.fogOptions.enableMorningFog)
+			this.fogRange.add(new SeasonFogRangeCalculator());
 
-		if (this.theme.doBedrockFog())
+		if (ModOptions.fogOptions.enableBedrockFog)
 			this.fogRange.add(new BedrockFogRangeCalculator());
 
-		if (this.theme.doWeatherFog())
-			this.fogRange.add(new WeatherFogRangeCalculator());
+		if (weatherFog())
+			this.fogRange.add(new WeatherFogRangeCalculator(this.exposure));
+	}
 
-		if (this.theme.doFixedFog())
-			this.fogRange
-					.add(new FixedFogRangeCalculator(this.theme.getMinFogDistance(), this.theme.getMaxFogDistance()));
+	// The weather's fog: on in the options, and no other mod reworking the fog
+	private static boolean weatherFog() {
+		return ModOptions.fogOptions.enableWeatherFog && !FeatureConflict.WEATHER_FOG.isBlocked();
 	}
 
 }

@@ -34,6 +34,7 @@ import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilitySpeechData;
 import org.orecruncher.dsurround.capabilities.speech.ISpeechData;
 import org.orecruncher.dsurround.capabilities.speech.RenderContext;
+import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.lib.Color;
 import org.orecruncher.lib.WorldUtils;
@@ -102,8 +103,17 @@ public class SpeechDataRenderer {
 		final float locZ = ((float) (entity.prevPosZ + (entity.posZ - entity.prevPosZ) * partialTicks - interpZ()));
 
 		final OpenGlState glState = OpenGlState.push();
+		try {
+			drawBubble(ctx, data, font, locX, locY + entity.height + 0.25F, locZ, yaw, pitch);
+		} finally {
+			OpenGlState.pop(glState);
+		}
+	}
 
-		GlStateManager.translate(locX, locY + entity.height + 0.25F, locZ);
+	private static void drawBubble(@Nonnull final RenderContext ctx, @Nonnull final ISpeechData data,
+			@Nonnull final FontRenderer font, final float x, final float y, final float z, final float yaw,
+			final float pitch) {
+		GlStateManager.translate(x, y, z);
 		GL11.glNormal3f(0.0F, 1.0F, 0.0F);
 		GlStateManager.rotate(yaw, 0.0F, 1.0F, 0.0F);
 		GlStateManager.rotate(pitch, 1.0F, 0.0F, 0.0F);
@@ -148,8 +158,6 @@ public class SpeechDataRenderer {
 			font.drawString(str, margin, offset, F_COLOR.rgbWithAlpha(F_COLOR_ALPHA));
 			lines--;
 		}
-
-		OpenGlState.pop(glState);
 	}
 
 	private static boolean canBeSeen(@Nonnull EntityPlayer player, @Nonnull Entity subject) {
@@ -162,18 +170,23 @@ public class SpeechDataRenderer {
 	public static void onRenderWorldLast(@Nonnull final RenderWorldLastEvent event) {
 		// Bubbles come only from players' chat and entity chat: with both off there are none, and looking for them
 		// walked every loaded entity every frame (0.05 ms a frame, as much as all the area block effects)
-		if (!ModOptions.speechbubbles.enableSpeechBubbles && !ModOptions.speechbubbles.enableEntityChat)
+		if (!ModOptions.speechBubbles.enableSpeechBubbles && !ModOptions.speechBubbles.enableEntityChat)
 			return;
 		final EntityPlayer player = EnvironState.getPlayer();
-		if (player != null) {
+		if (player != null && !SAFE.isFailed()) {
 			RENDER_TIMER.begin();
 			try {
 				renderBubbles(player, event.getPartialTicks());
+			} catch (final Throwable t) {
+				SAFE.failed(t);
 			} finally {
 				RENDER_TIMER.end();
 			}
 		}
 	}
+
+	private static final RenderFailSafe SAFE = new RenderFailSafe(
+			"Unable to draw speech bubbles; they are off until a restart");
 
 	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Speech Bubbles"));
 
@@ -183,7 +196,9 @@ public class SpeechDataRenderer {
 		final ObjectArray<Entity> entities = WorldUtils.gatherEntitiesInView(player, range, partialTicks);
 		for (final Entity e : entities) {
 			final ISpeechData data = CapabilitySpeechData.getCapability(e);
-			if (data != null && canBeSeen(player, e)) {
+			// Something to say before whether it can be seen, a ray trace: asked of every entity in view first
+			final RenderContext ctx = data == null ? null : data.getRenderContext();
+			if (ctx != null && ctx.numberOfMessages > 0 && canBeSeen(player, e)) {
 				doRender(e, data, partialTicks);
 			}
 		}

@@ -24,7 +24,10 @@
 
 package org.orecruncher.dsurround.client.fx.particle.system;
 
+import javax.annotation.Nonnull;
+
 import org.orecruncher.dsurround.client.fx.particle.ParticleFountain;
+import org.orecruncher.dsurround.lib.gui.ColorPalette;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.particle.Particle;
@@ -39,7 +42,7 @@ public class ParticleFountainJet extends ParticleJet {
 
 	public ParticleFountainJet(final int strength, final World world, final double x, final double y, final double z,
 			final IBlockState block) {
-		super(1, strength, world, x, y, z, 1);
+		super(strength, world, x, y, z, 1);
 		this.block = block;
 	}
 
@@ -52,6 +55,17 @@ public class ParticleFountainJet extends ParticleJet {
 		final Particle particle = new ParticleFountain(this.world, x, this.posY, z, motionX, 0.5D, motionZ, this.block)
 				.init();
 		addParticle(particle);
+	}
+
+	@Override
+	@Nonnull
+	public String getDiagnosticName() {
+		return "Fountain jet";
+	}
+
+	@Override
+	public int getDiagnosticColor() {
+		return ColorPalette.CYAN;
 	}
 
 }

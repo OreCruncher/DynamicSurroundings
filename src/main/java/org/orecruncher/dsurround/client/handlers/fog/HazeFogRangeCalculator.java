@@ -27,6 +27,7 @@ import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.capabilities.dimension.IDimensionInfo;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
+import org.orecruncher.dsurround.lib.mc.Mth;
 
 import net.minecraft.util.math.Vec3d;
 import net.minecraftforge.client.event.EntityViewRenderEvent;
@@ -72,20 +73,21 @@ public class HazeFogRangeCalculator extends VanillaFogRangeCalculator {
 				final float coreLowY = lowY + BAND_OFFSETS;
 				final float coreHighY = coreLowY + BAND_CORE_SIZE;
 
-				float scaleFar = IMPACT_FAR;
-				float scaleNear = IMPACT_NEAR;
+				// How far in, 0 at the band's edges to 1 in its core
+				float factor = 1F;
 				if (eyes.y < coreLowY) {
-					final float factor = (float) ((eyes.y - lowY) / BAND_OFFSETS);
-					scaleFar *= factor;
-					scaleNear *= factor;
+					factor = (float) ((eyes.y - lowY) / BAND_OFFSETS);
 				} else if (eyes.y > coreHighY) {
-					final float factor = (float) ((highY - eyes.y) / BAND_OFFSETS);
-					scaleFar *= factor;
-					scaleNear *= factor;
+					factor = (float) ((highY - eyes.y) / BAND_OFFSETS);
 				}
 
-				final float end = event.getFarPlaneDistance() * (1F - scaleFar);
-				final float start = event.getFarPlaneDistance() * (1F - scaleNear);
+				// From the game's range at the band's edges to the haze's own in its core: the range scaled from
+				// the far plane alone started at it at the edge (vanilla's start is three quarters of it), so the
+				// fog's start jumped out on entering the band
+				this.cached.set(event);
+				final float far = event.getFarPlaneDistance();
+				final float start = Mth.lerp(factor, this.cached.getStart(), far * (1F - IMPACT_NEAR));
+				final float end = Mth.lerp(factor, this.cached.getEnd(), far * (1F - IMPACT_FAR));
 				this.cached.set(start, end);
 				return this.cached;
 			}

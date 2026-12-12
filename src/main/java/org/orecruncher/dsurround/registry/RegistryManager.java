@@ -27,6 +27,7 @@ package org.orecruncher.dsurround.registry;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.config.ScriptDefinitionLoader;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.registry.acoustics.AcousticRegistry;
 import org.orecruncher.dsurround.registry.biome.BiomeRegistry;
@@ -143,8 +144,23 @@ public final class RegistryManager {
 	}
 
 	private static void load() {
+		// The config files' script definitions first: the biome rules and conditions the registries compile use them
+		ScriptDefinitionLoader.reload();
 		DATA.clear();
-		REGISTRIES.forEach(r -> r.initialize(DATA.get()));
-		REGISTRIES.forEach(Registry::complete);
+		// One registry failing doesn't keep the others from loading
+		REGISTRIES.forEach(r -> {
+			try {
+				r.initialize(DATA.get());
+			} catch (final Throwable t) {
+				r.failed("its configs", t);
+			}
+		});
+		REGISTRIES.forEach(r -> {
+			try {
+				r.complete();
+			} catch (final Throwable t) {
+				r.failed("its completion", t);
+			}
+		});
 	}
 }

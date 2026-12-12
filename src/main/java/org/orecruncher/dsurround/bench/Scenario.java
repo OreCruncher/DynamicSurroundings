@@ -21,6 +21,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/bench/Scenario.java @ 592a40e649
+
 package org.orecruncher.dsurround.bench;
 
 import java.io.IOException;
@@ -70,6 +72,9 @@ final class Scenario {
 		final double flySpeed;
 		final int offsetX;
 		final int offsetZ;
+		// Commands run part way through the recording, for what a change costs as it happens (a new season's look
+		// rebuilding the chunks in view), in the order of their times
+		final List<Timed> recordCommands;
 
 		Scene(@Nonnull final JsonObject s) {
 			this.biome = s.has("biome") ? s.get("biome").getAsString() : null;
@@ -83,6 +88,27 @@ final class Scenario {
 			this.flySpeed = s.has("flySpeed") ? s.get("flySpeed").getAsDouble() : 0D;
 			this.offsetX = s.has("offset") ? s.getAsJsonArray("offset").get(0).getAsInt() : 0;
 			this.offsetZ = s.has("offset") ? s.getAsJsonArray("offset").get(1).getAsInt() : 0;
+			final List<Timed> timed = new ArrayList<>();
+			if (s.has("recordCommands"))
+				for (final JsonElement element : s.getAsJsonArray("recordCommands")) {
+					final JsonObject t = element.getAsJsonObject();
+					timed.add(new Timed(Math.max(0D, t.get("at").getAsDouble()), strings(t, "commands")));
+				}
+			timed.sort(java.util.Comparator.comparingDouble(t -> t.seconds));
+			this.recordCommands = timed;
+		}
+	}
+
+	/**
+	 * Commands run a time into the recording: seconds from its start, and the commands as the player would type them
+	 */
+	static final class Timed {
+		final double seconds;
+		final List<String> commands;
+
+		Timed(final double seconds, @Nonnull final List<String> commands) {
+			this.seconds = seconds;
+			this.commands = commands;
 		}
 	}
 
@@ -95,13 +121,21 @@ final class Scenario {
 		final String scene;
 		final Map<String, JsonElement> settings;
 		final String caption;
+		// The render distance for it, in chunks, if given, otherwise the scenario's
+		@Nullable
+		final Integer renderDistance;
+		// Made a single time, before every repeat of the others, whatever its place in the list: a throwaway that
+		// prepares the world (terrain generated) or takes the session's first run, which reads high
+		final boolean once;
 
 		Run(@Nonnull final String label, @Nonnull final String scene, @Nonnull final Map<String, JsonElement> settings,
-				@Nonnull final String caption) {
+				@Nonnull final String caption, @Nullable final Integer renderDistance, final boolean once) {
 			this.label = label;
 			this.scene = scene;
 			this.settings = settings;
 			this.caption = caption;
+			this.renderDistance = renderDistance;
+			this.once = once;
 		}
 	}
 
@@ -111,12 +145,17 @@ final class Scenario {
 	final Long seed;
 	final List<String> setup;
 	final int warmup;
+	// The longest wait for the terrain to be drawn before a run goes on anyway (marked terrainNotSettled), in seconds
+	final int terrainWait;
 	final int record;
 	final int repeats;
 	@Nullable
 	final Boolean vsync;
 	@Nullable
 	final Integer maxFps;
+	// The render distance for the runs, in chunks, if given; the session's own is put back at the end
+	@Nullable
+	final Integer renderDistance;
 	// The window's size for the session, if both are given: what a GPU draws scales with the pixels, so runs to
 	// compare need the same size
 	@Nullable
@@ -170,8 +209,11 @@ final class Scenario {
 					for (final Map.Entry<String, JsonElement> setting : r.getAsJsonObject("settings").entrySet())
 						settings.put(setting.getKey(), setting.getValue());
 				final String label = r.has("label") ? r.get("label").getAsString() : scene + "-" + this.runs.size();
+				final JsonObject runVideo = r.has("video") ? r.getAsJsonObject("video") : new JsonObject();
 				this.runs.add(new Run(label, scene, settings,
-						r.has("caption") ? r.get("caption").getAsString() : label));
+						r.has("caption") ? r.get("caption").getAsString() : label,
+						runVideo.has("renderDistance") ? runVideo.get("renderDistance").getAsInt() : null,
+						r.has("once") && r.get("once").getAsBoolean()));
 			}
 		}
 		if (this.runs.isEmpty())
@@ -182,10 +224,12 @@ final class Scenario {
 		this.seed = json.has("seed") ? json.get("seed").getAsLong() : null;
 		this.setup = strings(json, "setup");
 		this.warmup = json.has("warmup") ? json.get("warmup").getAsInt() : 15;
+		this.terrainWait = json.has("terrainWait") ? Math.max(1, json.get("terrainWait").getAsInt()) : 90;
 		this.record = json.has("record") ? json.get("record").getAsInt() : 60;
 		this.repeats = json.has("repeats") ? Math.max(1, json.get("repeats").getAsInt()) : 1;
 		this.vsync = video.has("vsync") ? video.get("vsync").getAsBoolean() : null;
 		this.maxFps = video.has("maxFps") ? video.get("maxFps").getAsInt() : null;
+		this.renderDistance = video.has("renderDistance") ? video.get("renderDistance").getAsInt() : null;
 		this.width = video.has("width") ? video.get("width").getAsInt() : null;
 		this.height = video.has("height") ? video.get("height").getAsInt() : null;
 		this.screenshot = !json.has("screenshots") || json.get("screenshots").getAsBoolean();
@@ -210,14 +254,17 @@ final class Scenario {
 	}
 
 	/**
-	 * Every run in the order they are made: the runs, repeated, every other time reversed (A B, B A), so a drift over
-	 * the session doesn't look like a setting's cost
+	 * Every run in the order they are made: those made once, in their order, then the others, repeated, every other
+	 * time reversed (A B, B A), so a drift over the session doesn't look like a setting's cost
 	 */
 	@Nonnull
 	List<Run> order() {
 		final List<Run> order = new ArrayList<>();
+		final List<Run> repeated = new ArrayList<>();
+		for (final Run run : this.runs)
+			(run.once ? order : repeated).add(run);
 		for (int i = 0; i < this.repeats; i++) {
-			final List<Run> pass = new ArrayList<>(this.runs);
+			final List<Run> pass = new ArrayList<>(repeated);
 			if (i % 2 == 1)
 				Collections.reverse(pass);
 			order.addAll(pass);

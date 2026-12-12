@@ -1,0 +1,22 @@
+// Converted from data/railcraft.json by scripts/convert-configs.py
+{
+	"PLATE": [
+		"railcraft:armor_helmet_steel",
+		"railcraft:armor_chestplate_steel",
+		"railcraft:armor_leggings_steel",
+		"railcraft:armor_boots_steel"
+	],
+	"AXE": [
+		"mods.railcraft.common.items.ItemSteelAxe",
+		"mods.railcraft.common.items.ItemSteelPickaxe",
+		"mods.railcraft.common.items.ItemCrowbarIron",
+		"mods.railcraft.common.items.ItemCrowbarSteel"
+	],
+	"SWORD": [
+		"mods.railcraft.common.items.ItemSteelSword"
+	],
+	"TOOL": [
+		"mods.railcraft.common.items.ItemSteelHoe",
+		"mods.railcraft.common.items.ItemSteelShovel"
+	]
+}

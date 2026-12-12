@@ -2,8 +2,8 @@
 // performance-rest.json waterfall scene, in 1.12.2's commands, for comparing the two lines. Built by its commands on a
 // stage they clear and floor at the player's feet, the same each run whatever the ground was: a wide lava pool just
 // ahead (south) for flame jets, and water sources 18 blocks up falling to the floor beyond it, in sunflower plains
-// (1.12.2's mutated_plains) so it isn't where the plains scenes are found. 26.x's waterfalls have mist and foam, which
-// 1.12.2's don't. See README.md for the format.
+// (1.12.2's mutated_plains) so it isn't where the plains scenes are found. 26.x's waterfalls have mist, foam and
+// rings; 1.12.2's have the foam (a run without it, for its cost). See README.md for the format.
 {
   "world": "bench",
   "seed": 20261126,
@@ -50,8 +50,9 @@
     }
   },
   "runs": [
-    {"label": "waterfall-default", "scene": "waterfall", "settings": {"effects.blockEffectRange": 40}},
-    {"label": "waterfall-range32", "scene": "waterfall", "settings": {"effects.blockEffectRange": 32}},
-    {"label": "waterfall-range64", "scene": "waterfall", "settings": {"effects.blockEffectRange": 64}}
+    {"label": "waterfall-default", "scene": "waterfall", "settings": {"blockEffects.blockEffectRange": 40}},
+    {"label": "waterfall-range32", "scene": "waterfall", "settings": {"blockEffects.blockEffectRange": 32}},
+    {"label": "waterfall-range64", "scene": "waterfall", "settings": {"blockEffects.blockEffectRange": 64}},
+    {"label": "waterfall-nofroth", "scene": "waterfall", "settings": {"blockEffects.blockEffectRange": 40, "waterfallOptions.enableFroth": false}}
   ]
 }

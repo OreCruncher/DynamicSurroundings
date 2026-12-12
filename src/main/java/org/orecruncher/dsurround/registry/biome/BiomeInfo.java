@@ -23,6 +23,7 @@
 
 package org.orecruncher.dsurround.registry.biome;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -38,6 +39,10 @@ import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.capabilities.season.TemperatureRating;
 import org.orecruncher.dsurround.client.handlers.BiomeSoundEffectsHandler;
 import org.orecruncher.dsurround.client.sound.SoundEffect;
+import org.orecruncher.dsurround.config.ActorEntry;
+import org.orecruncher.dsurround.config.ActorKind;
+import org.orecruncher.dsurround.config.data.ActorConfig;
+import org.orecruncher.dsurround.expression.ExpressionEngine;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.biome.traits.BiomeTraits;
 import org.orecruncher.dsurround.registry.config.BiomeConfig;
@@ -47,6 +52,7 @@ import org.orecruncher.lib.Color;
 import org.orecruncher.lib.MyUtils;
 import org.orecruncher.lib.WeightTable;
 import org.orecruncher.lib.collections.ObjectArray;
+import org.orecruncher.lib.scripting.Script;
 
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
@@ -54,7 +60,6 @@ import com.google.common.collect.Lists;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biome.TempCategory;
 import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.common.BiomeDictionary.Type;
 import net.minecraftforge.fml.relauncher.Side;
@@ -80,10 +85,20 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 	private Color dustColor = DEFAULT_DUST_COLOR;
 	private Color fogColor = DEFAULT_FOG_COLOR;
 	private float fogDensity = DEFAULT_FOG_DENSITY;
+	private GroundFogDensity groundFog = GroundFogDensity.NONE;
+	// How strong its heat haze is at its sunniest, 0 to 1 (heatHaze in the biome configs)
+	private float heatHaze = 0F;
+	// The world actors it gives (biomes.json's actors), each kind once, in the order first given
+	private final List<ActorEntry> actors = new ArrayList<>();
 
 	protected SoundEffect[] sounds = NO_SOUNDS;
 	protected SoundEffect[] spotSounds = NO_SOUNDS;
+	// The songs the music manager chooses from here (the 26.x line's music acoustics); the biome sounds don't play them
+	protected SoundEffect[] music = NO_SOUNDS;
 	protected int spotSoundChance = DEFAULT_SPOT_CHANCE;
+	// The 26.x line's mood sound chance, the chance a try plays a spot sound, in place of spotSoundChance when given
+	@Nullable
+	private Script moodSoundChance;
 
 	protected final List<String> comments = Lists.newArrayList();
 
@@ -116,7 +131,7 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 
 		this.isRiver = this.biome.getTypes().contains(Type.RIVER);
 		this.isOcean = this.biome.getTypes().contains(Type.OCEAN);
-		this.isDeepOcean = this.isOcean && getBiomeName().matches("(?i).*deep.*ocean.*|.*abyss.*");
+		this.isDeepOcean = isDeepOcean(getBiomeTypes(), getBiomeName());
 	
 		this.traits = getBiomeTypes().stream().map(BiomeDictionary.Type::getName).collect(Collectors.joining(" "));
 	}
@@ -132,12 +147,59 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 		return this.spotSounds.length;
 	}
 
+	/**
+	 * The sounds the config gives the biome of a type, for the diagnostics overlay's biome page
+	 */
+	@Nonnull
+	public List<SoundEffect> getSounds(@Nonnull final SoundType type) {
+		if (type == SoundType.SPOT)
+			return Arrays.asList(this.spotSounds);
+		if (type == SoundType.MUSIC)
+			return Arrays.asList(this.music);
+		return Arrays.stream(this.sounds).filter(s -> s.getSoundType() == type).collect(Collectors.toList());
+	}
+
+	public int getSpotSoundChance() {
+		return this.spotSoundChance;
+	}
+
+	/**
+	 * How often a spot sound plays, for the diagnostics overlay: "1 in 250", or the mood sound chance's script and
+	 * what it gives now
+	 */
+	@Nonnull
+	public String describeSpotSoundChance() {
+		if (this.moodSoundChance == null)
+			return "1 in " + this.spotSoundChance;
+		final double chance = moodSoundChance();
+		return String.format("%s = %.4f%s", this.moodSoundChance.asString(), chance,
+				chance > 0 ? String.format(", 1 in %.0f", 1D / chance) : "");
+	}
+
+	// The mood sound chance now: 0 where the script gives no number
+	private double moodSoundChance() {
+		final Object value = ExpressionEngine.instance().eval(this.moodSoundChance);
+		if (value instanceof Number) {
+			final double chance = ((Number) value).doubleValue();
+			if (!Double.isNaN(chance))
+				return chance;
+		}
+		return 0D;
+	}
+
 	public boolean isRiver() {
 		return this.isRiver;
 	}
 
 	public boolean isOcean() {
 		return this.isOcean;
+	}
+
+	/**
+	 * Forge has no deep ocean type: an ocean with a deep ocean's name ({@code def.isDeepOcean()} in scripts.json too)
+	 */
+	static boolean isDeepOcean(@Nonnull final Set<Type> types, @Nonnull final String name) {
+		return types.contains(Type.OCEAN) && name.matches("(?i).*deep.*ocean.*|.*abyss.*");
 	}
 
 	public boolean isDeepOcean() {
@@ -253,8 +315,24 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 		this.fogDensity = density;
 	}
 
+	/**
+	 * How thick its ground fog is (groundFog in the biome configs)
+	 */
+	@Nonnull
+	public GroundFogDensity getGroundFog() {
+		return this.groundFog;
+	}
+
+	/**
+	 * How strong its heat haze is with the sun high in a clear sky, 0 to 1 (heatHaze in the biome configs)
+	 */
+	public float getHeatHaze() {
+		return this.heatHaze;
+	}
+
 	void setSpotSoundChance(final int chance) {
 		this.spotSoundChance = chance;
+		this.moodSoundChance = null;
 	}
 
 	void addSound(final SoundEffect sound) {
@@ -291,9 +369,6 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 		return this.biome.getTemperature();
 	}
 
-	public TempCategory getTempCategory() {
-		return this.biome.getTempCategory();
-	}
 
 	public TemperatureRating getTemperatureRating() {
 		return TemperatureRating.fromTemp(getTemperature());
@@ -321,18 +396,38 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 		return results;
 	}
 
+	/**
+	 * The songs the music manager may choose from here, all of them: their conditions are checked as one is chosen
+	 */
+	@Nonnull
+	public SoundEffect[] getMusicChoices() {
+		return this.music;
+	}
+
+	void addMusic(@Nonnull final SoundEffect sound) {
+		this.music = MyUtils.append(this.music, sound);
+	}
+
 	@Nullable
 	public SoundEffect getSpotSound(@Nonnull final Random random) {
-		// A chance of 0 or less plays none (nextInt would throw every time)
-		return this.spotSounds != NO_SOUNDS && this.spotSoundChance > 0 && random.nextInt(this.spotSoundChance) == 0
-				? new WeightTable<>(this.spotSounds).next()
-				: null;
+		if (this.spotSounds == NO_SOUNDS)
+			return null;
+		if (this.moodSoundChance != null) {
+			if (!(random.nextDouble() < moodSoundChance()))
+				return null;
+		} else if (this.spotSoundChance <= 0 || random.nextInt(this.spotSoundChance) != 0) {
+			// A chance of 0 or less plays none (nextInt would throw every time)
+			return null;
+		}
+		return new WeightTable<>(this.spotSounds).next();
 	}
 
 	void resetSounds() {
 		this.sounds = NO_SOUNDS;
 		this.spotSounds = NO_SOUNDS;
+		this.music = NO_SOUNDS;
 		this.spotSoundChance = DEFAULT_SPOT_CHANCE;
+		this.moodSoundChance = null;
 	}
 
 	public boolean isBiomeType(@Nonnull final BiomeDictionary.Type type) {
@@ -345,7 +440,16 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 
 	// "r,g,b", spaces allowed around the numbers; null, with a warning, if it isn't
 	@Nullable
-	private static Color parseColor(@Nonnull final String text) {
+	static Color parseColor(@Nonnull final String text) {
+		// The 26.x line's "#RRGGBB"
+		final String trimmed = text.trim();
+		if (trimmed.length() == 7 && trimmed.charAt(0) == '#') {
+			try {
+				final int rgb = Integer.parseInt(trimmed.substring(1), 16);
+				return new Color((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF);
+			} catch (final NumberFormatException ignored) {
+			}
+		}
 		final String[] parts = StringUtils.split(text, ',');
 		if (parts != null && parts.length == 3) {
 			try {
@@ -354,7 +458,7 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 			} catch (final NumberFormatException ignored) {
 			}
 		}
-		ModBase.log().warn("'%s' is not a color: three numbers separated by commas, like \"255,128,0\"", text);
+		ModBase.log().warn("'%s' is not a color: three numbers separated by commas, like \"255,128,0\", or \"#FF8000\"", text);
 		return null;
 	}
 
@@ -370,6 +474,15 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 			setHasFog(entry.hasFog);
 		if (entry.fogDensity != null)
 			setFogDensity(entry.fogDensity);
+		if (entry.groundFog != null) {
+			final GroundFogDensity density = GroundFogDensity.of(entry.groundFog);
+			if (density != null)
+				this.groundFog = density;
+			else
+				ModBase.log().warn("'%s' is not a ground fog: none, light, normal, medium or heavy", entry.groundFog);
+		}
+		if (entry.heatHaze != null)
+			this.heatHaze = Math.max(0F, Math.min(1F, entry.heatHaze));
 		if (entry.fogColor != null) {
 			final Color color = parseColor(entry.fogColor);
 			if (color != null)
@@ -388,12 +501,22 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 		if (entry.spotSoundChance != null)
 			setSpotSoundChance(entry.spotSoundChance);
 
+		final String where = entry.comment != null ? "biome rule '" + entry.comment + "'"
+				: "the biome rule with conditions '" + entry.conditions + "'";
+		if (entry.moodSoundChance != null) {
+			this.moodSoundChance = ExpressionEngine.instance().compile(entry.moodSoundChance);
+			ExpressionEngine.instance().reportIfBroken(this.moodSoundChance, where);
+		}
+		for (final ActorConfig actor : entry.actors)
+			updateActor(actor, where);
+
 		for (final SoundConfig sr : entry.sounds) {
 			if (StringUtils.isEmpty(sr.sound)) {
 				ModBase.log().warn("A sound in the biome entry with conditions '%s' has no sound name", entry.conditions);
 				continue;
 			}
-			if (RegistryManager.SOUND.isSoundBlocked(new ResourceLocation(sr.sound)))
+			// No sound registry without the game (the tests that resolve the shipped configs): nothing is blocked
+			if (RegistryManager.SOUND != null && RegistryManager.SOUND.isSoundBlocked(new ResourceLocation(sr.sound)))
 				continue;
 			final SoundEffect.Builder b = new SoundEffect.Builder(sr);
 			final SoundEffect s = b.build();
@@ -401,10 +524,53 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 					: "the biome rule with conditions '" + entry.conditions + "'");
 			if (s.getSoundType() == SoundType.SPOT)
 				addSpotSound(s);
+			else if (s.getSoundType() == SoundType.MUSIC)
+				addMusic(s);
 			else
 				addSound(s);
 		}
 
+	}
+
+	// A later rule's entry for a kind takes the place of an earlier one's; a chance of nothing takes it away
+	private void updateActor(@Nonnull final ActorConfig config, @Nonnull final String where) {
+		final String problem = config.problem();
+		if (problem != null) {
+			ModBase.log().warn("[%s] %s in %s, left out", getBiomeName(), problem, where);
+			return;
+		}
+		final ActorKind kind = ActorKind.byId(new ResourceLocation(config.actor.trim()));
+		if (kind == null) {
+			ModBase.log().warn("[%s] Unknown world actor: %s", getBiomeName(), config.actor);
+			return;
+		}
+		this.actors.removeIf(actor -> actor.kind() == kind);
+		if (config.removes())
+			return;
+		final ExpressionEngine engine = ExpressionEngine.instance();
+		final ActorEntry entry = new ActorEntry(kind, config, engine);
+		engine.reportIfBroken(entry.conditions(), where);
+		engine.reportIfBroken(entry.chanceScript(), where);
+		this.actors.add(entry);
+	}
+
+	/**
+	 * The world actors the biome gives
+	 */
+	@Nonnull
+	public Collection<ActorEntry> getActors() {
+		return this.actors;
+	}
+
+	/**
+	 * The biome's entry for a kind of world actor, or null if it gives none
+	 */
+	@Nullable
+	public ActorEntry getActor(@Nonnull final ActorKind kind) {
+		for (final ActorEntry actor : this.actors)
+			if (actor.kind() == kind)
+				return actor;
+		return null;
 	}
 
 	@Override
@@ -439,6 +605,10 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 			builder.append(" fogColor:").append(this.fogColor.toString());
 			builder.append(" fogDensity:").append(this.fogDensity);
 		}
+		if (this.groundFog != GroundFogDensity.NONE)
+			builder.append(" groundFog:").append(this.groundFog.getName());
+		if (this.heatHaze > 0F)
+			builder.append(" heatHaze:").append(this.heatHaze);
 
 		if (this.sounds.length > 0) {
 			builder.append("\n+ sounds [\n");
@@ -447,11 +617,23 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 			builder.append("\n+ ]");
 		}
 
+		if (!this.actors.isEmpty())
+			builder.append("\n+ actors: ")
+					.append(this.actors.stream().map(ActorEntry::toString).collect(Collectors.joining(", ")));
+
 		if (this.spotSounds.length > 0) {
-			builder.append("\n+ spot sound chance:").append(this.spotSoundChance);
+			builder.append("\n+ spot sound chance:")
+					.append(this.moodSoundChance != null ? this.moodSoundChance.asString() : this.spotSoundChance);
 			builder.append("\n+ spot sounds [\n");
 			builder.append(
 					Arrays.stream(this.spotSounds).map(c -> "+   " + c.toString()).collect(Collectors.joining("\n")));
+			builder.append("\n+ ]");
+		}
+
+		if (this.music.length > 0) {
+			builder.append("\n+ music [\n");
+			builder.append(
+					Arrays.stream(this.music).map(c -> "+   " + c.toString()).collect(Collectors.joining("\n")));
 			builder.append("\n+ ]");
 		}
 

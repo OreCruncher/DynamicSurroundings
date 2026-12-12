@@ -24,8 +24,8 @@
 package org.orecruncher.dsurround.registry.dimension;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -44,9 +44,16 @@ public final class DimensionRegistry extends Registry {
 		super("Dimension Registry");
 	}
 
+	// The configs merged as the registry loads, then published whole: a dimension can load on the integrated
+	// server's thread while the client thread reloads the registry, and the list was cleared and filled in place
+	private List<DimensionConfig> building = new ArrayList<>();
+	private volatile List<DimensionConfig> cache = Collections.emptyList();
+	// Counted up each load, so a dimension's info knows to work itself out again (DimensionInfo)
+	private volatile int generation;
+
 	@Override
 	protected void preInit() {
-		this.cache.clear();
+		this.building = new ArrayList<>();
 	}
 
 	@Override
@@ -55,80 +62,77 @@ public final class DimensionRegistry extends Registry {
 	}
 
 	@Override
+	protected void postInit() {
+		this.cache = Collections.unmodifiableList(this.building);
+		this.generation++;
+	}
+
+	@Override
 	protected void complete() {
-		if (ModOptions.logging.enableDebugLogging) {
+		if (ModOptions.diagnostics.enableDebugLogging) {
 			ModBase.log().info("*** DIMENSION REGISTRY (cache) ***");
 			this.cache.stream().map(Object::toString).forEach(ModBase.log()::info);
 		}
 	}
 
-	private final List<DimensionConfig> cache = new ArrayList<>();
-
-	public void loading(@Nonnull final World world) {
-		getData(world);
-	}
-
-	@Nonnull
-	private DimensionConfig getData(@Nonnull final DimensionConfig entry) {
-		final Optional<DimensionConfig> result = this.cache.stream().filter(e -> e.equals(entry)).findFirst();
-		if (result.isPresent())
-			return result.get();
-		this.cache.add(entry);
-		return entry;
+	/**
+	 * The loads so far: a dimension's info made before the last one works itself out again
+	 */
+	public int generation() {
+		return this.generation;
 	}
 
 	public void register(@Nonnull final DimensionConfig entry) {
-		if (entry.dimensionId != null || entry.name != null) {
-			final DimensionConfig data = getData(entry);
-			if (data == entry)
+		if (entry.dimensionId == null && entry.name == null)
+			return;
+		for (final DimensionConfig data : this.building)
+			if (data.equals(entry)) {
+				merge(data, entry);
 				return;
-			if (data.dimensionId == null)
-				data.dimensionId = entry.dimensionId;
-			if (data.name == null)
-				data.name = entry.name;
-			if (entry.hasAurora != null)
-				data.hasAurora = entry.hasAurora;
-			if (entry.hasHaze != null)
-				data.hasHaze = entry.hasHaze;
-			if (entry.hasWeather != null)
-				data.hasWeather = entry.hasWeather;
-			if (entry.cloudHeight != null)
-				data.cloudHeight = entry.cloudHeight;
-			if (entry.seaLevel != null)
-				data.seaLevel = entry.seaLevel;
-			if (entry.skyHeight != null)
-				data.skyHeight = entry.skyHeight;
-			if (entry.hasFog != null)
-				data.hasFog = entry.hasFog;
-			if (entry.alwaysOutside != null)
-				data.alwaysOutside = entry.alwaysOutside;
-		}
+			}
+		// A copy, merged into by later entries: the entry itself belongs to the configs every registry reads
+		final DimensionConfig copy = new DimensionConfig();
+		merge(copy, entry);
+		this.building.add(copy);
+	}
+
+	private static void merge(@Nonnull final DimensionConfig data, @Nonnull final DimensionConfig entry) {
+		if (data.dimensionId == null)
+			data.dimensionId = entry.dimensionId;
+		if (data.name == null)
+			data.name = entry.name;
+		if (entry.hasAurora != null)
+			data.hasAurora = entry.hasAurora;
+		if (entry.hasHaze != null)
+			data.hasHaze = entry.hasHaze;
+		if (entry.hasWeather != null)
+			data.hasWeather = entry.hasWeather;
+		if (entry.cloudHeight != null)
+			data.cloudHeight = entry.cloudHeight;
+		if (entry.seaLevel != null)
+			data.seaLevel = entry.seaLevel;
+		if (entry.skyHeight != null)
+			data.skyHeight = entry.skyHeight;
+		if (entry.hasFog != null)
+			data.hasFog = entry.hasFog;
+		if (entry.alwaysOutside != null)
+			data.alwaysOutside = entry.alwaysOutside;
+		if (entry.hasGroundFog != null)
+			data.hasGroundFog = entry.hasGroundFog;
+		if (entry.worldActors != null)
+			data.worldActors = entry.worldActors;
+		if (entry.dynamicClouds != null)
+			data.dynamicClouds = entry.dynamicClouds;
+		if (entry.heatHaze != null)
+			data.heatHaze = entry.heatHaze;
 	}
 
 	@Nullable
 	public DimensionConfig getData(@Nonnull final World world) {
-		// Dimension registry is shared so we need to guard access in case
-		// the client reloads.
-		synchronized (this) {
-			for (final DimensionConfig e : this.cache)
-				if ((e.dimensionId != null && e.dimensionId == world.provider.getDimension())
-						|| (e.name != null && e.name.equals(world.provider.getDimensionType().getName()))) {
-					return e;
-				}
-			return null;
-			/*
-			 * this.dimensionData.put(world.provider.getDimension(), data);
-			 * ModBase.log().info(data.toString()); final WorldBorder border =
-			 * world.getWorldBorder(); if (border != null) { final StringBuilder builder =
-			 * new StringBuilder(); builder.append("x: ").append((long)
-			 * border.minX()).append('/').append((long) border.maxX()) .append(", ");
-			 * builder.append("z: ").append((long) border.minZ()).append('/').append((long)
-			 * border.maxZ()) .append(", "); builder.append("center: (").append((long)
-			 * border.getCenterX()).append(',') .append((long)
-			 * border.getCenterZ()).append(')'); ModBase.log().info(builder.toString()); }
-			 *
-			 * return data;
-			 */
-		}
+		for (final DimensionConfig e : this.cache)
+			if ((e.dimensionId != null && e.dimensionId == world.provider.getDimension())
+					|| (e.name != null && e.name.equals(world.provider.getDimensionType().getName())))
+				return e;
+		return null;
 	}
 }

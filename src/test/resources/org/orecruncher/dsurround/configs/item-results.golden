@@ -1,0 +1,413 @@
+# Each vanilla item: its class (why) | in hand | swung, with our item configs (ItemResultsTests);
+# then [by behavior alone] where that differs. own: the item's own sound, at 0.25
+minecraft:air EMPTY (air) | null | null
+minecraft:stone NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:grass NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:dirt NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:cobblestone NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:planks NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:sapling NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:bedrock NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:sand NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:gravel NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:gold_ore NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:iron_ore NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:coal_ore NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:log NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:leaves NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:sponge NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:glass NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:lapis_ore NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:lapis_block NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:dispenser NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:sandstone NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:noteblock NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:golden_rail NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:detector_rail NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:sticky_piston NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:web NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:tallgrass NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:deadbush NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:piston NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:wool NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:yellow_flower NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:red_flower NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:brown_mushroom NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:red_mushroom NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:gold_block NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:iron_block NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:stone_slab NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:brick_block NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:tnt NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:bookshelf NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:mossy_cobblestone NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:obsidian NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:torch NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:mob_spawner NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:oak_stairs NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:chest NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:diamond_ore NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:diamond_block NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:crafting_table NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:farmland NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:furnace NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:ladder NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:rail NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:stone_stairs NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:lever NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:stone_pressure_plate NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:wooden_pressure_plate NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:redstone_ore NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:redstone_torch NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:stone_button NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:snow_layer NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:ice NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:snow NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:cactus NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:clay NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:jukebox NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:fence NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:pumpkin NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:netherrack NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:soul_sand NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:glowstone NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:lit_pumpkin NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:stained_glass NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:trapdoor NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:monster_egg NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:stonebrick NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:brown_mushroom_block NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:red_mushroom_block NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:iron_bars NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:glass_pane NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:melon_block NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:vine NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:fence_gate NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:brick_stairs NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:stone_brick_stairs NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:mycelium NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:waterlily NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:nether_brick NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:nether_brick_fence NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:nether_brick_stairs NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:enchanting_table NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:end_portal_frame NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:end_stone NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:dragon_egg NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:redstone_lamp NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:wooden_slab NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:sandstone_stairs NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:emerald_ore NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:ender_chest NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:tripwire_hook NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:emerald_block NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:spruce_stairs NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:birch_stairs NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:jungle_stairs NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:command_block NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:beacon NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:cobblestone_wall NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:wooden_button NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:anvil NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:trapped_chest NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:light_weighted_pressure_plate NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:heavy_weighted_pressure_plate NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:daylight_detector NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:redstone_block NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:quartz_ore NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:hopper NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:quartz_block NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:quartz_stairs NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:activator_rail NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:dropper NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:stained_hardened_clay NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:stained_glass_pane NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:leaves2 NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:log2 NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:acacia_stairs NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:dark_oak_stairs NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:slime NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:barrier NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:iron_trapdoor NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:prismarine NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:sea_lantern NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:hay_block NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:carpet NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:hardened_clay NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:coal_block NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:packed_ice NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:double_plant NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:red_sandstone NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:red_sandstone_stairs NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:stone_slab2 NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:spruce_fence_gate NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:birch_fence_gate NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:jungle_fence_gate NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:dark_oak_fence_gate NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:acacia_fence_gate NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:spruce_fence NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:birch_fence NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:jungle_fence NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:dark_oak_fence NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:acacia_fence NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:end_rod NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:chorus_plant NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:chorus_flower NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:purpur_block NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:purpur_pillar NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:purpur_stairs NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:purpur_slab NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:end_bricks NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:grass_path NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:repeating_command_block NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:chain_command_block NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:magma NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:nether_wart_block NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:red_nether_brick NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:bone_block NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:structure_void NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:observer NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:white_shulker_box NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:orange_shulker_box NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:magenta_shulker_box NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:light_blue_shulker_box NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:yellow_shulker_box NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:lime_shulker_box NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:pink_shulker_box NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:gray_shulker_box NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:silver_shulker_box NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:cyan_shulker_box NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:purple_shulker_box NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:blue_shulker_box NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:brown_shulker_box NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:green_shulker_box NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:red_shulker_box NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:black_shulker_box NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:white_glazed_terracotta NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:orange_glazed_terracotta NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:magenta_glazed_terracotta NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:light_blue_glazed_terracotta NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:yellow_glazed_terracotta NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:lime_glazed_terracotta NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:pink_glazed_terracotta NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:gray_glazed_terracotta NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:silver_glazed_terracotta NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:cyan_glazed_terracotta NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:purple_glazed_terracotta NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:blue_glazed_terracotta NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:brown_glazed_terracotta NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:green_glazed_terracotta NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:red_glazed_terracotta NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:black_glazed_terracotta NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:concrete NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:concrete_powder NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:structure_block NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:iron_shovel TOOL (its Java class is in the item configs) | dsurround:toolbar.tool.equip | dsurround:toolbar.tool.swing
+minecraft:iron_pickaxe PICKAXE (its Java class is in the item configs) | dsurround:toolbar.pickaxe.equip | dsurround:toolbar.pickaxe.swing
+minecraft:iron_axe AXE (its Java class is in the item configs) | dsurround:toolbar.axe.equip | dsurround:toolbar.axe.swing
+minecraft:flint_and_steel NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:apple NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:bow BOW (its Java class is in the item configs) | dsurround:toolbar.bow.equip | dsurround:toolbar.bow.swing
+minecraft:arrow NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:coal NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:diamond NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:iron_ingot NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:gold_ingot NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:iron_sword SWORD (its Java class is in the item configs) | dsurround:toolbar.sword.equip | dsurround:toolbar.sword.swing
+minecraft:wooden_sword SWORD (its Java class is in the item configs) | dsurround:toolbar.sword.equip | dsurround:toolbar.sword.swing
+minecraft:wooden_shovel TOOL (its Java class is in the item configs) | dsurround:toolbar.tool.equip | dsurround:toolbar.tool.swing
+minecraft:wooden_pickaxe PICKAXE (its Java class is in the item configs) | dsurround:toolbar.pickaxe.equip | dsurround:toolbar.pickaxe.swing
+minecraft:wooden_axe AXE (its Java class is in the item configs) | dsurround:toolbar.axe.equip | dsurround:toolbar.axe.swing
+minecraft:stone_sword SWORD (its Java class is in the item configs) | dsurround:toolbar.sword.equip | dsurround:toolbar.sword.swing
+minecraft:stone_shovel TOOL (its Java class is in the item configs) | dsurround:toolbar.tool.equip | dsurround:toolbar.tool.swing
+minecraft:stone_pickaxe PICKAXE (its Java class is in the item configs) | dsurround:toolbar.pickaxe.equip | dsurround:toolbar.pickaxe.swing
+minecraft:stone_axe AXE (its Java class is in the item configs) | dsurround:toolbar.axe.equip | dsurround:toolbar.axe.swing
+minecraft:diamond_sword SWORD (its Java class is in the item configs) | dsurround:toolbar.sword.equip | dsurround:toolbar.sword.swing
+minecraft:diamond_shovel TOOL (its Java class is in the item configs) | dsurround:toolbar.tool.equip | dsurround:toolbar.tool.swing
+minecraft:diamond_pickaxe PICKAXE (its Java class is in the item configs) | dsurround:toolbar.pickaxe.equip | dsurround:toolbar.pickaxe.swing
+minecraft:diamond_axe AXE (its Java class is in the item configs) | dsurround:toolbar.axe.equip | dsurround:toolbar.axe.swing
+minecraft:stick NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:bowl NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:mushroom_stew NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:golden_sword SWORD (its Java class is in the item configs) | dsurround:toolbar.sword.equip | dsurround:toolbar.sword.swing
+minecraft:golden_shovel TOOL (its Java class is in the item configs) | dsurround:toolbar.tool.equip | dsurround:toolbar.tool.swing
+minecraft:golden_pickaxe PICKAXE (its Java class is in the item configs) | dsurround:toolbar.pickaxe.equip | dsurround:toolbar.pickaxe.swing
+minecraft:golden_axe AXE (its Java class is in the item configs) | dsurround:toolbar.axe.equip | dsurround:toolbar.axe.swing
+minecraft:string NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:feather NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:gunpowder NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:wooden_hoe TOOL (its Java class is in the item configs) | dsurround:toolbar.tool.equip | dsurround:toolbar.tool.swing [by behavior alone NONE]
+minecraft:stone_hoe TOOL (its Java class is in the item configs) | dsurround:toolbar.tool.equip | dsurround:toolbar.tool.swing [by behavior alone NONE]
+minecraft:iron_hoe TOOL (its Java class is in the item configs) | dsurround:toolbar.tool.equip | dsurround:toolbar.tool.swing [by behavior alone NONE]
+minecraft:diamond_hoe TOOL (its Java class is in the item configs) | dsurround:toolbar.tool.equip | dsurround:toolbar.tool.swing [by behavior alone NONE]
+minecraft:golden_hoe TOOL (its Java class is in the item configs) | dsurround:toolbar.tool.equip | dsurround:toolbar.tool.swing [by behavior alone NONE]
+minecraft:wheat_seeds NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:wheat NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:bread NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:leather_helmet LEATHER (named in the item configs) | dsurround:armor.leather.equip | dsurround:armor.leather.equip
+minecraft:leather_chestplate LEATHER (named in the item configs) | dsurround:armor.leather.equip | dsurround:armor.leather.equip
+minecraft:leather_leggings LEATHER (named in the item configs) | dsurround:armor.leather.equip | dsurround:armor.leather.equip
+minecraft:leather_boots LEATHER (named in the item configs) | dsurround:armor.leather.equip | dsurround:armor.leather.equip
+minecraft:chainmail_helmet CHAIN (named in the item configs) | dsurround:armor.chain.equip | dsurround:armor.chain.equip
+minecraft:chainmail_chestplate CHAIN (named in the item configs) | dsurround:armor.chain.equip | dsurround:armor.chain.equip
+minecraft:chainmail_leggings CHAIN (named in the item configs) | dsurround:armor.chain.equip | dsurround:armor.chain.equip
+minecraft:chainmail_boots CHAIN (named in the item configs) | dsurround:armor.chain.equip | dsurround:armor.chain.equip
+minecraft:iron_helmet PLATE (named in the item configs) | dsurround:armor.plate.equip | dsurround:armor.plate.equip
+minecraft:iron_chestplate PLATE (named in the item configs) | dsurround:armor.plate.equip | dsurround:armor.plate.equip
+minecraft:iron_leggings PLATE (named in the item configs) | dsurround:armor.plate.equip | dsurround:armor.plate.equip
+minecraft:iron_boots PLATE (named in the item configs) | dsurround:armor.plate.equip | dsurround:armor.plate.equip
+minecraft:diamond_helmet CRYSTAL (named in the item configs) | dsurround:armor.crystal.equip | dsurround:armor.crystal.equip
+minecraft:diamond_chestplate CRYSTAL (named in the item configs) | dsurround:armor.crystal.equip | dsurround:armor.crystal.equip
+minecraft:diamond_leggings CRYSTAL (named in the item configs) | dsurround:armor.crystal.equip | dsurround:armor.crystal.equip
+minecraft:diamond_boots CRYSTAL (named in the item configs) | dsurround:armor.crystal.equip | dsurround:armor.crystal.equip
+minecraft:golden_helmet PLATE (named in the item configs) | dsurround:armor.plate.equip | dsurround:armor.plate.equip
+minecraft:golden_chestplate PLATE (named in the item configs) | dsurround:armor.plate.equip | dsurround:armor.plate.equip
+minecraft:golden_leggings PLATE (named in the item configs) | dsurround:armor.plate.equip | dsurround:armor.plate.equip
+minecraft:golden_boots PLATE (named in the item configs) | dsurround:armor.plate.equip | dsurround:armor.plate.equip
+minecraft:flint NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:porkchop NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:cooked_porkchop NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:painting NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:golden_apple NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:sign NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:wooden_door NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:bucket NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:water_bucket NONE (not in the item configs, and nothing it does says) | own minecraft:item.bucket.fill | own minecraft:item.bucket.fill
+minecraft:lava_bucket NONE (not in the item configs, and nothing it does says) | own minecraft:item.bucket.fill_lava | own minecraft:item.bucket.fill_lava
+minecraft:minecart NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:saddle NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:iron_door NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:redstone NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:snowball NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:boat NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:leather NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:milk_bucket NONE (not in the item configs, and nothing it does says) | own minecraft:item.bucket.fill | own minecraft:item.bucket.fill
+minecraft:brick NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:clay_ball NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:reeds NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:paper NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:book BOOK (its Java class is in the item configs) | dsurround:toolbar.book.equip | dsurround:toolbar.book.swing [by behavior alone NONE]
+minecraft:slime_ball NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:chest_minecart NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:furnace_minecart NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:egg NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:compass NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:fishing_rod TOOL (its Java class is in the item configs) | dsurround:toolbar.tool.equip | dsurround:toolbar.tool.swing [by behavior alone NONE]
+minecraft:clock NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:glowstone_dust NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:fish NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:cooked_fish NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:dye NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:bone NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:sugar NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:cake NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:bed NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:repeater NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:cookie NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:filled_map NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:shears NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:melon NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:pumpkin_seeds NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:melon_seeds NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:beef NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:cooked_beef NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:chicken NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:cooked_chicken NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:rotten_flesh NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:ender_pearl NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:blaze_rod NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:ghast_tear NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:gold_nugget NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:nether_wart NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:potion POTION (its Java class is in the item configs) | dsurround:toolbar.potion.equip | dsurround:toolbar.potion.swing [by behavior alone NONE]
+minecraft:glass_bottle NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:spider_eye NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:fermented_spider_eye NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:blaze_powder NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:magma_cream NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:brewing_stand NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:cauldron NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:ender_eye NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:speckled_melon NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:spawn_egg NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:experience_bottle NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:fire_charge NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:writable_book BOOK (its Java class is in the item configs) | dsurround:toolbar.book.equip | dsurround:toolbar.book.swing [by behavior alone NONE]
+minecraft:written_book NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:emerald NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:item_frame NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:flower_pot NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:carrot NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:potato NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:baked_potato NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:poisonous_potato NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:map NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:golden_carrot NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:skull NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:carrot_on_a_stick NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:nether_star NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:pumpkin_pie NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:fireworks NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:firework_charge NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:enchanted_book BOOK (its Java class is in the item configs) | dsurround:toolbar.book.equip | dsurround:toolbar.book.swing [by behavior alone NONE]
+minecraft:comparator NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:netherbrick NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:quartz NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:tnt_minecart NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:hopper_minecart NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:prismarine_shard NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:prismarine_crystals NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:rabbit NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:cooked_rabbit NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:rabbit_stew NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:rabbit_foot NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:rabbit_hide NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:armor_stand NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:iron_horse_armor NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:golden_horse_armor NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:diamond_horse_armor NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:lead NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:name_tag NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:command_block_minecart NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:mutton NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:cooked_mutton NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:banner NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:end_crystal NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:spruce_door NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:birch_door NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:jungle_door NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:acacia_door NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:dark_oak_door NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:chorus_fruit NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:chorus_fruit_popped NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:beetroot NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:beetroot_seeds NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:beetroot_soup NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:dragon_breath NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:splash_potion POTION (its Java class is in the item configs) | dsurround:toolbar.potion.equip | dsurround:toolbar.potion.swing [by behavior alone NONE]
+minecraft:spectral_arrow NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:tipped_arrow NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:lingering_potion POTION (its Java class is in the item configs) | dsurround:toolbar.potion.equip | dsurround:toolbar.potion.swing [by behavior alone NONE]
+minecraft:shield SHIELD (its Java class is in the item configs) | dsurround:toolbar.shield.equip | dsurround:toolbar.shield.swing
+minecraft:elytra NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:spruce_boat NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:birch_boat NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:jungle_boat NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:acacia_boat NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:dark_oak_boat NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:totem_of_undying NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:shulker_shell NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:iron_nugget NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:knowledge_book NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:record_13 NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:record_cat NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:record_blocks NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:record_chirp NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:record_far NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:record_mall NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:record_mellohi NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:record_stal NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:record_strad NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:record_ward NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:record_11 NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -
+minecraft:record_wait NONE (not in the item configs, and nothing it does says) | dsurround:toolbar.none.equip | -

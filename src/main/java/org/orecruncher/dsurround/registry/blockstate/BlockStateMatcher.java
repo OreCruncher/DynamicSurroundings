@@ -109,37 +109,54 @@ public final class BlockStateMatcher {
 		return this.block.getBlockState().getValidStates().size() > 1;
 	}
 
-	@Override
-	public int hashCode() {
-		return this.block.hashCode();
+	/**
+	 * Whether this one takes in all the other names: the same block, with every property the other gives at the same
+	 * value (a generic one is covered by every one of its block). A full state's matcher covers each rule that
+	 * applies to that state.
+	 */
+	public boolean covers(@Nonnull final BlockStateMatcher m) {
+		// If the block types don't match, there will be no match
+		if (this.block != m.block)
+			return false;
+
+		// If the other list is larger there isn't a way it's going to match us
+		if (this.props.size() < m.props.size())
+			return false;
+
+		// Run 'em down doing compares
+		for (final Entry<IProperty<?>, Object> entry : m.props.reference2ObjectEntrySet()) {
+			final Object v = this.props.get(entry.getKey());
+			if (v == null || !v.equals(entry.getValue()))
+				return false;
+		}
+		return true;
+	}
+
+	/**
+	 * The number of properties it names: the more, the more specific
+	 */
+	public int specificity() {
+		return this.props.size();
 	}
 
 	@Override
+	public int hashCode() {
+		return this.block.hashCode() * 31 + this.props.hashCode();
+	}
+
+	/**
+	 * The same block and the same properties. It was {@link #covers}, which isn't symmetric: as a hash map's key a
+	 * rule for a variant registered after its block's generic rule found the generic one, and its sounds and effects
+	 * went to every state of the block.
+	 */
+	@Override
 	public boolean equals(final Object obj) {
-		if (obj instanceof BlockStateMatcher) {
-			final BlockStateMatcher m = (BlockStateMatcher) obj;
-			// If the block types don't match, there will be no match
-			if (this.block != m.block)
-				return false;
-
-			// If both lists are empty its a match
-			if (this.props.isEmpty() && m.props.isEmpty())
-				return true;
-
-			// If the other list is larger there isn't a way it's going
-			// to match us.
-			if (this.props.size() < m.props.size())
-				return false;
-
-			// Run 'em down doing compares
-			for (final Entry<IProperty<?>, Object> entry : m.props.reference2ObjectEntrySet()) {
-				final Object v = this.props.get(entry.getKey());
-				if (v == null || !v.equals(entry.getValue()))
-					return false;
-			}
+		if (this == obj)
 			return true;
-		}
-		return false;
+		if (!(obj instanceof BlockStateMatcher))
+			return false;
+		final BlockStateMatcher m = (BlockStateMatcher) obj;
+		return this.block == m.block && this.props.equals(m.props);
 	}
 
 	@Nullable

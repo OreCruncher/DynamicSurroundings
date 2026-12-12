@@ -1,0 +1,17 @@
+// Converted from data/forestry.json by scripts/convert-configs.py
+[
+	{
+		"blocks": [
+			"forestry:beehives",
+			"forestry:bee_house",
+			"forestry:apiary"
+		],
+		"chance": 5,
+		"acoustics": [
+			{
+				"factory": "dsurround:bees.variable_pitch",
+				"conditions": "diurnal.isDay && weather.isNotRaining"
+			}
+		]
+	}
+]

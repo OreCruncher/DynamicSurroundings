@@ -26,6 +26,8 @@ package org.orecruncher.dsurround.client.fx.particle;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.FailSafes;
 import org.orecruncher.dsurround.client.fx.ParticleCollections;
 import org.orecruncher.dsurround.client.handlers.SoundEffectHandler;
 import org.orecruncher.dsurround.client.sound.SoundEffect;
@@ -40,7 +42,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.IParticleFactory;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleDrip;
-import net.minecraft.init.Blocks;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.math.BlockPos;
@@ -52,6 +53,9 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class ParticleDripOverride extends ParticleDrip {
 
 	private boolean firstTime = true;
+	// Set once a splash throws (see spawnSplash)
+	private static boolean splashFailed;
+
 	private final Material materialType;
 	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 	private int bobTimer = 40;
@@ -61,6 +65,26 @@ public class ParticleDripOverride extends ParticleDrip {
 		super(worldIn, xCoordIn, yCoordIn, zCoordIn, materialType);
 
 		this.materialType = materialType;
+	}
+
+	/**
+	 * The splash where a water drip lands, the call vanilla's drip makes. It goes through RenderGlobal, where OptiFine
+	 * tints it (CustomColors.updateWaterFX), which in some packs threw from inside the particle tick and ended the
+	 * game, mostly in the rain, when leaves drip (#710). A throw is logged once and the drips land without splashes
+	 * until a restart.
+	 */
+	private void spawnSplash() {
+		if (splashFailed)
+			return;
+		try {
+			this.world.spawnParticle(EnumParticleTypes.WATER_SPLASH, this.posX, this.posY, this.posZ, 0.0D, 0.0D,
+					0.0D);
+		} catch (final RuntimeException e) {
+			splashFailed = true;
+			ModBase.log().error("A water drip's splash failed to spawn; drips land without splashes until a restart",
+					e);
+			FailSafes.turnedOff("A water drip's splash failed to spawn; drips land without splashes until a restart");
+		}
 	}
 
 	private boolean doSteamHiss(@Nonnull final IBlockState state) {
@@ -109,13 +133,16 @@ public class ParticleDripOverride extends ParticleDrip {
 		// Did we hit the ground?
 		if (this.onGround) {
 			this.pos.setPos(this.posX, this.posY, this.posZ);
+			// As the hiss (doSteamHiss): water into lava and lava into water steam. Lava, still or flowing, takes no
+			// ripple; water does, whatever the drip, and a lava drip's steam doesn't wait on the ripples having room
 			boolean doSteam;
 			IBlockState state = ClientChunkCache.instance().getBlockState(this.pos);
-			if (state.getBlock() == Blocks.LAVA) {
-				doSteam = true;
-			} else if (state.getMaterial().isLiquid()) {
-				doSteam = ParticleCollections.addWaterRipple(this.world, this.posX, this.pos.getY() + 1,
-						this.posZ) != null && this.materialType == Material.LAVA;
+			final Material landedIn = state.getMaterial();
+			if (landedIn == Material.LAVA) {
+				doSteam = this.materialType == Material.WATER;
+			} else if (landedIn.isLiquid()) {
+				ParticleCollections.addWaterRipple(this.world, this.posX, this.pos.getY() + 1, this.posZ);
+				doSteam = this.materialType == Material.LAVA;
 			} else {
 				this.pos.move(EnumFacing.DOWN);
 				state = ClientChunkCache.instance().getBlockState(this.pos);
@@ -125,8 +152,7 @@ public class ParticleDripOverride extends ParticleDrip {
 			if (doSteam) {
 				SteamClouds.add(new ParticleSteamCloud(this.world, this.posX, this.pos.getY() + 1, this.posZ, true));
 			} else if (this.materialType != Material.LAVA) {
-				this.world.spawnParticle(EnumParticleTypes.WATER_SPLASH, this.posX, this.posY, this.posZ, 0.0D, 0.0D,
-						0.0D);
+				spawnSplash();
 			}
 
 			setExpired();

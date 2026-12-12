@@ -29,8 +29,11 @@ import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
+import org.orecruncher.dsurround.client.fx.particle.FoamPatches;
+import org.orecruncher.dsurround.client.fx.particle.MistPuffs;
+import org.orecruncher.dsurround.client.fx.particle.WaterRings;
 import org.orecruncher.dsurround.client.fx.particle.mote.IParticleMote;
-import org.orecruncher.dsurround.client.fx.light.PointLights;
+import org.orecruncher.dsurround.client.fx.particle.mote.MoteFallingLeaf;
 import org.orecruncher.dsurround.client.fx.particle.mote.MoteFireFly;
 import org.orecruncher.dsurround.client.fx.particle.mote.MoteFootprint;
 import org.orecruncher.dsurround.client.fx.particle.mote.MoteRainSplash;
@@ -39,14 +42,17 @@ import org.orecruncher.dsurround.client.fx.particle.mote.MoteWaterSpray;
 import org.orecruncher.dsurround.client.fx.particle.mote.ParticleCollectionFireFly;
 import org.orecruncher.dsurround.client.fx.particle.mote.ParticleCollectionFootprint;
 import org.orecruncher.dsurround.client.fx.particle.mote.ParticleCollectionRipples;
+import org.orecruncher.dsurround.client.fx.particle.system.WaterStepSounds;
 import org.orecruncher.dsurround.client.fx.particle.system.WaterfallSounds;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
+import org.orecruncher.dsurround.effects.particles.FireflyDot;
+import org.orecruncher.dsurround.effects.particles.PointLights;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent.Section;
 import org.orecruncher.dsurround.registry.footstep.FootprintStyle;
 
 import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -62,13 +68,17 @@ public final class ParticleCollections {
 			"textures/particles/rainsplash.png");
 	private static final ResourceLocation FOOTPRINT_TEXTURE = new ResourceLocation(ModInfo.RESOURCE_ID,
 			"textures/particles/footprint.png");
-	private static final ResourceLocation FIREFLY_TEXTURE = new ResourceLocation("textures/particle/particles.png");
+	// The lit part of it is drawn as the firefly (FireflyDot)
+	private static final ResourceLocation FIREFLY_TEXTURE = FireflyDot.TEXTURE;
 
 	private final static CollectionHelper theRipples = new CollectionHelper("Rain Ripples",
 			ParticleCollectionRipples.FACTORY, RIPPLE_TEXTURE);
 	private final static CollectionHelper theSprays = new CollectionHelper("Water Spray", SPRAY_TEXTURE);
 	private final static CollectionHelper thePrints = new CollectionHelper("Footprints",
 			ParticleCollectionFootprint.FACTORY, FOOTPRINT_TEXTURE);
+	private static final ResourceLocation FALLING_LEAF_TEXTURE = new ResourceLocation(ModInfo.RESOURCE_ID,
+			"textures/particles/falling_leaf.png");
+	private final static CollectionHelper theLeaves = new CollectionHelper("Falling Leaves", FALLING_LEAF_TEXTURE);
 	private final static CollectionHelper theFireFlies = new CollectionHelper("Fireflies",
 			ParticleCollectionFireFly.FACTORY, FIREFLY_TEXTURE);
 
@@ -79,17 +89,6 @@ public final class ParticleCollections {
 		if (theRipples.get().canFit()) {
 			mote = new MoteWaterRipple(world, x, y, z);
 			theRipples.get().addParticle(mote);
-		}
-		return mote;
-	}
-
-	@Nullable
-	public static IParticleMote addWaterSpray(@Nonnull final World world, final double x, final double y,
-			final double z, final double dX, final double dY, final double dZ) {
-		IParticleMote mote = null;
-		if (theSprays.get().canFit()) {
-			mote = new MoteWaterSpray(world, x, y, z, dX, dY, dZ);
-			theSprays.get().addParticle(mote);
 		}
 		return mote;
 	}
@@ -135,6 +134,15 @@ public final class ParticleCollections {
 		return mote;
 	}
 
+	/**
+	 * A leaf falling from a leaf block (LeafFallEffect), in the block's color
+	 */
+	public static void addFallingLeaf(@Nonnull final World world, @Nonnull final net.minecraft.block.state.IBlockState state,
+			@Nonnull final net.minecraft.util.math.BlockPos from, final double x, final double y, final double z) {
+		if (theLeaves.get().canFit())
+			theLeaves.get().addParticle(new MoteFallingLeaf(world, state, from, x, y, z));
+	}
+
 	public static void addFireFly(@Nonnull final World world, final double x, final double y, final double z) {
 		if (theFireFlies.get().canFit()) {
 			IParticleMote mote = new MoteFireFly(world, x, y, z);
@@ -155,13 +163,16 @@ public final class ParticleCollections {
 	}
 
 	@SubscribeEvent
-	public static void diagnostics(@Nonnull final DiagnosticEvent.Gather event) {
-		event.output.add(TextFormatting.AQUA + thePrints.toString());
-		event.output.add(TextFormatting.AQUA + theRipples.toString());
-		event.output.add(TextFormatting.AQUA + theSprays.toString());
-		event.output.add(TextFormatting.AQUA + theFireFlies.toString());
-		event.output.add(TextFormatting.AQUA + (PointLights.fireflyLightsOn() ? "Point lights: " + PointLights.drawn() + " drawn"
-				: "Point lights: off"));
-		event.output.add(TextFormatting.AQUA + WaterfallSounds.diagnostic());
+	public static void diagnostics(@Nonnull final CollectDiagnosticsEvent event) {
+		event.add(Section.Particles, thePrints.toString());
+		event.add(Section.Particles, theRipples.toString());
+		event.add(Section.Particles, theSprays.toString());
+		event.add(Section.Particles, theFireFlies.toString());
+		event.add(Section.Particles, PointLights.fireflyLightsOn() ? "Point lights: " + PointLights.drawn() + " drawn"
+				: "Point lights: off");
+		event.add(Section.Particles, "Water foam: " + FoamPatches.count() + ", rings " + WaterRings.count());
+		event.add(Section.Particles, "Waterfall mist: " + MistPuffs.count() + (MistPuffs.isSoft() ? " (soft)" : " (plain)"));
+		event.add(Section.Emitters, WaterfallSounds.diagnostic());
+		event.add(Section.Emitters, WaterStepSounds.diagnostic());
 	}
 }

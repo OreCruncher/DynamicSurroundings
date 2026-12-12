@@ -31,11 +31,25 @@ import java.util.function.BiConsumer;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.processing.AfterRainDripHandler;
+import org.orecruncher.dsurround.processing.BoatRingHandler;
+import org.orecruncher.dsurround.processing.RecordDuckingHandler;
+import org.orecruncher.dsurround.processing.CloudHandler;
+import org.orecruncher.dsurround.processing.GroundFogHandler;
+import org.orecruncher.dsurround.processing.HeatHazeHandler;
+import org.orecruncher.dsurround.processing.HaloHandler;
+import org.orecruncher.dsurround.processing.SeasonalTintHandler;
+import org.orecruncher.dsurround.processing.LightningHandler;
+import org.orecruncher.dsurround.processing.RainbowHandler;
+import org.orecruncher.dsurround.processing.WorldActorHandler;
+import org.orecruncher.dsurround.processing.ShoreWaveHandler;
 import org.orecruncher.dsurround.profiling.HandlerTicks;
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.FailSafes;
 import org.orecruncher.dsurround.ModInfo;
-import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
+import org.orecruncher.dsurround.lib.gui.ColorPalette;
 import org.orecruncher.lib.collections.ObjectArray;
 import org.orecruncher.lib.math.TimerEMA;
 
@@ -62,6 +76,8 @@ public class EffectManager {
 	private final ObjectArray<EffectHandlerBase> effectHandlers = new ObjectArray<>();
 	private final Map<Class<? extends EffectHandlerBase>, EffectHandlerBase> services = new Reference2ObjectOpenHashMap<>();
 	private final TimerEMA computeTime = new TimerEMA("Processing");
+	// Work done outside the handlers' ticks, added as they connect
+	private final ObjectArray<TimerEMA> timers = new ObjectArray<>();
 	// Handlers whose failure has been logged since connecting, so a broken one isn't logged every tick
 	private final Set<String> reportedFailures = new HashSet<>();
 	private final BiConsumer<EffectHandlerBase, Throwable> onHandlerFailure = this::handlerFailed;
@@ -85,22 +101,59 @@ public class EffectManager {
 		register(new FogHandler());
 		register(new ParticleSystemHandler());
 		register(new BiomeSoundEffectsHandler());
+		register(new RecordDuckingHandler());
 		register(new AuroraEffectHandler());
 		register(new WeatherHandler());
 
 		register(new FxHandler());
+		register(new BoatRingHandler());
+		register(new AfterRainDripHandler());
+		register(new ShoreWaveHandler());
+		register(new CloudHandler());
+		register(new RainbowHandler());
+		// After the clouds, whose coverage it reads
+		register(new HaloHandler());
+		register(new SeasonalTintHandler());
+		register(new LightningHandler());
+		register(new GroundFogHandler());
+		register(new HeatHazeHandler());
+		register(new WorldActorHandler());
 
-		// These two go last in order
+		// This goes last
 		register(SoundEffectHandler.INSTANCE);
-		register(new DiagnosticHandler());
 	}
 
 	private void onConnect() {
 		this.reportedFailures.clear();
+		this.timers.clear();
 		for (final EffectHandlerBase h : this.effectHandlers)
 			h.connect0();
 		MinecraftForge.EVENT_BUS.register(this);
-		((DiagnosticHandler) lookupService(DiagnosticHandler.class)).addTimer(this.computeTime);
+	}
+
+	/**
+	 * Adds a timer of work done outside the handlers' ticks (drawing, entity updates) to the diagnostics overlay's,
+	 * counted in the mod's impact. A handler adds its own as it connects.
+	 */
+	public void addTimer(@Nonnull final TimerEMA timer) {
+		this.timers.add(timer);
+	}
+
+	/**
+	 * The handlers' times on the diagnostics overlay, as the 26.x line's {@code Handlers} gives them: the whole tick,
+	 * each handler's, the work done outside them, and the mod's impact, all of them together
+	 */
+	@SubscribeEvent
+	public void gatherDiagnostics(@Nonnull final CollectDiagnosticsEvent event) {
+		event.add(this.computeTime);
+		for (final EffectHandlerBase h : this.effectHandlers)
+			event.add(h.getTimer());
+		double impact = this.computeTime.getMSecs();
+		for (final TimerEMA timer : this.timers) {
+			event.add(CollectDiagnosticsEvent.Section.Timers, timer.toString(), ColorPalette.LGRAY);
+			impact += timer.getMSecs();
+		}
+		event.add(CollectDiagnosticsEvent.Section.Timers, String.format("%s:%7.3fms", "Impact", impact), ColorPalette.YELLOW);
 	}
 
 	private void onDisconnect() {
@@ -115,10 +168,6 @@ public class EffectManager {
 		if (eh == null)
 			ModBase.log().warn("Unable to locate handler service [%s]", service.getName());
 		return (T) eh;
-	}
-
-	public boolean isConnected() {
-		return isConnected;
 	}
 
 	public static void connect() {
@@ -137,13 +186,9 @@ public class EffectManager {
 		}
 	}
 
-	protected static EntityPlayer getPlayer() {
-		return Minecraft.getMinecraft().player;
-	}
-
 	// All the strange crap I have seen...
 	protected boolean checkReady(@Nonnull final TickEvent.ClientTickEvent event) {
-		if (event.side == Side.SERVER || event.phase == Phase.END || Minecraft.getMinecraft().isGamePaused())
+		if (event.phase == Phase.END || Minecraft.getMinecraft().isGamePaused())
 			return false;
 
 		if (Minecraft.getMinecraft().gameSettings == null)
@@ -152,7 +197,7 @@ public class EffectManager {
 		if (Minecraft.getMinecraft().getRenderManager().options == null)
 			return false;
 
-		final EntityPlayer player = getPlayer();
+		final EntityPlayer player = EnvironState.getPlayer();
 
 		return player != null && player.getEntityWorld() != null;
 	}
@@ -164,7 +209,7 @@ public class EffectManager {
 
 		final long start = System.nanoTime();
 
-		final EntityPlayer player = getPlayer();
+		final EntityPlayer player = EnvironState.getPlayer();
 
 		final int tick = EnvironState.getTickCounter();
 
@@ -183,9 +228,11 @@ public class EffectManager {
 
 	private void handlerFailed(@Nonnull final EffectHandlerBase handler, @Nonnull final Throwable t) {
 		// Logged once a connection; it is still ticked, as what failed may pass (a block that is gone again)
-		if (this.reportedFailures.add(handler.getHandlerName()))
+		if (this.reportedFailures.add(handler.getHandlerName())) {
 			ModBase.log().error(String.format("Handler [%s] failed; it is logged once until the next connection",
 					handler.getHandlerName()), t);
+			FailSafes.logged(String.format("Handler [%s] failed; it still runs", handler.getHandlerName()));
+		}
 	}
 
 	@SubscribeEvent

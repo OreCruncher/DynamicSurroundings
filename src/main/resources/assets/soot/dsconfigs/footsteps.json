@@ -1,0 +1,7 @@
+// Converted from data/soot.json by scripts/convert-configs.py
+{
+	"footsteps": {
+		"soot:alchemy_globe": "glass",
+		"soot:ember_burst": "hardmetal"
+	}
+}

@@ -28,6 +28,7 @@ import javax.annotation.Nonnull;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -88,6 +89,20 @@ public abstract class EntityEffect {
 	 */
 	public boolean receiveLastCall() {
 		return false;
+	}
+
+	/**
+	 * Whether the EntityEffect is to be called each tick while a living entity dies (its health gone, its body tipping
+	 * over for a second before it vanishes), through {@link #updateDying}: from the 26.x line's {@code tickDying}.
+	 */
+	public boolean receiveDyingTicks() {
+		return false;
+	}
+
+	/**
+	 * Called each tick while the entity dies, if {@link #receiveDyingTicks()}, after the last call
+	 */
+	public void updateDying(@Nonnull final EntityLivingBase subject) {
 	}
 
 	/**

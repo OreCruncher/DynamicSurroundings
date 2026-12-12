@@ -28,8 +28,10 @@ import java.util.Random;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.fx.particle.system.ParticleJet;
 import org.orecruncher.dsurround.client.fx.particle.system.ParticleWaterSplash;
+import org.orecruncher.dsurround.client.fx.particle.system.ParticleWaterStep;
 import org.orecruncher.lib.chunk.IBlockAccessEx;
 
 import net.minecraft.block.BlockLiquid;
@@ -60,10 +62,18 @@ public class WaterSplashJetEffect extends JetEffect {
 		return WaterfallColumn.isLandingSite(provider, pos);
 	}
 
+	/**
+	 * Where water drops a single block, with Water Froth on: a step's froth, as the 26.x line has
+	 */
+	static boolean isFrothingStep(final IBlockAccessEx provider, final BlockPos pos) {
+		return ModOptions.waterfallOptions.enableFroth && WaterfallColumn.isStep(provider, pos);
+	}
+
 	@Override
 	public boolean canTrigger(@Nonnull final IBlockAccessEx provider, @Nonnull final IBlockState state,
 			@Nonnull final BlockPos pos, @Nonnull final Random random) {
-		return WaterfallColumn.isLandingSite(provider, pos) && super.canTrigger(provider, state, pos, random);
+		return (WaterfallColumn.isLandingSite(provider, pos) || isFrothingStep(provider, pos))
+				&& super.canTrigger(provider, state, pos, random);
 	}
 
 	@Override
@@ -76,6 +86,8 @@ public class WaterSplashJetEffect extends JetEffect {
 			final ParticleJet effect = new ParticleWaterSplash(strength, provider.getWorld(), pos, pos.getX() + 0.5D, y,
 					pos.getZ() + 0.5D);
 			addEffect(pos, effect);
+		} else if (isFrothingStep(provider, pos)) {
+			addEffect(pos, new ParticleWaterStep(provider.getWorld(), pos));
 		}
 	}
 }

@@ -46,6 +46,7 @@ import net.minecraft.entity.monster.EntityVex;
 import net.minecraft.entity.monster.EntityVindicator;
 import net.minecraft.entity.monster.EntityZombie;
 import net.minecraft.entity.passive.EntityVillager;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.EntitySelectors;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -88,7 +89,7 @@ public class VillagerChatEffect extends EntityEffect {
 
 	@Override
 	public void update(@Nonnull final Entity subject) {
-		if (!ModOptions.speechbubbles.enableEntityChat)
+		if (!ModOptions.speechBubbles.enableEntityChat)
 			return;
 
 		// Children don't speak - makes them suspicious...
@@ -119,19 +120,14 @@ public class VillagerChatEffect extends EntityEffect {
 				return data.isFleeing();
 		}
 
-		for (final Entity e : entity.getEntityWorld().loadedEntityList) {
-			if (e.getDistanceSq(entity) <= 64.0) {
+		// Those within 8 blocks, from the chunks around: it walked every loaded entity, for each villager, every tick
+		final AxisAlignedBB around = entity.getEntityBoundingBox().grow(8.0D);
+		return !entity.getEntityWorld().getEntitiesInAABBexcluding(entity, around, e -> e != null
+				&& e.getDistanceSq(entity) <= 64.0
 				// From EntityVillager's AvoidEntity AI
-				if (e instanceof EntityZombie || e instanceof EntityEvoker || e instanceof EntityVex
-						|| e instanceof EntityVindicator) {
-					if (this.pred.test(e)) {
-						return true;
-					}
-				}
-			}
-		}
-
-		return false;
+				&& (e instanceof EntityZombie || e instanceof EntityEvoker || e instanceof EntityVex
+						|| e instanceof EntityVindicator)
+				&& this.pred.test(e)).isEmpty();
 	}
 
 	public static final IEntityEffectFactoryFilter DEFAULT_FILTER = (@Nonnull final Entity e,

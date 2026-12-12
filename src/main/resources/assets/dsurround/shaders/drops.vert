@@ -1,5 +1,7 @@
 #version 120
 // This file is part of Dynamic Surroundings, licensed under the MIT License (MIT). Copyright (c) OreCruncher
+// 26.x source: common/src/main/resources/assets/dsurround/shaders/core/precipitation_gpu.vsh @ aa0cd52f73
+// 26.x not taken: d4e4bbe6c4 the dust is still StormRenderer's sheets in this line
 //
 // Particle rain and snow made on the GPU (GpuDrops): the drops are uploaded once a tick, four vertices each carrying
 // the drop's record and which corner it is, and this makes each frame's quad from them, for the frame's camera and
@@ -25,7 +27,9 @@ uniform vec4 Offset;
 // The camera's left and up, as particles are turned
 uniform vec3 Left;
 uniform vec3 Up;
-// x: the field's radius
+// Where the camera's eye is, relative to the viewer's feet that positions are relative to
+uniform vec3 Eye;
+// x: the field's radius; y, z: how big rain and snow are drawn (DropScales)
 uniform vec4 Field;
 uniform vec3 RainColor;
 
@@ -91,7 +95,7 @@ void main() {
             float turnCos = cos(turn), turnSin = sin(turn);
             float c = Direction.x * turnCos - Direction.y * turnSin;
             float s = Direction.y * turnCos + Direction.x * turnSin;
-            float halfSize = (SNOW_MIN_HALF_SIZE + SNOW_HALF_SIZE_RANGE * size) * Life.w;
+            float halfSize = (SNOW_MIN_HALF_SIZE + SNOW_HALF_SIZE_RANGE * size) * Field.z * Life.w;
             vec3 a = (Left * c + Up * s) * halfSize;
             vec3 b = (Up * c - Left * s) * halfSize;
             if (corner == 0)
@@ -104,11 +108,12 @@ void main() {
                 position = p + a - b;
             alpha = SNOW_ALPHA * f;
         } else {
-            float len = RAIN_MIN_LENGTH + RAIN_LENGTH_RANGE * size;
-            float halfWidth = RAIN_MIN_HALF_WIDTH + RAIN_HALF_WIDTH_RANGE * size;
+            // DropRenderer.rainLength and rainHalfWidth
+            float len = (RAIN_MIN_LENGTH + RAIN_LENGTH_RANGE * size) * Field.y;
+            float halfWidth = (RAIN_MIN_HALF_WIDTH + RAIN_HALF_WIDTH_RANGE * size) * sqrt(max(Field.y, 1.0));
             vec3 v = Direction;
-            // Across the streak: square to both its length and the line to the camera
-            vec3 across = cross(v, p);
+            // Across the streak: square to both its length and the line to the camera's eye
+            vec3 across = cross(v, p - Eye);
             float l = dot(across, across);
             across = l > 1.0e-6 ? across * (halfWidth * inversesqrt(l)) : Left * halfWidth;
             vec3 tail = p - v * len;

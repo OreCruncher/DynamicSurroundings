@@ -24,9 +24,6 @@
 
 package org.orecruncher.dsurround.client.effects;
 
-import java.util.List;
-import java.util.Optional;
-
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.registry.RegistryManager;
@@ -81,14 +78,17 @@ public class EntityEffectLibrary {
 	 * @return An EntityEffectHandler for the Entity
 	 */
 	@Nonnull
-	public Optional<EntityEffectHandler> create(@Nonnull final Entity entity) {
+	public EntityEffectHandler create(@Nonnull final Entity entity) {
 		final ObjectArray<EntityEffect> effectToApply = new ObjectArray<>();
 
 		final EntityEffectInfo eei = RegistryManager.EFFECTS.getEffects(entity);
 		for (int i = 0; i < this.filters.size(); i++)
-			if (this.filters.get(i).applies(entity, eei)) {
-				final List<EntityEffect> r = this.factories.get(i).create(entity);
-				effectToApply.addAll(r);
+			try {
+				if (this.filters.get(i).applies(entity, eei))
+					effectToApply.addAll(this.factories.get(i).create(entity));
+			} catch (final Throwable t) {
+				// Made inside the entity's update: a factory that can't make its effects for this entity is passed over
+				EntityEffectFailures.report(this.factories.get(i).getClass().getSimpleName(), entity, t);
 			}
 
 		final EntityEffectHandler result;
@@ -99,7 +99,7 @@ public class EntityEffectLibrary {
 			result = new EntityEffectHandler.Dummy(entity);
 		}
 
-		return Optional.of(result);
+		return result;
 	}
 
 }

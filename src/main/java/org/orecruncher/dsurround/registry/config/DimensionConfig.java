@@ -46,8 +46,20 @@ public class DimensionConfig {
 	public Boolean hasWeather = null;
 	@SerializedName("fog")
 	public Boolean hasFog = null;
+	@SerializedName("groundFog")
+	public Boolean hasGroundFog = null;
 	@SerializedName("alwaysOutside")
 	public Boolean alwaysOutside = null;
+	// Whether world actors (dust devils and the like) appear in it; a dimension with sky light if not given
+	@SerializedName("worldActors")
+	public Boolean worldActors = null;
+	// Whether the mod's dynamic clouds are drawn in it, in place of vanilla's; a surface world (where vanilla draws
+	// clouds) if not given
+	@SerializedName("dynamicClouds")
+	public Boolean dynamicClouds = null;
+	// How strong the heat haze is in it, 0 to 1; none if not given
+	@SerializedName("heatHaze")
+	public Float heatHaze = null;
 
 	@Override
 	@Nonnull
@@ -71,8 +83,16 @@ public class DimensionConfig {
 			builder.append("hasWeather: ").append(this.hasWeather.booleanValue()).append(" ");
 		if (this.hasFog != null)
 			builder.append("hasFog: ").append(this.hasFog.booleanValue()).append(" ");
+		if (this.hasGroundFog != null)
+			builder.append("hasGroundFog: ").append(this.hasGroundFog.booleanValue()).append(" ");
 		if (this.alwaysOutside != null)
 			builder.append("alwaysOutside: ").append(this.alwaysOutside.booleanValue()).append(" ");
+		if (this.worldActors != null)
+			builder.append("worldActors: ").append(this.worldActors.booleanValue()).append(" ");
+		if (this.dynamicClouds != null)
+			builder.append("dynamicClouds: ").append(this.dynamicClouds.booleanValue()).append(" ");
+		if (this.heatHaze != null)
+			builder.append("heatHaze: ").append(this.heatHaze.floatValue()).append(" ");
 		return builder.toString();
 	}
 

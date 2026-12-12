@@ -24,6 +24,8 @@
 
 package org.orecruncher.dsurround.lib.compat;
 
+import java.util.Locale;
+
 import javax.annotation.Nonnull;
 
 import net.minecraftforge.fml.common.Loader;
@@ -46,17 +48,21 @@ public enum ModEnvironment {
 	GalacticraftCore("galacticraftcore"),
 	GalacticraftPlanets("galacticraftplanets"),
 	CoFHCore("cofhcore"),
-	Albedo("albedo"),
 	AmbientSounds("ambientsounds"),
 	SoundPhysics("soundphysics"),
 	BiomesOPlenty("biomesoplenty"),
 	CubicChunks("cubicchunks"),
 	Animania("animania"),
 	CosmeticArmorReworked("cosmeticarmorreworked"),
-	ForgeMultipartCBE("forgemultipartcbe"),
 	ConnectedTextures("ctm"),
 	LittleTiles("littletiles"),
-	ConstructArmory("conarm");
+	ConstructArmory("conarm"),
+	// AtomicStryker's Dynamic Lights: its module that lights burning entities
+	DynamicLightsOnFire("dynamiclights_onfire"),
+	// Wakes Reforged: wakes behind boats and swimmers
+	Wakes("wakes"),
+	// Living Horizons: light, air and small details, among them auroras, foam rolling in on the shores, mist where waterfalls land, and ripples from raindrops, players, mobs and boats
+	LivingHorizons("livinghorizons");
 	//@formatter:on
 
 	protected final String modId;
@@ -70,9 +76,17 @@ public enum ModEnvironment {
 		return this.isLoaded;
 	}
 
+	/**
+	 * The mod's id, as Forge knows it
+	 */
+	@Nonnull
+	public String getModId() {
+		return this.modId.toLowerCase(Locale.ROOT);
+	}
+
 	public static void initialize() {
 		for (final ModEnvironment me : ModEnvironment.values())
-			me.isLoaded = Loader.isModLoaded(me.modId.toLowerCase());
+			me.isLoaded = Loader.isModLoaded(me.modId.toLowerCase(Locale.ROOT));
 	}
 
 }

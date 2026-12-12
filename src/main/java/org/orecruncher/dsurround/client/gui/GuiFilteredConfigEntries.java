@@ -152,9 +152,6 @@ public class GuiFilteredConfigEntries extends GuiConfigEntries {
 	/**
 	 * Gets the IGuiListEntry object for the given index
 	 */
-	/**
-	 * Gets the IGuiListEntry object for the given index
-	 */
 	@Override
 	public IConfigEntry getListEntry(int index) {
 		return this.filteredList.get(index);

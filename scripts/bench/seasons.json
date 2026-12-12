@@ -1,0 +1,72 @@
+// Simulated seasons as they stand: leaf and grass colors, thinned crowns and falling leaves, off and on, in a forest at
+// mid summer (colors only), late autumn (colors, thinning under way, the most leaves falling) and early winter (bare:
+// thinned copies and leaf blocks left out), and a roofed forest's thicker crowns in early winter; then a late autumn
+// gale, with falling leaves off and on (the wind is the same in both). What a change of season costs as the chunks
+// rebuild is seasons-mesh.json. From the 26.x line's (26.3 5.4.0), in 1.12.2's gamerules and biomes (its dark forest is
+// the roofed forest); no seasons mod in the bench, so simulated seasons run. Fancy graphics, the bench's default:
+// thinning needs them. A world of its own (see README.md for the format).
+{
+  "world": "bench-seasons",
+  "seed": 20261209,
+  "setup": [
+    "gamemode creative",
+    "gamerule doDaylightCycle false",
+    "gamerule doWeatherCycle false",
+    "gamerule doMobSpawning false",
+    "weather clear 999999"
+  ],
+  // What the GPU draws scales with the pixels: the same size for every run to compare
+  "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},
+  "warmup": 12,
+  "record": 30,
+  "repeats": 2,
+  "scenes": {
+    "forest-summer": {
+      "biome": "minecraft:forest",
+      "pitch": 5,
+      "commands": ["time set 6000", "dsseason mid_summer"],
+      "profile": "general"
+    },
+    "forest-autumn": {
+      "biome": "minecraft:forest",
+      "pitch": 5,
+      "commands": ["time set 6000", "dsseason late_autumn"],
+      "profile": "general"
+    },
+    "forest-winter": {
+      "biome": "minecraft:forest",
+      "pitch": 5,
+      "commands": ["time set 6000", "dsseason early_winter"],
+      "profile": "general"
+    },
+    "dark-forest-winter": {
+      "biome": "minecraft:roofed_forest",
+      "pitch": 5,
+      "commands": ["time set 6000", "dsseason early_winter"],
+      "profile": "general"
+    },
+    "forest-gale": {
+      "biome": "minecraft:forest",
+      "pitch": 10,
+      "commands": ["time set 6000", "dsseason late_autumn", "dsweather wind speed 100"],
+      "profile": "general"
+    }
+  },
+  "settingSets": {
+    "off": {"seasonOptions.simulated.enableSimulatedSeasons": false},
+    "on": {"seasonOptions.simulated.enableSimulatedSeasons": true}
+  },
+  "runs": [
+    {"label": "summer-off", "scene": "forest-summer", "use": "off"},
+    {"label": "summer-on", "scene": "forest-summer", "use": "on"},
+    {"label": "autumn-off", "scene": "forest-autumn", "use": "off"},
+    {"label": "autumn-on", "scene": "forest-autumn", "use": "on"},
+    {"label": "winter-off", "scene": "forest-winter", "use": "off"},
+    {"label": "winter-on", "scene": "forest-winter", "use": "on"},
+    {"label": "winter-unthinned", "scene": "forest-winter", "use": "on", "settings": {"seasonOptions.seasonalLeafThinning": false}},
+    {"label": "dark-winter-off", "scene": "dark-forest-winter", "use": "off"},
+    {"label": "dark-winter-on", "scene": "dark-forest-winter", "use": "on"},
+    {"label": "gale-no-falling", "scene": "forest-gale", "use": "on", "settings": {"seasonOptions.seasonalFallingLeaves": false}},
+    {"label": "gale-on", "scene": "forest-gale", "use": "on"}
+  ]
+}

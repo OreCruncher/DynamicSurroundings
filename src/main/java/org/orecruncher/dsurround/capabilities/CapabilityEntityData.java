@@ -34,7 +34,7 @@ import org.orecruncher.dsurround.capabilities.entitydata.IEntityData;
 import org.orecruncher.dsurround.capabilities.entitydata.IEntityDataSettable;
 import org.orecruncher.dsurround.network.Network;
 import org.orecruncher.dsurround.network.PacketEntityData;
-import org.orecruncher.lib.capability.CapabilityProviderSerializable;
+import org.orecruncher.lib.capability.CapabilityProviderSimple;
 import org.orecruncher.lib.capability.CapabilityUtils;
 import org.orecruncher.lib.capability.SimpleStorage;
 
@@ -68,9 +68,13 @@ public final class CapabilityEntityData {
 		return CapabilityUtils.getCapability(entity, CapabilityEntityData.ENTITY_DATA, null);
 	}
 
+	/**
+	 * Not saved: whether a mob is attacking or fleeing is worked out again from its AI every few ticks, so writing it
+	 * into every living entity's NBT (each chunk save) bought nothing. Tags saved before are ignored.
+	 */
 	@Nonnull
 	public static ICapabilityProvider createProvider(final IEntityData data) {
-		return new CapabilityProviderSerializable<>(ENTITY_DATA, null, data);
+		return new CapabilityProviderSimple<>(ENTITY_DATA, null, data);
 	}
 
 	@EventBusSubscriber(modid = ModInfo.MOD_ID)

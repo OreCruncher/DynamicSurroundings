@@ -21,6 +21,13 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/tags/BlockEffectTags.java @ 592a40e649
+// 26.x not taken: 6574562852 tracked footprints aren't in this line
+// 26.x not taken: 1380ff216b skull flames aren't in this line
+// 26.x not taken: 2fec8c8404 frogs are newer Minecraft's
+// 26.x not taken: d31da6d1ec frogs are newer Minecraft's
+// 26.x not taken: 6a57d07729 windows are found by class here (client/weather/Windows)
+
 package org.orecruncher.dsurround.registry.tags;
 
 import java.util.ArrayList;
@@ -50,6 +57,25 @@ public final class BlockTags {
 	public static final String RAIN_ON_LEAVES = effects("rain_on_leaves");
 	public static final String RAIN_ON_WOOD = effects("rain_on_wood");
 	public static final String RAIN_ABSORBING = effects("rain_absorbing");
+
+	// A canopy the ground fog lies under, not on (leaves, huge mushrooms' caps)
+	public static final String FOG_CANOPY = effects("fog_canopy");
+
+	// The world actors': where dust devils and snowspouts start, what they and waterspouts catch up, and where wisps
+	// start (the 26.x line's BlockEffectTags)
+	public static final String DUST_SOURCES = effects("dust_sources");
+	public static final String DUST_DEVIL_DEBRIS = effects("dust_devil_debris");
+	public static final String SNOWSPOUT_SOURCES = effects("snowspout_sources");
+	public static final String WATERSPOUT_DEBRIS = effects("waterspout_debris");
+	public static final String WISP_GROUNDS = effects("wisp_grounds");
+
+	// What overhead doesn't make a roof (see Shelter.isRoof): not at all, or only not for being inside (glass: a roof
+	// for the weather, but the biome is still heard; the 26.x line's)
+	public static final String NOT_ROOFS = effects("not_roofs");
+	public static final String OPEN_ROOFS = effects("open_roofs");
+
+	// Leaves that stay green all year: they never turn in autumn or thin in winter (the 26.x line's)
+	public static final String EVERGREEN_LEAVES = effects("evergreen_leaves");
 
 	/**
 	 * Every tag the mod uses, whose files are read

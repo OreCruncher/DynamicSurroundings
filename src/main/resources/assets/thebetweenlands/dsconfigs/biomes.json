@@ -1,0 +1,10 @@
+// Converted from data/thebetweenlands.json by scripts/convert-configs.py
+[
+	{
+		"biomeSelector": "biome.modid == 'thebetweenlands'",
+		"_comment": "The Betweenlands Biome Reset",
+		"dust": false,
+		"fog": false,
+		"clearSounds": true
+	}
+]

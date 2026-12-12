@@ -21,6 +21,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/lib/platform/FeatureConflictTests.java @ 4924dfd187
+
 package org.orecruncher.dsurround.lib.compat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -31,6 +33,7 @@ import java.util.Collections;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.orecruncher.dsurround.ModOptions;
 
 public class FeatureConflictTests {
 
@@ -38,6 +41,53 @@ public class FeatureConflictTests {
 	public void noModsInstalled() {
 		for (final ModEnvironment mod : ModEnvironment.values())
 			mod.isLoaded = false;
+		ModOptions.compatibility.useOursAnyway = new String[0];
+	}
+
+	@Test
+	public void aListedFeatureUsesItsOwnSettingWithItsModInstalled() {
+		ModEnvironment.LivingHorizons.isLoaded = true;
+		ModOptions.compatibility.useOursAnyway = new String[] { " Beach_Waves " };
+		assertFalse(FeatureConflict.BEACH_WAVES.isBlocked());
+		assertTrue(FeatureConflict.BEACH_WAVES.isOverridden());
+		assertTrue(FeatureConflict.RAIN_RIPPLES.isBlocked());
+		assertEquals("Beach waves uses its own setting: LivingHorizons installed",
+				FeatureConflict.describe(FeatureConflict.BEACH_WAVES).orElse(null));
+		assertEquals("Rain ripples is off: LivingHorizons installed",
+				FeatureConflict.describe(FeatureConflict.RAIN_RIPPLES).orElse(null));
+		assertFalse(FeatureConflict.describe(FeatureConflict.WAKE_RINGS).isPresent());
+	}
+
+	@Test
+	public void whatBothAtOnceWouldBreakIgnoresTheList() {
+		ModEnvironment.Weather2.isLoaded = true;
+		ModEnvironment.ActualMusic.isLoaded = true;
+		ModEnvironment.SereneSeasons.isLoaded = true;
+		ModOptions.compatibility.useOursAnyway = new String[] { "weather_renderer", "server_rain", "music_manager",
+				"simulated_seasons", "dynamic_clouds" };
+		assertTrue(FeatureConflict.WEATHER_RENDERER.isBlocked());
+		assertTrue(FeatureConflict.SERVER_RAIN.isBlocked());
+		assertTrue(FeatureConflict.MUSIC_MANAGER.isBlocked());
+		assertTrue(FeatureConflict.SIMULATED_SEASONS.isBlocked());
+		assertFalse(FeatureConflict.DYNAMIC_CLOUDS.isBlocked());
+	}
+
+	@Test
+	public void theIdIsTheEndOfTheTextKeyAndFindsTheConflict() {
+		for (final FeatureConflict conflict : FeatureConflict.values()) {
+			assertEquals("dsurround.conflict." + conflict.id(), conflict.translationKey());
+			assertEquals(conflict, FeatureConflict.byId(conflict.id()));
+		}
+		assertEquals(null, FeatureConflict.byId("nothing"));
+	}
+
+	@Test
+	public void theOptionsCommentNamesWhatAlwaysTurnsOff() throws Exception {
+		final String comment = ModOptions.compatibility.class.getField("useOursAnyway")
+				.getAnnotation(org.orecruncher.lib.ConfigProcessor.Comment.class).value();
+		for (final FeatureConflict conflict : FeatureConflict.values())
+			if (conflict.overriding() == FeatureConflict.Overriding.NEVER)
+				assertTrue(comment.contains(conflict.id()), conflict.name());
 	}
 
 	@Test
@@ -74,5 +124,42 @@ public class FeatureConflictTests {
 		ModEnvironment.Weather2.isLoaded = true;
 		assertTrue(FeatureConflict.WEATHER_RENDERER.isBlocked());
 		assertTrue(FeatureConflict.SERVER_RAIN.isBlocked());
+	}
+
+	@Test
+	public void everyOptionAConflictMarksIsABooleanWithALanguageKey() throws Exception {
+		for (final FeatureConflict conflict : FeatureConflict.values())
+			for (final String path : conflict.settings()) {
+				final String key = FeatureConflict.languageKeyOf(path);
+				assertTrue(key.startsWith("dsurround.cfg."), conflict + ": " + path);
+				Class<?> type = ModOptions.class;
+				final String[] parts = path.split("\\.");
+				for (int i = 0; i < parts.length - 1; i++)
+					for (final Class<?> nested : type.getDeclaredClasses())
+						if (nested.getSimpleName().equals(parts[i]))
+							type = nested;
+				assertEquals(boolean.class, type.getField(parts[parts.length - 1]).getType(), conflict + ": " + path);
+			}
+	}
+
+	@Test
+	public void aMarkedOptionIsFoundByItsLanguageKeyOnlyWhileItsModIsInstalled() {
+		final String key = FeatureConflict.languageKeyOf("blockEffects.enableBeachWaves");
+		assertTrue(FeatureConflict.forSetting(key).isEmpty());
+		ModEnvironment.LivingHorizons.isLoaded = true;
+		assertEquals(Collections.singletonList(FeatureConflict.BEACH_WAVES), FeatureConflict.forSetting(key));
+	}
+
+	@Test
+	public void theConfigScreensConflictTextIsInEnUs() throws Exception {
+		final java.util.Set<String> keys = new java.util.HashSet<>();
+		for (final String line : java.nio.file.Files.readAllLines(
+				java.nio.file.Paths.get("src/main/resources/assets/dsurround/lang/en_us.lang"),
+				java.nio.charset.StandardCharsets.UTF_8))
+			if (line.contains("="))
+				keys.add(line.substring(0, line.indexOf('=')));
+		for (final String key : java.util.Arrays.asList("dsurround.cfg.conflict.marker", "dsurround.cfg.tooltip.conflict",
+				"dsurround.cfg.tooltip.conflict.never", "dsurround.cfg.tooltip.conflict.overridden"))
+			assertTrue(keys.contains(key), key);
 	}
 }

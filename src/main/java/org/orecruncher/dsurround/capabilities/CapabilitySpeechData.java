@@ -79,12 +79,6 @@ public final class CapabilitySpeechData {
 		return entity instanceof EntityPlayer || entity instanceof EntityLiving;
 	}
 
-	@SideOnly(Side.CLIENT)
-	public static boolean isCandidate(@Nullable final Class<? extends Entity> clazz) {
-		return clazz != null
-				&& (EntityPlayer.class.isAssignableFrom(clazz) || EntityLiving.class.isAssignableFrom(clazz));
-	}
-
 	@EventBusSubscriber(modid = ModInfo.MOD_ID, value = Side.CLIENT)
 	public static class EventHandler {
 

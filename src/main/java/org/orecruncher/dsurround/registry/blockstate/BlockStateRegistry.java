@@ -24,10 +24,9 @@
 
 package org.orecruncher.dsurround.registry.blockstate;
 
-import java.util.Collection;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -47,11 +46,12 @@ import org.orecruncher.dsurround.registry.config.SoundConfig;
 import org.orecruncher.dsurround.registry.sound.SoundRegistry;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
+import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
-import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -59,7 +59,8 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public final class BlockStateRegistry extends Registry {
 
 	private Map<BlockStateMatcher, BlockStateProfile> registry;
-	private int blockStates;
+	// Each block's rules, for finding the most specific one that applies to a state
+	private final Map<Block, List<BlockStateMatcher>> byBlock = new Reference2ObjectOpenHashMap<>();
 
 	public BlockStateRegistry() {
 		super("BlockState Registry");
@@ -68,9 +69,10 @@ public final class BlockStateRegistry extends Registry {
 	@Override
 	protected void preInit() {
 		this.registry = new Object2ObjectOpenHashMap<>();
+		this.byBlock.clear();
 
 		// Wipe out any cached data
-		getBlockStates().forEach(state -> BlockStateUtil.setStateData(state, null));
+		BlockStateUtil.clear();
 		BlockStateUtil.setStateData(Blocks.AIR.getDefaultState(), BlockStateData.DEFAULT);
 	}
 
@@ -82,23 +84,18 @@ public final class BlockStateRegistry extends Registry {
 	}
 
 	@Override
-	protected void postInit() {
-		this.blockStates = (int) getBlockStates().map(this::get).count();
-	}
-
-	@Override
 	protected void complete() {
-		ModBase.log().info("[%s] %d block states processed, %d registry entries", getName(), this.blockStates,
-				this.registry.size());
-		this.registry = null;
+		// A block state's data is worked out from the rules as it is first met (resolve), on the client thread: every
+		// state in the game was worked out here just for this line, a large part of the load in a big pack
+		ModBase.log().info("[%s] %d registry entries", getName(), this.registry.size());
 	}
 
-	private Stream<IBlockState> getBlockStates() {
-		//@formatter:off
-		return StreamSupport.stream(ForgeRegistries.BLOCKS.spliterator(), false)
-			.map(block -> block.getBlockState().getValidStates())
-			.flatMap(Collection::stream);
-		//@formatter:on
+	/**
+	 * A block state's data, worked out from the rules as the state is first met, and kept until the next load
+	 */
+	@Nonnull
+	public BlockStateData resolve(@Nonnull final IBlockState state) {
+		return get(state);
 	}
 
 	@Nonnull
@@ -108,15 +105,31 @@ public final class BlockStateRegistry extends Registry {
 			if (this.registry == null) {
 				ModBase.log().warn("Unknown blockstate encountered '%s'", state.toString());
 			} else {
-				profile = this.registry.get(BlockStateMatcher.create(state));
-				if (profile == null)
-					profile = this.registry.get(BlockStateMatcher.asGeneric(state));
+				final BlockStateMatcher rule = mostSpecific(BlockStateMatcher.create(state));
+				if (rule != null)
+					profile = this.registry.get(rule);
 			}
 			if (profile == null)
 				profile = BlockStateData.DEFAULT;
 			BlockStateUtil.setStateData(state, profile);
 		}
 		return profile;
+	}
+
+	/**
+	 * The rule that applies to a state: of the rules for its block that the state takes in, the one naming the most
+	 * properties (the block's generic rule last); between two as specific, the first registered
+	 */
+	@Nullable
+	private BlockStateMatcher mostSpecific(@Nonnull final BlockStateMatcher state) {
+		final List<BlockStateMatcher> rules = this.byBlock.get(state.getBlock());
+		if (rules == null)
+			return null;
+		BlockStateMatcher best = null;
+		for (final BlockStateMatcher rule : rules)
+			if (state.covers(rule) && (best == null || rule.specificity() > best.specificity()))
+				best = rule;
+		return best;
 	}
 
 	@Nullable
@@ -128,6 +141,7 @@ public final class BlockStateRegistry extends Registry {
 		if (profile == null) {
 			profile = new BlockStateProfile();
 			this.registry.put(info, profile);
+			this.byBlock.computeIfAbsent(info.getBlock(), b -> new ArrayList<>(2)).add(info);
 		}
 
 		return profile;

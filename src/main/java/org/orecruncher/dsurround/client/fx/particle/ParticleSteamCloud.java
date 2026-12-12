@@ -22,26 +22,31 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/SteamPuff.java @ 592a40e649
+// 26.x not taken: 8833bc01eb newer Minecraft's geyser puffs: 1.12.2 has none
+// 26.x not taken: 1b26136831 the steam style option: 1.12.2's steam is vanilla's smoke texture, its one style
+
 package org.orecruncher.dsurround.client.fx.particle;
 
 import java.util.Random;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModOptions;
-import org.orecruncher.dsurround.client.weather.wind.SceneWind;
-import org.orecruncher.dsurround.client.weather.wind.Shelter;
+import org.orecruncher.dsurround.effects.QuadWriter;
+import org.orecruncher.dsurround.effects.ViewSides;
+import org.orecruncher.dsurround.lib.mc.Mth;
+import org.orecruncher.dsurround.runtime.weather.SceneWind;
+import org.orecruncher.dsurround.runtime.weather.Shelter;
 import org.orecruncher.lib.random.XorShiftRandom;
 
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
-import net.minecraft.client.renderer.BufferBuilder;
-import net.minecraft.entity.Entity;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -96,7 +101,7 @@ public class ParticleSteamCloud extends Particle {
 	/**
 	 * A puff of steam.
 	 *
-	 * @param small from a small source (lava dripping onto something hot): a smaller, slower puff than a jet's
+	 * @param small from a small source (lava dripping onto something hot, a cauldron): a smaller, slower puff than a jet's from open water
 	 */
 	public ParticleSteamCloud(final World world, final double x, final double y, final double z, final boolean small) {
 		// The constructor without velocity: the one with it adds a random velocity of its own
@@ -132,7 +137,7 @@ public class ParticleSteamCloud extends Particle {
 	// Pushed by the wind itself, knowing its drag, rather than marked for the drift given particles whose drag is
 	// unknown (IWindBlown): nothing with the option off, or off the client thread (Shelter's scratch state is its)
 	private static float windExposure(@Nonnull final World world, final double x, final double y, final double z) {
-		if (!ModOptions.effects.windBlowsParticles || !Minecraft.getMinecraft().isCallingFromMinecraftThread())
+		if (!ModOptions.particleTweaks.windBlowsParticles || !Minecraft.getMinecraft().isCallingFromMinecraftThread())
 			return 0F;
 		return Shelter.exposure(world, new BlockPos(x, y, z));
 	}
@@ -148,8 +153,8 @@ public class ParticleSteamCloud extends Particle {
 			return;
 		}
 
-		this.motionX += MathHelper.sin(this.particleAge * this.wobbleRateX + this.wobblePhaseX) * WOBBLE;
-		this.motionZ += MathHelper.sin(this.particleAge * this.wobbleRateZ + this.wobblePhaseZ) * WOBBLE;
+		this.motionX += Mth.sin(this.particleAge * this.wobbleRateX + this.wobblePhaseX) * WOBBLE;
+		this.motionZ += Mth.sin(this.particleAge * this.wobbleRateZ + this.wobblePhaseZ) * WOBBLE;
 		// Drifts downwind, as far as it is out in the open
 		if (this.windExposure > 0F) {
 			this.motionX += SceneWind.push(SceneWind.x(this.posX, this.posZ), this.windExposure, DRAG);
@@ -163,15 +168,49 @@ public class ParticleSteamCloud extends Particle {
 		this.motionZ *= DRAG;
 	}
 
-	@Override
-	public void renderParticle(@Nonnull final BufferBuilder buffer, @Nonnull final Entity entity,
-			final float partialTicks, final float rotationX, final float rotationZ, final float rotationYZ,
-			final float rotationXY, final float rotationXZ) {
+	/**
+	 * Whether any of it can be in view this frame: drawn in a pass of its own (SteamClouds), which the game doesn't cull
+	 *
+	 * @param sides the edges of the view; null to draw everything
+	 */
+	public boolean inView(@Nullable final ViewSides sides, final float partialTicks) {
+		if (sides == null)
+			return true;
+		final float life = Mth.clamp((this.particleAge + partialTicks) / this.particleMaxAge, 0F, 1F);
+		final float size = 0.1F * this.startScale * (1F + GROWTH * life);
+		return sides.contain((float) (this.prevPosX + (this.posX - this.prevPosX) * partialTicks - interpPosX),
+				(float) (this.prevPosY + (this.posY - this.prevPosY) * partialTicks - interpPosY),
+				(float) (this.prevPosZ + (this.posZ - this.prevPosZ) * partialTicks - interpPosZ), size * Mth.SQRT_OF_TWO);
+	}
+
+	/**
+	 * Writes its quad, as vanilla's {@code Particle.renderParticle} works it out (its sprite of the particle sheet,
+	 * facing the camera, relative to {@code Particle.interpPos}; the turn's arguments in vanilla's order), the corners
+	 * whole: SteamClouds draws it in a pass of its own
+	 */
+	public void render(@Nonnull final QuadWriter quads, final float partialTicks, final float rotationX,
+			final float rotationZ, final float rotationYZ, final float rotationXY, final float rotationXZ) {
 		// Set each frame, so it grows and fades smoothly rather than stepping once a tick
-		final float life = MathHelper.clamp((this.particleAge + partialTicks) / this.particleMaxAge, 0F, 1F);
+		final float life = Mth.clamp((this.particleAge + partialTicks) / this.particleMaxAge, 0F, 1F);
 		this.particleScale = this.startScale * (1F + GROWTH * life);
 		this.particleAlpha = this.peakAlpha * fade(life, FADE_IN, FADE_OUT);
-		super.renderParticle(buffer, entity, partialTicks, rotationX, rotationZ, rotationYZ, rotationXY, rotationXZ);
+
+		final float u0 = this.particleTextureIndexX / 16.0F;
+		final float u1 = u0 + 0.0624375F;
+		final float v0 = this.particleTextureIndexY / 16.0F;
+		final float v1 = v0 + 0.0624375F;
+		final float size = 0.1F * this.particleScale;
+		final float x = (float) (this.prevPosX + (this.posX - this.prevPosX) * partialTicks - interpPosX);
+		final float y = (float) (this.prevPosY + (this.posY - this.prevPosY) * partialTicks - interpPosY);
+		final float z = (float) (this.prevPosZ + (this.posZ - this.prevPosZ) * partialTicks - interpPosZ);
+		final int color = QuadWriter.color(this.particleRed, this.particleGreen, this.particleBlue, this.particleAlpha);
+		final int light = QuadWriter.packedLight(this.getBrightnessForRender(partialTicks));
+		final float ax = rotationX * size, az = rotationZ * size, ayz = rotationYZ * size, axy = rotationXY * size,
+				axz = rotationXZ * size;
+		quads.vertex(x - ax - axy, y - az, z - ayz - axz, u1, v1, color, light);
+		quads.vertex(x - ax + axy, y + az, z - ayz + axz, u1, v0, color, light);
+		quads.vertex(x + ax + axy, y + az, z + ayz + axz, u0, v0, color, light);
+		quads.vertex(x + ax - axy, y - az, z + ayz - axz, u0, v1, color, light);
 	}
 
 	/**
@@ -181,6 +220,6 @@ public class ParticleSteamCloud extends Particle {
 	 * @param life how far through its life it is, 0 to 1
 	 */
 	static float fade(final float life, final float fadeIn, final float fadeOut) {
-		return MathHelper.clamp(Math.min(life / fadeIn, (1F - life) / fadeOut), 0F, 1F);
+		return Mth.clamp(Math.min(life / fadeIn, (1F - life) / fadeOut), 0F, 1F);
 	}
 }

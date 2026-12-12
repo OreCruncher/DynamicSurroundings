@@ -21,6 +21,13 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/bench/ScenarioRunner.java @ 592a40e649
+
+// 26.x not taken: 68bfe18310 26.x's command sources; commands run as the player through 1.12.2's own sender here
+// 26.x not taken: b9a6b6aead enhanced sound processing isn't in this line
+// 26.x not taken: 9eb88952bc 1.12.2 has no inactivity frame limit
+// 26.x not taken: 792bfb9642 1.12.2's /gamerule and /time set don't fail when nothing changes
+
 package org.orecruncher.dsurround.bench;
 
 import java.io.IOException;
@@ -45,6 +52,8 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.commands.CommandDSSeason;
+import org.orecruncher.dsurround.commands.CommandDSWeather;
 import org.orecruncher.dsurround.profiling.ProfileScene;
 import org.orecruncher.dsurround.profiling.Profiler;
 
@@ -57,6 +66,7 @@ import com.google.gson.JsonObject;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
+import net.minecraft.client.gui.GuiGameOver;
 import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.tutorial.TutorialSteps;
@@ -103,12 +113,15 @@ public final class ScenarioRunner {
 	private static final int ARRIVE_SECONDS = 60;
 	// How far above or below the scene's place the player may be and have arrived, in blocks
 	private static final double ARRIVE_DRIFT = 6D;
-	private static final int DRAWN_SECONDS = 90;
 	// At least this long after arriving before the terrain is taken as drawn: it starts out with nothing to draw
 	private static final int SETTLE_SECONDS = 3;
 	private static final int TICKS_PER_SECOND = 20;
 	// How long a screen other than the title screen stays up before the world is opened over it
 	private static final int OTHER_SCREEN_SECONDS = 5;
+	// Frames drawn with the HUD hidden before the screenshot is taken
+	private static final int SHOT_FRAMES = 3;
+	// Frames the game has drawn, counted on the render thread (the client thread)
+	private static long frames;
 	// How long the game may take to exit once a run is over, before it is ended
 	private static final int SHUTDOWN_GRACE_SECONDS = 60;
 	// How far around the player a scene's commands may build or summon
@@ -143,6 +156,8 @@ public final class ScenarioRunner {
 	// Every setting any run sets, as they were when the session started
 	@Nullable
 	private Map<String, JsonElement> baseline;
+	// The session's render distance, put back at the end
+	private int sessionRenderDistance;
 	// How fast the player is flown east in this scene
 	private double flySpeed;
 
@@ -186,6 +201,12 @@ public final class ScenarioRunner {
 				if (this.runner != null)
 					this.runner.tick();
 			}
+
+			@SubscribeEvent
+			public void frame(final TickEvent.RenderTickEvent event) {
+				if (event.phase == TickEvent.Phase.END)
+					frames++;
+			}
 		});
 	}
 
@@ -227,6 +248,17 @@ public final class ScenarioRunner {
 		step("open the world", this::openWorld, 0);
 		step("wait for the world", () -> {
 			final Minecraft mc = Minecraft.getMinecraft();
+			// The player left dead by an earlier session (a scenario playing in survival): respawned, as the
+			// world was saved with them dead and opens on the game over screen
+			if (mc.currentScreen instanceof GuiGameOver && mc.player != null) {
+				ModBase.log().info("Bench: the player was dead; respawning");
+				mc.player.respawnPlayer();
+				mc.displayGuiScreen(null);
+				return false;
+			}
+			// A screen left up holds the run here: say which, every 10 seconds, so a timed out run says why
+			if (mc.currentScreen != null && this.stepTicks % (10 * TICKS_PER_SECOND) == 0)
+				ModBase.log().info("Bench: waiting for the world, %s showing", mc.currentScreen.getClass().getName());
 			return mc.player != null && mc.world != null && mc.getIntegratedServer() != null
 					&& mc.currentScreen == null;
 		}, OPEN_SECONDS * TICKS_PER_SECOND);
@@ -313,6 +345,12 @@ public final class ScenarioRunner {
 		} catch (final IOException e) {
 			throw new IllegalStateException("unable to read the world's scenes", e);
 		}
+		try {
+			this.locations.noteModsIfUnknown(overworld.getSeed());
+		} catch (final IOException e) {
+			ModBase.log().warn("Bench: unable to note the mods with the scenes: %s", e);
+		}
+		// The mods that differ from those the remembered scenes were found with: worldgen mods move biomes
 		final JsonArray modChanges = new JsonArray();
 		this.locations.modChanges().forEach(modChanges::add);
 		this.manifest.add("modChangesSinceScenes", modChanges);
@@ -323,6 +361,7 @@ public final class ScenarioRunner {
 		}
 		if (this.scenario.maxFps != null)
 			mc.gameSettings.limitFramerate = this.scenario.maxFps;
+		this.sessionRenderDistance = mc.gameSettings.renderDistanceChunks;
 		if (this.scenario.width != null && this.scenario.height != null)
 			setWindowSize(this.scenario.width, this.scenario.height);
 		if (this.scenario.volume != null)
@@ -333,6 +372,9 @@ public final class ScenarioRunner {
 		mc.gameSettings.tutorialStep = TutorialSteps.NONE;
 		mc.gameSettings.saveOptions();
 
+		// Creative, whatever an earlier session left (a scenario that plays a scene in survival): a survival player
+		// drowns standing in a swamp, and is gone for the rest of the session. A scenario's setup can change it
+		command("gamemode creative @p");
 		for (final String command : this.scenario.setup)
 			command(command);
 
@@ -346,15 +388,25 @@ public final class ScenarioRunner {
 		this.baseline = BenchSettings.current(all.keySet());
 
 		final List<Scenario.Run> order = this.scenario.order();
+		// The first run after the game starts reads high on frame CPU (0.3-0.5 ms, 2026-12-06): asked for (bench-chain.py
+		// does), the first run is played once through, recording and all, and not kept
+		if (Boolean.getBoolean(THROWAWAY_PROPERTY) && !order.isEmpty())
+			queueRun(-1, order.get(0), order.size(), true);
 		for (int i = 0; i < order.size(); i++)
-			queueRun(i, order.get(i), order.size());
+			queueRun(i, order.get(i), order.size(), false);
 		return true;
 	}
 
-	private void queueRun(final int index, @Nonnull final Scenario.Run run, final int total) {
+	/**
+	 * Set (to true) for a throwaway run before the first: {@code -PbenchThrowaway}
+	 */
+	static final String THROWAWAY_PROPERTY = "dsurround.benchThrowaway";
+
+	private void queueRun(final int index, @Nonnull final Scenario.Run run, final int total, final boolean throwaway) {
 		final Scenario.Scene scene = this.scenario.scenes.get(run.scene);
 		final JsonObject result = new JsonObject();
-		final String tag = String.format(Locale.ROOT, "%02d-%s", index + 1, run.label);
+		final String tag = throwaway ? "00-throwaway-" + run.label
+				: String.format(Locale.ROOT, "%02d-%s", index + 1, run.label);
 		result.addProperty("index", index + 1);
 		result.addProperty("label", run.label);
 		result.addProperty("scene", run.scene);
@@ -366,17 +418,29 @@ public final class ScenarioRunner {
 		step(tag + ": settings", () -> {
 			BenchSettings.apply(this.baseline);
 			BenchSettings.apply(run.settings);
+			final int distance = run.renderDistance != null ? run.renderDistance
+					: this.scenario.renderDistance != null ? this.scenario.renderDistance : this.sessionRenderDistance;
+			setRenderDistance(distance);
+			// The last scene's /dsweather holds go with it: a ground fog held at 100% carried into the runs after it
+			// (the fog's field then asked no biomes), as a wind or frost held would
+			CommandDSWeather.releaseHolds();
 			result.addProperty("started", LocalDateTime.now().toString());
-			// In the manifest from the start, so a run that fails says how far it got
-			this.runResults.add(result);
+			// In the manifest from the start, so a run that fails says how far it got; a throwaway run apart from the
+			// runs, which the summaries read
+			if (throwaway)
+				this.manifest.add("throwaway", result);
+			else
+				this.runResults.add(result);
 			return true;
 		}, 0);
 		step(tag + ": find the scene", () -> {
 			if (arrival.found == null)
-				arrival.found = sceneLocation(run.scene, scene, result);
+				arrival.found = sceneLocation(run.scene, scene);
 			if (!arrival.found.isDone())
 				return false;
-			arrival.location = getDone(arrival.found);
+			final Found found = getDone(arrival.found);
+			result.addProperty("how", found.how);
+			arrival.location = found.location;
 			result.add("location", locationJson(arrival.location));
 			return true;
 		}, FIND_SECONDS * TICKS_PER_SECOND);
@@ -402,6 +466,10 @@ public final class ScenarioRunner {
 				arrival.loaded = server().callFromMainThread(ScenarioRunner::sceneLoaded);
 			if (!arrival.loaded.isDone() || !getDone(arrival.loaded))
 				return false;
+			// The last scene's season hold goes here, in the same tick as this scene's commands, which may hold one
+			// again: let go a tick before, the year's own season showed, and two changes of look each had the whole
+			// view built again (minutes at render distance 32, where the builders get a section a frame)
+			CommandDSSeason.releaseHold();
 			for (final String command : scene.commands)
 				command(command);
 			return true;
@@ -411,7 +479,7 @@ public final class ScenarioRunner {
 				return false;
 			if (Minecraft.getMinecraft().renderGlobal.hasNoChunkUpdates())
 				return true;
-			if (this.stepTicks >= DRAWN_SECONDS * TICKS_PER_SECOND) {
+			if (this.stepTicks >= this.scenario.terrainWait * TICKS_PER_SECOND) {
 				// Recorded anyway, and said so: some scenes keep sections changing (flowing water)
 				result.addProperty("terrainNotSettled", true);
 				return true;
@@ -424,9 +492,12 @@ public final class ScenarioRunner {
 					command(command);
 				this.flySpeed = scene.flySpeed;
 				// Which run this is, for anyone watching
-				final ITextComponent said = new TextComponentString(String.format(Locale.ROOT, "Bench %d/%d: %s",
-						index + 1, total,
-						run.caption.equals(run.label) ? run.label : run.label + " (" + run.caption + ")"));
+				final String what = run.caption.equals(run.label) ? run.label : run.label + " (" + run.caption + ")";
+				final ITextComponent said = new TextComponentString(throwaway
+						? "Bench: warming up with " + what + " (not kept)"
+						: String.format(Locale.ROOT, "Bench %d/%d: %s", index + 1, total, what));
+				// Under the recording's line on screen, through the warm-up and the recording
+				Profiler.setCaption(throwaway ? run.caption + " (warming up, not kept)" : run.caption);
 				Minecraft.getMinecraft().player.sendMessage(said);
 				Minecraft.getMinecraft().ingameGUI.setOverlayMessage(said, false);
 			}
@@ -438,7 +509,10 @@ public final class ScenarioRunner {
 				final List<ITextComponent> said = Profiler.start(profileScene(scene.profile), this.scenario.record,
 						zip -> {
 							arrival.recorded = true;
-							keepRecording(zip, tag, result);
+							if (throwaway)
+								discardRecording(zip, result);
+							else
+								keepRecording(zip, tag, result);
 						});
 				if (!Profiler.isBusy()) {
 					final StringBuilder text = new StringBuilder();
@@ -448,16 +522,37 @@ public final class ScenarioRunner {
 				}
 				return false;
 			}
+			// The scene's timed commands, counted from when the recording started, each listed in the manifest
+			if (arrival.recordingTick == 0 && Profiler.isRecording())
+				arrival.recordingTick = this.stepTicks;
+			while (arrival.recordingTick > 0 && arrival.timedRun < scene.recordCommands.size()) {
+				final Scenario.Timed timed = scene.recordCommands.get(arrival.timedRun);
+				if (this.stepTicks - arrival.recordingTick < Math.round(timed.seconds * TICKS_PER_SECOND))
+					break;
+				for (final String command : timed.commands)
+					command(command);
+				final JsonObject ran = new JsonObject();
+				ran.addProperty("at", timed.seconds);
+				ran.addProperty("tick", this.stepTicks - arrival.recordingTick);
+				if (!result.has("recordCommands"))
+					result.add("recordCommands", new JsonArray());
+				result.getAsJsonArray("recordCommands").add(ran);
+				arrival.timedRun++;
+			}
 			// The screenshot as recording starts, without the HUD: hidden for a couple of ticks, so a frame is drawn
 			// without it, then taken and the HUD shown again. The scene's shot commands run as the HUD is hidden, and
 			// the shot waits their delay
-			if (this.scenario.screenshot && !arrival.shot && Profiler.isRecording()) {
+			if (this.scenario.screenshot && !throwaway && !arrival.shot && Profiler.isRecording()) {
 				if (arrival.shotTick == 0) {
 					arrival.shotTick = this.stepTicks;
+					arrival.shotFrame = frames;
 					mc.gameSettings.hideGUI = true;
 					for (final String command : scene.shotCommands)
 						command(command);
-				} else if (this.stepTicks >= arrival.shotTick + Math.max(2, scene.shotDelay)) {
+				} else if (this.stepTicks >= arrival.shotTick + Math.max(2, scene.shotDelay)
+						// And frames drawn since: a game behind runs up to ten ticks before drawing again (as the
+						// recording starts, it stalls), and the shot had the frame from before the HUD was hidden
+						&& frames - arrival.shotFrame >= SHOT_FRAMES) {
 					screenshot(tag, result);
 					mc.gameSettings.hideGUI = false;
 					arrival.shot = true;
@@ -474,14 +569,28 @@ public final class ScenarioRunner {
 	// How a run's arrival is going
 	private static final class Arrival {
 		@Nullable
-		ListenableFuture<SceneLocations.Location> found;
+		ListenableFuture<Found> found;
 		@Nullable
 		SceneLocations.Location location;
 		@Nullable
 		ListenableFuture<Boolean> loaded;
 		int shotTick;
+		// Frames drawn when the HUD was hidden for the shot
+		long shotFrame;
 		boolean shot;
 		volatile boolean recorded;
+		// The tick recording started on, and how many of the scene's timed commands have run
+		int recordingTick;
+		int timedRun;
+	}
+
+	/**
+	 * Sets the render distance as the video settings screen does (the chunks in view loaded again)
+	 */
+	private static void setRenderDistance(final int distance) {
+		final Minecraft mc = Minecraft.getMinecraft();
+		if (distance > 0 && mc.gameSettings.renderDistanceChunks != distance)
+			mc.gameSettings.setOptionFloatValue(net.minecraft.client.settings.GameSettings.Options.RENDER_DISTANCE, distance);
 	}
 
 	private static double sq(final double v) {
@@ -497,30 +606,42 @@ public final class ScenarioRunner {
 		}
 	}
 
+	// Where a scene is and how that was known, from the server's thread: the run's result is written on the client's
+	// alone, which writes the manifest out
+	private static final class Found {
+		final SceneLocations.Location location;
+		final String how;
+
+		Found(@Nonnull final SceneLocations.Location location, @Nonnull final String how) {
+			this.location = location;
+			this.how = how;
+		}
+	}
+
 	/**
 	 * Where a scene is: remembered this session, or in the world (checked that it is still in its biome, unless
 	 * marked), or found by its biome and remembered; on the server's thread
 	 */
 	@Nonnull
-	private ListenableFuture<SceneLocations.Location> sceneLocation(@Nonnull final String name,
-			@Nonnull final Scenario.Scene scene, @Nonnull final JsonObject result) {
+	private ListenableFuture<Found> sceneLocation(@Nonnull final String name, @Nonnull final Scenario.Scene scene) {
 		final MinecraftServer server = server();
 		final SceneLocations.Location known = this.sessionScenes.get(name);
 		final SceneLocations.Location remembered = this.locations.get(name);
 		return server.callFromMainThread(() -> {
 			final WorldServer world = server.getWorld(0);
 			SceneLocations.Location location = known;
+			final String how;
 			if (location != null)
-				result.addProperty("how", "this session");
+				how = "this session";
 			else {
 				if (remembered != null && (remembered.marked || SceneFinder.stillThere(world, remembered))) {
-					result.addProperty("how", remembered.marked ? "marked" : "remembered");
+					how = remembered.marked ? "marked" : "remembered";
 					location = remembered;
 				} else {
 					if (scene.biome == null)
 						throw new IllegalStateException(
 								"scene '" + name + "' has no biome to find it by: mark it with /dsbench mark " + name);
-					result.addProperty("how", remembered == null ? "found" : "found again (its biome had moved)");
+					how = remembered == null ? "found" : "found again (its biome had moved)";
 					location = SceneFinder.find(world, scene.biome, 0, 0);
 					try {
 						this.locations.put(name, location, world.getSeed());
@@ -533,8 +654,19 @@ public final class ScenarioRunner {
 			// Arriving to one side of the place, if the scene says so: its ground loaded before its commands run
 			if (scene.offsetX != 0 || scene.offsetZ != 0)
 				location = SceneFinder.offset(world, location, scene.offsetX, scene.offsetZ);
-			return location;
+			return new Found(location, how);
 		});
+	}
+
+	private static void discardRecording(@Nullable final Path zip, @Nonnull final JsonObject result) {
+		result.addProperty("discarded", true);
+		if (zip == null)
+			return;
+		try {
+			Files.deleteIfExists(zip);
+		} catch (final IOException e) {
+			result.addProperty("recording", zip.toAbsolutePath().toString());
+		}
 	}
 
 	private void keepRecording(@Nullable final Path zip, @Nonnull final String tag, @Nonnull final JsonObject result) {
@@ -554,6 +686,11 @@ public final class ScenarioRunner {
 	private void screenshot(@Nonnull final String tag, @Nonnull final JsonObject result) {
 		final Minecraft mc = Minecraft.getMinecraft();
 		final String name = tag + ".png";
+		// The game draws its HUD under any screen, hidden or not: one up now is in the shot
+		if (mc.currentScreen != null) {
+			ModBase.log().info("Bench: %s is showing as the screenshot is taken", mc.currentScreen.getClass().getName());
+			result.addProperty("screenOverShot", mc.currentScreen.getClass().getName());
+		}
 		// Written to <results>/screenshots
 		ScreenShotHelper.saveScreenshot(this.results.toFile(), name, mc.displayWidth, mc.displayHeight,
 				mc.getFramebuffer());
@@ -771,8 +908,11 @@ public final class ScenarioRunner {
 		if (this.finished)
 			return;
 		this.finished = true;
+		Profiler.setCaption(null);
 		this.flySpeed = 0D;
 		Minecraft.getMinecraft().gameSettings.hideGUI = false;
+		if (this.sessionRenderDistance > 0)
+			setRenderDistance(this.sessionRenderDistance);
 		if (this.baseline != null) {
 			try {
 				BenchSettings.apply(this.baseline);

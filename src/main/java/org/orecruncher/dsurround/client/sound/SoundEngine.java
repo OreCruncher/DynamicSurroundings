@@ -26,7 +26,6 @@ package org.orecruncher.dsurround.client.sound;
 
 import java.nio.IntBuffer;
 import java.util.Collection;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
@@ -43,8 +42,9 @@ import org.lwjgl.openal.ALC11;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.ModOptions.Trace;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.lib.ReflectedField.ObjectField;
 import org.orecruncher.lib.ThreadGuard;
@@ -59,7 +59,6 @@ import net.minecraft.client.audio.SoundManager;
 import net.minecraft.client.audio.SoundRegistry;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.client.event.sound.SoundEvent.SoundSourceEvent;
 import net.minecraftforge.client.event.sound.SoundSetupEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -104,7 +103,7 @@ public final class SoundEngine {
 	// Protection for bad behaved mods...
 	private final ThreadGuard guard = new ThreadGuard(ModBase.log(), Side.CLIENT, "SoundManager")
 			.setAction(ModBase.isDeveloperMode() ? Action.EXCEPTION
-					: ModOptions.logging.enableDebugLogging ? Action.LOG : Action.NONE);
+					: ModOptions.diagnostics.enableDebugLogging ? Action.LOG : Action.NONE);
 
 	private final Set<ISoundInstance> queuedSounds = new ReferenceOpenHashSet<>(256);
 
@@ -137,6 +136,18 @@ public final class SoundEngine {
 	@Nonnull
 	public SoundManager getSoundManager() {
 		return ((ISoundHandlerMixin)(Minecraft.getMinecraft().getSoundHandler())).getSoundManager();
+	}
+
+	/**
+	 * Whether the sound system has loaded and can play: the game loads it on a thread of its own as the loading screen
+	 * ends, and not at all without an audio device
+	 */
+	public boolean isSoundSystemAvailable() {
+		try {
+			return ((ISoundManagerMixin) getSoundManager()).isLoaded();
+		} catch (final Throwable ignore) {
+			return false;
+		}
 	}
 
 	private int currentSoundCount() {
@@ -175,6 +186,28 @@ public final class SoundEngine {
 	 */
 	public boolean isSoundPlaying(@Nonnull final ISoundInstance sound) {
 		return sound.getState().isActive();
+	}
+
+	/**
+	 * Whether the sound manager has this sound playing or waiting to: any sound, the game's own too (a record). Not
+	 * the game's isSoundPlaying, which can say no for a streamed sound still playing (see clientTick).
+	 */
+	public boolean isPlaying(@Nonnull final ISound sound) {
+		return getPlayingSoundsInv().containsKey(sound) || getDelayedSounds().containsKey(sound);
+	}
+
+	/**
+	 * Whether a sound the SoundManager holds as playing has in fact finished: it notices only in its update, which
+	 * the game skips while paused (a config screen over a single player world), so until then the sound stays in its
+	 * playing list. Its source may not have started yet just after it was played (the sound system starts it on its
+	 * own thread): ask a moment after.
+	 */
+	public boolean hasFinished(@Nonnull final ISoundInstance sound) {
+		if (sound.getState() != SoundState.PLAYING)
+			return false;
+		final String id = getPlayingSoundsInv().get(playing(sound));
+		final SoundSystem sndSystem = getSoundSystem();
+		return id != null && sndSystem != null && !sndSystem.playing(id);
 	}
 
 	/**
@@ -399,28 +432,29 @@ public final class SoundEngine {
 	}
 
 	/**
-	 * Event handler for the diagnostic event.
-	 *
-	 * @param event Event that has been raised.
+	 * The sound system's lines on the diagnostics overlay: how many sounds play and are tracked, and each sound
+	 * playing, with how many of it. Asked by {@code SoundEngineDiagnosticsPlugin}.
 	 */
-	@SubscribeEvent(priority = EventPriority.LOW)
-	public void diagnostics(final DiagnosticEvent.Gather event) {
+	public void diagnostics(@Nonnull final CollectDiagnosticsEvent event) {
+		event.add(CollectDiagnosticsEvent.Section.Sounds, "SoundSystem: " + currentSoundCount() + "/" + maxSounds);
+		event.add(CollectDiagnosticsEvent.Section.Sounds, "Tracking   : " + this.queuedSounds.size());
+		event.add(CollectDiagnosticsEvent.Section.Sounds, "Pruned     : " + SoundRange.prunedCount());
 
-		event.output.add(TextFormatting.AQUA + "SoundSystem: " + currentSoundCount() + "/" + maxSounds);
-		event.output.add(TextFormatting.AQUA + "Tracking   : " + this.queuedSounds.size());
+		final Map<String, ISound> playing = getPlayingSounds();
+		if (playing.isEmpty()) {
+			event.add(CollectDiagnosticsEvent.Section.Sounds, "No sounds playing");
+			return;
+		}
 
 		//@formatter:off
-		final List<String> results =
-			getPlayingSounds().values().stream()
-				.map(s -> s.getSound().getSoundLocation())
-				.collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
-				.entrySet().stream()
-				.map(e -> TextFormatting.GOLD + e.getKey().toString() + ": " + e.getValue())
-				.sorted()
-				.collect(Collectors.toList());
+		playing.values().stream()
+			.map(s -> s.getSound().getSoundLocation())
+			.collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
+			.entrySet().stream()
+			.map(e -> e.getKey().toString() + ": " + e.getValue())
+			.sorted()
+			.forEach(line -> event.add(CollectDiagnosticsEvent.Section.Sounds, line));
 		//@formatter:on
-
-		event.output.addAll(results);
 	}
 
 	public static float getVolume(@Nullable final SoundCategory category) {
@@ -432,7 +466,7 @@ public final class SoundEngine {
 
 	private static boolean fadeMusic(@Nonnull final ISound sound) {
 		return (sound.getCategory() == SoundCategory.MUSIC && !(sound instanceof ConfigSoundInstance
-				|| (sound instanceof TrackingSoundInstance && ModOptions.sound.enableBattleMusic)));
+				|| (sound instanceof TrackingSoundInstance && ModOptions.soundOptions.enableBattleMusic)));
 	}
 
 	// SOUND may not be initialized if Forge did not initialized Minecraft fully.
@@ -442,12 +476,34 @@ public final class SoundEngine {
 		if (sound == null)
 			return 1F;
 		try {
-			final float fade = fadeMusic(sound) ? MusicFader.getMusicScaling() : 1.0F;
-			return RegistryManager.SOUND.getVolumeScale(sound) * fade;
-		} catch (final Throwable ignore) {
+			// The music under battle music or a sound played from the config screens; every other sound under the
+			// latter only
+			final float fade = fadeMusic(sound) ? MusicFader.getMusicScaling()
+					: sound instanceof ConfigSoundInstance ? 1.0F : MusicFader.getPreviewScaling();
+			// The sound's own scale (the individual sound settings) times its category volume (Footsteps, Biomes,
+			// Animals, Block Ambience), as the 26.x line's SoundVolumeEvaluator: a config sound, played from the
+			// settings screen, already carries its slider's
+			final float category = sound instanceof ConfigSoundInstance ? 1F : VolumeCategories.scale(sound);
+			// And, while a record plays nearby, the ducking (RecordDucking)
+			final float ducking = sound instanceof ConfigSoundInstance ? 1F
+					: RecordDucking.scale(sound, sound.getCategory(), !FeatureConflict.WEATHER_RENDERER.isBlocked(),
+							ModOptions.soundOptions.recordDucking);
+			return RegistryManager.SOUND.getVolumeScale(sound) * category * ducking * fade;
+		} catch (final VirtualMachineError fatal) {
+			throw fatal;
+		} catch (final Throwable t) {
+			// Played as the game would (the registry may not be set up where Forge didn't start the game fully), but
+			// said once: swallowed, every sound played at full volume, past the sound settings and category volumes
+			if (!volumeScaleFailed) {
+				volumeScaleFailed = true;
+				ModBase.log().error(String.format("Unable to work out the volume of %s; sounds play at the game's volume "
+						+ "where this fails (logged once)", sound.getSoundLocation()), t);
+			}
 		}
 		return 1F;
 	}
+
+	private static boolean volumeScaleFailed;
 
 	/**
 	 * ASM redirects the SoundManager code to this method. Purpose is that the
@@ -494,13 +550,13 @@ public final class SoundEngine {
 				AL.destroy();
 
 		} catch (final Throwable e) {
-			e.printStackTrace();
+			ModBase.log().error("Unable to ask OpenAL how many sound channels there are", e);
 		}
 
-		int normalChannelCount = ModOptions.sound.normalSoundChannelCount;
-		int streamChannelCount = ModOptions.sound.streamingSoundChannelCount;
+		int normalChannelCount = ModOptions.soundSystem.normalSoundChannelCount;
+		int streamChannelCount = ModOptions.soundSystem.streamingChannels;
 
-		if (ModOptions.sound.autoConfigureChannels && totalChannels > 64) {
+		if (ModOptions.soundSystem.autoConfigureChannels && totalChannels > 64) {
 			totalChannels -= 32;
 			streamChannelCount = Math.min(totalChannels / 8, MAX_STREAM_CHANNELS);
 			normalChannelCount = totalChannels - streamChannelCount;
@@ -514,10 +570,10 @@ public final class SoundEngine {
 		maxSounds = SoundSystemConfig.getNumberNormalChannels() + SoundSystemConfig.getNumberStreamingChannels();
 
 		// Setup sound buffering
-		if (ModOptions.sound.streamBufferCount != 0)
-			SoundSystemConfig.setNumberStreamingBuffers(ModOptions.sound.streamBufferCount);
-		if (ModOptions.sound.streamBufferSize != 0)
-			SoundSystemConfig.setStreamingBufferSize(ModOptions.sound.streamBufferSize * 1024);
+		if (ModOptions.soundSystem.streamBufferCount != 0)
+			SoundSystemConfig.setNumberStreamingBuffers(ModOptions.soundSystem.streamBufferCount);
+		if (ModOptions.soundSystem.streamBufferSize != 0)
+			SoundSystemConfig.setStreamingBufferSize(ModOptions.soundSystem.streamBufferSize * 1024);
 		ModBase.log().info("Stream buffers: %d x %d", SoundSystemConfig.getNumberStreamingBuffers(),
 				SoundSystemConfig.getStreamingBufferSize());
 

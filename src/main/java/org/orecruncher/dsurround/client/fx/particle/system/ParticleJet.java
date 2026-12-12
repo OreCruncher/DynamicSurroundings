@@ -24,6 +24,10 @@
 
 package org.orecruncher.dsurround.client.fx.particle.system;
 
+import java.util.function.Consumer;
+
+import javax.annotation.Nonnull;
+
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -43,16 +47,22 @@ public abstract class ParticleJet extends ParticleSystem {
 	protected int particleAge;
 
 	public ParticleJet(final int strength, final World world, final double x, final double y, final double z) {
-		this(0, strength, world, x, y, z, 3);
+		this(strength, world, x, y, z, 3);
 	}
 
-	public ParticleJet(final int layer, final int strength, final World world, final double x, final double y,
-			final double z, final int freq) {
+	public ParticleJet(final int strength, final World world, final double x, final double y, final double z,
+			final int freq) {
 		super(world, x, y, z);
 
 		this.jetStrength = strength;
 		this.updateFrequency = freq;
 		this.particleMaxAge = (RANDOM.nextInt(strength) + 2) * 20;
+	}
+
+	@Override
+	public void describe(@Nonnull final Consumer<String> lines) {
+		lines.accept("strength " + this.jetStrength);
+		super.describe(lines);
 	}
 
 	/*

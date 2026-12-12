@@ -38,7 +38,8 @@ public final class ModInfo {
 	//@formatter:off
 	public static final String DEPENDENCIES =
 		"required-after:forge@[14.23.5.2847,);" +
-		"required-after:orelib@[3.6.0.2,);" +
+		// orelib_version in gradle.properties, the version whose classes this one uses
+		"required-after:orelib@[" + Tags.ORELIB_VERSION + ",);" +
 		"after:sereneseasons@[1.2.18,);" +
 		"after:animania@[2.0.0,);" +
 		"after:galacticraftcore;" +

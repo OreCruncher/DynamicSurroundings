@@ -46,9 +46,12 @@ import org.orecruncher.dsurround.client.handlers.effects.EntityHealthPopoffEffec
 import org.orecruncher.dsurround.client.handlers.effects.EntitySwingEffect;
 import org.orecruncher.dsurround.client.handlers.effects.PlayerToolBarSoundEffect;
 import org.orecruncher.dsurround.client.handlers.effects.VillagerChatEffect;
+import org.orecruncher.dsurround.effects.entity.BurningEffect;
+import org.orecruncher.dsurround.effects.entity.BurningEntities;
+import org.orecruncher.dsurround.effects.entity.WaterBobEffect;
+import org.orecruncher.dsurround.effects.entity.WaterSplashEffect;
 import org.orecruncher.dsurround.client.sound.ISoundInstance;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
-import org.orecruncher.dsurround.lib.OutOfBandTimerEMA;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.registry.RegistryDataEvent;
 import org.orecruncher.dsurround.registry.effect.EffectRegistry;
 import org.orecruncher.lib.gfx.ParticleHelper;
@@ -77,11 +80,6 @@ public class FxHandler extends EffectHandlerBase {
 		public boolean playSound(@Nonnull final ISoundInstance sound) {
 			return SoundEffectHandler.INSTANCE.playSound(sound);
 		}
-
-		@Override
-		public void stopSound(@Nonnull final ISoundInstance sound) {
-			SoundEffectHandler.INSTANCE.stopSound(sound);
-		}
 	};
 
 	private static final EntityEffectLibrary library = new EntityEffectLibrary(PARTICLE_HELPER, SOUND_HELPER);
@@ -95,11 +93,14 @@ public class FxHandler extends EffectHandlerBase {
 		library.register(EntitySwingEffect.DEFAULT_FILTER, new EntitySwingEffect.Factory());
 		library.register(EntityBowSoundEffect.DEFAULT_FILTER, new EntityBowSoundEffect.Factory());
 		library.register(EntityHealthPopoffEffect.DEFAULT_FILTER, new EntityHealthPopoffEffect.Factory());
+		library.register(WaterSplashEffect.DEFAULT_FILTER, WaterSplashEffect.FACTORY);
+		library.register(WaterBobEffect.DEFAULT_FILTER, WaterBobEffect.FACTORY);
+		library.register(BurningEffect.DEFAULT_FILTER, BurningEffect.FACTORY);
 	}
 
 	private final EventEffectLibrary eventLibrary = new EventEffectLibrary(PARTICLE_HELPER, SOUND_HELPER);
 
-	private final TimerEMA compute = new OutOfBandTimerEMA("Entity Effect Updates");
+	private final TimerEMA compute = new TimerEMA("Entity Effect Updates");
 	private long nanos;
 
 	public FxHandler() {
@@ -141,14 +142,14 @@ public class FxHandler extends EffectHandlerBase {
 		final long start = System.nanoTime();
 		final IEntityFX cap = CapabilityEntityFXData.getCapability(entity);
 		if (cap != null) {
-			final double distanceThreshold = ModOptions.effects.entityEffectRange
-					* ModOptions.effects.entityEffectRange;
+			final double distanceThreshold = ModOptions.entityEffects.entityEffectRange
+					* ModOptions.entityEffects.entityEffectRange;
 			final boolean inRange = entity.getDistanceSq(EnvironState.getPlayer()) <= distanceThreshold;
 			final EntityEffectHandler handler = cap.get();
 			if (handler != null && !inRange) {
 				cap.clear();
 			} else if (handler == null && inRange && entity.isEntityAlive()) {
-				library.create(entity).ifPresent(cap::set);
+				cap.set(library.create(entity));
 			} else if (handler != null) {
 				handler.update();
 			}
@@ -190,7 +191,7 @@ public class FxHandler extends EffectHandlerBase {
 	@Override
 	public void onConnect() {
 		this.eventLibrary.register(new CraftingSoundEffect());
-		((DiagnosticHandler) EffectManager.instance().lookupService(DiagnosticHandler.class)).addTimer(this.compute);
+		EffectManager.instance().addTimer(this.compute);
 	}
 
 	@Override
@@ -199,15 +200,16 @@ public class FxHandler extends EffectHandlerBase {
 	}
 
 	@SubscribeEvent
-	public void diagnostic(@Nonnull final DiagnosticEvent.Gather event) {
-		final double range = ModOptions.effects.entityEffectRange;
+	public void diagnostic(@Nonnull final CollectDiagnosticsEvent event) {
+		final double range = ModOptions.entityEffects.entityEffectRange;
 		final BlockPos min = EnvironState.getPlayerPosition().add(-range, -range, -range);
 		final BlockPos max = EnvironState.getPlayerPosition().add(range, range, range);
 		final AxisAlignedBB box = new AxisAlignedBB(min, max);
 
 		final int count = EnvironState.getWorld().getEntitiesWithinAABBExcludingEntity(EnvironState.getPlayer(), box)
 				.size() + 1;
-		event.output.add("Effected Entities: " + count);
+		event.add(CollectDiagnosticsEvent.Section.Systems, "Effected Entities: " + count + ", burning "
+				+ BurningEntities.count(EnvironState.getTickCounter()));
 	}
 
 }

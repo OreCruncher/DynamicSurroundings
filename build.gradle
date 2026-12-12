@@ -34,6 +34,38 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
+// Newer Java's syntax on Java 8: var, switch expressions, text blocks, instanceof patterns (not records), so code
+// ported from the 26.x line (Java 25) keeps them. Jabel lets javac 17 take them at --release 8, which still gives
+// Java 8's bytecode and checks every call against Java 8's API. The game and the tests run on the Java 8 toolchain.
+// RFG's own compiles of Minecraft and its launcher stay as they were.
+def jabel = 'com.github.bsideup.jabel:jabel-javac-plugin:1.0.0'
+dependencies {
+    annotationProcessor jabel
+    compileOnly(jabel) { transitive = false }
+    testAnnotationProcessor jabel
+    testCompileOnly(jabel) { transitive = false }
+    // Jabel attaches through ByteBuddy, which wants JNA on Windows (bsideup/jabel#174)
+    annotationProcessor 'net.java.dev.jna:jna-platform:5.13.0'
+    testAnnotationProcessor 'net.java.dev.jna:jna-platform:5.13.0'
+}
+
+// --release 8 is Java 8's API as first published: jdk.jfr (/dsprofile) came to Java 8 in 8u262, so it is taken from
+// the Java 8 toolchain's own jfr.jar
+def java8Jfr = javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(8)) }
+        .map { it.metadata.installationPath.file('jre/lib/jfr.jar') }
+dependencies {
+    compileOnly files(java8Jfr)
+    testCompileOnly files(java8Jfr)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    if (it.name in ['compileMcLauncherJava', 'compilePatchedMcJava'])
+        return
+    sourceCompatibility = '17'
+    options.release.set(8)
+    javaCompiler.set(javaToolchains.compilerFor { languageVersion.set(JavaLanguageVersion.of(17)) })
+}
+
 minecraft {
     mcVersion.set(propertyString('minecraft_version'))
     mcpMappingChannel.set(propertyString('mapping_channel'))
@@ -50,7 +82,9 @@ minecraft {
     injectedTags.set([
             VERSION : propertyString('mod_version'),
             MOD_ID  : propertyString('mod_id'),
-            MOD_NAME: propertyString('mod_name')
+            MOD_NAME: propertyString('mod_name'),
+            // The OreLib DS requires (ModInfo.DEPENDENCIES): it was written there by hand and fell behind
+            ORELIB_VERSION: propertyString('orelib_version')
     ])
 }
 
@@ -123,6 +157,8 @@ def copyOrelibToObfMods = tasks.register('copyOrelibToObfMods', Copy) {
     into file('run/obfuscated/mods')
 }
 tasks.matching { it.name == 'runObfClient' }.configureEach { dependsOn copyOrelibToObfMods }
+// The jars copied in above aren't its outputs, so an up-to-date sync left an earlier run's -PobfMods jars in the folder
+tasks.matching { it.name == 'prepareObfModsFolder' }.configureEach { outputs.upToDateWhen { false } }
 
 dependencies {
     // Mixin: compiled against SpongePowered's own Mixin, whose annotation processor writes the refmap (Fabric's build
@@ -201,10 +237,14 @@ dependencies {
     // Plain unit tests (src/test), no game running
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // LWJGL 2's vector maths (GroundFogFrameTests): the game's, compiled against but not on the tests' class path
+    testRuntimeOnly 'org.lwjgl.lwjgl:lwjgl_util:2.9.4-nightly-20150209'
 }
 
 test {
     useJUnitPlatform()
+    // -PregenerateGolden writes the golden files again (testing/Golden), to review as a diff
+    systemProperty 'dsurround.regenerateGolden', project.hasProperty('regenerateGolden') ? 'true' : ''
 }
 
 processResources {
@@ -219,6 +259,11 @@ processResources {
     ]
     inputs.properties(props)
     filesMatching('mcmod.info') { it.expand(props) }
+    // The Attributions screen (gui/credits) shows CREDITS.md from the mod's assets, as the 26.x line's jar has it
+    from('CREDITS.md') {
+        into 'assets/dsurround'
+        rename { 'credits.md' }
+    }
 }
 
 // The development bench (org.orecruncher.dsurround.bench: scenario runs, /dsbench; scripts/bench/README.md). With
@@ -233,12 +278,28 @@ tasks.named('runClient', RunMinecraftTask).configure {
     // runClient loads the mod from the class path, where FML doesn't look for coremods. Not for runObfClient: there
     // the jar is in the mods folder, and a miss before it is on the class path is remembered, failing that one too
     systemProperty 'fml.coreMods.load', propertyString('coremod_class')
+    // -PsafepointTimeout[=<ms>]: Java names, on the console, the threads that hold up a stop of the whole JVM for longer
+    // than that (20 ms if not given), which a recording can't (its jdk.SafepointBegin has only how long)
+    if (project.hasProperty('safepointTimeout')) {
+        def given = project.findProperty('safepointTimeout').toString()
+        if (given && !(given ==~ /[1-9]\d*/))
+            throw new GradleException("-PsafepointTimeout=${given}: milliseconds, a whole number from 1")
+        def safepointArgs = ['-XX:+SafepointTimeout', "-XX:SafepointTimeoutDelay=${given ?: '20'}".toString()]
+        jvmArgumentProviders.add({ safepointArgs } as CommandLineArgumentProvider)
+    }
     if (benchRun) {
         def folder = file('run-bench')
         workingDir = folder
         def scenario = project.findProperty('scenario')
         if (scenario)
             systemProperty 'dsurround.scenario', file(scenario).absolutePath
+        // A throwaway run before the first (bench-chain.py asks for it): the first run after the game starts reads high
+        if (project.hasProperty('benchThrowaway'))
+            systemProperty 'dsurround.benchThrowaway', 'true'
+        // -PseasonRebuildAtOnce: a change of season marks every chunk in view at once, as before the ring rebuild, to
+        // measure against it
+        if (project.hasProperty('seasonRebuildAtOnce'))
+            systemProperty 'dsurround.seasonRebuildAtOnce', 'true'
         doFirst { folder.mkdirs() }
     }
 }

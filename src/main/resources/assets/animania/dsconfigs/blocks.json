@@ -1,0 +1,16 @@
+// Converted from data/animania.json by scripts/convert-configs.py
+[
+	{
+		"blocks": [
+			"animania:block_wild_hive",
+			"animania:block_hive"
+		],
+		"chance": 5,
+		"acoustics": [
+			{
+				"factory": "dsurround:bees.variable_pitch",
+				"conditions": "diurnal.isDay && weather.isNotRaining"
+			}
+		]
+	}
+]

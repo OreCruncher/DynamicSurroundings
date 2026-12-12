@@ -19,8 +19,8 @@
   },
   "runs": [
     {"label": "cinematic-fast", "scene": "tundra",
-     "settings": {"aurora.auroraStyle": "cinematic", "aurora.cinematicQuality": "fast"}},
+     "settings": {"auroraOptions.style": "cinematic", "auroraOptions.cinematic.quality": "fast"}},
     {"label": "cinematic-fancy", "scene": "tundra",
-     "settings": {"aurora.auroraStyle": "cinematic", "aurora.cinematicQuality": "fancy"}}
+     "settings": {"auroraOptions.style": "cinematic", "auroraOptions.cinematic.quality": "fancy"}}
   ]
 }

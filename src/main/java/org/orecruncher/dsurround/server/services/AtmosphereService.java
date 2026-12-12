@@ -41,10 +41,9 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent.Phase;
 import net.minecraftforge.fml.relauncher.Side;
 
-public final class AtmosphereService extends Service {
+public final class AtmosphereService {
 
 	AtmosphereService() {
-		super("AtmosphereService");
 	}
 
 	@SubscribeEvent(priority = EventPriority.HIGH)
@@ -84,7 +83,7 @@ public final class AtmosphereService extends Service {
 	}
 
 	private boolean doVanillaRain() {
-		return ModOptions.rain.doVanillaRain || FeatureConflict.SERVER_RAIN.isBlocked();
+		return ModOptions.weatherOptions.storms.doVanillaRain || FeatureConflict.SERVER_RAIN.isBlocked();
 	}
 
 	private WeatherGenerator createGenerator(@Nonnull final World world) {

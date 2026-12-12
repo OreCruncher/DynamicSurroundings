@@ -1,0 +1,847 @@
+// Converted from data/mcp.json by scripts/convert-configs.py
+[
+	{
+		"biomeSelector": "(!biome.isMountain || biome.isSavanna) && !(biome.isSnowy && !(biome.isForest || biome.isConiferous || biome.isNether || biome.isEnd || biome.isFake)) && ((biome.isWasteland && !biome.isSwamp && !(biome.isSandy && biome.isDry && !(biome.isLush || biome.isPlains))) || (biome.isHills && !(biome.isForest || biome.isJungle)) || (biome.isMountain && biome.isSavanna))",
+		"_comment": "Wind for Hills/Wasteland, and mountainous savannas (the 26.x line's Windswept Savanna); not jungle hills, which are wooded, nor sandy wastelands, which have the desert's",
+		"acoustics": [
+			{
+				"factory": "dsurround:wind.vol0_2.pitch1_5.follows_wind"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isMountain && !biome.isSavanna",
+		"_comment": "Wind for Mountain: not savannas, which have the hills'",
+		"acoustics": [
+			{
+				"factory": "dsurround:wind.follows_wind"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isSandy && biome.isDry && !(biome.isLush || biome.isHills || biome.isMountain || biome.isPlains || biome.isSnowy)",
+		"_comment": "Desert wind",
+		"acoustics": [
+			{
+				"factory": "dsurround:desert.wind.vol0_15.follows_wind"
+			}
+		]
+	},
+	{
+		"biomeSelector": "def.isArid() && biome.isLush && !(biome.isSavanna || biome.isJungle)",
+		"_comment": "Lush deserts (the 26.x line's DESERT && LUSH): the wind only in the rain, crickets at night. Not the lush ones that are savannas or jungles (Biomes O' Plenty's lush desert, xeric shrubland and oasis), which have those loops",
+		"acoustics": [
+			{
+				"factory": "dsurround:desert.wind.vol0_15.follows_wind",
+				"conditions": "weather.isRaining()"
+			},
+			{
+				"factory": "dsurround:crickets",
+				"conditions": "def.isMildDayOrNight()",
+				"volume": "def.nightShare()"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isSnowy && !(biome.isForest || biome.isConiferous || biome.isNether || biome.isEnd || biome.isFake)",
+		"_comment": "Arctic wind",
+		"acoustics": [
+			{
+				"factory": "dsurround:wind.arctic.follows_wind"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isJungle && biome.isDense && !(biome.isSparse || biome.isSwamp || biome.isOcean)",
+		"_comment": "Basic Jungle and Tropical, on top of the winds other rules give it",
+		"acoustics": [
+			{
+				"factory": "dsurround:jungle",
+				"conditions": "weather.isNotRaining"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isJungle && !biome.isOcean && (biome.isSparse || biome.isSwamp || !biome.isDense)",
+		"_comment": "Sparse and swampy Jungle (in 1.12.2 a jungle that isn't dense, as the jungle edge), on top of the winds other rules give it",
+		"acoustics": [
+			{
+				"factory": "dsurround:jungle.sparse",
+				"conditions": "weather.isNotRaining"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isSavanna",
+		"_comment": "Basic Savanna: African bush (the loops are South African), on top of the winds other rules give it",
+		"acoustics": [
+			{
+				"factory": "dsurround:savanna.day",
+				"conditions": "def.isFairDayOrNight()",
+				"volume": "def.dayShare()"
+			},
+			{
+				"factory": "dsurround:savanna.night",
+				"conditions": "def.isFairDayOrNight()",
+				"volume": "def.nightShare()"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isJungle && biome.isWet && !biome.isForest",
+		"_comment": "Primates",
+		"acoustics": [
+			{
+				"factory": "dsurround:primates",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isPlains && !(biome.isSnowy || biome.isHot || biome.isForest)",
+		"_comment": "Basic Plains",
+		"acoustics": [
+			{
+				"factory": "dsurround:plains",
+				"conditions": "def.isMildDayOrNight()",
+				"volume": "def.dayShare()"
+			},
+			{
+				"factory": "dsurround:crickets",
+				"conditions": "def.isMildDayOrNight()",
+				"volume": "def.nightShare()"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isPlains && !(biome.isSnowy || biome.isSavanna)",
+		"_comment": "Bison! North America's, not the African savanna's",
+		"acoustics": [
+			{
+				"factory": "dsurround:bison",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isForest && !(biome.isDead || biome.isWasteland || biome.isSwamp || biome.isOcean || biome.isJungle || biome.isSpooky || biome.isSparse) && biome.temperature >= 0.2 && biome.temperature <= 1.0",
+		"_comment": "Basic Forest w/Crickets",
+		"acoustics": [
+			{
+				"factory": "dsurround:forest",
+				"conditions": "def.isMildDayOrNight()",
+				"volume": "def.dayShare()"
+			},
+			{
+				"factory": "dsurround:crickets",
+				"conditions": "def.isMildDayOrNight()",
+				"volume": "def.nightShare()"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isForest && biome.isSparse && !(biome.isDead || biome.isWasteland || biome.isSwamp || biome.isOcean || biome.isJungle || biome.isSpooky) && biome.temperature >= 0.2 && biome.temperature <= 1.0",
+		"_comment": "Sparse Forest w/Crickets",
+		"acoustics": [
+			{
+				"factory": "dsurround:forest.sparse",
+				"conditions": "def.isMildDayOrNight()",
+				"volume": "def.dayShare()"
+			},
+			{
+				"factory": "dsurround:crickets",
+				"conditions": "def.isMildDayOrNight()",
+				"volume": "def.nightShare()"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isConiferous && !(biome.isSnowy || biome.isCold || biome.isForest || biome.isSwamp)",
+		"_comment": "Pine Forest",
+		"acoustics": [
+			{
+				"factory": "dsurround:forest.pine",
+				"conditions": "def.isMildDayOrNight()",
+				"volume": "def.dayShare()"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isForest && biome.isSpooky && !(biome.isDead || biome.isWasteland || biome.isSwamp || biome.isOcean || biome.isJungle) && biome.temperature >= 0.2 && biome.temperature <= 1.0",
+		"_comment": "Deep Forest w/Crickets",
+		"acoustics": [
+			{
+				"factory": "dsurround:deep_forest",
+				"conditions": "def.isMildDayOrNight()",
+				"volume": "def.dayShare()"
+			},
+			{
+				"factory": "dsurround:deep_crickets",
+				"conditions": "def.isMildDayOrNight()",
+				"volume": "def.nightShare()"
+			}
+		]
+	},
+	{
+		"biomeSelector": "(biome.isForest || biome.isConiferous) && (biome.isSnowy || biome.isCold) && !biome.isSwamp && !(biome.isForest && biome.temperature >= 0.2 && biome.temperature <= 1.0 && !(biome.isDead || biome.isWasteland))",
+		"_comment": "Silent forest, in cold woods that no other forest loop covers; not swamps, which have their own",
+		"acoustics": [
+			{
+				"factory": "dsurround:forest.silent",
+				"conditions": "weather.isNotRaining && !diurnal.isNight"
+			}
+		]
+	},
+	{
+		"biomeSelector": "def.isOpenLand() || (RIVER && !(def.isOtherDimension() || biome.isFake))",
+		"_comment": "Animal calls come by the time of day: most in the dawn chorus, fewer at midday and at night (callChance in scripts.json). Rivers too, for the hawks and eagles over them",
+		"moodSoundChance": "def.callChance()"
+	},
+	{
+		"biomeSelector": "biome.isForest && !biome.isSwamp && !(biome.isCold || biome.isSnowy || biome.isDead) && !(biome.isJungle && biome.isDense)",
+		"_comment": "Wolf: not in jungles, but for the sparse ones (the jungle edge), as the 26.x line's",
+		"acoustics": [
+			{
+				"factory": "dsurround:wolf",
+				"conditions": "def.isFairNight() && global.allowScary",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "(biome.isForest || biome.isConiferous) && (biome.isSnowy || biome.isCold) && !(biome.isSwamp || biome.isDead || def.isOtherDimension())",
+		"_comment": "Wolves in snowy and cold woods too",
+		"acoustics": [
+			{
+				"factory": "dsurround:wolf",
+				"conditions": "def.isFairNight() && global.allowScary",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isBeach",
+		"_comment": "Beach: the surf on cold and snowy beaches too (the 26.x line's BEACH && !ICY: Forge has no icy)",
+		"acoustics": [
+			{
+				"factory": "dsurround:beach"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isBeach && !biome.isSnowy",
+		"_comment": "Seagulls",
+		"acoustics": [
+			{
+				"factory": "dsurround:seagulls",
+				"conditions": "diurnal.isDay",
+				"weight": 4,
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:seagulls.flock",
+				"conditions": "diurnal.isDay",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isOcean && !def.isDeepOcean()",
+		"_comment": "Ocean background: deep oceans have their own",
+		"acoustics": [
+			{
+				"factory": "dsurround:ocean"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isOcean && biome.isSnowy",
+		"_comment": "Frozen ocean fog (the 26.x line's frozen oceans: #DCDBDF at its normal density, lighter than a swamp's)",
+		"fog": true,
+		"fogColor": "220,219,223",
+		"fogDensity": 0.55
+	},
+	{
+		"biomeSelector": "biome.isRiver && !(biome.isSnowy || biome.isDry || biome.isOcean)",
+		"_comment": "River",
+		"acoustics": [
+			{
+				"factory": "dsurround:river"
+			}
+		]
+	},
+	{
+		"biomeSelector": "def.isDeepOcean() && !biome.isSnowy",
+		"_comment": "Deep oceans, a mod's too (scripts.json): no waves under the ice of a frozen one, which has only the arctic wind",
+		"acoustics": [
+			{
+				"factory": "dsurround:ocean.pitch0_7"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isSwamp && !biome.isForest",
+		"_comment": "Basic Swamp Fog, and the 26.x line's ground fog in a swamp",
+		"fog": true,
+		"fogColor": "64,96,64",
+		"fogDensity": 0.4,
+		"groundFog": "medium"
+	},
+	{
+		"biomeSelector": "biome.isSpooky && !(biome.isNether || biome.isEnd || biome.isFake)",
+		"_comment": "The 26.x line's heavy ground fog in spooky biomes (roofed forest)",
+		"groundFog": "heavy"
+	},
+	{
+		"biomeSelector": "biome.isSpooky && !(biome.isNether || biome.isEnd || biome.isFake || biome.modid == 'biomesoplenty')",
+		"_comment": "The 26.x line's fog in spooky biomes, at its medium density (a swamp's), in the game's own fog color (WorldProvider's 192,216,255, as 26.x leaves it: the default here is the swamp's green). Not Biomes O' Plenty's, which give their own fog",
+		"fog": true,
+		"fogColor": "192,216,255",
+		"fogDensity": 0.4
+	},
+	{
+		"biomeSelector": "biome.isSwamp && !(biome.isForest || biome.isDead || biome.isCold)",
+		"_comment": "Basic Swamp Sounds",
+		"_biomeName": "(?i)(?!.*dead.*)(.*swamp.*)",
+		"acoustics": [
+			{
+				"factory": "dsurround:crickets"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isSwamp && (biome.isCold || biome.isForest)",
+		"_comment": "Special Swamps such as Fen, Bog, Marsh, etc.",
+		"fog": true,
+		"fogColor": "128,128,128",
+		"fogDensity": 0.4,
+		"acoustics": [
+			{
+				"factory": "dsurround:bog",
+				"conditions": "def.isMildDayOrNight()",
+				"volume": "def.dayShare()"
+			},
+			{
+				"factory": "dsurround:crickets",
+				"conditions": "!weather.canWaterFreeze() && def.hasDayCycle()",
+				"volume": "def.nightShare()"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isSwamp && !(biome.isDead || biome.isHills || biome.isMountain || biome.isCold || biome.isSnowy || biome.isForest)",
+		"_comment": "Crocodiles",
+		"acoustics": [
+			{
+				"factory": "dsurround:crocodile",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.rainfall < 0.1 && (biome.isSandy || biome.isMesa || (biome.isWasteland && !(biome.isCold || biome.isSnowy || biome.isSwamp)))",
+		"_comment": "Dust for desert like biomes",
+		"dust": true,
+		"dustColor": "255,234,151"
+	},
+	{
+		"biomeSelector": "biome.name == 'Cold Desert'",
+		"_comment": "Cold Desert dust explicit set",
+		"dust": true,
+		"dustColor": "255,255,255"
+	},
+	{
+		"biomeSelector": "biome.temperature >= 1.0 && biome.rainfall <= 0.4 && !(WET || WATER || OCEAN || RIVER || BEACH || SWAMP || JUNGLE || SNOWY || COLD || def.isOtherDimension() || biome.isFake)",
+		"_comment": "Heat haze (this line's own) over hot, dry land: savannas, scrub. How strong it is with the sun high in a clear sky; the sun, the weather and the sky over the player decide how much shows",
+		"heatHaze": 0.4
+	},
+	{
+		"biomeSelector": "!(def.isOtherDimension() || biome.isFake) && (def.isArid() || (biome.temperature >= 1.5 && biome.rainfall <= 0.1 && ((WASTELAND && DRY) || (HOT && DRY && !SAVANNA))))",
+		"_comment": "Heat haze at its strongest over deserts, mesas and hot wastelands, and land as hot and dry typed neither sandy nor mesa (Biomes O' Plenty's Wasteland, typed neither hot nor sandy, and vanilla's Mesa Plateau M and F M; the temperature keeps the cold wastelands out)",
+		"heatHaze": 1.0
+	},
+	{
+		"biomeSelector": "def.isArid() && LUSH && !(def.isOtherDimension() || biome.isFake)",
+		"_comment": "Less heat haze over arid land with plants on it (Biomes O' Plenty's Xeric Shrubland and Lush Desert)",
+		"heatHaze": 0.6
+	},
+	{
+		"biomeSelector": "(biome.isSandy || biome.isMesa) && !(biome.isCold || biome.isSnowy)",
+		"_comment": "Desert",
+		"acoustics": [
+			{
+				"factory": "dsurround:rattlesnake",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isSavanna && !biome.isDry",
+		"_comment": "Elephants",
+		"acoustics": [
+			{
+				"factory": "dsurround:elephant",
+				"conditions": "!weather.canWaterFreeze && diurnal.isDay",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "!(biome.isOcean || biome.isRiver || biome.isNether || biome.isEnd || biome.isMushroom) && !(biome.isFake || biome.isSnowy || biome.isSandy || biome.isBeach || biome.isMountain)",
+		"_comment": "Insect buzz",
+		"acoustics": [
+			{
+				"factory": "dsurround:insectbuzz.variable_pitch",
+				"conditions": "!weather.canWaterFreeze && weather.isNotRaining",
+				"weight": 7,
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "!(biome.isOcean || biome.isRiver || biome.isNether || biome.isEnd || biome.isMushroom) && !(biome.isFake || biome.isSnowy || biome.isSwamp || biome.isJungle || biome.isBeach || biome.isWasteland || biome.isWet || biome.isSavanna)",
+		"_comment": "Coyote: North America's, not the African savanna's",
+		"acoustics": [
+			{
+				"factory": "dsurround:coyote",
+				"conditions": "weather.isNotRaining && diurnal.isNight",
+				"weight": 4,
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "!(biome.isOcean || biome.isRiver || biome.isNether || biome.isEnd || biome.isMushroom) && !(biome.isFake || biome.isSnowy || biome.isJungle || biome.isHot || biome.isBeach)",
+		"_comment": "Crow",
+		"acoustics": [
+			{
+				"factory": "dsurround:crow",
+				"conditions": "def.isFairDaylight()",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "!(biome.isOcean || biome.isRiver || biome.isNether || biome.isEnd || biome.isMushroom) && !(biome.isFake || biome.isDry || biome.isJungle || biome.isHot || biome.isBeach || biome.isSwamp || biome.isWasteland)",
+		"_comment": "Owl",
+		"acoustics": [
+			{
+				"factory": "dsurround:owl",
+				"conditions": "def.isFairNightOrTwilight()",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isForest && !(biome.isHot || biome.isSwamp || biome.isDead || biome.isCold || biome.isOcean || biome.isWasteland || biome.isJungle)",
+		"_comment": "Birds",
+		"acoustics": [
+			{
+				"factory": "dsurround:bird",
+				"conditions": "def.isFairDaylight()",
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:nightingale",
+				"conditions": "def.isFairDaylight()",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isPlains && !(biome.isHot || biome.isCold || biome.isSnowy || biome.isForest)",
+		"_comment": "Songbirds on plains, as common there as crows",
+		"acoustics": [
+			{
+				"factory": "dsurround:bird",
+				"conditions": "def.isFairDaylight()",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.isForest && !(biome.isEnd || biome.isNether || biome.isOcean || biome.isRiver || biome.isJungle)",
+		"_comment": "Woodpecker: not in jungles, whose loops are full of birds",
+		"acoustics": [
+			{
+				"factory": "dsurround:woodpecker",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "!(biome.isMushroom || biome.isDead || biome.isSwamp || biome.isJungle || biome.isWasteland || biome.isOcean || biome.isSnowy || biome.isNether || biome.isEnd || biome.isFake || biome.isSavanna)",
+		"_comment": "Raptors: hawks and eagles, as often as each other, and rarer than the common birds. Not savannas: these are North America's red-shouldered hawk and bald eagle",
+		"acoustics": [
+			{
+				"factory": "dsurround:raptor",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"weight": 2,
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:eagle",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"weight": 2,
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "SAVANNA && !(biome.isFake || def.isOtherDimension())",
+		"_comment": "Savannas: black-backed jackals at night, African fish eagles by day",
+		"acoustics": [
+			{
+				"factory": "dsurround:jackal",
+				"conditions": "def.isFairNight()",
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:fish_eagle",
+				"conditions": "def.isFairDay()",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "SAVANNA && MOUNTAIN && !(biome.isFake || def.isOtherDimension())",
+		"_comment": "Mountainous savannas, without insects: each is the only call there at its time, so they take half the usual chance, as in the 26.x line's savannas, rather than every call (after Animal calls, which sets the chance)",
+		"moodSoundChance": "def.callChance() * 0.5"
+	},
+	{
+		"biomeSelector": "SAVANNA && SANDY && !(MOUNTAIN || biome.isFake || def.isOtherDimension())",
+		"_comment": "Sandy savannas, without insects: the jackals are the only call at night, so half the usual chance then; by day rattlesnakes share it",
+		"moodSoundChance": "diurnal.isNight() ? def.callChance() * 0.5 : def.callChance()"
+	},
+	{
+		"biomeSelector": "biome.isConiferous && !biome.isMountain",
+		"_comment": "Loon",
+		"acoustics": [
+			{
+				"factory": "dsurround:loon",
+				"conditions": "weather.isNotRaining && !diurnal.isNight",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "(biome.isForest || biome.isConiferous) && !(biome.isSwamp || biome.isWasteland || biome.isJungle || biome.isDead || biome.isNether || biome.isEnd || biome.isFake)",
+		"_comment": "Turtledove",
+		"acoustics": [
+			{
+				"factory": "dsurround:turtledove",
+				"conditions": "weather.isNotRaining && !diurnal.isNight",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "def.isOpenLand() && biome.isSwamp && !(biome.isJungle || biome.isSnowy)",
+		"_comment": "Swamps: red-winged blackbirds by day, the usual call there; barred owls through the night",
+		"acoustics": [
+			{
+				"factory": "dsurround:blackbird",
+				"conditions": "def.isFairDaylight()",
+				"weight": 15,
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:owl.barred",
+				"conditions": "def.isFairNightOrTwilight()",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "def.isOpenLand() && (biome.isSnowy || biome.isCold) && !(biome.isSwamp || biome.isBeach)",
+		"_comment": "Ravens in snowy and cold lands, where crows aren't; not on the beach, which is the gulls'",
+		"acoustics": [
+			{
+				"factory": "dsurround:raven",
+				"conditions": "def.isFairDaylight()",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "(biome.isForest || biome.isConiferous) && (biome.isSnowy || biome.isCold) && !(biome.isSwamp || biome.isDead || def.isOtherDimension())",
+		"_comment": "Chickadees in snowy and cold woods",
+		"acoustics": [
+			{
+				"factory": "dsurround:chickadee",
+				"conditions": "def.isFairDaylight()",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "(biome.isCold || biome.isSnowy) && !(biome.isDead || biome.isSwamp || biome.isEnd)",
+		"_comment": "Display aurora",
+		"aurora": true
+	},
+	{
+		"biomeSelector": "biome.isNether",
+		"_comment": "Regular Nether",
+		"dust": true,
+		"dustColor": "255,0,0"
+	},
+	{
+		"biomeSelector": "biome.isEnd || biome.name == 'The Void'",
+		"_comment": "It's The End!",
+		"aurora": false,
+		"clearSounds": true,
+		"acoustics": [
+			{
+				"factory": "dsurround:theend"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.name == 'Underground'",
+		"_comment": "Underground explicit set: the cave loop fades in from Y 37 to 29 (only quiet above it, down from sea level), and the deep underground crosses in from Y 20 to 12, as the 26.x line's does around Y 0",
+		"acoustics": [
+			{
+				"factory": "dsurround:underground",
+				"conditions": "player.isInside && player.Y < 37",
+				"volume": "math.sqrt(lib.smoothStep(12, 20, player.Y) * (1 - lib.smoothStep(29, 37, player.Y)))"
+			},
+			{
+				"factory": "dsurround:underground.deep",
+				"conditions": "player.isInside && player.Y < 20",
+				"volume": "math.sqrt(1 - lib.smoothStep(12, 20, player.Y))"
+			},
+			{
+				"factory": "dsurround:rockfall",
+				"weight": 30,
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:bigrockfall",
+				"weight": 15,
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:monstergrowl",
+				"conditions": "def.isScaryNight()",
+				"weight": 10,
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.name == 'UnderOCN'",
+		"_comment": "Under Ocean explicit set",
+		"acoustics": [
+			{
+				"factory": "dsurround:underocean"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.name == 'UnderDOCN'",
+		"_comment": "Under Deep Ocean explicit set",
+		"acoustics": [
+			{
+				"factory": "dsurround:underdeepocean"
+			},
+			{
+				"factory": "dsurround:whale",
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:whale.right",
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:whale.minke",
+				"weight": 3,
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.name == 'UnderRVR'",
+		"_comment": "Under River explicit set",
+		"acoustics": [
+			{
+				"factory": "dsurround:underriver"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.name == 'Underwater'",
+		"_comment": "Underwater explicit set",
+		"acoustics": [
+			{
+				"factory": "dsurround:underwater"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.name == 'Clouds'",
+		"_comment": "Clouds explicit set",
+		"acoustics": [
+			{
+				"factory": "dsurround:wind.follows_wind"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.name == 'Village'",
+		"_comment": "Village explicit set",
+		"acoustics": [
+			{
+				"factory": "dsurround:village.rooster.repeat100.random100",
+				"conditions": "dim.id == 0 && !player.isInside && diurnal.isSunrise && weather.isNotRaining",
+				"type": "periodic"
+			},
+			{
+				"factory": "dsurround:village.anvil.repeat1200.random2400",
+				"conditions": "dim.id == 0 && !player.isInside && diurnal.isDay && weather.isNotRaining",
+				"type": "periodic"
+			},
+			{
+				"factory": "dsurround:village.dogbark.repeat200.random200",
+				"conditions": "dim.id == 0 && !player.isInside && weather.isNotRaining",
+				"type": "periodic"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.name == 'Player'",
+		"_comment": "Player explicit set",
+		"acoustics": [
+			{
+				"factory": "dsurround:heartbeat.cat_player.repeat0",
+				"conditions": "player.isHurt && !player.isDead && global.allowScary",
+				"type": "periodic"
+			},
+			{
+				"factory": "dsurround:tummy.cat_player.repeat300",
+				"conditions": "player.isHungry && !player.isDead",
+				"type": "periodic"
+			},
+			{
+				"factory": "dsurround:dimension.nether",
+				"conditions": "dim.id == -1"
+			}
+		]
+	},
+	{
+		"biomeSelector": "oneof(biome.id, 'minecraft:mesa', 'minecraft:mesa_clear_rock', 'minecraft:mesa_rock', 'minecraft:mutated_mesa', 'minecraft:mutated_mesa_clear_rock', 'minecraft:mutated_mesa_rock')",
+		"_comment": "Mesa dust color specific override",
+		"dust": true,
+		"dustColor": "215,125,47"
+	},
+	{
+		"biomeSelector": "def.isArid() && !LUSH",
+		"_comment": "Dust devils on clear days: they start on sand, red sand, terracotta and coarse dirt",
+		"actors": [
+			{
+				"actor": "dsurround:dust_devil",
+				"conditions": "def.isFairDay()",
+				"chance": 0.06
+			}
+		]
+	},
+	{
+		"biomeSelector": "SAVANNA",
+		"_comment": "Dust devils on clear days, from the savanna's patches of coarse dirt",
+		"actors": [
+			{
+				"actor": "dsurround:dust_devil",
+				"conditions": "def.isFairDay()",
+				"chance": 0.1
+			}
+		]
+	},
+	{
+		"biomeSelector": "SNOWY && !(FOREST || MOUNTAIN || def.isAnyOcean() || RIVER || BEACH)",
+		"_comment": "Snowspouts on clear days: whirls of powder snow over snowy plains and frozen lakes",
+		"actors": [
+			{
+				"actor": "dsurround:snowspout",
+				"conditions": "def.isFairDay()",
+				"chance": 0.03
+			}
+		]
+	},
+	{
+		"biomeSelector": "def.isAnyOcean() && !(COLD || SNOWY)",
+		"_comment": "Waterspouts over open sea: rare in fair weather, more often in a storm; none where the sea freezes",
+		"actors": [
+			{
+				"actor": "dsurround:waterspout",
+				"conditions": "!weather.canWaterFreeze()",
+				"chance": "weather.isRaining() ? 0.06 : 0.01"
+			}
+		]
+	},
+	{
+		"biomeSelector": "NETHER",
+		"_comment": "Firespouts over the Nether's lava lakes: they start only on open lava",
+		"actors": [
+			{
+				"actor": "dsurround:firespout",
+				"chance": 0.08
+			}
+		]
+	},
+	{
+		"biomeSelector": "SWAMP",
+		"_comment": "Wisps over swamps on still nights: they start over water (or Biomes O' Plenty's mud)",
+		"actors": [
+			{
+				"actor": "dsurround:wisp",
+				"conditions": "def.isMildNight()",
+				"chance": 0.05
+			}
+		]
+	},
+	{
+		"biomeSelector": "NETHER",
+		"_comment": "Soul-fire wisps over the Nether's soul sand, at any time: the Nether has no night (the 26.x line's soul sand valleys; 1.12.2's Nether is one biome)",
+		"actors": [
+			{
+				"actor": "dsurround:wisp",
+				"chance": "def.NETHER_WISP_CHANCE"
+			}
+		]
+	},
+	{
+		"biomeSelector": "def.isHaunted()",
+		"_comment": "Apparitions wander dark forests at night (Scary Content), more often around Halloween (scripts.json)",
+		"actors": [
+			{
+				"actor": "dsurround:apparition",
+				"conditions": "diurnal.isNight",
+				"chance": "def.APPARITION_CHANCE * def.halloweenFactor()"
+			}
+		]
+	},
+	{
+		"biomeSelector": "SWAMP && !SPOOKY",
+		"_comment": "Now and then one wanders a swamp at night, more often around Halloween",
+		"actors": [
+			{
+				"actor": "dsurround:apparition",
+				"conditions": "diurnal.isNight",
+				"chance": "def.SWAMP_APPARITION_CHANCE * def.halloweenFactor()"
+			}
+		]
+	},
+	{
+		"biomeSelector": "NETHER",
+		"_comment": "Apparitions haunt the Nether's soul sand, at any time: the Nether has no night, so less often than a dark forest at night (the 26.x line's soul sand valleys; 1.12.2's Nether is one biome, so they start only on soul sand)",
+		"actors": [
+			{
+				"actor": "dsurround:apparition",
+				"chance": "def.NETHER_APPARITION_CHANCE * def.halloweenFactor()"
+			}
+		]
+	}
+]
