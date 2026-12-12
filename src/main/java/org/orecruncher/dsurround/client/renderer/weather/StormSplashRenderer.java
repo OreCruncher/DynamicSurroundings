@@ -42,6 +42,7 @@ import org.orecruncher.dsurround.client.weather.RainSoundSpots;
 import org.orecruncher.dsurround.client.weather.RainSurface;
 import org.orecruncher.dsurround.client.weather.RainSurfaceTally;
 import org.orecruncher.dsurround.client.weather.Weather;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.processing.ParticleWeather;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.client.weather.compat.RandomThings;
@@ -119,7 +120,8 @@ public class StormSplashRenderer {
 		} else if (state.getMaterial() == Material.LAVA) {
 			particleType = EnumParticleTypes.SMOKE_NORMAL;
 		} else if (WorldUtils.isFullWaterBlock(state)) {
-			ParticleCollections.addWaterRipple(world, x, y, z);
+			if (!FeatureConflict.RAIN_RIPPLES.isBlocked())
+				ParticleCollections.addWaterRipple(world, x, y, z);
 		} else if (state.getMaterial() != Material.AIR) {
 			ParticleCollections.addRainSplash(world, x, y, z);
 		}

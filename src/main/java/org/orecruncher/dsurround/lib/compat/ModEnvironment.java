@@ -58,7 +58,11 @@ public enum ModEnvironment {
 	LittleTiles("littletiles"),
 	ConstructArmory("conarm"),
 	// AtomicStryker's Dynamic Lights: its module that lights burning entities
-	DynamicLightsOnFire("dynamiclights_onfire");
+	DynamicLightsOnFire("dynamiclights_onfire"),
+	// Wakes Reforged: wakes behind boats and swimmers
+	Wakes("wakes"),
+	// Living Horizons: light, air and small details, among them auroras, foam rolling in on the shores, mist where waterfalls land, and ripples from raindrops, players, mobs and boats
+	LivingHorizons("livinghorizons");
 	//@formatter:on
 
 	protected final String modId;

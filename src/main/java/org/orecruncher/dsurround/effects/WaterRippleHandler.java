@@ -16,6 +16,7 @@ import org.orecruncher.dsurround.client.fx.WaterfallColumn;
 import org.orecruncher.dsurround.client.fx.particle.mote.RippleStyle;
 import org.orecruncher.dsurround.effects.particles.WaterFoam;
 import org.orecruncher.dsurround.effects.particles.WaterRippleParticle;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -96,7 +97,7 @@ public class WaterRippleHandler {
      */
     public static Optional<WaterRippleParticle> createWakeRing(World world, double x, double surfaceY, double z, float size,
                                                                double driftX, double driftZ, float startSize) {
-        if (!doRings())
+        if (!doRings() || FeatureConflict.WAKE_RINGS.isBlocked())
             return Optional.empty();
         return Optional.of(WaterRippleParticle.createWakeRing(RippleStyle.get(), world, x, surfaceY, z, size,
                 FLOATING_RING_LIGHTEN, driftX, driftZ, startSize));

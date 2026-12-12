@@ -15,6 +15,7 @@ import org.orecruncher.dsurround.client.effects.IEntityEffectFactory;
 import org.orecruncher.dsurround.client.effects.IEntityEffectFactoryFilter;
 import org.orecruncher.dsurround.client.fx.particle.WaterRings;
 import org.orecruncher.dsurround.effects.WaterRippleHandler;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.lib.mc.Mth;
 
 import javax.annotation.Nonnull;
@@ -74,7 +75,7 @@ public class WaterSplashEffect extends EntityEffect {
     }
 
     private void strike(World level, double x, double y, double z, float width, double fallSpeed) {
-        if (!ModOptions.entityEffects.enableSplashRings || Minecraft.getMinecraft().gameSettings.particleSetting >= 2)
+        if (!ModOptions.entityEffects.enableSplashRings || FeatureConflict.ENTITY_WATER_RINGS.isBlocked() || Minecraft.getMinecraft().gameSettings.particleSetting >= 2)
             return;
         // Only on a still surface: not inside a waterfall's column, on flowing water or another fluid
         var surface = WaterRippleHandler.stillSurface(level, x, y, z, SURFACE_SEARCH);

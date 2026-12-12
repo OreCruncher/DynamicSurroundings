@@ -15,6 +15,7 @@ import org.orecruncher.dsurround.client.fx.particle.FoamPatches;
 import org.orecruncher.dsurround.client.fx.particle.WaterRings;
 import org.orecruncher.dsurround.client.handlers.EffectHandlerBase;
 import org.orecruncher.dsurround.effects.WaterRippleHandler;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.effects.particles.WaterFoam;
 import org.orecruncher.dsurround.lib.random.IRandomizer;
 import org.orecruncher.dsurround.lib.random.Randomizer;
@@ -58,7 +59,7 @@ public class BoatRingHandler extends EffectHandlerBase {
 
     @Override
     public void process(@Nonnull final EntityPlayer player) {
-        if (!ModOptions.entityEffects.enableBobbingRings || !WaterRippleHandler.doRings()
+        if (!ModOptions.entityEffects.enableBobbingRings || !WaterRippleHandler.doRings() || FeatureConflict.ENTITY_WATER_RINGS.isBlocked()
                 || Minecraft.getMinecraft().gameSettings.particleSetting >= 2)
             return;
         World level = player.getEntityWorld();
@@ -69,7 +70,7 @@ public class BoatRingHandler extends EffectHandlerBase {
             double dx = boat.posX - boat.prevPosX, dz = boat.posZ - boat.prevPosZ;
             double speed = Math.sqrt(dx * dx + dz * dz);
             boolean underWay = speed >= MIN_WAKE_SPEED;
-            if (speed >= MIN_FOAM_SPEED) {
+            if (speed >= MIN_FOAM_SPEED && !FeatureConflict.WAKE_RINGS.isBlocked()) {
                 addFoam(level, boat.posX, boat.posY, boat.posZ, dx / speed, dz / speed, speed, 1D, random);
                 addFoam(level, boat.posX, boat.posY, boat.posZ, dx / speed, dz / speed, speed, -1D, random);
             }

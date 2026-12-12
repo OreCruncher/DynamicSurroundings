@@ -43,6 +43,7 @@ import org.orecruncher.dsurround.client.handlers.fog.WeatherFogRangeCalculator;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.registry.RegistryDataEvent;
 import org.orecruncher.dsurround.registry.effect.EffectRegistry;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.lib.Color;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
@@ -198,7 +199,7 @@ public class FogHandler extends EffectHandlerBase {
 	private static int calculatorFlags() {
 		return (ModOptions.fogOptions.enableBiomeFog ? 1 : 0) | (ModOptions.fogOptions.enableElevationHaze ? 2 : 0)
 				| (ModOptions.fogOptions.enableMorningFog ? 4 : 0) | (ModOptions.fogOptions.enableBedrockFog ? 8 : 0)
-				| (ModOptions.fogOptions.enableWeatherFog ? 16 : 0);
+				| (weatherFog() ? 16 : 0);
 	}
 
 	private void setupCalculators() {
@@ -221,8 +222,13 @@ public class FogHandler extends EffectHandlerBase {
 		if (ModOptions.fogOptions.enableBedrockFog)
 			this.fogRange.add(new BedrockFogRangeCalculator());
 
-		if (ModOptions.fogOptions.enableWeatherFog)
+		if (weatherFog())
 			this.fogRange.add(new WeatherFogRangeCalculator(this.exposure));
+	}
+
+	// The weather's fog: on in the options, and no other mod reworking the fog
+	private static boolean weatherFog() {
+		return ModOptions.fogOptions.enableWeatherFog && !FeatureConflict.WEATHER_FOG.isBlocked();
 	}
 
 }

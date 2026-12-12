@@ -27,6 +27,7 @@ package org.orecruncher.dsurround.client.handlers;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.effects.aurora.CinematicAuroraRenderer;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.profiling.RenderTimers;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.ModBase;
@@ -76,12 +77,17 @@ public final class AuroraEffectHandler extends EffectHandlerBase {
 		return dc == DayCycle.SUNSET || dc == DayCycle.NIGHTTIME;
 	}
 
+	// On in the options, and no other mod drawing its own
+	private static boolean auroras() {
+		return ModOptions.auroraOptions.enableAuroras && !FeatureConflict.AURORA.isBlocked();
+	}
+
 	private boolean canSpawnAurora() {
 		return this.current == null && canAuroraStay();
 	}
 
 	private boolean canAuroraStay() {
-		if (!ModOptions.auroraOptions.enableAuroras)
+		if (!auroras())
 			return false;
 
 		return isAuroraTimeOfDay()
@@ -98,7 +104,7 @@ public final class AuroraEffectHandler extends EffectHandlerBase {
 			// If completed or the player changed dimensions we want to kill
 			// outright
 			if (this.current.isComplete() || this.dimensionId != EnvironState.getDimensionId()
-					|| !ModOptions.auroraOptions.enableAuroras) {
+					|| !auroras()) {
 				this.current = null;
 			} else {
 				// The style changed in the options: the same night's aurora in the other style, where it is

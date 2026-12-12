@@ -15,6 +15,7 @@ import org.orecruncher.dsurround.client.effects.IEntityEffectFactory;
 import org.orecruncher.dsurround.client.effects.IEntityEffectFactoryFilter;
 import org.orecruncher.dsurround.client.fx.particle.WaterRings;
 import org.orecruncher.dsurround.effects.WaterRippleHandler;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 
 import javax.annotation.Nonnull;
 import java.util.Collections;
@@ -67,7 +68,7 @@ public class WaterBobEffect extends EntityEffect {
         double dx = entity.posX - entity.prevPosX, dz = entity.posZ - entity.prevPosZ;
         double speed = Math.sqrt(dx * dx + dz * dz);
 
-        if (!ModOptions.entityEffects.enableBobbingRings || entity.isRiding() || !entity.isInWater() || entity.width < MIN_WIDTH
+        if (!ModOptions.entityEffects.enableBobbingRings || FeatureConflict.ENTITY_WATER_RINGS.isBlocked() || entity.isRiding() || !entity.isInWater() || entity.width < MIN_WIDTH
                 || Minecraft.getMinecraft().gameSettings.particleSetting >= 2) {
             this.sinceWakeRing = 0D;
             return;

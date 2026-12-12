@@ -40,6 +40,7 @@ import org.orecruncher.dsurround.client.fx.particle.FoamPatches;
 import org.orecruncher.dsurround.client.fx.particle.MistPuffs;
 import org.orecruncher.dsurround.client.fx.particle.WaterRings;
 import org.orecruncher.dsurround.effects.systems.WaterfallSpray;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.lib.gui.ColorPalette;
 import org.orecruncher.dsurround.lib.random.Randomizer;
 import org.orecruncher.lib.WorldUtils;
@@ -145,7 +146,7 @@ public class ParticleWaterSplash extends ParticleJet {
 		// then, nor past the splashes' range; half as much far off or at Decreased
 		if (SETTINGS.particleSetting < 2 && distanceSq <= WaterfallSplashes.PARTICLE_RANGE_SQ) {
 			final boolean far = distanceSq > WaterfallSplashes.PARTICLE_FULL_DISTANCE_SQ;
-			if (ModOptions.waterfallOptions.enableMist)
+			if (mistOn())
 				WaterfallSpray.addMist(this.world, this.location.getX() + 0.5D, this.location.getY() + WATER_SURFACE_HEIGHT,
 						this.location.getZ() + 0.5D, this.strength, SETTINGS.particleSetting, far, Randomizer.current(),
 						MistPuffs::add);
@@ -197,10 +198,14 @@ public class ParticleWaterSplash extends ParticleJet {
 		super.describe(lines);
 		lines.accept(WaterfallSounds.isPlaying(this) ? "sound: playing" : "sound: none");
 		lines.accept("splash limit " + this.particleLimit);
-		if (ModOptions.waterfallOptions.enableMist)
+		if (mistOn())
 			lines.accept("mist");
 		if (ModOptions.waterfallOptions.enableFroth)
 			lines.accept("foam");
 	}
 
+	// Whether mist is thrown up where waterfalls land: on in the options, and no other mod making its own
+	private static boolean mistOn() {
+		return ModOptions.waterfallOptions.enableMist && !FeatureConflict.WATERFALL_MIST.isBlocked();
+	}
 }

@@ -16,7 +16,8 @@
 * Ground fog, as in the 26.x line (new options: Ground Fog, on, and Ground Fog Quality: fast, fancy or fabulous; needs shaders): mist lying low over the ground in swamps (medium) and spooky biomes such as roofed forests (heavy), gathering at dusk, burning off in the morning, thinned by wind and rain, drifting with the wind, lit by torches and the moon. Biome configs take `groundFog` (none, light, normal, medium, heavy) and dimension configs `groundFog` (true or false). `/dsweather groundfog 0-100|clear` holds it for testing
 * Window frost answers a roof put up or taken down over a window at once, rather than within a few seconds
 * Beach waves, as in the 26.x line (new option: Beach Waves, on): foam lapping up the shores of oceans and large lakes, closer together, further up the beach and thicker as a storm builds
-* Boat wakes, as in the 26.x line (with the Bobbing Rings option): rings from boats, rocking or under way, and foam from the stern of a fast one
+* Boat wakes, as in the 26.x line (with the Bobbing Rings option): rings from boats, rocking or under way, and foam from the stern of a fast one. With Wakes Reforged installed, the wake rings and foam stand aside for its wakes
+* With Living Horizons installed, beach waves, rain's ripples on water, rings from players, mobs and boats, boats' wakes and foam, waterfall mist, the weather's fog and auroras stand aside for its own; `/dsconflicts` lists what stands aside for which mod
 * Waterfall rings, as in the 26.x line (new option: Waterfall Rings, on): rings spreading on still water where waterfalls land
 * Waterfall mist, as in the 26.x line (new option: Waterfall Mist, on): puffs that churn in the air where waterfalls land, fading softly into the rock
 * Water froth, as in the 26.x line (new option: Water Froth, on): foam on the water, carried along by the current, where waterfalls land and on every step where flowing water drops a block, the nearest steps with a gentle burble

@@ -50,6 +50,7 @@ import org.orecruncher.dsurround.effects.precipitation.WindowRain;
 import org.orecruncher.dsurround.effects.precipitation.WorldColumns;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
@@ -112,7 +113,8 @@ public final class ParticleWeather {
 
         @Override
         public void ripple(final double x, final double surfaceY, final double z) {
-            ParticleCollections.addWaterRipple(Minecraft.getMinecraft().world, x, surfaceY + 0.2D, z);
+            if (!FeatureConflict.RAIN_RIPPLES.isBlocked())
+                ParticleCollections.addWaterRipple(Minecraft.getMinecraft().world, x, surfaceY + 0.2D, z);
         }
 
         @Override

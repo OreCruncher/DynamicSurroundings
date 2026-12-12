@@ -67,7 +67,36 @@ public enum FeatureConflict {
 	 * Dynamic Lights' on-fire module already lights the world around burning entities, as the 26.x line stands aside
 	 * for LambDynamicLights
 	 */
-	BURNING_MOB_LIGHT("Light from burning mobs' flames", ModEnvironment.DynamicLightsOnFire);
+	BURNING_MOB_LIGHT("Light from burning mobs' flames", ModEnvironment.DynamicLightsOnFire),
+	/**
+	 * Wakes Reforged draws wakes behind boats and swimmers, and their foam; the rings of something bobbing in place
+	 * stay
+	 */
+	WAKE_RINGS("Wake rings and foam behind boats and swimmers", ModEnvironment.Wakes),
+	/**
+	 * Living Horizons draws its own foam rolling in on the shores
+	 */
+	BEACH_WAVES("Beach waves", ModEnvironment.LivingHorizons),
+	/**
+	 * Living Horizons ripples the water where raindrops land itself, as the 26.x line stands aside for Particle Rain's
+	 */
+	RAIN_RIPPLES("Rain ripples", ModEnvironment.LivingHorizons),
+	/**
+	 * Living Horizons reworks the fog itself (biome air, haze, storms)
+	 */
+	WEATHER_FOG("Weather fog", ModEnvironment.LivingHorizons),
+	/**
+	 * Living Horizons rings the water around players, mobs, boats and dropped items itself, and boats' wakes
+	 */
+	ENTITY_WATER_RINGS("Rings on the water from players, mobs and boats, and boats' wakes and foam", ModEnvironment.LivingHorizons),
+	/**
+	 * Living Horizons throws up its own mist and droplets where a waterfall lands
+	 */
+	WATERFALL_MIST("Waterfall mist", ModEnvironment.LivingHorizons),
+	/**
+	 * Living Horizons draws its own aurora curtains over snowy land, as the 26.x line's stand aside for it and Cirrus
+	 */
+	AURORA("Auroras", ModEnvironment.LivingHorizons);
 
 	private final String feature;
 	private final List<ModEnvironment> mods;

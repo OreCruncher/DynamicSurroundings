@@ -19,6 +19,7 @@ import org.orecruncher.dsurround.client.handlers.EffectHandlerBase;
 import org.orecruncher.dsurround.client.weather.Weather;
 import org.orecruncher.dsurround.effects.particles.ShoreFoam;
 import org.orecruncher.dsurround.effects.particles.WaterFoam;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.random.IRandomizer;
 import org.orecruncher.dsurround.lib.random.Randomizer;
@@ -91,7 +92,7 @@ public class ShoreWaveHandler extends EffectHandlerBase {
 
     @Override
     public void process(@Nonnull final EntityPlayer player) {
-        if (!ModOptions.blockEffects.enableBeachWaves)
+        if (!ModOptions.blockEffects.enableBeachWaves || FeatureConflict.BEACH_WAVES.isBlocked())
             return;
         int particles = Minecraft.getMinecraft().gameSettings.particleSetting;
         if (particles >= 2)
