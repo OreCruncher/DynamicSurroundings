@@ -42,6 +42,7 @@ import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilitySpeechData;
 import org.orecruncher.dsurround.capabilities.speech.ISpeechData;
+import org.orecruncher.dsurround.capabilities.speech.SpeechDuration;
 import org.orecruncher.dsurround.client.effects.EntityEffect;
 import org.orecruncher.dsurround.client.effects.IEntityEffectFactory;
 import org.orecruncher.dsurround.client.effects.IEntityEffectFactoryFilter;
@@ -252,8 +253,8 @@ public class EntityChatEffect extends EntityEffect {
 		if (delta <= 0) {
 			final ISpeechData data = CapabilitySpeechData.getCapability(subject);
 			if (data != null) {
-				final int expiry = (int) (ModOptions.speechBubbles.speechBubbleDuration * 20F);
-				data.addMessage(getChatMessage(), expiry);
+				final String message = getChatMessage();
+				data.addMessage(message, SpeechDuration.ticksFor(message));
 			}
 			genNextChatTime();
 		}

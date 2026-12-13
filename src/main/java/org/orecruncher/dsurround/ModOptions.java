@@ -1248,7 +1248,7 @@ public final class ModOptions {
 		@DefaultValue("7")
 		@LangKey(LANG_SPEECH + ".Duration")
 		@RangeFloat(min = 5.0F, max = 15.0F)
-		@Comment("Number of seconds to display speech before removing")
+		@Comment("Seconds a typical line of speech stays up; shorter lines stay for less, longer ones for more")
 		public static float speechBubbleDuration = 7.0F;
 
 		@Option("Visibility Range")
