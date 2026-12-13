@@ -1,0 +1,69 @@
+// The grids kept in lib/scanner/ColumnRing (the 26.x line's, 2026-12-12) and what they cost a tick: the precipitation
+// columns in a thunderstorm at the Performance row's ranges (Low 10 at density 50, Medium 14, High 20), the ground
+// fog's field in a swamp's mist, the heat field over a lava pool (heat-haze.json's lava scene), and a flight through
+// rain and mist, where every grid and the biome survey (ColumnSurvey) move each tick. Read the handlers' ticks. A world
+// of its own: the first flight generates the terrain and is thrown away, so the repeats fly over the same, loaded
+// land. See README.md.
+{
+  "world": "bench-columns",
+  "seed": 20261126,
+  "setup": ["gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false",
+            "gamerule doFireTick false"],
+  "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},
+  "warmup": 15,
+  "record": 30,
+  "repeats": 2,
+  "scenes": {
+    "storm": {
+      "biome": "minecraft:plains",
+      "pitch": 10,
+      "commands": ["time set 6000", "weather thunder 999999", "ds setstr rain 100"],
+      "profile": "weather"
+    },
+    "swamp-still": {
+      "biome": "minecraft:swampland",
+      // Early morning, when the mist would lie
+      "commands": ["time set 23500", "weather clear 999999"],
+      "settledCommands": ["dsweather groundfog 100"],
+      "profile": "general"
+    },
+    "lava-haze": {
+      "biome": "minecraft:plains",
+      "offset": [0, 96],
+      "yaw": -90, "pitch": 12,
+      "commands": ["time set 6000", "weather clear 999999", "dsweather haze clear", "fill ~1 ~ ~-7 ~19 ~5 ~7 air",
+                   "fill ~3 ~-1 ~-6 ~15 ~-1 ~6 lava", "fill ~18 ~ ~-5 ~18 ~3 ~5 cobblestone"],
+      "profile": "general"
+    },
+    "swamp-flying": {
+      "biome": "minecraft:swampland",
+      "yaw": -90,
+      "pitch": 10,
+      "flySpeed": 0.8,
+      "commands": ["time set 23500", "weather rain 999999", "ds setstr rain 100"],
+      "settledCommands": ["dsweather groundfog 100"],
+      "profile": "weather"
+    }
+  },
+  "runs": [
+    {"label": "terrain", "scene": "swamp-flying", "once": true, "settings": {
+      "weatherOptions.precipitation.enableParticlePrecipitation": true, "fogOptions.enableGroundFog": true,
+      "fogOptions.groundFogQuality": "fancy", "fogOptions.enableHeatHaze": true}},
+    {"label": "rain-low", "scene": "storm", "settings": {
+      "weatherOptions.precipitation.enableParticlePrecipitation": true,
+      "weatherOptions.precipitation.precipitationDensity": 50, "weatherOptions.precipitation.precipitationRange": 10}},
+    {"label": "rain-medium", "scene": "storm", "settings": {
+      "weatherOptions.precipitation.enableParticlePrecipitation": true,
+      "weatherOptions.precipitation.precipitationDensity": 100, "weatherOptions.precipitation.precipitationRange": 14}},
+    {"label": "rain-high", "scene": "storm", "settings": {
+      "weatherOptions.precipitation.enableParticlePrecipitation": true,
+      "weatherOptions.precipitation.precipitationDensity": 100, "weatherOptions.precipitation.precipitationRange": 20}},
+    {"label": "fog-still", "scene": "swamp-still", "settings": {
+      "fogOptions.enableGroundFog": true, "fogOptions.groundFogQuality": "fancy"}},
+    {"label": "lava", "scene": "lava-haze", "settings": {"fogOptions.enableHeatHaze": true}},
+    {"label": "flying", "scene": "swamp-flying", "settings": {
+      "weatherOptions.precipitation.enableParticlePrecipitation": true,
+      "weatherOptions.precipitation.precipitationDensity": 100, "weatherOptions.precipitation.precipitationRange": 14,
+      "fogOptions.enableGroundFog": true, "fogOptions.groundFogQuality": "fancy", "fogOptions.enableHeatHaze": true}}
+  ]
+}
