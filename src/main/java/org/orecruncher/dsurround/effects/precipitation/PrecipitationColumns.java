@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PrecipitationColumns.java @ aa0cd52f73
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PrecipitationColumns.java @ f6cf127207
+// 26.x not taken: 9b75fb4bca its row bookkeeping (rowReach, refreshRow) is in lib/scanner/ColumnRing now, as on 26.x
 
 package org.orecruncher.dsurround.effects.precipitation;
 
 import org.orecruncher.dsurround.lib.mc.Mth;
+import org.orecruncher.dsurround.lib.scanner.ColumnRing;
 
 import java.util.Arrays;
 
@@ -17,7 +19,7 @@ import java.util.Arrays;
  * Dust is the region's: the color of the loose ground across the area, averaged, whatever the dust is blowing over.
  * <p>
  * Looking a column up takes several reads of the world (its height, biome, temperature, light), so each is kept in a
- * slot of its own, found from where it is in the world, and not looked up again while it stays in the area: moving
+ * slot of its own, found from where it is in the world ({@link ColumnRing}), and not looked up again while it stays in the area: moving
  * into another column looks up only the columns that came into the area. A few rows are looked at again each tick,
  * every row once in {@link #REFRESH_TICKS} ticks, to see blocks placed or broken, light changing and the camera's
  * height (which what falls is taken at), spreading the work rather than doing it all at once; and all of them when
@@ -38,13 +40,8 @@ final class PrecipitationColumns {
 
     private final int radius;
     private final int size;
-    // Per row of the area, how far the disc reaches either side of the camera's column, in columns
-    private final int[] rowReach;
-    // How many columns the disc has
-    private final int columns;
-    // Each slot's column in the world, or Integer.MIN_VALUE for none
-    private final int[] slotX;
-    private final int[] slotZ;
+    // Which column each slot holds
+    private final ColumnRing ring;
     private final int[] ground;
     private final int[] light;
     private final int[] dustColor;
@@ -53,8 +50,6 @@ final class PrecipitationColumns {
     // The height what falls was asked at, and the looks left before it is asked again
     private final int[] weatherY;
     private final byte[] weatherLooksLeft;
-    private int originX;
-    private int originZ;
     private int regionalDustColor;
     // Running totals over the area: columns rain or snow falls in, columns dust blows in, and the columns dust is
     // blown from with their colors added up
@@ -62,16 +57,27 @@ final class PrecipitationColumns {
     private int dusty;
     private int sources;
     private long red, green, blue;
-    // The first row of the area looked at again next tick
-    private int refreshRow;
     private boolean stale = true;
+    // A refresh's work: the source it reads and the camera's height (only while it runs), whether any column was
+    // looked up or left the area
+    private IColumnSource source;
+    private int cameraY;
+    private boolean looked;
+    private boolean dropped;
+    private final ColumnRing.Visitor looker = (slot, x, z) -> {
+        this.look(this.source, slot, x, z, this.cameraY);
+        this.looked = true;
+    };
+    private final ColumnRing.Visitor leaver = (slot, x, z) -> {
+        this.empty(slot);
+        this.dropped = true;
+    };
 
     PrecipitationColumns(int radius) {
         this.radius = radius;
         this.size = radius * 2 + 1;
         int cells = this.size * this.size;
-        this.slotX = new int[cells];
-        this.slotZ = new int[cells];
+        this.ring = ColumnRing.disc(radius);
         this.ground = new int[cells];
         this.light = new int[cells];
         this.dustColor = new int[cells];
@@ -79,90 +85,56 @@ final class PrecipitationColumns {
         this.kind = new PrecipitationKind[cells];
         this.weatherY = new int[cells];
         this.weatherLooksLeft = new byte[cells];
-        this.rowReach = new int[this.size];
-        int count = 0;
-        for (int dz = 0; dz < this.size; dz++) {
-            int reach = 0;
-            while (reach < radius && inDisc(reach + 1, dz - radius, radius))
-                reach++;
-            this.rowReach[dz] = reach;
-            count += reach * 2 + 1;
-        }
-        this.columns = count;
-        forget();
+        this.forget();
     }
 
     /**
      * Whether a drop within {@code radius} of the camera can be in the column {@code dx}, {@code dz} columns from the
-     * camera's: the camera is anywhere in its own column, so the gap between the two columns is what counts
+     * camera's (see {@link ColumnRing#inDisc})
      */
     static boolean inDisc(int dx, int dz, int radius) {
-        int gapX = Math.max(0, Math.abs(dx) - 1);
-        int gapZ = Math.max(0, Math.abs(dz) - 1);
-        return gapX * gapX + gapZ * gapZ < radius * radius;
+        return ColumnRing.inDisc(dx, dz, radius);
     }
 
     /**
      * How many columns are looked up
      */
     int columnCount() {
-        return this.columns;
-    }
-
-    /**
-     * Whether the column {@code i}, {@code j} from the area's corner is in the disc
-     */
-    private boolean inArea(int i, int j) {
-        return Math.abs(i - this.radius) <= this.rowReach[j];
+        return this.ring.columns();
     }
 
     /**
      * Brings the columns up to date for where the camera is: all of them if they were {@link #invalidate invalidated}
-     * (or never looked up); otherwise those that came into the area, and the rows due a fresh look. Columns that left
+     * (or never looked up); otherwise the rows due a fresh look, and those that came into the area. Columns that left
      * the disc are taken out. Called once a tick.
      *
      * @return true if any were looked up
      */
     boolean refresh(IColumnSource source, int cameraX, int cameraY, int cameraZ) {
         if (this.stale) {
-            update(source, cameraX, cameraY, cameraZ);
+            this.update(source, cameraX, cameraY, cameraZ);
             return true;
         }
-        this.originX = cameraX - this.radius;
-        this.originZ = cameraZ - this.radius;
-
-        int rowsPerTick = rowsPerTick(this.size);
-        int refreshFrom = this.refreshRow;
-        this.refreshRow = (this.refreshRow + rowsPerTick) % this.size;
-        boolean looked = false;
-        boolean dropped = false;
-        for (int j = 0; j < this.size; j++) {
-            int z = this.originZ + j;
-            boolean refresh = Math.floorMod(j - refreshFrom, this.size) < rowsPerTick;
-            for (int i = 0; i < this.size; i++) {
-                int x = this.originX + i;
-                final int slot = slot(x, z);
-                if (!inArea(i, j)) {
-                    if (this.slotX[slot] != Integer.MIN_VALUE) {
-                        empty(slot);
-                        dropped = true;
-                    }
-                } else if (refresh || this.slotX[slot] != x || this.slotZ[slot] != z) {
-                    look(source, slot, x, z, cameraY);
-                    looked = true;
-                }
-            }
+        this.looked = false;
+        this.dropped = false;
+        this.source = source;
+        this.cameraY = cameraY;
+        try {
+            this.ring.moveTo(cameraX - this.radius, cameraZ - this.radius, this.looker, this.leaver);
+            this.ring.refreshRows(rowsPerTick(this.size), this.looker);
+        } finally {
+            this.source = null;
         }
-        if (looked || dropped)
-            updateRegionalDustColor(source, cameraX, cameraY, cameraZ);
-        return looked;
+        if (this.looked || this.dropped)
+            this.updateRegionalDustColor(source, cameraX, cameraY, cameraZ);
+        return this.looked;
     }
 
     /**
      * How many of the area's rows are looked at again each tick: enough for all of them in {@link #REFRESH_TICKS}
      */
     static int rowsPerTick(int size) {
-        return Math.max(1, Mth.ceil(size / (float) REFRESH_TICKS));
+        return ColumnRing.rowsPerTick(size, REFRESH_TICKS);
     }
 
     /**
@@ -177,32 +149,30 @@ final class PrecipitationColumns {
      * at the camera's height, or the ground's if that is higher.
      */
     void update(IColumnSource source, int cameraX, int cameraY, int cameraZ) {
-        forget();
+        this.forget();
         this.stale = false;
-        this.refreshRow = 0;
-        this.originX = cameraX - this.radius;
-        this.originZ = cameraZ - this.radius;
-        for (int j = 0; j < this.size; j++) {
-            int reach = this.rowReach[j];
-            for (int i = this.radius - reach; i <= this.radius + reach; i++) {
-                int x = this.originX + i, z = this.originZ + j;
-                look(source, slot(x, z), x, z, cameraY);
-            }
+        this.source = source;
+        this.cameraY = cameraY;
+        try {
+            this.ring.moveTo(cameraX - this.radius, cameraZ - this.radius, this.looker, null);
+        } finally {
+            this.source = null;
         }
-        updateRegionalDustColor(source, cameraX, cameraY, cameraZ);
+        this.updateRegionalDustColor(source, cameraX, cameraY, cameraZ);
     }
 
     /**
      * Looks a column up into its slot, in place of what the slot held, keeping the running totals
      */
     private void look(IColumnSource source, int slot, int x, int z, int cameraY) {
-        if (this.slotX[slot] != Integer.MIN_VALUE)
-            count(slot, -1);
+        boolean same = this.ring.holds(slot, x, z);
+        if (this.ring.isHeld(slot))
+            this.count(slot, -1);
         int g = source.groundHeight(x, z);
         int y = Math.max(g, cameraY);
         // What falls is kept while the column, the heights and the looks left allow (see WEATHER_LOOKS)
         PrecipitationKind what;
-        if (this.slotX[slot] == x && this.slotZ[slot] == z && this.weatherY[slot] == y && this.ground[slot] == g
+        if (same && this.weatherY[slot] == y && this.ground[slot] == g
                 && this.weatherLooksLeft[slot] > 0) {
             what = this.kind[slot];
             this.weatherLooksLeft[slot]--;
@@ -213,23 +183,19 @@ final class PrecipitationColumns {
             this.weatherY[slot] = y;
             this.weatherLooksLeft[slot] = WEATHER_LOOKS - 1;
         }
-        this.slotX[slot] = x;
-        this.slotZ[slot] = z;
         this.ground[slot] = g;
         this.light[slot] = source.light(x, y, z);
         // From the top block of the column, if dust is blown from it
-        this.dustColor[slot] = what == PrecipitationKind.DUST ? source.dustColor(x, g - 1, z)
-                : IColumnSource.NOT_A_DUST_SOURCE;
-        count(slot, 1);
+        this.dustColor[slot] = what == PrecipitationKind.DUST ? source.dustColor(x, g - 1, z) : IColumnSource.NOT_A_DUST_SOURCE;
+        this.count(slot, 1);
     }
 
     /**
-     * Takes a slot's column out of the running totals and leaves the slot empty: its column has left the disc
+     * Takes a slot's column out of the running totals and leaves the slot empty: its column has left the disc (the
+     * ring forgets it after)
      */
     private void empty(int slot) {
-        count(slot, -1);
-        this.slotX[slot] = Integer.MIN_VALUE;
-        this.slotZ[slot] = Integer.MIN_VALUE;
+        this.count(slot, -1);
         this.kind[slot] = PrecipitationKind.NONE;
         this.dustColor[slot] = IColumnSource.NOT_A_DUST_SOURCE;
     }
@@ -259,25 +225,18 @@ final class PrecipitationColumns {
      * The color of the dust across the area, from the running totals: the average of the ground it is blown from, or
      * what the biome is known for where none of it is in sight. Kept as it was when there is no dust.
      */
-    private void updateRegionalDustColor(final IColumnSource source, final int cameraX, final int cameraY,
-            final int cameraZ) {
+    private void updateRegionalDustColor(IColumnSource source, int cameraX, int cameraY, int cameraZ) {
         if (this.sources > 0)
-            this.regionalDustColor = (int) (this.red / this.sources) << 16 | (int) (this.green / this.sources) << 8
-                    | (int) (this.blue / this.sources);
+            this.regionalDustColor = (int) (this.red / this.sources) << 16 | (int) (this.green / this.sources) << 8 | (int) (this.blue / this.sources);
         else if (this.dusty > 0)
             this.regionalDustColor = source.fallbackDustColor(cameraX, cameraY, cameraZ);
-    }
-
-    private int slot(int x, int z) {
-        return Math.floorMod(z, this.size) * this.size + Math.floorMod(x, this.size);
     }
 
     /**
      * Empties every slot, and the totals
      */
     private void forget() {
-        Arrays.fill(this.slotX, Integer.MIN_VALUE);
-        Arrays.fill(this.slotZ, Integer.MIN_VALUE);
+        this.ring.clear();
         Arrays.fill(this.kind, PrecipitationKind.NONE);
         Arrays.fill(this.dustColor, IColumnSource.NOT_A_DUST_SOURCE);
         this.falling = 0;
@@ -290,26 +249,21 @@ final class PrecipitationColumns {
      * The column a position is in, or -1 if it is outside the area looked up
      */
     int index(double x, double z) {
-        int bx = Mth.floor(x), bz = Mth.floor(z);
-        int dx = bx - this.originX;
-        int dz = bz - this.originZ;
-        if (dz < 0 || dz >= this.size || Math.abs(dx - this.radius) > this.rowReach[dz])
-            return -1;
-        return slot(bx, bz);
+        return this.ring.index(Mth.floor(x), Mth.floor(z));
     }
 
     /**
      * The share of the columns rain or snow falls in, 0 to 1
      */
     float fallingShare() {
-        return this.falling / (float) this.columns;
+        return this.falling / (float) this.ring.columns();
     }
 
     /**
      * The share of the columns dust blows in, 0 to 1
      */
     float dustShare() {
-        return this.dusty / (float) this.columns;
+        return this.dusty / (float) this.ring.columns();
     }
 
     /**
@@ -355,10 +309,10 @@ final class PrecipitationColumns {
     }
 
     private static int mix(int a, int b) {
-        final int r = (((a >> 16) & 0xFF) + ((b >> 16) & 0xFF)) / 2;
-        final int g = (((a >> 8) & 0xFF) + ((b >> 8) & 0xFF)) / 2;
-        final int bl = ((a & 0xFF) + (b & 0xFF)) / 2;
-        return r << 16 | g << 8 | bl;
+        int red = (((a >> 16) & 0xFF) + ((b >> 16) & 0xFF)) / 2;
+        int green = (((a >> 8) & 0xFF) + ((b >> 8) & 0xFF)) / 2;
+        int blue = ((a & 0xFF) + (b & 0xFF)) / 2;
+        return red << 16 | green << 8 | blue;
     }
 
     PrecipitationKind kind(int index) {

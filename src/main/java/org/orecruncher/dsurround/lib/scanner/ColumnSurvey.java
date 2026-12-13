@@ -33,9 +33,9 @@ import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 /**
  * What a square of columns around a center holds, counted by value (a biome's data, for the biome surveys): as the
  * center moves, only the columns coming into the square are read, each one taking the place of the column leaving
- * it. A column is kept in the slot of its x and z modulo the square's side, so the column leaving and the one coming
- * in share a slot, and nothing moves. A column whose chunk wasn't there to read is read again on each update until
- * it is.
+ * it. The columns are kept in a {@link ColumnRing}, so the column leaving and the one coming in share a slot, and
+ * nothing moves. A column whose chunk wasn't there to read is read again on each update until it is, or until it
+ * leaves the square.
  * <p>
  * The square used to be read whole each time the center moved a block: 1,681 columns at a radius of 20, where a step
  * brings in 41.
@@ -61,37 +61,43 @@ public final class ColumnSurvey<T> {
 		boolean ready(int x, int z);
 	}
 
-	private final int radius;
-	private final int side;
-	private final Object[] slots;
-	private final boolean[] stale;
-	private final Reference2IntOpenHashMap<T> counts = new Reference2IntOpenHashMap<>();
+	// The flag on a slot whose column couldn't be read
+	private static final int STALE = 1;
 
-	private boolean filled;
-	private int centerX;
-	private int centerZ;
+	private final ColumnRing ring;
+	private final Object[] slots;
+	private final Reference2IntOpenHashMap<T> counts = new Reference2IntOpenHashMap<>();
+	// Slots given a column that couldn't be read, during a move: flagged once the ring has given them their column
+	private final int[] notReady;
+	private int notReadyCount;
+
 	private int staleCount;
 	private int version;
 	private int lastRead;
+	// An update's work: where it reads (only while it runs), and the columns read
+	private Columns<T> columns;
+	private int read;
+	private final ColumnRing.Visitor entering = this::enter;
+	private final ColumnRing.Visitor leaving = this::leave;
+	private final ColumnRing.FlagVisitor stale = (slot, x, z, flags) -> this.reread(slot, x, z);
 
 	public ColumnSurvey(final int radius) {
 		if (radius < 0)
 			throw new IllegalArgumentException("radius " + radius);
-		this.radius = radius;
-		this.side = radius * 2 + 1;
-		this.slots = new Object[this.side * this.side];
-		this.stale = new boolean[this.side * this.side];
+		this.ring = ColumnRing.square(radius);
+		this.slots = new Object[this.ring.size() * this.ring.size()];
+		this.notReady = new int[this.slots.length];
 	}
 
 	public int radius() {
-		return this.radius;
+		return this.ring.radius();
 	}
 
 	/**
 	 * The columns in the square: its side squared
 	 */
 	public int area() {
-		return this.side * this.side;
+		return this.ring.columns();
 	}
 
 	/**
@@ -127,7 +133,10 @@ public final class ColumnSurvey<T> {
 	 * Forgets everything: the next update reads the whole square (another world, the biome data loaded again)
 	 */
 	public void invalidate() {
-		this.filled = false;
+		this.ring.clear();
+		Arrays.fill(this.slots, null);
+		this.counts.clear();
+		this.staleCount = 0;
 	}
 
 	/**
@@ -137,82 +146,60 @@ public final class ColumnSurvey<T> {
 	 * @return the columns read
 	 */
 	public int update(@Nonnull final Columns<T> columns, final int x, final int z) {
-		int read = 0;
-		final int dx = x - this.centerX;
-		final int dz = z - this.centerZ;
-		if (!this.filled || Math.abs(dx) >= this.side || Math.abs(dz) >= this.side) {
-			read = fill(columns, x, z);
-		} else if (dx != 0 || dz != 0) {
-			// The new square's columns outside the old one: whole strips of x first, then the rest of each row of z
-			final int fromX = x - this.radius, toX = x + this.radius;
-			final int fromZ = z - this.radius, toZ = z + this.radius;
-			final int oldFromX = this.centerX - this.radius, oldToX = this.centerX + this.radius;
-			final int oldFromZ = this.centerZ - this.radius, oldToZ = this.centerZ + this.radius;
-			for (int cx = fromX; cx <= toX; cx++) {
-				final boolean newX = cx < oldFromX || cx > oldToX;
-				for (int cz = fromZ; cz <= toZ; cz++) {
-					if (newX || cz < oldFromZ || cz > oldToZ) {
-						replace(columns, cx, cz);
-						read++;
-					}
-				}
+		final int radius = this.ring.radius();
+		this.columns = columns;
+		this.read = 0;
+		try {
+			this.notReadyCount = 0;
+			this.ring.moveTo(x - radius, z - radius, this.entering, this.leaving);
+			for (int n = 0; n < this.notReadyCount; n++) {
+				this.ring.flagSlot(this.notReady[n], STALE);
+				this.staleCount++;
 			}
-			this.centerX = x;
-			this.centerZ = z;
+			this.ring.drainFlags(this.stale);
+		} finally {
+			this.columns = null;
 		}
 
-		if (this.staleCount > 0)
-			read += refreshStale(columns);
-
-		if (read > 0)
+		if (this.read > 0)
 			this.version++;
-		this.lastRead = read;
-		return read;
+		this.lastRead = this.read;
+		return this.read;
 	}
 
-	private int fill(@Nonnull final Columns<T> columns, final int x, final int z) {
-		Arrays.fill(this.slots, null);
-		Arrays.fill(this.stale, false);
-		this.counts.clear();
-		this.staleCount = 0;
-		this.centerX = x;
-		this.centerZ = z;
-		this.filled = true;
-		for (int cx = x - this.radius; cx <= x + this.radius; cx++)
-			for (int cz = z - this.radius; cz <= z + this.radius; cz++)
-				replace(columns, cx, cz);
-		return this.side * this.side;
-	}
-
-	private int refreshStale(@Nonnull final Columns<T> columns) {
-		int read = 0;
-		for (int cx = this.centerX - this.radius; cx <= this.centerX + this.radius; cx++)
-			for (int cz = this.centerZ - this.radius; cz <= this.centerZ + this.radius; cz++)
-				if (this.stale[slot(cx, cz)]) {
-					replace(columns, cx, cz);
-					read++;
-				}
-		return read;
+	private void enter(final int slot, final int x, final int z) {
+		this.replace(slot, x, z);
+		if (!this.columns.ready(x, z))
+			this.notReady[this.notReadyCount++] = slot;
 	}
 
 	@SuppressWarnings("unchecked")
-	private void replace(@Nonnull final Columns<T> columns, final int cx, final int cz) {
-		final int i = slot(cx, cz);
-		final T old = (T) this.slots[i];
+	private void leave(final int slot, final int x, final int z) {
+		final T old = (T) this.slots[slot];
 		if (old != null && this.counts.addTo(old, -1) == 1)
 			this.counts.removeInt(old);
-		final T now = columns.at(cx, cz);
-		this.slots[i] = now;
-		this.counts.addTo(now, 1);
-
-		final boolean wasStale = this.stale[i];
-		final boolean isStale = !columns.ready(cx, cz);
-		this.stale[i] = isStale;
-		if (wasStale != isStale)
-			this.staleCount += isStale ? 1 : -1;
+		this.slots[slot] = null;
+		if (this.ring.isFlagged(slot, STALE))
+			this.staleCount--;
 	}
 
-	private int slot(final int cx, final int cz) {
-		return Math.floorMod(cx, this.side) * this.side + Math.floorMod(cz, this.side);
+	private void reread(final int slot, final int x, final int z) {
+		this.staleCount--;
+		this.replace(slot, x, z);
+		if (!this.columns.ready(x, z)) {
+			this.ring.flagSlot(slot, STALE);
+			this.staleCount++;
+		}
+	}
+
+	@SuppressWarnings("unchecked")
+	private void replace(final int slot, final int x, final int z) {
+		final T old = (T) this.slots[slot];
+		if (old != null && this.counts.addTo(old, -1) == 1)
+			this.counts.removeInt(old);
+		final T now = this.columns.at(x, z);
+		this.slots[slot] = now;
+		this.counts.addTo(now, 1);
+		this.read++;
 	}
 }

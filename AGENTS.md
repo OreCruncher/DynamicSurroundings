@@ -178,6 +178,11 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   1.12.2's `Random`, from the scanner classes 26.x doesn't have. `port-status.py` still sets `MathHelper`/`Mth` and
   `Random`/`RandomSource` aside, for files not moved over.
 
+- Columns around the player go through `lib/scanner/ColumnRing` (26.x's: slots that wrap as the camera moves, a
+  square or a disc, the columns entering and leaving worked out row by row, flags for the columns told of a change)
+  under the ground fog, heat haze and precipitation columns, as on 26.x, and the biome survey's `ColumnSurvey`. A new
+  grid starts there rather than with its own copy.
+
 ## Profiling (/dsprofile)
 - `/dsprofile [general|aurora|weather] [10-600 seconds]` (client command, two minutes by default) records the game with
   Java Flight Recorder into `config/dsurround/profiles/dsurround-<scene>-<time>.zip` (the `.jfr` and a short summary,

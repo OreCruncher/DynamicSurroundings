@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/heathaze/HeatField.java @ f6cf127207
+
 package org.orecruncher.dsurround.effects.heathaze;
 
 import org.orecruncher.dsurround.lib.mc.Mth;
+import org.orecruncher.dsurround.lib.scanner.ColumnRing;
 
 import java.util.Arrays;
 
@@ -14,7 +17,7 @@ import java.util.Arrays;
  * <p>
  * Only a band of heights around the camera is looked through ({@link #BAND_BELOW}, {@link #BAND_ABOVE}), moved in
  * steps of {@link #BAND_STEP} blocks so it doesn't follow every bob: lava far below the floor or high above the camera
- * isn't seen anyway. Columns are kept in a cache that wraps around as the camera moves, as the ground fog's, so only
+ * isn't seen anyway. Columns are kept in a cache that wraps around as the camera moves ({@link ColumnRing}), so only
  * those coming into the area are looked at at once, with those {@linkplain #columnChanged changed} and those of a
  * chunk that {@linkplain #chunkChanged arrived}; after the band moves, the rest are looked at again a share a tick, and
  * every column again over {@link #REFRESH_TICKS} for any change not told of.
@@ -59,21 +62,19 @@ public final class HeatField {
      */
     static final int FULL_SHARE = 16;
 
+    // The flag on a slot whose column changed since it was looked at
+    private static final int STALE = 1;
+
     private final int radius;
     private final int size;
 
-    // The column cache, wrapping around: where each slot's column is, the band it was looked through, what was found
-    private final int[] slotX;
-    private final int[] slotZ;
+    // The column cache, wrapping around: which column each slot holds, the band it was looked through, what was found
+    private final ColumnRing ring;
     private final int[] slotBand;
     private final float[] slotSurface;
     private final float[] slotHeat;
     private final float[] slotBottom;
     private final boolean[] slotSky;
-    private final boolean[] slotStale;
-    // The slots told of a change, to look at on the next update
-    private final int[] staleSlots;
-    private int staleCount;
 
     // What is worked out from the columns, by slot as the cache: the heat spread (and the heights with it) ...
     private final float[] heat;
@@ -97,6 +98,10 @@ public final class HeatField {
     private final int[] strips = new int[16];
     private int stripCount;
     private final float[] found = new float[4];
+    // The source an update reads, only while it runs
+    private IHeatSource source;
+    private final ColumnRing.Visitor entering = (slot, x, z) -> this.look(this.source, slot, x, z, false);
+    private final ColumnRing.FlagVisitor stale = (slot, x, z, flags) -> this.look(this.source, slot, x, z, true);
 
     private int originX = Integer.MIN_VALUE;
     private int originZ = Integer.MIN_VALUE;
@@ -124,15 +129,12 @@ public final class HeatField {
         this.radius = radius;
         this.size = 2 * radius + 1;
         int cells = this.size * this.size;
-        this.slotX = new int[cells];
-        this.slotZ = new int[cells];
+        this.ring = ColumnRing.square(radius);
         this.slotBand = new int[cells];
         this.slotSurface = new float[cells];
         this.slotHeat = new float[cells];
         this.slotBottom = new float[cells];
         this.slotSky = new boolean[cells];
-        this.slotStale = new boolean[cells];
-        this.staleSlots = new int[cells];
         this.heat = new float[cells];
         this.spreadSurface = new float[cells];
         this.spreadBottom = new float[cells];
@@ -176,38 +178,31 @@ public final class HeatField {
         int size = this.size;
         int dx = originX - lastX, dz = originZ - lastZ;
         boolean all = lastX == Integer.MIN_VALUE || Math.abs((long) dx) >= size || Math.abs((long) dz) >= size;
-        if (all) {
-            // Every column afresh (the first update, a teleport): nothing kept is any use
-            for (int j = 0; j < size; j++)
-                this.scanRow(source, j, 0, size, false);
-            this.staleCount = 0;
-        } else {
-            // Columns new to the area, and the cells at the edge they left (their neighbors gone)
-            int newFromI = dx > 0 ? size - dx : 0, newToI = dx > 0 ? size : dx < 0 ? -dx : 0;
-            int newFromJ = dz > 0 ? size - dz : 0, newToJ = dz > 0 ? size : dz < 0 ? -dz : 0;
-            for (int j = 0; j < size; j++) {
-                if (j >= newFromJ && j < newToJ)
-                    this.scanRow(source, j, 0, size, false);
-                else if (newFromI < newToI)
-                    this.scanRow(source, j, newFromI, newToI, false);
+        this.source = source;
+        try {
+            // The columns new to the area: every one afresh after the first update or a teleport, as nothing kept is
+            // any use. Those of a strip worked out whole aren't marked one by one
+            this.ring.moveTo(originX, originZ, this.entering, null);
+            if (!all) {
+                // Worked out whole: the strips come in, and the edge they left (its cells lost the neighbors beyond)
+                int newFromI = dx > 0 ? size - dx : 0, newToI = dx > 0 ? size : dx < 0 ? -dx : 0;
+                int newFromJ = dz > 0 ? size - dz : 0, newToJ = dz > 0 ? size : dz < 0 ? -dz : 0;
+                if (dx != 0) {
+                    this.addStrip(newFromI, newToI, 0, size);
+                    this.addStrip(dx > 0 ? 0 : size - 1, dx > 0 ? 1 : size, 0, size);
+                }
+                if (dz != 0) {
+                    this.addStrip(0, size, newFromJ, newToJ);
+                    this.addStrip(0, size, dz > 0 ? 0 : size - 1, dz > 0 ? 1 : size);
+                }
             }
-            // Worked out whole: the strips come in, and the edge they left (its cells lost the neighbors beyond)
-            if (dx != 0) {
-                this.addStrip(newFromI, newToI, 0, size);
-                this.addStrip(dx > 0 ? 0 : size - 1, dx > 0 ? 1 : size, 0, size);
-            }
-            if (dz != 0) {
-                this.addStrip(0, size, newFromJ, newToJ);
-                this.addStrip(0, size, dz > 0 ? 0 : size - 1, dz > 0 ? 1 : size);
-            }
-            // Those told of a change, then a few due a fresh look
-            for (int n = 0; n < this.staleCount; n++) {
-                int slot = this.staleSlots[n];
-                if (this.slotStale[slot])
-                    this.look(source, slot, this.slotX[slot], this.slotZ[slot], true);
-            }
-            this.staleCount = 0;
-            this.refresh(source);
+            // Those told of a change (none after a whole move, every slot given its column afresh), then a few due a
+            // fresh look
+            this.ring.drainFlags(this.stale);
+            if (!all)
+                this.refresh(source);
+        } finally {
+            this.source = null;
         }
         // After the band has moved, a share of the rest, each in the area's order from where the last tick stopped
         if (this.bandPending)
@@ -217,19 +212,6 @@ public final class HeatField {
             this.prepareAll();
         else if (this.dirtyCount > 0 || this.stripCount > 0)
             this.prepareDirty();
-    }
-
-    /**
-     * Looks at the columns of a row not looked at yet; those of a strip worked out whole aren't marked one by one
-     */
-    private void scanRow(IHeatSource source, int j, int fromI, int toI, boolean mark) {
-        int z = this.originZ + j;
-        for (int i = fromI; i < toI; i++) {
-            int x = this.originX + i;
-            int slot = this.slot(x, z);
-            if (this.slotStale[slot] || this.slotX[slot] != x || this.slotZ[slot] != z)
-                this.look(source, slot, x, z, mark);
-        }
     }
 
     private void addStrip(int fromI, int toI, int fromJ, int toJ) {
@@ -250,7 +232,7 @@ public final class HeatField {
             int k = this.refreshCursor;
             this.refreshCursor = (k + 1) % cells;
             int x = this.originX + k % this.size, z = this.originZ + k / this.size;
-            this.look(source, this.slot(x, z), x, z, true);
+            this.look(source, this.ring.slot(x, z), x, z, true);
         }
     }
 
@@ -270,8 +252,8 @@ public final class HeatField {
         while (this.bandCursor < cells && budget > 0) {
             int k = this.bandCursor++;
             int x = this.originX + k % size, z = this.originZ + k / size;
-            int slot = this.slot(x, z);
-            if (this.slotBand[slot] != this.band || this.slotX[slot] != x || this.slotZ[slot] != z) {
+            int slot = this.ring.slot(x, z);
+            if (this.slotBand[slot] != this.band || !this.ring.holds(slot, x, z)) {
                 this.look(source, slot, x, z, true);
                 budget--;
             }
@@ -282,7 +264,8 @@ public final class HeatField {
 
     /**
      * Looks at a column through the band, keeping what is found in its slot; one that is different (or new to the
-     * slot) has the cells around it worked out again, if {@code mark} (else they are, in a strip)
+     * slot) has the cells around it worked out again, if {@code mark} (else they are, in a strip). The ring gives a
+     * column new to a slot its place after this
      */
     private void look(IHeatSource source, int slot, int x, int z, boolean mark) {
         float surface = 0F, heat = 0F, bottom = 0F;
@@ -294,17 +277,15 @@ public final class HeatField {
             bottom = Math.min(this.found[2], surface);
             sky = heat > 0F && this.found[3] != 0F;
         }
-        boolean changed = this.slotX[slot] != x || this.slotZ[slot] != z || this.slotHeat[slot] != heat
+        boolean changed = !this.ring.holds(slot, x, z) || this.slotHeat[slot] != heat
                 || this.slotSky[slot] != sky
                 || (heat > 0F && (this.slotSurface[slot] != surface || this.slotBottom[slot] != bottom));
-        this.slotX[slot] = x;
-        this.slotZ[slot] = z;
         this.slotBand[slot] = this.band;
         this.slotSurface[slot] = surface;
         this.slotHeat[slot] = heat;
         this.slotBottom[slot] = bottom;
         this.slotSky[slot] = sky;
-        this.slotStale[slot] = false;
+        this.ring.unflag(slot, STALE);
         if (changed && mark)
             this.markDirty(slot);
     }
@@ -323,8 +304,7 @@ public final class HeatField {
      * ground had every column it ran through read again every 5 ticks (seen on 26.3, some 5 ms a time)
      */
     public void columnChanged(int x, int y, int z) {
-        int slot = this.slot(x, z);
-        int band = this.slotBand[slot];
+        int band = this.slotBand[this.ring.slot(x, z)];
         if (y >= band - BAND_BELOW && y <= band + BAND_ABOVE + HotColumns.MAX_CLIMB + 1)
             this.columnChanged(x, z);
     }
@@ -333,28 +313,18 @@ public final class HeatField {
      * Has a column looked at again on the next update, if it is in the area: a block in it changed
      */
     public void columnChanged(int x, int z) {
-        int slot = this.slot(x, z);
-        if (this.slotX[slot] == x && this.slotZ[slot] == z && !this.slotStale[slot]) {
-            this.slotStale[slot] = true;
-            this.staleSlots[this.staleCount++] = slot;
-        }
+        this.ring.flag(x, z, STALE);
     }
 
     /**
      * Has the columns of a chunk in the area looked at again on the next update: it has arrived from the server
      */
     public void chunkChanged(int chunkX, int chunkZ) {
-        if (this.originX == Integer.MIN_VALUE)
-            return;
-        int fromX = Math.max(chunkX << 4, this.originX), toX = Math.min((chunkX << 4) + 16, this.originX + this.size);
-        int fromZ = Math.max(chunkZ << 4, this.originZ), toZ = Math.min((chunkZ << 4) + 16, this.originZ + this.size);
-        for (int z = fromZ; z < toZ; z++)
-            for (int x = fromX; x < toX; x++)
-                this.columnChanged(x, z);
+        this.ring.flagChunk(chunkX, chunkZ, STALE);
     }
 
     private int slot(int x, int z) {
-        return Math.floorMod(z, this.size) * this.size + Math.floorMod(x, this.size);
+        return this.ring.slot(x, z);
     }
 
     private boolean inArea(int x, int z) {
@@ -398,7 +368,7 @@ public final class HeatField {
             }
             for (int n = 0; n < this.dirtyCount; n++) {
                 int d = this.dirty[n];
-                int cx = this.slotX[d], cz = this.slotZ[d];
+                int cx = this.ring.x(d), cz = this.ring.z(d);
                 for (int z = cz - reach; z <= cz + reach; z++)
                     for (int x = cx - reach; x <= cx + reach; x++) {
                         if (!this.inArea(x, z))
@@ -524,12 +494,9 @@ public final class HeatField {
         this.originZ = Integer.MIN_VALUE;
         this.band = Integer.MIN_VALUE;
         this.bandPending = false;
-        this.staleCount = 0;
         this.dirtyCount = 0;
         this.stripCount = 0;
-        Arrays.fill(this.slotX, Integer.MIN_VALUE);
-        Arrays.fill(this.slotZ, Integer.MIN_VALUE);
-        Arrays.fill(this.slotStale, false);
+        this.ring.clear();
         Arrays.fill(this.isDirty, false);
     }
 

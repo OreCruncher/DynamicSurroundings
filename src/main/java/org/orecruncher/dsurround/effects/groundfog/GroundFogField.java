@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/groundfog/GroundFogField.java @ 171e257c50
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/groundfog/GroundFogField.java @ f6cf127207
 
 package org.orecruncher.dsurround.effects.groundfog;
 
 import org.orecruncher.dsurround.lib.mc.Mth;
+import org.orecruncher.dsurround.lib.scanner.ColumnRing;
 
 import java.util.Arrays;
 
@@ -19,8 +20,8 @@ import java.util.Arrays;
  * neighbors' so the mist thins at a biome's edge rather than stopping in a line, and faded out toward the edge of the
  * area.
  * <p>
- * Columns are kept in a cache that wraps around as the camera moves, so only those coming into the area are looked
- * at, and those {@linkplain #columnChanged changed} (a block placed or broken, a chunk arriving). Light spreads from a
+ * Columns are kept in a cache that wraps around as the camera moves ({@link ColumnRing}), so only those coming into
+ * the area are looked at, and those {@linkplain #columnChanged changed} (a block placed or broken, a chunk arriving). Light spreads from a
  * change and is worked out a little after it, so a column's light alone is read again when the light engine
  * {@linkplain #lightChanged changes it}, and every so often, a few rows a tick, for any it doesn't tell of. The cells are only worked out again when the camera moves into another block or a column has changed, and
  * {@link #version} counts the times. They are kept in the cache's wrap-around order too, and only those a change can
@@ -65,18 +66,18 @@ public final class GroundFogField {
      */
     static final int REACH = 3;
 
+    // Flags on a slot: its column has changed since it was looked at, its light has
+    private static final int STALE = 1;
+    private static final int RELIGHT = 2;
+
     private final int radius;
     private final int size;
 
-    // The column cache, wrapping around: where each slot's column is, and what was found there
-    private final int[] slotX;
-    private final int[] slotZ;
+    // The column cache, wrapping around: which column each slot holds, and what was found there
+    private final ColumnRing ring;
     private final int[] slotHeight;
     private final float[] slotDensity;
     private final int[] slotLight;
-    // Slots whose column has changed since it was looked at, and whose light has
-    private final boolean[] slotStale;
-    private final boolean[] slotRelight;
 
     // What is worked out from the columns, by slot as the cache: the ground as the mist lies on it (obstacles taken
     // out), smoothed once, smoothed twice and kept near the ground (the shape of the mist: it banks up against a step
@@ -102,15 +103,24 @@ public final class GroundFogField {
     private int dirtyCount;
     private final int[] columnSlot;
     private final int[] rowSlot;
-    // The columns that changed in this update, by area index, and whether any light did
+    // The columns that changed in this update, by area index
     private final int[] changedCells;
     private int changedCount;
-    // Whether any slot has been flagged stale or for its light since the last update
-    private boolean flagged;
+    // An update's work: whether anything is different, and the source it reads (only while it runs)
+    private boolean changed;
+    private IGroundFogSource source;
+    private final ColumnRing.Visitor entering = (slot, x, z) -> this.look(slot, x, z);
+    private final ColumnRing.Visitor refreshing = this::refreshLight;
+    private final ColumnRing.FlagVisitor flagged = (slot, x, z, flags) -> {
+        if ((flags & STALE) != 0)
+            this.look(slot, x, z);
+        else
+            this.relight(slot, x, z);
+    };
 
+    // The area's corner as of the last update, or Integer.MIN_VALUE for none
     private int originX = Integer.MIN_VALUE;
     private int originZ = Integer.MIN_VALUE;
-    private int refreshRow;
     private float forced = Float.NaN;
     private float peak;
     private int foggyCells;
@@ -124,13 +134,10 @@ public final class GroundFogField {
         this.radius = radius;
         this.size = 2 * radius + 1;
         int cells = this.size * this.size;
-        this.slotX = new int[cells];
-        this.slotZ = new int[cells];
+        this.ring = ColumnRing.square(radius);
         this.slotHeight = new int[cells];
         this.slotDensity = new float[cells];
         this.slotLight = new int[cells];
-        this.slotStale = new boolean[cells];
-        this.slotRelight = new boolean[cells];
         this.slotLying = new float[cells];
         this.slotBlurred = new float[cells];
         this.slotSmooth = new float[cells];
@@ -162,97 +169,62 @@ public final class GroundFogField {
         int originX = Mth.floor(cameraX) - this.radius;
         int originZ = Mth.floor(cameraZ) - this.radius;
         int lastX = this.originX, lastZ = this.originZ;
-        boolean changed = originX != lastX || originZ != lastZ;
         this.originX = originX;
         this.originZ = originZ;
+        this.changed = originX != lastX || originZ != lastZ;
         this.changedCount = 0;
-
-        // Every row gets a fresh look once in REFRESH_TICKS
-        int rowsPerTick = Math.max(1, Mth.ceil(this.size / (float) REFRESH_TICKS));
-        int refreshFrom = this.refreshRow;
-        this.refreshRow = (this.refreshRow + rowsPerTick) % this.size;
-
-        // Every slot is gone through only when one is flagged (a block or chunk changed, light changed) or the area
-        // is new or moved a whole width. Otherwise only the rows due a fresh look and the columns that came into the
-        // area: going through all of them every tick was most of the field's cost while nothing changed
-        int size = this.size;
-        int dx = originX - lastX, dz = originZ - lastZ;
-        boolean all = this.flagged || lastX == Integer.MIN_VALUE || Math.abs((long) dx) >= size || Math.abs((long) dz) >= size;
-        this.flagged = false;
-        // The columns, and rows, that came into the area
-        int newFromI = dx > 0 ? size - dx : 0, newToI = dx > 0 ? size : dx < 0 ? -dx : 0;
-        int newFromJ = dz > 0 ? size - dz : 0, newToJ = dz > 0 ? size : dz < 0 ? -dz : 0;
-        for (int j = 0; j < size; j++) {
-            boolean refresh = Math.floorMod(j - refreshFrom, size) < rowsPerTick;
-            if (all || refresh || (j >= newFromJ && j < newToJ))
-                changed |= this.scanRow(source, j, 0, size, refresh);
-            else if (newFromI < newToI)
-                changed |= this.scanRow(source, j, newFromI, newToI, false);
+        this.source = source;
+        try {
+            // The columns that came into the area, the rows due a fresh look of their light (every row once in
+            // REFRESH_TICKS; those changed are looked at whole after), and those told of a change. Only those: going
+            // through every slot each tick was most of the field's cost while nothing changed
+            this.ring.moveTo(originX, originZ, this.entering, null);
+            this.ring.refreshRows(ColumnRing.rowsPerTick(this.size, REFRESH_TICKS), this.refreshing);
+            this.ring.drainFlags(this.flagged);
+        } finally {
+            this.source = null;
         }
-        if (changed)
+        if (this.changed)
             this.prepare(lastX, lastZ);
     }
 
     /**
-     * Looks at the columns of a row from {@code fromI} up to {@code toI} that need it: come into the area, flagged,
-     * or due a fresh look of their light
-     *
-     * @return whether anything is different
+     * Looks at a column, keeping what is found in its slot; one different from what the slot held is noted as changed
      */
-    private boolean scanRow(IGroundFogSource source, int j, int fromI, int toI, boolean refresh) {
-        boolean changed = false;
-        int z = this.originZ + j;
-        // Along a row the slots run on from the first, wrapping around once: stepped through, not each worked out
-        int rowStart = Math.floorMod(z, this.size) * this.size;
-        int column = Math.floorMod(this.originX + fromI, this.size);
-        for (int i = fromI; i < toI; i++) {
-            int x = this.originX + i;
-            int slot = rowStart + column;
-            if (++column == this.size)
-                column = 0;
-            if (this.slotStale[slot] || this.slotX[slot] != x || this.slotZ[slot] != z) {
-                if (this.look(source, slot, x, z)) {
-                    changed = true;
-                    this.changedCells[this.changedCount++] = j * this.size + i;
-                }
-            } else if (refresh || this.slotRelight[slot])
-                changed |= this.relight(source, slot, x, z);
-        }
-        return changed;
-    }
-
-    /**
-     * Looks at a column, keeping what is found in its slot
-     *
-     * @return whether anything is different from what the slot held
-     */
-    private boolean look(IGroundFogSource source, int slot, int x, int z) {
+    private void look(int slot, int x, int z) {
+        var source = this.source;
         int ground = source.groundHeight(x, z);
         float density = Float.isNaN(this.forced) ? Mth.clamp(source.density(x, ground, z), 0F, 1F) : this.forced;
         int light = source.light(x, ground, z);
-        boolean changed = this.slotX[slot] != x || this.slotZ[slot] != z || this.slotHeight[slot] != ground
-                || this.slotDensity[slot] != density || this.slotLight[slot] != light;
-        this.slotX[slot] = x;
-        this.slotZ[slot] = z;
+        if (!this.ring.holds(slot, x, z) || this.slotHeight[slot] != ground || this.slotDensity[slot] != density
+                || this.slotLight[slot] != light) {
+            this.changed = true;
+            this.changedCells[this.changedCount++] = (z - this.originZ) * this.size + (x - this.originX);
+        }
         this.slotHeight[slot] = ground;
         this.slotDensity[slot] = density;
         this.slotLight[slot] = light;
-        this.slotStale[slot] = false;
-        this.slotRelight[slot] = false;
-        return changed;
+        this.ring.unflag(slot, RELIGHT);
+    }
+
+    /**
+     * Reads the light again of a column due a fresh look, unless it is to be looked at whole
+     */
+    private void refreshLight(int slot, int x, int z) {
+        if (!this.ring.isFlagged(slot, STALE))
+            this.relight(slot, x, z);
     }
 
     /**
      * Reads a column's light again, at the ground already found
-     *
-     * @return whether it is different
      */
-    private boolean relight(IGroundFogSource source, int slot, int x, int z) {
-        int light = source.light(x, this.slotHeight[slot], z);
-        boolean changed = this.slotLight[slot] != light;
-        this.slotLight[slot] = light;
-        this.slotRelight[slot] = false;
-        return changed;
+    private void relight(int slot, int x, int z) {
+        int light = this.source.light(x, this.slotHeight[slot], z);
+        if (this.slotLight[slot] != light) {
+            this.slotLight[slot] = light;
+            this.changed = true;
+        }
+        this.ring.unflag(slot, RELIGHT);
     }
 
     /**
@@ -268,11 +240,9 @@ public final class GroundFogField {
         int fromZ = Math.max(sectionZ << 4, this.originZ), toZ = Math.min((sectionZ << 4) + 16, this.originZ + this.size);
         for (int z = fromZ; z < toZ; z++) {
             for (int x = fromX; x < toX; x++) {
-                int slot = this.slot(x, z);
-                if (this.slotX[slot] == x && this.slotZ[slot] == z && this.slotHeight[slot] >> 4 == sectionY) {
-                    this.slotRelight[slot] = true;
-                    this.flagged = true;
-                }
+                int slot = this.ring.slot(x, z);
+                if (this.ring.holds(slot, x, z) && this.slotHeight[slot] >> 4 == sectionY)
+                    this.ring.flagSlot(slot, RELIGHT);
             }
         }
     }
@@ -284,8 +254,7 @@ public final class GroundFogField {
      * through looked at again every 5 ticks)
      */
     public void columnChanged(int x, int y, int z) {
-        int slot = this.slot(x, z);
-        if (y >= this.slotHeight[slot] - 1)
+        if (y >= this.slotHeight[this.ring.slot(x, z)] - 1)
             this.columnChanged(x, z);
     }
 
@@ -293,11 +262,7 @@ public final class GroundFogField {
      * Has a column looked at again on the next update, if it is in the area: a block in it was placed or broken
      */
     public void columnChanged(int x, int z) {
-        int slot = this.slot(x, z);
-        if (this.slotX[slot] == x && this.slotZ[slot] == z) {
-            this.slotStale[slot] = true;
-            this.flagged = true;
-        }
+        this.ring.flag(x, z, STALE);
     }
 
     /**
@@ -305,17 +270,7 @@ public final class GroundFogField {
      * server, and any looked at before it did found no ground
      */
     public void chunkChanged(int chunkX, int chunkZ) {
-        if (this.originX == Integer.MIN_VALUE)
-            return;
-        int fromX = Math.max(chunkX << 4, this.originX), toX = Math.min((chunkX << 4) + 16, this.originX + this.size);
-        int fromZ = Math.max(chunkZ << 4, this.originZ), toZ = Math.min((chunkZ << 4) + 16, this.originZ + this.size);
-        for (int z = fromZ; z < toZ; z++)
-            for (int x = fromX; x < toX; x++)
-                this.columnChanged(x, z);
-    }
-
-    private int slot(int x, int z) {
-        return Math.floorMod(z, this.size) * this.size + Math.floorMod(x, this.size);
+        this.ring.flagChunk(chunkX, chunkZ, STALE);
     }
 
     /**
@@ -534,10 +489,7 @@ public final class GroundFogField {
         // No area until the next update: nothing is remembered for a change to be noted against
         this.originX = Integer.MIN_VALUE;
         this.originZ = Integer.MIN_VALUE;
-        Arrays.fill(this.slotX, Integer.MIN_VALUE);
-        Arrays.fill(this.slotZ, Integer.MIN_VALUE);
-        Arrays.fill(this.slotStale, false);
-        Arrays.fill(this.slotRelight, false);
+        this.ring.clear();
         this.derivedValid = false;
     }
 
