@@ -150,6 +150,12 @@ final class PassParticles<T> {
 		GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
 		if (bothFaces)
 			GlStateManager.enableCull();
+		// The game's blend, all four factors: a pass may have drawn additive groups (MistPuffs' flames), and vanilla's
+		// first person arm turns blending on with whatever was left, so the bare hand showed through for as long as a
+		// flame or spark was in view
+		GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
+				GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE,
+				GlStateManager.DestFactor.ZERO);
 		GlStateManager.disableBlend();
 		GlStateManager.depthMask(true);
 		mc.entityRenderer.disableLightmap();
