@@ -40,6 +40,7 @@
 * Sound follows the system's audio device (new option: Follow Audio Device, on): headphones turned on after the game started are used within a few seconds, and turning them off goes back to the speakers, where the game used to stay on the device it started with (or go silent). Off with Sound Device Options, which picks the device itself
 * What mobs say is in `dsconfigs/entity_chat.json`: resource packs and modpacks can add lines, give a mod's mobs their own and set how often each speaks, and the lines are in the language files for translation. Mobs are named by their whole id, so a mod's zombie no longer takes the vanilla zombie's lines
 * Speech bubbles and mob chat stay up as long as a line takes to read: a short one about 4 seconds, a long one up to 15. Display Duration now sets how long a typical line stays (7 seconds, as before), and the rest scale with it
+* Wooden floors squeak half as often, as in the 26.x line: one step in 20, from one in 10
 
 > ### DynamicSurroundings-1.12.2-4.0.1
 **Requirements**

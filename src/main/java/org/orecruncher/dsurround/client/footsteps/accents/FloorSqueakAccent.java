@@ -21,7 +21,7 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/accents/FloorSqueakAccent.java @ 4924dfd187
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/accents/FloorSqueakAccent.java @ 5dcd48874d
 
 package org.orecruncher.dsurround.client.footsteps.accents;
 
@@ -50,7 +50,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class FloorSqueakAccent implements IFootstepAccentProvider {
 
 	// One step in this many squeaks
-	static final int SQUEAK_ONE_IN = 10;
+	static final int SQUEAK_ONE_IN = 20;
 
 	private final IRandomizer random = Randomizer.current();
 
