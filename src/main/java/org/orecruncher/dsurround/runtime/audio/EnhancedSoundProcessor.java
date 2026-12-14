@@ -154,7 +154,7 @@ public final class EnhancedSoundProcessor {
      * @param legacy   an OpenAL Soft before 1.19, for which the reverbs are tuned
      */
     static void initialize(final int auxSends, final boolean legacy) {
-        efx = Efx.create(auxSends, legacy);
+        efx = Efx.create(auxSends, legacy, tailScale(), levelScale());
 
         sources = new AtomicReferenceArray<>(AudioUtilities.getMaxSounds());
 
@@ -396,14 +396,32 @@ public final class EnhancedSoundProcessor {
         }
     }
 
+    // The player's Reverb Tail Length and Reverb Level, as factors
+    private static float tailScale() {
+        return ModOptions.enhancedSounds.reverbTailLength / 100F;
+    }
+
+    private static float levelScale() {
+        return ModOptions.enhancedSounds.reverbLevel / 100F;
+    }
+
     /**
-     * Uploads what changed for every sound playing, holding THREAD_SYNC
+     * Uploads what changed for every sound playing, holding THREAD_SYNC; first the reverbs' tail length and level, if
+     * the player changed them. Asked each pass rather than on a config event, so every way an option changes (the
+     * config screen, a preset, the bench's settings) reaches the reverbs.
      */
     private static void upload() {
         synchronized (SoundSystemConfig.THREAD_SYNC) {
             final AtomicReferenceArray<SourceContext> current = sources;
             if (current == null || !isAvailable())
                 return;
+            final Efx effects = efx;
+            try {
+                if (effects != null)
+                    effects.setShape(tailScale(), levelScale());
+            } catch (final Exception e) {
+                UPLOAD_ERRORS.error(e, "Unable to set the reverbs' tail length and level");
+            }
             for (int i = 0; i < current.length(); i++) {
                 final SourceContext ctx = current.get(i);
                 if (ctx == null)

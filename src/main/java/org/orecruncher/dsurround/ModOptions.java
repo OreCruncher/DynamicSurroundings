@@ -289,6 +289,22 @@ public final class ModOptions {
 		@Comment("Check whether reflections reach the player only from each reverb ray's last reflection, instead of from every reflection. Cheaper; may sound different")
 		public static boolean simplifiedSharedAirspace = false;
 
+		// This line's own (not in 26.x's): scale every reverb's decay time and gain, applied as they change
+		// (Efx.setShape). Sound Physics plays longer tails on 1.12.2, Sound Filters up to 8 s
+		@Option("Reverb Tail Length")
+		@DefaultValue("100")
+		@LangKey(LANG_ENHANCED_SOUNDS + ".ReverbTail")
+		@RangeInt(min = 50, max = 400)
+		@Comment("How long reverb rings on after a sound, in percent: 100 is the mod's own, higher gives longer echoes in caves and large rooms (about 115 matches Sound Physics, 200 or more Sound Filters)")
+		public static int reverbTailLength = 100;
+
+		@Option("Reverb Level")
+		@DefaultValue("100")
+		@LangKey(LANG_ENHANCED_SOUNDS + ".ReverbLevel")
+		@RangeInt(min = 50, max = 400)
+		@Comment("How loud reverb is against the sound itself, in percent: 100 is the mod's own")
+		public static int reverbLevel = 100;
+
 		@Option("Reverb Rays")
 		@DefaultValue("32")
 		@LangKey(LANG_ENHANCED_SOUNDS + ".ReverbRays")

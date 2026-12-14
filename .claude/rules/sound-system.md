@@ -64,6 +64,11 @@ paths:
   scaled by `LEGACY_DECAY_SCALE`, measured against 1.25.2 with `scripts/reverb-ir` (`BENCHMARKS.md`, "Reverb on OpenAL
   Soft 1.15.1"); 26.x's settings on 1.19 and later. Measure a reverb change there, not by ear alone. `/dsreverb`
   (`bench/ReverbTuneCommand`, development only) changes the reverbs live.
+- Reverb Tail Length and Reverb Level (`enhancedSounds.reverbTailLength`, `reverbLevel`, 50-400%; this line's own, not
+  26.x's): every reverb's decay time (after the 1.15.1 scale, within OpenAL's 0.1-20 s) and gain (at most 1) times the
+  setting (`Efx.decayTime`, `Efx.gain`, tested). At 100 the reverbs are exactly as before. Applied live: each upload
+  pass asks the options and `Efx.setShape` loads the effects again only on a change (no config event, so presets and
+  the bench reach it too). Measured in `BENCHMARKS.md` (Reverb tail length).
 - Fixed filters (`FixedFilter`): a sound that carries one (`FixedFilter.Carrier`; `SoundInstance.setFixedFilter`,
   `SoundBuilder.setFixedFilter`) gets it on its direct path as it starts (`Efx.uploadFixed`: the direct low-pass, or the
   high-pass or band-pass) and nothing else, weather included: the rain on surfaces. OpenAL Soft added the high-pass

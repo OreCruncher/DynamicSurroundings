@@ -4,7 +4,8 @@
 usage: python render_ir.py <OpenAL DLL> <out.npz> <density>[,<density>...] [<decay scale per reverb, 4 comma separated>]
 
 For each density and each of the mod's four reverbs (decay, gain, gainHF as Efx makes them), a one-sample click
-plays through one aux send with the direct path muted; the wet signal (L+R) is saved, 48 kHz, 9 s.
+plays through one aux send with the direct path muted; the wet signal (L+R) is saved, 48 kHz, 9 s or long enough for
+the longest scaled decay to fall 60 dB and some (Reverb Tail Length's longer tails).
 """
 import ctypes as C
 import sys
@@ -66,6 +67,7 @@ def main():
 
     open_loopback = alc_fn(b"alcLoopbackOpenDeviceSOFT", C.c_void_p, C.c_char_p)
     render = alc_fn(b"alcRenderSamplesSOFT", None, C.c_void_p, C.c_void_p, C.c_int)
+    seconds = max(SECONDS, max(decay * scale for (decay, _, _), scale in zip(REVERBS, scales)) * 1.2 + 1.0)
     dev = open_loopback(None)
     assert dev, "no loopback device"
 
@@ -122,7 +124,7 @@ def main():
             settle = (C.c_float * (2 * RATE // 2))()
             render(dev, settle, RATE // 2)
             al.alSourcePlay(src)
-            frames = int(RATE * SECONDS)
+            frames = int(RATE * seconds)
             data = (C.c_float * (2 * frames))()
             render(dev, data, frames)
             stereo = np.frombuffer(data, dtype=np.float32).reshape(-1, 2)

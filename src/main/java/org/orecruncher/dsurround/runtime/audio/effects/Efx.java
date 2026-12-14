@@ -30,6 +30,11 @@ import org.orecruncher.dsurround.runtime.audio.FixedFilter;
  * <p>
  * Every OpenAL call is checked; an error throws an IllegalStateException naming the step (see
  * {@link AudioUtilities#validate}).
+ * <p>
+ * This line's own, not in 26.x's: the player's Reverb Tail Length and Reverb Level (enhancedSounds options, percent)
+ * scale every reverb's decay time and gain ({@link #setShape}), for players used to Sound Physics' longer tails on
+ * 1.12.2 (it plays these decay times without {@link #LEGACY_DECAY_SCALE}) or Sound Filters' (up to 8 s, 16 at its
+ * most). At 100 both leave the reverbs as 26.x's. Measurements in BENCHMARKS.md (Reverb tail length).
  */
 public final class Efx {
 
@@ -56,6 +61,11 @@ public final class Efx {
      * 1.25.2's (decay from -5 to -25 dB, x3). 1.12.2's own.
      */
     private static final float[] LEGACY_DECAY_SCALE = { 1.45F, 0.67F, 0.81F, 0.86F };
+
+    // The EAX reverb's limits on decay time and gain (OpenAL's AL_EAXREVERB_MIN/MAX_*)
+    static final float MIN_DECAY_TIME = 0.1F;
+    static final float MAX_DECAY_TIME = 20F;
+    static final float MAX_GAIN = 1F;
 
     /**
      * A reverb: how long it rings, how loud and how bright it is. Its other parameters are OpenAL's defaults.
@@ -104,10 +114,15 @@ public final class Efx {
     // 0 where the OpenAL hasn't got them (OpenAL Soft before 1.16, as the game's own 1.15.1)
     private final int highPassFilter;
     private final int bandPassFilter;
+    // The player's Reverb Tail Length and Reverb Level, as factors (1 leaves the reverbs as made)
+    private float tailScale;
+    private float levelScale;
 
-    private Efx(int sends, boolean legacy) {
+    private Efx(int sends, boolean legacy, float tailScale, float levelScale) {
         this.sends = sends;
         this.legacy = legacy;
+        this.tailScale = tailScale;
+        this.levelScale = levelScale;
         this.auxSlots = new int[sends];
         this.reverbEffects = new int[sends];
         this.sendFilters = new int[sends];
@@ -142,26 +157,75 @@ public final class Efx {
     /**
      * Creates the effects in the OpenAL context. They go with the context, so there is nothing to release.
      *
-     * @param sends  the auxiliary sends each source has in the context; up to {@link #SENDS} are used
-     * @param legacy an OpenAL Soft before 1.19, for which the reverbs are tuned
+     * @param sends      the auxiliary sends each source has in the context; up to {@link #SENDS} are used
+     * @param legacy     an OpenAL Soft before 1.19, for which the reverbs are tuned
+     * @param tailScale  the player's Reverb Tail Length, as a factor
+     * @param levelScale the player's Reverb Level, as a factor
      */
-    public static Efx create(int sends, boolean legacy) {
-        return new Efx(Math.max(0, Math.min(sends, SENDS)), legacy);
+    public static Efx create(int sends, boolean legacy, float tailScale, float levelScale) {
+        return new Efx(Math.max(0, Math.min(sends, SENDS)), legacy, tailScale, levelScale);
     }
 
     /**
-     * Sets an EAX reverb effect's parameters to a reverb's: 26.x's, or tuned for an OpenAL Soft before 1.19. Every
-     * other parameter is OpenAL's default.
+     * A reverb's decay time: 26.x's, scaled for an OpenAL Soft before 1.19, then by the player's tail length, within
+     * the EAX reverb's limits. At a scale of 1 it is the decay time as it always was (no limit reached).
+     */
+    static float decayTime(int reverbIndex, boolean legacy, float tailScale) {
+        float decay = REVERBS[reverbIndex].decayTime();
+        if (legacy)
+            decay *= LEGACY_DECAY_SCALE[reverbIndex];
+        if (tailScale == 1F)
+            return decay;
+        return Math.max(MIN_DECAY_TIME, Math.min(decay * tailScale, MAX_DECAY_TIME));
+    }
+
+    /**
+     * A reverb's gain, scaled by the player's level, at most the EAX reverb's (1: the longest but one reaches it at
+     * about 336%)
+     */
+    static float gain(int reverbIndex, float levelScale) {
+        float gain = REVERBS[reverbIndex].gain();
+        if (levelScale == 1F)
+            return gain;
+        return Math.max(0F, Math.min(gain * levelScale, MAX_GAIN));
+    }
+
+    /**
+     * Sets the player's Reverb Tail Length and Reverb Level (as factors) on every reverb, if either changed: each
+     * effect's decay time and gain, loaded into its slot again. Reverb ringing as it changes may be cut off once.
+     * Called holding paulscode's THREAD_SYNC.
+     */
+    public void setShape(float tailScale, float levelScale) {
+        if (tailScale == this.tailScale && levelScale == this.levelScale)
+            return;
+        this.tailScale = tailScale;
+        this.levelScale = levelScale;
+        for (int i = 0; i < this.sends; i++) {
+            int reverbIndex = reverbOfSend(i, this.sends);
+            int effect = this.reverbEffects[i];
+            if (EFX10.alGetEffecti(effect, EFX10.AL_EFFECT_TYPE) == EFX10.AL_EFFECT_EAXREVERB) {
+                EFX10.alEffectf(effect, EFX10.AL_EAXREVERB_DECAY_TIME, decayTime(reverbIndex, this.legacy, tailScale));
+                EFX10.alEffectf(effect, EFX10.AL_EAXREVERB_GAIN, gain(reverbIndex, levelScale));
+            } else {
+                // The standard type, set by the bench's /dsreverb
+                EFX10.alEffectf(effect, EFX10.AL_REVERB_DECAY_TIME, decayTime(reverbIndex, false, tailScale));
+                EFX10.alEffectf(effect, EFX10.AL_REVERB_GAIN, gain(reverbIndex, levelScale));
+            }
+            EFX10.alAuxiliaryEffectSloti(this.auxSlots[i], EFX10.AL_EFFECTSLOT_EFFECT, effect);
+        }
+        AudioUtilities.validate("Efx set reverb tail and level");
+    }
+
+    /**
+     * Sets an EAX reverb effect's parameters to a reverb's: 26.x's, or tuned for an OpenAL Soft before 1.19, with the
+     * player's tail length and level. Every other parameter is OpenAL's default.
      */
     private void configureEax(int effect, int reverbIndex) {
         var reverb = REVERBS[reverbIndex];
-        float decay = reverb.decayTime();
-        if (this.legacy) {
-            decay *= LEGACY_DECAY_SCALE[reverbIndex];
+        if (this.legacy)
             EFX10.alEffectf(effect, EFX10.AL_EAXREVERB_DENSITY, LEGACY_DENSITY);
-        }
-        EFX10.alEffectf(effect, EFX10.AL_EAXREVERB_DECAY_TIME, decay);
-        EFX10.alEffectf(effect, EFX10.AL_EAXREVERB_GAIN, reverb.gain());
+        EFX10.alEffectf(effect, EFX10.AL_EAXREVERB_DECAY_TIME, decayTime(reverbIndex, this.legacy, this.tailScale));
+        EFX10.alEffectf(effect, EFX10.AL_EAXREVERB_GAIN, gain(reverbIndex, this.levelScale));
         EFX10.alEffectf(effect, EFX10.AL_EAXREVERB_GAINHF, reverb.gainHF());
     }
 
@@ -174,15 +238,16 @@ public final class Efx {
         for (int i = 0; i < this.sends; i++) {
             if (send >= 0 && send != i)
                 continue;
-            var reverb = REVERBS[reverbOfSend(i, this.sends)];
+            int reverbIndex = reverbOfSend(i, this.sends);
+            var reverb = REVERBS[reverbIndex];
             int effect = this.reverbEffects[i];
             if (eax) {
                 EFX10.alEffecti(effect, EFX10.AL_EFFECT_TYPE, EFX10.AL_EFFECT_EAXREVERB);
                 this.configureEax(effect, reverbOfSend(i, this.sends));
             } else {
                 EFX10.alEffecti(effect, EFX10.AL_EFFECT_TYPE, EFX10.AL_EFFECT_REVERB);
-                EFX10.alEffectf(effect, EFX10.AL_REVERB_DECAY_TIME, reverb.decayTime());
-                EFX10.alEffectf(effect, EFX10.AL_REVERB_GAIN, reverb.gain());
+                EFX10.alEffectf(effect, EFX10.AL_REVERB_DECAY_TIME, decayTime(reverbIndex, false, this.tailScale));
+                EFX10.alEffectf(effect, EFX10.AL_REVERB_GAIN, gain(reverbIndex, this.levelScale));
                 EFX10.alEffectf(effect, EFX10.AL_REVERB_GAINHF, reverb.gainHF());
             }
             EFX10.alAuxiliaryEffectSloti(this.auxSlots[i], EFX10.AL_EFFECTSLOT_EFFECT, effect);

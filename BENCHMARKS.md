@@ -29,6 +29,7 @@ way as the 26.x line's `BENCHMARKS.md`. Kept as a baseline: after a change to an
 - [Results, 2026-12-10: simulated seasons](#results-2026-12-10-simulated-seasons)
 - [Results, 2026-12-10: burning mobs, death mist, drips after rain](#results-2026-12-10-burning-mobs-death-mist-drips-after-rain)
 - [Reverb on OpenAL Soft 1.15.1, 2026-12-13](#reverb-on-openal-soft-1151-2026-12-13)
+  - [Reverb tail length, 2026-12-14](#reverb-tail-length-2026-12-14)
 - [Results, 2026-12-13: enhanced sounds (`sound.json`)](#results-2026-12-13-enhanced-sounds-soundjson)
 - [Rerunning](#rerunning)
 
@@ -706,6 +707,36 @@ its tail stays several times rougher. Chosen: 0.01 (`Efx.LEGACY_DENSITY`).
 At 0.01 the decays measured 0.20, 0.53, 1.60 and 4.07 s against 1.25.2's 0.25, 0.37, 1.29 and 3.50; decay times scaled
 by 1.45, 0.67, 0.81 and 0.86 (`Efx.LEGACY_DECAY_SCALE`) measure 0.26, 0.37, 1.30 and 3.53. The shortest reverb is still
 about 4 dB quieter than 1.25.2's.
+
+### Reverb tail length, 2026-12-14
+
+Reverb Tail Length (`enhancedSounds.reverbTailLength`) multiplies every decay time after `LEGACY_DECAY_SCALE`
+(`Efx.decayTime`, at least OpenAL's 0.1 s). For comparison: Sound Physics on 1.12.2 sets the same four decay times
+with no scale (its long three ring about 15-35% longer than ours on 1.15.1), and Sound Filters' one reverb reaches 8 s
+(16 s at its Reverb Percent's 200%). Rendered through 1.15.1 at density 0.01 (`render_ir.py`, the render now long
+enough for the longest decay), measured with `compare.py`'s measures against 100%; the longest reverb first:
+
+| Tail | t20 s (x of 100%), longest to shortest | Echo density | Roughness dB | Coloration dB | Level dB |
+|---|---|---|---|---|---|
+| 100% | 3.53, 1.30, 0.37, 0.26 | 0.94-0.28 | 10.6-36.9 | 18.2-6.6 | 0 |
+| 125% | 4.35 (1.23), 1.62 (1.25), 0.46 (1.24), 0.28 (1.08) | 0.95-0.36 | 9.5-34.7 | 19.3-7.0 | -0.4 to +0.9 |
+| 150% | 5.15 (1.46), 1.94 (1.49), 0.54 (1.45), 0.33 (1.29) | 0.97-0.42 | 8.7-32.7 | 19.8-7.3 | -1.1 to +1.5 |
+| 200% | 6.78 (1.92), 2.55 (1.97), 0.70 (1.90), 0.44 (1.72) | 0.99-0.54 | 7.5-29.4 | 20.5-7.9 | -1.9 to +2.2 |
+| 300% | 10.09 (2.86), 3.82 (2.94), 1.06 (2.87), 0.61 (2.40) | 1.00-0.67 | 6.2-24.6 | 18.8-8.9 | -2.9 to +3.0 |
+| 400% | 13.43 (3.81), 5.04 (3.89), 1.40 (3.79), 0.83 (3.24) | 1.01-0.73 | 5.4-21.7 | 15.5-9.9 | -3.6 to +3.3 |
+
+- The decays follow the setting, a little under it (1.15.1's measured decay isn't quite proportional to the one set);
+  the shortest least, its 0.1 s floor and its early part being most of it.
+- Longer tails are smoother: echo density up, roughness down on every reverb. Coloration rises on the 1.68 s reverb
+  (12.0 to 19.8 dB at 400%), a metallic ring to listen for; the longest's stays near 100%'s.
+- The longest reverb comes out quieter as it lengthens (-3.6 dB at 400%), the short ones louder: Reverb Level is there
+  to make up for it. Level is the effect's own gain (`Efx.gain`), at most OpenAL's 1, which the 1.68 s reverb reaches
+  at about 336%.
+- Sound Physics (djpadbit's 1.12.2 fork, its EAX settings as set: density, diffusion, HF ratio, reflections, late
+  gain, echo) rendered the same way measures 3.86, 1.51, 0.51 and 0.13 s. Ours at 100% is 0.91, 0.86 and 0.72 of its
+  three long reverbs; 115% brings the two longest to within 5% (the 0.55 s one stays about 18% short). Its long reverbs'
+  levels are within 1 dB of ours at Level 100, so its Global Reverb Gain is our Level (both scale the effect's gain).
+  Its shortest reverb is 9 dB louder (reflections gain 2.5, an early slap neither option gives).
 
 ## Results, 2026-12-13: enhanced sounds (`sound.json`)
 
