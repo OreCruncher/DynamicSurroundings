@@ -537,6 +537,24 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   plays a spot sound) replaces `spotSoundChance`'s 1 in N, and the other way round for a later rule.
 - Still to come: electric arcs, the log and organic footsteps.
 
+## Audio device (soundSystem.followDefaultDevice)
+- 1.12.2 opens the system default device once, as the sound system starts (paulscode's `LibraryLWJGLOpenAL.init`,
+  a bare `AL.create()`), and keeps playing on it: headphones turned on after the game started were never used.
+  `client/sound/AudioDeviceWatch` asks OpenAL every 2 s, on a thread of its own (`dsurround-AudioDevices`: 5-8 ms a
+  check, too long for the client thread), for the default device and whether the open one is connected
+  (`ALC_EXT_disconnect`); `DeviceFollower` (tested) restarts the sound system on the client thread, as F3+T does
+  (`SoundManager.reloadSoundSystem`, which opens the new default), when the default has differed from the open device
+  for two checks, at most every 10 s, and not again for a device a restart didn't reach until the default changes.
+- A restart unloads OpenAL's library, outside paulscode's `THREAD_SYNC`: asking it anything then could crash the
+  game. `MixinSoundManager` holds `AudioDeviceWatch`'s lock around `unloadSoundSystem`, and a check asks only while
+  holding it, with the sound system loaded and `AL.isCreated()` (loading creates OpenAL before it marks it loaded).
+- OpenAL here is OpenAL Soft 1.15.1 (LWJGL 2.9.4): its default is the first of the device list, which only asking
+  for the list refreshes (checked 2026-12-13: monitor speakers at start, Bose headphones turned on, the list and
+  default changed within one check, and a restart opened them). No `ALC_SOFT_HRTF`, reopen or system events.
+- Stands aside for Sound Device Options (`moresoundconfig`, `FeatureConflict.FOLLOW_AUDIO_DEVICE`), where the player
+  picks the device. Not covered: no device at all when the game starts (the sound system never loads on OpenAL, and
+  OpenAL can't be asked without creating it, which would race the game's own start).
+
 ## Looping streams
 - Biome loops have no repeat delay, so the game passes the loop to paulscode, whose stream thread loops the file; not
   DS's tick or vanilla's. Paulscode goes back to a stream's start while its last buffers still play only with

@@ -121,6 +121,7 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 		register(HumDinger.class);
 		register(KeyHandler.class);
 		register(BackgroundMute.class);
+		register(org.orecruncher.dsurround.client.sound.AudioDeviceWatch.class);
 		register(RenderWeather.class);
 		register(ParticleWeather.class);
 		register(WindService.class);

@@ -234,6 +234,12 @@ public final class ModOptions {
 		@Comment("Enables/disables cancellation of sound that a player will not hear")
 		public static boolean enableSoundPruning = true;
 
+		@Option("Follow Audio Device")
+		@DefaultValue("true")
+		@LangKey(LANG_SOUND + ".FollowAudioDevice")
+		@Comment("Restart the sound system on the system's default audio device when it changes (headphones turned on or off); off, sound stays on the device it started on, as in vanilla")
+		public static boolean followDefaultDevice = true;
+
 		@Option("Mute when Background")
 		@DefaultValue("true")
 		@LangKey(LANG_SOUND + ".Mute")

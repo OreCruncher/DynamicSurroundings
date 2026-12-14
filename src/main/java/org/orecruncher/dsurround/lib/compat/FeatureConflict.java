@@ -107,7 +107,12 @@ public enum FeatureConflict {
 	 * Living Horizons gives each biome its own colored air and a distance haze, so none of the mod's fog effects:
 	 * morning, biome or weather fog (26.x's d0b5a2d9)
 	 */
-	FOG_EFFECTS("Fog effects: morning, biome and weather fog", ModEnvironment.LivingHorizons);
+	FOG_EFFECTS("Fog effects: morning, biome and weather fog", ModEnvironment.LivingHorizons),
+	/**
+	 * Sound Device Options lets the player pick the audio device: following the system's default would pull the
+	 * sound off the one picked
+	 */
+	FOLLOW_AUDIO_DEVICE("Following the system's audio device", ModEnvironment.SoundDeviceOptions);
 
 	/**
 	 * Whether a player can have a feature use its own setting with its mod installed (the 26.x line's, without its
@@ -180,6 +185,8 @@ public enum FeatureConflict {
 				return Arrays.asList("fogOptions.enableGroundFog");
 			case FOG_EFFECTS:
 				return Arrays.asList("fogOptions.enableFogEffects");
+			case FOLLOW_AUDIO_DEVICE:
+				return Arrays.asList("soundSystem.followDefaultDevice");
 			default:
 				return java.util.Collections.emptyList();
 		}

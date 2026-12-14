@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.client.sound.AudioDeviceWatch;
 import org.orecruncher.dsurround.client.sound.ISoundInstance;
 import org.orecruncher.dsurround.client.sound.SoundEngine;
 import org.orecruncher.dsurround.client.sound.SoundRange;
@@ -123,6 +124,28 @@ public abstract class MixinSoundManager {
 
 	@Unique
 	private static boolean dsurround$pruningFailed;
+
+	/**
+	 * Unloading the sound system unloads OpenAL's library: the audio device watch asks OpenAL nothing meanwhile
+	 * (AudioDeviceWatch)
+	 */
+	@Inject(method = "unloadSoundSystem()V", at = @At("HEAD"))
+	private void dsurround$unloading(final CallbackInfo ci) {
+		try {
+			AudioDeviceWatch.unloading();
+		} catch (final Exception | LinkageError ignore) {
+			// DS may not have loaded (#819): as vanilla
+		}
+	}
+
+	@Inject(method = "unloadSoundSystem()V", at = @At("RETURN"))
+	private void dsurround$unloaded(final CallbackInfo ci) {
+		try {
+			AudioDeviceWatch.unloaded();
+		} catch (final Exception | LinkageError ignore) {
+			// DS may not have loaded (#819): as vanilla
+		}
+	}
 
 	@Inject(method = "getClampedVolume(Lnet/minecraft/client/audio/ISound;)F", at = @At("HEAD"), cancellable = true)
 	private void getClampedVolume(ISound sound, CallbackInfoReturnable<Float> ci) {
