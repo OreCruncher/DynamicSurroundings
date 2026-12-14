@@ -206,6 +206,11 @@ public final class WaterfallSounds {
 	}
 
 	private static void choose(@Nonnull final Vec3d listener) {
+		// Off, none is heard: those playing stop at this check
+		if (!ModOptions.waterfallOptions.enableSounds) {
+			SOUNDS.play(new ArrayList<>(), w -> null);
+			return;
+		}
 		SOUNDS.play(chooseHeard(SOUNDS.sources(), ParticleWaterSplash::getStrength, w -> w.distanceSq(listener),
 				SOUND_INSTANCE_CAP, w -> rangeSq(w.getStrength()), ModOptions.waterfallOptions.waterfallCutoff), w -> {
 					final PositionedEmitter emitter = new PositionedEmitter(soundFor(w.getStrength()),

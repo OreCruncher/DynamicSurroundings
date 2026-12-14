@@ -29,6 +29,7 @@ import java.util.List;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.footsteps.IFootstepAccentProvider;
 import org.orecruncher.dsurround.registry.acoustics.IAcoustic;
 import org.orecruncher.lib.collections.ObjectArray;
@@ -55,6 +56,8 @@ public class FootstepAccents {
 
 	public static void provide(@Nonnull final EntityLivingBase entity, @Nullable final BlockPos pos,
 			@Nonnull final ObjectArray<IAcoustic> in) {
-		providers.forEach(provider -> provider.provide(entity, pos, in));
+		// Each accent has its own switch too
+		if (ModOptions.footstepAccents.enableAccents)
+			providers.forEach(provider -> provider.provide(entity, pos, in));
 	}
 }

@@ -109,7 +109,9 @@ public final class WaterStepSounds {
 	}
 
 	private static void choose(@Nonnull final Vec3d listener) {
-		final List<ParticleWaterStep> heard = heard(ModOptions.waterfallOptions.waterfallCutoff)
+		// Off (Waterfall Sounds), none is heard: those playing stop at this check
+		final List<ParticleWaterStep> heard = ModOptions.waterfallOptions.enableSounds
+				&& heard(ModOptions.waterfallOptions.waterfallCutoff)
 				? chooseNearest(SOUNDS.sources(), s -> s.distanceSq(listener), SOUND_CAP, SOUND_RANGE_SQ)
 				: new ArrayList<>();
 		SOUNDS.play(heard, step -> {

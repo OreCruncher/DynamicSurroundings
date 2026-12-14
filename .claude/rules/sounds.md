@@ -62,6 +62,8 @@ paths:
   client thread only). `FootstepsRegistry.postInit` resolved every state in the game to find those with none, which
   only the debug log reports, a large part of the load in a big pack: it does so only with `diagnostics.enableDebugLogging`
   (from roidrole's Tainted Forces Utils mixin for 3.6.x).
+- `footstepAccents.enableAccents` (26.x's, 2026-12-14) turns every accent off at `FootstepAccents.provide`; each keeps
+  its own switch under it.
 
 ## Sounds from the 26.x line
 - `scripts/sound-port-map.py [26.x repository] -o report.md` pairs 26.x's sound events with ours (prefixes such as

@@ -205,3 +205,9 @@ paths:
   at the origin. The diagnostics overlay counts them ("Pruned"). Sound Physics' attenuation factor, turned below 1,
   carries sounds further than the game's range: pruning doesn't know it (26.3 doesn't stand aside for Sound Physics
   either).
+
+## Sounds played off the client thread
+- `soundOptions.discardNonClientSoundPlays` (on; 26.x's, 2026-12-14): `MixinSoundManager.dsurround$discardOffThread`,
+  at the head of `playSound` and declared first, so the enhanced sounds' and Forge's hooks never see the sound, drops
+  a play from any thread but the client's. Logged once a session for each sound (26.x logs each time), with the stack
+  under `logStacktraceWhenDiscarding`. Required, not optional: a head injection can't miss.

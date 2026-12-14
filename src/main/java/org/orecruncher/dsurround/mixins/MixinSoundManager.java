@@ -148,6 +148,36 @@ public abstract class MixinSoundManager {
 	}
 
 	/**
+	 * A sound played from a thread other than the client's is dropped, as the 26.x line's MixinSoundEngine does
+	 * (soundOptions.discardNonClientSoundPlays): the game's sound maps, and the mod's, are the client thread's alone,
+	 * and a mod playing one from its own thread could break them for every sound after. First of the play's hooks, so
+	 * none of them sees it. Logged once a session for each sound, where 26.x logs each time: a mod doing it every tick
+	 * filled the log.
+	 */
+	@Inject(method = "playSound(Lnet/minecraft/client/audio/ISound;)V", at = @At("HEAD"), cancellable = true)
+	private void dsurround$discardOffThread(final ISound sound, final CallbackInfo ci) {
+		try {
+			if (!org.orecruncher.dsurround.ModOptions.soundOptions.discardNonClientSoundPlays
+					|| Minecraft.getMinecraft().isCallingFromMinecraftThread())
+				return;
+			ci.cancel();
+			final String name = String.valueOf(sound == null ? null : sound.getSoundLocation());
+			if (dsurround$discarded.add(name)) {
+				ModBase.log().warn("Attempt to play sound (%s) from non-client thread %s; discarding (logged once)", name,
+						Thread.currentThread().getName());
+				if (org.orecruncher.dsurround.ModOptions.soundOptions.logStacktraceWhenDiscarding)
+					ModBase.log().error("Where the sound was played from", new Throwable("Stack trace"));
+			}
+		} catch (final Exception | LinkageError ignore) {
+			// DS may not have loaded (#819): as vanilla
+		}
+	}
+
+	// The sounds discarded so far, logged once each
+	@Unique
+	private static final java.util.Set<String> dsurround$discarded = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+	/**
 	 * The game's sound whose play is about to be queued, for the enhanced sounds to tie to paulscode's source name
 	 * (EnhancedSoundProcessor)
 	 */

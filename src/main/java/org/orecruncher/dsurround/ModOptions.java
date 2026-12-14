@@ -321,6 +321,18 @@ public final class ModOptions {
 	@Comment("Options for sounds in general")
 	public static class soundOptions {
 
+		@Option("Discard Off-Thread Sounds")
+		@DefaultValue("true")
+		@LangKey(LANG_SOUND + ".DiscardNonClient")
+		@Comment("Discard sounds that are played from a non-client thread")
+		public static boolean discardNonClientSoundPlays = true;
+
+		@Option("Log Discarded Sounds' Stack Trace")
+		@DefaultValue("false")
+		@LangKey(LANG_SOUND + ".DiscardStackTrace")
+		@Comment("Emit stack trace when discarding sounds")
+		public static boolean logStacktraceWhenDiscarding = false;
+
 		@Option("Enable Biomes Sounds")
 		@DefaultValue("true")
 		@LangKey(LANG_SOUND + ".BiomeSounds")
@@ -489,6 +501,12 @@ public final class ModOptions {
 	@Comment("Options for the sounds added to footsteps")
 	public static class footstepAccents {
 
+		@Option("Footstep Accents")
+		@DefaultValue("true")
+		@LangKey(LANG_SOUND + ".Accents")
+		@Comment("Enable/disable foot step accents globally: armor, wet steps and floor squeaks")
+		public static boolean enableAccents = true;
+
 		@Option("Armor Sound")
 		@DefaultValue("true")
 		@LangKey(LANG_SOUND + ".Armor")
@@ -579,6 +597,18 @@ public final class ModOptions {
 		@Comment("Enable Water Splash effects when water spills down")
 		@MovedFrom(category = "effects")
 		public static boolean enableWaterfalls = true;
+
+		@Option("Waterfall Sounds")
+		@DefaultValue("true")
+		@LangKey(LANG_EFFECTS + ".WaterfallSounds")
+		@Comment("Enable/disable sounds from waterfalls, and from water stepping down a block")
+		public static boolean enableSounds = true;
+
+		@Option("Waterfall Particles")
+		@DefaultValue("true")
+		@LangKey(LANG_EFFECTS + ".WaterfallParticles")
+		@Comment("Enable/disable particles from waterfalls: their splashes, and the mist, foam and rings where they land")
+		public static boolean enableParticles = true;
 
 		@Option("Waterfall Cutoff")
 		@DefaultValue("0")
@@ -773,11 +803,11 @@ public final class ModOptions {
 		public static boolean windBlowsParticles = true;
 
 		@Option("Disable Arrow Critical Particle Trail")
-		@DefaultValue("true")
+		@DefaultValue("false")
 		@LangKey(LANG_ASM + ".DisableArrow")
 		@Comment("Disable particle trail left by an arrow when it flies")
 		@MovedFrom(category = "asm")
-		public static boolean suppressProjectileParticleTrails = true;
+		public static boolean suppressProjectileParticleTrails = false;
 
 		@Option("Suppress Potion Particles")
 		@DefaultValue("false")

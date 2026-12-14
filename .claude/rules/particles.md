@@ -139,6 +139,10 @@ paths:
 - Light (`effects/particles/WaterLight`): 1.12.2's water dims light 3 a block, so what was lit as the water block it
   is in came out gray. Foam and rings take the brighter of the block and the one above (as vanilla lights water's
   surface); mist the brightest of the block, above and beside (the open air, not a waterfall's dark column).
+- Switches as 26.x's (2026-12-14): `waterfallOptions.enableSounds` (the waterfalls' and the water steps' loops: off, the
+  choose step hears none, so those playing stop at the next check) and `enableParticles` (`ParticleWaterSplash.
+  spawnJetParticle`: splashes, and the mist, foam and rings where it lands; the steps' froth keeps `enableFroth`), under
+  `enableWaterfalls`, which still turns the whole effect off.
 
 ## Fireflies
 - From the 26.x line (`effects/particles`, tested; `MoteFireFly` stays among the motes, whose package-private parts

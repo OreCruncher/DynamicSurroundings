@@ -75,6 +75,9 @@
     * `/dsprofile` records the game for performance reports (needs Java 8u262 or newer)
 * `/dsdump biomes` writes a survey of how every biome is classified and which sounds it gets
 * Not every night has an aurora, as in the 26.x line (new option: Aurora Chance, 33% of nights): every player in a world sees one on the same nights. Set it to 100 for one every night, as before
+* New options, as in the 26.x line: Waterfall Sounds and Waterfall Particles (both on), to keep a waterfall's sound without its splashes, mist, foam and rings, or the other way round; Footstep Accents (on), turning armor, wet step and floor squeak sounds off together
+* Sounds another mod plays from a thread other than the game's are discarded, as in the 26.x line, so they can't break the game's sound handling (new options: Discard Off-Thread Sounds, on, and Log Discarded Sounds' Stack Trace, to find the mod); each is logged once
+* Arrows leave their particle trail again as the game has them (Disable Arrow Critical Particle Trail is off for new configs, as in the 26.x line); an existing config keeps its setting
 * Performance advice, as in the 26.x line: `/dsperf` says how the game has run over the last minute, which of the mod's effects cost the most of each frame, and offers to turn each down (listing the changes first); `/dsperf overlay on` shows the frame, the GPU and CPU drawing it, and each effect's cost live at the side of the screen; `/dsperf help` links to the documentation's page on tuning. When the game runs slowly for a minute with one effect taking a large share of each frame, a chat hint says so, once for each effect each time the game starts (new option: Performance Hints, on). Nothing it measures leaves the machine
 
 **Fixes**

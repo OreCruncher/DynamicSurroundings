@@ -140,6 +140,10 @@ public class ParticleWaterSplash extends ParticleJet {
 
 	@Override
 	protected void spawnJetParticle() {
+		// Splashes, and the mist, foam and rings where it lands, as the 26.x line's Waterfall Particles option; the
+		// water steps' froth has its own switch
+		if (!ModOptions.waterfallOptions.enableParticles)
+			return;
 		final Entity camera = Minecraft.getMinecraft().getRenderViewEntity();
 		final double distanceSq = camera == null ? 0D : camera.getDistanceSq(this.posX, this.posY, this.posZ);
 		// Mist, foam and rings where it lands, as the 26.x line's waterfalls have: none at Minimal, as there are no splashes
