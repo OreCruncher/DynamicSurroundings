@@ -181,15 +181,20 @@ public final class DSurroundMusicTicker extends MusicTicker {
     }
 
     /**
-     * Credited music gets the mod's toast
+     * Credited music gets the mod's toast, once the song has started: the game skips a sound with no volume (the Music
+     * or Master slider at 0) and one blocked in the configs, and the manager tries again after its wait, which showed
+     * the toast for every song never heard. Asked of the game's playing list ({@link SoundEngine#isPlaying}), not its
+     * isSoundPlaying, which asks the sound system: that starts the song on its own thread, and says no this soon.
+     * 26.x's toasts as it asks the game to play.
      */
     private void startPlaying(@Nonnull final Music music) {
-        if (ModOptions.musicManagerOptions.displayToastMessagesForMusic)
-            SoundToast.from(music);
         this.currentMusic = PositionedSoundRecord.getMusicRecord(music.sound());
         this.playing = music;
         this.mc.getSoundHandler().playSound(this.currentMusic);
         this.nextSongDelay = Integer.MAX_VALUE;
+        if (ModOptions.musicManagerOptions.displayToastMessagesForMusic
+                && SoundEngine.instance().isPlaying(this.currentMusic))
+            SoundToast.from(music);
     }
 
     private void stopPlaying() {
