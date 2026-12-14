@@ -14,9 +14,17 @@ paths:
   - "CREDITS.md"
   - "scripts/convert-sound-credits.py"
   - "scripts/bench/sound-remap.json"
+  - "**/runtime/audio/**"
+  - "**/mixins/MixinLibraryLWJGLOpenAL.java"
+  - "**/mixins/MixinSourceLWJGLOpenAL.java"
+  - "**/mixins/MixinPaulscodeSource.java"
+  - "**/dsconfigs/tags/block/reflectance/**"
+  - "**/dsconfigs/tags/block/occlusion/**"
+  - "scripts/bench/sound.json"
+  - "scripts/reverb-ir/**"
 ---
 
-# Sound system: audio device, streams, category volumes, ducking, sound settings screen, credits, mappings, pruning
+# Sound system: audio device, enhanced sounds, streams, category volumes, ducking, sound settings screen, credits, mappings, pruning
 
 (Split from AGENTS.md; loaded when Claude reads a matching file.)
 
@@ -37,6 +45,35 @@ paths:
 - Stands aside for Sound Device Options (`moresoundconfig`, `FeatureConflict.FOLLOW_AUDIO_DEVICE`), where the player
   picks the device. Not covered: no device at all when the game starts (the sound system never loads on OpenAL, and
   OpenAL can't be asked without creating it, which would race the game's own start).
+
+## Enhanced sounds (enhancedSounds.*)
+- 26.x's `runtime/audio`, on by default (Occlusion Processing off): each positioned sound gets reverb from rays traced
+  around it (`SourceAcoustics`, `RayWalk` through each thread's `ChunkCachingView`), absorption through air and water,
+  and with occlusion on, muffling by the blocks between it and the player. Left out: no attenuation (biome loops),
+  master, music and weather sounds. `FeatureConflict.ENHANCED_SOUNDS` (Sound Physics, Sound Filters; never overridden).
+- Paulscode on LWJGL 2: OpenAL Soft 1.15.1's plain `AL.create()` context already has 4 aux sends, so nothing reopens
+  it. A sound is tied to its paulscode source name on the client thread (`playSound` at `SoundManager.playSound`'s
+  head, `playQueued` at paulscode's `play(String)`), never "the last sound played" (Sound Physics' race). The context
+  is made and first calculated at `SourceLWJGLOpenAL.play`, before the channel plays (paulscode's command thread,
+  holding `THREAD_SYNC`), after `Efx.reset`: paulscode makes its channels' sources once and reuses them, so what one
+  sound set would stay for the next. Workers upload after each pass under `SoundSystemConfig.THREAD_SYNC`; every
+  upload and every change to which context owns a source holds it. The processor stops at `unloadSoundSystem`'s head,
+  before paulscode lets OpenAL go (its unload doesn't take the lock).
+- The hooks are optional (`OptionalHook.ENHANCED_SOUNDS`, `require = 0`): one missing turns the feature off, not the game.
+- Reverb on OpenAL Soft before 1.19 (`AudioUtilities.isLegacyReverb`): density `Efx.LEGACY_DENSITY` and decays
+  scaled by `LEGACY_DECAY_SCALE`, measured against 1.25.2 with `scripts/reverb-ir` (`BENCHMARKS.md`, "Reverb on OpenAL
+  Soft 1.15.1"); 26.x's settings on 1.19 and later. Measure a reverb change there, not by ear alone. `/dsreverb`
+  (`bench/ReverbTuneCommand`, development only) changes the reverbs live.
+- Fixed filters (`FixedFilter`): a sound that carries one (`FixedFilter.Carrier`; `SoundInstance.setFixedFilter`,
+  `SoundBuilder.setFixedFilter`) gets it on its direct path as it starts (`Efx.uploadFixed`: the direct low-pass, or the
+  high-pass or band-pass) and nothing else, weather included: the rain on surfaces. OpenAL Soft added the high-pass
+  and band-pass in 1.16: the game's own 1.15.1 refuses their type, so `Efx` makes them only where it can (asking
+  for one failed the whole `Efx` and turned enhanced sounds off). Ask `EnhancedSoundProcessor.canSetFilter` before
+  counting on a filter; where it can't be set, the rain uses volume and pitch alone (`RainMix`'s `filtersAvailable`),
+  so on 1.15.1 only soft ground and water are filtered.
+- Block values: `tags/block/reflectance/*` and `occlusion/*`, then 26.x's estimates (`BlockAcoustics`).
+- Profiling and bench: `dsurround.EnhancedSounds` (`SoundSamples`) and the rays in `BlockQueries`;
+  `scripts/bench/sound.json` (26.x's, the portal's hum for its beacon's) runs first in a chain, with the headphones on.
 
 ## Looping streams
 - Biome loops have no repeat delay, so the game passes the loop to paulscode, whose stream thread loops the file; not

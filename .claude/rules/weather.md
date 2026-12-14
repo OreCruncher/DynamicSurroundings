@@ -139,8 +139,10 @@ paths:
 - `weatherOptions.storms.enableRainSurfaces` (on), ported from the 26.x line: each rain sound (`StormSplashRenderer.playSplashSound`, on
   the block under the splash it picks) sounds like what it lands on. `client/weather/RainSurface` sorts the block: hot
   or water, then the `rain_on_metal`, `rain_on_glass`, `rain_on_leaves`, `rain_on_wood` and `rain_absorbing` tags, then
-  the sound type (a mod's own by its step sound; leaves step as plants in 1.12.2, so they are by tag), else hard. Each
-  surface has 26.x's volume and pitch for the rain without filters (1.12.2 has none); leaves, metal, glass and water
+  the sound type (a mod's own by its step sound; leaves step as plants in 1.12.2, so they are by tag), else hard. With
+  enhanced sounds on, each rain plays through its surface's filter (`FixedFilter`: soft and water low-pass, wood
+  band-pass, leaves, metal, glass and hot high-pass) where the OpenAL has that kind (the game's 1.15.1 has only the
+  low-pass), at the surface's filtered volume and pitch; otherwise at its volume and pitch alone, 26.x's numbers for each (`RainSurface.volume(filtered)`); leaves, metal, glass and water
   have rain of their own (`rain.leaves` etc., 26.x's recordings), which takes 70% of the rain's place there (`RainMix`),
   played as recorded; the layer takes its share of all three rains (below).
 - The rain is three, as the 26.x line's (`RainMix`, from its `RainMix` and `StormSounds`): the calm rain (`rain`), 0.5

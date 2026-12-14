@@ -325,7 +325,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - `.claude/rules/world-actors.md`: World actors.
 - `.claude/rules/seasons.md`: Seasons.
 - `.claude/rules/sounds.md`: Footsteps, Toolbar and item sounds, Sounds from the 26.x line, Music manager.
-- `.claude/rules/sound-system.md`: Audio device (soundSystem.followDefaultDevice), Looping streams, Category volumes, Record ducking, Individual sound settings, Attributions (credits screen), Sound mappings, Stopped sounds, Sound pruning.
+- `.claude/rules/sound-system.md`: Audio device (soundSystem.followDefaultDevice), Enhanced sounds (enhancedSounds.*), Looping streams, Category volumes, Record ducking, Individual sound settings, Attributions (credits screen), Sound mappings, Stopped sounds, Sound pruning.
 - `.claude/rules/configs-and-biomes.md`: Block tags, Biome survey (/dsdump biomes), Biome traits, Biome surveys, Config files (26.3's layout), Config results (for the config rework), Scripts (conditions).
 - `.claude/rules/profiling-and-diagnostics.md`: Profiling (/dsprofile), Diagnostics overlay.
 - `.claude/rules/presets.md`: Presets.

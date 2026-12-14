@@ -30,6 +30,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
+import org.orecruncher.dsurround.runtime.audio.FixedFilter;
 import org.orecruncher.lib.random.XorShiftRandom;
 
 import net.minecraft.client.audio.ISound;
@@ -46,7 +47,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import paulscode.sound.SoundSystemConfig;
 
 @SideOnly(Side.CLIENT)
-public class SoundInstance extends PositionedSound implements ISoundInstance {
+public class SoundInstance extends PositionedSound implements ISoundInstance, FixedFilter.Carrier {
 
 	protected static final float ATTENUATION_OFFSET = 32F;
 	protected static final Random RANDOM = XorShiftRandom.current();
@@ -60,6 +61,10 @@ public class SoundInstance extends PositionedSound implements ISoundInstance {
 	// The category volume the mod put it in as it played it (its footsteps), else none: VolumeCategories looks it up
 	@Nullable
 	protected VolumeCategory volumeCategory;
+
+	// The filter it plays through, set as it starts with enhanced sound processing on (rain on a surface), else none
+	@Nullable
+	protected FixedFilter fixedFilter;
 
 	SoundInstance(@Nonnull final SoundEvent event, @Nonnull final SoundCategory cat) {
 		this(event.getSoundName(), cat);
@@ -209,6 +214,17 @@ public class SoundInstance extends PositionedSound implements ISoundInstance {
 
 	public void setVolumeCategory(@Nullable final VolumeCategory category) {
 		this.volumeCategory = category;
+	}
+
+	@Override
+	@Nullable
+	public FixedFilter fixedFilter() {
+		return this.fixedFilter;
+	}
+
+	public SoundInstance setFixedFilter(@Nullable final FixedFilter filter) {
+		this.fixedFilter = filter;
+		return this;
 	}
 
 }

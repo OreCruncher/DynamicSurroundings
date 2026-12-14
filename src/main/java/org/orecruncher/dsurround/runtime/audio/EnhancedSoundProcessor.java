@@ -71,6 +71,7 @@ public final class EnhancedSoundProcessor {
     private static final int SOUND_PROCESS_ITERATION = 1000 / 20;   // Match MC client tick rate
     private static final LogThrottle TASK_ERRORS = LogThrottle.firstN("enhanced sound task errors", 10);
     private static final LogThrottle UPLOAD_ERRORS = LogThrottle.firstN("enhanced sound upload errors", 10);
+    private static final LogThrottle FIXED_FILTER_ERRORS = LogThrottle.firstN("fixed filter errors", 10);
 
     private static volatile boolean isAvailable;
     // A hook failed: everything stays off until a restart
@@ -83,6 +84,8 @@ public final class EnhancedSoundProcessor {
 
     // The game's sounds, by paulscode source name, from the play being queued until the source is cleaned up
     private static final Map<String, ISoundEmitter> PENDING = new ConcurrentHashMap<>();
+    // The fixed filters of sounds that carry one (rain on a surface), by paulscode source name, the same way
+    private static final Map<String, FixedFilter> FIXED = new ConcurrentHashMap<>();
     // The sound the game is in playSound for (client thread)
     @Nullable
     private static ISound playing;
@@ -186,6 +189,7 @@ public final class EnhancedSoundProcessor {
             efx = null;
         }
         PENDING.clear();
+        FIXED.clear();
     }
 
     /**
@@ -225,6 +229,16 @@ public final class EnhancedSoundProcessor {
     }
 
     /**
+     * Whether a sound given this fixed filter will play through it: the processor is on, and its OpenAL has the kind of
+     * filter (the game's own OpenAL Soft 1.15.1 has only the low-pass). Where not, the sound should be made to sound
+     * like it some other way (the rain on surfaces: by volume and pitch).
+     */
+    public static boolean canSetFilter(@Nullable final FixedFilter filter) {
+        final Efx effects = efx;
+        return filter != null && isAvailable() && effects != null && effects.canSet(filter.type());
+    }
+
+    /**
      * The game begins or ends playing a sound (SoundManager.playSound): client thread
      */
     public static void playSound(@Nullable final ISound sound) {
@@ -236,7 +250,16 @@ public final class EnhancedSoundProcessor {
      */
     public static void playQueued(@Nullable final String sourceName) {
         final ISound sound = playing;
-        if (sound == null || sourceName == null || !isAvailable() || shouldIgnoreSound(sound))
+        if (sound == null || sourceName == null || !isAvailable())
+            return;
+        // A sound with a fixed filter of its own gets that as it starts, and nothing else (see onSourcePlay)
+        if (sound instanceof FixedFilter.Carrier) {
+            final FixedFilter fixed = ((FixedFilter.Carrier) sound).fixedFilter();
+            if (fixed != null)
+                FIXED.put(sourceName, fixed);
+            return;
+        }
+        if (shouldIgnoreSound(sound))
             return;
         PENDING.put(sourceName, new InstanceEmitter(sound));
     }
@@ -258,6 +281,18 @@ public final class EnhancedSoundProcessor {
         // paulscode checks its own calls' errors as it makes them: one left over isn't this source's
         AL10.alGetError();
         efx.reset(id);
+        // A sound with a fixed filter of its own (rain on a surface): that, set before it starts, and nothing else.
+        // 26.x queues it after the start on its sound engine's thread; here it is set on the same thread, before
+        final FixedFilter fixed = source.sourcename == null ? null : FIXED.get(source.sourcename);
+        if (fixed != null) {
+            try {
+                efx.uploadFixed(id, fixed);
+            } catch (final Exception e) {
+                // The sound plays as it is
+                FIXED_FILTER_ERRORS.error(e, "Unable to set a fixed filter on %s", source.sourcename);
+            }
+            return;
+        }
         final ISoundEmitter emitter = source.sourcename == null ? null : PENDING.get(source.sourcename);
         if (emitter == null)
             // Not one of the game's processed sounds
@@ -276,8 +311,10 @@ public final class EnhancedSoundProcessor {
      * paulscode cleans a source up: the sound is over. Its context goes, if its channel is still its own.
      */
     public static void onSourceCleanup(@Nonnull final Source source) {
-        if (source.sourcename != null)
+        if (source.sourcename != null) {
             PENDING.remove(source.sourcename);
+            FIXED.remove(source.sourcename);
+        }
         final AtomicReferenceArray<SourceContext> current = sources;
         final int id = sourceOf(source.channel);
         if (current == null || id <= 0 || id > current.length())

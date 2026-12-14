@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/audio/effects/Efx.java @ e103e95e2c
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/audio/effects/Efx.java @ 5dcd48874d
 
 package org.orecruncher.dsurround.runtime.audio.effects;
 
@@ -11,10 +11,13 @@ import org.lwjgl.openal.AL11;
 import org.lwjgl.openal.EFX10;
 
 import org.orecruncher.dsurround.runtime.audio.AudioUtilities;
+import org.orecruncher.dsurround.runtime.audio.FixedFilter;
 
 /**
  * The OpenAL effects (EFX) used by enhanced sounds: four reverbs of increasing length, each in an auxiliary effect
- * slot that sounds send to, and low-pass filters for those sends and for each sound's direct path.
+ * slot that sounds send to, and low-pass filters for those sends and for each sound's direct path; and a high-pass
+ * and a band-pass for sounds given a fixed filter ({@link FixedFilter}: rain on a surface), where the OpenAL has them
+ * (not the game's own OpenAL Soft 1.15.1).
  * <p>
  * A context can have fewer sends than reverbs: sounds then only send to the longest reverbs, as many as it has, which
  * are what makes a space sound large. 1.12.2's OpenAL (OpenAL Soft 1.15.1, as paulscode opens it) gives four.
@@ -98,6 +101,9 @@ public final class Efx {
     private final int[] reverbEffects;
     private final int[] sendFilters;
     private final int directFilter;
+    // 0 where the OpenAL hasn't got them (OpenAL Soft before 1.16, as the game's own 1.15.1)
+    private final int highPassFilter;
+    private final int bandPassFilter;
 
     private Efx(int sends, boolean legacy) {
         this.sends = sends;
@@ -129,6 +135,8 @@ public final class Efx {
             this.sendFilters[i] = newLowPassFilter();
         }
         this.directFilter = newLowPassFilter();
+        this.highPassFilter = newOptionalFilter(EFX10.AL_FILTER_HIGHPASS);
+        this.bandPassFilter = newOptionalFilter(EFX10.AL_FILTER_BANDPASS);
     }
 
     /**
@@ -239,6 +247,21 @@ public final class Efx {
         return newFilter(EFX10.AL_FILTER_LOWPASS);
     }
 
+    /**
+     * A filter the OpenAL may not have, or 0 if it hasn't: OpenAL Soft added the high-pass and band-pass in 1.16, and
+     * the game's own, 1.15.1, refuses their type (AL_INVALID_VALUE). 26.x's always has them.
+     */
+    private static int newOptionalFilter(int type) {
+        int filter = EFX10.alGenFilters();
+        AudioUtilities.validate("Efx generate filter");
+        EFX10.alFilteri(filter, EFX10.AL_FILTER_TYPE, type);
+        if (AL10.alGetError() == AL10.AL_NO_ERROR)
+            return filter;
+        EFX10.alDeleteFilters(filter);
+        AudioUtilities.validate("Efx delete unsupported filter");
+        return 0;
+    }
+
     private static int newFilter(int type) {
         int filter = EFX10.alGenFilters();
         AudioUtilities.validate("Efx generate filter");
@@ -258,6 +281,52 @@ public final class Efx {
         AL10.alSourcei(sourceId, EFX10.AL_DIRECT_FILTER, EFX10.AL_FILTER_NULL);
         AL10.alSourcef(sourceId, EFX10.AL_AIR_ABSORPTION_FACTOR, EFX10.AL_DEFAULT_AIR_ABSORPTION_FACTOR);
         AudioUtilities.validate("Efx reset source");
+    }
+
+    /**
+     * Whether a fixed filter of this kind can be set here: a low-pass always, the others only on an OpenAL that has them
+     */
+    public boolean canSet(FixedFilter.Type type) {
+        switch (type) {
+            case HIGH_PASS:
+                return this.highPassFilter != 0;
+            case BAND_PASS:
+                return this.bandPassFilter != 0;
+            default:
+                return true;
+        }
+    }
+
+    /**
+     * Sets a sound's fixed filter on its direct path (see {@link FixedFilter}), once, as it starts. A low-pass uses the
+     * direct filter, as a sound with a fixed filter gets nothing else; the others have filters of their own. Its sends
+     * stay as {@link #reset} left them, off. One this OpenAL hasn't got ({@link #canSet}) is left off: the sound plays
+     * as it is.
+     */
+    public void uploadFixed(int sourceId, FixedFilter fixed) {
+        if (!this.canSet(fixed.type()))
+            return;
+        int filter;
+        switch (fixed.type()) {
+            case LOW_PASS -> {
+                filter = this.directFilter;
+                EFX10.alFilterf(filter, EFX10.AL_LOWPASS_GAIN, 1F);
+                EFX10.alFilterf(filter, EFX10.AL_LOWPASS_GAINHF, fixed.gainHF());
+            }
+            case HIGH_PASS -> {
+                filter = this.highPassFilter;
+                EFX10.alFilterf(filter, EFX10.AL_HIGHPASS_GAIN, 1F);
+                EFX10.alFilterf(filter, EFX10.AL_HIGHPASS_GAINLF, fixed.gainLF());
+            }
+            default -> {
+                filter = this.bandPassFilter;
+                EFX10.alFilterf(filter, EFX10.AL_BANDPASS_GAIN, 1F);
+                EFX10.alFilterf(filter, EFX10.AL_BANDPASS_GAINLF, fixed.gainLF());
+                EFX10.alFilterf(filter, EFX10.AL_BANDPASS_GAINHF, fixed.gainHF());
+            }
+        }
+        AL10.alSourcei(sourceId, EFX10.AL_DIRECT_FILTER, filter);
+        AudioUtilities.validate("Efx fixed filter upload");
     }
 
     /**

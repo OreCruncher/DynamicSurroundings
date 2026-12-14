@@ -26,6 +26,8 @@ package org.orecruncher.dsurround.client.renderer.weather;
 
 import java.util.Random;
 
+import javax.annotation.Nullable;
+
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilityDimensionInfo;
 import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
@@ -45,6 +47,8 @@ import org.orecruncher.dsurround.client.weather.Weather;
 import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.processing.ParticleWeather;
 import org.orecruncher.dsurround.registry.RegistryManager;
+import org.orecruncher.dsurround.runtime.audio.EnhancedSoundProcessor;
+import org.orecruncher.dsurround.runtime.audio.FixedFilter;
 import org.orecruncher.dsurround.client.weather.compat.RandomThings;
 import org.orecruncher.lib.WorldUtils;
 import org.orecruncher.lib.chunk.ClientChunkCache;
@@ -169,30 +173,34 @@ public class StormSplashRenderer {
 			}
 
 			// The mod's rain is three, blended by the storm's strength at vanilla's volume for where it plays (see
-			// RainMix); vanilla's rain by option, and dust, are one sound at the storm's volume
+			// RainMix); vanilla's rain by option, and dust, are one sound at the storm's volume. Each through the
+			// surface's filter, where enhanced sound processing can set one
 			final boolean blend = pt == PrecipitationType.RAIN && sound == Sounds.RAIN;
+			final boolean filters = surface != null && EnhancedSoundProcessor.canSetFilter(surface.filter());
 			final RainMix mix = blend
 					? RainMix.of(surface, above ? RainMix.VANILLA_VOLUME_ABOVE : RainMix.VANILLA_VOLUME, pitch,
-							Weather.getIntensityLevel())
-					: RainMix.single(surface, calculateRainSoundVolume(world), pitch);
+							Weather.getIntensityLevel(), filters)
+					: RainMix.single(surface, calculateRainSoundVolume(world), pitch, filters);
 
-			playRain(sound, mix.volume, mix.pitch);
+			playRain(sound, mix.volume, mix.pitch, mix.filter);
 			if (mix.mediumVolume > 0F)
-				playRain(Sounds.RAIN_MEDIUM, mix.mediumVolume, mix.pitch);
+				playRain(Sounds.RAIN_MEDIUM, mix.mediumVolume, mix.pitch, mix.filter);
 			if (mix.heavyVolume > 0F)
-				playRain(above ? SoundEvents.WEATHER_RAIN_ABOVE : SoundEvents.WEATHER_RAIN, mix.heavyVolume, mix.pitch);
+				playRain(above ? SoundEvents.WEATHER_RAIN_ABOVE : SoundEvents.WEATHER_RAIN, mix.heavyVolume, mix.pitch,
+						mix.filter);
 			if (mix.layer != null) {
 				final SoundEvent layer = RegistryManager.SOUND.getSound(mix.layer);
-				// As recorded: not pitched, a roof's lower pitch included
+				// As recorded: neither filtered nor pitched, a roof's lower pitch included
 				if (layer != null)
-					playRain(layer, mix.layerVolume, 1F);
+					playRain(layer, mix.layerVolume, 1F, null);
 			}
 		}
 	}
 
-	private void playRain(final SoundEvent sound, final float volume, final float pitch) {
+	private void playRain(final SoundEvent sound, final float volume, final float pitch,
+			@Nullable final FixedFilter filter) {
 		final SoundInstance fx = SoundBuilder.builder(sound, SoundCategory.WEATHER).setVolume(volume).setPitch(pitch)
-				.setPosition(this.pos).build();
+				.setPosition(this.pos).setFixedFilter(filter).build();
 		SoundEffectHandler.INSTANCE.playSound(fx);
 	}
 
