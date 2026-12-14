@@ -1377,6 +1377,14 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   pack's folders, so each namespace is asked for the file). `config/data/ConfigReader` reads lenient JSON (`//`
   comments), a list file's entries each on its own (a bad one is left out, named). Tested with fakes
   (`ConfigFilesTests`, `ConfigReaderTests`).
+- `entity_chat.json` (`registry/effect/EntityChat`, 1.12.2's own; tested in `EntityChatTests`): what mobs say in
+  speech bubbles, keyed by whole entity id, `interval`/`random` ticks, `lines` as `[text, weight]` (a
+  `dsurround.chat.*` key in the language files, or the text itself), `splash` (a weight for the game's splash texts),
+  a villager's `flee`; a later file adds lines and replaces timing, weight 0 removes, `clearLines` starts over. Read
+  by `EntityChatEffect` on first use and again on the entity effects' reload (`FxHandler.registryReload`). It
+  replaced `data/chat/<lang>.lang`, whose `weight,text` values put the weights in translators' hands and whose key
+  pattern couldn't name `zombie_villager` or tell a mod's `zombie` from the game's. Every shipped key is checked
+  against `en_us.lang`, with no `%` (`I18n.format` runs `String.format`).
 - `scripts.json` (`config/ScriptDefinitionLoader`, 26.x's): `constants`, `biome` and `conditions` sections, used as
   `def.NAME` / `def.name()`; read before the registries load (`RegistryManager.load`), the biome functions into the
   biome rules' engine (`BiomeMatcher.defineScripts`), the conditions' into the conditions' (`ExpressionEngine`).

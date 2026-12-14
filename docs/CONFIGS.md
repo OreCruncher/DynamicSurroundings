@@ -60,6 +60,24 @@ the game's sound played as another. The 26.x line's `"rules": [{"factory": ...}]
 `biome` functions are for `biomeSelector`, `conditions` functions for every other script; constants for both. A later
 file's name replaces an earlier one's.
 
+**`entity_chat.json`**: what mobs say in speech bubbles (the Entity Chat option), each mob by its entity id:
+```
+{
+  "minecraft:villager": {
+    "interval": 400, "random": 1200,
+    "lines": [["dsurround.chat.villager.gazebo", 10], ["Plain text works too.", 5]],
+    "flee": { "interval": 250, "random": 200, "lines": [["dsurround.chat.villager_flee.help", 20]] }
+  },
+  "minecraft:squid": { "interval": 600, "random": 1200, "splash": 20 }
+}
+```
+A mob speaks every `interval` ticks plus up to `random` more (defaults 400 and 1200). Each line is `[text, weight]`:
+the text a key in the language files (so it can be translated) or the text itself; the higher the weight, the more
+often. `splash` is the weight of one of the game's title screen splash texts. A villager's `flee` is what it says
+running from a threat. A later file adds its lines to a mob's and replaces the timing it gives; a line given again
+replaces its weight, weight 0 takes it out, and `"clearLines": true` drops the earlier lines first. The mob also needs
+the `chat` effect in `entities.json`.
+
 **1.12.2's own**, each as its old section: `footsteps.json` (`footsteps`, `primitiveAcoustics`, `forgeMappings`,
 `footprints`, `acoustics`, `variators`), `items.json`, `entities.json`, `biome_aliases.json`, `sound_metadata.json`.
 

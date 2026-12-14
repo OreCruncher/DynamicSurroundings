@@ -222,12 +222,14 @@ public class ShippedConfigTests {
 		for (final Path file : newFiles()) {
 			final Type kind = KINDS.get(file.getFileName().toString());
 			// Checked by their own tests: the scripts as the engine reads them, the presets against the options
-			// (PresetsTests), the leaf palettes as their loader reads them (SeasonalLeavesTests)
+			// (PresetsTests), the leaf palettes as their loader reads them (SeasonalLeavesTests), the mobs' chat as its
+			// loader reads it (EntityChatTests)
 			if (file.getFileName().toString().equals("scripts.json") || file.getFileName().toString().equals("presets.json")
-					|| file.getFileName().toString().equals("seasonal_leaves.json"))
+					|| file.getFileName().toString().equals("seasonal_leaves.json")
+					|| file.getFileName().toString().equals("entity_chat.json"))
 				continue;
 			if (kind == null)
-				problems.add(name(file) + ": not a kind of config file (" + String.join(", ", KINDS.keySet()) + ", scripts.json, presets.json, seasonal_leaves.json)");
+				problems.add(name(file) + ": not a kind of config file (" + String.join(", ", KINDS.keySet()) + ", scripts.json, presets.json, seasonal_leaves.json, entity_chat.json)");
 			else
 				checkKeys(lenient(read(file)), kind, name(file), problems);
 		}

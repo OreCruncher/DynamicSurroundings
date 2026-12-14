@@ -184,8 +184,11 @@ public class FxHandler extends EffectHandlerBase {
 	 */
 	@SubscribeEvent
 	public void registryReload(@Nonnull final RegistryDataEvent.Reload event) {
-		if (event.reg instanceof EffectRegistry)
+		if (event.reg instanceof EffectRegistry) {
+			// The chat lines come with the entities' configs, before the effects are made again
+			EntityChatEffect.reload();
 			clearHandlers();
+		}
 	}
 
 	@Override
