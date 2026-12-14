@@ -252,12 +252,16 @@ public final class EnhancedSoundProcessor {
         final ISound sound = playing;
         if (sound == null || sourceName == null || !isAvailable())
             return;
-        // A sound with a fixed filter of its own gets that as it starts, and nothing else (see onSourcePlay)
+        // A sound with a fixed filter of its own gets that as it starts, and nothing else (see onSourcePlay). Only one
+        // that has one: here every sound of the mod's is a Carrier (SoundInstance), most with none, and returning for
+        // them all left the mod's own sounds (footsteps, spot sounds, block ambience) without reverb. 26.x's carriers
+        // are the rain's and filtered steps' own classes, always with a filter
         if (sound instanceof FixedFilter.Carrier) {
             final FixedFilter fixed = ((FixedFilter.Carrier) sound).fixedFilter();
-            if (fixed != null)
+            if (fixed != null) {
                 FIXED.put(sourceName, fixed);
-            return;
+                return;
+            }
         }
         if (shouldIgnoreSound(sound))
             return;

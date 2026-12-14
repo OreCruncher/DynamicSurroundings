@@ -71,7 +71,9 @@ paths:
   the bench reach it too). Measured in `BENCHMARKS.md` (Reverb tail length).
 - Fixed filters (`FixedFilter`): a sound that carries one (`FixedFilter.Carrier`; `SoundInstance.setFixedFilter`,
   `SoundBuilder.setFixedFilter`) gets it on its direct path as it starts (`Efx.uploadFixed`: the direct low-pass, or the
-  high-pass or band-pass) and nothing else, weather included: the rain on surfaces. OpenAL Soft added the high-pass
+  high-pass or band-pass) and nothing else, weather included: the rain on surfaces. Every mod sound is a `Carrier`
+  (`SoundInstance`): one whose filter is null is processed as any sound (returning for every carrier left the mod's
+  footsteps and spot sounds without reverb, 293c141d to 2026-12-14). OpenAL Soft added the high-pass
   and band-pass in 1.16: the game's own 1.15.1 refuses their type, so `Efx` makes them only where it can (asking
   for one failed the whole `Efx` and turned enhanced sounds off). Ask `EnhancedSoundProcessor.canSetFilter` before
   counting on a filter; where it can't be set, the rain uses volume and pitch alone (`RainMix`'s `filtersAvailable`),
