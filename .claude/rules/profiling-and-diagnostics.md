@@ -69,6 +69,24 @@ paths:
 - While a profile waits and records, `ProfileOverlay` shows the time left at the top of the screen (`Profiler.state()`,
   `secondsLeft()`), and under it a bench run's caption (`Profiler.setCaption`, through the warm-up too).
 
+## Performance advisor (/dsperf)
+- From the 26.x line's (efe046da, 2026-12-14; tested): `profiling/PerformanceWindow` (a minute of one-second samples:
+  the frame's median against the budget, `min(frame limit, 60)` FPS; effects named at a share, hinted at a larger one
+  after a minute over), `PerformanceGauge` (the overlay's rows and colors), `PerformanceAdvice` (`STEPS`, by render
+  timer name: the first step that changes something is offered; `PerformanceAdviceTests` reads every timer from the
+  source, so a new top-level per-frame timer needs an entry, if only an empty one), `PerformanceAdvisor` (Forge's
+  client tick, once a second), `commands/handlers/PerformanceCommandHandler`, `commands/CommandDSPerf`,
+  `gui/overlay/PerformanceOverlay`. Messages, keys and the help page (`HELP_URL`, 26.3's documentation: the feature
+  and `/dsprofile` are the same here) are 26.x's.
+- Seconds left out: paused, a screen open, the window not active, a recording or bench run, the first minute in a
+  world (noticed by `mc.world` changing: joining or a dimension change). A config change clears the window. Frames
+  come from `FrameTimes`' watched buffer (`watch(true)` while in a world), apart from a recording's. Tick costs are
+  `EffectManager.forEachTickTime` (the handlers' timers), listed in the report and the overlay, never advised on.
+- A hint once per effect per launch (`hinted`), several at once if several are heavy. Advice applies through
+  `PresetConfirmScreen.ask` (opened on the next client tick: the chat screen closes after its command), then a
+  follow-up after 30 seconds. No AFK/minimized throttle note in the overlay: 1.12.2 doesn't throttle frames in game.
+- Fail-safe: a throw turns the advisor off until a restart (`FailSafes.turnedOff`).
+
 ## Diagnostics overlay
 - From the 26.x line (`gui/overlay`): the mod's own overlay, not the game's F3 screen (nothing of the mod's is on F3
   any more). The Diagnostics Overlay key (unbound) cycles off, debug, biome, effects; hidden while F3 or F1 is up.

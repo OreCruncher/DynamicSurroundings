@@ -74,6 +74,7 @@
     * Block tags for effects, which mods and resource packs can extend
     * `/dsprofile` records the game for performance reports (needs Java 8u262 or newer)
 * `/dsdump biomes` writes a survey of how every biome is classified and which sounds it gets
+* Performance advice, as in the 26.x line: `/dsperf` says how the game has run over the last minute, which of the mod's effects cost the most of each frame, and offers to turn each down (listing the changes first); `/dsperf overlay on` shows the frame, the GPU and CPU drawing it, and each effect's cost live at the side of the screen; `/dsperf help` links to the documentation's page on tuning. When the game runs slowly for a minute with one effect taking a large share of each frame, a chat hint says so, once for each effect each time the game starts (new option: Performance Hints, on). Nothing it measures leaves the machine
 
 **Fixes**
 * Sound: looping biome sounds loop without a gap; sounds no longer pile up, restart endlessly or keep playing after being stopped; other mods' sounds (IC2 Classic, Immersive Vehicles) are no longer cut off

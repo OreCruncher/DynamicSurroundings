@@ -48,6 +48,7 @@ import org.orecruncher.dsurround.lib.profiling.ProfileFiles;
 import org.orecruncher.dsurround.profiling.Profiler;
 import org.orecruncher.dsurround.profiling.BenchHook;
 import org.orecruncher.dsurround.profiling.FrameTimes;
+import org.orecruncher.dsurround.commands.CommandDSPerf;
 import org.orecruncher.dsurround.commands.CommandDSProfile;
 import org.orecruncher.dsurround.commands.CommandDSConfig;
 import org.orecruncher.dsurround.commands.CommandDSConflicts;
@@ -169,6 +170,7 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 
 		ClientCommandHandler.instance.registerCommand(new CommandCalc());
 		ClientCommandHandler.instance.registerCommand(new CommandDSProfile());
+		ClientCommandHandler.instance.registerCommand(new CommandDSPerf());
 		ClientCommandHandler.instance.registerCommand(new CommandDSWeather());
 		ClientCommandHandler.instance.registerCommand(new CommandDSConfig());
 		ClientCommandHandler.instance.registerCommand(new CommandDSActor());

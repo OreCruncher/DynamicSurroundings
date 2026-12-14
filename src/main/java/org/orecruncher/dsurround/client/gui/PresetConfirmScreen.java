@@ -16,14 +16,19 @@ import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
 import net.minecraftforge.fml.client.config.GuiConfig;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.input.Mouse;
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.config.ConfigPreset;
 import org.orecruncher.dsurround.lib.gui.ColorPalette;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,9 +37,10 @@ import java.util.List;
  * Asks whether to apply a preset, listing what it would change, as the 26.x line's. The list scrolls: a preset can
  * change dozens of settings, more than vanilla's confirm screen has room for. Applying saves the configuration at once
  * and opens the config screen again, showing the new values; changes on that screen not yet saved are lost, which the
- * screen says.
+ * screen says. Asked from chat ({@link #ask}, the performance advisor's advice), it goes back to the game instead.
  */
 @SideOnly(Side.CLIENT)
+@Mod.EventBusSubscriber(value = Side.CLIENT, modid = ModInfo.MOD_ID)
 public class PresetConfirmScreen extends GuiScreen {
 
     private static final int SPACING = 8;
@@ -44,8 +50,18 @@ public class PresetConfirmScreen extends GuiScreen {
     private static final int YES = 0;
     private static final int NO = 1;
 
+    // The config screen it was asked from; null when asked from chat (the performance advisor's advice), when it goes
+    // back to the game
+    @Nullable
     private final GuiConfig configScreen;
     private final ConfigPreset preset;
+    // Run once the preset is applied and saved
+    @Nullable
+    private final Runnable applied;
+    // A screen asked for from a chat command, opened on the next client tick: the chat screen closes itself once its
+    // command has run, and would close one opened from the command
+    @Nullable
+    private static GuiScreen pending;
     private final List<String> lines = new ArrayList<>();
     private final boolean unsaved;
     // The list's place on screen, and how far it is scrolled, in lines
@@ -57,11 +73,49 @@ public class PresetConfirmScreen extends GuiScreen {
      * @param configScreen the config screen it was asked from, gone back to if the player says no
      */
     public PresetConfirmScreen(@Nonnull final GuiConfig configScreen, @Nonnull final ConfigPreset preset) {
+        this(configScreen, preset, null);
+    }
+
+    private PresetConfirmScreen(@Nullable final GuiConfig configScreen, @Nonnull final ConfigPreset preset,
+                                @Nullable final Runnable applied) {
         this.configScreen = configScreen;
         this.preset = preset;
-        this.unsaved = configScreen.entryList != null && configScreen.entryList.hasChangedEntry(true);
+        this.applied = applied;
+        this.unsaved = configScreen != null && configScreen.entryList != null && configScreen.entryList.hasChangedEntry(true);
         for (final ConfigPreset.Change change : preset.changes(ModBase.config()))
             this.lines.add(describe(change));
+    }
+
+    /**
+     * Asks whether to apply a preset outside the config screen (the performance advisor's advice, from chat): on yes
+     * it applies and saves, runs {@code applied}, and goes back to the game; on no, back to the game
+     */
+    public static void ask(@Nonnull final ConfigPreset preset, @Nullable final Runnable applied) {
+        pending = new PresetConfirmScreen(null, preset, applied);
+    }
+
+    @SubscribeEvent
+    public static void openPending(@Nonnull final TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || pending == null)
+            return;
+        final GuiScreen screen = pending;
+        pending = null;
+        Minecraft.getMinecraft().displayGuiScreen(screen);
+    }
+
+    /**
+     * The changes as lines of text, for a button's hover: what is changed, from what to what
+     */
+    @Nonnull
+    public static String changeList(@Nonnull final List<ConfigPreset.Change> changes) {
+        final List<String> lines = new ArrayList<>();
+        for (final ConfigPreset.Change change : changes)
+            lines.add(describe(change));
+        return String.join("\n", lines);
+    }
+
+    private void back() {
+        this.mc.displayGuiScreen(this.configScreen);
     }
 
     /**
@@ -168,21 +222,23 @@ public class PresetConfirmScreen extends GuiScreen {
         if (button.id == YES)
             this.apply();
         else
-            this.mc.displayGuiScreen(this.configScreen);
+            this.back();
     }
 
     @Override
     protected void keyTyped(final char typedChar, final int keyCode) throws IOException {
         if (keyCode == 1) // Escape: as no
-            this.mc.displayGuiScreen(this.configScreen);
+            this.back();
     }
 
     /**
-     * Applies the preset, then opens the config screen again showing the new values
+     * Applies the preset, then opens the config screen again showing the new values, or goes back to the game
      */
     private void apply() {
         applyAndSave(this.preset);
-        this.mc.displayGuiScreen(new DynSurroundConfigGui(this.configScreen.parentScreen));
+        if (this.applied != null)
+            this.applied.run();
+        this.mc.displayGuiScreen(this.configScreen == null ? null : new DynSurroundConfigGui(this.configScreen.parentScreen));
     }
 
     /**

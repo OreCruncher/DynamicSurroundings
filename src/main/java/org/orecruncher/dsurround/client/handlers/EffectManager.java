@@ -132,6 +132,15 @@ public class EffectManager {
 	}
 
 	/**
+	 * Each handler's time a client tick, ms, its running average, by name, in the order they tick: for the performance
+	 * overlay and advisor (/dsperf)
+	 */
+	public void forEachTickTime(@Nonnull final BiConsumer<String, Double> consumer) {
+		for (final EffectHandlerBase h : this.effectHandlers)
+			consumer.accept(h.getHandlerName(), h.getTimer().getMSecs());
+	}
+
+	/**
 	 * Adds a timer of work done outside the handlers' ticks (drawing, entity updates) to the diagnostics overlay's,
 	 * counted in the mod's impact. A handler adds its own as it connects.
 	 */

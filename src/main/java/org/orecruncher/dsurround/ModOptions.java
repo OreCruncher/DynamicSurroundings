@@ -120,6 +120,12 @@ public final class ModOptions {
 		@MovedFrom(category = "logging")
 		public static boolean enableModUpdateChatMessage = true;
 
+		@Option("Performance Hints")
+		@DefaultValue("true")
+		@LangKey(LANG_GENERAL + ".PerformanceHints")
+		@Comment("A chat hint when one of the mod's effects takes a large share of each frame while the game runs slowly, at most once for each effect each time the game starts. /dsperf shows the advice at any time")
+		public static boolean performanceHints = true;
+
 		@Option("External Configuration Files")
 		@DefaultValue("")
 		@LangKey(LANG_GENERAL + ".ExternalScripts")

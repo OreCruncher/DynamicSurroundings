@@ -27,8 +27,9 @@ public final class OverlayManager {
 
     public static final DiagnosticsOverlay DIAGNOSTICS = new DiagnosticsOverlay();
     public static final ProfileOverlay PROFILE = new ProfileOverlay();
+    public static final PerformanceOverlay PERFORMANCE = new PerformanceOverlay();
 
-    private static final List<AbstractOverlay> OVERLAYS = ImmutableList.of(DIAGNOSTICS, PROFILE);
+    private static final List<AbstractOverlay> OVERLAYS = ImmutableList.of(DIAGNOSTICS, PROFILE, PERFORMANCE);
 
     // Each overlay's first failure, ticking or drawing, is logged; later ones are dropped
     private static final Set<String> FAILURES = new HashSet<>();
