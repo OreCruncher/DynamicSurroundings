@@ -141,6 +141,12 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   lights hid behind markers set by the 2026-12-02 conforming. Run it after stamping (stamp runs it on its file);
   bring a listed change over, or say why not in the file (`// 26.x not taken: <commit> <why>`), which it passes over.
   Most of what it lists is 26.x's API (Vulkan passes, newer Minecraft's classes); look at each anyway.
+- Where a port's notes go (since 2026-12-13, as the notes had become a port log): what it does differently from 26.x
+  and why, in a comment where the code departs (a whole file's in its class comment; not in the header above
+  `package`, which `port-conform.py` rebuilds, keeping only `// 26.x not taken:`); what 26.x has that it left out, a
+  `// 26.x not taken:` line; measurements behind a choice in `BENCHMARKS.md`, a line pointing there; the history in
+  the commit message. The topic's file in `.claude/rules/` gets only how the feature behaves now and what not to
+  break. The notes already there move the same way when their topic is next worked on, not all at once.
 - Bring a change over, then `stamp FILE SOURCE --at <ref>` to move the marker up to it; a new port gets
   `stamp FILE <26.x path or file name>`, which takes the 26.x version most like ours (`list` shows how alike).
   Where ours is an adaptation (alike under 0.2) it takes the version there was when ours came over instead (the first
