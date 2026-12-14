@@ -737,6 +737,13 @@ enough for the longest decay), measured with `compare.py`'s measures against 100
   three long reverbs; 115% brings the two longest to within 5% (the 0.55 s one stays about 18% short). Its long reverbs'
   levels are within 1 dB of ours at Level 100, so its Global Reverb Gain is our Level (both scale the effect's gain).
   Its shortest reverb is 9 dB louder (reflections gain 2.5, an early slap neither option gives).
+- Sound Filters (1.12) in a large closed stone cave, where its one reverb is longest (8 s x room x hardness x sky at
+  Reverb Percent 1; its standard reverb as set: diffusion 0.6, gain 0.15, gainHF 0.8, HF ratio 0.7, late gain 1.36),
+  rendered the same way, measures 6.95 s. Our longest reverb measures 6.78 s at 200% and 7.59 s at 225%: 200 matches
+  it (400, 13.4 s, is the nearest to its Reverb Percent 2). Our effect is 5.6-5.9 dB louder than its, but it sends every
+  sound at full where ours sends by the blocks around, so Level isn't matched by the effect alone: start at 100. Its
+  tail shrinks in small rooms (a 5x5 room under a second) and under open sky, and is darker (gainHF 0.8); neither
+  option gives that.
 
 ## Results, 2026-12-13: enhanced sounds (`sound.json`)
 

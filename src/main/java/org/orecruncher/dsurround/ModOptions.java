@@ -295,7 +295,7 @@ public final class ModOptions {
 		@DefaultValue("100")
 		@LangKey(LANG_ENHANCED_SOUNDS + ".ReverbTail")
 		@RangeInt(min = 50, max = 400)
-		@Comment("How long reverb rings on after a sound, in percent: 100 is the mod's own, higher gives longer echoes in caves and large rooms (about 115 matches Sound Physics, 200 or more Sound Filters)")
+		@Comment("How long reverb rings on after a sound, in percent: 100 is the mod's own, higher gives longer echoes in caves and large rooms (about 115 matches Sound Physics, about 200 Sound Filters)")
 		public static int reverbTailLength = 100;
 
 		@Option("Reverb Level")
