@@ -84,6 +84,9 @@ public final class Profiler {
     // What is being recorded, in a few words, shown under the recording's line (ProfileOverlay): set by a bench run
     @Nullable
     private static volatile String caption;
+    // The scene being set up and recorded, null when none: the aurora's shows whatever the night's chance
+    @Nullable
+    private static volatile ProfileScene scene;
 
     private Profiler() {
     }
@@ -102,6 +105,14 @@ public final class Profiler {
 
     public static void setCaption(@Nullable final String text) {
         caption = text;
+    }
+
+    /**
+     * The scene a profile is being made of, waiting or recording; null when none
+     */
+    @Nullable
+    public static ProfileScene scene() {
+        return scene;
     }
 
     /**
@@ -199,6 +210,7 @@ public final class Profiler {
         }
 
         final Path file = folder().resolve(ProfileFiles.name(FILE_PREFIX, scene.commandName(), LocalDateTime.now()));
+        Profiler.scene = scene;
         state = State.WAITING;
         until = System.nanoTime() + settle * 1_000_000_000L;
         final Thread thread = new Thread(() -> {
@@ -207,6 +219,7 @@ public final class Profiler {
                 zip = record(scene, settle, file, seconds, environment, features);
             } finally {
                 state = State.IDLE;
+                Profiler.scene = null;
                 final Path result = zip;
                 mc.addScheduledTask(() -> {
                     BUSY.set(false);

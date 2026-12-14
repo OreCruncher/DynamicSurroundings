@@ -1,6 +1,6 @@
 // The cinematic aurora over snowy tundra at midnight, looking up at it, at Fast (half size) and Fancy (full size).
 // The style is read as an aurora appears, which is as the player arrives in the tundra with it set; the quality is
-// read every frame. Compare with aurora.json (the classic aurora, same scene)
+// read every frame. Compare with aurora.json (the classic aurora, same scene). Every night has one (chance 100)
 {
   "world": "bench",
   "seed": 20261126,
@@ -19,8 +19,8 @@
   },
   "runs": [
     {"label": "cinematic-fast", "scene": "tundra",
-     "settings": {"auroraOptions.style": "cinematic", "auroraOptions.cinematic.quality": "fast"}},
+     "settings": {"auroraOptions.chance": 100, "auroraOptions.style": "cinematic", "auroraOptions.cinematic.quality": "fast"}},
     {"label": "cinematic-fancy", "scene": "tundra",
-     "settings": {"auroraOptions.style": "cinematic", "auroraOptions.cinematic.quality": "fancy"}}
+     "settings": {"auroraOptions.chance": 100, "auroraOptions.style": "cinematic", "auroraOptions.cinematic.quality": "fancy"}}
   ]
 }

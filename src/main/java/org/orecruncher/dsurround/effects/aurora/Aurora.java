@@ -46,6 +46,18 @@ public final class Aurora {
     // How quickly the folds drift
     private static final float FOLD_DRIFT = 0.04F;
 
+    // Keeps whether a night has an aurora apart from what it looks like, though both come from the night's number
+    private static final long CHANCE_SALT = 0x5DEECE66DL;
+
+    /**
+     * Whether there is an aurora on the given night.
+     *
+     * @param chance percent of nights with an aurora, 0 to 100
+     */
+    public static boolean appears(long night, int chance) {
+        return Math.floorMod(Mixers.splitMix64(night ^ CHANCE_SALT), 100L) < chance;
+    }
+
     public final long seed;
     public final AuroraPalette palette;
     // Which way it lies from the viewer, in radians: 0 is north (toward -Z), never more than MAX_HEADING either side

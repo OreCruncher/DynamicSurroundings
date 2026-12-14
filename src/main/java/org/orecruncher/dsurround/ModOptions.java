@@ -1181,6 +1181,13 @@ public final class ModOptions {
 		@Comment("Enable/disable aurora processing and rendering")
 		public static boolean enableAuroras = true;
 
+		@Option("Chance")
+		@DefaultValue("33")
+		@LangKey(LANG_AURORA + ".Chance")
+		@Comment("Percent of nights with an aurora")
+		@RangeInt(min = 0, max = 100)
+		public static int chance = 33;
+
 		@Option("Style")
 		@DefaultValue("classic")
 		@LangKey(LANG_AURORA + ".Style")

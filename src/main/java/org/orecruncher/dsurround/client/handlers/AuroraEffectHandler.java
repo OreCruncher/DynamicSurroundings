@@ -26,7 +26,10 @@ package org.orecruncher.dsurround.client.handlers;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.effects.aurora.Aurora;
 import org.orecruncher.dsurround.effects.aurora.CinematicAuroraRenderer;
+import org.orecruncher.dsurround.profiling.ProfileScene;
+import org.orecruncher.dsurround.profiling.Profiler;
 import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.profiling.RenderTimers;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
@@ -82,6 +85,16 @@ public final class AuroraEffectHandler extends EffectHandlerBase {
 		return ModOptions.auroraOptions.enableAuroras && !FeatureConflict.AURORA.isBlocked();
 	}
 
+	/**
+	 * Whether tonight has an aurora, as the 26.x line decides: the night's number (the world's day, the same all
+	 * night, and for every player in the world) against the chance. While /dsprofile aurora runs, every night does,
+	 * as 26.x's scene holds one with /dsaurora, which this line hasn't
+	 */
+	private static boolean tonight() {
+		return Aurora.appears(EnvironState.getClock().getDay(), ModOptions.auroraOptions.chance)
+				|| Profiler.scene() == ProfileScene.AURORA;
+	}
+
 	private boolean canSpawnAurora() {
 		return this.current == null && canAuroraStay();
 	}
@@ -91,6 +104,7 @@ public final class AuroraEffectHandler extends EffectHandlerBase {
 			return false;
 
 		return isAuroraTimeOfDay()
+				&& tonight()
 				&& AuroraUtils.getChunkRenderDistance() >= 6
 				&& AuroraUtils.dimensionHasAuroras()
 				&& EnvironState.getTruePlayerBiome().getHasAurora();

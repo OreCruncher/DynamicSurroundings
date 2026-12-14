@@ -76,4 +76,37 @@ public class AuroraTests {
         assertEquals(AuroraPalette.PALETTES.size(), new HashSet<>(AuroraPalette.PALETTES).size());
         assertTrue(AuroraPalette.PALETTES.size() >= 18, AuroraPalette.PALETTES.size() + " palettes");
     }
+
+    @Test
+    void neverOrAlwaysAtTheExtremes() {
+        for (long night = 0; night < 1_000; night++) {
+            assertFalse(Aurora.appears(night, 0));
+            assertTrue(Aurora.appears(night, 100));
+        }
+    }
+
+    @Test
+    void appearsOnAboutTheChosenShareOfNights() {
+        for (int chance : new int[]{10, 33, 50, 80}) {
+            int count = 0;
+            for (long night = 0; night < 10_000; night++)
+                if (Aurora.appears(night, chance))
+                    count++;
+            assertEquals(chance / 100D, count / 10_000D, 0.03, "chance " + chance);
+        }
+    }
+
+    @Test
+    void consecutiveNightsDontRepeat() {
+        // A run of the same answer for many nights in a row would mean the night number isn't mixed well
+        int longestRun = 0, run = 0;
+        boolean last = false;
+        for (long night = 0; night < 10_000; night++) {
+            var now = Aurora.appears(night, 50);
+            run = now == last ? run + 1 : 1;
+            last = now;
+            longestRun = Math.max(longestRun, run);
+        }
+        assertTrue(longestRun < 25, "longest run " + longestRun);
+    }
 }
