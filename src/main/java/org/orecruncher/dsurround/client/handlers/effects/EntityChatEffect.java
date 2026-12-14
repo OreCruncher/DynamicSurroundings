@@ -38,8 +38,6 @@ import javax.annotation.Nullable;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilitySpeechData;
-import org.orecruncher.dsurround.capabilities.speech.ISpeechData;
-import org.orecruncher.dsurround.capabilities.speech.SpeechDuration;
 import org.orecruncher.dsurround.client.effects.EntityEffect;
 import org.orecruncher.dsurround.client.effects.IEntityEffectFactory;
 import org.orecruncher.dsurround.client.effects.IEntityEffectFactoryFilter;
@@ -191,12 +189,9 @@ public class EntityChatEffect extends EntityEffect {
 		final long ticks = getWorldTicks(subject);
 		final long delta = this.nextChat - ticks;
 		if (delta <= 0) {
-			final ISpeechData data = CapabilitySpeechData.getCapability(subject);
-			if (data != null) {
-				final String message = textOf(this.chatter.pick(random), random);
-				if (message != null)
-					data.addMessage(message, SpeechDuration.ticksFor(message));
-			}
+			final String message = textOf(this.chatter.pick(random), random);
+			if (message != null)
+				CapabilitySpeechData.addMessage(subject, message);
 			genNextChatTime();
 		}
 

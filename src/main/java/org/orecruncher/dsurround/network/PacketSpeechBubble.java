@@ -30,8 +30,6 @@ import javax.annotation.Nullable;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilitySpeechData;
-import org.orecruncher.dsurround.capabilities.speech.ISpeechData;
-import org.orecruncher.dsurround.capabilities.speech.SpeechDuration;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.lib.WorldUtils;
 
@@ -87,9 +85,7 @@ public class PacketSpeechBubble implements IMessage {
 						final Entity entity = WorldUtils.locateEntity(world, message.entityId);
 						if (!(entity instanceof EntityPlayer))
 							return;
-						final ISpeechData data = CapabilitySpeechData.getCapability(entity);
-						if (data != null)
-							data.addMessage(message.message, SpeechDuration.ticksFor(message.message));
+						CapabilitySpeechData.addMessage(entity, message.message);
 					}
 				});
 			}

@@ -39,6 +39,8 @@ public final class RenderContext {
 	private static final double BUBBLE_MARGIN = 4.0F;
 
 	public final int textWidth;
+	// Each line's width, worked out once here: the renderer centers every line every frame
+	public final int[] lineWidths;
 	public final int numberOfMessages;
 	public final double top;
 	public final double bottom;
@@ -48,8 +50,11 @@ public final class RenderContext {
 	RenderContext(@Nonnull final ObjectArray<String> messages) {
 		int theWidth = MIN_TEXT_WIDTH;
 
-		for (final String s : messages)
-			theWidth = Math.max(theWidth, Minecraft.getMinecraft().fontRenderer.getStringWidth(s));
+		this.lineWidths = new int[messages.size()];
+		for (int i = 0; i < this.lineWidths.length; i++) {
+			this.lineWidths[i] = Minecraft.getMinecraft().fontRenderer.getStringWidth(messages.get(i));
+			theWidth = Math.max(theWidth, this.lineWidths[i]);
+		}
 
 		this.textWidth = theWidth;
 		this.numberOfMessages = messages.size();
