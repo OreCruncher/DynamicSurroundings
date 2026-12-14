@@ -21,10 +21,9 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/bench/ScenarioRunner.java @ 592a40e649
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/bench/ScenarioRunner.java @ 5dcd48874d
 
 // 26.x not taken: 68bfe18310 26.x's command sources; commands run as the player through 1.12.2's own sender here
-// 26.x not taken: b9a6b6aead enhanced sound processing isn't in this line
 // 26.x not taken: 9eb88952bc 1.12.2 has no inactivity frame limit
 // 26.x not taken: 792bfb9642 1.12.2's /gamerule and /time set don't fail when nothing changes
 
@@ -56,6 +55,7 @@ import org.orecruncher.dsurround.commands.CommandDSSeason;
 import org.orecruncher.dsurround.commands.CommandDSWeather;
 import org.orecruncher.dsurround.profiling.ProfileScene;
 import org.orecruncher.dsurround.profiling.Profiler;
+import org.orecruncher.dsurround.runtime.audio.EnhancedSoundProcessor;
 
 import com.google.common.collect.ImmutableSet;
 import com.google.common.util.concurrent.ListenableFuture;
@@ -144,6 +144,9 @@ public final class ScenarioRunner {
 	private final Set<String> commandFailures = ConcurrentHashMap.newKeySet();
 	private final JsonArray failedCommands = new JsonArray();
 
+	// The scene's sounds while a run warms up and records
+	@Nullable
+	private BenchSounds sounds;
 	@Nullable
 	private Step current;
 	private int stepTicks;
@@ -280,6 +283,8 @@ public final class ScenarioRunner {
 				flying.motionX = flying.motionY = flying.motionZ = 0;
 				flying.setPosition(flying.posX + this.flySpeed, FLY_HEIGHT, flying.posZ);
 			}
+			if (this.sounds != null)
+				this.sounds.tick();
 			if (this.current == null) {
 				this.current = this.steps.poll();
 				this.stepTicks = 0;
@@ -491,6 +496,15 @@ public final class ScenarioRunner {
 				for (final String command : scene.settledCommands)
 					command(command);
 				this.flySpeed = scene.flySpeed;
+				// The sounds from here, where the player is once the commands have moved them; and whether they can be
+				// heard and processed: a sound whose volume works out to 0 isn't played
+				if (!scene.sounds.isEmpty()) {
+					final Minecraft mc = Minecraft.getMinecraft();
+					this.sounds = new BenchSounds(scene.sounds, mc.player.getPositionEyes(1F));
+					result.addProperty("enhancedSounds", EnhancedSoundProcessor.isAvailable());
+					if (mc.gameSettings.getSoundLevel(SoundCategory.MASTER) * mc.gameSettings.getSoundLevel(SoundCategory.BLOCKS) <= 0)
+						result.addProperty("soundsMuted", true);
+				}
 				// Which run this is, for anyone watching
 				final String what = run.caption.equals(run.label) ? run.label : run.label + " (" + run.caption + ")";
 				final ITextComponent said = new TextComponentString(throwaway
@@ -560,6 +574,10 @@ public final class ScenarioRunner {
 			}
 			if (!arrival.recorded)
 				return false;
+			if (this.sounds != null) {
+				result.addProperty("soundsPlayed", this.sounds.played());
+				stopSounds();
+			}
 			result.addProperty("finished", LocalDateTime.now().toString());
 			writeManifest();
 			return true;
@@ -901,6 +919,13 @@ public final class ScenarioRunner {
 		return json;
 	}
 
+	private void stopSounds() {
+		if (this.sounds != null) {
+			this.sounds.stop();
+			this.sounds = null;
+		}
+	}
+
 	/**
 	 * Puts the settings back, writes the manifest and closes the game
 	 */
@@ -908,6 +933,7 @@ public final class ScenarioRunner {
 		if (this.finished)
 			return;
 		this.finished = true;
+		stopSounds();
 		Profiler.setCaption(null);
 		this.flySpeed = 0D;
 		Minecraft.getMinecraft().gameSettings.hideGUI = false;

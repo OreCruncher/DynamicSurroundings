@@ -77,13 +77,35 @@ public final class BlockTags {
 	// Leaves that stay green all year: they never turn in autumn or thin in winter (the 26.x line's)
 	public static final String EVERGREEN_LEAVES = effects("evergreen_leaves");
 
+	// How much sound a block reflects (reverb) and how much it muffles sound passing through it (occlusion), for
+	// enhanced sounds (the 26.x line's ReflectanceTags and OcclusionTags); blocks in none are estimated
+	// (runtime/audio/BlockAcoustics)
+	public static final String REFLECTANCE_NONE = named("reflectance/none");
+	public static final String REFLECTANCE_VERY_LOW = named("reflectance/very_low");
+	public static final String REFLECTANCE_LOW = named("reflectance/low");
+	public static final String REFLECTANCE_MEDIUM = named("reflectance/medium");
+	public static final String REFLECTANCE_HIGH = named("reflectance/high");
+	public static final String REFLECTANCE_VERY_HIGH = named("reflectance/very_high");
+	public static final String REFLECTANCE_MAX = named("reflectance/max");
+	public static final String OCCLUSION_NONE = named("occlusion/none");
+	public static final String OCCLUSION_VERY_LOW = named("occlusion/very_low");
+	public static final String OCCLUSION_LOW = named("occlusion/low");
+	public static final String OCCLUSION_MEDIUM = named("occlusion/medium");
+	public static final String OCCLUSION_HIGH = named("occlusion/high");
+	public static final String OCCLUSION_VERY_HIGH = named("occlusion/very_high");
+	public static final String OCCLUSION_MAX = named("occlusion/max");
+
 	/**
 	 * Every tag the mod uses, whose files are read
 	 */
 	public static final List<String> ALL = Collections.unmodifiableList(TAGS);
 
 	private static String effects(final String name) {
-		final String tag = TagResolver.normalize("effects/" + name);
+		return named("effects/" + name);
+	}
+
+	private static String named(final String name) {
+		final String tag = TagResolver.normalize(name);
 		TAGS.add(tag);
 		return tag;
 	}

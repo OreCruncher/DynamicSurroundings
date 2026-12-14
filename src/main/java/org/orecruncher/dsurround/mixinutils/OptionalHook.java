@@ -76,7 +76,14 @@ public enum OptionalHook {
 	SOUND_PRUNING("Sound pruning",
 			site("MixinSoundManager", "dsurround$pruneOutOfRange")),
 	DISPLAY_TICK_SAMPLES("Random block effects reusing the game's own samples (the mod samples its own)",
-			site("MixinWorldClient", "dsurround$displayTick"));
+			site("MixinWorldClient", "dsurround$displayTick")),
+	ENHANCED_SOUNDS("Enhanced sound processing (reverb, occlusion, sound under water)",
+			site("MixinLibraryLWJGLOpenAL", "dsurround$initialized"),
+			site("MixinSourceLWJGLOpenAL", "dsurround$beforePlay"),
+			site("MixinPaulscodeSource", "dsurround$cleanup"),
+			site("MixinSoundManager", "dsurround$soundPlaying"),
+			site("MixinSoundManager", "dsurround$soundPlayed"),
+			site("MixinSoundManager", "dsurround$playQueued"));
 	//@formatter:on
 
 	/**

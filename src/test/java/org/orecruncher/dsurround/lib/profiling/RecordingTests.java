@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/profiling/ProfilingTests.java @ 592a40e649
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/profiling/ProfilingTests.java @ 5dcd48874d
 // 26.x not taken: faaeabb880 the cinematic shader's loop is capped by MAX_RIBBONS, its arrays' size, in the made shader; the block query lookups are tested in ProfilingSamplesTests
 // 26.x not taken: 7deba129a6 lookups are timed through BlockQuerySamples.Lookup here (ProfilingSamplesTests)
 // 26.x not taken: 23d6611341 the sources' table is ProfileSources.sources() here (ProfilingSamplesTests holds every event to a row)
@@ -9,9 +9,9 @@
 // 26.x not taken: a5871807c2 block queries are timed (BlockQuerySamples), registered through FlightRecording here
 // 26.x not taken: 79daa1c5c1 the mods come from Forge's Loader here
 // 26.x not taken: 2c52567582 26.x's particle layer timers and realistic aurora; particles are timed by MixinParticleManager here
-// 26.x not taken: dbc7e367b5 its two flaky tests are enhanced sounds' and feature order, neither here
-// 26.x not taken: aa96596bdd enhanced sound processing isn't in this line
-// 26.x not taken: b9a6b6aead enhanced sound processing isn't in this line
+// 26.x not taken: dbc7e367b5 the enhanced sounds' tests are ProfilingSamplesTests', in their fixed form; no feature order test here
+// 26.x not taken: aa96596bdd the start budget is tested in StartBudgetTests
+// 26.x not taken: b9a6b6aead the enhanced sounds' recording is tested in ProfilingSamplesTests
 // 26.x not taken: 5205b1f63e the JFR warm-up is ProfileSources.warmUp here; the drops' copy an array at a time is PrecipitationField's
 // 26.x not taken: bc0a44b9cb the per-tick timers are marked in the summary, which is 26.x's script
 // 26.x not taken: a469ef76a3 newer Minecraft's API; the aurora's samples are AuroraSamples here
@@ -158,5 +158,37 @@ public class RecordingTests {
         now[0] = 2_600_000_000L;
         timer.update(3_000_000);
         assertEquals(3D, timer.getPeakMSecs(), 1e-9);
+    }
+
+    // A source's event type, for a source made only to be written
+    static final class TestEvent extends jdk.jfr.Event {
+    }
+
+    @Test
+    public void aSourcesWritesRunOneAtATime() throws InterruptedException {
+        // JFR's periodic thread and the recording's own, as it ends, both run a sampled source's write
+        final java.util.concurrent.atomic.AtomicInteger inside = new java.util.concurrent.atomic.AtomicInteger();
+        final java.util.concurrent.atomic.AtomicInteger most = new java.util.concurrent.atomic.AtomicInteger();
+        final FlightRecording.Source source = FlightRecording.Source.sampled(TestEvent.class, () -> {
+            most.accumulateAndGet(inside.incrementAndGet(), Math::max);
+            try {
+                Thread.sleep(2);
+            } catch (final InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            inside.decrementAndGet();
+        }, FlightRecording.Source.NOTHING, FlightRecording.Source.NOTHING);
+        final Runnable write = java.util.Objects.requireNonNull(source.write);
+        final Runnable writes = () -> {
+            for (int i = 0; i < 20; i++)
+                write.run();
+        };
+        final Thread a = new Thread(writes);
+        final Thread b = new Thread(writes);
+        a.start();
+        b.start();
+        a.join();
+        b.join();
+        assertEquals(1, most.get());
     }
 }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/BlockQuerySamples.java @ 592a40e649
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/BlockQuerySamples.java @ 5dcd48874d
 
 package org.orecruncher.dsurround.profiling;
 
@@ -25,11 +25,12 @@ import java.util.concurrent.atomic.LongAdder;
  *     <li>Biome surveys (this line's own: 26.x's survey reads biome cells, a few dozen a survey): the biome scanner
  *     and the fog's range and color, each a square of 41 by 41 columns read when the player moves a block, timed a
  *     survey at a time, a column's biome and what the survey does with it.</li>
+ *     <li>Sound rays: each enhanced sound calculation that traced, its time, the rays and the blocks they tested.
+ *     Slow here is a mod hooking block shapes.</li>
  * </ul>
- * 26.x's sound traces (enhanced sound processing) and its level oracle's temperature and precipitation lookups have
- * no counterpart in this line: those fields stay 0. Work is timed in batches (a tick's scan, a survey), never a block
- * at a time, but for lookups, which are one call each. While nothing records, nothing is counted
- * and nobody reads the clock. Uses nothing from {@code jdk.jfr}.
+ * 26.x's level oracle's temperature and precipitation lookups have no counterpart in this line: those fields stay 0.
+ * Work is timed in batches (a tick's scan, a survey, a sound's traces), never a block at a time, but for lookups,
+ * which are one call each. While nothing records, nothing is counted and nobody reads the clock. Uses nothing from {@code jdk.jfr}.
  */
 public final class BlockQuerySamples {
 
@@ -172,6 +173,14 @@ public final class BlockQuerySamples {
     public static void scanned(long nanos, int blocks) {
         if (blocks > 0)
             SCANNER.add(nanos, blocks);
+    }
+
+    /**
+     * A sound calculation's traces: their time, the rays and the blocks they tested
+     */
+    public static void traced(long nanos, long rays, long blocks) {
+        RAYS.add(nanos, blocks);
+        RAYS_TRACED.add(rays);
     }
 
     /**

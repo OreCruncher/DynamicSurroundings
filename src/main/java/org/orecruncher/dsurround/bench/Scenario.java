@@ -21,7 +21,7 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/bench/Scenario.java @ 592a40e649
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/bench/Scenario.java @ 5dcd48874d
 
 package org.orecruncher.dsurround.bench;
 
@@ -48,14 +48,15 @@ import com.google.gson.stream.JsonReader;
 /**
  * A bench scenario: the world to run in, the scenes, and the runs, each a scene recorded with some settings. Read from
  * a JSON file (comments allowed); see {@code scripts/bench/README.md} for the format. The 26.x line's format, less
- * what 1.12.2 hasn't (sounds, boats, Improved Transparency).
+ * what 1.12.2 hasn't (boats, Improved Transparency).
  */
 final class Scenario {
 
 	/**
 	 * Where a run is recorded: the biome to find it in if the world doesn't remember it, where to look, the commands
 	 * run once the player is there, as the warm-up starts and before the screenshot (and the ticks the shot waits after
-	 * those), the /dsprofile scene, how fast to fly east, and how far east and south of its place to arrive
+	 * those), the /dsprofile scene, how fast to fly east, how far east and south of its place to arrive, and the sounds
+	 * played around the player from the end of the commands to the end of the recording
 	 */
 	static final class Scene {
 		@Nullable
@@ -75,6 +76,7 @@ final class Scenario {
 		// Commands run part way through the recording, for what a change costs as it happens (a new season's look
 		// rebuilding the chunks in view), in the order of their times
 		final List<Timed> recordCommands;
+		final List<Sounds> sounds;
 
 		Scene(@Nonnull final JsonObject s) {
 			this.biome = s.has("biome") ? s.get("biome").getAsString() : null;
@@ -96,7 +98,64 @@ final class Scenario {
 				}
 			timed.sort(java.util.Comparator.comparingDouble(t -> t.seconds));
 			this.recordCommands = timed;
+			this.sounds = sounds(s);
 		}
+	}
+
+	/**
+	 * A sound a scene plays around the player, at random places in a shell around where they stood when it began: the
+	 * sound event, one-shots played a second (if more than 0), loops kept playing (if more than 0: a sound made to
+	 * loop, a portal's hum), the shell's inside and outside in blocks from the player's eyes, each sound's volume and
+	 * pitch, and where the places come from, the same each run
+	 */
+	static final class Sounds {
+		final String id;
+		final double perSecond;
+		final int count;
+		final double minRadius;
+		final double radius;
+		final float volume;
+		final float pitch;
+		final long seed;
+
+		Sounds(@Nonnull final String id, final double perSecond, final int count, final double minRadius,
+				final double radius, final float volume, final float pitch, final long seed) {
+			this.id = id;
+			this.perSecond = perSecond;
+			this.count = count;
+			this.minRadius = minRadius;
+			this.radius = radius;
+			this.volume = volume;
+			this.pitch = pitch;
+			this.seed = seed;
+		}
+	}
+
+	@Nonnull
+	private static List<Sounds> sounds(@Nonnull final JsonObject scene) {
+		final List<Sounds> list = new ArrayList<>();
+		if (!scene.has("sounds"))
+			return list;
+		for (final JsonElement element : scene.getAsJsonArray("sounds")) {
+			final JsonObject o = element.getAsJsonObject();
+			if (!o.has("id"))
+				throw new IllegalArgumentException("a scene's sound needs an id");
+			final Sounds sound = new Sounds(
+					o.get("id").getAsString(),
+					o.has("perSecond") ? o.get("perSecond").getAsDouble() : 0,
+					o.has("count") ? o.get("count").getAsInt() : 0,
+					o.has("minRadius") ? o.get("minRadius").getAsDouble() : 0,
+					o.has("radius") ? o.get("radius").getAsDouble() : 8,
+					o.has("volume") ? o.get("volume").getAsFloat() : 1,
+					o.has("pitch") ? o.get("pitch").getAsFloat() : 1,
+					o.has("seed") ? o.get("seed").getAsLong() : 1);
+			if (sound.perSecond <= 0 && sound.count <= 0)
+				throw new IllegalArgumentException("sound " + sound.id + " needs a perSecond or a count");
+			if (sound.minRadius < 0 || sound.radius < sound.minRadius)
+				throw new IllegalArgumentException("sound " + sound.id + " needs 0 <= minRadius <= radius");
+			list.add(sound);
+		}
+		return list;
 	}
 
 	/**

@@ -28,6 +28,9 @@
 		"MixinGuiConfig",
 		"ISoundHandlerMixin",
 		"ISoundManagerMixin",
-		"IPositionedSoundMixin"
+		"IPositionedSoundMixin",
+		"MixinLibraryLWJGLOpenAL",
+		"MixinSourceLWJGLOpenAL",
+		"MixinPaulscodeSource"
 	]
 }

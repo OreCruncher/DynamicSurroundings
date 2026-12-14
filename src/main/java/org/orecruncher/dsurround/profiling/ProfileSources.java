@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/ProfileRecording.java @ 592a40e649
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/ProfileRecording.java @ 5dcd48874d
+
 // 26.x not taken: 8d13bb4f8b only allowed events are kept: FlightRecording.ALLOWED here
 // 26.x not taken: 16342951a7 the unfinished file and redaction are FlightRecording's and ProfileFiles' here
 // 26.x not taken: a5871807c2 block queries are timed (BlockQuerySamples), registered through FlightRecording here
-// 26.x not taken: b9a6b6aead enhanced sound processing isn't in this line
 // 26.x not taken: 5205b1f63e the JFR warm-up is ProfileSources.warmUp here; the drops' copy an array at a time is PrecipitationField's
 // 26.x not taken: 2e383ee09e 26.x's platform API; the environment is read from 1.12.2's
 // 26.x not taken: 2c52567582 the realistic aurora isn't in this line; the empty Runnable is FlightRecording.Source.NOTHING
@@ -31,7 +31,7 @@ import java.util.List;
  * mod), each client tick handler's time every tick ({@link HandlerTickEvent}), and once a second the render timers
  * ({@link RenderTimerEvent}), the frames ({@link FramesEvent}), what random block effects did by distance
  * ({@link RandomBlockSamplesEvent}), the classic aurora ({@link AuroraEvent}), the particles ({@link ParticlesEvent}),
- * the block queries ({@link BlockQueriesEvent}) and how busy the machine was ({@link MachineLoadEvent}). Uses
+ * enhanced sound processing ({@link EnhancedSoundsEvent}), the block queries ({@link BlockQueriesEvent}) and how busy the machine was ({@link MachineLoadEvent}). Uses
  * {@code jdk.jfr}: {@link Profiler} only calls it once it knows the recorder is there.
  */
 final class ProfileSources {
@@ -63,6 +63,8 @@ final class ProfileSources {
                         AuroraSamples::stop),
                 Source.sampled(ParticlesEvent.class, ProfileSources::writeParticles, ParticleSamples::start,
                         ParticleSamples::stop),
+                Source.sampled(EnhancedSoundsEvent.class, ProfileSources::writeSounds, SoundSamples::start,
+                        SoundSamples::stop),
                 Source.sampled(BlockQueriesEvent.class, ProfileSources::writeBlockQueries, BlockQuerySamples::start,
                         BlockQuerySamples::stop),
                 Source.periodic(MachineLoadEvent.class, MachineLoadEvent::write, MachineLoadEvent::prime, Source.NOTHING));
@@ -107,6 +109,10 @@ final class ProfileSources {
             event.extractTime = type.extractNanos;
             event.commit();
         }
+    }
+
+    private static void writeSounds() {
+        EnhancedSoundsEvent.write(SoundSamples.isAvailable(), SoundSamples.take());
     }
 
     private static void writeBlockQueries() {

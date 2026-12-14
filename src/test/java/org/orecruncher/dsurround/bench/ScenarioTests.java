@@ -21,18 +21,18 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/bench/ScenarioTests.java @ 592a40e649
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/bench/ScenarioTests.java @ 5dcd48874d
 // 26.x not taken: 792bfb9642 a command with nothing to change isn't a failure here either (ScenarioRunner)
 // 26.x not taken: ff0ddde998 scenes take offsetX and offsetZ here
 // 26.x not taken: 5601cf5daa settled commands are here; 1.12.2 has one graphics API
 // 26.x not taken: 68bfe18310 26.x's command sources; commands run as the player through 1.12.2's own sender here
-// 26.x not taken: b9a6b6aead enhanced sound processing isn't in this line
 // 26.x not taken: 7edbb63d59 no shader-pack lightning here
 // 26.x not taken: df1d939951 scenes in another dimension and a run's own window size: this line's bench has neither
 
 package org.orecruncher.dsurround.bench;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -100,6 +100,55 @@ public class ScenarioTests {
 				() -> parse("{\"scenes\": {}, \"runs\": [{\"scene\": \"missing\"}]}"));
 		assertThrows(IllegalArgumentException.class,
 				() -> parse("{\"scenes\": {\"s\": {}}, \"runs\": [{\"scene\": \"s\", \"use\": \"none\"}]}"));
+	}
+
+	@Test
+	public void scenesMayPlaySounds() {
+		final Scenario scenario = parse("{\"volume\": 0.05,"
+				+ " \"scenes\": {\"box\": {\"sounds\": ["
+				+ " {\"id\": \"minecraft:block.stone_button.click_on\", \"perSecond\": 20, \"minRadius\": 1.5, \"radius\": 5, \"seed\": 7},"
+				+ " {\"id\": \"minecraft:block.portal.ambient\", \"count\": 8}]}, \"plain\": {}},"
+				+ " \"runs\": [{\"scene\": \"box\"}]}");
+		assertEquals(0.05F, scenario.volume, 1e-6);
+		final List<Scenario.Sounds> sounds = scenario.scenes.get("box").sounds;
+		final Scenario.Sounds click = sounds.get(0);
+		assertEquals("minecraft:block.stone_button.click_on", click.id);
+		assertEquals(20, click.perSecond, 1e-9);
+		assertEquals(0, click.count);
+		assertEquals(1.5, click.minRadius, 1e-9);
+		assertEquals(5, click.radius, 1e-9);
+		assertEquals(7, click.seed);
+		// Left out: no rate, from the player out to 8 blocks, full volume and pitch, seed 1
+		final Scenario.Sounds hum = sounds.get(1);
+		assertEquals(0, hum.perSecond, 1e-9);
+		assertEquals(8, hum.count);
+		assertEquals(0, hum.minRadius, 1e-9);
+		assertEquals(8, hum.radius, 1e-9);
+		assertEquals(1F, hum.volume, 1e-6);
+		assertEquals(1F, hum.pitch, 1e-6);
+		assertEquals(1, hum.seed);
+		assertTrue(scenario.scenes.get("plain").sounds.isEmpty());
+	}
+
+	@Test
+	public void aSoundNeedsAnIdARateOrCountAndAShell() {
+		for (final String sound : new String[] { "{\"perSecond\": 1}", "{\"id\": \"a:b\"}",
+				"{\"id\": \"a:b\", \"count\": 1, \"minRadius\": 9, \"radius\": 4}" })
+			assertThrows(IllegalArgumentException.class, () -> parse(
+					"{\"scenes\": {\"s\": {\"sounds\": [" + sound + "]}}, \"runs\": [{\"scene\": \"s\"}]}"), sound);
+	}
+
+	@Test
+	public void readsTheSoundScenario() throws Exception {
+		final Scenario scenario = Scenario.read(Paths.get("scripts", "bench", "sound.json"));
+		assertTrue(scenario.volume != null && scenario.volume > 0);
+		for (final Scenario.Scene scene : scenario.scenes.values())
+			assertFalse(scene.sounds.isEmpty());
+		// Each run of a scene hears the same sounds: the occluded scene's from the same seeds as the box's
+		final List<Scenario.Sounds> enclosed = scenario.scenes.get("sound-enclosed").sounds;
+		final List<Scenario.Sounds> occluded = scenario.scenes.get("sound-occluded").sounds;
+		for (int i = 0; i < enclosed.size(); i++)
+			assertEquals(enclosed.get(i).seed, occluded.get(i).seed);
 	}
 
 	@Test

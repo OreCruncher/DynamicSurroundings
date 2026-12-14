@@ -28,6 +28,8 @@ way as the 26.x line's `BENCHMARKS.md`. Kept as a baseline: after a change to an
 - [Results, 2026-12-08: apparitions](#results-2026-12-08-apparitions)
 - [Results, 2026-12-10: simulated seasons](#results-2026-12-10-simulated-seasons)
 - [Results, 2026-12-10: burning mobs, death mist, drips after rain](#results-2026-12-10-burning-mobs-death-mist-drips-after-rain)
+- [Reverb on OpenAL Soft 1.15.1, 2026-12-13](#reverb-on-openal-soft-1151-2026-12-13)
+- [Results, 2026-12-13: enhanced sounds (`sound.json`)](#results-2026-12-13-enhanced-sounds-soundjson)
 - [Rerunning](#rerunning)
 
 ## Method
@@ -674,6 +676,72 @@ these scenes' fills (5 blocks high) didn't reach. Those scenes now stand 96 bloc
 cleared from the bench world; a recording there afterwards has no Heat Haze timer. Frame GPU in the tables above
 includes it alike for each feature and its off run. Plains results from 2026-12-07 on (the heat haze bench's first
 lava scenes) may carry the same pass.
+
+## Reverb on OpenAL Soft 1.15.1, 2026-12-13
+
+The enhanced sounds' reverbs (26.3's settings) warbled on the OpenAL Soft 1.15.1 LWJGL 2 bundles with the game, and
+sounded like 26.3's with 1.25.2 put in its place (heard in game). OpenAL Soft 1.19.0 "fixed the reverb effect's density
+scale": 1.15.1's late lines are `base x (1 + 4 x density)` (density 1 the longest, sparse echoes), 1.25.2's
+`base x cbrt(density x 1000)`, with an all-pass stage and modulation 1.15.1 hasn't got. Matching the line lengths on paper
+gives density 0.63, which still measures rough: the measures below settle it.
+
+`scripts/reverb-ir/render_ir.py` renders a click through each of the four reverbs (one send, the direct path muted)
+through an OpenAL Soft DLL with no device (`ALC_SOFT_loopback`); `compare.py` measures each tail against 1.25.2's at
+26.3's settings: echo density (Abel and Huang's, 1 a dense tail), the envelope's roughness about its straight decay
+(dB; the warble), the spectrum's coloration about a third-octave smoothing (dB; a metallic ring), and the decay
+(-5 to -25 dB, x3). Ranges are over the four reverbs, longest first.
+
+| 1.15.1 density | Echo density (1.25.2: 0.94-0.58) | Roughness dB (1.90-6.76) | Coloration dB (9.3-5.2) |
+|---|---|---|---|
+| 1.0 (26.3's) | 0.75-0.09 | 28.8-69.1 | 10.5-4.5 |
+| 0.63 | 0.84-0.07 | 22.4-67.5 | 12.2-4.6 |
+| 0.1 | 0.94-0.20 | 11.7-41.1 | 17.3-5.7 |
+| 0.05 | 0.95-0.21 | 12.5-41.6 | 18.3-5.7 |
+| 0.01 | 0.95-0.21 | 9.8-39.6 | 19.1-5.9 |
+
+Lower density brings the echo density up to 1.25.2's (but on the shortest reverb) and the roughness down; it steps up
+at 0.02, 0.15 and 0.45. The cost is coloration, about twice 1.25.2's on the longest reverb. 1.15.1 can't match 1.25.2:
+its tail stays several times rougher. Chosen: 0.01 (`Efx.LEGACY_DENSITY`).
+
+At 0.01 the decays measured 0.20, 0.53, 1.60 and 4.07 s against 1.25.2's 0.25, 0.37, 1.29 and 3.50; decay times scaled
+by 1.45, 0.67, 0.81 and 0.86 (`Efx.LEGACY_DECAY_SCALE`) measure 0.26, 0.37, 1.30 and 3.53. The shortest reverb is still
+about 4 dB quieter than 1.25.2's.
+
+## Results, 2026-12-13: enhanced sounds (`sound.json`)
+
+The enhanced sounds as ported from 26.3 (reverb, occlusion; not committed yet), on the game's own OpenAL Soft 1.15.1,
+measured with the recording's new `dsurround.EnhancedSounds` event and the sound rays in `dsurround.BlockQueries`.
+`sound.json` is the 26.x line's scenario in 1.12.2's commands: button clicks 20 a second (150 in `burst`) and 8 hums
+kept playing, at y 245 over savanna, in open air, inside a hollow stone box 13 blocks across, and in the box with the
+sounds outside it. 1.12.2 has no beacon hum, so the hums are the portal's. Commit `8e101a1b` with the port uncommitted,
+`bench-chain.py --only sound`, two repeats, 16.2 minutes; every run's manifest says `enhancedSounds: true`, the sound
+engine started (headphones on) and no command failed. Results in `run-bench/bench-results/sound-20261213-205626`.
+
+26.3's numbers are its latest (its BENCHMARKS.md, 2026-11-05): trace and start ms a second from "Rays skip sections of
+air", reuse and updates from the `WorldChangeTracker` fix just before it. Both lines use 32 rays and 4 bounces.
+
+| Run | Trace ms | 26.3 | Starts ms/s | 26.3 | Update ms/s | 26.3 | Reused/s | 26.3 |
+|---|---|---|---|---|---|---|---|---|
+| open | 0.069 | 0.189 | 1.55 | 4.0 | 0.22 | 0.47 | 80 | 50 |
+| open, occlusion on | 0.071 | 0.200 | 1.59 | 4.1 | 0.21 | 0.30 | 80 | 50 |
+| enclosed | 0.186 | 0.326 | 3.73 | 6.3 | 0.14 | 0.41 | 80 | 50 |
+| enclosed, simplified shared airspace | 0.141 | 0.233 | 2.82 | 4.6 | 0.14 | 0.29 | 80 | 50 |
+| occluded | 0.086 | 0.154 | 1.95 | 3.3 | 0.21 | 0.82 | 80 | 42 |
+| occluded, occlusion on | 0.086 | 0.162 | 1.96 | 3.4 | 0.22 | 0.58 | 80 | 42 |
+| burst | 0.173 | 0.299 | 25.0 | 31.0 | 2.15 | 19 | 423 | 182 |
+
+- A trace costs 45-65% of 26.3's, with the same rays and bounces: the rays test the same blocks (13 a ray in the box,
+  6 in open air, sections of air skipped as on 26.3), and each test is cheaper on 1.12.2's plainer block shapes
+  (50 ns a block in the box). The starts, on the sound engine's thread, cost 1.6-3.7 ms a second at 20 sounds a second.
+- Simplified shared airspace is 24% cheaper in the box (26.3: 29%); occlusion adds nothing measurable.
+- Reuse is higher (80 a second, 80% of calculations): nothing changes near the player, and no sound is skipped (26.3
+  skipped about 17 a second, minecarts far below). The 20 traces a second are the 20 clicks starting.
+- `burst`: 142 of 150 starts a second are calculated as they start, 8.8 (6%) left to the workers (26.3: 37.6, 25%), as
+  each start is cheaper and the 2 ms budget covers more. 150 sounds are being processed in every pass.
+- Start peaks: about 2.4 ms every few seconds in `burst`, and one 30 ms in each `burst` run, which is a 29.5 ms young
+  collection (`ParallelScavenge`) landing inside a start: the JVM's, not the calculation's.
+- None of this is on the render thread: frames are as in the other scenes (0.23 ms GPU in the box; 0.43 in the open,
+  with the savanna's heat haze at noon).
 
 ## Rerunning
 

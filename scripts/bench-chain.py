@@ -45,8 +45,8 @@ SKIPPED = {
 }
 
 # Run first, in this order, while the headphones are still connected: the scenarios whose recordings are most about
-# sounds playing (footsteps, waterfalls, rain, thunder, waves, the actors' sounds, busy scenes of everything)
-SOUND_FIRST = ["crowd", "busy", "waterfalls", "weather", "lightning", "shore", "world-actors", "particle-weather"]
+# sounds playing (enhanced sound processing, footsteps, waterfalls, rain, thunder, waves, the actors' sounds, busy scenes of everything)
+SOUND_FIRST = ["sound", "crowd", "busy", "waterfalls", "weather", "lightning", "shore", "world-actors", "particle-weather"]
 
 # What the game logs about its sound engine: started, or no device (LWJGL 2 says the library is missing)
 SOUND_STARTED = "Sound engine started"

@@ -72,6 +72,18 @@ Every measuring scenario, one after another, unattended (as `BENCHMARKS.md`'s ba
   logged with what it said and listed in the manifest's `failedCommands`, unless all it said was that it had nothing to
   change (a fill that builds a scene, on the scene's next run).
 - **Settled commands**: a scene's `"settledCommands"` run as the warm-up starts.
+- **Sounds**: a scene's `"sounds"` play around where the player's eyes are as the warm-up starts (after the commands
+  have moved them), through the warm-up and the recording, for enhanced sound processing to work on (`sound.json`):
+  `{"id": "minecraft:block.stone_button.click_on", "perSecond": 20, "minRadius": 1.5, "radius": 6, "seed": 1}` plays
+  one-shots at that rate, and `"count": 8` instead keeps that many loops playing (a sound made to loop, such as
+  `minecraft:block.portal.ambient`), at places evenly through the shell from `minRadius` to `radius` (default 0 to 8);
+  `volume` and `pitch` default to 1. Places come from `seed`, so every run of a scene hears the same; 1.12.2 picks a
+  sound's variant itself, so use sounds with one. A sound of volume 1 is heard out to 16 blocks, and one whose volume
+  works out to 0 isn't played at all: the scenario's `"volume"` sets the master volume for the session (0.05 is
+  quiet). Each run's manifest says whether processing ran (`enhancedSounds`: not without a sound device, or with it
+  off), `soundsPlayed`, and `soundsMuted` if the blocks' volume is 0. Enhanced sounds on or off, and the reverb rays
+  and bounces, need a restart, so can't be compared in one scenario. Build in the air from an absolute height
+  (`tp @s ~ 245 ~`): a scene found where another built stands on what that one left.
 - **Shot commands**: a scene's `"shotCommands"` run just before its screenshot, and `"shotDelay"` is how many ticks
   the shot then waits for what they start to show (2 at least).
 - **Offset**: a scene's `"offset": [x, z]` has the player arrive that many blocks east and south of its place, on the
@@ -100,7 +112,7 @@ Every measuring scenario, one after another, unattended (as `BENCHMARKS.md`'s ba
 - **The screenshot** waits for frames drawn with the HUD hidden, not only ticks: a game behind (the recording starting
   stalls it) runs up to ten ticks before drawing again, and the shot had the HUD.
 
-Not ported from the 26.x line: sounds played around the player, boats, Improved Transparency.
+Not ported from the 26.x line: boats, Improved Transparency.
 
 ## Scenarios
 
@@ -119,6 +131,9 @@ Not ported from the 26.x line: sounds played around the player, boats, Improved 
 - `sound-remap.json`: sound mappings, to listen to: thunder, a bow shot and a skeleton's (`/playsound`), a lightning
   bolt and a skeleton with a bow shooting at the player (survival, Resistance V), with the defaults, Remap Sounds off
   and Replace Thunder off. With `diagnostics.traceMask` 1 in `run-bench`'s config, the log says what each played as.
+- `sound.json`: enhanced sound processing, the 26.x line's scenario of that name in 1.12.2's commands (portal hums in
+  place of beacon hums): sounds in open air, inside a stone box, and outside the box, each with occlusion or the
+  simplified shared airspace against the defaults, and a burst past the start budget. A sound run: first in a chain.
 - `biome-queries.json`: the biome lookups and surveys (the recording's `dsurround.BlockQueries`): standing, flying,
   a thunderstorm with the sheets and with particle weather, ground fog in a swamp.
 - `busy.json`: busier scenes for finding what costs (a crowd, waterfalls and lava, a forest thunderstorm, flying).

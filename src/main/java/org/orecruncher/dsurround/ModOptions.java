@@ -67,6 +67,7 @@ public final class ModOptions {
 	public static final String CATEGORY_GENERAL = "general";
 	public static final String CATEGORY_SOUND_SYSTEM = "soundsystem";
 	public static final String CATEGORY_SOUND = "sound";
+	public static final String CATEGORY_ENHANCED_SOUNDS = "enhancedsounds";
 	public static final String CATEGORY_SCARY_CONTENT = "scarycontent";
 	public static final String CATEGORY_WORLD_ACTORS = "worldactors";
 	public static final String CATEGORY_MUSIC_MANAGER = "musicmanager";
@@ -102,6 +103,7 @@ public final class ModOptions {
 	private static final String LANG_BIOMES = PREFIX + ".biomes";
 	private static final String LANG_EFFECTS = PREFIX + ".effects";
 	private static final String LANG_SOUND = PREFIX + ".sound";
+	private static final String LANG_ENHANCED_SOUNDS = PREFIX + ".enhancedsounds";
 	private static final String LANG_PLAYER = PREFIX + ".player";
 	private static final String LANG_SPEECH = PREFIX + ".speech";
 
@@ -246,6 +248,66 @@ public final class ModOptions {
 		@Comment("Mute sound when Minecraft is in the background")
 		@MovedFrom(category = "sound")
 		public static boolean muteWhenBackground = true;
+	}
+
+	// From the 26.x line's Configuration.EnhancedSounds (26.3), its names and defaults
+	@Category(CATEGORY_ENHANCED_SOUNDS)
+	@LangKey(LANG_ENHANCED_SOUNDS)
+	@Comment("Options for enhanced sound processing: reverb from the blocks around a sound, occlusion, and sound under water")
+	public static class enhancedSounds {
+
+		@Option("Enable Enhanced Sounds")
+		@DefaultValue("true")
+		@LangKey(LANG_ENHANCED_SOUNDS + ".Enable")
+		@Comment("Enable/disable enhanced sound processing (reverb, occlusion, etc)")
+		@RestartRequired(server = true)
+		public static boolean enableEnhancedSounds = true;
+
+		@Option("Background Thread Workers")
+		@DefaultValue("0")
+		@LangKey(LANG_ENHANCED_SOUNDS + ".Threads")
+		@RangeInt(min = 0, max = 8)
+		@Comment("Number of background threads to use for enhanced sound processing (0 means use internal default)")
+		@RestartRequired(server = true)
+		public static int backgroundThreadWorkers = 0;
+
+		@Option("Enable Occlusion Processing")
+		@DefaultValue("false")
+		@LangKey(LANG_ENHANCED_SOUNDS + ".Occlusion")
+		@Comment("Enable/disable sound occlusion processing (sound muffling behind blocks)")
+		public static boolean enableOcclusionProcessing = false;
+
+		@Option("Simplified Shared Airspace")
+		@DefaultValue("false")
+		@LangKey(LANG_ENHANCED_SOUNDS + ".SimplifiedAirspace")
+		@Comment("Check whether reflections reach the player only from each reverb ray's last reflection, instead of from every reflection. Cheaper; may sound different")
+		public static boolean simplifiedSharedAirspace = false;
+
+		@Option("Reverb Rays")
+		@DefaultValue("32")
+		@LangKey(LANG_ENHANCED_SOUNDS + ".ReverbRays")
+		@RangeInt(min = 16, max = 64)
+		@Comment("The number of rays to project around a sound location to calculate reverb effect")
+		@RestartRequired(server = true)
+		public static int reverbRays = 32;
+
+		@Option("Reverb Bounces")
+		@DefaultValue("4")
+		@LangKey(LANG_ENHANCED_SOUNDS + ".ReverbBounces")
+		@RangeInt(min = 2, max = 8)
+		@Comment("The number of reflections the ray calculation will perform before ending a ray calculation")
+		@RestartRequired(server = true)
+		public static int reverbBounces = 4;
+
+		// Beyond about 70-100 blocks a longer ray no longer changes which reverb a reflection feeds, only whether a
+		// distant surface is found to bounce off; an open-air ray costs in proportion to its length (26.x's note)
+		@Option("Reverb Ray Trace Distance")
+		@DefaultValue("128")
+		@LangKey(LANG_ENHANCED_SOUNDS + ".ReverbDistance")
+		@RangeInt(min = 64, max = 256)
+		@Comment("Total distance a reverb ray will traverse before ending calculation")
+		@RestartRequired(server = true)
+		public static int reverbRayTraceDistance = 128;
 	}
 
 	@Category(CATEGORY_SOUND)
@@ -1283,7 +1345,7 @@ public final class ModOptions {
 		@Hidden
 		@DefaultValue("")
 		@LangKey(LANG_COMPATIBILITY + ".UseOursAnyway")
-		@Comment("Features that don't turn off automatically for a mod doing the same, by the names /dsconflicts gives (beach_waves, rain_ripples...): their own settings decide. weather_renderer, server_rain, music_manager and simulated_seasons always turn off.")
+		@Comment("Features that don't turn off automatically for a mod doing the same, by the names /dsconflicts gives (beach_waves, rain_ripples...): their own settings decide. weather_renderer, server_rain, music_manager, simulated_seasons and enhanced_sounds always turn off.")
 		public static String[] useOursAnyway = {};
 	}
 

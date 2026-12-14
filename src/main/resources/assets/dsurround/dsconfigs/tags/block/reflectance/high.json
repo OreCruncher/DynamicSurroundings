@@ -1,0 +1,16 @@
+{
+  "values": [
+    "minecraft:iron_block",
+    "minecraft:gold_block",
+    "minecraft:diamond_block",
+    "minecraft:emerald_block",
+    "minecraft:stone_slab[variant=cobblestone]",
+    "minecraft:double_stone_slab[variant=cobblestone]",
+    "minecraft:stone_slab[variant=nether_brick]",
+    "minecraft:double_stone_slab[variant=nether_brick]",
+    "minecraft:cobblestone",
+    "minecraft:stone_stairs",
+    "minecraft:nether_brick",
+    "minecraft:nether_brick_stairs"
+  ]
+}

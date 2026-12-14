@@ -64,7 +64,9 @@ public enum ModEnvironment {
 	// Living Horizons: light, air and small details, among them auroras, foam rolling in on the shores, mist where waterfalls land, and ripples from raindrops, players, mobs and boats
 	LivingHorizons("livinghorizons"),
 	// Sound Device Options (More Sound Config): the player picks the audio device
-	SoundDeviceOptions("moresoundconfig");
+	SoundDeviceOptions("moresoundconfig"),
+	// Sound Filters: reverb and occlusion of its own, through a sound library of its own in paulscode's place
+	SoundFilters("soundfilters");
 	//@formatter:on
 
 	protected final String modId;

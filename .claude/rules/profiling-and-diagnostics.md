@@ -49,10 +49,13 @@ paths:
   `MixinParticleManager` only while recording, its hooks optional), `Aurora` (the classic one's shape and screen
   coverage, `AuroraCoverage`), `RandomBlockSamples` (what both random samplers found by distance) and `BlockQueries`
   (the always-on scan and the random samplers a block, the season provider's questions, biome lookups through
-  `BiomeUtil.biomeAt`, and this line's own biome surveys, the scanner's and the fog's 41 by 41 columns, a survey at a
-  time: the summary's "Queries"; 26.x's sound traces and its temperature and precipitation lookups have no
-  counterpart, so stay 0; `scripts/bench/biome-queries.json`). Not 26.x's `RealisticAurora` and
-  `EnhancedSounds` (no such features here). Each sampler uses nothing from `jdk.jfr` and costs nothing while nothing
+  `BiomeUtil.biomeAt`, the enhanced sounds' rays (a calculation's traces, with the rays and blocks counted by
+  `ChunkCachingView`), and this line's own biome surveys, the scanner's and the fog's 41 by 41 columns, a survey at a
+  time: the summary's "Queries"; 26.x's temperature and precipitation lookups have no counterpart, so stay 0;
+  `scripts/bench/biome-queries.json`), and `EnhancedSounds` (`SoundSamples`: calculations as sounds start, the
+  workers' updates and passes, uploads, and each calculation traced, shared, reused or skipped; a pass is timed
+  without its uploads, as 26.x's, which are on its sound engine's thread). Not 26.x's `RealisticAurora` (no such
+  feature here). Each sampler uses nothing from `jdk.jfr` and costs nothing while nothing
   records.
 - Not `jdk.CPULoad`: on Windows, Java 8's recorder reading it once a second held up the JVM's stops, and every thread
   with them, for 20 to 114 ms (found 2026-12-10; a bare program recording it alone had 236): the longest frames, and

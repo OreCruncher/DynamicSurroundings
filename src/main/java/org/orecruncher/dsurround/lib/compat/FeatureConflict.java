@@ -112,7 +112,13 @@ public enum FeatureConflict {
 	 * Sound Device Options lets the player pick the audio device: following the system's default would pull the
 	 * sound off the one picked
 	 */
-	FOLLOW_AUDIO_DEVICE("Following the system's audio device", ModEnvironment.SoundDeviceOptions);
+	FOLLOW_AUDIO_DEVICE("Following the system's audio device", ModEnvironment.SoundDeviceOptions),
+	/**
+	 * Sound Physics and Sound Filters do their own sound processing on the same sources, sends and filters (the 26.x
+	 * line's, for Sound Physics Remastered and Perfected)
+	 */
+	ENHANCED_SOUNDS("Enhanced sound processing", Overriding.NEVER, ModEnvironment.SoundPhysics,
+			ModEnvironment.SoundFilters);
 
 	/**
 	 * Whether a player can have a feature use its own setting with its mod installed (the 26.x line's, without its
@@ -187,6 +193,8 @@ public enum FeatureConflict {
 				return Arrays.asList("fogOptions.enableFogEffects");
 			case FOLLOW_AUDIO_DEVICE:
 				return Arrays.asList("soundSystem.followDefaultDevice");
+			case ENHANCED_SOUNDS:
+				return Arrays.asList("enhancedSounds.enableEnhancedSounds");
 			default:
 				return java.util.Collections.emptyList();
 		}

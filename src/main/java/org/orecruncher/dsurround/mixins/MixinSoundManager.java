@@ -34,12 +34,15 @@ import org.orecruncher.dsurround.client.sound.SoundEngine;
 import org.orecruncher.dsurround.client.sound.SoundRange;
 import org.orecruncher.dsurround.client.sound.SoundState;
 import org.orecruncher.dsurround.ModOptions.Trace;
+import org.orecruncher.dsurround.runtime.audio.AudioUtilities;
+import org.orecruncher.dsurround.runtime.audio.EnhancedSoundProcessor;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -136,6 +139,41 @@ public abstract class MixinSoundManager {
 		} catch (final Exception | LinkageError ignore) {
 			// DS may not have loaded (#819): as vanilla
 		}
+		try {
+			// The enhanced sounds' worker stops before paulscode lets OpenAL go
+			AudioUtilities.deinitialize();
+		} catch (final Throwable t) {
+			EnhancedSoundProcessor.failed(t);
+		}
+	}
+
+	/**
+	 * The game's sound whose play is about to be queued, for the enhanced sounds to tie to paulscode's source name
+	 * (EnhancedSoundProcessor)
+	 */
+	@Inject(method = "playSound(Lnet/minecraft/client/audio/ISound;)V", at = @At("HEAD"), require = 0)
+	private void dsurround$soundPlaying(final ISound sound, final CallbackInfo ci) {
+		EnhancedSoundProcessor.playSound(sound);
+	}
+
+	@Inject(method = "playSound(Lnet/minecraft/client/audio/ISound;)V", at = @At("RETURN"), require = 0)
+	private void dsurround$soundPlayed(final ISound sound, final CallbackInfo ci) {
+		EnhancedSoundProcessor.playSound(null);
+	}
+
+	/**
+	 * The game queues paulscode's play of the sound's source. The call's owner is left out (paulscode's own method,
+	 * called on Minecraft's subclass, which has no mapping of its own for it).
+	 */
+	@ModifyArg(method = "playSound(Lnet/minecraft/client/audio/ISound;)V",
+			at = @At(value = "INVOKE", target = "play(Ljava/lang/String;)V", remap = false), require = 0)
+	private String dsurround$playQueued(final String sourceName) {
+		try {
+			EnhancedSoundProcessor.playQueued(sourceName);
+		} catch (final Throwable t) {
+			EnhancedSoundProcessor.failed(t);
+		}
+		return sourceName;
 	}
 
 	@Inject(method = "unloadSoundSystem()V", at = @At("RETURN"))

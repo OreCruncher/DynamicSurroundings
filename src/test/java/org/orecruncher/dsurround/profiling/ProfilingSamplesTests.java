@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/profiling/ProfilingTests.java @ 592a40e649
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/profiling/ProfilingTests.java @ 5dcd48874d
+// 26.x not taken: 955eb4df56 the writes run one at a time is tested in RecordingTests (FlightRecording's)
+
 // 26.x not taken: 8d13bb4f8b only allowed events are kept: FlightRecording.ALLOWED here
 // 26.x not taken: 5205b1f63e the JFR warm-up is ProfileSources.warmUp here; the drops' copy an array at a time is PrecipitationField's
 // 26.x not taken: 2ba736fe38 frames are recorded (FramesEvent); the weather's build ahead isn't here (ParticleWeather's note)
@@ -544,6 +546,116 @@ public class ProfilingSamplesTests {
         final String text = summary.text("general");
         // Added up over the seconds, then divided; a kind with nothing counted is left out
         assertTrue(text.contains("Queries (ns): scanner/block 200, season temperature 60"), text);
+    }
+
+    // ---- Enhanced sounds
+
+    @Test
+    public void aRecordingHasTheEnhancedSounds() throws Exception {
+        // Counted before the recording: not in it
+        SoundSamples.started(9_000_000);
+        assertFalse(SoundSamples.isRecording());
+        SoundSamples.setAvailable(true);
+        final List<RecordedEvent> events;
+        try {
+            // A pass a tick, as the worker would
+            events = named(record(2, () -> {
+            }, () -> {
+                if (SoundSamples.isRecording())
+                    soundPass();
+            }), "dsurround.EnhancedSounds");
+        } finally {
+            SoundSamples.setAvailable(false);
+        }
+        assertFalse(events.isEmpty());
+        // A second can end partway through a pass, leaving its counts in two events: what they hold is checked in
+        // enhancedSoundsEventsHoldWhatWasCounted
+        int passes = 0;
+        for (final RecordedEvent event : events) {
+            assertTrue(event.getBoolean("available"));
+            assertTrue(event.getDouble("startPeak") <= 2.0, "peak " + event.getDouble("startPeak"));
+            passes += event.getInt("passes");
+        }
+        assertTrue(passes > 0);
+        assertFalse(SoundSamples.isRecording());
+    }
+
+    @Test
+    public void enhancedSoundsEventsHoldWhatWasCounted() throws Exception {
+        final Path file = this.folder.resolve("sounds.jfr");
+        try (Recording recording = new Recording()) {
+            recording.enable(EnhancedSoundsEvent.class);
+            recording.start();
+            SoundSamples.start();
+            try {
+                soundPass();
+                soundPass();
+                EnhancedSoundsEvent.write(true, SoundSamples.take());
+            } finally {
+                SoundSamples.stop();
+            }
+            recording.stop();
+            recording.dump(file);
+        }
+        final List<RecordedEvent> events = new ArrayList<>();
+        try (RecordingFile recording = new RecordingFile(file)) {
+            while (recording.hasMoreEvents()) {
+                final RecordedEvent event = recording.readEvent();
+                if (event.getEventType().getName().equals("dsurround.EnhancedSounds"))
+                    events.add(event);
+            }
+        }
+        assertEquals(1, events.size());
+        final RecordedEvent event = events.get(0);
+        assertTrue(event.getBoolean("available"));
+        assertEquals(2, event.getInt("passes"));
+        assertEquals(2, event.getInt("starts"));
+        assertEquals(2, event.getInt("deferred"));
+        assertEquals(4, event.getInt("updates"));
+        assertEquals(2, event.getInt("traced"));
+        assertEquals(4, event.getInt("shared"));
+        assertEquals(2, event.getInt("reused"));
+        assertEquals(2, event.getInt("skipped"));
+        assertEquals(4F, event.getFloat("sources"), 1e-6);
+        assertEquals(4, event.getInt("sourcesPeak"));
+        assertEquals(2.0, event.getDouble("startMean"), 1e-9);
+        assertEquals(2.0, event.getDouble("startPeak"), 1e-9);
+        assertEquals(2.0, event.getDouble("updateMean"), 1e-9);
+        assertEquals(3.0, event.getDouble("updatePeak"), 1e-9);
+        assertEquals(5.0, event.getDouble("passMean"), 1e-9);
+        assertEquals(1.5, event.getDouble("traceMean"), 1e-9);
+        assertEquals(1.5, event.getDouble("tracePeak"), 1e-9);
+    }
+
+    // 4 sounds, one starting (2 ms) and two updates (1 and 3 ms); of their calculations one traced (1.5 ms), two shared,
+    // one reused its own and one was skipped
+    private static void soundPass() {
+        SoundSamples.started(2_000_000);
+        SoundSamples.deferred();
+        SoundSamples.updated(1_000_000);
+        SoundSamples.updated(3_000_000);
+        SoundSamples.traced(1_500_000);
+        SoundSamples.shared();
+        SoundSamples.shared();
+        SoundSamples.reused();
+        SoundSamples.skipped();
+        SoundSamples.pass(5_000_000, 4);
+    }
+
+    @Test
+    public void soundRaysAreBlockQueries() {
+        BlockQuerySamples.start();
+        try {
+            BlockQuerySamples.traced(30_000, 12, 300);
+            BlockQuerySamples.traced(10_000, 4, 100);
+            final BlockQuerySamples.Second second = BlockQuerySamples.take();
+            assertEquals(2, second.rays.batches);
+            assertEquals(400, second.rays.units);
+            assertEquals(40_000, second.rays.nanos);
+            assertEquals(16, second.raysTraced);
+        } finally {
+            BlockQuerySamples.stop();
+        }
     }
 
     // ---- The table

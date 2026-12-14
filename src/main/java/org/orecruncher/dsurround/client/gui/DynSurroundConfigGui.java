@@ -75,6 +75,7 @@ public class DynSurroundConfigGui extends GuiConfigBase {
 		this.configElements.add(new DummyCategoryElement("Compatibility", "dsurround.cfg.compatibility",
 				Collections.emptyList(), CompatibilityEntry.class));
 		addConfigCategory(ModOptions.CATEGORY_SOUND_SYSTEM);
+		addConfigCategory(ModOptions.CATEGORY_ENHANCED_SOUNDS);
 		addConfigCategory(ModOptions.CATEGORY_SOUND);
 		addConfigCategory(ModOptions.CATEGORY_SCARY_CONTENT);
 		addConfigCategory(ModOptions.CATEGORY_BLOCK_EFFECTS);
