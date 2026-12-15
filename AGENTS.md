@@ -50,6 +50,12 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   version under `1.12.2` and moves the promos; `VersionJsonTests` fails a build whose version isn't listed, and any
   file Forge's Gson can't read (master's had a trailing comma after `3.6.3` from 2021 to 4.0.0: every check failed).
   It was only ever edited on `master`, which took the 1.12.2 work as a squash (#599), so the branches don't share it.
+- Dynamic Surroundings: HUDs (its own mod, kept apart on this line; https://github.com/OreCruncher/DynamicSurroundingsHuds,
+  clone in `C:\repos\DynamicSurroundingsHuds`) loads in the dev runs (`runClient`, `runObfClient`'s mods folder), as
+  players have the two together: it asks `api/ClientSeasons` for the season, and its credits show in the Attributions
+  screen. Never compiled against, not in the jar, the bench, the tests or CI; `-PwithHuds=false` leaves it out.
+  `huds_file` (CurseForge, project 309318) once released, else `../DynamicSurroundingsHuds/build/libs`'s jar of
+  `huds_version` if built (without one the runs go on without HUDs), or `-Phuds_jar=<release jar>`.
 - Optional mods are `compileOnly` (deobfuscated with `rfg.deobf`); OreLib, required, is on the runtime class path.
   CurseMaven ids are in `gradle.properties`.
 - OreLib (https://github.com/OreCruncher/OreLib, the author's own library; clone in `C:\repos\OreLib`, its own

@@ -138,6 +138,43 @@ File localOrelibJar() {
     return sibling
 }
 
+// Dynamic Surroundings: HUDs (a mod of its own, https://github.com/OreCruncher/DynamicSurroundingsHuds) in the dev
+// runs, as players have the two together: it asks this mod for the season (api/ClientSeasons) and this mod's
+// Attributions screen lists its credits. Never compiled against, never in the jar, not in the bench (it measures this
+// mod alone) and not in the tests or CI: only when a run task other than the bench's is asked for, and -PwithHuds=false
+// leaves it out. From CurseForge once huds_file names a file; until then the jar built in a HUDs checkout beside this
+// one, if there is one (it is optional: without it the runs go on without HUDs). -Phuds_jar=<release jar> picks another.
+def hudsInRuns = project.findProperty('withHuds') != 'false' &&
+        !gradle.startParameter.taskNames.any { it.contains('runClientBench') } &&
+        gradle.startParameter.taskNames.any { it.tokenize(':').last().startsWith('run') }
+def hudsCoordinate = "curse.maven:dynamic-surroundings-huds-309318:${propertyString('huds_file')}"
+def hudsJar = {
+    if (!hudsInRuns)
+        return null
+    def given = project.findProperty('huds_jar')
+    if (given) {
+        def jar = file(given)
+        if (!jar.isFile())
+            throw new GradleException("-Phuds_jar=${given}: no such file")
+        return jar
+    }
+    if (propertyString('huds_file'))
+        return null
+    def sibling = file("../DynamicSurroundingsHuds/build/libs/dynamicsurroundingshuds-forge-${propertyString('minecraft_version')}-${propertyString('huds_version')}.jar")
+    if (!sibling.isFile()) {
+        logger.lifecycle("Dynamic Surroundings: HUDs ${propertyString('huds_version')} not built in ../DynamicSurroundingsHuds: running without it")
+        return null
+    }
+    return sibling
+}.call()
+def hudsFromCurseForge = hudsInRuns && hudsJar == null && !project.findProperty('huds_jar') && propertyString('huds_file')
+// runObfClient's mods folder takes the release jar as a player has it, not the deobfuscated one
+configurations { hudsRelease }
+dependencies {
+    if (hudsFromCurseForge)
+        hudsRelease(hudsCoordinate) { transitive = false }
+}
+
 // runClient puts the OreLib jar on the class path, but runObfClient only loads its mods folder, which
 // prepareObfModsFolder syncs before each run (taking out anything else). -PobfMods=<folder> adds that folder's jars
 // after it, for trying other mods' release jars beside ours as a player has them (coremods and bundled Mixins sort
@@ -145,9 +182,13 @@ File localOrelibJar() {
 def copyOrelibToObfMods = tasks.register('copyOrelibToObfMods', Copy) {
     mustRunAfter 'prepareObfModsFolder'
     def obfMods = project.findProperty('obfMods')
-    onlyIf { localOrelibJar() != null || obfMods }
+    onlyIf { localOrelibJar() != null || obfMods || hudsJar != null || hudsFromCurseForge }
     if (localOrelibJar() != null)
         from { localOrelibJar() }
+    if (hudsJar != null)
+        from(hudsJar)
+    if (hudsFromCurseForge)
+        from(configurations.hudsRelease)
     if (obfMods) {
         def dir = file(obfMods)
         if (!dir.isDirectory())
@@ -203,6 +244,12 @@ dependencies {
     } else {
         implementation rfg.deobf("curse.maven:orelib-307806:${propertyString('orelib_file')}")
     }
+
+    // Dynamic Surroundings: HUDs in runClient (above)
+    if (hudsJar != null)
+        runtimeOnly rfg.deobf(files(hudsJar))
+    else if (hudsFromCurseForge)
+        runtimeOnly rfg.deobf(hudsCoordinate)
 
     // Optional integrations, compiled against only
     compileOnly rfg.deobf("mezz.jei:jei_1.12.2:${propertyString('jei_version')}")
