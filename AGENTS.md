@@ -94,6 +94,9 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   options wheat, and its tooltips (`ConfigTooltip`: the description in seashell, the default in tan, the range in
   cornflower blue, a restart in red), drawn by the list, as Forge colors a line only with the chat colors; Forge's
   own label and tooltip are turned off on each row by reflection (`ListEntryBase`'s `drawLabel`, `toolTip`).
+- A ranged number option marked `@Slider` (`config/Slider`, with `decimals` for a fraction) is a slider row
+  (`client/gui/ConfigSliderEntry`, found by its language key), as 26.x's `@Slider` options are; the rest stay text
+  fields. `ModOptionsSliderTests` checks each has both ends of its range, a span a slider can pick from, and its own key.
 
 ## Mixin
 - Mixin is neither bundled nor tied to one mod: the player brings it with any mod that provides it (FermiumBooter,

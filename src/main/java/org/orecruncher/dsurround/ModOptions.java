@@ -34,6 +34,7 @@ import org.orecruncher.dsurround.config.AuroraQuality;
 import org.orecruncher.dsurround.config.AuroraStyle;
 import org.orecruncher.dsurround.config.GroundFogQuality;
 import org.orecruncher.dsurround.config.SkyStyle;
+import org.orecruncher.dsurround.config.Slider;
 import org.orecruncher.dsurround.registry.config.Profiles;
 import org.orecruncher.dsurround.registry.footstep.FootprintStyle;
 import org.orecruncher.lib.ConfigProcessor;
@@ -231,9 +232,10 @@ public final class ModOptions {
 		@Option("Sound Culling Threshold")
 		@DefaultValue("20")
 		@LangKey(LANG_SOUND + ".CullInterval")
-		@RangeInt(min = 0)
+		@RangeInt(min = 0, max = 200)
 		@Comment("Ticks between culled sound events (0 to disable culling)")
 		@MovedFrom(category = "sound")
+		@Slider
 		public static int cullInterval = 20;
 
 		@Option("Enable Sound Pruning")
@@ -275,6 +277,7 @@ public final class ModOptions {
 		@RangeInt(min = 0, max = 8)
 		@Comment("Number of background threads to use for enhanced sound processing (0 means use internal default)")
 		@RestartRequired(server = true)
+		@Slider
 		public static int backgroundThreadWorkers = 0;
 
 		@Option("Enable Occlusion Processing")
@@ -296,6 +299,7 @@ public final class ModOptions {
 		@LangKey(LANG_ENHANCED_SOUNDS + ".ReverbTail")
 		@RangeInt(min = 50, max = 400)
 		@Comment("How long reverb rings on after a sound, in percent: 100 is the mod's own, higher gives longer echoes in caves and large rooms (about 115 matches Sound Physics, about 200 Sound Filters)")
+		@Slider
 		public static int reverbTailLength = 100;
 
 		@Option("Reverb Level")
@@ -303,6 +307,7 @@ public final class ModOptions {
 		@LangKey(LANG_ENHANCED_SOUNDS + ".ReverbLevel")
 		@RangeInt(min = 50, max = 400)
 		@Comment("How loud reverb is against the sound itself, in percent: 100 is the mod's own")
+		@Slider
 		public static int reverbLevel = 100;
 
 		@Option("Reverb Rays")
@@ -417,6 +422,7 @@ public final class ModOptions {
 		@Comment("Percentage of player health bar remaining to trigger player hurt sound (0 disable)")
 		@RangeFloat(min = 0, max = 0.5F)
 		@MovedFrom(category = "player")
+		@Slider(decimals = 2)
 		public static float playerHurtThreshold = 0.25F;
 
 		@Option("Hunger Threshold")
@@ -425,6 +431,7 @@ public final class ModOptions {
 		@Comment("Amount of food bar remaining to trigger player hunger sound (0 disable)")
 		@RangeInt(min = 0, max = 10)
 		@MovedFrom(category = "player")
+		@Slider
 		public static int playerHungerThreshold = 8;
 
 		@Option(CONFIG_SOUND_SETTINGS)
@@ -454,6 +461,7 @@ public final class ModOptions {
 		@LangKey(LANG_SOUND + ".RecordDucking")
 		@RangeInt(min = 0, max = 100)
 		@Comment("While a jukebox plays a record nearby, the mod's biome ambience, animal calls and weather sounds play at this volume, in percent, and music lower still (its square: 30 leaves music at 9). Whole within 8 blocks of the record, easing to none at 64, and less as the game's Jukebox/Note Blocks slider turns records down. 100 turns it off. Also on the game's Music & Sounds screen")
+		@Slider
 		public static int recordDucking = 30;
 
 		// As the 26.x line's Configuration.CategoryVolumes: groups of sounds the game's own sliders don't set apart
@@ -467,6 +475,7 @@ public final class ModOptions {
 			@LangKey(LANG_SOUND + ".VolumeFootsteps")
 			@RangeInt(min = 0, max = 400)
 			@Comment("Volume of footsteps, in percent: every step sound, the game's, the mod's and other mods', and the mod's footstep accents. 100 plays them as they are; it multiplies the Players, Hostile and Friendly Creatures sliders. At 0 they're silent, and the mod's own footsteps aren't worked out at all")
+			@Slider
 			public static int footsteps = 100;
 
 			@Option("Biomes")
@@ -474,6 +483,7 @@ public final class ModOptions {
 			@LangKey(LANG_SOUND + ".VolumeBiomes")
 			@RangeInt(min = 0, max = 400)
 			@Comment("Volume of the mod's biome ambience, in percent: forests, oceans, rivers, wind, caves, crickets, villages. 100 plays it as it is; it multiplies the Ambient slider. At 0 it isn't played at all")
+			@Slider
 			public static int biomes = 100;
 
 			@Option("Animals")
@@ -481,6 +491,7 @@ public final class ModOptions {
 			@LangKey(LANG_SOUND + ".VolumeAnimals")
 			@RangeInt(min = 0, max = 400)
 			@Comment("Volume of the animal calls the mod plays: birds, owls, wolves, coyotes, jackals, seagulls, whales, frogs, insects. 100 plays them as they are; it multiplies the slider each plays under. At 0 they aren't played at all")
+			@Slider
 			public static int animals = 100;
 
 			@Option("Block Ambience")
@@ -488,6 +499,7 @@ public final class ModOptions {
 			@LangKey(LANG_SOUND + ".VolumeBlockAmbience")
 			@RangeInt(min = 0, max = 400)
 			@Comment("Volume of the sounds blocks around the player make: waterfalls, dripping water, ice, soul sand, nether brick, bookshelves. 100 plays them as they are; it multiplies the slider each plays under. At 0 they aren't played at all")
+			@Slider
 			public static int blockAmbience = 100;
 		}
 	}
@@ -557,6 +569,7 @@ public final class ModOptions {
 		@Comment("Radius around the player, in blocks, where always-on block effects (waterfalls, steam, fountains) are found and shown; past 32, at more cost")
 		@MovedFrom(category = "effects", value = "Block Effect Range")
 		@MovedFrom(category = "effects", value = "Special Effect Range")
+		@Slider
 		public static int blockEffectRange = 40;
 
 		@Option("Enable Steam")
@@ -632,6 +645,7 @@ public final class ModOptions {
 		@RangeInt(min = 0, max = 16)
 		@Comment("Waterfall strength below which sounds will not play (> 10 to turn off)")
 		@MovedFrom(category = "effects")
+		@Slider
 		public static int waterfallCutoff = 0;
 
 		@Option("Enable Waterfall Mist")
@@ -715,6 +729,7 @@ public final class ModOptions {
 		@Comment("Radius around the player, in blocks, within which entities have their effects (footsteps, breath, chat, badges)")
 		@MovedFrom(category = "effects", value = "Entity Effect Range")
 		@MovedFrom(category = "effects", value = "Special Effect Range")
+		@Slider
 		public static int entityEffectRange = 32;
 
 		@Option("Show Frost Breath")
@@ -879,6 +894,7 @@ public final class ModOptions {
 			@RangeFloat(min = 0.0F, max = 1.0F)
 			@Comment("Default minimum rain strength for a dimension")
 			@MovedFrom(category = "rain")
+			@Slider(decimals = 2)
 			public static float defaultMinRainStrength = 0.0F;
 
 			@Option("Default Maximum Rain Strength")
@@ -887,6 +903,7 @@ public final class ModOptions {
 			@RangeFloat(min = 0.0F, max = 1.0F)
 			@Comment("Default maximum rain strength for a dimension")
 			@MovedFrom(category = "rain")
+			@Slider(decimals = 2)
 			public static float defaultMaxRainStrength = 1.0F;
 
 			@Option("Use Vanilla Rain Sound")
@@ -951,6 +968,7 @@ public final class ModOptions {
 			@RangeInt(min = 25, max = 100)
 			@LangKey(LANG_RAIN + ".PrecipitationDensity")
 			@Comment("How many drops of particle rain and snow there are, as a percent of the most (the Particles video setting lowers it further)")
+			@Slider
 			public static int precipitationDensity = 100;
 
 			@Option("Precipitation Range")
@@ -958,6 +976,7 @@ public final class ModOptions {
 			@RangeInt(min = 8, max = 32)
 			@LangKey(LANG_RAIN + ".PrecipitationRange")
 			@Comment("How far from the player, in blocks, particle rain and snow are drawn")
+			@Slider
 			public static int precipitationRange = 14;
 
 			@Option("Rain Drop Size")
@@ -965,6 +984,7 @@ public final class ModOptions {
 			@RangeInt(min = 50, max = 250)
 			@LangKey(LANG_RAIN + ".RainDropScale")
 			@Comment("How big particle rain drops are drawn, as a percent of their usual size")
+			@Slider
 			public static int rainDropScale = 100;
 
 			@Option("Rain Tint")
@@ -972,6 +992,7 @@ public final class ModOptions {
 			@RangeInt(min = 0, max = 100)
 			@LangKey(LANG_RAIN + ".RainTint")
 			@Comment("How blue particle rain is, falling and running down windows: 0 is a nearly colorless pale gray, 100 a deep blue")
+			@Slider
 			public static int rainTint = 15;
 
 			@Option("Snowflake Size")
@@ -979,6 +1000,7 @@ public final class ModOptions {
 			@RangeInt(min = 50, max = 200)
 			@LangKey(LANG_RAIN + ".SnowflakeScale")
 			@Comment("How big particle snowflakes are drawn, as a percent of their usual size")
+			@Slider
 			public static int snowflakeScale = 100;
 
 			@Option("Snow on Sides")
@@ -1037,6 +1059,7 @@ public final class ModOptions {
 			@RangeInt(min = 0, max = 100)
 			@LangKey(LANG_RAIN + ".RainbowChance")
 			@Comment("How likely rain clearing with the sun low is to leave a rainbow, as a percent")
+			@Slider
 			public static int rainbowChance = 50;
 
 			@Option("Enable Halos")
@@ -1050,6 +1073,7 @@ public final class ModOptions {
 			@RangeInt(min = 0, max = 100)
 			@LangKey(LANG_RAIN + ".HaloChance")
 			@Comment("How likely a quarter of a day of cold fair weather is to have a halo, as a percent")
+			@Slider
 			public static int haloChance = 25;
 		}
 	}
@@ -1158,6 +1182,7 @@ public final class ModOptions {
 		@RangeInt(min = 1, max = 10)
 		@LangKey(LANG_FOG + ".MorningFogChance")
 		@Comment("Chance morning fog will occurs expressed as 1 in N (1 means always)")
+		@Slider
 		public static int morningFogChance = 1;
 
 		@Option("Biomes Fog")
@@ -1213,6 +1238,7 @@ public final class ModOptions {
 		@LangKey(LANG_FOG + ".HeatHazeStrength")
 		@RangeInt(min = 10, max = 200)
 		@Comment("How strongly the heat haze bends what is seen through it, in percent")
+		@Slider
 		public static int heatHazeStrength = 40;
 	}
 
@@ -1232,6 +1258,7 @@ public final class ModOptions {
 		@LangKey(LANG_AURORA + ".Chance")
 		@Comment("Percent of nights with an aurora")
 		@RangeInt(min = 0, max = 100)
+		@Slider
 		public static int chance = 33;
 
 		@Option("Style")
@@ -1251,6 +1278,7 @@ public final class ModOptions {
 			@Comment("Maximum number of bands to render")
 			@RangeInt(min = 1, max = 3)
 			@MovedFrom(category = "aurora")
+			@Slider
 			public static int maxBands = 3;
 		}
 
@@ -1333,6 +1361,7 @@ public final class ModOptions {
 		@LangKey(ModOptions.PREFIX + ".musicmanager.ReduceWaitTime")
 		@RangeInt(min = 0, max = 100)
 		@Comment("Reduce the wait time between songs by a percentage (with the mod's music manager)")
+		@Slider
 		public static int reduceWaitTime = 0;
 
 		@Option("Play Biome Music While Creative")
@@ -1376,6 +1405,7 @@ public final class ModOptions {
 		@LangKey(LANG_SPEECH + ".Duration")
 		@RangeFloat(min = 5.0F, max = 15.0F)
 		@Comment("Seconds a typical line of speech stays up; shorter lines stay for less, longer ones for more")
+		@Slider(decimals = 1)
 		public static float speechBubbleDuration = 7.0F;
 
 		@Option("Visibility Range")
@@ -1383,6 +1413,7 @@ public final class ModOptions {
 		@LangKey(LANG_SPEECH + ".Range")
 		@RangeFloat(min = 16.0F, max = 32.0F)
 		@Comment("Range at which a SpeechBubble is visible (filtering occurs server side)")
+		@Slider(decimals = 0)
 		public static float speechBubbleRange = 16;
 
 		@Option("Animania Badges")

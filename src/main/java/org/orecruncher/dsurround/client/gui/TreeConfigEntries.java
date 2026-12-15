@@ -181,6 +181,7 @@ public class TreeConfigEntries extends GuiConfigEntries {
 		final List<IConfigElement> section = new ArrayList<>();
 		for (final Property property : category.getOrderedValues())
 			if (property.showInGui()) {
+				ConfigSliderEntry.apply(property);
 				final IConfigElement element = new ConfigElement(property);
 				header.members.add(element);
 				section.add(element);
