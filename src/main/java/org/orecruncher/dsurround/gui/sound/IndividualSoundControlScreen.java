@@ -15,7 +15,7 @@ import org.lwjgl.input.Keyboard;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.gui.ConfigSaver;
-import org.orecruncher.dsurround.client.gui.ConfigTooltip;
+import org.orecruncher.lib.gui.config.ConfigTooltip;
 import org.orecruncher.dsurround.lib.gui.ColorPalette;
 import org.orecruncher.dsurround.lib.gui.TooltipDelay;
 import org.orecruncher.dsurround.lib.mc.Mth;

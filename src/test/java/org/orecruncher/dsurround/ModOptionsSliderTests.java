@@ -13,10 +13,10 @@ import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
-import org.orecruncher.dsurround.config.Slider;
 import org.orecruncher.lib.ConfigProcessor.LangKey;
 import org.orecruncher.lib.ConfigProcessor.RangeFloat;
 import org.orecruncher.lib.ConfigProcessor.RangeInt;
+import org.orecruncher.lib.ConfigProcessor.Slider;
 
 /**
  * Each option shown as a slider ({@link Slider}) can be one: a number with both ends of its range set and narrow enough

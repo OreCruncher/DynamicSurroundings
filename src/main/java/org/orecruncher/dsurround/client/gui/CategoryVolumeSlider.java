@@ -38,6 +38,7 @@ import org.orecruncher.dsurround.config.OptionPaths;
 import org.orecruncher.dsurround.lib.gui.ColorPalette;
 import org.orecruncher.dsurround.lib.gui.TooltipDelay;
 import org.orecruncher.dsurround.processing.RecordDuckingHandler;
+import org.orecruncher.lib.gui.config.ConfigTooltip;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
@@ -80,7 +81,7 @@ public class CategoryVolumeSlider extends GuiSlider {
 		this.packedFGColour = ColorPalette.GOLD;
 		final Property property = setting.property();
 		this.tooltip = property == null ? Collections.emptyList()
-				: ConfigTooltip.ofOption(new ConfigElement(property));
+				: ConfigTooltip.ofOption(new ConfigElement(property), ConflictDecorator.INSTANCE);
 		updateSlider();
 	}
 

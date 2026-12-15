@@ -17,6 +17,8 @@ import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
+import org.orecruncher.lib.gui.config.ConfigTooltip;
+import org.orecruncher.lib.gui.config.TreeConfigEntries;
 
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;

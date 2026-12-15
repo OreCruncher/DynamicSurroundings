@@ -20,6 +20,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.orecruncher.dsurround.config.ConfigPreset;
 import org.orecruncher.dsurround.lib.gui.ColorPalette;
 import org.orecruncher.dsurround.lib.gui.TooltipDelay;
+import org.orecruncher.lib.gui.config.ConfigTooltip;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;

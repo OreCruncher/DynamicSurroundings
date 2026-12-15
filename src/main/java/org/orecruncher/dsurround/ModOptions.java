@@ -34,7 +34,6 @@ import org.orecruncher.dsurround.config.AuroraQuality;
 import org.orecruncher.dsurround.config.AuroraStyle;
 import org.orecruncher.dsurround.config.GroundFogQuality;
 import org.orecruncher.dsurround.config.SkyStyle;
-import org.orecruncher.dsurround.config.Slider;
 import org.orecruncher.dsurround.registry.config.Profiles;
 import org.orecruncher.dsurround.registry.footstep.FootprintStyle;
 import org.orecruncher.lib.ConfigProcessor;
@@ -48,6 +47,7 @@ import org.orecruncher.lib.ConfigProcessor.Option;
 import org.orecruncher.lib.ConfigProcessor.RangeFloat;
 import org.orecruncher.lib.ConfigProcessor.RangeInt;
 import org.orecruncher.lib.ConfigProcessor.RestartRequired;
+import org.orecruncher.lib.ConfigProcessor.Slider;
 
 import net.minecraftforge.common.config.ConfigCategory;
 import net.minecraftforge.common.config.Configuration;

@@ -32,6 +32,7 @@ import javax.annotation.Nonnull;
 import org.orecruncher.dsurround.gui.sound.IndividualSoundControlScreen;
 import org.orecruncher.dsurround.lib.gui.ColorPalette;
 import org.orecruncher.dsurround.lib.gui.TooltipDelay;
+import org.orecruncher.lib.gui.config.ConfigTooltip;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;

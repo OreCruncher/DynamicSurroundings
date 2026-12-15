@@ -36,7 +36,8 @@ import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.config.ConfigPreset;
 import org.orecruncher.dsurround.config.PresetLoader;
 import org.orecruncher.dsurround.gui.sound.IndividualSoundControlScreen;
-import org.orecruncher.lib.gui.GuiConfigBase;
+import org.orecruncher.lib.gui.config.ConfigTooltip;
+import org.orecruncher.lib.gui.config.GuiTreeConfig;
 
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraftforge.common.config.Configuration;
@@ -48,7 +49,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 @SideOnly(Side.CLIENT)
-public class DynSurroundConfigGui extends GuiConfigBase {
+public class DynSurroundConfigGui extends GuiTreeConfig {
 
 	private final Configuration config = ModBase.config();
 	// The presets as the game has them now (dsconfigs/presets.json), read as the screen opens
@@ -67,7 +68,7 @@ public class DynSurroundConfigGui extends GuiConfigBase {
 		this.configElements.add(new DummyCategoryElement("Individual Sound Configuration", "dsurround.cfg.individual",
 				Collections.emptyList(), IndividualSoundsEntry.class));
 
-		// The categories as sections that fold open, as the 26.x line's screen has (TreeConfigEntries): its groups
+		// The categories as sections that fold open, as the 26.x line's screen has (OreLib's GuiTreeConfig): its groups
 		// in its order, this line's own (speech bubbles, profiles, commands) before diagnostics
 		addConfigCategory(ModOptions.CATEGORY_GENERAL);
 		// A page of Yes/No for the features turned off automatically for an installed mod, as the 26.x line's
@@ -98,7 +99,16 @@ public class DynSurroundConfigGui extends GuiConfigBase {
 	}
 
 	private void addConfigCategory(@Nonnull final String category) {
-		TreeConfigEntries.addCategory(this.configElements, this.config.getCategory(category));
+		addCategory(this.config.getCategory(category));
+	}
+
+	/**
+	 * A setting another mod turns off is marked so, and its tooltip says why
+	 */
+	@Override
+	@Nonnull
+	public ConfigTooltip.Decorator decorator() {
+		return ConflictDecorator.INSTANCE;
 	}
 
 	/**
@@ -107,16 +117,6 @@ public class DynSurroundConfigGui extends GuiConfigBase {
 	@Nonnull
 	public List<ConfigPreset> presets() {
 		return this.presets;
-	}
-
-	@Override
-	public void initGui() {
-		// The categories fold open in place (GuiConfig makes a plain list of its own until here)
-		if (!(this.entryList instanceof TreeConfigEntries) || this.needsRefresh) {
-			this.entryList = new TreeConfigEntries(this, this.mc);
-			this.needsRefresh = false;
-		}
-		super.initGui();
 	}
 
 	@Override

@@ -83,8 +83,9 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   The options kept their language keys (`LANG_RAIN + ".ParticleWeather"`), so the translations still find them; the
   new categories' names are in `en_us` only. Option paths written as text follow the classes: the bench scenarios'
   settings and `ShaderPackFeature`'s switches (`ShaderPackFeature.field`, nested groups as nested classes).
-- The config screen is one list whose categories fold open in place, as 26.x's (Cloth Config) does
-  (`client/gui/TreeConfigEntries`): `DynSurroundConfigGui` lays its elements out flat, a header then the options
+- The config screen is one list whose categories fold open in place, as 26.x's (Cloth Config) does (OreLib
+  3.7.0's `lib/gui/config`, moved there 2026-12-14 so Dynamic Surroundings: HUDs has the same screen; change it
+  there): `DynSurroundConfigGui` (a `GuiTreeConfig`) lays its elements out flat, a header then the options
   then the subcategories, so Forge makes each option's own row; the list shows the rows of open sections only,
   while saving, undo and defaults go through every row. A header's undo and reset act on its whole section. Option
   labels are indented by their section's depth (the list draws them); the controls stay in one column. Its
@@ -93,9 +94,11 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   The individual sound settings stay a screen of their own. 26.x's colors (its `ColorPalette`): groups goldenrod,
   options wheat, and its tooltips (`ConfigTooltip`: the description in seashell, the default in tan, the range in
   cornflower blue, a restart in red), drawn by the list, as Forge colors a line only with the chat colors; Forge's
-  own label and tooltip are turned off on each row by reflection (`ListEntryBase`'s `drawLabel`, `toolTip`).
-- A ranged number option marked `@Slider` (`config/Slider`, with `decimals` for a fraction) is a slider row
-  (`client/gui/ConfigSliderEntry`, found by its language key), as 26.x's `@Slider` options are; the rest stay text
+  own label and tooltip are turned off on each row by reflection (`ListEntryBase`'s `drawLabel`, `toolTip`). What
+  is DS's own reaches the screen through its `ConfigTooltip.Decorator`, `client/gui/ConflictDecorator` (below).
+- A ranged number option marked `@Slider` (OreLib's `ConfigProcessor.Slider`, with `decimals` for a fraction) is a
+  slider row (OreLib's `ConfigSliderEntry`, found by its language key, which `ConfigProcessor` notes), as 26.x's
+  `@Slider` options are; the rest stay text
   fields. `ModOptionsSliderTests` checks each has both ends of its range, a span a slider can pick from, and its own key.
 
 ## Mixin
@@ -259,8 +262,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   simulated seasons) ignores the list; the option's comment names them (a test checks). No RESTART here: every
   conflict is asked each time.
 - `FeatureConflict.settings()` lists the `ModOptions` paths a conflict turns off (26.x's 6fe0a435); a config row is
-  matched by its language key (`languageKeyOf`), and `ConfigTooltip` puts a red `[Off: <mod>]` after its label and a
-  line in its tooltip (a test checks each path is a boolean with a key).
+  matched by its language key (`languageKeyOf`), and `ConflictDecorator` puts a red `[Off: <mod>]` after its label
+  and a line in its tooltip (a test checks each path is a boolean with a key).
 
 ## Optional hooks
 - From the 26.x line's (`mixinutils/OptionalHook`, 2026-12-11; tested): the injections marked `require = 0` (seasonal

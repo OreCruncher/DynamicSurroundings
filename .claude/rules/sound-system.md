@@ -137,7 +137,7 @@ paths:
 - On 1.12.2's widgets, placed by hand: `initGui` runs again on a resize and on coming back from the mod picker, so
   the list and search text are kept across it. The list draws only the rows in view (vanilla's draws every row each
   frame). Typing always goes to the search box. Tooltips wait for the mouse to rest (`lib/gui/TooltipDelay`) and are
-  drawn by `ConfigTooltip`, for 26.x's colors.
+  drawn by OreLib's `ConfigTooltip`, for 26.x's colors.
 - Stored where it always was, a line per sound in `soundOptions.soundSettings` (`"id cull 80"`,
   `IndividualSoundConfigEntry`, tested; `SoundRegistry` reads it with the same parser). A sound set to both cull and
   block reads as blocked, as it played (26.x reads its old files' both as cull). Settings of sounds not registered

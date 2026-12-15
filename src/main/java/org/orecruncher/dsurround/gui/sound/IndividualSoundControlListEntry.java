@@ -17,7 +17,7 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.fml.client.config.GuiButtonExt;
 import org.apache.commons.lang3.StringUtils;
-import org.orecruncher.dsurround.client.gui.ConfigTooltip;
+import org.orecruncher.lib.gui.config.ConfigTooltip;
 import org.orecruncher.dsurround.client.sound.ConfigSoundInstance;
 import org.orecruncher.dsurround.client.sound.MusicFader;
 import org.orecruncher.dsurround.client.sound.SoundEngine;
