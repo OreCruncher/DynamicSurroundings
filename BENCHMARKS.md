@@ -31,6 +31,8 @@ way as the 26.x line's `BENCHMARKS.md`. Kept as a baseline: after a change to an
 - [Reverb on OpenAL Soft 1.15.1, 2026-12-13](#reverb-on-openal-soft-1151-2026-12-13)
   - [Reverb tail length, 2026-12-14](#reverb-tail-length-2026-12-14)
 - [Results, 2026-12-13: enhanced sounds (`sound.json`)](#results-2026-12-13-enhanced-sounds-soundjson)
+- [Results, 2026-12-15: chain at 35% GPU clock](#results-2026-12-15-chain-at-35-gpu-clock)
+  - [What a slower card pays for each effect](#what-a-slower-card-pays-for-each-effect)
 - [Rerunning](#rerunning)
 
 ## Method
@@ -780,6 +782,107 @@ air", reuse and updates from the `WorldChangeTracker` fix just before it. Both l
   collection (`ParallelScavenge`) landing inside a start: the JVM's, not the calculation's.
 - None of this is on the render thread: frames are as in the other scenes (0.23 ms GPU in the box; 0.43 in the open,
   with the savanna's heat haze at noon).
+
+## Results, 2026-12-15: chain at 35% GPU clock
+
+What the effects cost on a slower card, beside 26.3's own chain at 35% (its `BENCHMARKS.md`, 2026-12-14), for the
+settings advisor's low-end numbers. The RX 7600's maximum clock was set to 35% in Adrenalin's global tuning
+(Performance, Tuning: a game profile does nothing, as bench runs are the JDK's `java.exe`). At 35% the card is about a
+GTX 980 on paper; its memory clock and VRAM stay the RX 7600's, so it is an approximation, not that card. Compare these
+runs only with each other, or effect against off run with the full-clock runs.
+
+Commit `38b25582` on `OreCruncher/1.12.2-4.1.0`, OreLib `3983168`, a clean tree, the machine above, render distance 16,
+every scenario with a throwaway run first. `bench-chain.py`: 30 scenarios, 5.5 hours, every one finished;
+window-streaks's first try ended 8 seconds in with a JVM crash in `OpenAL64.dll` while the game opened its sound
+device (`alcCreateContext`, at 03:20, the headphones likely asleep by then: native, not ours to catch), and its
+second try finished. Every scenario played with sound. Results in `run-bench/bench-results/<scenario>-2026121[45]-<time>`,
+logs in `build/bench-chain/20261214-215712`.
+
+The full-clock runs to compare with are each scenario's newest finished one before this chain: from the 2026-12-06
+chain, and 2026-12-07 to 2026-12-13 for the scenarios added since. They are older commits, and the scenes have changed
+since (the waterfall scene's screenshots now have no clouds and a different water surface and mist), so absolute frame
+times differ for reasons besides the clock: compare an effect against its off run in the same chain, as below.
+`column-grids` is left out (its only earlier runs are from the morning of 2026-12-13, on another card).
+
+### What a slower card pays for each effect
+
+Frame GPU and CPU over the off run in the same chain, ms a frame, means of the two repeats; fps is the effect's run.
+Differences under about 0.05 ms are within the spread between runs.
+
+| Scenario | Run | Against | Full GPU ms | 35% GPU ms | Full CPU ms | 35% CPU ms | Full fps | 35% fps |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| `after-rain-drips` | drips-on | drips-off | -0.002 | +0.001 | +0.038 | +0.028 | 641 | 760 |
+| `apparitions` | apparitions-1 | apparitions-off | -0.017 | +0.008 | -0.186 | +0.040 | 452 | 444 |
+| `burning-lights` | burning-default | burning-noflames | +0.021 | +0.112 | +0.111 | +0.097 | 449 | 467 |
+| `burning-lights` | burning-default | burning-nolights | +0.025 | +0.024 | +0.038 | +0.000 | 449 | 467 |
+| `clouds` | overcast-dynamic | overcast-vanilla | -0.026 | +0.002 | +0.035 | +0.008 | 460 | 500 |
+| `clouds` | towers-dynamic | towers-vanilla | -0.076 | +0.002 | -0.229 | +0.033 | 470 | 503 |
+| `crowd` | crowd-default | crowd-noprints | -0.006 | -0.019 | +0.049 | -0.097 | 300 | 324 |
+| `death-puffs` | death-mist | death-vanilla | +0.024 | +0.050 | -0.008 | +0.001 | 480 | 472 |
+| `dust-devils` | devils-4 | devils-off | +0.190 | +0.246 | +0.396 | +0.380 | 436 | 536 |
+| `dust-devils` | devils-12 | devils-off | +0.204 | +0.425 | +0.690 | +0.877 | 376 | 406 |
+| `fireflies` | fireflies-default | fireflies-off | +0.234 | +0.277 | +0.361 | +0.271 | 372 | 398 |
+| `fireflies` | fireflies-noglow | fireflies-off | +0.213 | +0.273 | +0.117 | +0.227 | 374 | 403 |
+| `fireflies` | fireflies-nolights | fireflies-off | +0.003 | +0.004 | +0.069 | +0.125 | 375 | 408 |
+| `ground-fog` | fast | off | +0.294 | +0.340 | +0.020 | +0.027 | 340 | 415 |
+| `ground-fog` | fancy | off | +0.495 | +0.634 | -0.027 | +0.008 | 344 | 417 |
+| `ground-fog` | fabulous | off | +1.062 | +1.940 | +0.060 | +0.027 | 338 | 296 |
+| `heat-haze` | on | off | +0.224 | +0.264 | +0.027 | -0.004 | 482 | 474 |
+| `heat-haze` | lava-on | lava-off | +0.438 | +0.645 | +0.031 | +0.023 | 442 | 420 |
+| `heat-haze` | lavafall-on | lavafall-off | +0.467 | +0.509 | +0.035 | +0.101 | 412 | 364 |
+| `heat-haze` | ceiling-on | ceiling-off | +0.460 | +0.532 | +0.084 | +0.016 | 412 | 371 |
+| `lightning` | lightning-on | lightning-off | +0.001 | +0.000 | -0.016 | +0.024 | 658 | 609 |
+| `particle-weather` | plains-cpu | plains-sheets | -0.190 | -0.286 | +0.224 | +0.340 | 413 | 430 |
+| `particle-weather` | plains-gpu | plains-sheets | -0.184 | -0.262 | +0.027 | +0.102 | 412 | 422 |
+| `particle-weather` | tundra-cpu | tundra-sheets | -0.226 | -0.266 | +0.265 | +0.283 | 509 | 532 |
+| `particle-weather` | tundra-gpu | tundra-sheets | -0.226 | -0.252 | +0.041 | +0.074 | 512 | 527 |
+| `rainbow` | rainbow-both | rainbow-off | -0.008 | +0.058 | +0.093 | -0.004 | 383 | 412 |
+| `rainbow` | rainbow-blocky | rainbow-off | +0.046 | +0.082 | +0.104 | +0.071 | 371 | 406 |
+| `seasons` | winter-on | winter-off | -0.081 | -0.103 | +0.016 | +0.005 | 354 | 381 |
+| `seasons` | dark-winter-on | dark-winter-off | -0.049 | -0.109 | -0.001 | -0.024 | 314 | 322 |
+| `seasons-mesh` | turn-on | turn-off | -0.004 | -0.006 | +0.546 | +0.548 | 345 | 310 |
+| `shore` | calm-waves | calm-off | +0.033 | +0.006 | +0.210 | +0.051 | 326 | 373 |
+| `shore` | storm-waves | storm-off | +0.071 | +0.050 | +0.258 | +0.156 | 286 | 342 |
+| `snow-flecks` | sides | no-sides | -0.002 | +0.006 | +0.044 | +0.064 | 320 | 390 |
+| `waterfalls` | waterfall-default | waterfall-nofroth | +0.017 | -0.036 | +0.054 | +0.050 | 404 | 352 |
+| `window-frost` | full | off | +0.074 | +0.055 | -0.038 | +0.037 | 335 | 392 |
+| `window-streaks` | sheets | sheets-off | +0.023 | +0.020 | +0.113 | +0.005 | 393 | 460 |
+| `world-actors` | dust-devil | dust-devil-off | +0.079 | +0.198 | -0.103 | +0.083 | 416 | 564 |
+| `world-actors` | snowspout | snowspout-off | +0.112 | +0.035 | +0.172 | +0.094 | 337 | 410 |
+| `world-actors` | waterspout | waterspout-off | +0.391 | +0.391 | +0.115 | +0.183 | 340 | 520 |
+| `world-actors` | firespout | firespout-off | +0.142 | +0.070 | +0.212 | +0.142 | 276 | 326 |
+| `world-actors` | wisp | wisp-off | +0.042 | -0.023 | +0.134 | +0.033 | 379 | 401 |
+
+Whole scenes without an off run, frame GPU ms and fps:
+
+| Scenario | Run | Full GPU ms | 35% GPU ms | Full fps | 35% fps |
+|---|---|---:|---:|---:|---:|
+| `aurora-cinematic` | cinematic-fast | 2.317 | 5.758 | 372 | 163 |
+| `aurora-cinematic` | cinematic-fancy | 6.747 | 19.645 | 138 | 50 |
+| `aurora` | aurora | 0.418 | 0.313 | 692 | 880 |
+| `biome-queries` | swamp-fog | 1.609 | 1.726 | 339 | 374 |
+| `heat-haze` | savanna-sun | 3.845 | 5.260 | 198 | 170 |
+| `busy` | waterfalls | 1.240 | 1.762 | 344 | 368 |
+| `busy` | forest | 0.907 | 1.224 | 751 | 638 |
+| `seasons-far` | turn-on | 12.226 | 12.326 | 48 | 48 |
+| `weather` | thunderstorm | 1.121 | 1.168 | 356 | 435 |
+| `sound` | open | 0.427 | 0.499 | 1142 | 1173 |
+
+- **1.12.2's frame barely slows at 35%.** Across the 127 labels in both runs, the frame GPU went up by a median 1.02
+  times (26.3: 1.65), frame CPU not at all (0.93). The game draws far less on 1.12.2, and the card isn't what limits most
+  of these scenes.
+- **The cinematic aurora** is the one a slow card can't carry: 19.6 ms a frame at Fancy (50 fps), 5.8 at Fast
+  (163 fps), against 6.7 and 2.3 at full clock, 2.9 and 2.5 times. 26.3's at Fancy was 13.9 ms over its off run at 35%.
+- **Ground fog at Fabulous** costs 1.94 ms over off (1.06 at full clock); Fancy 0.63, Fast 0.34, both little changed.
+  **Heat haze** 0.26 ms in the open, 0.51-0.65 over lava, a little more than at full clock; the savanna at noon, with
+  every haze source in view, 5.3 ms against 3.8.
+- **Dust devils**: twelve cost 0.43 ms of GPU (0.20 at full clock), four 0.25; the dust devil world actor 0.20 (0.08).
+- **Burning mobs' flames** 0.11 ms (0.02), **rainbows** 0.06-0.08, **death mist** 0.05: small, but grown.
+- **Firefly lights** stay about 0.28 ms (0.23 at full clock), where 26.3's grew to 0.58 at 35%.
+- Rain and snow as particles still cost less GPU than the sheets (0.25-0.29 ms less), on the CPU or the GPU; weather,
+  seasons, lightning, beach waves, footprints, frost, window streaks, drips and the clouds stay within the spread.
+- **For the settings advisor**: on 1.12.2 a slow card needs advice for the cinematic aurora (Fast, or the classic one)
+  and Fabulous ground fog, and twelve dust devils; nothing else costs a slow card much more than a fast one.
 
 ## Rerunning
 
