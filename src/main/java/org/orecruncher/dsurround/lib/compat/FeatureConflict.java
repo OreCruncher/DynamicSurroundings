@@ -21,9 +21,10 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/platform/FeatureConflict.java @ 592a40e649
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/platform/FeatureConflict.java @ d0b5a2d9ba
 // 26.x not taken: ba1ae7c5e6 async particles, soft particles and Sound Physics Perfected are newer Minecraft's mods
 // 26.x not taken: 1ff1dc3929 Iris and Distant Horizons are newer Minecraft's
+// 26.x not taken: a969cee9 ImmersiveVFX is newer Minecraft's
 
 package org.orecruncher.dsurround.lib.compat;
 
@@ -80,9 +81,10 @@ public enum FeatureConflict {
 	 */
 	BEACH_WAVES("Beach waves", ModEnvironment.LivingHorizons),
 	/**
-	 * Living Horizons ripples the water where raindrops land itself, as the 26.x line stands aside for Particle Rain's
+	 * Living Horizons ripples the water where raindrops land itself, as the 26.x line stands aside for it and Particle
+	 * Rain's; only rain's ripples stand aside, not the rings from players, mobs and boats
 	 */
-	RAIN_RIPPLES("Rain ripples", ModEnvironment.LivingHorizons),
+	RAIN_RIPPLES("Rain ripples on water", ModEnvironment.LivingHorizons),
 	/**
 	 * Living Horizons reworks the fog itself (biome air, haze, storms)
 	 */

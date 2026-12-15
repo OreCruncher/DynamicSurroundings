@@ -53,7 +53,7 @@ public class FeatureConflictTests {
 		assertTrue(FeatureConflict.RAIN_RIPPLES.isBlocked());
 		assertEquals("Beach waves uses its own setting: LivingHorizons installed",
 				FeatureConflict.describe(FeatureConflict.BEACH_WAVES).orElse(null));
-		assertEquals("Rain ripples is off: LivingHorizons installed",
+		assertEquals("Rain ripples on water is off: LivingHorizons installed",
 				FeatureConflict.describe(FeatureConflict.RAIN_RIPPLES).orElse(null));
 		assertFalse(FeatureConflict.describe(FeatureConflict.WAKE_RINGS).isPresent());
 	}
