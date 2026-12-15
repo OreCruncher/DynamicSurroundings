@@ -15,16 +15,28 @@ class WindstormsTests {
 
     @Test
     void springComesInLikeALionAndGoesOutLikeALamb() {
-        assertTrue(Windstorms.chance(true, false, 0) > Windstorms.chance(true, false, 1));
-        assertTrue(Windstorms.chance(true, false, 1) > Windstorms.chance(true, false, 2));
-        assertEquals(Windstorms.AUTUMN_CHANCE, Windstorms.chance(false, true, 2));
-        assertEquals(0F, Windstorms.chance(false, false, 0));
+        assertTrue(Windstorms.chance(true, true, false, 0) > Windstorms.chance(true, true, false, 1));
+        assertTrue(Windstorms.chance(true, true, false, 1) > Windstorms.chance(true, true, false, 2));
+        assertEquals(Windstorms.AUTUMN_CHANCE, Windstorms.chance(true, false, true, 2));
+        assertEquals(0F, Windstorms.chance(true, false, false, 0));
+    }
+
+    @Test
+    void withNoSeasonsAFewDaysOfAnyTimeOfYearHaveOne() {
+        // The season's answers mean nothing without seasons: a provider without them reports spring
+        for (int part = 0; part < 3; part++) {
+            assertEquals(Windstorms.NO_SEASONS_CHANCE, Windstorms.chance(false, true, false, part));
+            assertEquals(Windstorms.NO_SEASONS_CHANCE, Windstorms.chance(false, false, false, part));
+        }
+        assertTrue(Windstorms.NO_SEASONS_CHANCE > 0F);
+        // Seasons keep their own, late spring's few included
+        assertEquals(Windstorms.SPRING_CHANCE[2], Windstorms.chance(true, true, false, 2));
     }
 
     @Test
     void noneInSummerOrWinter() {
         for (long t = 0; t < 400L * DAY; t += 500)
-            assertEquals(0F, Windstorms.strength(t, Windstorms.chance(false, false, 1)));
+            assertEquals(0F, Windstorms.strength(t, Windstorms.chance(true, false, false, 1)));
     }
 
     @Test

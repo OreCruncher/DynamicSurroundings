@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/WindService.java @ 0656894b4f
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/WindService.java @ 9c8a959433
 
 package org.orecruncher.dsurround.runtime.weather;
 
@@ -152,7 +152,7 @@ public final class WindService {
 
     /**
      * A dry windstorm's wind now, as a share of a full storm's (see {@link Windstorms}), from wherever the world's
-     * seasons come from; 0 without seasons or with windstorms off
+     * seasons come from (now and then on any day without seasons); 0 with windstorms off
      */
     private static float windstorm(@Nonnull final World world) {
         if (!ModOptions.seasonOptions.enableWindstorms)
@@ -160,9 +160,9 @@ public final class WindService {
         final ISeasonInfo season = CapabilitySeasonInfo.getCapability(world);
         final Optional<SeasonCalendar.Place> place = season.yearPlace();
         if (!place.isPresent())
-            return 0F;
+            return Windstorms.strength(world.getWorldTime(), Windstorms.chance(false, false, false, 0));
         final SubSeason sub = SubSeason.at(place.get().position());
-        return Windstorms.strength(world.getWorldTime(), Windstorms.chance(sub.season() == 0, sub.season() == 2, sub.part()));
+        return Windstorms.strength(world.getWorldTime(), Windstorms.chance(true, sub.season() == 0, sub.season() == 2, sub.part()));
     }
 
     /**

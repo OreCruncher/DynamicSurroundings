@@ -87,7 +87,7 @@ paths:
 - Falling leaves (`seasonOptions.seasonalFallingLeaves`, on): 1.12.2's leaves drop none, so a block effect does
   (`leaffall` on `minecraft:leaves`, `leaves2`, `ore:treeLeaves` in `blocks.json`; `client/fx/LeafFallEffect`): a
   sampled leaf block over something not solid on top drops one at newer Minecraft's chance (0.01) times 26.3's
-  `LeafFall` (up to about 4.6x while its patch thins, 0.2x bare, times 1 + 9 x the wind's strength squared with Wind
+  `LeafFall` (up to about 4.6x while its patch thins, 0.2x bare, times 1 + 3 x the wind's strength squared (26.3's 9c8a9594; was 9) with Wind
   Blows Particles, capped at 30%); without seasons the base rate all year. The leaf (`MoteFallingLeaf`, this line's own,
   `textures/particles/falling_leaf.png` ours, gray for the tint) takes its block's color through `colorMultiplier`
   (the seasonal tint included), sinks fluttering and turning, is carried by the wind out in the weather, lies on
@@ -95,7 +95,7 @@ paths:
   in a held wind (collection tick 0.003 ms in winter, 0.025 in late autumn, 0.098 in a 150% wind).
 - Windstorms (`seasonOptions.enableWindstorms`, on), 26.3's `runtime/weather/Windstorms` (tested): 30% of autumn
   days, 35/15/3% of early/mid/late spring's, 3 to 8 game hours, 0.6 to 1.2 of a full storm's wind with no rain, from
-  the world clock alone (the same for every player), from any seasons' `yearPlace()`. `Wind.tick` takes it (target at
+  the world clock alone (the same for every player), from any seasons' `yearPlace()`, and on 8% of any days with none (`NO_SEASONS_CHANCE`, 26.3's 5.4.0: players with no seasons had none). `Wind.tick` takes it (target at
   least a storm's, gusts closer together); the wind line says "windstorm"; `SceneWind.strength` is 26.x's.
 - `scripts/port-conform.py` keeps a file's `// 26.x not taken:` lines (it rebuilt the header from the marker alone
   and dropped them, found 2026-12-10).
