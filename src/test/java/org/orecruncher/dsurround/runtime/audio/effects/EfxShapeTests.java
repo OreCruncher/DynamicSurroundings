@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/runtime/audio/effects/EfxShapeTests.java @ 9c13f29c0b
+
 package org.orecruncher.dsurround.runtime.audio.effects;
 
 import org.junit.jupiter.api.Test;
@@ -8,8 +10,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Tests the player's Reverb Tail Length and Reverb Level as Efx works them into each reverb's decay time and gain
- * (this line's own). The effects themselves need an OpenAL device, so aren't tested here.
+ * Tests the player's Reverb Tail Length and Reverb Level as Efx works them into each reverb's decay time and gain,
+ * on both OpenAL Soft versions. The effects themselves need an OpenAL device, so aren't tested here.
  */
 public class EfxShapeTests {
 

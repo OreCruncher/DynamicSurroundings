@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/audio/effects/Efx.java @ 5dcd48874d
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/audio/effects/Efx.java @ 9c13f29c0b
 
 package org.orecruncher.dsurround.runtime.audio.effects;
 
@@ -31,10 +31,11 @@ import org.orecruncher.dsurround.runtime.audio.FixedFilter;
  * Every OpenAL call is checked; an error throws an IllegalStateException naming the step (see
  * {@link AudioUtilities#validate}).
  * <p>
- * This line's own, not in 26.x's: the player's Reverb Tail Length and Reverb Level (enhancedSounds options, percent)
- * scale every reverb's decay time and gain ({@link #setShape}), for players used to Sound Physics' longer tails on
- * 1.12.2 (it plays these decay times without {@link #LEGACY_DECAY_SCALE}) or Sound Filters' (up to 8 s, 16 at its
- * most). At 100 both leave the reverbs as 26.x's. Measurements in BENCHMARKS.md (Reverb tail length).
+ * The player's Reverb Tail Length and Reverb Level (enhancedSounds options, percent) scale every reverb's decay time
+ * and gain, as 26.x's: for players used to Sound Physics' longer tails on 1.12.2 (it plays these decay times without
+ * {@link #LEGACY_DECAY_SCALE}) or Sound Filters' (up to 8 s, 16 at its most). Unlike 26.x's, set on this one Efx by the
+ * processor's upload ({@link #setShape}): 26.x's contexts (voice chat's too) each follow a shared setting on their own
+ * thread, and here there is one context. Measurements in BENCHMARKS.md (Reverb tail length).
  */
 public final class Efx {
 

@@ -289,8 +289,8 @@ public final class ModOptions {
 		@Comment("Check whether reflections reach the player only from each reverb ray's last reflection, instead of from every reflection. Cheaper; may sound different")
 		public static boolean simplifiedSharedAirspace = false;
 
-		// This line's own (not in 26.x's): scale every reverb's decay time and gain, applied as they change
-		// (Efx.setShape). Sound Physics plays longer tails on 1.12.2, Sound Filters up to 8 s
+		// 26.x's (26.3): scale every reverb's decay time and gain, applied as they change (Efx.setShape). Sound Physics
+		// plays longer tails on 1.12.2, Sound Filters up to 8 s
 		@Option("Reverb Tail Length")
 		@DefaultValue("100")
 		@LangKey(LANG_ENHANCED_SOUNDS + ".ReverbTail")
