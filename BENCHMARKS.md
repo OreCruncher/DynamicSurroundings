@@ -884,6 +884,29 @@ Whole scenes without an off run, frame GPU ms and fps:
 - **For the settings advisor**: on 1.12.2 a slow card needs advice for the cinematic aurora (Fast, or the classic one)
   and Fabulous ground fog, and twelve dust devils; nothing else costs a slow card much more than a fast one.
 
+## Results, 2026-12-15: wind blown debris (`wind-debris.json`)
+The debris backported from the 26.x line (RX 7600, 1920x1080, 2 repeats a label; no sound device, which this
+scenario doesn't need). A full storm's wind held blowing east, the camera facing downwind; the cap (300 pieces) is
+reached in the warm-up. The debris' ticks are counted in the Wind Debris handler's row; their drawing is in the game's
+particle pass, with no timer of its own, so the frame shows it.
+
+| Label | fps | GPU ms | CPU ms | Wind Debris ms a tick |
+|---|---|---|---|---|
+| flowers-on (sunflower plains) | 323 | 1.508 | 2.719 | 0.318 |
+| flowers-half (density 50) | 324 | 1.502 | 2.746 | 0.176 |
+| flowers-off | 321 | 1.515 | 2.701 | 0.005 |
+| forest-on (late autumn, leaves settling) | 776 | 0.820 | 1.180 | 0.341 |
+| forest-off | 896 | 0.694 | 0.990 | 0.003 |
+| desert-on (tumbleweeds) | 402 | 0.944 | 2.103 | 0.045 |
+| desert-off | 406 | 0.940 | 2.013 | 0.003 |
+
+- At the cap the debris costs about 0.32 ms a tick on the client thread (about a microsecond a piece), half at Low's
+  density; the frame doesn't move in the plains, within the runs' spread.
+- The forest's camera stood against a tree trunk (screenshot), so its frame is short and the 0.19 ms of CPU it
+  shows is the larger share of little; the settled leaves were seen landing on the trunk and ground. Move the scene
+  (a forest clearing) before reading its frame.
+- The desert lifts little but tumbleweeds and twigs from its dead bushes, so its cost is small.
+
 ## Rerunning
 
 - Run the chain from a clean tree, the machine otherwise idle, and note the commit (it is printed). Summarizing one

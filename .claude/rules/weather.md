@@ -170,3 +170,28 @@ paths:
   precipitation height. Ticked by `processing/AfterRainDripHandler`, an `EffectManager` handler, with the sheets or
   particle weather (26.x ticks it from its `PrecipitationHandler`). Bench: `scripts/bench/after-rain-drips.json` (a
   forest, the rain stopped as recording starts: on, off).
+
+## Wind blown debris
+- From the 26.x line's 5.4.0 (through 9c8a9594; `weatherOptions.enableWindDebris`, on; `windDebrisDensity` 25-100;
+  `particleTweaks.leavesSettle`, on): `processing/WindDebrisHandler` (an `EffectManager` handler) samples 32 columns a
+  tick (16 at Decreased particles, none at Minimal) in a disc of 24 blocks centered 10 upwind of the player, a plant
+  on the column's top (the precipitation height, as 26.x's motion blocking heightmap; the block's actual state, so a
+  tall plant's upper half has its kind) in a `wind_debris_{petals,litter,blades,twigs}` tag lifting a piece as often
+  as the wind there lifts its kind (`effects/debris/DebrisKind`), less on wet ground and in shelter; dead bushes
+  (`tumbleweeds`) break off as tumbleweeds. The pure classes (`DebrisKind`, `DebrisMotion`, `DebrisTumble`,
+  `DebrisCap`, `TumbleweedMotion`, `lib/collections/BoundedQueue`) are 26.x's copied, tests and all (their quaternion
+  checks through a test helper, `Quaternions`, as there's no JOML).
+- The particles (`effects/particles/DebrisParticle`, `WindDebris`, `Tumbleweed`) are 1.12.2 `Particle`s in the block
+  atlas's layer (1), each quad turned by a rotation as 26.x's (`DebrisParticle.quad`, corners as its
+  `QuadParticleRenderState`), front to the camera. They collide through `DebrisCollisions` (the game's
+  `getCollisionBoxes`, skipped where the way is all air or liquid) and float on `WaterSurface` (split out of
+  `WaterFoam`, the drawn corners kept). Their ticks' time is added to the handler's timer (`EffectHandlerBase.otherNanos`).
+- `DebrisLook`: 1.12.2 lets go of a sprite's pixels after the models bake, so where a texture has something to show
+  is read from its PNG, once a sprite (a texture made in code shows its middle). The falling leaf sheet is stitched
+  into the block atlas (`TextureStitchEvent.Pre`) so a `MoteFallingLeaf` that lands (on top: lying; from the side:
+  sliding down; on water: floating, at `WindDebris.floatsAt`) hands over as a piece of litter. Vortex plant scraps
+  (`VortexDebris.drainThrown`) go on as debris while there is room.
+- 26.x not taken: its `FeatureConflict.TUMBLEWEEDS` and leaf settle conflicts (Wilder Wild, Particular, Subtle
+  Effects: none on 1.12.2), the `settles` particle tag and `MixinParticle` hook (1.12.2's leaves are our own motes),
+  thread safety (ticks are on the client thread; the queues are kept for the shape). Vanilla 1.12.2 has no leaf
+  litter; Biomes O' Plenty 1.12.2's plants and leaf piles are tagged. Bench: `scripts/bench/wind-debris.json` (BENCHMARKS.md 2026-12-15: 0.32 ms a tick at the cap, the frame unmoved).

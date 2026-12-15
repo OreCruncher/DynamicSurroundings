@@ -1,0 +1,64 @@
+// Wind blown debris (WindDebrisHandler, WindDebris, Tumbleweed) and settling leaves (MoteFallingLeaf handing over): a
+// full storm's wind held with /dsweather, blowing east, on a clear day, so the ground is dry and everything a gale lifts
+// is lifted. Facing east, downwind: what is lifted upwind blows past the camera and away. From the 26.x line's (26.3
+// 5.4.0), in 1.12.2's biomes: sunflower plains for petals and grass in the open (no meadow here); a forest in late
+// autumn under simulated seasons, whose falling leaves settle and are picked up again (no cherry grove here); and a
+// desert, for tumbleweeds from its dead bushes. The cap (300 pieces, fading ones counted) is reached in the warm-up, so
+// the recording is the cost at the most. Runs: the default (density 100), Low's half, and off. See README.md.
+{
+  "world": "bench",
+  "seed": 20261126,
+  "setup": [
+    "gamemode creative",
+    "gamerule doDaylightCycle false",
+    "gamerule doWeatherCycle false",
+    "gamerule doMobSpawning false",
+    "weather clear 999999"
+  ],
+  // What the GPU draws scales with the pixels: the same size for every run to compare
+  "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},
+  "warmup": 20,
+  "record": 30,
+  "repeats": 2,
+  "scenes": {
+    "flowers": {
+      "biome": "minecraft:mutated_plains",
+      "yaw": -90,
+      "pitch": 5,
+      "commands": ["time set 6000", "dsweather wind speed 100", "dsweather wind direction 90"],
+      "profile": "general"
+    },
+    "desert": {
+      "biome": "minecraft:desert",
+      "yaw": -90,
+      "pitch": 5,
+      "commands": ["time set 6000", "dsweather wind speed 100", "dsweather wind direction 90"],
+      "profile": "general"
+    },
+    "forest": {
+      "biome": "minecraft:forest",
+      "yaw": -90,
+      "pitch": 5,
+      "commands": ["time set 6000", "dsseason late_autumn", "dsweather wind speed 100", "dsweather wind direction 90"],
+      "profile": "general"
+    }
+  },
+  "runs": [
+    {"label": "flowers-on", "scene": "flowers",
+      "settings": {"weatherOptions.enableWindDebris": true, "weatherOptions.windDebrisDensity": 100}},
+    {"label": "flowers-half", "scene": "flowers",
+      "settings": {"weatherOptions.enableWindDebris": true, "weatherOptions.windDebrisDensity": 50}},
+    {"label": "flowers-off", "scene": "flowers",
+      "settings": {"weatherOptions.enableWindDebris": false}},
+    {"label": "forest-on", "scene": "forest",
+      "settings": {"seasonOptions.simulated.enableSimulatedSeasons": true, "weatherOptions.enableWindDebris": true,
+        "weatherOptions.windDebrisDensity": 100, "particleTweaks.leavesSettle": true}},
+    {"label": "desert-on", "scene": "desert",
+      "settings": {"weatherOptions.enableWindDebris": true, "weatherOptions.windDebrisDensity": 100}},
+    {"label": "desert-off", "scene": "desert",
+      "settings": {"weatherOptions.enableWindDebris": false}},
+    {"label": "forest-off", "scene": "forest",
+      "settings": {"seasonOptions.simulated.enableSimulatedSeasons": true, "weatherOptions.enableWindDebris": false,
+        "particleTweaks.leavesSettle": false}}
+  ]
+}
