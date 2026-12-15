@@ -3,46 +3,38 @@
 * Forge 2847+, OreLib-1.12.2-3.7.0+
 * Any one mod that provides Mixin, on the client: FermiumBooter, MixinBooter or MixinBootstrap. A dedicated server needs none.
 
-**Changes**
-* Faster loading in large packs: block footstep sounds are worked out when first stepped on, not for every block state at startup (thanks roidrole!)
-* Sound remapping, as in the 26.x line: the sounds played in place of Minecraft's (thunder, bow shots) are listed in the configs (`soundMappings`), so packs and mods can add their own
-  * New options: Replace Thunder and Remap Sounds (both on). Thunder still plays at the Thunder Volume option's volume
-  * Skeletons' bows have a sound of their own (`dsurround:bow.loose.skeleton`, the same recordings), to block or scale apart from the player's, as in the 26.x line
-  * Bow shots keep their subtitles ("Arrow fired", "Skeleton shoots")
-* Rings on the water from players and mobs, as in the 26.x line (new options: Splash Rings, Bobbing Rings, both on): where one falls in, as it bobs at the surface, and a wake as it swims or wades
-* Branched lightning, as in the 26.x line (new option: Branched Lightning, on; needs shaders): thunderstorms flash with bolts to the ground, spider lightning crawling under the clouds and flashes in the cloud, mostly from upwind, each with its thunder heard from its way and later the farther it is (in place of the background thunder); the game's own bolts are drawn branched too. `/dsweather lightning ground|spider|sheet` strikes ahead
-* Config files in the 26.x line's layout, for modpack makers and resource packs: `assets/<namespace>/dsconfigs/` holds `biomes.json`, `blocks.json`, `dimensions.json`, `sound_factories.json`, `sound_mappings.json`, `scripts.json` (constants and functions for scripts, used as `def.NAME`) and 1.12.2's own `footsteps.json`, `items.json`, `entities.json`, `biome_aliases.json` and `sound_metadata.json`; players can add theirs in `config/dsurround/configs/<namespace>/`. Biome rules take a `biomeSelector` and a `priority`, and their sounds name sound factories. Old-style files (`data/<modid>.json` in resource packs, external config files) still work unchanged; `scripts/convert-configs.py` in the repository converts them
-* Conditions run on OreLib 3.7.0's script engine, from the 26.x line, which reads the existing scripts as before and adds the 26.x line's: `condition ? a : b`, `-name`, double quotes, `lib.*` and `math.*` functions, names with or without `()`; biome rules can name biome types bare (`MOUNTAIN` as well as `biome.isMountain`); a misspelled name suggests the nearest known one
-* Ground fog, as in the 26.x line (new options: Ground Fog, on, and Ground Fog Quality: fast, fancy or fabulous; needs shaders): mist lying low over the ground in swamps (medium) and spooky biomes such as roofed forests (heavy), gathering at dusk, burning off in the morning, thinned by wind and rain, drifting with the wind, lit by torches and the moon. Biome configs take `groundFog` (none, light, normal, medium, heavy) and dimension configs `groundFog` (true or false). `/dsweather groundfog 0-100|clear` holds it for testing
-* Window frost answers a roof put up or taken down over a window at once, rather than within a few seconds
-* Beach waves, as in the 26.x line (new option: Beach Waves, on): foam lapping up the shores of oceans and large lakes, closer together, further up the beach and thicker as a storm builds
-* Boat wakes, as in the 26.x line (with the Bobbing Rings option): rings from boats, rocking or under way, and foam from the stern of a fast one. With Wakes Reforged installed, the wake rings and foam stand aside for its wakes
-* With Living Horizons installed, beach waves, rain's ripples on water, rings from players, mobs and boats, boats' wakes and foam, waterfall mist, ground fog, the fog effects (morning, biome and weather fog) and auroras stand aside for its own; `/dsconflicts` lists what stands aside for which mod
-* A feature turned off automatically for another mod can use its own setting instead, for when that mod's own is turned off: Compatibility in the config screen, or the [Use its own setting] button in `/dsconflicts`. Modpacks can set it in a preset
-* The config screen marks a setting another mod has turned off, [Off: <mod>] after its name, and its tooltip says why; tooltips start with the setting's name
-* Waterfall rings, as in the 26.x line (new option: Waterfall Rings, on): rings spreading on still water where waterfalls land
-* Waterfall mist, as in the 26.x line (new option: Waterfall Mist, on): puffs that churn in the air where waterfalls land, fading softly into the rock
-* Water froth, as in the 26.x line (new option: Water Froth, on): foam on the water, carried along by the current, where waterfalls land and on every step where flowing water drops a block, the nearest steps with a gentle burble
-* The options are grouped as in the 26.x line: General, Sound System, Sound, Block Effects, Waterfalls, Fireflies, Entity Effects, Footstep Accents, Particle Tweaks, Weather (with Storms and Precipitation), Fog, Aurora (with Classic and Cinematic), Speech Bubbles, Profiles, Commands and Diagnostics. Existing settings carry over to their new places
-* The config screen is one list, as in the 26.x line: each group folds open in place instead of opening a screen of its own, and the options are in their order rather than alphabetical
-* Volume sliders as in the 26.x line, on the game's Music & Sounds screen and in the config: Footsteps, Biomes, Animals and Block Ambience (0 to 400%), each multiplying the game's slider a sound plays under. Footsteps covers every step, the game's and other mods' too, and the mod's footsteps now follow the Players, Hostile and Friendly Creatures sliders. The Footsteps and Biomes volumes carry over; they no longer add sound categories to the game, which other mods could trip over
-* New option Footstep Sounds (on): off, the game's own footsteps play instead of the mod's (Footsteps at 0 used to do that; it now silences every step)
-* World actors, as in the 26.x line (new options: World Actors, with one for each kind, all on): dust devils crossing deserts, mesas and savannas on clear days, snowspouts over snowy plains, waterspouts over the open sea (more in storms), firespouts over the Nether's lava lakes, and wisps over swamps on still nights and over the Nether's soul sand. Every player in a world sees the same ones in the same places. Biome configs give them with `actors`, dimension configs switch them with `worldActors`; `/dsactor <kind>` summons one ahead
-* New option Scary Content (on): off, branched lightning is off too, and the scary sounds are quiet (wolves howling at night, the growl underground, the heartbeat when hurt), as in the 26.x line
-* The individual sound settings are the 26.x line's screen: search by words (the sound's ID, mod, title or subtitle) or a regular expression, show one mod's sounds, only those changed, blocked, culled or with a volume set, or one sound category's; each sound's Default, Cull or Block in one button, a Reset button (Ctrl+Reset for the mod's defaults), and a tooltip with its mod, categories and their volumes, subtitle and credits (now with each recording's website). Also opened by "Configure Sounds" on the Music & Sounds screen and by a key binding (unbound at first). A playing sound follows its volume slider. Settings carry over; settings for sounds of mods no longer installed are kept
-* Day and night ambience cross through sunset and sunrise, where there was silence, as in the 26.x line: the day's birds fade as the crickets come in (#174). Biome sounds take a `volume` (a number or a script)
-* Savannas have calls of their own, as in the 26.x line: black-backed jackals at night and African fish eagles by day, in place of North America's coyotes, bison, hawks and eagles
-* Biome sound fixes, as in the 26.x line: the mutated savannas and mountainous jungles have their wind; no woodpeckers in jungles, wolves in dense ones, crows or owls on mushroom islands, or cold woods' loop over a bog's own, or hill wind over a sandy wasteland's desert wind; calls over rivers follow the time of day; a mod's frozen deep ocean has the arctic wind, without waves
-* Animal calls follow the time of day, as in the 26.x line: most in the dawn chorus, fewer at midday and at night. Songbirds and crows sing into dusk, owls call through it, and plains have songbirds. Hawks, eagles and coyotes are heard less often. Biome rules take the 26.x line's `moodSoundChance` (the chance a try plays a call, a number or a script) beside `spotSoundChance`
-* Fireflies are drawn as a small bright dot, as in the 26.x line, in place of the end rod's sparkle, and stay faintly seen between flashes; a resource pack can replace `dsurround:textures/particles/firefly.png`
-* The ripple and footprint style options are chosen by name (pixelated, lowres_square...) rather than a number, in the config screen and file; an existing config keeps its choice
-* Simulated seasons, as in the 26.x line (new options under Season Options, off; the World preset turns them on): without Serene Seasons, a year of four seasons, each early, mid and late, from the world's days, so every player in a world has the same one. Each season's parts last 8 days (Days per Part of Spring, Summer, Autumn and Winter, 0 to 30; 0 skips a season), and the days turn at midnight. Purely visual: the season cools and warms the world (Seasonal Temperature), so plains snow in mid winter, forests through most of it, with frost on windows and breath in the cold, while warm and snowy biomes keep their own temperature. The season scripts (`season.isWinter`...) and the seasonal morning fog follow it. Leaves turn yellow, orange and red in autumn, tree by tree, brown in winter and fresh green in spring (Seasonal Leaf Colors; birch turns yellow, conifers and jungle and acacia trees stay green; resource packs and modpacks set the colors in `dsconfigs/seasonal_leaves.json`), and grass yellows through autumn to straw in winter (Seasonal Grass Colors). Trees thin out as their leaves fall in late autumn, stand bare through winter and leaf out again by spring (Seasonal Leaf Thinning: with simulated seasons or Serene Seasons, Fancy graphics; conifers keep their leaves). Leaves drift down from the trees now and then, as in newer Minecraft, many more as the trees thin and in a strong wind (Seasonal Falling Leaves), and on some autumn days, and often in early spring, a dry windstorm blows for a few hours (Windstorms). Once a day the chunks in view whose look changes (about a tenth of them in a forest) are built again, a ring at a time outward from the player, so the change doesn't stall the game. `/dsseason [early_spring...late_winter | clear]` holds a part of the year to see it
-* Sound follows the system's audio device (new option: Follow Audio Device, on): headphones turned on after the game started are used within a few seconds, and turning them off goes back to the speakers, where the game used to stay on the device it started with (or go silent). Off with Sound Device Options, which picks the device itself
-* What mobs say is in `dsconfigs/entity_chat.json`: resource packs and modpacks can add lines, give a mod's mobs their own and set how often each speaks, and the lines are in the language files for translation. Mobs are named by their whole id, so a mod's zombie no longer takes the vanilla zombie's lines
-* Speech bubbles and mob chat stay up as long as a line takes to read: a short one about 4 seconds, a long one up to 15. Display Duration now sets how long a typical line stays (7 seconds, as before), and the rest scale with it
-* Enhanced sounds, as in the 26.x line (new options under Enhanced Sounds: Enable Enhanced Sounds, on, and Enable Occlusion Processing, off): sounds echo with the space around them, a cave or a hall ringing where open fields stay dry, are dulled by distance and under water, and with occlusion on are muffled by the blocks between them and you. The work is done on background threads. It stands aside for Sound Physics and Sound Filters if either is installed
-  * With it on, rain sounds like what it lands on through filters, as in the 26.x line: duller on grass, sand and water. With a newer OpenAL than the game's own (one the launcher can use), also boxy on wood and thin and bright on metal and glass; with the game's, those keep their pitch and volume changes
-* Wooden floors squeak half as often, as in the 26.x line: one step in 20, from one in 10
+Most of what is new comes from the 26.x line and behaves as it does there; its [documentation](https://dynamic-surroundings.readthedocs.io/en/latest/) describes each feature and option.
+
+**New from the 26.x line**
+* Weather and sky: branched lightning, dynamic clouds, rainbows and halos, ground fog, heat haze, Aurora Chance (not every night has one)
+* Water: rings from players, mobs and boats, boat wakes, beach waves, waterfall rings, mist and froth
+* Effects: flame jets, cauldron steam, burning mob flames, death mist, drips after rain, damp spots and splashes where rain lands
+* World actors: dust devils, snowspouts, waterspouts, firespouts, wisps and apparitions
+* Simulated seasons (off; the World preset turns them on): seasonal temperature, leaf and grass colors, bare trees, falling leaves and windstorms
+* Sound: enhanced sounds (reverb, occlusion, rain filtered by what it lands on), with Reverb Tail Length and Reverb Level; the music manager and its resource packs; toolbar and item sounds; sound remapping; record ducking; sound pruning; Footsteps, Biomes, Animals and Block Ambience volume sliders; the individual sound settings screen; Attributions on the Music & Sounds screen
+* Biome sounds: day and night ambience cross at dusk and dawn (#174), animal calls follow the time of day, savannas have jackals and fish eagles, and the 26.x line's biome fixes
+* Config: options grouped as in the 26.x line (settings carried over), one folding list with sliders, presets, and options another mod turns off marked; config files in the 26.x line's `dsconfigs` layout (old-style files still work) and its script engine
+* Commands and tools: `/dsperf` performance advice, `/dsconflicts`, the diagnostics overlay (in place of the F3 lines), `/dsseason`, `/dsactor`
+* Compatibility: features stand aside for Living Horizons and Wakes Reforged, and can be set to use their own setting anyway; other mods' sounds played off the client thread are discarded
+* Scary Content also quiets the scary sounds and turns off branched lightning and apparitions
+
+**This line's own**
+* Faster loading in large packs: footstep sounds are worked out when a block is first stepped on (thanks roidrole!)
+* Sound follows the system's audio device (Follow Audio Device), so headphones turned on later are used
+* Mob chat lines are in `dsconfigs/entity_chat.json` and the language files; speech bubbles stay up as long as a line takes to read
+* Glass overhead keeps the biome heard (#547)
+* New option Footstep Sounds: off, the game's own footsteps play
+* Wooden floors squeak half as often; arrows keep their particle trail; style options are chosen by name
+* Sound Culling Interval now goes up to 200 ticks
+
+**Fixes**
+* An effect or config rule that fails is logged and turned off, rather than ending the game or emptying the configs
+* A water drip's splash crashing with OptiFine (#710); rain splashes snapped to a grid far from spawn (#618)
+* The first person hand turning see-through near flames; music toasts for songs muted at volume 0
+* `/ds` from the server console; `/ds settime` in minutes and in dimensions sharing the overworld's weather
+* Servers older than 3.5 treated as without the mod, rather than their messages misread
+* Client chunk caching and dimension settings apply without a restart; snow and window streaks at Decreased particles
+* Speech bubbles cost much less to draw
 
 > ### DynamicSurroundings-1.12.2-4.0.1
 **Requirements**
@@ -74,11 +66,6 @@
     * Block tags for effects, which mods and resource packs can extend
     * `/dsprofile` records the game for performance reports (needs Java 8u262 or newer)
 * `/dsdump biomes` writes a survey of how every biome is classified and which sounds it gets
-* Not every night has an aurora, as in the 26.x line (new option: Aurora Chance, 33% of nights): every player in a world sees one on the same nights. Set it to 100 for one every night, as before
-* New options, as in the 26.x line: Waterfall Sounds and Waterfall Particles (both on), to keep a waterfall's sound without its splashes, mist, foam and rings, or the other way round; Footstep Accents (on), turning armor, wet step and floor squeak sounds off together
-* Sounds another mod plays from a thread other than the game's are discarded, as in the 26.x line, so they can't break the game's sound handling (new options: Discard Off-Thread Sounds, on, and Log Discarded Sounds' Stack Trace, to find the mod); each is logged once
-* Arrows leave their particle trail again as the game has them (Disable Arrow Critical Particle Trail is off for new configs, as in the 26.x line); an existing config keeps its setting
-* Performance advice, as in the 26.x line: `/dsperf` says how the game has run over the last minute, which of the mod's effects cost the most of each frame, and offers to turn each down (listing the changes first); `/dsperf overlay on` shows the frame, the GPU and CPU drawing it, and each effect's cost live at the side of the screen; `/dsperf help` links to the documentation's page on tuning. When the game runs slowly for a minute with one effect taking a large share of each frame, a chat hint says so, once for each effect each time the game starts (new option: Performance Hints, on). Nothing it measures leaves the machine
 
 **Fixes**
 * Sound: looping biome sounds loop without a gap; sounds no longer pile up, restart endlessly or keep playing after being stopped; other mods' sounds (IC2 Classic, Immersive Vehicles) are no longer cut off
