@@ -14,7 +14,7 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import org.orecruncher.dsurround.client.fx.WaterfallColumn;
 import org.orecruncher.dsurround.client.fx.particle.mote.RippleStyle;
-import org.orecruncher.dsurround.effects.particles.WaterFoam;
+import org.orecruncher.dsurround.effects.particles.WaterSurface;
 import org.orecruncher.dsurround.effects.particles.WaterRippleParticle;
 import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 
@@ -82,14 +82,14 @@ public class WaterRippleHandler {
         for (int i = 0; i < search && isWater(world, pos.up()); i++)
             pos.move(EnumFacing.UP);
         IBlockState state = world.getBlockState(pos);
-        double height = WaterFoam.fluidHeight(world, pos, state);
+        double height = WaterSurface.fluidHeight(world, pos, state);
         if (Double.isNaN(height) || !WaterfallColumn.isSource(state) || isWater(world, pos.up()))
             return OptionalDouble.empty();
         return OptionalDouble.of(pos.getY() + height);
     }
 
     private static boolean isWater(IBlockAccess world, BlockPos pos) {
-        return !Double.isNaN(WaterFoam.fluidHeight(world, pos, world.getBlockState(pos)));
+        return !Double.isNaN(WaterSurface.fluidHeight(world, pos, world.getBlockState(pos)));
     }
 
     /**

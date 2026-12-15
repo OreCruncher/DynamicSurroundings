@@ -13,6 +13,7 @@ import net.minecraft.world.World;
 import org.orecruncher.dsurround.client.fx.WaterfallColumn;
 import org.orecruncher.dsurround.effects.WaterRippleHandler;
 import org.orecruncher.dsurround.effects.particles.WaterFoam;
+import org.orecruncher.dsurround.effects.particles.WaterSurface;
 import org.orecruncher.dsurround.effects.particles.WaterRippleParticle;
 import org.orecruncher.dsurround.effects.particles.WaterfallMist;
 import org.orecruncher.dsurround.lib.mc.Mth;
@@ -92,18 +93,18 @@ public final class WaterfallSpray {
 
             at.setPos(x, position.getY(), z);
             IBlockState state = level.getBlockState(at);
-            double height = WaterFoam.fluidHeight(level, at, state);
+            double height = WaterSurface.fluidHeight(level, at, state);
             if (Double.isNaN(height)) {
                 at.move(EnumFacing.DOWN);
                 state = level.getBlockState(at);
-                height = WaterFoam.fluidHeight(level, at, state);
+                height = WaterSurface.fluidHeight(level, at, state);
                 if (Double.isNaN(height))
                     continue;
             }
             // Still water only, as rain's ripples are: not the flowing steps down a cascade, each a landing of its own,
             // nor under the falling water, where the height is the block's, above the surface that is drawn
             BlockPos above = at.up();
-            if (!WaterfallColumn.isSource(state) || !Double.isNaN(WaterFoam.fluidHeight(level, above, level.getBlockState(above))))
+            if (!WaterfallColumn.isSource(state) || !Double.isNaN(WaterSurface.fluidHeight(level, above, level.getBlockState(above))))
                 continue;
 
             float size = ringSize(strength) * (0.8F + random.nextFloat() * 0.4F);

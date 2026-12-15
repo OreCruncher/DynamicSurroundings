@@ -1,0 +1,23 @@
+{
+  "values": [
+    "biomesoplenty:plant_0[variant=shortgrass]",
+    "biomesoplenty:plant_0[variant=mediumgrass]",
+    "biomesoplenty:plant_0[variant=sprout]",
+    "biomesoplenty:plant_0[variant=wheatgrass]",
+    "biomesoplenty:plant_0[variant=dampgrass]",
+    "biomesoplenty:plant_0[variant=cloverpatch]",
+    "biomesoplenty:plant_0[variant=deadgrass]",
+    "biomesoplenty:plant_0[variant=desertgrass]",
+    "biomesoplenty:plant_0[variant=desertsprouts]",
+    "biomesoplenty:plant_1[variant=dunegrass]",
+    "biomesoplenty:plant_1[variant=wildrice]",
+    "biomesoplenty:plant_1[variant=cattail]",
+    "biomesoplenty:plant_1[variant=rivercane]",
+    "biomesoplenty:plant_1[variant=reed]",
+    "biomesoplenty:plant_1[variant=barley]",
+    "biomesoplenty:double_plant[variant=flax]",
+    "biomesoplenty:double_plant[variant=tall_cattail]",
+    "biomesoplenty:double_plant[variant=sea_oats]",
+    "biomesoplenty:flower_0[variant=clover]"
+  ]
+}

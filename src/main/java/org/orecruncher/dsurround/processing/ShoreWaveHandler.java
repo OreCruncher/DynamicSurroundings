@@ -18,7 +18,7 @@ import org.orecruncher.dsurround.client.fx.particle.FoamPatches;
 import org.orecruncher.dsurround.client.handlers.EffectHandlerBase;
 import org.orecruncher.dsurround.client.weather.Weather;
 import org.orecruncher.dsurround.effects.particles.ShoreFoam;
-import org.orecruncher.dsurround.effects.particles.WaterFoam;
+import org.orecruncher.dsurround.effects.particles.WaterSurface;
 import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.random.IRandomizer;
@@ -139,7 +139,7 @@ public class ShoreWaveHandler extends EffectHandlerBase {
             if (!this.isLand(level, x + stepX, y, z + stepZ) || !this.opensOut(level, x, y, z, -stepX, -stepZ))
                 continue;
             this.probe.setPos(x, y, z);
-            double surfaceY = y + WaterFoam.fluidHeight(level, this.probe, level.getBlockState(this.probe));
+            double surfaceY = y + WaterSurface.fluidHeight(level, this.probe, level.getBlockState(this.probe));
             double spacing = patchSpacing(storm);
             float scale = patchScale(storm);
             double alongX = -stepZ, alongZ = stepX;
@@ -171,7 +171,7 @@ public class ShoreWaveHandler extends EffectHandlerBase {
      */
     private boolean isOpenWater(World level, int x, int y, int z) {
         IBlockState state = level.getBlockState(this.probe.setPos(x, y, z));
-        return WaterfallColumn.isSource(state) && !Double.isNaN(WaterFoam.fluidHeight(level, this.probe, state));
+        return WaterfallColumn.isSource(state) && !Double.isNaN(WaterSurface.fluidHeight(level, this.probe, state));
     }
 
     /**

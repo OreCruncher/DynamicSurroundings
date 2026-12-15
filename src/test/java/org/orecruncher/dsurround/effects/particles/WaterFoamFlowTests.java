@@ -75,12 +75,12 @@ public class WaterFoamFlowTests {
 
 		double height(final int x, final int y, final int z) {
 			final BlockPos pos = new BlockPos(x, y, z);
-			return WaterFoam.fluidHeight(this, pos, getBlockState(pos));
+			return WaterSurface.fluidHeight(this, pos, getBlockState(pos));
 		}
 
 		Vec3d flow(final int x, final int y, final int z) {
 			final BlockPos pos = new BlockPos(x, y, z);
-			return WaterFoam.flow(this, pos, getBlockState(pos));
+			return WaterSurface.flow(this, pos, getBlockState(pos));
 		}
 
 		@Override
@@ -178,9 +178,9 @@ public class WaterFoamFlowTests {
 
 	// ---- The surface as 1.12.2 draws it
 
-	private static WaterFoam.Surface surface(final World world, final int x, final int y, final int z) {
+	private static WaterSurface.Surface surface(final World world, final int x, final int y, final int z) {
 		final BlockPos pos = new BlockPos(x, y, z);
-		return WaterFoam.surface(world, pos, world.getBlockState(pos), 0L);
+		return WaterSurface.surface(world, pos, world.getBlockState(pos), 0L);
 	}
 
 	@Test
@@ -189,7 +189,7 @@ public class WaterFoamFlowTests {
 		for (int x = -2; x <= 2; x++)
 			for (int z = -2; z <= 2; z++)
 				world.set(x, Y - 1, z, Blocks.STONE.getDefaultState()).set(x, Y, z, water(0));
-		final WaterFoam.Surface s = surface(world, 0, Y, 0);
+		final WaterSurface.Surface s = surface(world, 0, Y, 0);
 		// Vanilla works the corners out in floats
 		assertEquals(Y + 8D / 9D, s.heightAt(0.5D, 0.5D), 1E-5);
 		assertEquals(0D, s.slopeXAt(0.3D), 1E-6);
@@ -199,7 +199,7 @@ public class WaterFoamFlowTests {
 	@Test
 	void aCornerUnderWaterIsFull() {
 		final World world = new World().set(0, Y, 0, water(0)).set(0, Y + 1, 0, water(0));
-		assertEquals(1F, WaterFoam.drawnCorner(world, new BlockPos(0, Y, 0)), 1E-6);
+		assertEquals(1F, WaterSurface.drawnCorner(world, new BlockPos(0, Y, 0)), 1E-6);
 	}
 
 	@Test
@@ -207,7 +207,7 @@ public class WaterFoamFlowTests {
 		// A source with stone on its west side and air on its east: vanilla draws the east corners lower
 		final World world = new World().set(0, Y, 0, water(0)).set(-1, Y, 0, Blocks.STONE.getDefaultState())
 				.set(-1, Y, 1, Blocks.STONE.getDefaultState()).set(-1, Y, -1, Blocks.STONE.getDefaultState());
-		final WaterFoam.Surface s = surface(world, 0, Y, 0);
+		final WaterSurface.Surface s = surface(world, 0, Y, 0);
 		assertTrue(s.heightAt(1D, 0.5D) < s.heightAt(0D, 0.5D), "east " + s.heightAt(1D, 0.5D) + ", west " + s.heightAt(0D, 0.5D));
 		assertTrue(s.slopeXAt(0.5D) < 0D, "falls toward the air");
 	}
@@ -222,7 +222,7 @@ public class WaterFoamFlowTests {
 		}
 		world.set(-1, Y, 0, Blocks.STONE.getDefaultState());
 		world.set(0, Y, 0, water(0)).set(1, Y, 0, water(1)).set(2, Y, 0, water(2)).set(3, Y, 0, water(3)).set(4, Y, 0, water(4));
-		final WaterFoam.Surface s = surface(world, 2, Y, 0);
+		final WaterSurface.Surface s = surface(world, 2, Y, 0);
 		assertTrue(s.slopeXAt(0.5D) < 0D, "east is downhill: " + s.slopeXAt(0.5D));
 		assertEquals(0D, s.slopeZAt(0.5D), 1E-6, "level across the channel");
 		// Between the blocks' own heights either side
@@ -240,7 +240,7 @@ public class WaterFoamFlowTests {
 	void theFlowComesBackFromVanillasSlopeAngle() {
 		final double[][] flows = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 }, { 0.6, 0.8 }, { -0.8, 0.6 }, { 0.28, -0.96 } };
 		for (final double[] flow : flows) {
-			final Vec3d back = WaterFoam.fromSlopeAngle(slopeAngle(flow[0], flow[1]));
+			final Vec3d back = WaterSurface.fromSlopeAngle(slopeAngle(flow[0], flow[1]));
 			// Mth's sine table is good to about 1e-4
 			assertEquals(flow[0], back.x, 1E-3, "x of " + flow[0] + ", " + flow[1]);
 			assertEquals(0D, back.y);

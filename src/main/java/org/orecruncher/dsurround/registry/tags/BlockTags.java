@@ -69,6 +69,14 @@ public final class BlockTags {
 	public static final String WATERSPOUT_DEBRIS = effects("waterspout_debris");
 	public static final String WISP_GROUNDS = effects("wisp_grounds");
 
+	// The plants a strong wind lifts debris from, by kind (the 26.x line's DebrisKind: see WindDebrisHandler), and the
+	// dead bushes that break off as tumbleweeds
+	public static final String WIND_DEBRIS_PETALS = effects("wind_debris_petals");
+	public static final String WIND_DEBRIS_LITTER = effects("wind_debris_litter");
+	public static final String WIND_DEBRIS_BLADES = effects("wind_debris_blades");
+	public static final String WIND_DEBRIS_TWIGS = effects("wind_debris_twigs");
+	public static final String TUMBLEWEEDS = effects("tumbleweeds");
+
 	// What overhead doesn't make a roof (see Shelter.isRoof): not at all, or only not for being inside (glass: a roof
 	// for the weather, but the biome is still heard; the 26.x line's)
 	public static final String NOT_ROOFS = effects("not_roofs");

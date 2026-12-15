@@ -152,7 +152,7 @@ public class ShoreFoam implements FoamPatch {
         this.probe.setY(top);
         IBlockState state = this.level.getBlockState(this.probe);
         if (state.getMaterial().isLiquid()) {
-            double water = WaterFoam.fluidHeight(this.level, this.probe, state);
+            double water = WaterSurface.fluidHeight(this.level, this.probe, state);
             return top + (Double.isNaN(water) ? 1D : water);
         }
         AxisAlignedBB box = state.getBoundingBox(this.level, this.probe);
