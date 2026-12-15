@@ -129,6 +129,7 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 		register(WindowFrost.class);
 		register(WindowRain.class);
 		register(org.orecruncher.dsurround.effects.seasons.ThinnedLeaves.class);
+		register(org.orecruncher.dsurround.effects.particles.DebrisLook.class);
 		register(SteamClouds.class);
 		register(FoamPatches.class);
 		register(MistPuffs.class);

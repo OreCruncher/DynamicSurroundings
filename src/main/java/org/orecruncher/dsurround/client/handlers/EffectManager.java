@@ -43,6 +43,7 @@ import org.orecruncher.dsurround.processing.LightningHandler;
 import org.orecruncher.dsurround.processing.RainbowHandler;
 import org.orecruncher.dsurround.processing.WorldActorHandler;
 import org.orecruncher.dsurround.processing.ShoreWaveHandler;
+import org.orecruncher.dsurround.processing.WindDebrisHandler;
 import org.orecruncher.dsurround.profiling.HandlerTicks;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.lib.FailSafes;
@@ -109,6 +110,7 @@ public class EffectManager {
 		register(new BoatRingHandler());
 		register(new AfterRainDripHandler());
 		register(new ShoreWaveHandler());
+		register(new WindDebrisHandler());
 		register(new CloudHandler());
 		register(new RainbowHandler());
 		// After the clouds, whose coverage it reads
@@ -226,7 +228,7 @@ public class EffectManager {
 			final EffectHandlerBase handler = this.effectHandlers.get(i);
 			final long mark = System.nanoTime();
 			final boolean ran = HandlerGuard.tick(handler, tick, player, this.onHandlerFailure);
-			final long nanos = System.nanoTime() - mark;
+			final long nanos = System.nanoTime() - mark + handler.takeOtherNanos();
 			handler.updateTimer(nanos);
 			// For a /dsprofile recording, if one is being made
 			HandlerTicks.ticked(tick, handler.getHandlerName(), nanos, ran);

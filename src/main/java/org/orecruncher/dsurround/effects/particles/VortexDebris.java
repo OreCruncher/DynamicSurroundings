@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/VortexDebris.java @ d3c3c351
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/VortexDebris.java @ 9c8a959433
 
 package org.orecruncher.dsurround.effects.particles;
 
@@ -15,8 +15,11 @@ import net.minecraft.world.World;
 import org.orecruncher.dsurround.client.fx.particle.mote.ParticleQuad;
 import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.effects.actors.VortexPath;
+import org.orecruncher.dsurround.lib.collections.BoundedQueue;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.mc.RandomSource;
+
+import java.util.function.Consumer;
 
 /**
  * A bit of what a vortex picks up (a fleck of sand, a scrap of a dead bush, a lily pad's), drawn from the block it came
@@ -29,6 +32,9 @@ import org.orecruncher.dsurround.lib.mc.RandomSource;
  * <p>
  * On 1.12.2's block particle ({@link ParticleDigging}): its motion is set each tick from the orbit, and a scrap draws
  * its own part of the texture.
+ * <p>
+ * A scrap thrown out is offered to the wind debris ({@link #drainThrown}): taken, it goes on as a piece of debris,
+ * blown downwind to settle and fade, and this one is gone; not taken (debris off, too many), it falls as before.
  */
 public class VortexDebris extends ParticleDigging {
 
@@ -47,6 +53,8 @@ public class VortexDebris extends ParticleDigging {
     // A plant's scrap: how much bigger than a fleck, and how much of the texture across it shows
     private static final float SCRAP_SCALE = 3.5F;
     private static final float SCRAP_TEXTURE = 0.5F;
+    // The scraps thrown out, waiting for the wind debris: past these many, more are dropped
+    private static final BoundedQueue<VortexDebris> THROWN = new BoundedQueue<>(64);
 
     private final FunnelOrbit orbit;
     private final float rise;
@@ -56,6 +64,8 @@ public class VortexDebris extends ParticleDigging {
     private final boolean scrap;
     private final float scrapU;
     private final float scrapV;
+    private final IBlockState state;
+    private final double groundY;
 
     /**
      * A piece of a block, picked up by a vortex, added to the game's particles
@@ -81,8 +91,13 @@ public class VortexDebris extends ParticleDigging {
         this.particleGravity = 0F;
         this.motionX = this.motionY = this.motionZ = 0D;
         this.scrap = scrap;
-        this.scrapU = random.nextFloat() * (1F - SCRAP_TEXTURE);
-        this.scrapV = random.nextFloat() * (1F - SCRAP_TEXTURE);
+        this.state = state;
+        this.groundY = groundY;
+        // Somewhere the plant's texture has something to show: picked anywhere, a scrap was often see-through
+        float[] window = scrap && this.particleTexture != null
+                ? DebrisLook.window(this.particleTexture, SCRAP_TEXTURE, 1F, this.rand) : null;
+        this.scrapU = window != null ? window[0] : random.nextFloat() * (1F - SCRAP_TEXTURE);
+        this.scrapV = window != null ? window[1] : random.nextFloat() * (1F - SCRAP_TEXTURE);
         if (scrap)
             this.particleScale *= SCRAP_SCALE;
         this.setPosition(this.orbit.x(0), this.orbit.y(), this.orbit.z(0));
@@ -105,6 +120,8 @@ public class VortexDebris extends ParticleDigging {
                 this.motionX = Mth.cos(tangent) * THROW;
                 this.motionZ = Mth.sin(tangent) * THROW;
                 this.motionY = 0D;
+                if (this.scrap && this.particleTexture != null)
+                    THROWN.offer(this);
             } else {
                 this.motionX = this.orbit.x(this.particleAge + 1) - this.posX;
                 this.motionY = this.orbit.y() - this.posY;
@@ -112,6 +129,72 @@ public class VortexDebris extends ParticleDigging {
             }
         }
         super.onUpdate();
+    }
+
+    /**
+     * Hands each scrap thrown out since last asked that is still about
+     */
+    public static void drainThrown(Consumer<VortexDebris> scrap) {
+        THROWN.drain(next -> {
+            if (next.isAlive())
+                scrap.accept(next);
+        });
+    }
+
+    public static void clearThrown() {
+        THROWN.clear();
+    }
+
+    /**
+     * How it looks, for the debris it goes on as
+     */
+    public DebrisLook look() {
+        return new DebrisLook(this.particleTexture, this.scrapU, this.scrapV, SCRAP_TEXTURE, this.particleRed, this.particleGreen, this.particleBlue);
+    }
+
+    /**
+     * What it is a scrap of
+     */
+    public IBlockState state() {
+        return this.state;
+    }
+
+    /**
+     * The ground under the vortex it came from
+     */
+    public double groundY() {
+        return this.groundY;
+    }
+
+    public double x() {
+        return this.posX;
+    }
+
+    public double y() {
+        return this.posY;
+    }
+
+    public double z() {
+        return this.posZ;
+    }
+
+    public float xd() {
+        return (float) this.motionX;
+    }
+
+    public float yd() {
+        return (float) this.motionY;
+    }
+
+    public float zd() {
+        return (float) this.motionZ;
+    }
+
+    /**
+     * Half its width, as it is drawn
+     */
+    public float size() {
+        return 0.1F * this.particleScale;
     }
 
     @Override

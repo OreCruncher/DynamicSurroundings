@@ -50,6 +50,7 @@
       "weatherOptions.precipitation.enableWindowStreaks": false,
       "weatherOptions.precipitation.enableAfterRainDrips": false,
       "weatherOptions.enableWindowFrost": false,
+      "weatherOptions.enableWindDebris": false,
       "fogOptions.enableGroundFog": false,
       "fogOptions.enableHeatHaze": false,
       "weatherOptions.sky.enableDynamicClouds": false,
@@ -67,6 +68,7 @@
       "worldActorOptions.enableWisps": false,
       "worldActorOptions.enableApparitions": false,
       "particleTweaks.windBlowsParticles": false,
+      "particleTweaks.leavesSettle": false,
 
       "blockEffects.steamColumnEnabled": false,
       "blockEffects.bubbleColumnEnabled": false,
@@ -98,6 +100,7 @@
       "weatherOptions.precipitation.enableWindowStreaks": true,
       "weatherOptions.precipitation.enableAfterRainDrips": true,
       "weatherOptions.enableWindowFrost": true,
+      "weatherOptions.enableWindDebris": true,
       "fogOptions.enableGroundFog": true,
       "fogOptions.enableHeatHaze": true,
       "weatherOptions.sky.enableDynamicClouds": true,
@@ -118,6 +121,7 @@
       "worldActorOptions.enableFirespouts": true,
       "worldActorOptions.enableWisps": true,
       "particleTweaks.windBlowsParticles": true,
+      "particleTweaks.leavesSettle": true,
       "blockEffects.waterRippleStyle": "PIXELATED"
     }
   },
@@ -181,6 +185,7 @@
       "weatherOptions.precipitation.enableWindowStreaks": true,
       "weatherOptions.precipitation.enableAfterRainDrips": true,
       "weatherOptions.enableWindowFrost": true,
+      "weatherOptions.enableWindDebris": true,
       "fogOptions.enableGroundFog": true,
       "fogOptions.enableHeatHaze": true,
       "weatherOptions.sky.enableDynamicClouds": true,
@@ -198,6 +203,7 @@
       "worldActorOptions.enableWisps": true,
       "worldActorOptions.enableApparitions": true,
       "particleTweaks.windBlowsParticles": true,
+      "particleTweaks.leavesSettle": true,
       "blockEffects.steamColumnEnabled": true,
       "blockEffects.bubbleColumnEnabled": true,
       "blockEffects.enableDustJets": true,
@@ -250,7 +256,9 @@
       "waterfallOptions.enableRings": false,
       "flameJetOptions.enableLight": false,
       "fireflyOptions.enableLight": false,
-      "fogOptions.enableHeatHaze": false
+      "fogOptions.enableHeatHaze": false,
+      "weatherOptions.enableWindDebris": false,
+      "weatherOptions.windDebrisDensity": 50
     }
   },
   {
@@ -271,7 +279,9 @@
       "waterfallOptions.enableRings": true,
       "flameJetOptions.enableLight": true,
       "fireflyOptions.enableLight": true,
-      "fogOptions.enableHeatHaze": true
+      "fogOptions.enableHeatHaze": true,
+      "weatherOptions.enableWindDebris": true,
+      "weatherOptions.windDebrisDensity": 100
     }
   },
   {
@@ -292,7 +302,9 @@
       "waterfallOptions.enableRings": true,
       "flameJetOptions.enableLight": true,
       "fireflyOptions.enableLight": true,
-      "fogOptions.enableHeatHaze": true
+      "fogOptions.enableHeatHaze": true,
+      "weatherOptions.enableWindDebris": true,
+      "weatherOptions.windDebrisDensity": 100
     }
   }
 ]

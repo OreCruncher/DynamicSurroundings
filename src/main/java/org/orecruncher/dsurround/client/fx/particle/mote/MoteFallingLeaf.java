@@ -13,6 +13,9 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.effects.debris.DebrisMotion;
+import org.orecruncher.dsurround.effects.particles.DebrisLook;
+import org.orecruncher.dsurround.effects.particles.WindDebris;
 import org.orecruncher.dsurround.runtime.weather.SceneWind;
 import org.orecruncher.dsurround.runtime.weather.Shelter;
 
@@ -41,11 +44,15 @@ public class MoteFallingLeaf extends MoteMotionBase {
     // The leaf's half width, in blocks
     static final float SIZE = 0.06F;
 
+    private final int frame;
     private final float u0, v0;
     private final float phase;
     private final float flutterX, flutterZ;
     private final float spin;
     private final float windExposure;
+    // How open to the wind it was where it was made, for the wind debris it becomes when it settles (Leaves Settle);
+    // 0 for one that doesn't settle
+    private final float settleExposure;
     private float roll;
     private float prevRoll;
     private int landed = -1;
@@ -56,9 +63,9 @@ public class MoteFallingLeaf extends MoteMotionBase {
         super(world, x, y, z, 0D, -0.01D, 0D);
         this.gravity = SINK * (1D - DRAG);
         this.maxAge = LIFETIME + LANDED_TICKS;
-        final int frame = RANDOM.nextInt(4);
-        this.u0 = (frame % 2) * 0.5F;
-        this.v0 = (frame / 2) * 0.5F;
+        this.frame = RANDOM.nextInt(4);
+        this.u0 = (this.frame % 2) * 0.5F;
+        this.v0 = (this.frame / 2) * 0.5F;
         this.phase = RANDOM.nextFloat() * (float) (Math.PI * 2D);
         final float heading = RANDOM.nextFloat() * (float) (Math.PI * 2D);
         this.flutterX = MathHelper.cos(heading);
@@ -66,8 +73,12 @@ public class MoteFallingLeaf extends MoteMotionBase {
         this.spin = (RANDOM.nextBoolean() ? 1F : -1F) * (0.05F + RANDOM.nextFloat() * 0.1F);
         this.roll = RANDOM.nextFloat() * (float) (Math.PI * 2D);
         this.prevRoll = this.roll;
-        this.windExposure = ModOptions.particleTweaks.windBlowsParticles
+        final boolean settles = ModOptions.particleTweaks.leavesSettle;
+        final float exposure = ModOptions.particleTweaks.windBlowsParticles || settles
                 ? Shelter.exposure(world, new BlockPos(x, y, z)) : 0F;
+        this.windExposure = ModOptions.particleTweaks.windBlowsParticles ? exposure : 0F;
+        // Indoors the wind can't pick it up again, but it still lies where it fell
+        this.settleExposure = settles ? Math.max(exposure, Float.MIN_VALUE) : 0F;
         // The leaves' own color, as the season tints them
         final int color = Minecraft.getMinecraft().getBlockColors().colorMultiplier(state, world, from, 0);
         if (color != -1) {
@@ -147,6 +158,8 @@ public class MoteFallingLeaf extends MoteMotionBase {
 
     @Override
     protected void handleCollision() {
+        if (this.settleExposure > 0F && this.settle())
+            return;
         // Lies where it came down: on the top of what it hit, or on the water
         final double top = this.position.getY() + (this.floating ? WATER_SURFACE + 0.01D
                 : this.world.getBlockState(this.position).getBoundingBox(this.world, this.position).maxY + 0.02D);
@@ -156,6 +169,42 @@ public class MoteFallingLeaf extends MoteMotionBase {
         this.posZ = this.prevZ;
         this.motionX = this.motionY = this.motionZ = 0D;
         this.landed = 0;
+    }
+
+    /**
+     * Hands it over to the wind debris (WindDebris.Handoff): lying where it came down on top of something, sliding
+     * down a wall it ran into, or floating on water, where the debris would come down on it
+     *
+     * @return whether it was handed over, and is gone
+     */
+    private boolean settle() {
+        final DebrisLook look = DebrisLook.ofFallingLeaf(this.frame, this.red / 255F, this.green / 255F, this.blue / 255F);
+        if (look == null)
+            return false;
+        final DebrisMotion.State state;
+        final double y;
+        if (this.floating) {
+            final double floats = WindDebris.floatsAt(this.world, this.position, this.posX, this.posY, this.posZ);
+            state = DebrisMotion.State.FLOATING;
+            y = Double.isNaN(floats) ? this.position.getY() + WATER_SURFACE + 0.01D : floats;
+        } else {
+            final double top = this.position.getY()
+                    + this.world.getBlockState(this.position).getBoundingBox(this.world, this.position).maxY;
+            if (this.prevY >= top) {
+                state = DebrisMotion.State.GROUNDED;
+                y = top;
+            } else {
+                // Against a wall: it slides down it, from where it was
+                state = DebrisMotion.State.AIRBORNE;
+                y = this.prevY;
+            }
+        }
+        final double x = this.floating || state == DebrisMotion.State.GROUNDED ? this.posX : this.prevX;
+        final double z = this.floating || state == DebrisMotion.State.GROUNDED ? this.posZ : this.prevZ;
+        WindDebris.handOff(new WindDebris.Handoff(x, y, z, look, SIZE, state, (float) (this.posX - this.prevX),
+                (float) (this.posZ - this.prevZ), this.settleExposure));
+        kill();
+        return true;
     }
 
     @Override

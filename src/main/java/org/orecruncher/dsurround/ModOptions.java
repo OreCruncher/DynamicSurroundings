@@ -833,6 +833,12 @@ public final class ModOptions {
 		@MovedFrom(category = "effects")
 		public static boolean windBlowsParticles = true;
 
+		@Option("Leaves Settle")
+		@DefaultValue("true")
+		@LangKey(ModOptions.PREFIX + ".particles.LeavesSettle")
+		@Comment("Falling leaves settle where they land and fade a few seconds later; on water they float, drifting with the wind and the current, and a strong wind picks them up again")
+		public static boolean leavesSettle = true;
+
 		@Option("Disable Arrow Critical Particle Trail")
 		@DefaultValue("false")
 		@LangKey(LANG_ASM + ".DisableArrow")
@@ -874,6 +880,20 @@ public final class ModOptions {
 		@Comment("Frost on the outside of windows in the cold, thickest before sunrise (needs shaders; off under a shader pack)")
 		@MovedFrom(category = "rain")
 		public static boolean enableWindowFrost = true;
+
+		@Option("Wind-Blown Debris")
+		@DefaultValue("true")
+		@LangKey(ModOptions.PREFIX + ".weather.WindDebris")
+		@Comment("A strong wind picks up bits of the plants around you: petals first, then blades of grass, and in a gale the twigs of dead bushes, and whole dead bushes break off and roll away as tumbleweeds. They settle when the wind drops and fade, and float on water")
+		public static boolean enableWindDebris = true;
+
+		@Option("Wind Debris Density")
+		@DefaultValue("100")
+		@RangeInt(min = 25, max = 100)
+		@LangKey(ModOptions.PREFIX + ".weather.WindDebrisDensity")
+		@Comment("How much debris the wind picks up, and the most pieces about at once, as a percent of the most (300 pieces and 8 tumbleweeds)")
+		@Slider
+		public static int windDebrisDensity = 100;
 
 		@Category("storms")
 		@LangKey(ModOptions.PREFIX + ".weather.storms")
@@ -1098,7 +1118,7 @@ public final class ModOptions {
 		@Option("Windstorms")
 		@DefaultValue("true")
 		@LangKey(ModOptions.PREFIX + ".seasons.Windstorms")
-		@Comment("On some autumn days, and often in early spring, a dry windstorm blows through for a few hours, as strong as a storm's wind with no rain. Needs simulated seasons or Serene Seasons")
+		@Comment("On some autumn days, and often in early spring, a dry windstorm blows through for a few hours, as strong as a storm's wind with no rain. With no seasons, one blows through on a few days of any time of year")
 		public static boolean enableWindstorms = true;
 
 		@Category("simulated")

@@ -93,6 +93,18 @@ public abstract class EffectHandlerBase {
 	public void onDisconnect() {
 	}
 
+	/**
+	 * Time spent for it elsewhere since last asked, in nanoseconds, counted in its timer: its particles' ticks, say,
+	 * which the game runs
+	 */
+	protected long otherNanos() {
+		return 0L;
+	}
+
+	final long takeOtherNanos() {
+		return otherNanos();
+	}
+
 	//////////////////////////////
 	//
 	// DO NOT HOOK THESE EVENTS!
