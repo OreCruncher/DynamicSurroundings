@@ -26,6 +26,7 @@ Most of what is new comes from the 26.x line and behaves as it does there; its [
 * New option Footstep Sounds: off, the game's own footsteps play
 * Wooden floors squeak half as often; arrows keep their particle trail; style options are chosen by name
 * Sound Culling Interval now goes up to 200 ticks
+* Dynamic Surroundings: HUDs' clock shows the simulated season (through a small API other mods can ask)
 
 **Fixes**
 * An effect or config rule that fails is logged and turned off, rather than ending the game or emptying the configs

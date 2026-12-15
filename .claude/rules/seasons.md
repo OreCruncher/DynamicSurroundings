@@ -36,6 +36,9 @@ paths:
   needed), freezing water, frost and breath. The season scripts and `SeasonFogRangeCalculator`'s seasonal morning fog
   follow the simulated season, as they did Serene's.
 - `/dsseason [sub_season | clear]` (`CommandDSSeason`) holds one; the bench and disconnecting let it go.
+- Other mods ask through `api/ClientSeasons.subSeason(World)` (client side: 0 early spring to 11 late winter, -1 none,
+  from the world's season capability, so Serene's or the simulated ones). Dynamic Surroundings: HUDs' clock finds it
+  by reflection: keep the class's name and the method's signature (`ClientSeasonsTests` checks them).
 - Providers, as 26.x's (`ISeasonalInformation` and its providers): `ISeasonInfo` with a class for each source
   (`SeasonInfo`, `SeasonInfoNether`, `SeasonInfoSereneSeasons`, `SeasonInfoSimulated`), chosen per world by
   `SeasonInfo.factory` (26.3 picks one at startup; here Serene Seasons' dimension list decides per world).
