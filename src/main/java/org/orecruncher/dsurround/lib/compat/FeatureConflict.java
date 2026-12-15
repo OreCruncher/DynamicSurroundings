@@ -21,10 +21,11 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/platform/FeatureConflict.java @ d0b5a2d9ba
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/platform/FeatureConflict.java @ bffa5ee8b7
 // 26.x not taken: ba1ae7c5e6 async particles, soft particles and Sound Physics Perfected are newer Minecraft's mods
 // 26.x not taken: 1ff1dc3929 Iris and Distant Horizons are newer Minecraft's
 // 26.x not taken: a969cee9 ImmersiveVFX is newer Minecraft's
+// 26.x not taken: bffa5ee8 Falling Leaves (Plus), SuperFancyClouds, Fog and Wavify have no 1.12.2 version
 
 package org.orecruncher.dsurround.lib.compat;
 
