@@ -25,6 +25,7 @@ package org.orecruncher.dsurround.client.shader;
 
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
+import org.orecruncher.dsurround.effects.precipitation.GpuMotes;
 import org.orecruncher.lib.gfx.shaders.ShaderProgram;
 
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -47,6 +48,8 @@ public final class Shaders {
 	public static final ShaderProgram GROUND_FOG_COMPOSITE;
 	public static final ShaderProgram LIGHTNING_CHANNEL;
 	public static final ShaderProgram LIGHTNING_GLOW;
+	// Null where the graphics card can't make the motes' grains (GpuMotes.isSupported): the CPU writes them
+	public static final ShaderProgram MOTES;
 	public static final ShaderProgram POINT_LIGHT;
 	public static final ShaderProgram RAINBOW;
 	public static final ShaderProgram SOFT_PARTICLE;
@@ -83,6 +86,8 @@ public final class Shaders {
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/lightning_channel.frag"));
 		LIGHTNING_GLOW = register("Lightning Cloud Glow", new ResourceLocation(ModInfo.MOD_ID, "shaders/lightning.vert"),
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/lightning_glow.frag"));
+		MOTES = GpuMotes.isSupported() ? register("Dust Motes", new ResourceLocation(ModInfo.MOD_ID, "shaders/motes.vert"),
+				new ResourceLocation(ModInfo.MOD_ID, "shaders/motes.frag")) : null;
 		POINT_LIGHT = register("Point Lights", new ResourceLocation(ModInfo.MOD_ID, "shaders/point_light.vert"),
 				new ResourceLocation(ModInfo.MOD_ID, "shaders/point_light.frag"));
 		RAINBOW = register("Rainbow", new ResourceLocation(ModInfo.MOD_ID, "shaders/rainbow.vert"),

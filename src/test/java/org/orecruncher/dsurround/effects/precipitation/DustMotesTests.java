@@ -6,6 +6,7 @@ package org.orecruncher.dsurround.effects.precipitation;
 import org.junit.jupiter.api.Test;
 import org.orecruncher.dsurround.lib.random.Randomizer;
 import org.orecruncher.dsurround.runtime.weather.Wind;
+import org.orecruncher.dsurround.testing.ShaderSources;
 
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -147,5 +148,44 @@ public class DustMotesTests {
             assertEquals(DropRenderer.skippedGrains(whole), skipped, shares + " shares");
             assertArrayEquals(whole.written(), all.stream().mapToInt(Integer::intValue).toArray(), shares + " shares");
         }
+    }
+
+    @Test
+    void theMotesShaderMakesTheGrainsAsTheCpuDoes() throws Exception {
+        // shaders/motes.vert follows DropRenderer.buildMotes: the same constants, shades and hash
+        String vert = ShaderSources.read("motes.vert");
+        assertEquals(DustMotes.GRAINS, (int) ShaderSources.constant(vert, "const int GRAINS = (\\d+);"));
+        assertEquals(DustMotes.CLUSTER_RADIUS, ShaderSources.constant(vert, "CLUSTER_RADIUS = ([\\d.]+);"));
+        assertEquals(DropRenderer.MOTE_MIN_HALF_SIZE, ShaderSources.constant(vert, "MOTE_MIN_HALF_SIZE = ([\\d.]+);"));
+        assertEquals(DropRenderer.MOTE_HALF_SIZE_RANGE, ShaderSources.constant(vert, "MOTE_HALF_SIZE_RANGE = ([\\d.]+);"));
+        assertEquals(DropRenderer.MOTE_ALPHA, ShaderSources.constant(vert, "MOTE_ALPHA = ([\\d.]+);"));
+        assertEquals(DropRenderer.MOTE_NEAR_HIDDEN, ShaderSources.constant(vert, "MOTE_NEAR_HIDDEN = ([\\d.]+);"));
+        assertEquals(DropRenderer.MOTE_NEAR_FADE, ShaderSources.constant(vert, "MOTE_NEAR_FADE = ([\\d.]+);"));
+        assertEquals(DropRenderer.EDGE_FADE, ShaderSources.constant(vert, "EDGE_FADE = ([\\d.]+);"));
+        assertEquals(PrecipitationField.MOTE_FADE, ShaderSources.constant(vert, "MOTE_FADE = ([\\d.]+);"));
+        assertEquals(PrecipitationField.DUST_COVER_TICKS, ShaderSources.constant(vert, "DUST_COVER_TICKS = ([\\d.]+);"));
+        assertEquals(DustMotes.TOTAL, (int) ShaderSources.constant(vert, "WEIGHT_TOTAL = (\\d+)u;"));
+        assertTrue(vert.contains("CLUSTER_REACH = CLUSTER_RADIUS * 1.7321;"));
+        assertEquals(DustMotes.CLUSTER_RADIUS * 1.7321F, DropRenderer.CLUSTER_REACH);
+        StringBuilder weights = new StringBuilder();
+        for (int w : DustMotes.WEIGHTS)
+            weights.append(weights.length() == 0 ? "" : ", ").append(w).append('u');
+        assertTrue(vert.contains("uint[5](" + weights + ")"), "weights");
+        StringBuilder shades = new StringBuilder();
+        for (float[] m : DustMotes.SHADES) {
+            shades.append(shades.length() == 0 ? "" : ", ").append("vec3(");
+            shades.append(m[0] == m[1] && m[1] == m[2] ? Float.toString(m[0]) : Float.toString(m[0]) + ", " + Float.toString(m[1]) + ", " + Float.toString(m[2]));
+            shades.append(')');
+        }
+        assertTrue(vert.contains("vec3[5](" + shades + ")"), "shades: " + shades);
+        // The hash's steps
+        assertTrue(vert.contains("(seed * uint(GRAINS) + grain) * 5u + value"));
+        assertEquals(5, DustMotes.VALUES);
+        assertTrue(vert.contains("x *= 0x7FEB352Du;") && vert.contains("x *= 0x846CA68Bu;"));
+        assertTrue(vert.contains("float(h & 0xFFFFFFu) / 16777216.0"));
+        assertTrue(vert.contains("uint(Mote2.y * 16777216.0)"));
+        // A mote's record, as GpuMotes packs it, and its vertices
+        assertEquals(12, GpuMotes.RECORD_FLOATS);
+        assertEquals(DustMotes.GRAINS * 4, GpuMotes.VERTICES);
     }
 }

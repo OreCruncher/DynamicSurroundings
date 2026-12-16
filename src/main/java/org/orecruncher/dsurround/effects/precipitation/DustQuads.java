@@ -29,7 +29,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  * the render thread only draws them. The motes' grains are most of the work (16 a mote, a quad each: 25,000-40,000 in
  * a full storm, about 70 ns each), more than the millisecond or two of the world drawn between the start and the
  * weather, frame limit or not (the game waits out its limit after the frame): so the motes are split among
- * {@link #PARTS} threads, each building its share, the first the puffs as well.
+ * {@link #PARTS} threads, each building its share, the first the puffs as well. Where the GPU makes the grains
+ * ({@link GpuMotes}), only the puffs are built here, by the first.
  * <p>
  * What the builds read doesn't change while they run: the drops drawn (the field's step works on the other set) and
  * their packing, which changes only when the field finishes a step, and the field is ticked before the builds start,
@@ -88,6 +89,7 @@ public final class DustQuads {
     @Nullable
     private DropRenderer.View view;
     private float partialTick;
+    private boolean motes;
     // How long the slowest part taken last took, on its thread
     private long buildNanos;
     // Parts built on the render thread, as they weren't ready (diagnostics)
@@ -103,21 +105,26 @@ public final class DustQuads {
 
     /**
      * Starts building the dust's quads for a frame, once the last builds are done; none if there is no dust
+     *
+     * @param motes whether the motes' grains are built too, or only the puffs (the GPU makes the grains, {@link GpuMotes})
      */
     public void start(@Nonnull final PrecipitationField field, @Nonnull final DropRenderer.View view,
-            final float partialTick) {
+            final float partialTick, final boolean motes) {
         this.await();
         if (field.dustCount() == 0)
             return;
         this.field = field;
         this.view = view;
         this.partialTick = partialTick;
-        for (int i = 0; i < PARTS; i++) {
+        this.motes = motes;
+        // Without the motes, the puffs alone: the first part's
+        final int parts = motes ? PARTS : 1;
+        for (int i = 0; i < parts; i++) {
             final Part part = this.parts[i];
             final int share = i;
             part.build = CompletableFuture.runAsync(() -> {
                 final long began = System.nanoTime();
-                build(field, part.dust, part.motes, view, partialTick, share);
+                build(field, part.dust, part.motes, view, partialTick, share, motes);
                 part.nanos = System.nanoTime() - began;
             }, BUILDERS);
         }
@@ -125,12 +132,15 @@ public final class DustQuads {
 
     private static void build(@Nonnull final PrecipitationField field, @Nonnull final DropRenderer.Quads dust,
             @Nonnull final DropRenderer.Quads motes, @Nonnull final DropRenderer.View view, final float partialTick,
-            final int share) {
+            final int share, final boolean withMotes) {
         if (share == 0)
             DropRenderer.buildDust(field, dust, view, partialTick);
         else
             dust.begin(0);
-        DropRenderer.buildMotes(field, motes, view, partialTick, share, PARTS);
+        if (withMotes)
+            DropRenderer.buildMotes(field, motes, view, partialTick, share, PARTS);
+        else
+            motes.begin(0);
     }
 
     /**
@@ -171,21 +181,29 @@ public final class DustQuads {
      * Makes this frame's quads ready to draw: each part from its thread where that was built for this field, camera
      * and partial tick and is done within {@link #WAIT_NANOS} of the first wait, otherwise built here. Then
      * {@link #dust} and {@link #motes} hold them, until the next call.
+     *
+     * @param motes whether the motes' grains are wanted too, or only the puffs
      */
     public void prepare(@Nonnull final PrecipitationField field, @Nonnull final DropRenderer.View view,
-            final float partialTick) {
+            final float partialTick, final boolean motes) {
         final boolean ours = field == this.field && partialTick == this.partialTick && this.view != null
-                && this.view.sameCamera(view);
+                && this.view.sameCamera(view) && motes == this.motes;
         final long deadline = System.nanoTime() + WAIT_NANOS;
         long slowest = -1;
         for (int i = 0; i < PARTS; i++) {
             final Part part = this.parts[i];
-            if (ours && finished(part, deadline)) {
+            if (!motes && i > 0) {
+                // Only the first part holds the puffs
+                part.dustHere.begin(0);
+                part.motesHere.begin(0);
+                part.drawnDust = part.dustHere;
+                part.drawnMotes = part.motesHere;
+            } else if (ours && finished(part, deadline)) {
                 part.drawnDust = part.dust;
                 part.drawnMotes = part.motes;
                 slowest = Math.max(slowest, part.nanos);
             } else {
-                build(field, part.dustHere, part.motesHere, view, partialTick, i);
+                build(field, part.dustHere, part.motesHere, view, partialTick, i, motes);
                 part.drawnDust = part.dustHere;
                 part.drawnMotes = part.motesHere;
                 this.builtHere++;

@@ -1,7 +1,7 @@
 // A dust storm with particle weather, as puffs and as motes (weatherOptions.precipitation.dustStyle), against this
-// line's dust sheets (particle weather off): a desert at noon in a full storm. The dust is built on the CPU either
-// way (gpuDrops moves only the rain and snow), so there is no GPU run. From the 26.x line's dust-motes.json. See
-// README.md for the format.
+// line's dust sheets (particle weather off): a desert at noon in a full storm. The motes twice: their grains written on
+// the CPU, on threads of their own (DustQuads), and made on the GPU (GpuMotes, with gpuDrops, where the card can). The
+// puffs are built on the CPU either way. From the 26.x line's dust-motes.json. See README.md for the format.
 {
   "world": "bench",
   "seed": 20261126,
@@ -19,7 +19,9 @@
     {"label": "sheets", "scene": "desert", "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": false}},
     {"label": "puffs", "scene": "desert", "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": true,
       "weatherOptions.precipitation.dustStyle": "puffs"}},
-    {"label": "motes", "scene": "desert", "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": true,
-      "weatherOptions.precipitation.dustStyle": "motes"}}
+    {"label": "motes-cpu", "scene": "desert", "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": true,
+      "weatherOptions.precipitation.dustStyle": "motes", "weatherOptions.precipitation.gpuDrops": false}},
+    {"label": "motes-gpu", "scene": "desert", "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": true,
+      "weatherOptions.precipitation.dustStyle": "motes", "weatherOptions.precipitation.gpuDrops": true}}
   ]
 }

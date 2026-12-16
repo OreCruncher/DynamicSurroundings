@@ -951,6 +951,25 @@ thread's, waiting included. Quads: grains and puffs drawn a frame.
   and the cores with the game's own.
 - The motes' GPU stays small (0.15-0.29 ms), under the sheets' 0.31; the puffs' threading saves their 0.1 ms.
 
+### Motes made on the GPU
+The 26.x line's GPU drops for the motes (`GpuMotes`, `shaders/motes.vert`): each mote's record uploaded once a tick and
+drawn instanced, its 16 grains made in the vertex shader for the frame's camera. Past this line's OpenGL 2.1 (GLSL 1.30
+and instancing), so where the card lacks them the CPU still writes them, on `DustQuads`' threads.
+`scripts/bench/dust-storm.json`, 2026-12-15, RX 7600, 1920x1080, no frame cap; the two motes runs back to back, two repeats each, ms a frame.
+
+| Label | fps | Frame CPU | Frame GPU | Motes' GPU (`- Dust`) | Render thread (`- Dust`) | Own threads (slowest part) |
+|---|---|---|---|---|---|---|
+| sheets | 506 | 1.71 | 0.86 | 0.31 (`- Sheets`) | 0.05 | - |
+| motes, CPU | 354 | 2.62 | 0.97 | 0.25-0.30 | 0.61-0.75 | 1.40-1.55 |
+| motes, GPU | 502 | 1.65 | 0.65 | 0.09 | 0.013 | none |
+
+- The render thread's dust falls from 0.6-0.75 ms to 0.013, the upload once a tick included, and the three building
+  threads have nothing to do: the motes cost the frame about what the sheets did, at the sheets' frame rate.
+- The GPU is cheaper too, though it is handed every mote's 16 grains (130,661 a frame against the CPU's 36,000-41,000
+  in view): those off screen are clipped before a pixel is drawn, and nothing is streamed from memory each frame (the
+  CPU's 36,000-41,000 quads were 4.0-4.6 MB a frame).
+- The screenshots look alike: the same grains, shades and density.
+
 ## Rerunning
 
 - Run the chain from a clean tree, the machine otherwise idle, and note the commit (it is printed). Summarizing one

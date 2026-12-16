@@ -15,13 +15,15 @@ package org.orecruncher.dsurround.effects.precipitation;
  * <p>
  * Where each grain is, its shade and its size come from a hash of the mote's fixed random number and the grain's
  * number ({@link #hash}), so a cluster holds its shape frame after frame. The 26.x line works the same hash out in its
- * GPU drops' shader, drawing all {@link #GRAINS} of a cluster there; here motes are always built on the CPU.
+ * GPU drops' shader, drawing all {@link #GRAINS} of a cluster there, as shaders/motes.vert does here
+ * ({@link GpuMotes}) where the graphics card can; elsewhere they are built on the CPU.
  */
 final class DustMotes {
 
     /**
-     * Grains drawn for each mote, as the 26.x line's GPU draws them: written on the CPU here, off the render thread
-     * ({@link DustQuads}). At 4, as the 26.x line writes them on the CPU, the storm looked sparse beside the sheets.
+     * Grains drawn for each mote, as the 26.x line's GPU draws them: made on the GPU here too where it can
+     * ({@link GpuMotes}), otherwise written on the CPU, off the render thread ({@link DustQuads}). At 4, as the 26.x
+     * line writes them on the CPU, the storm looked sparse beside the sheets.
      */
     static final int GRAINS = 16;
     /**

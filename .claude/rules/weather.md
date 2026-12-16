@@ -91,12 +91,18 @@ paths:
   DUST (dusty biomes, `fogOptions.allowDesertFog`; switching it looks the columns up again), each column's color the
   ground's map color where it is a `dust_sources` block, else the biome's dust color. The field blows puffs or motes
   (`weatherOptions.precipitation.dustStyle`, `DustStyle`; `PrecipitationField.setDustMotes`, set before each step),
-  packed as their own ranges (`PackedDrops`: rain and snow, motes, puffs). Both are built on the CPU each frame
-  (`DropRenderer.buildDust`/`buildMotes`, even with the GPU making the rain and snow: GLSL 1.20 has no vertex index for
-  a mote's grains) and drawn by `ParticleWeather.drawDust` after the drops (timer `- Dust`): puffs from
+  packed as their own ranges (`PackedDrops`: rain and snow, motes, puffs). Puffs are built on the CPU each frame
+  (`DropRenderer.buildDust`). Motes' grains are made on the GPU with `gpuDrops` where the card can (`GpuMotes`,
+  `shaders/motes.vert`: a record a mote uploaded once a tick, drawn instanced, 64 vertices a mote from one buffer of
+  grain and corner numbers): the line's one effect past OpenGL 2.1, needing GLSL 1.30 (the grains' integer hash) and
+  OpenGL 3.1/3.3 instancing or their ARB extensions, checked by `GpuMotes.isSupported` before `Shaders.MOTES` is even
+  compiled; elsewhere (macOS's 2.1 context, old cards, `gpuDrops` off, a failure) `DropRenderer.buildMotes` writes them
+  on the CPU. `DustMotesTests` holds the shader's constants and hash to the Java. Drawn by `ParticleWeather.drawDust`
+  after the drops (timer `- Dust`): puffs from
   `textures/particles/dust.png` (the dust devils' sprites), soft through `MistPuffs.beginSoft` with a depth copy of its
   own; motes 16 grains each (`DustMotes`, the sheets' shades; 4 looked sparse), untextured. Built on
-  `DustQuads.PARTS` threads (the motes split in shares, the first with the puffs), started from `MixinEntityRenderer`
+  `DustQuads.PARTS` threads (the motes split in shares, the first with the puffs; the puffs alone when the GPU makes
+  the grains), started from `MixinEntityRenderer`
   once the frame's camera is set (`RenderWeather.beforeWorldPass` -> `ParticleWeather.beforeFrame`, which also ticks
   the field), taken in `drawDust` within 2 ms or built there; anything changing the field waits for them
   (`DustQuads.await`). They replace `StormRenderer`'s dust sheets,

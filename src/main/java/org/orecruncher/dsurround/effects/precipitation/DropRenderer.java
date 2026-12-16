@@ -123,6 +123,7 @@ public final class DropRenderer {
                 this.ints = this.bytes.asIntBuffer();
             }
             this.at = 0;
+            this.skipped = 0;
         }
 
         public int count() {
@@ -597,10 +598,10 @@ public final class DropRenderer {
     /**
      * Writes the motes of dust blowing into {@code quads}, around the camera, each a cluster of
      * {@link DustMotes#GRAINS} square grains facing it, in shades of its dust's color: drawn untextured, as the rain
-     * is. Always built on the CPU, with the GPU making the rain and snow or not: the 26.x line's GPU makes a mote's
-     * grains from one record by the vertex's index, which this line's OpenGL 2.1 has no way to, and uploading 64
-     * vertices a mote each tick would cost more than writing them. Off the render thread as a rule ({@link DustQuads}).
-     * Thread safe: it writes only {@code quads}.
+     * is. Where the graphics card can, the GPU makes them instead, from a record a mote uploaded once a tick
+     * ({@link GpuMotes}, shaders/motes.vert, which follows this step for step); here they are built off the render
+     * thread as a rule ({@link DustQuads}). Uploading 64 vertices a mote each tick, OpenGL 2.1's way, would cost more
+     * than writing them. Thread safe: it writes only {@code quads}.
      */
     public static void buildMotes(@Nonnull final PrecipitationField field, @Nonnull final Quads quads,
             @Nonnull final View view, final float partialTick) {
@@ -614,7 +615,6 @@ public final class DropRenderer {
     public static void buildMotes(@Nonnull final PrecipitationField field, @Nonnull final Quads quads,
             @Nonnull final View view, final float partialTick, final int share, final int shares) {
         final PrecipitationField.Drops d = field.drops();
-        quads.skipped = 0;
         if (d.moteCount <= 0) {
             quads.begin(0);
             return;

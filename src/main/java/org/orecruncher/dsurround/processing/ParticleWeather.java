@@ -9,7 +9,7 @@
 // 26.x not taken: 2874e3ddf1 the camera for the quads' thread (above)
 // 26.x not taken: c959c1cc47 flecks and streaks on the GPU: 0.03-0.06 ms of CPU in snow after the culling, not worth a buffer and shader of their own (2026-12-04)
 // 26.x not taken: aa0cd52f73 GPU dust, flecks and streaks aren't here; light is packed whole and columns are asked again as the ground changes already, and the drops' one buffer is reused across worlds
-// 26.x not taken: d4e4bbe6c4 dust is built on the CPU each frame, puffs drawn soft with MistPuffs' shader, and motes 4 grains each: OpenGL 2.1 has no vertex index to make 16 from one record
+// 26.x not taken: d4e4bbe6c4 puffs of dust are built on the CPU each frame, drawn soft with MistPuffs' shader; motes are made on the GPU where it has OpenGL 3's instancing (GpuMotes), otherwise built on the CPU
 // 26.x not taken: 6f9c6e1c96 no optional hook table (26.x's OptionalHook): whether an optional injector applied isn't checked
 // 26.x not taken: de723b88da newer Minecraft's rendering API; drawn from RenderWeather
 // 26.x not taken: 06f925dd43 Fabulous graphics' weather target is newer Minecraft's
@@ -47,6 +47,7 @@ import org.orecruncher.dsurround.effects.precipitation.DropRenderer;
 import org.orecruncher.dsurround.effects.precipitation.DropScales;
 import org.orecruncher.dsurround.effects.precipitation.DustQuads;
 import org.orecruncher.dsurround.effects.precipitation.GpuDrops;
+import org.orecruncher.dsurround.effects.precipitation.GpuMotes;
 import org.orecruncher.dsurround.effects.precipitation.Landings;
 import org.orecruncher.dsurround.effects.precipitation.PrecipitationField;
 import org.orecruncher.dsurround.effects.precipitation.RainColor;
@@ -163,6 +164,9 @@ public final class ParticleWeather {
     // The dust's quads built on a thread of their own, from early in the frame
     private final DustQuads dustQuads = new DustQuads();
     private final GpuDrops gpu = new GpuDrops();
+    private final GpuMotes gpuMotes = new GpuMotes();
+    // The drops changed since the motes were last uploaded for the GPU
+    private boolean motesDue = true;
     // Whether dust storms were on at the last tick
     private boolean dustStorms = ModOptions.fogOptions.allowDesertFog;
     // The drops changed since they were last uploaded for the GPU
@@ -234,7 +238,8 @@ public final class ParticleWeather {
         try {
             INSTANCE.tickIfDue(world, camera, tick, rainLevel);
             if (INSTANCE.field.dustCount() > 0)
-                INSTANCE.dustQuads.start(INSTANCE.field, view(Minecraft.getMinecraft(), partialTicks), partialTicks);
+                INSTANCE.dustQuads.start(INSTANCE.field, view(Minecraft.getMinecraft(), partialTicks), partialTicks,
+                        !INSTANCE.motesOnGpu());
         } catch (final Throwable t) {
             SAFE.failed(t, () -> INSTANCE.tidyAfterFailure(renderer));
         }
@@ -296,12 +301,16 @@ public final class ParticleWeather {
             this.field.idle();
             return;
         }
-        if (this.fitRange(ModOptions.weatherOptions.precipitation.precipitationRange))
+        if (this.fitRange(ModOptions.weatherOptions.precipitation.precipitationRange)) {
             this.uploadDue = true;
+            this.motesDue = true;
+        }
         // The drops' last tick, made while the frames since were drawn: its drops are drawn from now on, and its
         // landings land. The drops run a tick behind the world, which nobody sees.
-        if (this.field.finish(this.columns))
+        if (this.field.finish(this.columns)) {
             this.uploadDue = true;
+            this.motesDue = true;
+        }
         // Dust storms switched on or off (Desert Fog): the columns can't see that change, so they are looked up again
         final boolean dustStorms = ModOptions.fogOptions.allowDesertFog;
         if (dustStorms != this.dustStorms) {
@@ -366,11 +375,15 @@ public final class ParticleWeather {
         event.add(CollectDiagnosticsEvent.Section.Systems, String.format(Locale.ROOT, "Particle weather: %d drops (%d puffs, %d motes), %d damp spots, %d snow flecks",
                 INSTANCE.field.count(), INSTANCE.field.dustCount() - INSTANCE.field.moteCount(),
                 INSTANCE.field.moteCount(), INSTANCE.dampSpots.count(), INSTANCE.flecks.count()));
-        if (INSTANCE.field.dustCount() > 0)
+        if (INSTANCE.field.dustCount() > 0) {
+            final boolean motesOnGpu = INSTANCE.motesOnGpu();
             event.add(CollectDiagnosticsEvent.Section.Systems, String.format(Locale.ROOT,
-                    "Dust quads: %.2f ms on the slowest of %d threads, %d parts built on the render thread, %d grains under half a pixel",
-                    INSTANCE.dustQuads.buildNanos() / 1_000_000D, DustQuads.PARTS, INSTANCE.dustQuads.builtHere(),
-                    INSTANCE.dustQuads.skippedGrains()));
+                    "Dust quads: %.2f ms on the slowest of %d threads, %d parts built on the render thread, %s",
+                    INSTANCE.dustQuads.buildNanos() / 1_000_000D, motesOnGpu ? 1 : DustQuads.PARTS,
+                    INSTANCE.dustQuads.builtHere(), motesOnGpu
+                            ? String.format(Locale.ROOT, "%d motes made on the GPU", INSTANCE.gpuMotes.count())
+                            : INSTANCE.dustQuads.skippedGrains() + " grains under half a pixel"));
+        }
     }
 
     /**
@@ -554,19 +567,32 @@ public final class ParticleWeather {
 
     /**
      * Draws the dust blowing: the puffs soft (faded where they near what is behind them) with the dust sprites, then
-     * the motes' grains, untextured. Built on the CPU each frame whether the rain and snow are made on the GPU or not.
+     * the motes' grains, untextured. The puffs are built on the CPU each frame whether the rain and snow are made on the
+     * GPU or not; the motes' grains are made on the GPU with the drops where the card can ({@link GpuMotes}).
      */
     private void drawDust(@Nonnull final EntityRenderer renderer, final float partialTicks) {
         this.dustDrawn = 0;
         final Minecraft mc = Minecraft.getMinecraft();
+        final DropRenderer.View view = view(mc, partialTicks);
+        final boolean motesOnGpu = this.motesOnGpu();
         // Taken from their threads where they were built for this frame and are done in time, otherwise built here
-        this.dustQuads.prepare(this.field, view(mc, partialTicks), partialTicks);
+        this.dustQuads.prepare(this.field, view, partialTicks, !motesOnGpu);
         if (this.dustQuads.buildNanos() >= 0)
             RenderWeather.DUST_QUADS_TIMER.record(this.dustQuads.buildNanos());
         final DropRenderer.Quads dust = this.dustQuads.dust();
         this.dustDrawn = dust.count();
-        for (int part = 0; part < DustQuads.PARTS; part++)
-            this.dustDrawn += this.dustQuads.motes(part).count();
+        if (motesOnGpu) {
+            // Uploaded once a tick; the shader makes each frame's grains
+            if (this.motesDue) {
+                this.motesDue = false;
+                this.gpuMotes.upload(this.field, view.x, view.y, view.z);
+            }
+            this.dustDrawn += this.gpuMotes.grains();
+        } else {
+            this.motesDue = true;
+            for (int part = 0; part < DustQuads.PARTS; part++)
+                this.dustDrawn += this.dustQuads.motes(part).count();
+        }
         if (this.dustDrawn == 0)
             return;
 
@@ -595,11 +621,24 @@ public final class ParticleWeather {
             }
         }
         if (this.dustDrawn > dust.count()) {
-            GlStateManager.disableTexture2D();
-            for (int part = 0; part < DustQuads.PARTS; part++)
-                this.dustQuads.motes(part).draw();
-            GlStateManager.enableTexture2D();
+            if (motesOnGpu) {
+                // A failure turns it off: the CPU builds them from the next frame
+                this.gpuMotes.draw(view, partialTicks, this.field.radius());
+            } else {
+                GlStateManager.disableTexture2D();
+                for (int part = 0; part < DustQuads.PARTS; part++)
+                    this.dustQuads.motes(part).draw();
+                GlStateManager.enableTexture2D();
+            }
         }
         endDrawing(renderer);
+    }
+
+    /**
+     * Whether the motes' grains are made on the GPU, with the rain and snow ({@code gpuDrops}), rather than written on
+     * the CPU ({@link DustQuads}): where the graphics card can ({@link GpuMotes})
+     */
+    private boolean motesOnGpu() {
+        return ModOptions.weatherOptions.precipitation.gpuDrops && this.gpuMotes.isAvailable();
     }
 }
