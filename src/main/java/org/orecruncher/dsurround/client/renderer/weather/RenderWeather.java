@@ -78,6 +78,9 @@ public final class RenderWeather extends IRenderHandler {
 	public static final RenderTimer GPU_DROPS_TIMER = RenderTimers.add(new RenderTimer("- Drops on the GPU"));
 	public static final RenderTimer DAMP_SPOTS_TIMER = RenderTimers.add(new RenderTimer("- Damp Spots"));
 	public static final RenderTimer DUST_TIMER = RenderTimers.add(new RenderTimer("- Dust"));
+	// The dust's quads built on their own thread (DustQuads), when the frame takes them: not the render thread's time,
+	// so a part (the advisor doesn't count parts as the frame's cost)
+	public static final RenderTimer DUST_QUADS_TIMER = RenderTimers.add(new RenderTimer("- Dust Quads (own thread)", false, false));
 	private static final RenderTimer SHEETS_TIMER = RenderTimers.add(new RenderTimer("- Sheets"));
 	// Rain splashes and their sounds are made on the tick, and only fill the particle manager
 	private static final RenderTimer SPLASH_TIMER = RenderTimers.add(new RenderTimer("Rain Splashes", true, false));
@@ -104,6 +107,22 @@ public final class RenderWeather extends IRenderHandler {
 			return true;
 		}
 		return false;
+	}
+
+	/**
+	 * Early in the world pass, once the frame's camera is set (from MixinEntityRenderer): where this draws the weather,
+	 * particle weather ticks and starts building its dust for the frame on a thread of its own
+	 */
+	public static void beforeWorldPass(final float partialTicks) {
+		final Minecraft mc = Minecraft.getMinecraft();
+		final WorldClient world = mc.world;
+		if (world == null || !(world.provider.getWeatherRenderer() instanceof RenderWeather) || !ParticleWeather.isActive())
+			return;
+		final Entity camera = mc.getRenderViewEntity();
+		final IDimensionInfo info = CapabilityDimensionInfo.getCapability(world);
+		if (camera != null && (info == null || info.hasWeather()))
+			ParticleWeather.beforeFrame(mc.entityRenderer, world, camera, getRendererUpdateCount(),
+					MathHelper.clamp(Weather.getIntensityLevel(), 0F, 1F), partialTicks);
 	}
 
 	@Override

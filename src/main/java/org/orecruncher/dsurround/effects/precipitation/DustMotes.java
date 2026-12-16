@@ -7,7 +7,7 @@ package org.orecruncher.dsurround.effects.precipitation;
 
 /**
  * How a dust storm's motes look, as this line's dust sheets did (textures/environment/dust_*.png), which they replace
- * with particle weather on: each mote the field moves is drawn as a cluster of {@link #CPU_GRAINS} grains scattered
+ * with particle weather on: each mote the field moves is drawn as a cluster of {@link #GRAINS} grains scattered
  * about it, so the air is thick with them at a fraction of the motes to tick. Each grain takes one of the sheets' shades of the dust's
  * color (white, two grays, a dark gray and a dark earth brown, tinted by the dust's color), with the sheets' shares,
  * counted over the heaviest: mostly the dust's own color and a little darker, about a quarter dark grit, a few near
@@ -20,14 +20,10 @@ package org.orecruncher.dsurround.effects.precipitation;
 final class DustMotes {
 
     /**
-     * Grains in a mote's cluster, as the hash counts them (the 26.x line's GPU draws them all)
+     * Grains drawn for each mote, as the 26.x line's GPU draws them: written on the CPU here, off the render thread
+     * ({@link DustQuads}). At 4, as the 26.x line writes them on the CPU, the storm looked sparse beside the sheets.
      */
     static final int GRAINS = 16;
-    /**
-     * Grains drawn for each mote, written on the CPU: the first of the cluster's, as 16 cost the 26.x line 2.3 ms of CPU
-     * a frame in a full storm
-     */
-    static final int CPU_GRAINS = 4;
     /**
      * How far a grain may be from its mote, along each axis, in blocks
      */

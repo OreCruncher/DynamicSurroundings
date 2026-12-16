@@ -924,6 +924,33 @@ for the soft fade (the weather is drawn before the frame's last event, whose cop
 26.x line's puffs cost 0.56 ms on the same card. The motes cost almost no GPU and 0.36 ms more CPU than the sheets.
 The motes look sparser than the sheets did: a grain is about a pixel a few blocks off.
 
+### Motes at 16 grains, built off the render thread
+Seen in game, 4 grains a mote was too sparse, and larger grains wouldn't do. So each mote draws its 16 grains, as the
+26.x line's GPU does, and the dust's quads are built on threads of their own (`DustQuads`), started once the frame's
+camera is set (`MixinEntityRenderer`, after `ActiveRenderInfo.updateRenderInfo` in `renderWorldPass`) and taken when
+the weather is drawn. `- Dust Quads (own thread)` is the slowest part's build there; `- Dust` is still the render
+thread's, waiting included. Quads: grains and puffs drawn a frame.
+
+| Build | Cap | Quads | Own thread ms | Render thread ms |
+|---|---|---|---|---|
+| render thread, 4 grains | none | not recorded | - | 0.40 |
+| one thread | none | 12,262-27,781 | 1.16-2.10 | 0.28-1.18 |
+| one thread | 120 fps | 17,631-40,783 | 2.12-2.86 | 1.08-2.95 |
+| three threads | none | 24,560-36,100 | 1.29-1.70 | 0.38-0.67 |
+| three threads | 120 fps | 36,843-37,651 | 1.79-1.83 | 0.87-0.94 |
+
+- A grain costs about 70 ns to write, and a full storm has 25,000-40,000 in view: 2-3 ms on one thread, more than the
+  millisecond or two of the world drawn between the build's start and the weather. A frame limit doesn't widen that
+  gap (the game waits out its limit after the frame), so with one thread the render thread waited, then built what
+  wasn't done itself. Split in three (`DustQuads.PARTS`, fewer with under 5 cores), the render thread pays a third of
+  what it did a quad.
+- Working out a mote's colors once rather than a grain's, drawing the quads straight from their buffer rather than
+  copying them into the tessellator's, and leaving out grains under half a pixel measured nothing apart (kept: they are
+  no dearer, and the last helps at long ranges: at the default 14 blocks at 1080p no grain is that small).
+- Each part takes longer a quad than one thread did (about 150 ns against 70): the threads share memory bandwidth
+  and the cores with the game's own.
+- The motes' GPU stays small (0.15-0.29 ms), under the sheets' 0.31; the puffs' threading saves their 0.1 ms.
+
 ## Rerunning
 
 - Run the chain from a clean tree, the machine otherwise idle, and note the commit (it is printed). Summarizing one

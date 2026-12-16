@@ -95,7 +95,11 @@ paths:
   (`DropRenderer.buildDust`/`buildMotes`, even with the GPU making the rain and snow: GLSL 1.20 has no vertex index for
   a mote's grains) and drawn by `ParticleWeather.drawDust` after the drops (timer `- Dust`): puffs from
   `textures/particles/dust.png` (the dust devils' sprites), soft through `MistPuffs.beginSoft` with a depth copy of its
-  own; motes 4 grains each (`DustMotes`, the sheets' shades), untextured. They replace `StormRenderer`'s dust sheets,
+  own; motes 16 grains each (`DustMotes`, the sheets' shades; 4 looked sparse), untextured. Built on
+  `DustQuads.PARTS` threads (the motes split in shares, the first with the puffs), started from `MixinEntityRenderer`
+  once the frame's camera is set (`RenderWeather.beforeWorldPass` -> `ParticleWeather.beforeFrame`, which also ticks
+  the field), taken in `drawDust` within 2 ms or built there; anything changing the field waits for them
+  (`DustQuads.await`). They replace `StormRenderer`'s dust sheets,
   which now draw only with particle weather off. Bench: `scripts/bench/dust-storm.json` (BENCHMARKS.md).
 - Bench: `scripts/bench/particle-weather.json` (sheets, CPU, GPU). At 1920x1080 the GPU drops cost 0.05 ms of CPU a
   frame, the sheets 0.13, the CPU-built drops 0.32.

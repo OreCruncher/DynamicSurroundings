@@ -5,6 +5,7 @@ package org.orecruncher.dsurround.effects.precipitation;
 
 import org.junit.jupiter.api.Test;
 import org.orecruncher.dsurround.lib.random.Randomizer;
+import org.orecruncher.dsurround.runtime.weather.Wind;
 
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -86,5 +87,65 @@ public class DustMotesTests {
     void motesCloseByAreNotDrawn() {
         assertEquals(0F, DropRenderer.moteNearFade(DropRenderer.MOTE_NEAR_HIDDEN * 0.9F, 0F, 0F));
         assertEquals(1F, DropRenderer.moteNearFade(0F, 0F, DropRenderer.MOTE_NEAR_HIDDEN + DropRenderer.MOTE_NEAR_FADE));
+    }
+
+    // Dust everywhere, from sand
+    private static final class Desert implements IColumnSource {
+        @Override
+        public int groundHeight(int x, int z) {
+            return 64;
+        }
+
+        @Override
+        public PrecipitationKind precipitation(int x, int y, int z) {
+            return PrecipitationKind.DUST;
+        }
+
+        @Override
+        public int light(int x, int y, int z) {
+            return 0xF000F0;
+        }
+
+        @Override
+        public int dustColor(int x, int y, int z) {
+            return 0xC08040;
+        }
+
+        @Override
+        public int fallbackDustColor(int x, int y, int z) {
+            return 0xC08040;
+        }
+    }
+
+    @Test
+    public void sharesTogetherAreTheWholeBuild() {
+        // The motes built on several threads, a share each, are the same grains in the same order as built at once
+        var field = new PrecipitationField(4000);
+        field.setDustMotes(true);
+        var random = Randomizer.create(5);
+        for (int t = 0; t < 40; t++)
+            field.tick(new Desert(), 0.5, 70.5, 0.5, 1F, 1F, new Wind(), random);
+        assertTrue(field.moteCount() > 100, "a storm of motes");
+        // Looking north, a little down; a pixel wide enough that far grains are left out too
+        var view = new DropRenderer.View(0.5, 70.5, 0.5, -1F, 0F, 0F, 0F, 1F, 0F, 0F, null, 0F, 1.62F, 0F, 0.004F);
+        var whole = new DropRenderer.Quads();
+        DropRenderer.buildMotes(field, whole, view, 0.4F);
+        assertTrue(whole.count() > 0);
+        assertTrue(DropRenderer.skippedGrains(whole) > 0, "some under half a pixel");
+        for (int shares : new int[]{1, 2, 3, 7}) {
+            int count = 0, skipped = 0;
+            var all = new java.util.ArrayList<Integer>();
+            for (int share = 0; share < shares; share++) {
+                var part = new DropRenderer.Quads();
+                DropRenderer.buildMotes(field, part, view, 0.4F, share, shares);
+                count += part.count();
+                skipped += DropRenderer.skippedGrains(part);
+                for (int value : part.written())
+                    all.add(value);
+            }
+            assertEquals(whole.count(), count, shares + " shares");
+            assertEquals(DropRenderer.skippedGrains(whole), skipped, shares + " shares");
+            assertArrayEquals(whole.written(), all.stream().mapToInt(Integer::intValue).toArray(), shares + " shares");
+        }
     }
 }

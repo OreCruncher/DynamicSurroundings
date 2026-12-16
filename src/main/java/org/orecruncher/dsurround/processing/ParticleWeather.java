@@ -4,8 +4,8 @@
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/PrecipitationHandler.java @ 532bff1f0f
 
 
-// 26.x not taken: 2ba736fe38 building the quads off the render thread ahead of the frame: with the GPU drops (the default) the weather is 0.04-0.08 ms a frame on the render thread, not worth the threading (2026-12-04)
-// 26.x not taken: 238543d7e1 the quads' own thread (above); the drops' step has its own
+// 26.x not taken: 2ba736fe38 building the rain and snow's quads off the render thread ahead of the frame: with the GPU drops (the default) they are 0.04-0.08 ms a frame on the render thread, not worth the threading (2026-12-04); the dust's are (DustQuads, from beforeFrame)
+// 26.x not taken: 238543d7e1 the rain and snow's quads' own thread (above); the drops' step has its own, and the dust's quads theirs
 // 26.x not taken: 2874e3ddf1 the camera for the quads' thread (above)
 // 26.x not taken: c959c1cc47 flecks and streaks on the GPU: 0.03-0.06 ms of CPU in snow after the culling, not worth a buffer and shader of their own (2026-12-04)
 // 26.x not taken: aa0cd52f73 GPU dust, flecks and streaks aren't here; light is packed whole and columns are asked again as the ground changes already, and the drops' one buffer is reused across worlds
@@ -16,12 +16,13 @@
 
 package org.orecruncher.dsurround.processing;
 
+import org.lwjgl.BufferUtils;
+import java.nio.FloatBuffer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ActiveRenderInfo;
 import net.minecraft.client.renderer.EntityRenderer;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.ResourceLocation;
@@ -44,6 +45,7 @@ import org.orecruncher.dsurround.client.renderer.weather.RenderWeather;
 import org.orecruncher.dsurround.effects.precipitation.DampSpots;
 import org.orecruncher.dsurround.effects.precipitation.DropRenderer;
 import org.orecruncher.dsurround.effects.precipitation.DropScales;
+import org.orecruncher.dsurround.effects.precipitation.DustQuads;
 import org.orecruncher.dsurround.effects.precipitation.GpuDrops;
 import org.orecruncher.dsurround.effects.precipitation.Landings;
 import org.orecruncher.dsurround.effects.precipitation.PrecipitationField;
@@ -158,8 +160,8 @@ public final class ParticleWeather {
     private final DropRenderer.Quads spotQuads = new DropRenderer.Quads();
     private final DropRenderer.Quads rain = new DropRenderer.Quads();
     private final DropRenderer.Quads snow = new DropRenderer.Quads();
-    private final DropRenderer.Quads motes = new DropRenderer.Quads();
-    private final DropRenderer.Quads dust = new DropRenderer.Quads();
+    // The dust's quads built on a thread of their own, from early in the frame
+    private final DustQuads dustQuads = new DustQuads();
     private final GpuDrops gpu = new GpuDrops();
     // Whether dust storms were on at the last tick
     private boolean dustStorms = ModOptions.fogOptions.allowDesertFog;
@@ -223,9 +225,26 @@ public final class ParticleWeather {
     }
 
     /**
+     * Early in the world pass, once the frame's camera is set: ticks the drops if a client tick has gone by, and starts
+     * building the dust's quads on their own thread for this frame, to be drawn with the weather ({@link #render}, which
+     * then finds the drops ticked)
+     */
+    public static void beforeFrame(@Nonnull final EntityRenderer renderer, @Nonnull final World world,
+            @Nonnull final Entity camera, final int tick, final float rainLevel, final float partialTicks) {
+        try {
+            INSTANCE.tickIfDue(world, camera, tick, rainLevel);
+            if (INSTANCE.field.dustCount() > 0)
+                INSTANCE.dustQuads.start(INSTANCE.field, view(Minecraft.getMinecraft(), partialTicks), partialTicks);
+        } catch (final Throwable t) {
+            SAFE.failed(t, () -> INSTANCE.tidyAfterFailure(renderer));
+        }
+    }
+
+    /**
      * After a failure: the drops and what they left let go, and the drawing state the passes set put back
      */
     private void tidyAfterFailure(@Nonnull final EntityRenderer renderer) {
+        this.dustQuads.awaitQuietly();
         this.field.clear();
         this.flecks.clear();
         this.dampSpots.clear();
@@ -242,6 +261,10 @@ public final class ParticleWeather {
 
     private void tickIfDue(@Nonnull final World world, @Nonnull final Entity camera, final int tick,
             final float rainLevel) {
+        if (world == this.world && tick == this.lastTick)
+            return;
+        // The dust's build reads the drops: done before they change
+        this.dustQuads.await();
         if (world != this.world) {
             // The step under way, if any, waited out first
             this.field.clear();
@@ -327,6 +350,7 @@ public final class ParticleWeather {
     @SubscribeEvent
     public static void onWorldUnload(@Nonnull final WorldEvent.Unload event) {
         if (event.getWorld() == INSTANCE.world) {
+            INSTANCE.dustQuads.awaitQuietly();
             INSTANCE.field.clear();
             INSTANCE.world = null;
             INSTANCE.columns.setWorld(null);
@@ -342,6 +366,11 @@ public final class ParticleWeather {
         event.add(CollectDiagnosticsEvent.Section.Systems, String.format(Locale.ROOT, "Particle weather: %d drops (%d puffs, %d motes), %d damp spots, %d snow flecks",
                 INSTANCE.field.count(), INSTANCE.field.dustCount() - INSTANCE.field.moteCount(),
                 INSTANCE.field.moteCount(), INSTANCE.dampSpots.count(), INSTANCE.flecks.count()));
+        if (INSTANCE.field.dustCount() > 0)
+            event.add(CollectDiagnosticsEvent.Section.Systems, String.format(Locale.ROOT,
+                    "Dust quads: %.2f ms on the slowest of %d threads, %d parts built on the render thread, %d grains under half a pixel",
+                    INSTANCE.dustQuads.buildNanos() / 1_000_000D, DustQuads.PARTS, INSTANCE.dustQuads.builtHere(),
+                    INSTANCE.dustQuads.skippedGrains()));
     }
 
     /**
@@ -367,17 +396,33 @@ public final class ParticleWeather {
     /**
      * Where the camera is and which way it faces, as the world is drawn
      */
-    private static DropRenderer.View view(@Nonnull final Minecraft mc) {
-        final RenderManager manager = mc.getRenderManager();
+    private static DropRenderer.View view(@Nonnull final Minecraft mc, final float partialTicks) {
         // The camera relative to the viewer's feet, as the world is drawn (its eye height, and in third person where it
-        // was moved back to)
+        // was moved back to). The feet where the world places the viewer (RenderManager.viewerPosX, set later in the
+        // frame than the dust's build starts), worked out the same way.
+        final Entity viewer = mc.getRenderViewEntity();
         final Vec3d eye = ActiveRenderInfo.getCameraPosition();
-        return new DropRenderer.View(manager.viewerPosX, manager.viewerPosY,
+        return new DropRenderer.View(viewer.lastTickPosX + (viewer.posX - viewer.lastTickPosX) * (double) partialTicks,
+                viewer.lastTickPosY + (viewer.posY - viewer.lastTickPosY) * (double) partialTicks,
+                viewer.lastTickPosZ + (viewer.posZ - viewer.lastTickPosZ) * (double) partialTicks,
                 // As vanilla turns particles: left is (X, 0, Z), up is (YZ, XZ, XY)
-                manager.viewerPosZ, ActiveRenderInfo.getRotationX(), 0F, ActiveRenderInfo.getRotationZ(),
+                ActiveRenderInfo.getRotationX(), 0F, ActiveRenderInfo.getRotationZ(),
                 ActiveRenderInfo.getRotationYZ(), ActiveRenderInfo.getRotationXZ(), ActiveRenderInfo.getRotationXY(),
                 mc.gameSettings.thirdPersonView != 0 ? 4F : 0F, ViewSides.ofDrawing(), (float) eye.x, (float) eye.y,
-                (float) eye.z);
+                (float) eye.z, pixelSize(mc));
+    }
+
+    private static final FloatBuffer PROJECTION = BufferUtils.createFloatBuffer(16);
+
+    /**
+     * How wide a pixel is, in blocks, a block from the camera, as the world is drawn: from the projection's vertical
+     * scale (1 / tan of half the field of view) and the screen's height. 0 if it can't be told.
+     */
+    private static float pixelSize(@Nonnull final Minecraft mc) {
+        PROJECTION.clear();
+        GL11.glGetFloat(GL11.GL_PROJECTION_MATRIX, PROJECTION);
+        final float scale = PROJECTION.get(5);
+        return scale > 0F && mc.displayHeight > 0 ? 2F / (scale * mc.displayHeight) : 0F;
     }
 
     /**
@@ -387,7 +432,7 @@ public final class ParticleWeather {
     private void drawSpots(final float partialTicks) {
         final Minecraft mc = Minecraft.getMinecraft();
         final boolean fog = GL11.glIsEnabled(GL11.GL_FOG);
-        DropRenderer.build(this.dampSpots, this.spotQuads, view(mc), partialTicks,
+        DropRenderer.build(this.dampSpots, this.spotQuads, view(mc, partialTicks), partialTicks,
                 fog ? GL11.glGetFloat(GL11.GL_FOG_START) : 0F, fog ? GL11.glGetFloat(GL11.GL_FOG_END) : 0F);
         if (this.spotQuads.count() == 0)
             return;
@@ -426,7 +471,7 @@ public final class ParticleWeather {
         if (this.field.count() == 0 && this.flecks.count() == 0)
             return;
         final Minecraft mc = Minecraft.getMinecraft();
-        final DropRenderer.View view = view(mc);
+        final DropRenderer.View view = view(mc, partialTicks);
         final List<Snowflakes.Flake> flakes = this.snowflakes.flakes(mc.getResourceManager());
         final boolean onGpu = ModOptions.weatherOptions.precipitation.gpuDrops && this.gpu.isAvailable();
         final DropScales scales = scales();
@@ -514,15 +559,19 @@ public final class ParticleWeather {
     private void drawDust(@Nonnull final EntityRenderer renderer, final float partialTicks) {
         this.dustDrawn = 0;
         final Minecraft mc = Minecraft.getMinecraft();
-        final DropRenderer.View view = view(mc);
-        DropRenderer.buildDust(this.field, this.dust, view, partialTicks);
-        DropRenderer.buildMotes(this.field, this.motes, view, partialTicks);
-        this.dustDrawn = this.dust.count() + this.motes.count();
+        // Taken from their threads where they were built for this frame and are done in time, otherwise built here
+        this.dustQuads.prepare(this.field, view(mc, partialTicks), partialTicks);
+        if (this.dustQuads.buildNanos() >= 0)
+            RenderWeather.DUST_QUADS_TIMER.record(this.dustQuads.buildNanos());
+        final DropRenderer.Quads dust = this.dustQuads.dust();
+        this.dustDrawn = dust.count();
+        for (int part = 0; part < DustQuads.PARTS; part++)
+            this.dustDrawn += this.dustQuads.motes(part).count();
         if (this.dustDrawn == 0)
             return;
 
         beginDrawing(renderer);
-        if (this.dust.count() > 0) {
+        if (dust.count() > 0) {
             mc.getTextureManager().bindTexture(VortexPuff.TEXTURE);
             // 16 pixel sprites, a block or more across: smoothed
             GlStateManager.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
@@ -534,7 +583,7 @@ public final class ParticleWeather {
                 // A failure is the render's fail-safe's (it is timed in a Runnable, which can't throw the shader's)
                 try {
                     MistPuffs.beginSoft(new Object(), DropRenderer.DUST_SOFT_DISTANCE);
-                    this.dust.draw();
+                    dust.draw();
                     Shaders.SOFT_PARTICLE.unUse();
                 } catch (final Exception e) {
                     throw new IllegalStateException("Drawing the dust soft failed", e);
@@ -542,12 +591,13 @@ public final class ParticleWeather {
                     MistPuffs.unbindDepth();
                 }
             } else {
-                this.dust.draw();
+                dust.draw();
             }
         }
-        if (this.motes.count() > 0) {
+        if (this.dustDrawn > dust.count()) {
             GlStateManager.disableTexture2D();
-            this.motes.draw();
+            for (int part = 0; part < DustQuads.PARTS; part++)
+                this.dustQuads.motes(part).draw();
             GlStateManager.enableTexture2D();
         }
         endDrawing(renderer);

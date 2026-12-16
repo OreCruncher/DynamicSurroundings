@@ -5,10 +5,12 @@
 
 package org.orecruncher.dsurround.effects.precipitation;
 
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GLAllocation;
-import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
+import net.minecraft.client.renderer.vertex.VertexFormat;
+import net.minecraft.client.renderer.vertex.VertexFormatElement;
+import net.minecraftforge.client.ForgeHooksClient;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
@@ -111,6 +113,8 @@ public final class DropRenderer {
         private ByteBuffer bytes = GLAllocation.createDirectByteBuffer(QUAD_INTS * 4 * 1024);
         private IntBuffer ints = this.bytes.asIntBuffer();
         private int at;
+        // Grains left out of the last build of motes (diagnostics)
+        private int skipped;
 
         void begin(final int most) {
             final int needed = most * QUAD_INTS * 4;
@@ -123,6 +127,16 @@ public final class DropRenderer {
 
         public int count() {
             return this.at / QUAD_INTS;
+        }
+
+        /**
+         * What has been written, as ints (for tests)
+         */
+        int[] written() {
+            final int[] copy = new int[this.at];
+            for (int i = 0; i < copy.length; i++)
+                copy[i] = this.ints.get(i);
+            return copy;
         }
 
         void vertex(final float x, final float y, final float z, final float u, final float v, final int color,
@@ -140,19 +154,23 @@ public final class DropRenderer {
         }
 
         /**
-         * Draws the quads with what is bound and set
+         * Draws the quads with what is bound and set, straight from their buffer: its vertex arrays set up as the
+         * tessellator sets up its own (Forge's preDraw and postDraw), without copying them into the tessellator's first
+         * (a mote storm's 28,000 grains are 3 MB a frame)
          */
         public void draw() {
             if (this.at == 0)
                 return;
-            final Tessellator tessellator = Tessellator.getInstance();
-            final BufferBuilder buffer = tessellator.getBuffer();
-            buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP);
-            this.bytes.position(0);
+            final VertexFormat format = DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP;
+            final int stride = format.getNextOffset();
+            final List<VertexFormatElement> elements = format.getElements();
             this.bytes.limit(this.at * 4);
-            buffer.putBulkData(this.bytes);
+            for (int i = 0; i < elements.size(); i++)
+                ForgeHooksClient.preDraw(elements.get(i).getUsage(), format, i, stride, this.bytes);
+            GlStateManager.glDrawArrays(GL11.GL_QUADS, 0, this.count() * 4);
+            for (int i = 0; i < elements.size(); i++)
+                ForgeHooksClient.postDraw(elements.get(i).getUsage(), format, i, stride, this.bytes);
             this.bytes.clear();
-            tessellator.draw();
         }
     }
 
@@ -184,6 +202,8 @@ public final class DropRenderer {
         final float leftX, leftY, leftZ, upX, upY, upZ, lookX, lookY, lookZ;
         // How far behind the position the camera can be (third person), so drops between are kept
         final float behind;
+        // How wide a pixel is, in blocks, a block from the camera; 0 if not known
+        final float pixel;
         // Where the camera's eye is, relative to the position: 1.12.2 draws relative to the viewer's feet, where the
         // 26.x line draws relative to the camera, so what faces the camera or fades with distance measures from here
         final float eyeX, eyeY, eyeZ;
@@ -211,6 +231,17 @@ public final class DropRenderer {
         public View(final double x, final double y, final double z, final float leftX, final float leftY, final float leftZ,
                 final float upX, final float upY, final float upZ, final float behind, @Nullable final ViewSides sides,
                 final float eyeX, final float eyeY, final float eyeZ) {
+            this(x, y, z, leftX, leftY, leftZ, upX, upY, upZ, behind, sides, eyeX, eyeY, eyeZ, 0F);
+        }
+
+        /**
+         * @param pixel how wide a pixel is, in blocks, a block from the camera: grains of dust smaller than half of one
+         *              where they are are left out; 0 to leave none out
+         */
+        public View(final double x, final double y, final double z, final float leftX, final float leftY, final float leftZ,
+                final float upX, final float upY, final float upZ, final float behind, @Nullable final ViewSides sides,
+                final float eyeX, final float eyeY, final float eyeZ, final float pixel) {
+            this.pixel = pixel;
             this.eyeX = eyeX;
             this.eyeY = eyeY;
             this.eyeZ = eyeZ;
@@ -229,6 +260,18 @@ public final class DropRenderer {
             this.lookZ = leftX * upY - leftY * upX;
             this.behind = behind;
             this.sides = sides;
+        }
+
+        /**
+         * Whether another view is from the same camera, placed and turned alike (the edges of the view follow from
+         * them)
+         */
+        boolean sameCamera(@Nonnull final View other) {
+            return this.x == other.x && this.y == other.y && this.z == other.z && this.leftX == other.leftX
+                    && this.leftY == other.leftY && this.leftZ == other.leftZ && this.upX == other.upX
+                    && this.upY == other.upY && this.upZ == other.upZ && this.eyeX == other.eyeX
+                    && this.eyeY == other.eyeY && this.eyeZ == other.eyeZ && this.behind == other.behind
+                    && this.pixel == other.pixel;
         }
 
         /**
@@ -519,6 +562,18 @@ public final class DropRenderer {
     /**
      * A mote's half size, for a mote of the given size, 0 to 1
      */
+    /**
+     * How far a mote's grain can be from it: the corner of its cluster's cube
+     */
+    static final float CLUSTER_REACH = DustMotes.CLUSTER_RADIUS * 1.7321F;
+
+    /**
+     * Grains of dust motes left out of the last build for being under half a pixel (diagnostics)
+     */
+    public static int skippedGrains(@Nonnull final Quads quads) {
+        return quads.skipped;
+    }
+
     static float moteHalfSize(final float size) {
         return MOTE_MIN_HALF_SIZE + MOTE_HALF_SIZE_RANGE * size;
     }
@@ -541,17 +596,29 @@ public final class DropRenderer {
 
     /**
      * Writes the motes of dust blowing into {@code quads}, around the camera, each a cluster of
-     * {@link DustMotes#CPU_GRAINS} square grains facing it, in shades of its dust's color: drawn untextured, as the rain
-     * is. Always built here, with the GPU making the rain and snow or not: the 26.x line's GPU makes a mote's 16 grains
-     * from one record by the vertex's index, which this line's OpenGL 2.1 has no way to, and uploading 64 vertices a
-     * mote each tick would cost more than writing 4 grains a frame.
+     * {@link DustMotes#GRAINS} square grains facing it, in shades of its dust's color: drawn untextured, as the rain
+     * is. Always built on the CPU, with the GPU making the rain and snow or not: the 26.x line's GPU makes a mote's
+     * grains from one record by the vertex's index, which this line's OpenGL 2.1 has no way to, and uploading 64
+     * vertices a mote each tick would cost more than writing them. Off the render thread as a rule ({@link DustQuads}).
+     * Thread safe: it writes only {@code quads}.
      */
     public static void buildMotes(@Nonnull final PrecipitationField field, @Nonnull final Quads quads,
             @Nonnull final View view, final float partialTick) {
+        buildMotes(field, quads, view, partialTick, 0, 1);
+    }
+
+    /**
+     * Writes one share of the motes, the {@code share}th of {@code shares} as they are packed, as
+     * {@link #buildMotes(PrecipitationField, Quads, View, float)} writes them all: for building them on several threads
+     */
+    public static void buildMotes(@Nonnull final PrecipitationField field, @Nonnull final Quads quads,
+            @Nonnull final View view, final float partialTick, final int share, final int shares) {
         final PrecipitationField.Drops d = field.drops();
-        quads.begin(d.moteCount * DustMotes.CPU_GRAINS);
-        if (d.moteCount <= 0)
+        quads.skipped = 0;
+        if (d.moteCount <= 0) {
+            quads.begin(0);
             return;
+        }
         final float radius = field.radius();
         final float margin = dustBehindMargin();
         final PackedDrops packed = field.packed(view.x, view.y, view.z);
@@ -559,8 +626,13 @@ public final class DropRenderer {
         final float offsetX = (float) (packed.anchorX - view.x);
         final float offsetY = (float) (packed.anchorY - view.y);
         final float offsetZ = (float) (packed.anchorZ - view.z);
-        final int end = (packed.solid + packed.motes) * PackedDrops.STRIDE;
-        for (int at = packed.solid * PackedDrops.STRIDE; at < end; at += PackedDrops.STRIDE) {
+        final int first = packed.solid + (int) ((long) packed.motes * share / shares);
+        final int last = packed.solid + (int) ((long) packed.motes * (share + 1) / shares);
+        quads.begin((last - first) * DustMotes.GRAINS);
+        final int end = last * PackedDrops.STRIDE;
+        final int[] shades = new int[DustMotes.SHADES.length];
+        int skipped = 0;
+        for (int at = first * PackedDrops.STRIDE; at < end; at += PackedDrops.STRIDE) {
             final float x = r[at + PackedDrops.PREV_X] + partialTick * r[at + PackedDrops.MOVE_X] + offsetX;
             final float y = r[at + PackedDrops.PREV_Y] + partialTick * r[at + PackedDrops.MOVE_Y] + offsetY;
             final float z = r[at + PackedDrops.PREV_Z] + partialTick * r[at + PackedDrops.MOVE_Z] + offsetZ;
@@ -579,20 +651,43 @@ public final class DropRenderer {
                     blue = (ground & 0xFF) / 255F;
             final int seed = DustMotes.seed(r[at + PackedDrops.THINNING]);
             final float a = MOTE_ALPHA * fade;
+            // Its shades' colors, once for the mote rather than for each grain
+            for (int shade = 0; shade < shades.length; shade++) {
+                final float[] m = DustMotes.SHADES[shade];
+                shades[shade] = color(red * m[0], green * m[1], blue * m[2], a);
+            }
+            // Only a mote whose cluster reaches near the eye fades grain by grain
+            final float ex = x - view.eyeX, ey = y - view.eyeY, ez = z - view.eyeZ;
+            final float distance = Mth.sqrt(ex * ex + ey * ey + ez * ez);
+            final boolean nearEye = distance < MOTE_NEAR_HIDDEN + MOTE_NEAR_FADE + CLUSTER_REACH;
+            // Grains under half a pixel across where the mote is are left out: they would rarely cover a pixel's
+            // center, so hardly show
+            final float smallest = view.pixel * Math.max(0F, distance - CLUSTER_REACH) * 0.25F;
             // Its grains: square, facing the camera, upright, each where its hash puts it, in its own shade
-            for (int grain = 0; grain < DustMotes.CPU_GRAINS; grain++) {
+            for (int grain = 0; grain < DustMotes.GRAINS; grain++) {
+                final float half = moteHalfSize(DustMotes.unit(DustMotes.hash(seed, grain, 4)));
+                if (half < smallest) {
+                    skipped++;
+                    continue;
+                }
                 final float gx = x + DustMotes.offset(DustMotes.hash(seed, grain, 0));
                 final float gy = y + DustMotes.offset(DustMotes.hash(seed, grain, 1));
                 final float gz = z + DustMotes.offset(DustMotes.hash(seed, grain, 2));
-                final float near = moteNearFade(gx - view.eyeX, gy - view.eyeY, gz - view.eyeZ);
-                if (near <= 0F)
-                    continue;
-                final float[] shade = DustMotes.SHADES[DustMotes.shadeFor(DustMotes.hash(seed, grain, 3))];
-                final float half = moteHalfSize(DustMotes.unit(DustMotes.hash(seed, grain, 4)));
-                billboard(quads, view, gx, gy, gz, 1F, 0F, half, 0F, 0F, 0F, 0F,
-                        color(red * shade[0], green * shade[1], blue * shade[2], a * near), light);
+                final int shade = DustMotes.shadeFor(DustMotes.hash(seed, grain, 3));
+                int color = shades[shade];
+                if (nearEye) {
+                    final float near = moteNearFade(gx - view.eyeX, gy - view.eyeY, gz - view.eyeZ);
+                    if (near <= 0F)
+                        continue;
+                    if (near < 1F) {
+                        final float[] m = DustMotes.SHADES[shade];
+                        color = color(red * m[0], green * m[1], blue * m[2], a * near);
+                    }
+                }
+                billboard(quads, view, gx, gy, gz, 1F, 0F, half, 0F, 0F, 0F, 0F, color, light);
             }
         }
+        quads.skipped = skipped;
     }
 
     /**
