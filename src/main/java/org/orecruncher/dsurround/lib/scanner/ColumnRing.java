@@ -49,9 +49,12 @@ public final class ColumnRing {
     // Each slot's column in the world, or NONE
     private final int[] slotX;
     private final int[] slotZ;
-    // The flags each slot was given since they were last gone through, and the slots with any, each once
+    // The flags each slot was given since they were last gone through, and the slots listed to be gone through, each
+    // once: a slot is listed until the next drain, even if it loses its flags before then (given a new column, or
+    // unflagged), so flagging it again doesn't list it twice
     private final int[] flags;
     private final int[] flagged;
+    private final boolean[] listed;
     private int flaggedCount;
     // The move each slot was last given a column in, and the moves so far
     private final int[] entered;
@@ -74,6 +77,7 @@ public final class ColumnRing {
         this.slotZ = new int[cells];
         this.flags = new int[cells];
         this.flagged = new int[cells];
+        this.listed = new boolean[cells];
         this.entered = new int[cells];
         this.clear();
     }
@@ -128,6 +132,7 @@ public final class ColumnRing {
         Arrays.fill(this.slotX, NONE);
         Arrays.fill(this.slotZ, NONE);
         Arrays.fill(this.flags, 0);
+        Arrays.fill(this.listed, false);
         this.flaggedCount = 0;
         this.refreshRow = 0;
     }
@@ -241,10 +246,11 @@ public final class ColumnRing {
      * Gives a slot flags (the slot is the owner's to know holds a column)
      */
     public void flagSlot(int slot, int bits) {
-        int had = this.flags[slot];
-        if (had == 0)
+        if (!this.listed[slot]) {
+            this.listed[slot] = true;
             this.flagged[this.flaggedCount++] = slot;
-        this.flags[slot] = had | bits;
+        }
+        this.flags[slot] |= bits;
     }
 
     /**
@@ -281,6 +287,7 @@ public final class ColumnRing {
         this.flaggedCount = 0;
         for (int n = 0; n < count; n++) {
             int slot = this.flagged[n];
+            this.listed[slot] = false;
             int bits = this.flags[slot];
             if (bits == 0)
                 continue;

@@ -195,6 +195,34 @@ class ColumnRingTests {
     }
 
     @Test
+    void aSlotThatLostItsFlagsIsListedOnceWhenFlaggedAgain() {
+        // Every column flagged, then the area moving with the columns coming in flagged again (as a survey flags those
+        // it can't read yet), and a column unflagged and flagged again: a slot given a new column, or unflagged, before
+        // the drain was listed a second time, and the list outgrew the area (the biome survey after a world change, its
+        // chunks not loaded yet: ArrayIndexOutOfBoundsException)
+        var ring = ColumnRing.square(3);
+        ring.moveTo(0, 0, (slot, x, z) -> {
+        }, null);
+        for (int z = 0; z < 7; z++)
+            for (int x = 0; x < 7; x++)
+                ring.flag(x, z, 1);
+        for (int step = 1; step <= 20; step++) {
+            List<Integer> entered = new ArrayList<>();
+            ring.moveTo(step, 0, (slot, x, z) -> entered.add(slot), null);
+            for (int slot : entered)
+                ring.flagSlot(slot, 1);
+            ring.unflag(ring.slot(step, 0), 1);
+            ring.flag(step, 0, 2);
+        }
+        Set<Long> seen = new HashSet<>();
+        ring.drainFlags((slot, x, z, flags) -> assertTrue(seen.add(pack(x, z)), "each once"));
+        assertEquals(49, seen.size());
+        for (long c : seen)
+            assertTrue((int) (c >> 32) >= 20 && (int) (c >> 32) < 27, "only what is in the area");
+        ring.drainFlags((slot, x, z, flags) -> fail("none left"));
+    }
+
+    @Test
     void clearingForgetsTheArea() {
         var ring = ColumnRing.disc(5);
         ring.moveTo(10, 10, (slot, x, z) -> {
