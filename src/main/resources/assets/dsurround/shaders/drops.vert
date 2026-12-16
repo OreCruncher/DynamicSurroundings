@@ -1,7 +1,8 @@
 #version 120
 // This file is part of Dynamic Surroundings, licensed under the MIT License (MIT). Copyright (c) OreCruncher
-// 26.x source: common/src/main/resources/assets/dsurround/shaders/core/precipitation_gpu.vsh @ aa0cd52f73
-// 26.x not taken: d4e4bbe6c4 the dust is still StormRenderer's sheets in this line
+// 26.x source: common/src/main/resources/assets/dsurround/shaders/core/precipitation_gpu.vsh @ 532bff1f0f
+// 26.x not taken: d4e4bbe6c4 dust (puffs and motes) is built on the CPU, DropRenderer.buildDust and buildMotes
+// 26.x not taken: 532bff1f0f motes' grains: GLSL 1.20 has no vertex index to make 16 grains from one record
 //
 // Particle rain and snow made on the GPU (GpuDrops): the drops are uploaded once a tick, four vertices each carrying
 // the drop's record and which corner it is, and this makes each frame's quad from them, for the frame's camera and

@@ -217,7 +217,7 @@ public final class MistPuffs {
 					if (!begun) {
 						// Only once a puff is in view: copying the depth is most of what the pass costs the GPU
 						if (soft && !drawing)
-							beginSoft(mc, event, program);
+							beginSoft(event, SOFT_DISTANCE);
 						drawing = true;
 						begin(mc, group);
 						QUADS.begin(PUFFS.size());
@@ -234,30 +234,43 @@ public final class MistPuffs {
 		} catch (final Throwable t) {
 			PUFFS.failed(t);
 		} finally {
-			if (soft) {
-				GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit + DEPTH_UNIT);
-				GlStateManager.bindTexture(0);
-				GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);
-			}
+			if (soft)
+				unbindDepth();
 			PassParticles.endDraw(mc, true);
 			RENDER_TIMER.end();
 		}
 	}
 
-	// The soft shader, with the frame's depth for it to fade the puffs against
-	private static void beginSoft(@Nonnull final Minecraft mc, @Nonnull final RenderWorldLastEvent event,
-			@Nonnull final ShaderProgram program) throws Exception {
-		final Framebuffer framebuffer = mc.getFramebuffer();
+	/**
+	 * Starts drawing soft: the soft shader in use ({@link #isSoft} must be true), with the frame's depth for it to fade
+	 * what is drawn against, the sprites bound to the first texture unit and the lightmap to the second. End it with the
+	 * shader's {@code unUse} and {@link #unbindDepth}.
+	 *
+	 * @param frame        something new each frame and the same through it, for the depth copy (see {@link SceneDepth})
+	 * @param softDistance how far in front of what is behind it, in blocks, what is drawn is at full strength
+	 */
+	public static void beginSoft(@Nonnull final Object frame, final float softDistance) throws Exception {
+		final ShaderProgram program = Shaders.SOFT_PARTICLE;
+		final Framebuffer framebuffer = Minecraft.getMinecraft().getFramebuffer();
 		GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit + DEPTH_UNIT);
-		SceneDepth.bind(event, framebuffer.framebufferWidth, framebuffer.framebufferHeight);
+		SceneDepth.bind(frame, framebuffer.framebufferWidth, framebuffer.framebufferHeight);
 		GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);
 		program.use();
 		program.set("Sampler0", 0);
 		program.set("Lightmap", 1);
 		program.set("DepthSampler", DEPTH_UNIT);
 		program.set("ScreenSize", (float) framebuffer.framebufferWidth, (float) framebuffer.framebufferHeight);
-		program.set("SoftDistance", SOFT_DISTANCE);
+		program.set("SoftDistance", softDistance);
 		program.set("Fog", GlFogState.shaderMode(), 0F, 0F, 0F);
+	}
+
+	/**
+	 * After drawing soft: the depth copy unbound from its texture unit
+	 */
+	public static void unbindDepth() {
+		GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit + DEPTH_UNIT);
+		GlStateManager.bindTexture(0);
+		GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);
 	}
 
 	// A group's texture, smoothed where it asks to be, and blend

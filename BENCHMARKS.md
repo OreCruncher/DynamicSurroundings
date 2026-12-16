@@ -907,6 +907,23 @@ particle pass, with no timer of its own, so the frame shows it.
   (a forest clearing) before reading its frame.
 - The desert lifts little but tumbleweeds and twigs from its dead bushes, so its cost is small.
 
+## Results, 2026-12-15: dust storms (`dust-storm.json`)
+The dust drawn by particle weather, backported from the 26.x line, against this line's dust sheets (RX 7600,
+1920x1080, 2 repeats a label): a desert at noon in a full storm. The dust is built on the CPU each frame, as puffs
+drawn soft or as motes of 4 grains (the 26.x line's CPU count; its GPU draws 16, which OpenGL 2.1 can't from one
+record). `- Dust` is the dust's own timer, `- Sheets` the sheets'.
+
+| Label | fps | GPU ms | CPU ms | Dust (or sheets) GPU/CPU ms |
+|---|---|---|---|---|
+| sheets | 520 | 0.865 | 1.575 | 0.316/0.043 |
+| puffs | 512 | 1.381 | 1.675 | 0.986/0.113 |
+| motes | 477 | 0.625 | 1.961 | 0.009/0.400 |
+
+The puffs cost 0.7 ms more GPU than the sheets: many large faint quads over each other, and a depth copy each frame
+for the soft fade (the weather is drawn before the frame's last event, whose copy the other soft effects share). The
+26.x line's puffs cost 0.56 ms on the same card. The motes cost almost no GPU and 0.36 ms more CPU than the sheets.
+The motes look sparser than the sheets did: a grain is about a pixel a few blocks off.
+
 ## Rerunning
 
 - Run the chain from a clean tree, the machine otherwise idle, and note the commit (it is printed). Summarizing one

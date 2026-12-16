@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PrecipitationRenderer.java @ 592a40e649
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PrecipitationRenderer.java @ 532bff1f0f
 
 package org.orecruncher.dsurround.effects.precipitation;
 
@@ -48,8 +48,38 @@ public final class DropRenderer {
     static final float SNOW_ALPHA = 0.9F;
     // How fast a flake turns, as a fraction of how fast it sways: about half a turn a second
     static final float SNOW_SPIN = 0.25F;
-    // How fast a puff of dust turns, as a fraction of how fast it rises and falls (the field's dust isn't drawn here)
+    // A puff of dust's half size: the smallest, and how much more the largest is
+    static final float DUST_MIN_HALF_SIZE = 0.5F;
+    static final float DUST_HALF_SIZE_RANGE = 0.6F;
+    // Faint: the air fills with many overlapping puffs
+    static final float DUST_ALPHA = 0.22F;
+    // Dust is paler than the ground it is blown from: this fraction of the way to white
+    static final float DUST_PALENESS = 0.25F;
+    // How fast a puff turns, as a fraction of how fast it rises and falls
     static final float DUST_SPIN = 0.1F;
+    /**
+     * Puffs nearer the camera's eye than this, in blocks, are not drawn, and fade in over {@link #DUST_NEAR_FADE}
+     * beyond it. A puff close by covers much of the screen: in a storm the 26.x line found those within 2 blocks about a
+     * quarter of the dust's drawing, for a haze the desert fog already gives. Fading them also keeps big blobs from
+     * sliding across the view.
+     */
+    static final float DUST_NEAR_HIDDEN = 2F;
+    static final float DUST_NEAR_FADE = 1.5F;
+    /**
+     * How far in front of what is behind it, in blocks, a puff is at full strength, drawn soft: puffs low over the
+     * ground, partly in it as they rise over a rise, blend in rather than cutting into it
+     */
+    public static final float DUST_SOFT_DISTANCE = 1.5F;
+    // The dust sprites, side by side in their texture (the world actors' puffs use them too)
+    private static final int DUST_SPRITES = 3;
+    // A mote's half size: the smallest, and how much more the largest is. The sheets' grains were a pixel of a 64-pixel
+    // wide sheet a block across: about 0.016 blocks.
+    static final float MOTE_MIN_HALF_SIZE = 0.006F;
+    static final float MOTE_HALF_SIZE_RANGE = 0.006F;
+    static final float MOTE_ALPHA = 0.9F;
+    // Motes nearer the camera's eye than this are not drawn, and fade in over the next
+    static final float MOTE_NEAR_HIDDEN = 0.2F;
+    static final float MOTE_NEAR_FADE = 0.3F;
     /**
      * How far behind the camera a drop can be and still reach into view, beyond the length of the longest streak or
      * the largest flake's half size: room to spare
@@ -476,6 +506,147 @@ public final class DropRenderer {
         final float rain = rainLength(1F, scales.rain);
         final float snow = (SNOW_MIN_HALF_SIZE + SNOW_HALF_SIZE_RANGE) * scales.snow;
         return Math.max(rain, snow) + BEHIND_SPARE;
+    }
+
+    /**
+     * How far behind the camera dust can be and still reach into view: a puff's largest half size, or a mote's
+     * cluster, with room to spare
+     */
+    static float dustBehindMargin() {
+        return Math.max(DUST_MIN_HALF_SIZE + DUST_HALF_SIZE_RANGE, DustMotes.CLUSTER_RADIUS) + BEHIND_SPARE;
+    }
+
+    /**
+     * A mote's half size, for a mote of the given size, 0 to 1
+     */
+    static float moteHalfSize(final float size) {
+        return MOTE_MIN_HALF_SIZE + MOTE_HALF_SIZE_RANGE * size;
+    }
+
+    /**
+     * How much of a mote is drawn for being near the camera's eye, relative to which it is: none inside
+     * {@link #MOTE_NEAR_HIDDEN}, all of it {@link #MOTE_NEAR_FADE} further out
+     */
+    static float moteNearFade(final float x, final float y, final float z) {
+        return Mth.clamp((Mth.sqrt(x * x + y * y + z * z) - MOTE_NEAR_HIDDEN) / MOTE_NEAR_FADE, 0F, 1F);
+    }
+
+    /**
+     * How much of a puff of dust is drawn for being near the camera's eye, relative to which it is: none inside
+     * {@link #DUST_NEAR_HIDDEN}, all of it {@link #DUST_NEAR_FADE} further out
+     */
+    static float dustNearFade(final float x, final float y, final float z) {
+        return Mth.clamp((Mth.sqrt(x * x + y * y + z * z) - DUST_NEAR_HIDDEN) / DUST_NEAR_FADE, 0F, 1F);
+    }
+
+    /**
+     * Writes the motes of dust blowing into {@code quads}, around the camera, each a cluster of
+     * {@link DustMotes#CPU_GRAINS} square grains facing it, in shades of its dust's color: drawn untextured, as the rain
+     * is. Always built here, with the GPU making the rain and snow or not: the 26.x line's GPU makes a mote's 16 grains
+     * from one record by the vertex's index, which this line's OpenGL 2.1 has no way to, and uploading 64 vertices a
+     * mote each tick would cost more than writing 4 grains a frame.
+     */
+    public static void buildMotes(@Nonnull final PrecipitationField field, @Nonnull final Quads quads,
+            @Nonnull final View view, final float partialTick) {
+        final PrecipitationField.Drops d = field.drops();
+        quads.begin(d.moteCount * DustMotes.CPU_GRAINS);
+        if (d.moteCount <= 0)
+            return;
+        final float radius = field.radius();
+        final float margin = dustBehindMargin();
+        final PackedDrops packed = field.packed(view.x, view.y, view.z);
+        final float[] r = packed.data;
+        final float offsetX = (float) (packed.anchorX - view.x);
+        final float offsetY = (float) (packed.anchorY - view.y);
+        final float offsetZ = (float) (packed.anchorZ - view.z);
+        final int end = (packed.solid + packed.motes) * PackedDrops.STRIDE;
+        for (int at = packed.solid * PackedDrops.STRIDE; at < end; at += PackedDrops.STRIDE) {
+            final float x = r[at + PackedDrops.PREV_X] + partialTick * r[at + PackedDrops.MOVE_X] + offsetX;
+            final float y = r[at + PackedDrops.PREV_Y] + partialTick * r[at + PackedDrops.MOVE_Y] + offsetY;
+            final float z = r[at + PackedDrops.PREV_Z] + partialTick * r[at + PackedDrops.MOVE_Z] + offsetZ;
+            if (!view.sees(x, y, z, margin))
+                continue;
+            // Far motes are not thinned out, as rain and snow are: their numbers are the storm's density (those close
+            // by are left out grain by grain, below)
+            final float fade = PrecipitationField.fade(PrecipitationField.MOTE, r[at + PackedDrops.AGE],
+                    r[at + PackedDrops.LIFETIME], r[at + PackedDrops.COVERED], partialTick)
+                    * Mth.clamp((radius - Mth.sqrt(x * x + z * z)) / EDGE_FADE, 0F, 1F);
+            if (fade <= 0F)
+                continue;
+            final int light = light((int) r[at + PackedDrops.LIGHT]);
+            final int ground = (int) r[at + PackedDrops.D];
+            final float red = ((ground >> 16) & 0xFF) / 255F, green = ((ground >> 8) & 0xFF) / 255F,
+                    blue = (ground & 0xFF) / 255F;
+            final int seed = DustMotes.seed(r[at + PackedDrops.THINNING]);
+            final float a = MOTE_ALPHA * fade;
+            // Its grains: square, facing the camera, upright, each where its hash puts it, in its own shade
+            for (int grain = 0; grain < DustMotes.CPU_GRAINS; grain++) {
+                final float gx = x + DustMotes.offset(DustMotes.hash(seed, grain, 0));
+                final float gy = y + DustMotes.offset(DustMotes.hash(seed, grain, 1));
+                final float gz = z + DustMotes.offset(DustMotes.hash(seed, grain, 2));
+                final float near = moteNearFade(gx - view.eyeX, gy - view.eyeY, gz - view.eyeZ);
+                if (near <= 0F)
+                    continue;
+                final float[] shade = DustMotes.SHADES[DustMotes.shadeFor(DustMotes.hash(seed, grain, 3))];
+                final float half = moteHalfSize(DustMotes.unit(DustMotes.hash(seed, grain, 4)));
+                billboard(quads, view, gx, gy, gz, 1F, 0F, half, 0F, 0F, 0F, 0F,
+                        color(red * shade[0], green * shade[1], blue * shade[2], a * near), light);
+            }
+        }
+    }
+
+    /**
+     * Writes the puffs of dust blowing into {@code quads}, around the camera: large faint puffs, paler than the ground
+     * they were blown from, turning slowly as they rise and fall, from the dust sprites (textures/particles/dust.png,
+     * side by side), to be drawn soft
+     */
+    public static void buildDust(@Nonnull final PrecipitationField field, @Nonnull final Quads quads,
+            @Nonnull final View view, final float partialTick) {
+        final PrecipitationField.Drops d = field.drops();
+        quads.begin(d.dustCount);
+        if (d.dustCount <= 0)
+            return;
+        final float radius = field.radius();
+        final float margin = dustBehindMargin();
+        // How much further each puff has turned since its last tick: the same for all, so worked out once
+        final float turn = partialTick * PrecipitationField.DUST_TURBULENCE_RATE * DUST_SPIN;
+        final float turnCos = Mth.cos(turn), turnSin = Mth.sin(turn);
+        final PackedDrops packed = field.packed(view.x, view.y, view.z);
+        final float[] r = packed.data;
+        final float offsetX = (float) (packed.anchorX - view.x);
+        final float offsetY = (float) (packed.anchorY - view.y);
+        final float offsetZ = (float) (packed.anchorZ - view.z);
+        final int first = packed.solid + packed.motes;
+        final int end = (first + packed.dust) * PackedDrops.STRIDE;
+        for (int at = first * PackedDrops.STRIDE; at < end; at += PackedDrops.STRIDE) {
+            final float x = r[at + PackedDrops.PREV_X] + partialTick * r[at + PackedDrops.MOVE_X] + offsetX;
+            final float y = r[at + PackedDrops.PREV_Y] + partialTick * r[at + PackedDrops.MOVE_Y] + offsetY;
+            final float z = r[at + PackedDrops.PREV_Z] + partialTick * r[at + PackedDrops.MOVE_Z] + offsetZ;
+            if (!view.sees(x, y, z, margin))
+                continue;
+            final float fade = PrecipitationField.fade(PrecipitationField.DUST, r[at + PackedDrops.AGE],
+                    r[at + PackedDrops.LIFETIME], r[at + PackedDrops.COVERED], partialTick)
+                    * Mth.clamp((radius - Mth.sqrt(x * x + z * z)) / EDGE_FADE, 0F, 1F)
+                    * dustNearFade(x - view.eyeX, y - view.eyeY, z - view.eyeZ);
+            if (fade <= 0F)
+                continue;
+            final int sprite = PackedDrops.variant(r[at + PackedDrops.PICK], DUST_SPRITES);
+            final float u0 = sprite / (float) DUST_SPRITES, u1 = (sprite + 1) / (float) DUST_SPRITES;
+            final float half = DUST_MIN_HALF_SIZE + DUST_HALF_SIZE_RANGE * r[at + PackedDrops.SIZE];
+            final float spinCos = r[at + PackedDrops.A], spinSin = r[at + PackedDrops.B];
+            final float cos = spinCos * turnCos - spinSin * turnSin;
+            final float sin = spinSin * turnCos + spinCos * turnSin;
+            final int c = (int) r[at + PackedDrops.C];
+            final float red = pale(((c >> 16) & 0xFF) / 255F), green = pale(((c >> 8) & 0xFF) / 255F),
+                    blue = pale((c & 0xFF) / 255F);
+            billboard(quads, view, x, y, z, cos, sin, half, u0, 0F, u1, 1F, color(red, green, blue, DUST_ALPHA * fade),
+                    light((int) r[at + PackedDrops.LIGHT]));
+        }
+    }
+
+    // A channel of the dust's color, DUST_PALENESS of the way to white
+    private static float pale(final float channel) {
+        return channel + (1F - channel) * DUST_PALENESS;
     }
 
     /**

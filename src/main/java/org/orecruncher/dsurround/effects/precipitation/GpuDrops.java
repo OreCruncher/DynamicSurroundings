@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PrecipitationRenderer.java @ aa0cd52f73
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PrecipitationRenderer.java @ 532bff1f0f
 // 26.x not taken: b8cc8697bf the GPU drops are uploaded whole, as 26.3's are; its view culling is for the quads built on the CPU (DropRenderer, ViewSides)
+// 26.x not taken: 532bff1f0f motes on the GPU: 16 grains from one record need a vertex index (OpenGL 3); they are built on the CPU (DropRenderer.buildMotes) as the dust puffs are
 
 package org.orecruncher.dsurround.effects.precipitation;
 

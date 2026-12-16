@@ -118,7 +118,7 @@ public final class PrecipitationField {
     /**
      * The share of the field motes may take at full strength: all of it, as rain may, since each is a grain and the
      * storm's strength is in how many there are. They fill the air from the ground to the top of the cylinder, as the
-     * 1.12.2 line's dust sheets did, rather than hugging the ground as puffs do.
+     * dust sheets did, rather than hugging the ground as puffs do.
      */
     static final float MOTE_SHARE = 1F;
     // Grains are the wind's own load: they take its speed almost at once. They don't bob, as the sheets' grains didn't.

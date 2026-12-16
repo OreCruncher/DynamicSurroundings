@@ -71,12 +71,13 @@ public final class RenderWeather extends IRenderHandler {
 	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Weather"));
 	// Its parts, as the 26.x line's precipitation's: right after it, which a recording's summary reads them as. The
 	// particle weather's field and landings, worked out on the first frame of each tick; its drops (and snow flecks)
-	// built and drawn on the CPU, or uploaded and drawn on the GPU; its damp spots, built and drawn on the CPU; the
-	// sheets (the dust, or all of it without particle weather)
+	// built and drawn on the CPU, or uploaded and drawn on the GPU; its damp spots, built and drawn on the CPU; its
+	// dust, puffs or motes, built and drawn on the CPU; the sheets, all of the weather without particle weather
 	public static final RenderTimer FIELD_TIMER = RenderTimers.add(new RenderTimer("- Field", true, false));
 	public static final RenderTimer DROPS_TIMER = RenderTimers.add(new RenderTimer("- Drops"));
 	public static final RenderTimer GPU_DROPS_TIMER = RenderTimers.add(new RenderTimer("- Drops on the GPU"));
 	public static final RenderTimer DAMP_SPOTS_TIMER = RenderTimers.add(new RenderTimer("- Damp Spots"));
+	public static final RenderTimer DUST_TIMER = RenderTimers.add(new RenderTimer("- Dust"));
 	private static final RenderTimer SHEETS_TIMER = RenderTimers.add(new RenderTimer("- Sheets"));
 	// Rain splashes and their sounds are made on the tick, and only fill the particle manager
 	private static final RenderTimer SPLASH_TIMER = RenderTimers.add(new RenderTimer("Rain Splashes", true, false));
@@ -113,7 +114,7 @@ public final class RenderWeather extends IRenderHandler {
 		RENDER_TIMER.begin();
 		try {
 			if (ParticleWeather.isActive()) {
-				// The rain and snow as drops; the dust still as sheets
+				// The rain, snow and dust as drops
 				final Entity camera = mc.getRenderViewEntity();
 				final IDimensionInfo info = CapabilityDimensionInfo.getCapability(world);
 				if (camera != null && (info == null || info.hasWeather()))
@@ -121,19 +122,18 @@ public final class RenderWeather extends IRenderHandler {
 							MathHelper.clamp(Weather.getIntensityLevel(), 0F, 1F), partialTicks);
 				// The drops and flakes in the field, as 26.x's weather timer counts
 				RENDER_TIMER.count(ParticleWeather.drops());
-				renderSheets(mc, partialTicks, true);
 			} else {
-				renderSheets(mc, partialTicks, false);
+				renderSheets(mc, partialTicks);
 			}
 		} finally {
 			RENDER_TIMER.end();
 		}
 	}
 
-	private void renderSheets(@Nonnull final Minecraft mc, final float partialTicks, final boolean dustOnly) {
+	private void renderSheets(@Nonnull final Minecraft mc, final float partialTicks) {
 		SHEETS_TIMER.begin();
 		try {
-			this.stormRenderer.render(mc.entityRenderer, partialTicks, dustOnly);
+			this.stormRenderer.render(mc.entityRenderer, partialTicks);
 		} finally {
 			SHEETS_TIMER.end();
 		}

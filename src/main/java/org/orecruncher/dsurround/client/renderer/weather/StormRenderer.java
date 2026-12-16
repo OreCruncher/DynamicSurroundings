@@ -194,11 +194,9 @@ public class StormRenderer {
 	}
 
 	/**
-	 * Render rain and snow, and dust
-	 *
-	 * @param dustOnly draws only the dust, where particle weather draws the rain and snow
+	 * Render rain and snow, and dust: the weather where particle weather is off, which draws all three when on
 	 */
-	public void render(@Nonnull final EntityRenderer renderer, final float partialTicks, final boolean dustOnly) {
+	public void render(@Nonnull final EntityRenderer renderer, final float partialTicks) {
 
 		// Don't use EnvironState - may not have been initialized when rendering
 		// starts.
@@ -222,7 +220,7 @@ public class StormRenderer {
 
 		renderer.enableLightmap();
 		try {
-			drawSheets(world, entity, partialTicks, dustOnly, alphaRatio);
+			drawSheets(world, entity, partialTicks, alphaRatio);
 		} catch (final Throwable t) {
 			SAFE.failed(t, StormRenderer::discard);
 		} finally {
@@ -243,7 +241,7 @@ public class StormRenderer {
 	}
 
 	private void drawSheets(@Nonnull final World world, @Nonnull final Entity entity, final float partialTicks,
-			final boolean dustOnly, final float alphaRatio) {
+			final float alphaRatio) {
 		final Minecraft mc = Minecraft.getMinecraft();
 		GlStateManager.disableCull();
 		GlStateManager.glNormal3f(0.0F, 1.0F, 0.0F);
@@ -272,7 +270,7 @@ public class StormRenderer {
 		if (!this.columns.isFor(renderCount, world, playerPos, cameraY, range))
 			lookUpColumns(world, season, renderCount, playerPos, cameraY, range);
 
-		this.frame.set(props, entity, playerX, playerZ, range, renderCount, partialTicks, f1, alphaRatio, dustOnly);
+		this.frame.set(props, entity, playerX, playerZ, range, renderCount, partialTicks, f1, alphaRatio);
 		for (int dz = -range; dz <= range; ++dz)
 			for (int dx = -range; dx <= range; ++dx)
 				column(dx, dz);
@@ -293,11 +291,10 @@ public class StormRenderer {
 		double entityX, entityZ;
 		int playerX, playerZ, range, renderCount;
 		float partialTicks, f1, alphaRatio;
-		boolean dustOnly;
 
 		void set(@Nonnull final Weather.Properties props, @Nonnull final Entity entity, final int playerX,
 				final int playerZ, final int range, final int renderCount, final float partialTicks, final float f1,
-				final float alphaRatio, final boolean dustOnly) {
+				final float alphaRatio) {
 			this.props = props;
 			this.entityX = entity.posX;
 			this.entityZ = entity.posZ;
@@ -308,7 +305,6 @@ public class StormRenderer {
 			this.partialTicks = partialTicks;
 			this.f1 = f1;
 			this.alphaRatio = alphaRatio;
-			this.dustOnly = dustOnly;
 		}
 	}
 
@@ -318,7 +314,7 @@ public class StormRenderer {
 		final Frame fr = this.frame;
 		final int column = Columns.index(dx, dz);
 		final PrecipitationType pt = this.columns.type[column];
-		if (pt == PrecipitationType.NONE || (fr.dustOnly && pt != PrecipitationType.DUST))
+		if (pt == PrecipitationType.NONE)
 			return;
 
 		final int gridX = fr.playerX + dx;

@@ -12,6 +12,7 @@ Most of what is new comes from the 26.x line and behaves as it does there; its [
 * World actors: dust devils, snowspouts, waterspouts, firespouts, wisps and apparitions
 * Simulated seasons (off; the World preset turns them on): seasonal temperature, leaf and grass colors, bare trees, falling leaves and windstorms (on a few days without seasons too)
 * Wind blown debris: a strong wind lifts petals, grass and twigs from the plants around you, dead bushes roll off as tumbleweeds, and falling leaves settle where they land (Leaves Settle)
+* Dust storms with particle weather: dust blown along the ground in faint puffs, or as fine grains filling the air (Dust Style), in place of the dust sheets
 * Sound: enhanced sounds (reverb, occlusion, rain filtered by what it lands on), with Reverb Tail Length and Reverb Level; the music manager and its resource packs; toolbar and item sounds; sound remapping; record ducking; sound pruning; Footsteps, Biomes, Animals and Block Ambience volume sliders; the individual sound settings screen; Attributions on the Music & Sounds screen
 * Biome sounds: day and night ambience cross at dusk and dawn (#174), animal calls follow the time of day, savannas have jackals and fish eagles, and the 26.x line's biome fixes
 * Config: options grouped as in the 26.x line (settings carried over), one folding list with sliders, presets, and options another mod turns off marked; config files in the 26.x line's `dsconfigs` layout (old-style files still work) and its script engine

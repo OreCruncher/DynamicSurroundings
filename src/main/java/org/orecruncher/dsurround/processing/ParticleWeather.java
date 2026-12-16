@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/PrecipitationHandler.java @ a67fcb1f85
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/PrecipitationHandler.java @ 532bff1f0f
 
 
 // 26.x not taken: 2ba736fe38 building the quads off the render thread ahead of the frame: with the GPU drops (the default) the weather is 0.04-0.08 ms a frame on the render thread, not worth the threading (2026-12-04)
 // 26.x not taken: 238543d7e1 the quads' own thread (above); the drops' step has its own
 // 26.x not taken: 2874e3ddf1 the camera for the quads' thread (above)
 // 26.x not taken: c959c1cc47 flecks and streaks on the GPU: 0.03-0.06 ms of CPU in snow after the culling, not worth a buffer and shader of their own (2026-12-04)
-// 26.x not taken: aa0cd52f73 GPU dust, flecks and streaks and dust storms aren't here; light is packed whole and columns are asked again as the ground changes already, and the drops' one buffer is reused across worlds
-// 26.x not taken: d4e4bbe6c4 the dust is still StormRenderer's sheets in this line
+// 26.x not taken: aa0cd52f73 GPU dust, flecks and streaks aren't here; light is packed whole and columns are asked again as the ground changes already, and the drops' one buffer is reused across worlds
+// 26.x not taken: d4e4bbe6c4 dust is built on the CPU each frame, puffs drawn soft with MistPuffs' shader, and motes 4 grains each: OpenGL 2.1 has no vertex index to make 16 from one record
 // 26.x not taken: 6f9c6e1c96 no optional hook table (26.x's OptionalHook): whether an optional injector applied isn't checked
 // 26.x not taken: de723b88da newer Minecraft's rendering API; drawn from RenderWeather
 // 26.x not taken: 06f925dd43 Fabulous graphics' weather target is newer Minecraft's
@@ -37,6 +37,9 @@ import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.config.DustStyle;
 import org.orecruncher.dsurround.client.fx.ParticleCollections;
+import org.orecruncher.dsurround.client.fx.particle.MistPuffs;
+import org.orecruncher.dsurround.client.shader.Shaders;
+import org.orecruncher.dsurround.effects.particles.VortexPuff;
 import org.orecruncher.dsurround.client.renderer.weather.RenderWeather;
 import org.orecruncher.dsurround.effects.precipitation.DampSpots;
 import org.orecruncher.dsurround.effects.precipitation.DropRenderer;
@@ -74,8 +77,10 @@ import java.util.concurrent.Executors;
  * ({@link WindService}). Where snow lands it leaves flecks that melt away, on the ground and, blown by the wind,
  * on the sides of walls and trees ({@link Landings}, {@link SnowFlecks}); where rain soaks into soft ground it
  * leaves damp spots that dry ({@link DampSpots}), and elsewhere splashes, ripples or smokes; rain blown against a
- * window runs down it ({@link WindowRain}). The storm splash renderer then only places the rain's sounds. Dust is
- * still drawn as sheets. Off under an OptiFine shader pack, which draws the weather its own way.
+ * window runs down it ({@link WindowRain}). The storm splash renderer then only places the rain's sounds. A dust
+ * storm's dust is blown along the ground as large faint puffs, drawn soft, or as motes, fine grains filling the air
+ * (the Dust Style option), in place of the dust sheets. Off under an OptiFine shader pack, which draws the weather its
+ * own way.
  * <p>
  * Run from the weather renderer, so it only runs where the mod draws the weather: the drops are ticked by the first
  * frame of each client tick (the renderer's tick count), then drawn every frame: uploaded once a tick for the GPU to
@@ -153,6 +158,8 @@ public final class ParticleWeather {
     private final DropRenderer.Quads spotQuads = new DropRenderer.Quads();
     private final DropRenderer.Quads rain = new DropRenderer.Quads();
     private final DropRenderer.Quads snow = new DropRenderer.Quads();
+    private final DropRenderer.Quads motes = new DropRenderer.Quads();
+    private final DropRenderer.Quads dust = new DropRenderer.Quads();
     private final GpuDrops gpu = new GpuDrops();
     // Whether dust storms were on at the last tick
     private boolean dustStorms = ModOptions.fogOptions.allowDesertFog;
@@ -164,13 +171,13 @@ public final class ParticleWeather {
     // The step, the landings (a mod's block asked for its collision box) and the drawing: one that throws turns the
     // particle weather off, and the sheets take its place, instead of ending the game every frame
     private static final RenderFailSafe SAFE = new RenderFailSafe(
-            "Particle weather failed; the rain and snow are drawn as sheets until the game restarts");
+            "Particle weather failed; the weather is drawn as sheets until the game restarts");
 
     private ParticleWeather() {
     }
 
     /**
-     * Whether particle weather draws now, in place of the sheets of rain and snow: turned on, and no shader pack
+     * Whether particle weather draws now, in place of the sheets of rain, snow and dust: turned on, and no shader pack
      */
     public static boolean isActive() {
         return ModOptions.weatherOptions.precipitation.enableParticlePrecipitation && !ShaderPacks.inUse()
@@ -208,6 +215,8 @@ public final class ParticleWeather {
             final boolean onGpu = ModOptions.weatherOptions.precipitation.gpuDrops && INSTANCE.gpu.isAvailable();
             final RenderTimer timer = onGpu ? RenderWeather.GPU_DROPS_TIMER : RenderWeather.DROPS_TIMER;
             timer.time(() -> INSTANCE.draw(renderer, partialTicks), () -> INSTANCE.dropsDrawn);
+            if (INSTANCE.field.dustCount() > 0)
+                RenderWeather.DUST_TIMER.time(() -> INSTANCE.drawDust(renderer, partialTicks), () -> INSTANCE.dustDrawn);
         } catch (final Throwable t) {
             SAFE.failed(t, () -> INSTANCE.tidyAfterFailure(renderer));
         }
@@ -330,8 +339,9 @@ public final class ParticleWeather {
     public static void diagnostics(@Nonnull final CollectDiagnosticsEvent event) {
         if (!isActive() || INSTANCE.world == null)
             return;
-        event.add(CollectDiagnosticsEvent.Section.Systems, String.format(Locale.ROOT, "Particle weather: %d drops, %d damp spots, %d snow flecks",
-                INSTANCE.field.count(), INSTANCE.dampSpots.count(), INSTANCE.flecks.count()));
+        event.add(CollectDiagnosticsEvent.Section.Systems, String.format(Locale.ROOT, "Particle weather: %d drops (%d puffs, %d motes), %d damp spots, %d snow flecks",
+                INSTANCE.field.count(), INSTANCE.field.dustCount() - INSTANCE.field.moteCount(),
+                INSTANCE.field.moteCount(), INSTANCE.dampSpots.count(), INSTANCE.flecks.count()));
     }
 
     /**
@@ -438,24 +448,13 @@ public final class ParticleWeather {
             return;
         }
 
-        renderer.enableLightmap();
-        GlStateManager.disableCull();
-        GlStateManager.glNormal3f(0.0F, 1.0F, 0.0F);
-        GlStateManager.enableBlend();
-        GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
-                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE,
-                GlStateManager.DestFactor.ZERO);
-        // The streaks fade to nothing toward their tails: only what is fully clear is left out
-        GlStateManager.alphaFunc(516, 0.003921569F);
-        GlStateManager.depthMask(false);
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-
-        GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);
+        beginDrawing(renderer);
         if (onGpu) {
             // Rain and snow in one draw: the shader leaves the rain untextured
             mc.getTextureManager().bindTexture(Snowflakes.TEXTURE);
-            this.dropsDrawn = this.field.count();
-            if (this.field.count() > 0)
+            // The rain and snow: the dust is drawn on its own (drawDust)
+            this.dropsDrawn = this.field.count() - this.field.dustCount();
+            if (this.dropsDrawn > 0)
                 this.gpu.draw(view.x, view.y, view.z, partialTicks, view, this.field.radius(), scales, rainColor);
         } else {
             GlStateManager.disableTexture2D();
@@ -478,10 +477,79 @@ public final class ParticleWeather {
             }
         }
 
+        endDrawing(renderer);
+    }
+
+    // The state the drops, flecks and dust are drawn in: lit, blended, writing no depth, both faces
+    private static void beginDrawing(@Nonnull final EntityRenderer renderer) {
+        renderer.enableLightmap();
+        GlStateManager.disableCull();
+        GlStateManager.glNormal3f(0.0F, 1.0F, 0.0F);
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ZERO);
+        // The streaks fade to nothing toward their tails: only what is fully clear is left out
+        GlStateManager.alphaFunc(516, 0.003921569F);
+        GlStateManager.depthMask(false);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);
+    }
+
+    private static void endDrawing(@Nonnull final EntityRenderer renderer) {
         GlStateManager.depthMask(true);
         GlStateManager.enableCull();
         GlStateManager.disableBlend();
         GlStateManager.alphaFunc(516, 0.1F);
         renderer.disableLightmap();
+    }
+
+    // Dust drawn the last frame, puffs and grains, for its timer to count
+    private int dustDrawn;
+
+    /**
+     * Draws the dust blowing: the puffs soft (faded where they near what is behind them) with the dust sprites, then
+     * the motes' grains, untextured. Built on the CPU each frame whether the rain and snow are made on the GPU or not.
+     */
+    private void drawDust(@Nonnull final EntityRenderer renderer, final float partialTicks) {
+        this.dustDrawn = 0;
+        final Minecraft mc = Minecraft.getMinecraft();
+        final DropRenderer.View view = view(mc);
+        DropRenderer.buildDust(this.field, this.dust, view, partialTicks);
+        DropRenderer.buildMotes(this.field, this.motes, view, partialTicks);
+        this.dustDrawn = this.dust.count() + this.motes.count();
+        if (this.dustDrawn == 0)
+            return;
+
+        beginDrawing(renderer);
+        if (this.dust.count() > 0) {
+            mc.getTextureManager().bindTexture(VortexPuff.TEXTURE);
+            // 16 pixel sprites, a block or more across: smoothed
+            GlStateManager.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+            GlStateManager.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+            final boolean soft = MistPuffs.isSoft();
+            if (soft) {
+                // A new frame for the depth copy: the weather is drawn before the frame's last event, which shares
+                // one copy among the effects drawn then
+                // A failure is the render's fail-safe's (it is timed in a Runnable, which can't throw the shader's)
+                try {
+                    MistPuffs.beginSoft(new Object(), DropRenderer.DUST_SOFT_DISTANCE);
+                    this.dust.draw();
+                    Shaders.SOFT_PARTICLE.unUse();
+                } catch (final Exception e) {
+                    throw new IllegalStateException("Drawing the dust soft failed", e);
+                } finally {
+                    MistPuffs.unbindDepth();
+                }
+            } else {
+                this.dust.draw();
+            }
+        }
+        if (this.motes.count() > 0) {
+            GlStateManager.disableTexture2D();
+            this.motes.draw();
+            GlStateManager.enableTexture2D();
+        }
+        endDrawing(renderer);
     }
 }

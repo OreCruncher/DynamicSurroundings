@@ -31,8 +31,8 @@ paths:
 ## Particle weather
 - `weatherOptions.precipitation.enableParticlePrecipitation` (on by default, as in the 26.x line): rain and snow as single drops and flakes, ported from the 26.x line
   (`effects/precipitation`: `PrecipitationField`, `PrecipitationColumns`, `PackedDrops`, `Snowflakes`, with their tests;
-  `ParticleWeather` in `processing`, where 26.x's `PrecipitationHandler` is; the wind in `runtime/weather`). Run from `RenderWeather`: ticked by the first frame of each client tick (the drops' step on a thread of its own, started each tick and finished at the next, as 26.x's: on the client thread it was 0.5-0.6 ms a tick), drawn every frame; the dust is
-  still the sheets of `StormRenderer` (`dustOnly`). Off under an OptiFine shader pack. The drops are blown by the scene's wind (below).
+  `ParticleWeather` in `processing`, where 26.x's `PrecipitationHandler` is; the wind in `runtime/weather`). Run from `RenderWeather`: ticked by the first frame of each client tick (the drops' step on a thread of its own, started each tick and finished at the next, as 26.x's: on the client thread it was 0.5-0.6 ms a tick), drawn every frame. Off under an OptiFine shader pack;
+  with it off, `StormRenderer`'s sheets draw rain, snow and dust. The drops are blown by the scene's wind (below).
 - It came over off, as an experiment, and was turned on once the landings were in. A config written before keeps
   the value saved in it (Forge writes every option out), so players who had it off stay with the sheets.
 - Landings (`Landings`, from 26.3's): where a snowflake lands it leaves a fleck (`SnowFlecks`, tested) that lies flat
@@ -87,6 +87,16 @@ paths:
   a drop, and `shaders/drops.vert` making each frame's quads (OpenGL 2.1: the 26.x line's texel buffers need 3.1), or
   without shaders by `DropRenderer` on the CPU, whose math the shader follows: change both. Vanilla turns particles
   with `ActiveRenderInfo`'s left (X, 0, Z) and up (YZ, XZ, XY); the other order shears the flakes.
+- Dust storms (from 26.x's, through 532bff1f): `WorldColumns` gives dust where the season info's precipitation is
+  DUST (dusty biomes, `fogOptions.allowDesertFog`; switching it looks the columns up again), each column's color the
+  ground's map color where it is a `dust_sources` block, else the biome's dust color. The field blows puffs or motes
+  (`weatherOptions.precipitation.dustStyle`, `DustStyle`; `PrecipitationField.setDustMotes`, set before each step),
+  packed as their own ranges (`PackedDrops`: rain and snow, motes, puffs). Both are built on the CPU each frame
+  (`DropRenderer.buildDust`/`buildMotes`, even with the GPU making the rain and snow: GLSL 1.20 has no vertex index for
+  a mote's grains) and drawn by `ParticleWeather.drawDust` after the drops (timer `- Dust`): puffs from
+  `textures/particles/dust.png` (the dust devils' sprites), soft through `MistPuffs.beginSoft` with a depth copy of its
+  own; motes 4 grains each (`DustMotes`, the sheets' shades), untextured. They replace `StormRenderer`'s dust sheets,
+  which now draw only with particle weather off. Bench: `scripts/bench/dust-storm.json` (BENCHMARKS.md).
 - Bench: `scripts/bench/particle-weather.json` (sheets, CPU, GPU). At 1920x1080 the GPU drops cost 0.05 ms of CPU a
   frame, the sheets 0.13, the CPU-built drops 0.32.
 - Tuning, 26.3's options (`weatherOptions.precipitation`): Precipitation Density (25-100%, times the Particles setting's
