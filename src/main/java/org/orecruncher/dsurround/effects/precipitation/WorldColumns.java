@@ -8,6 +8,7 @@
 
 package org.orecruncher.dsurround.effects.precipitation;
 
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -17,8 +18,10 @@ import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
 import org.orecruncher.dsurround.capabilities.season.ISeasonInfo;
 import org.orecruncher.dsurround.capabilities.season.PrecipitationType;
 import org.orecruncher.dsurround.client.weather.compat.RandomThings;
+import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.biome.BiomeInfo;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
+import org.orecruncher.dsurround.registry.tags.BlockTags;
 import org.orecruncher.lib.chunk.ClientChunkCache;
 import org.orecruncher.lib.chunk.IBlockAccessEx;
 
@@ -30,8 +33,9 @@ import javax.annotation.Nullable;
  * info says (so a seasons mod's snow is the drops' snow), and the light, from the client's chunk cache. Client thread
  * only.
  * <p>
- * Dust isn't the drops' here: a dusty column counts as having nothing, and the dust is still drawn as sheets by the
- * storm renderer.
+ * Dust is where the season info says so (this line's dusty biomes, with Desert Fog on), as the 26.x line's dust storms
+ * are where its biome traits say; the color of a column's dust is its ground's map color, where the ground is a
+ * {@code dust_sources} block, or the biome's dust color.
  */
 @SideOnly(Side.CLIENT)
 public final class WorldColumns implements IColumnSource {
@@ -54,8 +58,7 @@ public final class WorldColumns implements IColumnSource {
     }
 
     /**
-     * Rain or snow, as the season says. Never dust: 1.12.2's dust storms are still drawn as sheets
-     * (StormRenderer's dustOnly), so the field's dust, 26.x's, is kept for when they come over but never falls.
+     * Rain, snow or dust, as the season says
      */
     @Override
     @Nonnull
@@ -69,7 +72,25 @@ public final class WorldColumns implements IColumnSource {
             return PrecipitationKind.RAIN;
         if (type == PrecipitationType.SNOW)
             return PrecipitationKind.SNOW;
+        if (type == PrecipitationType.DUST)
+            return PrecipitationKind.DUST;
         return PrecipitationKind.NONE;
+    }
+
+    @Override
+    public int dustColor(final int x, final int y, final int z) {
+        this.pos.setPos(x, y, z);
+        final IBlockState state = this.world.getBlockState(this.pos);
+        if (RegistryManager.TAGS == null || !RegistryManager.TAGS.is(BlockTags.DUST_SOURCES, state))
+            return NOT_A_DUST_SOURCE;
+        final MapColor color = state.getMapColor(this.world, this.pos);
+        return color == MapColor.AIR ? MapColor.SAND.colorValue : color.colorValue;
+    }
+
+    @Override
+    public int fallbackDustColor(final int x, final int y, final int z) {
+        final BiomeInfo biome = BiomeUtil.getBiomeData(BiomeUtil.biomeAt(ClientChunkCache.instance(), this.pos.setPos(x, y, z)));
+        return biome.getDustColor().rgb() & 0xFFFFFF;
     }
 
     @Override

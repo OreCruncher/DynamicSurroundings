@@ -34,6 +34,7 @@ import org.orecruncher.dsurround.config.AuroraQuality;
 import org.orecruncher.dsurround.config.AuroraStyle;
 import org.orecruncher.dsurround.config.GroundFogQuality;
 import org.orecruncher.dsurround.config.SkyStyle;
+import org.orecruncher.dsurround.config.DustStyle;
 import org.orecruncher.dsurround.registry.config.Profiles;
 import org.orecruncher.dsurround.registry.footstep.FootprintStyle;
 import org.orecruncher.lib.ConfigProcessor;
@@ -1022,6 +1023,12 @@ public final class ModOptions {
 			@Comment("How big particle snowflakes are drawn, as a percent of their usual size")
 			@Slider
 			public static int snowflakeScale = 100;
+
+			@Option("Dust Style")
+			@DefaultValue("puffs")
+			@LangKey(LANG_RAIN + ".DustStyle")
+			@Comment("How dust storms look with particle weather (Desert Fog on): puffs, large faint puffs, or motes, fine grains in shades of the dust's color filling the air and blowing with the wind, more of them as the storm grows")
+			public static DustStyle dustStyle = DustStyle.PUFFS;
 
 			@Option("Snow on Sides")
 			@DefaultValue("true")

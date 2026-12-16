@@ -35,6 +35,7 @@ import org.orecruncher.dsurround.effects.ViewSides;
 import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.config.DustStyle;
 import org.orecruncher.dsurround.client.fx.ParticleCollections;
 import org.orecruncher.dsurround.client.renderer.weather.RenderWeather;
 import org.orecruncher.dsurround.effects.precipitation.DampSpots;
@@ -153,6 +154,8 @@ public final class ParticleWeather {
     private final DropRenderer.Quads rain = new DropRenderer.Quads();
     private final DropRenderer.Quads snow = new DropRenderer.Quads();
     private final GpuDrops gpu = new GpuDrops();
+    // Whether dust storms were on at the last tick
+    private boolean dustStorms = ModOptions.fogOptions.allowDesertFog;
     // The drops changed since they were last uploaded for the GPU
     private boolean uploadDue;
     private World world;
@@ -267,12 +270,17 @@ public final class ParticleWeather {
         // landings land. The drops run a tick behind the world, which nobody sees.
         if (this.field.finish(this.columns))
             this.uploadDue = true;
-        // 26.x tells the field here when dust storms are switched (weatherChanged): no column gives dust here, the
-        // sheets drawing it, so there is nothing the columns can't see changing
+        // Dust storms switched on or off (Desert Fog): the columns can't see that change, so they are looked up again
+        final boolean dustStorms = ModOptions.fogOptions.allowDesertFog;
+        if (dustStorms != this.dustStorms) {
+            this.dustStorms = dustStorms;
+            this.field.weatherChanged();
+        }
         final IRandomizer random = Randomizer.forThisThread();
         final int particles = Minecraft.getMinecraft().gameSettings.particleSetting;
         this.landings.land(world, this.field, this.flecks, this.dampSpots, SPLASHES, particles,
                 ModOptions.weatherOptions.precipitation.enableSnowOnSides, WindowRain.isActive() ? WINDOWS : null, random);
+        this.field.setDustMotes(ModOptions.weatherOptions.precipitation.dustStyle == DustStyle.MOTES);
         // Last: once started, the drops being stepped are the step's until the next tick
         this.field.start(this.columns, camera.posX, camera.posY + camera.getEyeHeight(), camera.posZ, rainLevel,
                 density(ModOptions.weatherOptions.precipitation.precipitationDensity, particles), WindService.wind(),

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PrecipitationField.java @ 2b82943634
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PrecipitationField.java @ 532bff1f0f
 
 package org.orecruncher.dsurround.effects.precipitation;
 
@@ -35,6 +35,9 @@ public final class PrecipitationField {
     static final byte RAIN = 0;
     static final byte SNOW = 1;
     static final byte DUST = 2;
+    // A grain of dust: the dust storm drawn as motes rather than puffs ({@link #setDustMotes}). Moves as dust does, in
+    // the dust's columns, without bobbing, and is drawn with the rain and snow, as a small square.
+    static final byte MOTE = 3;
 
     /**
      * How far from the camera, horizontally, there are drops, unless a field is given another range. The counts tuned
@@ -113,6 +116,28 @@ public final class PrecipitationField {
     static final int DUST_COVER_TICKS = 30;
 
     /**
+     * The share of the field motes may take at full strength: all of it, as rain may, since each is a grain and the
+     * storm's strength is in how many there are. They fill the air from the ground to the top of the cylinder, as the
+     * 1.12.2 line's dust sheets did, rather than hugging the ground as puffs do.
+     */
+    static final float MOTE_SHARE = 1F;
+    // Grains are the wind's own load: they take its speed almost at once. They don't bob, as the sheets' grains didn't.
+    static final float MOTE_WIND_RESPONSE = 0.65F;
+    // Motes are driven faster than the wind the rest of the weather feels, and never slower than the least, so even a
+    // light storm sends them streaming past on a line rather than floating: this many times the wind, at least this
+    // many blocks a tick along its way (each scaled by the mote's own drift)
+    static final float MOTE_WIND_SCALE = 1.5F;
+    static final float MOTE_MIN_SPEED = 0.25F;
+    // Ticks a mote lasts, and the ticks it takes to fade in and, at the end, out: most are blown out of the cylinder
+    // first
+    static final int MOTE_MIN_LIFETIME = 100;
+    static final int MOTE_LIFETIME_RANGE = 100;
+    static final int MOTE_FADE = 10;
+    // Motes are made denser near the camera, where grains are seen, than at the edge of the cylinder: a place this share
+    // of the way out is kept as a mote's spot with a chance this much lower, down to 1 - MOTE_EDGE_THINNING at the edge
+    static final float MOTE_EDGE_THINNING = 0.7F;
+
+    /**
      * The most rain drop and snowflake landings kept from a tick, for splashes and flecks, at the default range. More
      * land at full strength, but more splashes than this would not be seen as more. A field at another range keeps as many for its area, so
      * splashes are as dense at any range (see {@link #forArea}).
@@ -160,6 +185,8 @@ public final class PrecipitationField {
     private double stepCameraY;
     // The step under way, or null
     private CompletableFuture<Void> step;
+    // Whether new dust is motes (see setDustMotes)
+    private boolean dustMotes;
 
     public PrecipitationField(int capacity) {
         this(capacity, DEFAULT_RADIUS);
@@ -245,10 +272,33 @@ public final class PrecipitationField {
     }
 
     /**
-     * How many of the drops are dust
+     * How many of the drops are dust: puffs and motes
      */
     public int dustCount() {
-        return this.drops.dustCount;
+        return this.drops.dustCount + this.drops.moteCount;
+    }
+
+    /**
+     * How many of the drops are motes of dust
+     */
+    public int moteCount() {
+        return this.drops.moteCount;
+    }
+
+    /**
+     * Whether new dust is blown as motes rather than puffs. The step reads it, so it is set only while no step is
+     * under way (between {@link #finish} and {@link #start}); dust of the other kind already blowing lives out its
+     * time.
+     */
+    public void setDustMotes(boolean motes) {
+        this.dustMotes = motes;
+    }
+
+    /**
+     * Whether a kind of drop is dust: blown along the ground, puff or mote, rather than falling
+     */
+    static boolean isDust(byte kind) {
+        return kind == DUST || kind == MOTE;
     }
 
     public void clear() {
@@ -493,12 +543,14 @@ public final class PrecipitationField {
         to.copyAllOf(from);
         to.count = from.count;
         to.dustCount = 0;
+        to.moteCount = 0;
         int j = 0;
         while (j < to.count) {
             // Eased toward the wind where the drop is, so a passing gust shows as a ripple through the drops
             float response = switch (to.kind[j]) {
                 case SNOW -> SNOW_WIND_RESPONSE;
                 case DUST -> DUST_WIND_RESPONSE;
+                case MOTE -> MOTE_WIND_RESPONSE;
                 default -> RAIN_WIND_RESPONSE;
             };
             if (to.covered[j] > 0) {
@@ -507,19 +559,27 @@ public final class PrecipitationField {
                 to.windZ[j] *= COVER_DRAG;
             } else {
                 float carried = windAt(wind, (float) (to.x[j] - cameraX), (float) (to.z[j] - cameraZ)) * to.drift[j];
-                to.windX[j] += (wind.x() * carried - to.windX[j]) * response;
-                to.windZ[j] += (wind.z() * carried - to.windZ[j]) * response;
+                if (to.kind[j] == MOTE) {
+                    float speed = moteSpeed(wind, carried, to.drift[j]);
+                    to.windX[j] += (wind.directionX() * speed - to.windX[j]) * response;
+                    to.windZ[j] += (wind.directionZ() * speed - to.windZ[j]) * response;
+                } else {
+                    to.windX[j] += (wind.x() * carried - to.windX[j]) * response;
+                    to.windZ[j] += (wind.z() * carried - to.windZ[j]) * response;
+                }
             }
             to.x[j] += to.windX[j];
             to.z[j] += to.windZ[j];
             to.age[j]++;
 
-            boolean keep = to.kind[j] == DUST
+            boolean keep = isDust(to.kind[j])
                     ? this.moveDust(to, j, cameraX, cameraY, cameraZ)
                     : this.fall(to, j, cameraX, cameraY, cameraZ);
             if (keep) {
                 if (to.kind[j] == DUST)
                     to.dustCount++;
+                else if (to.kind[j] == MOTE)
+                    to.moteCount++;
                 j++;
             } else if (j != --to.count) {
                 to.copyTo(to.count, to, j);
@@ -572,17 +632,21 @@ public final class PrecipitationField {
     }
 
     /**
-     * Moves a puff of dust a tick: up and down in the turbulence, and up over rising ground, starting before it gets
-     * there and easing up rather than stepping up a block at a time. Partly in the ground meanwhile, it is drawn soft,
-     * so it blends in.
+     * Moves a puff or mote of dust a tick: up and down in the turbulence, and up over rising ground, starting before it
+     * gets there and easing up rather than stepping up a block at a time. Partly in the ground meanwhile, a puff is
+     * drawn soft, so it blends in.
      *
      * @return false if it settled (soon after it leaves the dust), was stopped by a wall, or left the cylinder
      */
     private boolean moveDust(Drops d, int i, double cameraX, double cameraY, double cameraZ) {
-        float before = Mth.sin(d.phase[i]);
-        d.phase[i] += DUST_TURBULENCE_RATE;
-        turned(d, i);
-        d.y[i] += (Mth.sin(d.phase[i]) - before) * DUST_TURBULENCE_HEIGHT;
+        boolean mote = d.kind[i] == MOTE;
+        if (!mote) {
+            // A puff rises and falls in the turbulence; a mote holds its height
+            float before = Mth.sin(d.phase[i]);
+            d.phase[i] += DUST_TURBULENCE_RATE;
+            turned(d, i);
+            d.y[i] += (Mth.sin(d.phase[i]) - before) * DUST_TURBULENCE_HEIGHT;
+        }
 
         int column = this.inCylinder(d, i, cameraX, cameraZ);
         if (column < 0 || d.age[i] >= d.lifetime[i])
@@ -591,7 +655,7 @@ public final class PrecipitationField {
             return this.ask(i, DRIFT, 0);
         // Blown out of the dust: it drifts on and fades out, as it would settling, rather than vanishing at the edge
         if (this.columns.kind(column) != PrecipitationKind.DUST)
-            d.lifetime[i] = Math.min(d.lifetime[i], d.age[i] + DUST_FADE);
+            d.lifetime[i] = Math.min(d.lifetime[i], d.age[i] + (mote ? MOTE_FADE : DUST_FADE));
         float floor = this.columns.ground(column) + DUST_MIN_LIFT;
         // Far below the column's top: blown in under an overhang, or into a wall
         if (floor - d.y[i] > DUST_CLIMB)
@@ -637,6 +701,17 @@ public final class PrecipitationField {
     }
 
     /**
+     * How fast a mote is blown, in blocks a tick, along the wind's way: {@link #MOTE_WIND_SCALE} times the wind it is
+     * carried by, and no less than {@link #MOTE_MIN_SPEED}, each by its own drift
+     *
+     * @param carried how much of the steady wind carries it there, its drift and any gust in it (see windAt)
+     */
+    static float moteSpeed(Wind.Snapshot wind, float carried, float drift) {
+        float steady = Mth.sqrt(wind.x() * wind.x() + wind.z() * wind.z());
+        return Math.max(steady * carried * MOTE_WIND_SCALE, MOTE_MIN_SPEED * drift);
+    }
+
+    /**
      * How much of the steady wind blows at a point, relative to the camera: more where a gust is passing
      */
     private static float windAt(Wind.Snapshot wind, float dx, float dz) {
@@ -662,7 +737,7 @@ public final class PrecipitationField {
      */
     private void answer(IColumnSource source, Drops d, int i, byte question, int ground) {
         int bx = Mth.floor(d.x[i]), by = Mth.floor(d.y[i]), bz = Mth.floor(d.z[i]);
-        boolean lands = d.kind[i] != DUST;
+        boolean lands = !isDust(d.kind[i]);
         boolean open = source.isOpen(bx, by, bz);
         if (question == TAKE_COVER) {
             // Carried below the top of the column it moved into: in open air there, in under an overhang or a canopy,
@@ -699,9 +774,13 @@ public final class PrecipitationField {
         // edge of the rain as in the middle of it, and no tries are spent where nothing falls
         var level = Mth.clamp(rainLevel, 0F, 1F) * Mth.clamp(density, 0F, 1F);
         int fallingWanted = (int) (this.capacity * level * this.columns.fallingShare());
-        int dustWanted = (int) (this.capacity * DUST_SHARE * level * this.columns.dustShare());
-        int fallingNeeded = Math.max(0, fallingWanted - (d.count - d.dustCount));
-        int dustNeeded = Math.max(0, dustWanted - d.dustCount);
+        // Puffs or motes, as set; those of the other kind still blowing count toward neither, and settle in their time
+        boolean motes = this.dustMotes;
+        int dustWanted = (int) (this.capacity * (motes ? MOTE_SHARE : DUST_SHARE) * level * this.columns.dustShare());
+        int airborne = d.dustCount + d.moteCount;
+        int dustHere = motes ? d.moteCount : d.dustCount;
+        int fallingNeeded = Math.max(0, fallingWanted - (d.count - airborne));
+        int dustNeeded = Math.max(0, dustWanted - dustHere);
         int toAdd = Math.min(Math.min(fallingNeeded + dustNeeded, this.capacity - d.count), this.maxSpawnPerTick);
         // A try can miss (a dry column, or ground above the cylinder), so allow a few more tries than drops
         for (int tries = toAdd * 2; tries > 0 && toAdd > 0; tries--) {
@@ -719,15 +798,27 @@ public final class PrecipitationField {
 
             double py;
             if (what == PrecipitationKind.DUST) {
-                if (d.dustCount >= dustWanted)
+                if (dustHere >= dustWanted)
                     continue;
-                // Most low down, thinning with height
-                float h = random.nextFloat();
-                py = this.columns.ground(column) + DUST_MIN_LIFT + DUST_HEIGHT * h * h;
-                if (py <= cameraY - BELOW || py > cameraY + ABOVE)
-                    continue;
+                if (motes) {
+                    // Fewer out toward the edge
+                    if (random.nextFloat() > 1F - MOTE_EDGE_THINNING * r / this.radius)
+                        continue;
+                    // Anywhere from just above the ground to the top of the cylinder, as rain
+                    double top = cameraY + ABOVE;
+                    double bottom = Math.max(this.columns.ground(column) + DUST_MIN_LIFT, cameraY - BELOW);
+                    if (bottom >= top)
+                        continue;
+                    py = bottom + random.nextFloat() * (top - bottom);
+                } else {
+                    // Most low down, thinning with height
+                    float h = random.nextFloat();
+                    py = this.columns.ground(column) + DUST_MIN_LIFT + DUST_HEIGHT * h * h;
+                    if (py <= cameraY - BELOW || py > cameraY + ABOVE)
+                        continue;
+                }
             } else {
-                if (d.count - d.dustCount >= fallingWanted)
+                if (d.count - airborne >= fallingWanted)
                     continue;
                 double top = cameraY + ABOVE;
                 double bottom = Math.max(this.columns.ground(column), cameraY - BELOW);
@@ -750,11 +841,21 @@ public final class PrecipitationField {
                     d.speed[i] = SNOW_SPEED_MIN + random.nextFloat() * SNOW_SPEED_RANGE;
                 }
                 case DUST -> {
-                    d.kind[i] = DUST;
                     d.speed[i] = 0F;
-                    d.lifetime[i] = DUST_MIN_LIFETIME + random.nextInt(DUST_LIFETIME_RANGE);
-                    d.color[i] = this.columns.dustColorAt(column);
-                    d.dustCount++;
+                    airborne++;
+                    dustHere++;
+                    if (motes) {
+                        d.kind[i] = MOTE;
+                        d.lifetime[i] = MOTE_MIN_LIFETIME + random.nextInt(MOTE_LIFETIME_RANGE);
+                        // Each of its grains takes its own shade of this (see DustMotes)
+                        d.color[i] = this.columns.dustColorAt(column);
+                        d.moteCount++;
+                    } else {
+                        d.kind[i] = DUST;
+                        d.lifetime[i] = DUST_MIN_LIFETIME + random.nextInt(DUST_LIFETIME_RANGE);
+                        d.color[i] = this.columns.dustColorAt(column);
+                        d.dustCount++;
+                    }
                 }
                 default -> {
                     d.kind[i] = RAIN;
@@ -764,8 +865,14 @@ public final class PrecipitationField {
             // Already moving with the wind, rather than starting from still and visibly catching up
             d.drift[i] = MIN_DRIFT + random.nextFloat() * DRIFT_RANGE;
             float carried = windAt(wind, (float) (px - cameraX), (float) (pz - cameraZ)) * d.drift[i];
-            d.windX[i] = wind.x() * carried;
-            d.windZ[i] = wind.z() * carried;
+            if (d.kind[i] == MOTE) {
+                float speed = moteSpeed(wind, carried, d.drift[i]);
+                d.windX[i] = wind.directionX() * speed;
+                d.windZ[i] = wind.directionZ() * speed;
+            } else {
+                d.windX[i] = wind.x() * carried;
+                d.windZ[i] = wind.z() * carried;
+            }
             d.phase[i] = random.nextFloat() * Mth.TWO_PI;
             turned(d, i);
             d.thinning[i] = random.nextFloat();
@@ -817,7 +924,7 @@ public final class PrecipitationField {
     static int coverTicks(byte kind) {
         return switch (kind) {
             case SNOW -> SNOW_COVER_TICKS;
-            case DUST -> DUST_COVER_TICKS;
+            case DUST, MOTE -> DUST_COVER_TICKS;
             default -> RAIN_COVER_TICKS;
         };
     }
@@ -856,6 +963,8 @@ public final class PrecipitationField {
     private void remove(Drops d, int i) {
         if (d.kind[i] == DUST)
             d.dustCount--;
+        else if (d.kind[i] == MOTE)
+            d.moteCount--;
         int last = --d.count;
         if (i != last)
             d.copyTo(last, d, i);
@@ -896,6 +1005,7 @@ public final class PrecipitationField {
         float fade = switch (kind) {
             case SNOW -> Math.min(1F, age / SNOW_FADE_IN);
             case DUST -> Mth.clamp(Math.min(age, lifetime - age) / DUST_FADE, 0F, 1F);
+            case MOTE -> Mth.clamp(Math.min(age, lifetime - age) / MOTE_FADE, 0F, 1F);
             default -> Math.min(1F, age / RAIN_FADE_IN);
         };
         // Under cover it fades out as it drifts in
@@ -922,7 +1032,7 @@ public final class PrecipitationField {
         // is lost in
         final double[] x, z, prevX, prevZ;
         final float[] y, prevY;
-        // How fast a rain drop or snowflake falls; not used for dust
+        // How fast a rain drop or snowflake falls; not used for dust or motes
         final float[] speed;
         // The drop's horizontal speed, carried by the wind, and how strongly the wind carries it
         final float[] windX, windZ, drift;
@@ -938,11 +1048,13 @@ public final class PrecipitationField {
         final int[] covered;
         final int[] light;
         final byte[] kind;
-        // Dust only: its color, 0xRRGGBB, and how many ticks it lasts
+        // Dust and motes only: its color, 0xRRGGBB, and how many ticks it lasts
         final int[] color;
         final int[] lifetime;
         int count;
+        // Puffs of dust, and motes, among them
         int dustCount;
+        int moteCount;
         // These drops packed for building their quads, once they are the ones drawn
         final PackedDrops packed = new PackedDrops();
 
@@ -972,6 +1084,7 @@ public final class PrecipitationField {
         void clear() {
             this.count = 0;
             this.dustCount = 0;
+            this.moteCount = 0;
         }
 
         /**

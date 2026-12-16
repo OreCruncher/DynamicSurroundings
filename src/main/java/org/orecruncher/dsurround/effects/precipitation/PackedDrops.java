@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PackedDrops.java @ aa0cd52f73
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PackedDrops.java @ 532bff1f0f
 // 26.x not taken: 701d35d678 the pack's version and texel padding are for 26.x's texel buffers; GpuDrops uploads once a tick, after packIfStale
 
 package org.orecruncher.dsurround.effects.precipitation;
@@ -16,7 +16,7 @@ import org.orecruncher.dsurround.lib.mc.Mth;
  * changed, and read by every frame's build until they change again.
  * <p>
  * Positions are relative to an anchor near the camera as it was packed, as floats: where the drop was last tick, and
- * how far it moved since. Rain and snow come first, then the dust, each in the order the drops are in, so each is
+ * how far it moved since. Rain and snow come first, then motes, then puffs of dust, each in the order the drops are in, so each is
  * built from its own part. What only changes with the drop is worked out here: sizes, which look it takes, the way a
  * rain drop falls.
  * <p>
@@ -41,8 +41,10 @@ final class PackedDrops {
     // Rain: the way it falls, a unit vector. Snow and dust: the cos and sin of its turn; dust: its color, as a whole
     // number (see whole).
     static final int A = 14, B = 15, C = 16;
-    // 17 values (the 26.x line pads them to 20 for its texel buffer; GpuDrops copies them into vertex attributes)
-    static final int STRIDE = 17;
+    // Motes only: its color, as a whole number
+    static final int D = 17;
+    // 18 values (the 26.x line pads them to 20 for its texel buffer; GpuDrops copies them into vertex attributes)
+    static final int STRIDE = 18;
 
     /**
      * A packed light or an RGB color as a float holding it as a whole number, which a float keeps exactly up to 2^24
@@ -54,8 +56,9 @@ final class PackedDrops {
     }
 
     float[] data = new float[0];
-    // Rain and snow are records [0, solid), dust [solid, solid + dust)
+    // Rain and snow are records [0, solid), motes [solid, solid + motes), puffs of dust after them
     int solid;
+    int motes;
     int dust;
     double anchorX, anchorY, anchorZ;
     private boolean stale = true;
@@ -81,15 +84,20 @@ final class PackedDrops {
         this.anchorZ = Mth.floor(cameraZ);
         int at = 0;
         for (int i = 0; i < d.count; i++) {
-            if (d.kind[i] != PrecipitationField.DUST)
+            if (!PrecipitationField.isDust(d.kind[i]))
                 at = this.pack(d, i, at);
         }
         this.solid = at / STRIDE;
         for (int i = 0; i < d.count; i++) {
+            if (d.kind[i] == PrecipitationField.MOTE)
+                at = this.pack(d, i, at);
+        }
+        this.motes = at / STRIDE - this.solid;
+        for (int i = 0; i < d.count; i++) {
             if (d.kind[i] == PrecipitationField.DUST)
                 at = this.pack(d, i, at);
         }
-        this.dust = at / STRIDE - this.solid;
+        this.dust = at / STRIDE - this.solid - this.motes;
         this.stale = false;
     }
 
@@ -123,6 +131,15 @@ final class PackedDrops {
                 r[at + A] = d.spinCos[i];
                 r[at + B] = d.spinSin[i];
                 r[at + C] = 0F;
+            }
+            case PrecipitationField.MOTE -> {
+                r[at + SIZE] = PrecipitationField.dustSize(d, i);
+                r[at + A] = 0F;
+                r[at + B] = 0F;
+                r[at + C] = 0F;
+                r[at + D] = whole(d.color[i]);
+                // Lit as this line's dust sheets were
+                r[at + LIGHT] = whole(DustMotes.brightened(d.light[i]));
             }
             default -> {
                 r[at + SIZE] = PrecipitationField.dustSize(d, i);
