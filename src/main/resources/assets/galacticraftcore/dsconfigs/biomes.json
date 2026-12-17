@@ -1,47 +1,36 @@
-// Converted from data/galacticraftcore.json by scripts/convert-configs.py
+// Galacticraft 4 registers three biomes that every body shares (BiomeAdaptive): galacticraftcore:outer space is the
+// Moon, Mars Flat, Venus Flat, the asteroids or space, and galacticraftplanets:outer space 1 and 2 are Venus Mountain
+// and Venus Valley. Each takes the name of the body last loaded, and the biome types of the one it was registered
+// for (the first is typed spooky), so rules go by the mod and the dimension, not the biome's name: what differs between
+// bodies is decided as it plays (dim.name), and heat haze comes from dimensions.json
 [
 	{
-		"biomeSelector": "MATCH('(?i)(.*space.*)', biome.name)",
-		"_comment": "Galacticraft Space",
-		"clearSounds": true
-	},
-	{
-		"biomeSelector": "MATCH('(?i)(.*moon.*)', biome.name)",
-		"_comment": "Galacticraft Moon",
-		"clearSounds": true
-	},
-	{
-		"biomeSelector": "MATCH('(?i)(.*mars flat.*)', biome.name)",
-		"_comment": "Galacticraft Mars",
-		"dust": true,
-		"dustColor": "131,100,89",
-		"fog": true,
-		"fogColor": "217,173,112",
-		"fogDensity": 0.2,
+		"biomeSelector": "biome.modid == 'galacticraftcore' || biome.modid == 'galacticraftplanets'",
+		"_comment": "Galacticraft: none of the spooky fog, ground fog, apparitions or desert dust their biome types would give; wind on Mars and Venus",
 		"clearSounds": true,
-		"acoustics": [
+		"fog": false,
+		"dust": false,
+		"aurora": false,
+		"groundFog": "none",
+		"heatHaze": 0,
+		"actors": [
 			{
-				"factory": "dsurround:wind.vol0_4.random60"
+				"actor": "dsurround:apparition",
+				"chance": 0
+			},
+			{
+				"actor": "dsurround:dust_devil",
+				"chance": 0
 			}
-		]
-	},
-	{
-		"biomeSelector": "MATCH('(?i)(.*asteroids.*)', biome.name)",
-		"_comment": "Galacticraft Asteroids",
-		"clearSounds": true
-	},
-	{
-		"biomeSelector": "MATCH('(?i)(.*venus.*)', biome.name)",
-		"_comment": "Galacticraft Venus",
-		"dust": true,
-		"dustColor": "89,87,87",
-		"fog": true,
-		"fogColor": "255,211,92",
-		"fogDensity": 0.4,
-		"clearSounds": true,
+		],
 		"acoustics": [
 			{
-				"factory": "dsurround:wind.vol1_2"
+				"factory": "dsurround:wind.vol0_4.random60",
+				"conditions": "dim.name == 'planet.mars'"
+			},
+			{
+				"factory": "dsurround:wind.vol1_2",
+				"conditions": "dim.name == 'planet.venus'"
 			}
 		]
 	}

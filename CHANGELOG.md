@@ -26,6 +26,7 @@ Most of what is new comes from the 26.x line and behaves as it does there; its [
 * Sound follows the system's audio device (Follow Audio Device), so headphones turned on later are used
 * Mob chat lines are in `dsconfigs/entity_chat.json` and the language files; speech bubbles stay up as long as a line takes to read
 * Glass overhead keeps the biome heard (#547)
+* In Galacticraft's thin air the biome loops and thunder are quieted, as the world's sounds are (#854)
 * New option Footstep Sounds: off, the game's own footsteps play
 * Wooden floors squeak half as often; arrows keep their particle trail; style options are chosen by name
 * Sound Culling Interval now goes up to 200 ticks
@@ -38,6 +39,7 @@ Most of what is new comes from the 26.x line and behaves as it does there; its [
 * `/ds` from the server console; `/ds settime` in minutes and in dimensions sharing the overworld's weather
 * Servers older than 3.5 treated as without the mod, rather than their messages misread
 * Client chunk caching and dimension settings apply without a restart; snow and window streaks at Decreased particles
+* Galacticraft's settings go by its dimensions, as its worlds share three biomes: no spooky fog or apparitions there, wind on Mars and Venus, heat haze on Venus, no auroras without air
 * Speech bubbles cost much less to draw
 * Particle rain, snow and dust in front of water are no longer tinted blue by it, and rain ripples are rings drawn on the water rather than dark specks under it
 * Shore foam, water rings, waterfall mist and steam fade into the fog like everything around them

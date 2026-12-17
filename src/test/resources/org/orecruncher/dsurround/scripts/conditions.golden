@@ -42,6 +42,10 @@ dim.id == 0 && !player.isInside && weather.isNotRaining
   => T F F T F T F F
 dim.name == 'Omothol'
   => F F F F F F F F
+dim.name == 'planet.mars'
+  => F F F F F F F F
+dim.name == 'planet.venus'
+  => F F F F F F F F
 dim.name == 'twilight_forest' && weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || weather.canWaterFreeze)
   => F F F F F F F F
 diurnal.isDay

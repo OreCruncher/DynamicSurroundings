@@ -34,6 +34,7 @@ import javax.annotation.Nonnull;
 import org.orecruncher.dsurround.processing.AfterRainDripHandler;
 import org.orecruncher.dsurround.processing.BoatRingHandler;
 import org.orecruncher.dsurround.processing.RecordDuckingHandler;
+import org.orecruncher.dsurround.processing.ThinAirHandler;
 import org.orecruncher.dsurround.processing.CloudHandler;
 import org.orecruncher.dsurround.processing.GroundFogHandler;
 import org.orecruncher.dsurround.processing.HeatHazeHandler;
@@ -103,6 +104,7 @@ public class EffectManager {
 		register(new ParticleSystemHandler());
 		register(new BiomeSoundEffectsHandler());
 		register(new RecordDuckingHandler());
+		register(new ThinAirHandler());
 		register(new AuroraEffectHandler());
 		register(new WeatherHandler());
 

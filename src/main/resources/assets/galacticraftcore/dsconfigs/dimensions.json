@@ -1,27 +1,34 @@
 // Converted from data/galacticraftcore.json by scripts/convert-configs.py
+// Names are the DimensionType names Galacticraft 4 registers: a body's translation key (moon.moon, planet.mars...),
+// the space station's own. The airless ones have no auroras; Venus has heat haze everywhere (its biomes are shared
+// with the other bodies, see biomes.json)
 [
 	{
 		"name": "Space Station",
-		"seaLevel": 0
+		"seaLevel": 0,
+		"aurora": false
 	},
 	{
-		"name": "Moon",
-		"seaLevel": 0
+		"name": "moon.moon",
+		"seaLevel": 0,
+		"aurora": false
 	},
 	{
-		"name": "Mars",
+		"name": "planet.mars",
 		"seaLevel": 0,
 		"fog": true,
 		"weather": true
 	},
 	{
-		"name": "Asteroids",
-		"seaLevel": 0
+		"name": "planet.asteroids",
+		"seaLevel": 0,
+		"aurora": false
 	},
 	{
-		"name": "Venus",
+		"name": "planet.venus",
 		"seaLevel": 0,
 		"fog": true,
-		"weather": true
+		"weather": true,
+		"heatHaze": 1.0
 	}
 ]

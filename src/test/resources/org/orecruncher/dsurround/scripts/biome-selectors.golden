@@ -27,16 +27,6 @@
   => minecraft:mutated_taiga_cold minecraft:taiga_cold minecraft:taiga_cold_hills
 (biome.isSandy || biome.isMesa) && !(biome.isCold || biome.isSnowy)
   => minecraft:desert minecraft:desert_hills minecraft:mesa minecraft:mesa_clear_rock minecraft:mesa_rock minecraft:mutated_desert
-MATCH('(?i)(.*asteroids.*)', biome.name)
-  => (none)
-MATCH('(?i)(.*mars flat.*)', biome.name)
-  => (none)
-MATCH('(?i)(.*moon.*)', biome.name)
-  => (none)
-MATCH('(?i)(.*space.*)', biome.name)
-  => fake:OuterSpace
-MATCH('(?i)(.*venus.*)', biome.name)
-  => (none)
 NETHER
   => minecraft:hell
 SAVANNA
@@ -140,6 +130,8 @@ biome.isSwamp && !biome.isForest
 biome.isSwamp && (biome.isCold || biome.isForest)
   => (none)
 biome.modid == 'erebus'
+  => (none)
+biome.modid == 'galacticraftcore' || biome.modid == 'galacticraftplanets'
   => (none)
 biome.modid == 'thebetweenlands'
   => (none)

@@ -488,7 +488,9 @@ public final class SoundEngine {
 			final float ducking = sound instanceof ConfigSoundInstance ? 1F
 					: RecordDucking.scale(sound, sound.getCategory(), !FeatureConflict.WEATHER_RENDERER.isBlocked(),
 							ModOptions.soundOptions.recordDucking);
-			return RegistryManager.SOUND.getVolumeScale(sound) * category * ducking * fade;
+			// And in Galacticraft's thin air, the loops around the player it doesn't quiet itself (ThinAir)
+			final float air = ThinAir.scale(sound);
+			return RegistryManager.SOUND.getVolumeScale(sound) * category * ducking * air * fade;
 		} catch (final VirtualMachineError fatal) {
 			throw fatal;
 		} catch (final Throwable t) {
