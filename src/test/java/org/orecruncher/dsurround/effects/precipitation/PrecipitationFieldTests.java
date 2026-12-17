@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/precipitation/PrecipitationFieldTests.java @ 2b82943634
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/precipitation/PrecipitationFieldTests.java @ fca3d872e7
 
 package org.orecruncher.dsurround.effects.precipitation;
 
@@ -788,6 +788,133 @@ public class PrecipitationFieldTests {
         }
         // Driven faster than the wind, each by its own drift, most of the way there
         assertEquals(PrecipitationField.MOTE_WIND_SCALE, along / field.count(), 0.2F, "motes outrun the wind");
+    }
+
+    @Test
+    void motesAreAsThickUpwindAsDownwind() {
+        // Removed and made anew, about 78% were downwind of the camera
+        assertEvenAllRound(motes(9000), ALL_DESERT);
+    }
+
+    @Test
+    void puffsAreAsThickUpwindAsDownwind() {
+        // Removed and made anew, 74% were downwind of the camera in a full storm's wind
+        assertEvenAllRound(new PrecipitationField(36000), ALL_DESERT);
+    }
+
+    @Test
+    void snowIsAsThickUpwindAsDownwind() {
+        // Removed and made anew, 73% was downwind of the camera in a full storm's wind
+        assertEvenAllRound(new PrecipitationField(9000), new Columns(GROUND, Integer.MIN_VALUE, Integer.MIN_VALUE));
+    }
+
+    private static void assertEvenAllRound(PrecipitationField field, IColumnSource columns) {
+        var wind = steadyWind();
+        // Long enough for most to have been blown out of the cylinder and come back in
+        tick(field, columns, 0.5, 0.5, 1F, wind, 400);
+        int downwind = 0;
+        var d = field.drops();
+        for (int i = 0; i < field.count(); i++)
+            if ((d.x[i] - 0.5) * wind.x() + (d.z[i] - 0.5) * wind.z() > 0)
+                downwind++;
+        int down = downwind, all = field.count();
+        assertTrue(all > 8000, () -> "only " + all);
+        assertEquals(0.5F, downwind / (float) all, 0.05F, () -> down + " of " + all + " downwind");
+    }
+
+    @Test
+    void dustBlownOutComesBackOnTheOtherSideAsHighOverTheGround() {
+        var field = motes(1);
+        var random = Randomizer.create(3);
+        // The ground on the far side is 12 blocks higher
+        var rising = new Slope(0, 1);
+        while (field.count() == 0)
+            field.tick(rising, 0, CAMERA_Y, 0, 1F, 1F, new Wind(), random);
+        var d = field.drops();
+        float radius = field.radius();
+        // Just inside the edge to the west, 3 blocks up and blown on west
+        float lift = 3F;
+        d.x[0] = d.prevX[0] = -(radius - 0.01F);
+        d.z[0] = d.prevZ[0] = 0;
+        d.y[0] = d.prevY[0] = GROUND + PrecipitationField.DUST_MIN_LIFT + lift;
+        d.windX[0] = -0.5F;
+        d.windZ[0] = 0;
+        d.age[0] = PrecipitationField.MOTE_FADE;
+        field.tick(rising, 0, CAMERA_Y, 0, 0F, 1F, new Wind(), random);
+        // Moved on into the field's other set of drops
+        d = field.drops();
+        assertEquals(1, field.moteCount(), "the mote was removed");
+        assertEquals(PrecipitationField.WRAP_INSIDE * radius, d.x[0], 0.05);
+        assertEquals(0, d.z[0], 0.05);
+        assertEquals(d.x[0], d.prevX[0], "a streak across the cylinder");
+        assertEquals(d.y[0], d.prevY[0]);
+        int ground = rising.groundHeight((int) Math.floor(d.x[0]), 0);
+        assertEquals(ground + PrecipitationField.DUST_MIN_LIFT + lift, d.y[0], 1e-4F, "not as high over the ground");
+    }
+
+    @Test
+    void comingDownThroughSnowLeavesNoSheetOfItAbove() {
+        var snow = new Columns(GROUND, Integer.MIN_VALUE, Integer.MIN_VALUE);
+        var wind = steadyWind();
+        var field = new PrecipitationField(9000);
+        var random = Randomizer.create(6);
+        // High over the ground, then coming down 30 blocks in 3 seconds
+        double y = GROUND + 50.5;
+        for (int t = 0; t < 300; t++)
+            field.tick(snow, 0.5, y, 0.5, 1F, 1F, wind, random);
+        for (int t = 0; t < 60; t++) {
+            y -= 0.5;
+            field.tick(snow, 0.5, y, 0.5, 1F, 1F, wind, random);
+        }
+        // Spread through the cylinder's height, a block at a time from its bottom
+        var d = field.drops();
+        int bottom = (int) Math.floor(y) - PrecipitationField.BELOW;
+        int[] layers = new int[PrecipitationField.BELOW + PrecipitationField.ABOVE + 2];
+        for (int i = 0; i < field.count(); i++) {
+            assertTrue(d.y[i] <= y + PrecipitationField.ABOVE, "a flake left above the cylinder");
+            layers[Math.max(0, Math.min(layers.length - 1, (int) Math.floor(d.y[i]) - bottom))]++;
+        }
+        int heaviest = 0;
+        for (int layer : layers)
+            heaviest = Math.max(heaviest, layer);
+        // Held at the top as they wrapped, one block held over a third of them
+        float even = field.count() / (float) (PrecipitationField.BELOW + PrecipitationField.ABOVE);
+        int most = heaviest;
+        assertTrue(most < even * 2.5F, () -> "a layer of " + most + " where " + (int) even + " would be even");
+    }
+
+    @Test
+    void aSnowflakeBlownOutComesBackWhereSnowFallsAndNotIntoRain() {
+        // Rain to the west of x = 0, snow from there east
+        var columns = new Columns(GROUND, 0, Integer.MIN_VALUE);
+        var field = new PrecipitationField(1);
+        var random = Randomizer.create(3);
+        while (field.count() == 0)
+            field.tick(columns, 0, CAMERA_Y, 0, 1F, 1F, new Wind(), random);
+        float radius = field.radius();
+        float lift = 5F;
+
+        // Blown out to the west, it comes back in to the east, where snow falls, as high up as it was
+        var d = field.drops();
+        d.kind[0] = PrecipitationField.SNOW;
+        d.speed[0] = 0F;
+        d.x[0] = d.prevX[0] = -(radius - 0.01F);
+        d.z[0] = d.prevZ[0] = 0;
+        d.y[0] = d.prevY[0] = GROUND + 0.01F + lift;
+        d.windX[0] = -0.5F;
+        d.windZ[0] = 0;
+        field.tick(columns, 0, CAMERA_Y, 0, 0F, 1F, new Wind(), random);
+        d = field.drops();
+        assertEquals(1, field.count(), "the flake was removed");
+        assertEquals(PrecipitationField.WRAP_INSIDE * radius, d.x[0], 0.1);
+        assertEquals(d.x[0], d.prevX[0], "a streak across the cylinder");
+        assertEquals(GROUND + 0.01F + lift, d.y[0], 0.1F);
+
+        // Blown out to the east, it would come back in where rain falls: it goes
+        d.x[0] = d.prevX[0] = radius - 0.01F;
+        d.windX[0] = 0.5F;
+        field.tick(columns, 0, CAMERA_Y, 0, 0F, 1F, new Wind(), random);
+        assertEquals(0, field.count(), "a flake in the rain");
     }
 
     @Test

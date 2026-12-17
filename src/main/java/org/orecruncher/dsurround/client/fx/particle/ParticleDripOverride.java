@@ -141,7 +141,7 @@ public class ParticleDripOverride extends ParticleDrip {
 			if (landedIn == Material.LAVA) {
 				doSteam = this.materialType == Material.WATER;
 			} else if (landedIn.isLiquid()) {
-				ParticleCollections.addWaterRipple(this.world, this.posX, this.pos.getY() + 1, this.posZ);
+				ParticleCollections.addWaterRipple(this.world, this.posX, this.pos.getY() + 0.5D, this.posZ);
 				doSteam = this.materialType == Material.LAVA;
 			} else {
 				this.pos.move(EnumFacing.DOWN);

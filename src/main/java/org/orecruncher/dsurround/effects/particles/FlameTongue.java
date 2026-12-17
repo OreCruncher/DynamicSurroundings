@@ -31,7 +31,7 @@ public class FlameTongue extends SoftPuffParticle {
      * The waterfall mist's sprites, as the 26.x line's flames use
      */
     public static final ResourceLocation TEXTURE = new ResourceLocation(ModInfo.RESOURCE_ID, "textures/particles/waterfall_mist.png");
-    static final int SPRITES = 6;
+    public static final int SPRITES = 6;
 
     // Fractions of its life spent flaring in at the start and dying out at the end
     private static final float FADE_IN = 0.1F;

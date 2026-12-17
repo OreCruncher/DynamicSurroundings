@@ -31,7 +31,7 @@ paths:
 ## Particle weather
 - `weatherOptions.precipitation.enableParticlePrecipitation` (on by default, as in the 26.x line): rain and snow as single drops and flakes, ported from the 26.x line
   (`effects/precipitation`: `PrecipitationField`, `PrecipitationColumns`, `PackedDrops`, `Snowflakes`, with their tests;
-  `ParticleWeather` in `processing`, where 26.x's `PrecipitationHandler` is; the wind in `runtime/weather`). Run from `RenderWeather`: ticked by the first frame of each client tick (the drops' step on a thread of its own, started each tick and finished at the next, as 26.x's: on the client thread it was 0.5-0.6 ms a tick), drawn every frame. Off under an OptiFine shader pack;
+  `ParticleWeather` in `processing`, where 26.x's `PrecipitationHandler` is; the wind in `runtime/weather`). Run from `RenderWeather`, drawn at `RenderWorldLastEvent` (HIGH: after the aurora, HIGHEST, before the effects at the usual priority and the ground fog, LOW), not in the game's weather pass: 1.12.2 draws that before the translucent blocks, and the water drawn after covered every drop and flake in front of it, tinting them blue (seen 2026-12-16; the sheets, particle weather off, stay there as vanilla's do). The game turns the fog off before that event, its range and color left set, so it is turned back on around the weather. Ticked by the first frame of each client tick (the drops' step on a thread of its own, started each tick and finished at the next, as 26.x's: on the client thread it was 0.5-0.6 ms a tick), drawn every frame. Off under an OptiFine shader pack;
   with it off, `StormRenderer`'s sheets draw rain, snow and dust. The drops are blown by the scene's wind (below).
 - It came over off, as an experiment, and was turned on once the landings were in. A config written before keeps
   the value saved in it (Forge writes every option out), so players who had it off stay with the sheets.
@@ -44,8 +44,8 @@ paths:
 - The rain's splashes are the landings' too, as 26.3's (`Landings.rainHit`, through `Landings.Splashes`): each drop
   that lands, straight or blown in under cover, smokes on lava or magma, leaves a damp spot on soft ground (below),
   ripples still water (every drop), splashes on other water, and on anything else splashes by its size (none under
-  0.15, always from 0.4: drizzle patters without splashing). The motes are this line's (`MoteRainSplash`,
-  `MoteWaterRipple`), and the netherrack and magma lava sparks keep their option. `StormSplashRenderer` then makes no
+  0.15, always from 0.4: drizzle patters without splashing). The splashes are this line's motes (`MoteRainSplash`), the
+  ripples rings drawn after the water (`WaterRings`, through `ParticleCollections.addWaterRipple`), and the netherrack and magma lava sparks keep their option. `StormSplashRenderer` then makes no
   particles but the dust's; it still picks where the rain sounds play. With the sheets it makes the splashes as
   before. Bench: `scripts/bench/snow-flecks.json` (Ice Plains, a
   stone floor and wall, wind east: the weather pass 0.18 ms of CPU with sides, 0.13 without). Bench scene names are
@@ -104,9 +104,17 @@ paths:
   `DustQuads.PARTS` threads (the motes split in shares, the first with the puffs; the puffs alone when the GPU makes
   the grains), started from `MixinEntityRenderer`
   once the frame's camera is set (`RenderWeather.beforeWorldPass` -> `ParticleWeather.beforeFrame`, which also ticks
-  the field), taken in `drawDust` within 2 ms or built there; anything changing the field waits for them
+  the field), taken in `drawDust` within 2 ms or built there, the late part's thread told to stop (asked every 64
+  motes; left to build on, the next frame's start waited for it); anything changing the field stops and waits for them
   (`DustQuads.await`). They replace `StormRenderer`'s dust sheets,
-  which now draw only with particle weather off. Bench: `scripts/bench/dust-storm.json` (BENCHMARKS.md).
+  which now draw only with particle weather off. Bench: `scripts/bench/dust-storm.json` (BENCHMARKS.md; its camera and
+  wind held, or the repeats saw different shares of the storm).
+- Dust and snow blown out of the cylinder come back in on the far side (`PrecipitationField.wrapped`, `WRAP_INSIDE`),
+  as high over the ground there as they were, only where the same falls (dust into dust; snow into snow, or rain with a
+  snow share); removed and made anew, up to 78% sat downwind and a storm looked into was a quarter to half as thick.
+  Rain lands first, so isn't wrapped. Nothing wraps in out of the top or bottom of the cylinder, and rain and snow
+  above its top are removed, as dust is: kept or held at the edge, they made a sheet of flakes overhead as the camera
+  came down (seen on the 26.x line, 2026-12-16).
 - Bench: `scripts/bench/particle-weather.json` (sheets, CPU, GPU). At 1920x1080 the GPU drops cost 0.05 ms of CPU a
   frame, the sheets 0.13, the CPU-built drops 0.32.
 - Tuning, 26.3's options (`weatherOptions.precipitation`): Precipitation Density (25-100%, times the Particles setting's
@@ -135,7 +143,8 @@ paths:
   shader pack): `FrostFaces` finds the outsides of glass, `FrostField` keeps them a section at a time near the player,
   `FrostConditions` says how much (cold, time of day, sun on the glass), `FrostTexture` makes the pattern at run time,
   `FrostRenderer` and `shaders/frost.*` draw it. `WindowFrost` runs it: ticked on the client tick, drawn from
-  `RenderWeather` before the rain, or at `RenderWorldLastEvent` where another weather renderer is in place. No depth
+  `RenderWeather` just before the rain (in the game's weather pass with the sheets, at `RenderWorldLastEvent` with
+  particle weather), or at `RenderWorldLastEvent` at the usual priority where another weather renderer is in place. No depth
   copy as in 26.3: drawn into the main framebuffer after the translucent blocks, an ordinary depth test does.
 - Windows are found by class (`client/weather/Windows`: glass, stained glass and their panes, not glowstone or iron
   bars), 1.12.2 having no tags. Pane shapes are worked out from their connections (`FrostFaces.shapeOf`): a pane that

@@ -149,8 +149,15 @@ public final class WindowFrost {
      */
     @SubscribeEvent
     public static void onRenderWorldLast(@Nonnull final RenderWorldLastEvent event) {
-        if (!drawnThisFrame)
-            draw();
+        if (!drawnThisFrame) {
+            // The game has turned the fog off by now, its range and color left set (see PassParticles.beginDraw)
+            GlStateManager.enableFog();
+            try {
+                draw();
+            } finally {
+                GlStateManager.disableFog();
+            }
+        }
         drawnThisFrame = false;
     }
 

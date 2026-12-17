@@ -112,7 +112,9 @@ paths:
   the base for waterfall, entity and boat rings: drawn after the water by `WaterRings`, in the rain ripples' style
   (`RippleStyle`, the rain's option) but always spreading (the pixelated style's frames over a ring's life), from 0.6
   alpha (26.3's 0.9 read too strong on 1.12.2's water). Each kind has its option (26.3 turns all off with a ripple
-  style 1.12.2 hasn't); 1.12.2's rain ripples are still its motes. Waterfall rings (`waterfallOptions.enableRings`,
+  style 1.12.2 hasn't). The rain's ripples are rings too (since 2026-12-16; drips' and spray's as well, all through
+  `ParticleCollections.addWaterRipple`, which finds the still surface): they were motes, drawn with the game's
+  particles before the water, which darkened them to blue specks most seen over shallow water. Waterfall rings (`waterfallOptions.enableRings`,
   2 each splash spawn, on still water open above) only on the camera's side of the fall: water leaves no depth, so
   the falling water can't hide what is behind it, and rings there seemed to hover in front of it. The spray (`MoteWaterSpray`)
   ends where it comes down into water, leaving a rain ripple on still water open above (26.3's spray ripples, there
@@ -159,6 +161,15 @@ paths:
   Since culled to the view's edges (`MoteFireFly.inView`, `ViewSides`, the halo's reach; their lights are added for
   all, as a light reaches into view): the particles 0.12 ms by default, 0.07 without lights, below the sparkle's
   0.175 and 0.099 as measured in the same slow state of the machine.
+- Drawn at `RenderWorldLastEvent`, after the water (foam, rings, mist, steam: `PassParticles.beginDraw`): the game
+  has turned the fog off by then, its range and color left set, so `beginDraw` turns it back on and `endDraw` off
+  (2026-12-16; before, they stood out clear in a storm's fog). The weather does the same around itself
+  (`RenderWeather.onRenderWorldLast`), and so do the window frost and streaks where they draw late on their own.
+- A particle the game draws with no depth (`shouldDisableDepth`) is drawn over by the water, drawn after the particles,
+  wherever water lies behind it on screen: tinted blue or hidden. Frost breath is a `SoftPuffParticle` in `MistPuffs`
+  for it (2026-12-16; still the game's cloud, as 26.x's: its frames bound from the game's `particles.png`, its size, faintness and life), and damage pop-offs write their depth
+  (solid letters, the alpha test dropping the rest). Bubble breath (only under water) and footprints (on the ground,
+  nearer than any water behind) keep no depth.
 - Point lights (`effects/particles`, `fireflyOptions.enableLight`): each lit firefly records a light as it is drawn
   (`PointLightList`, relative to the camera; the nearest 64 drawn, fading from the 48th), and `PointLights` draws them at
   `RenderWorldLastEvent`: the main framebuffer's depth copied into a texture (`lib/SceneDepth`, once a frame, shared with

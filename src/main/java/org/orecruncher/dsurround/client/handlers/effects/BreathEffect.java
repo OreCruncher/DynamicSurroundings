@@ -91,7 +91,7 @@ public class BreathEffect extends EntityEffect {
 					getState().addParticle(new ParticleBubbleBreath(subject, true));
 			}
 		} else if (Math.floorMod(c / 10, 8L) < 3 && showFrostBreath(subject, state) && isBreathVisible(subject)) {
-			getState().addParticle(new ParticleFrostBreath(subject));
+			ParticleFrostBreath.create(subject);
 		}
 	}
 

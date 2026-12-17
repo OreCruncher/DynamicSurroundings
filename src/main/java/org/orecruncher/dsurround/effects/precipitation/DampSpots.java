@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/DampSpots.java @ c959c1cc47
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/DampSpots.java @ fca3d872e7
 // 26.x not taken: c959c1cc47 packed for the GPU (PackedMarks, GpuMarks): the spots are built on the CPU each frame, as the flecks are
 
 package org.orecruncher.dsurround.effects.precipitation;
@@ -72,7 +72,9 @@ public final class DampSpots {
 
     /**
      * Adds a spot, turned at random so the spots don't all look alike. A bigger drop leaves a bigger, darker spot that
-     * takes longer to dry.
+     * takes longer to dry. It is kept on the top of the block the drop landed on: one reaching past its edge hung over
+     * what is beside it, darkening the water by a shore (seen on 1.12.2 once its spots were drawn after the water) or
+     * floating past a ledge.
      *
      * @param surfaceY the height of the surface the drop soaked into
      * @param dropSize how big the drop was, 0 to 1
@@ -84,14 +86,30 @@ public final class DampSpots {
         float variation = 1F + (random.nextFloat() * 2F - 1F) * HALF_SIZE_VARIATION;
         float half = (MIN_HALF_SIZE + HALF_SIZE_PER_SIZE * dropSize) * variation;
         float angle = random.nextFloat() * Mth.HALF_PI;
-        this.x[i] = x;
+        float cornerX = Mth.cos(angle) * half;
+        float cornerZ = Mth.sin(angle) * half;
+        // How far the turned square reaches each way along x and z: its corners are (cornerX, cornerZ) turned by
+        // quarter turns
+        float reach = Math.max(cornerX, cornerZ);
+        this.x[i] = onItsBlock(x, reach);
         this.y[i] = (float) surfaceY + LIFT + random.nextFloat() * LIFT_RANGE;
-        this.z[i] = z;
-        this.cornerX[i] = Mth.cos(angle) * half;
-        this.cornerZ[i] = Mth.sin(angle) * half;
+        this.z[i] = onItsBlock(z, reach);
+        this.cornerX[i] = cornerX;
+        this.cornerZ[i] = cornerZ;
         this.age[i] = 0;
         this.lifetime[i] = MIN_LIFETIME + (int) (LIFETIME_PER_SIZE * dropSize) + random.nextInt(LIFETIME_RANGE);
         this.peak[i] = SMALL_DROP_DARKNESS + (1F - SMALL_DROP_DARKNESS) * dropSize;
+    }
+
+    /**
+     * A spot's middle along one axis, moved in just far enough that it reaches no farther than its block's edges
+     *
+     * @param at    where the drop landed
+     * @param reach how far the spot reaches from its middle, under half a block
+     */
+    static double onItsBlock(double at, float reach) {
+        double block = Math.floor(at);
+        return Math.min(Math.max(at, block + reach), block + 1D - reach);
     }
 
     /**

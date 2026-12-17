@@ -157,7 +157,9 @@ public final class AuroraEffectHandler extends EffectHandlerBase {
 	public static final RenderTimer CINEMATIC_RIBBONS_TIMER = RenderTimers.add(new RenderTimer("- Ribbons"));
 	public static final RenderTimer CINEMATIC_LAID_OVER_TIMER = RenderTimers.add(new RenderTimer("- Laid over"));
 
-	@SubscribeEvent(priority = EventPriority.HIGH)
+	// HIGHEST: first of the effects drawn at the end of the world's drawing, behind the particle weather (HIGH), which
+	// writes no depth and would otherwise be drawn over where the sky is behind it
+	@SubscribeEvent(priority = EventPriority.HIGHEST)
 	public void doRender(@Nonnull final RenderWorldLastEvent event) {
 		if (this.current != null) {
 			final long start = System.nanoTime();

@@ -113,7 +113,7 @@ public final class ParticleWeather {
     // Where a rain drop blown in meets a window: it runs down the glass
     private static final Landings.WindowHit WINDOWS = WindowRain::blownIntoWindow;
     // What a rain drop makes where it lands: the motes and particles the storm splash renderer made, at the heights it
-    // made them (a splash a little over the surface; a ripple, which sinks 0.2 itself, on it)
+    // made them (a splash a little over the surface; a ripple, a ring, on it)
     private static final Landings.Splashes SPLASHES = new Landings.Splashes() {
         @Override
         public void splash(final double x, final double surfaceY, final double z) {
@@ -123,7 +123,7 @@ public final class ParticleWeather {
         @Override
         public void ripple(final double x, final double surfaceY, final double z) {
             if (!FeatureConflict.RAIN_RIPPLES.isBlocked())
-                ParticleCollections.addWaterRipple(Minecraft.getMinecraft().world, x, surfaceY + 0.2D, z);
+                ParticleCollections.addWaterRipple(Minecraft.getMinecraft().world, x, surfaceY, z);
         }
 
         @Override
@@ -206,13 +206,17 @@ public final class ParticleWeather {
     }
 
     /**
-     * Ticks the drops if a client tick has gone by since the last frame, and draws them
+     * Ticks the drops if a client tick has gone by since the last frame, and draws them. Called at the end of the
+     * world's drawing, after the translucent blocks (see RenderWeather.onRenderWorldLast)
      *
      * @param tick      the renderer's tick count, which goes up once a client tick
      * @param rainLevel how strong the storm is, 0 to 1
+     * @param frame     something new each frame and the same through it, for the depth copy the soft dust shares with
+     *                  the other effects drawn then (see SceneDepth)
      */
     public static void render(@Nonnull final EntityRenderer renderer, @Nonnull final World world,
-            @Nonnull final Entity camera, final int tick, final float rainLevel, final float partialTicks) {
+            @Nonnull final Entity camera, final int tick, final float rainLevel, final float partialTicks,
+            @Nonnull final Object frame) {
         try {
             INSTANCE.tickIfDue(world, camera, tick, rainLevel);
             // Under the drops: the ground they darken
@@ -222,7 +226,7 @@ public final class ParticleWeather {
             final RenderTimer timer = onGpu ? RenderWeather.GPU_DROPS_TIMER : RenderWeather.DROPS_TIMER;
             timer.time(() -> INSTANCE.draw(renderer, partialTicks), () -> INSTANCE.dropsDrawn);
             if (INSTANCE.field.dustCount() > 0)
-                RenderWeather.DUST_TIMER.time(() -> INSTANCE.drawDust(renderer, partialTicks), () -> INSTANCE.dustDrawn);
+                RenderWeather.DUST_TIMER.time(() -> INSTANCE.drawDust(renderer, partialTicks, frame), () -> INSTANCE.dustDrawn);
         } catch (final Throwable t) {
             SAFE.failed(t, () -> INSTANCE.tidyAfterFailure(renderer));
         }
@@ -570,7 +574,8 @@ public final class ParticleWeather {
      * the motes' grains, untextured. The puffs are built on the CPU each frame whether the rain and snow are made on the
      * GPU or not; the motes' grains are made on the GPU with the drops where the card can ({@link GpuMotes}).
      */
-    private void drawDust(@Nonnull final EntityRenderer renderer, final float partialTicks) {
+    private void drawDust(@Nonnull final EntityRenderer renderer, final float partialTicks,
+            @Nonnull final Object frame) {
         this.dustDrawn = 0;
         final Minecraft mc = Minecraft.getMinecraft();
         final DropRenderer.View view = view(mc, partialTicks);
@@ -604,11 +609,10 @@ public final class ParticleWeather {
             GlStateManager.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
             final boolean soft = MistPuffs.isSoft();
             if (soft) {
-                // A new frame for the depth copy: the weather is drawn before the frame's last event, which shares
-                // one copy among the effects drawn then
+                // The frame's depth copy, shared with the other effects drawn at the end of the world's drawing
                 // A failure is the render's fail-safe's (it is timed in a Runnable, which can't throw the shader's)
                 try {
-                    MistPuffs.beginSoft(new Object(), DropRenderer.DUST_SOFT_DISTANCE);
+                    MistPuffs.beginSoft(frame, DropRenderer.DUST_SOFT_DISTANCE);
                     dust.draw();
                     Shaders.SOFT_PARTICLE.unUse();
                 } catch (final Exception e) {

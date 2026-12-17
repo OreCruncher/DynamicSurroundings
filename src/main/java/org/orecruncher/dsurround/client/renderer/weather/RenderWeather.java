@@ -45,9 +45,11 @@ import org.orecruncher.lib.ReflectedField.IntegerField;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.client.renderer.EntityRenderer;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProvider;
 import net.minecraftforge.client.IRenderHandler;
+import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -86,6 +88,9 @@ public final class RenderWeather extends IRenderHandler {
 	private static final RenderTimer SPLASH_TIMER = RenderTimers.add(new RenderTimer("Rain Splashes", true, false));
 
 	private final StormRenderer stormRenderer;
+	// Whether this frame's particle weather was left by the game's weather pass for the end of the world's drawing
+	// (onRenderWorldLast)
+	private static boolean drawLate;
 
 	protected RenderWeather() {
 		this.stormRenderer = new StormRenderer();
@@ -125,27 +130,63 @@ public final class RenderWeather extends IRenderHandler {
 					MathHelper.clamp(Weather.getIntensityLevel(), 0F, 1F), partialTicks);
 	}
 
+	/**
+	 * The game's weather pass, which 1.12.2 draws before the translucent blocks: the sheets are drawn here as vanilla's
+	 * are, but particle weather is left for {@link #onRenderWorldLast}, as the water drawn after it would cover every
+	 * drop and flake in front of it and tint them blue (writing no depth, they can't keep it off)
+	 */
 	@Override
 	public void render(final float partialTicks, @Nonnull final WorldClient world, @Nonnull final Minecraft mc) {
+		if (ParticleWeather.isActive()) {
+			drawLate = true;
+			return;
+		}
 		// Behind the rain: the rain beyond a window is seen through its frost
 		WindowFrost.renderBeforeWeather();
 		WindowRain.renderBeforeWeather(partialTicks);
 		RENDER_TIMER.begin();
 		try {
-			if (ParticleWeather.isActive()) {
-				// The rain, snow and dust as drops
+			renderSheets(mc, partialTicks);
+		} finally {
+			RENDER_TIMER.end();
+		}
+	}
+
+	/**
+	 * Particle weather, after the translucent blocks, where the 26.x line draws it: the window frost and streaks first,
+	 * so the rain beyond a window is seen through them, then the rain, snow and dust. HIGH, before the effects drawn
+	 * then at the usual priority (foam, rings, mist, lightning) and the ground fog (LOW) that lies over it, after the
+	 * aurora (HIGHEST) behind it. The game has turned the fog off by now, leaving its range and color set: turned back
+	 * on for the weather, which fades into it.
+	 */
+	@SubscribeEvent(priority = EventPriority.HIGH)
+	public static void onRenderWorldLast(@Nonnull final RenderWorldLastEvent event) {
+		if (!drawLate)
+			return;
+		drawLate = false;
+		final Minecraft mc = Minecraft.getMinecraft();
+		final WorldClient world = mc.world;
+		if (world == null)
+			return;
+		final float partialTicks = event.getPartialTicks();
+		GlStateManager.enableFog();
+		try {
+			WindowFrost.renderBeforeWeather();
+			WindowRain.renderBeforeWeather(partialTicks);
+			RENDER_TIMER.begin();
+			try {
 				final Entity camera = mc.getRenderViewEntity();
 				final IDimensionInfo info = CapabilityDimensionInfo.getCapability(world);
 				if (camera != null && (info == null || info.hasWeather()))
 					ParticleWeather.render(mc.entityRenderer, world, camera, getRendererUpdateCount(),
-							MathHelper.clamp(Weather.getIntensityLevel(), 0F, 1F), partialTicks);
+							MathHelper.clamp(Weather.getIntensityLevel(), 0F, 1F), partialTicks, event);
 				// The drops and flakes in the field, as 26.x's weather timer counts
 				RENDER_TIMER.count(ParticleWeather.drops());
-			} else {
-				renderSheets(mc, partialTicks);
+			} finally {
+				RENDER_TIMER.end();
 			}
 		} finally {
-			RENDER_TIMER.end();
+			GlStateManager.disableFog();
 		}
 	}
 

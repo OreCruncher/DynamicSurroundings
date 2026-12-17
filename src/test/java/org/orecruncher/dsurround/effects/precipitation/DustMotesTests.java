@@ -151,6 +151,28 @@ public class DustMotesTests {
     }
 
     @Test
+    void aBuildToldToStopWritesNoMore() {
+        var field = new PrecipitationField(4000);
+        field.setDustMotes(true);
+        var random = Randomizer.create(5);
+        for (int t = 0; t < 40; t++)
+            field.tick(new Desert(), 0.5, 70.5, 0.5, 1F, 1F, new Wind(), random);
+        var view = new DropRenderer.View(0.5, 70.5, 0.5, -1F, 0F, 0F, 0F, 1F, 0F, 0F, null, 0F, 1.62F, 0F, 0F);
+        var whole = new DropRenderer.Quads();
+        DropRenderer.buildMotes(field, whole, view, 0.4F);
+        assertTrue(whole.count() > 0);
+
+        var quads = new DropRenderer.Quads();
+        DropRenderer.buildMotes(field, quads, view, 0.4F, 0, 1, () -> true);
+        assertEquals(0, quads.count());
+        // Asked again every few dozen motes: stopped after the first lot
+        var asked = new int[1];
+        DropRenderer.buildMotes(field, quads, view, 0.4F, 0, 1, () -> ++asked[0] > 1);
+        assertEquals(2, asked[0]);
+        assertTrue(quads.count() > 0 && quads.count() < whole.count(), "stopped part way");
+    }
+
+    @Test
     void theMotesShaderMakesTheGrainsAsTheCpuDoes() throws Exception {
         // shaders/motes.vert follows DropRenderer.buildMotes: the same constants, shades and hash
         String vert = ShaderSources.read("motes.vert");

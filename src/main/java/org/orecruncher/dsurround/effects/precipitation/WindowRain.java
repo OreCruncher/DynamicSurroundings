@@ -158,8 +158,15 @@ public final class WindowRain {
      */
     @SubscribeEvent
     public static void onRenderWorldLast(@Nonnull final RenderWorldLastEvent event) {
-        if (!drawnThisFrame)
-            draw(event.getPartialTicks());
+        if (!drawnThisFrame) {
+            // The game has turned the fog off by now, its range and color left set (see PassParticles.beginDraw)
+            GlStateManager.enableFog();
+            try {
+                draw(event.getPartialTicks());
+            } finally {
+                GlStateManager.disableFog();
+            }
+        }
         drawnThisFrame = false;
     }
 

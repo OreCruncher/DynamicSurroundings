@@ -24,12 +24,14 @@ import java.util.OptionalDouble;
 /**
  * Rings on the water, where something strikes it or moves through it: a waterfall, a body falling in, a swimmer, a
  * boat (see {@link WaterRippleParticle}), drawn after the water by
- * {@link org.orecruncher.dsurround.client.fx.particle.WaterRings}. In the rain ripples' style. (26.x's rain ripples are
- * here too; 1.12.2's are still its motes, from the storm splashes.)
+ * {@link org.orecruncher.dsurround.client.fx.particle.WaterRings}. In the rain ripples' style. The rain's ripples are
+ * rings too, as 26.x's are (made through ParticleCollections.addWaterRipple, with drips' and spray's).
  */
 public class WaterRippleHandler {
 
     // How much lighter rings from something floating or wading are, 0 to 1: see createRing
+    // A raindrop's ring spreads at its own pace: the size the others are measured against
+    public static final float RAIN_RING_SIZE = 1F;
     public static final float FLOATING_RING_LIGHTEN = 0.35F;
     // How far up from a point to look for the surface of the water it is in
     private static final int SURFACE_SEARCH = 3;

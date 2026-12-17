@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/DropMeshes.java @ 9c8a959433
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/DropMeshes.java @ fca3d872e7
 // 26.x not taken: 9c8a959433 the rain, snow, flecks, streaks and spots: only the dust is built here, as the rest is made on the GPU or costs too little a frame to be worth the threading
 // 26.x not taken: c959c1cc47 its kinds, requests and marks: one build, of the dust, kept apart from the drops' packing
 // 26.x not taken: b8cc8697bf its view from the projection and modelview matrices: this line's View, with the edges of the view (ViewSides) read once on the render thread
@@ -21,7 +21,9 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BooleanSupplier;
 
 /**
  * A dust storm's quads built on threads of their own, as the 26.x line builds its weather's (DropMeshes): started once
@@ -36,8 +38,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * their packing, which changes only when the field finishes a step, and the field is ticked before the builds start,
  * every caller that changes it waiting for them first ({@link #await}). Each writes only its own buffers. A part that
  * isn't for the frame drawn (its camera moved: another pass, or a mod drawing the world again), or isn't done after
- * {@link #WAIT_NANOS}, is built by the render thread into buffers of its own instead, and the thread's is left to
- * finish.
+ * {@link #WAIT_NANOS}, is built by the render thread into buffers of its own instead, and its thread told to stop
+ * (asked every 64 motes): left to finish, it built on into the next frame, whose start waited for it, the work done
+ * twice. {@link #await} stops the builds too, before waiting them out, as a frame no longer wants them.
  */
 @SideOnly(Side.CLIENT)
 public final class DustQuads {
@@ -76,6 +79,8 @@ public final class DustQuads {
         final DropRenderer.Quads motesHere = new DropRenderer.Quads();
         @Nullable
         CompletableFuture<Void> build;
+        // Set once its thread's build is no longer wanted: written here instead, or the frame given up
+        final AtomicBoolean stopped = new AtomicBoolean();
         volatile long nanos;
         // What is drawn this frame: the thread's buffers or the render thread's
         DropRenderer.Quads drawnDust;
@@ -122,34 +127,42 @@ public final class DustQuads {
         for (int i = 0; i < parts; i++) {
             final Part part = this.parts[i];
             final int share = i;
+            part.stopped.set(false);
             part.build = CompletableFuture.runAsync(() -> {
                 final long began = System.nanoTime();
-                build(field, part.dust, part.motes, view, partialTick, share, motes);
+                build(field, part.dust, part.motes, view, partialTick, share, motes, part.stopped::get);
                 part.nanos = System.nanoTime() - began;
             }, BUILDERS);
         }
     }
 
+    /**
+     * Builds a part: the puffs if it is the first, then its share of the motes, unless {@code stop} says to stop first
+     */
     private static void build(@Nonnull final PrecipitationField field, @Nonnull final DropRenderer.Quads dust,
             @Nonnull final DropRenderer.Quads motes, @Nonnull final DropRenderer.View view, final float partialTick,
-            final int share, final boolean withMotes) {
+            final int share, final boolean withMotes, @Nonnull final BooleanSupplier stop) {
         if (share == 0)
             DropRenderer.buildDust(field, dust, view, partialTick);
         else
             dust.begin(0);
+        if (stop.getAsBoolean())
+            return;
         if (withMotes)
-            DropRenderer.buildMotes(field, motes, view, partialTick, share, PARTS);
+            DropRenderer.buildMotes(field, motes, view, partialTick, share, PARTS, stop);
         else
             motes.begin(0);
     }
 
     /**
-     * Waits out the builds under way, if any, and forgets them: before anything changes what they read. A failure in
-     * one is thrown here, for the caller's fail-safe.
+     * Stops the builds under way, if any, waits them out and forgets them: before anything changes what they read, when
+     * no frame will take them. A failure in one is thrown here, for the caller's fail-safe.
      */
     public void await() {
         this.field = null;
         this.view = null;
+        for (final Part part : this.parts)
+            part.stopped.set(true);
         RuntimeException failed = null;
         for (final Part part : this.parts) {
             final CompletableFuture<Void> running = part.build;
@@ -203,7 +216,9 @@ public final class DustQuads {
                 part.drawnMotes = part.motes;
                 slowest = Math.max(slowest, part.nanos);
             } else {
-                build(field, part.dustHere, part.motesHere, view, partialTick, i, motes);
+                // Its thread's build, if still going, is no longer wanted
+                part.stopped.set(true);
+                build(field, part.dustHere, part.motesHere, view, partialTick, i, motes, DropRenderer.NEVER);
                 part.drawnDust = part.dustHere;
                 part.drawnMotes = part.motesHere;
                 this.builtHere++;
@@ -228,6 +243,13 @@ public final class DustQuads {
             part.build = null;
             throw new IllegalStateException("Building the dust's quads failed", e.getCause());
         }
+    }
+
+    /**
+     * Whether a part's thread was told to stop its build (for tests)
+     */
+    boolean isStopped(final int part) {
+        return this.parts[part].stopped.get();
     }
 
     /**

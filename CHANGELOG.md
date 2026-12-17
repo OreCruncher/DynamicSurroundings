@@ -12,7 +12,8 @@ Most of what is new comes from the 26.x line and behaves as it does there; its [
 * World actors: dust devils, snowspouts, waterspouts, firespouts, wisps and apparitions
 * Simulated seasons (off; the World preset turns them on): seasonal temperature, leaf and grass colors, bare trees, falling leaves and windstorms (on a few days without seasons too)
 * Wind blown debris: a strong wind lifts petals, grass and twigs from the plants around you, dead bushes roll off as tumbleweeds, and falling leaves settle where they land (Leaves Settle)
-* Dust storms with particle weather: dust blown along the ground in faint puffs, or as fine grains filling the air (Dust Style), in place of the dust sheets
+* Dust storms with particle weather: dust blown along the ground in faint puffs, or as fine grains filling the air (Dust Style, grains by default), in place of the dust sheets
+* Snow in a strong wind looks as thick facing into the wind as with it, and flying down through it no longer leaves a sheet of flakes overhead
 * Sound: enhanced sounds (reverb, occlusion, rain filtered by what it lands on), with Reverb Tail Length and Reverb Level; the music manager and its resource packs; toolbar and item sounds; sound remapping; record ducking; sound pruning; Footsteps, Biomes, Animals and Block Ambience volume sliders; the individual sound settings screen; Attributions on the Music & Sounds screen
 * Biome sounds: day and night ambience cross at dusk and dawn (#174), animal calls follow the time of day, savannas have jackals and fish eagles, and the 26.x line's biome fixes
 * Config: options grouped as in the 26.x line (settings carried over), one folding list with sliders, presets, and options another mod turns off marked; config files in the 26.x line's `dsconfigs` layout (old-style files still work) and its script engine
@@ -38,6 +39,9 @@ Most of what is new comes from the 26.x line and behaves as it does there; its [
 * Servers older than 3.5 treated as without the mod, rather than their messages misread
 * Client chunk caching and dimension settings apply without a restart; snow and window streaks at Decreased particles
 * Speech bubbles cost much less to draw
+* Particle rain, snow and dust in front of water are no longer tinted blue by it, and rain ripples are rings drawn on the water rather than dark specks under it
+* Shore foam, water rings, waterfall mist and steam fade into the fog like everything around them
+* Frost breath and damage numbers in front of water are no longer tinted blue or hidden by it; frost breath is now a soft puff
 
 > ### DynamicSurroundings-1.12.2-4.0.1
 **Requirements**

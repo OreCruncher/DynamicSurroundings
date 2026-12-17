@@ -37,13 +37,12 @@ import org.orecruncher.dsurround.client.fx.particle.mote.MoteFallingLeaf;
 import org.orecruncher.dsurround.client.fx.particle.mote.MoteFireFly;
 import org.orecruncher.dsurround.client.fx.particle.mote.MoteFootprint;
 import org.orecruncher.dsurround.client.fx.particle.mote.MoteRainSplash;
-import org.orecruncher.dsurround.client.fx.particle.mote.MoteWaterRipple;
 import org.orecruncher.dsurround.client.fx.particle.mote.MoteWaterSpray;
 import org.orecruncher.dsurround.client.fx.particle.mote.ParticleCollectionFireFly;
 import org.orecruncher.dsurround.client.fx.particle.mote.ParticleCollectionFootprint;
-import org.orecruncher.dsurround.client.fx.particle.mote.ParticleCollectionRipples;
 import org.orecruncher.dsurround.client.fx.particle.system.WaterStepSounds;
 import org.orecruncher.dsurround.client.fx.particle.system.WaterfallSounds;
+import org.orecruncher.dsurround.effects.WaterRippleHandler;
 import org.orecruncher.dsurround.effects.particles.FireflyDot;
 import org.orecruncher.dsurround.effects.particles.PointLights;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
@@ -62,8 +61,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public final class ParticleCollections {
 
-	private static final ResourceLocation RIPPLE_TEXTURE = new ResourceLocation(ModInfo.RESOURCE_ID,
-			"textures/particles/ripple.png");
 	private static final ResourceLocation SPRAY_TEXTURE = new ResourceLocation(ModInfo.RESOURCE_ID,
 			"textures/particles/rainsplash.png");
 	private static final ResourceLocation FOOTPRINT_TEXTURE = new ResourceLocation(ModInfo.RESOURCE_ID,
@@ -71,8 +68,6 @@ public final class ParticleCollections {
 	// The lit part of it is drawn as the firefly (FireflyDot)
 	private static final ResourceLocation FIREFLY_TEXTURE = FireflyDot.TEXTURE;
 
-	private final static CollectionHelper theRipples = new CollectionHelper("Rain Ripples",
-			ParticleCollectionRipples.FACTORY, RIPPLE_TEXTURE);
 	private final static CollectionHelper theSprays = new CollectionHelper("Water Spray", SPRAY_TEXTURE);
 	private final static CollectionHelper thePrints = new CollectionHelper("Footprints",
 			ParticleCollectionFootprint.FACTORY, FOOTPRINT_TEXTURE);
@@ -82,15 +77,17 @@ public final class ParticleCollections {
 	private final static CollectionHelper theFireFlies = new CollectionHelper("Fireflies",
 			ParticleCollectionFireFly.FACTORY, FIREFLY_TEXTURE);
 
-	@Nullable
-	public static IParticleMote addWaterRipple(@Nonnull final World world, final double x, final double y,
-			final double z) {
-		IParticleMote mote = null;
-		if (theRipples.get().canFit()) {
-			mote = new MoteWaterRipple(world, x, y, z);
-			theRipples.get().addParticle(mote);
-		}
-		return mote;
+	/**
+	 * A ripple where rain, a drip or spray comes down on still water: a raindrop's ring (as the 26.x line's rain
+	 * ripples), on the surface of the water at the height given, drawn after the water by {@link WaterRings}. None on
+	 * flowing water or under more of it. These were motes drawn with the game's particles, before the water, which was
+	 * drawn over them and darkened them to blue specks.
+	 *
+	 * @param y a height in the water's top block or just over it
+	 */
+	public static void addWaterRipple(@Nonnull final World world, final double x, final double y, final double z) {
+		WaterRippleHandler.stillSurface(world, x, y, z).ifPresent(surface -> WaterRippleHandler
+				.createRing(world, x, surface, z, WaterRippleHandler.RAIN_RING_SIZE).ifPresent(WaterRings::add));
 	}
 
 	/**
@@ -155,7 +152,6 @@ public final class ParticleCollections {
 		if (event.getWorld() instanceof WorldClient) {
 			ModBase.log().debug("World [%s] unloading, clearing particle collections",
 					event.getWorld().provider.getDimensionType().getName());
-			theRipples.clear();
 			theSprays.clear();
 			thePrints.clear();
 			theFireFlies.clear();
@@ -165,7 +161,6 @@ public final class ParticleCollections {
 	@SubscribeEvent
 	public static void diagnostics(@Nonnull final CollectDiagnosticsEvent event) {
 		event.add(Section.Particles, thePrints.toString());
-		event.add(Section.Particles, theRipples.toString());
 		event.add(Section.Particles, theSprays.toString());
 		event.add(Section.Particles, theFireFlies.toString());
 		event.add(Section.Particles, PointLights.fireflyLightsOn() ? "Point lights: " + PointLights.drawn() + " drawn"

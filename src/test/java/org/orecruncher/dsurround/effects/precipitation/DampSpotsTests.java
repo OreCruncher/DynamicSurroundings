@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/precipitation/DampSpotsTests.java @ c959c1cc47
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/precipitation/DampSpotsTests.java @ fca3d872e7
 
 package org.orecruncher.dsurround.effects.precipitation;
 
@@ -103,5 +103,26 @@ public class DampSpotsTests {
         for (int i = 0; i < 25; i++)
             spots.add(i, 64, 0, 0.5F, random);
         assertEquals(10, spots.count());
+    }
+
+    @Test
+    void aSpotStaysOnTheBlockItLandedOn() {
+        var spots = new DampSpots(1000);
+        var random = Randomizer.create(9);
+        // Landed anywhere on the block at 10, 20, the edges and corners most of all, by drops of every size
+        for (int i = 0; i < 1000; i++) {
+            double x = 10 + (i % 3 == 0 ? random.nextFloat() : (i % 3 == 1 ? 0.001 : 0.999));
+            double z = 20 + (i % 2 == 0 ? random.nextFloat() : 0.999);
+            spots.add(x, 64, z, (i % 10) / 9F, random);
+        }
+        for (int i = 0; i < spots.count(); i++) {
+            float reach = Math.max(spots.cornerX[i], spots.cornerZ[i]);
+            int spot = i;
+            assertTrue(spots.x[i] - reach >= 10 - 1e-6 && spots.x[i] + reach <= 11 + 1e-6, () -> "past the block along x: " + spots.x[spot]);
+            assertTrue(spots.z[i] - reach >= 20 - 1e-6 && spots.z[i] + reach <= 21 + 1e-6, () -> "past the block along z: " + spots.z[spot]);
+        }
+        // A spot landed well inside stays where it landed
+        assertEquals(10.5, DampSpots.onItsBlock(10.5, 0.25F), 1e-9);
+        assertEquals(-4.75, DampSpots.onItsBlock(-4.95, 0.25F), 1e-6);
     }
 }

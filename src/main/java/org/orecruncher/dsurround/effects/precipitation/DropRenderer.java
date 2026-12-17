@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PrecipitationRenderer.java @ 532bff1f0f
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PrecipitationRenderer.java @ fca3d872e7
 
 package org.orecruncher.dsurround.effects.precipitation;
 
@@ -23,6 +23,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.IntBuffer;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 /**
  * Draws a {@link PrecipitationField}: rain as thin streaks along the way each drop falls, turned toward the camera,
@@ -569,6 +570,14 @@ public final class DropRenderer {
     static final float CLUSTER_REACH = DustMotes.CLUSTER_RADIUS * 1.7321F;
 
     /**
+     * Never stops a build part way (see {@link #buildMotes(PrecipitationField, Quads, View, float, int, int, BooleanSupplier)})
+     */
+    static final BooleanSupplier NEVER = () -> false;
+
+    // How many motes are written between asking whether to stop
+    private static final int STOP_EVERY = 64;
+
+    /**
      * Grains of dust motes left out of the last build for being under half a pixel (diagnostics)
      */
     public static int skippedGrains(@Nonnull final Quads quads) {
@@ -614,6 +623,18 @@ public final class DropRenderer {
      */
     public static void buildMotes(@Nonnull final PrecipitationField field, @Nonnull final Quads quads,
             @Nonnull final View view, final float partialTick, final int share, final int shares) {
+        buildMotes(field, quads, view, partialTick, share, shares, NEVER);
+    }
+
+    /**
+     * The same, stopped part way once {@code stop} says so
+     *
+     * @param stop asked every few dozen motes: once true, the build stops where it is, its quads unfinished and not to be
+     *             drawn (a share the render thread has written itself, or a frame given up)
+     */
+    public static void buildMotes(@Nonnull final PrecipitationField field, @Nonnull final Quads quads,
+            @Nonnull final View view, final float partialTick, final int share, final int shares,
+            @Nonnull final BooleanSupplier stop) {
         final PrecipitationField.Drops d = field.drops();
         if (d.moteCount <= 0) {
             quads.begin(0);
@@ -632,7 +653,13 @@ public final class DropRenderer {
         final int end = last * PackedDrops.STRIDE;
         final int[] shades = new int[DustMotes.SHADES.length];
         int skipped = 0;
+        int untilAsked = 0;
         for (int at = first * PackedDrops.STRIDE; at < end; at += PackedDrops.STRIDE) {
+            if (--untilAsked <= 0) {
+                if (stop.getAsBoolean())
+                    return;
+                untilAsked = STOP_EVERY;
+            }
             final float x = r[at + PackedDrops.PREV_X] + partialTick * r[at + PackedDrops.MOVE_X] + offsetX;
             final float y = r[at + PackedDrops.PREV_Y] + partialTick * r[at + PackedDrops.MOVE_Y] + offsetY;
             final float z = r[at + PackedDrops.PREV_Z] + partialTick * r[at + PackedDrops.MOVE_Z] + offsetZ;

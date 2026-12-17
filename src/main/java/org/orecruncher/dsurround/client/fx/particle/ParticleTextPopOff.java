@@ -139,9 +139,14 @@ public class ParticleTextPopOff extends ParticleBase {
 		return SIZE * 3F * (float) Math.exp(-SHRINK_RATE * (seconds - GROW_SECONDS));
 	}
 
+	/**
+	 * It writes its depth, as the game's particles do: drawn with no depth, the water drawn after the particles took
+	 * nothing to be in front of it and was drawn over a number with water behind it on screen. The letters are solid
+	 * and the space around them is dropped by the alpha test, so it hides only what the letters cover anyway.
+	 */
 	@Override
 	public boolean shouldDisableDepth() {
-		return true;
+		return false;
 	}
 
 	@Override

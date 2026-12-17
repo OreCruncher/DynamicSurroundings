@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PrecipitationField.java @ 532bff1f0f
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PrecipitationField.java @ fca3d872e7
 
 package org.orecruncher.dsurround.effects.precipitation;
 
@@ -136,6 +136,13 @@ public final class PrecipitationField {
     // Motes are made denser near the camera, where grains are seen, than at the edge of the cylinder: a place this share
     // of the way out is kept as a mote's spot with a chance this much lower, down to 1 - MOTE_EDGE_THINNING at the edge
     static final float MOTE_EDGE_THINNING = 0.7F;
+    // Dust and snow blown out of the cylinder come back in on the other side of the camera, this share of the way out.
+    // Removed and made anew at random, as rain still is, they gathered downwind, as much of it is blown out before it
+    // settles or lands: motes about 78% in the half downwind of the camera whatever the wind's strength, puffs 58% in a
+    // light wind and 74% in a full one, snow 63% and 73% (1.6 times as thick close in downwind as upwind, at range 14),
+    // so a storm looked into was a quarter to half as thick as one looked along. Wrapped, they are about as dense all
+    // round, and the player walking on meets new ones ahead. Rain lands before it is blown far: 53% at most.
+    static final float WRAP_INSIDE = 0.98F;
 
     /**
      * The most rain drop and snowflake landings kept from a tick, for splashes and flecks, at the default range. More
@@ -602,6 +609,8 @@ public final class PrecipitationField {
         }
 
         int column = this.inCylinder(d, i, cameraX, cameraZ);
+        if (column < 0 && d.kind[i] == SNOW)
+            column = this.wrapped(d, i, cameraX, cameraY, cameraZ);
         if (column < 0)
             return false;
         if (d.covered[i] > 0)
@@ -625,7 +634,9 @@ public final class PrecipitationField {
                 this.landed(d.x[i], d.z[i], ground, snowSize(d, i), SNOW, (d.drift[i] - MIN_DRIFT) / DRIFT_RANGE, d.light[i]);
             return false;
         }
-        if (d.y[i] <= cameraY - BELOW)
+        // Out of the bottom, or the top: the camera came down past it, and the drops are made again through the cylinder
+        // where it is now, rather than a slab of the old ones falling slowly over thin snow
+        if (d.y[i] <= cameraY - BELOW || d.y[i] > cameraY + ABOVE)
             return false;
         d.light[i] = this.columns.light(column);
         return true;
@@ -649,6 +660,8 @@ public final class PrecipitationField {
         }
 
         int column = this.inCylinder(d, i, cameraX, cameraZ);
+        if (column < 0 && d.age[i] < d.lifetime[i])
+            column = this.wrapped(d, i, cameraX, cameraY, cameraZ);
         if (column < 0 || d.age[i] >= d.lifetime[i])
             return false;
         if (d.covered[i] > 0)
@@ -680,6 +693,48 @@ public final class PrecipitationField {
         if (ahead < 0 || this.columns.kind(ahead) != PrecipitationKind.DUST)
             return Float.NEGATIVE_INFINITY;
         return this.columns.ground(ahead) + DUST_MIN_LIFT;
+    }
+
+    /**
+     * Brings a puff, mote or snowflake blown out of the cylinder back in on the other side of the camera (see
+     * {@link #WRAP_INSIDE}), as high over the ground there as it was over the ground it left (so puffs stay low, and
+     * nothing comes back in under a dune or a hill); dust takes the color of the dust there
+     *
+     * @return the column it is in now, or -1 where it can't be: no dust blowing there (for dust), no snow falling there
+     * (for snow: a snow column, or rain near the snow line), or that height out of the top or bottom of the cylinder.
+     * Held at the edge instead, the camera having come down, many came back in at the one height, a sheet of them.
+     */
+    private int wrapped(Drops d, int i, double cameraX, double cameraY, double cameraZ) {
+        float dx = (float) (d.x[i] - cameraX);
+        float dz = (float) (d.z[i] - cameraZ);
+        int left = this.columns.index(d.prevX[i], d.prevZ[i]);
+        if (left < 0)
+            return -1;
+        float scale = -WRAP_INSIDE * this.radius * Mth.invSqrt(dx * dx + dz * dz);
+        double x = cameraX + dx * scale;
+        double z = cameraZ + dz * scale;
+        int column = this.columns.index(x, z);
+        if (column < 0)
+            return -1;
+        boolean dust = isDust(d.kind[i]);
+        var what = this.columns.kind(column);
+        if (dust ? what != PrecipitationKind.DUST
+                : what != PrecipitationKind.SNOW && (what != PrecipitationKind.RAIN || this.columns.snowShare(column) <= 0F))
+            return -1;
+        // Dust is kept off the ground by its least lift; a flake falls to it
+        float least = dust ? DUST_MIN_LIFT : 0.01F;
+        float lift = Math.max(0F, d.y[i] - (this.columns.ground(left) + least));
+        float y = this.columns.ground(column) + least + lift;
+        if (y <= cameraY - BELOW || y > cameraY + ABOVE)
+            return -1;
+        // Moved, not blown there: placed between ticks where it is, not streaked across the view
+        d.x[i] = d.prevX[i] = x;
+        d.z[i] = d.prevZ[i] = z;
+        d.y[i] = d.prevY[i] = y;
+        if (dust)
+            d.color[i] = this.columns.dustColorAt(column);
+        d.covered[i] = 0;
+        return column;
     }
 
     /**

@@ -126,8 +126,8 @@ public final class PerformanceAdvice {
         put("Steam", step(true, "blockEffects.steamColumnEnabled", false));
         put("Apparitions", step(true, "worldActorOptions.enableApparitions", false));
         put("Speech Bubbles", step(true, "speechBubbles.enableSpeechBubbles", false));
-        // The mote particles, by texture: rain's and drips' ripples and the waterfalls' spray cost little
-        put("Particles: ripple");
+        // The mote particles, by texture: the rain's splashes and the waterfalls' spray cost little (the rain's and
+        // drips' ripples are Water Rings)
         put("Particles: rainsplash");
         put("Particles: footprint", step(true, "entityEffects.enableFootprints", false));
         put("Particles: falling_leaf", step(true, "seasonOptions.seasonalFallingLeaves", false));

@@ -12,8 +12,12 @@
   "repeats": 2,
   "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},
   "scenes": {
-    "desert": {"biome": "minecraft:desert", "pitch": 5,
-               "commands": ["weather rain 999999", "ds setstr rain 100"], "profile": "weather"}
+    // Facing south with the wind held across the view, so every repeat sees the same storm: a wind left to wander
+    // once put twice the motes in view in one repeat as in the other (the 26.x line's, before dust blown out came
+    // back in upwind)
+    "desert": {"biome": "minecraft:desert", "yaw": 0, "pitch": 5,
+               "commands": ["weather rain 999999", "ds setstr rain 100", "dsweather wind direction E",
+                            "dsweather wind speed 100"], "profile": "weather"}
   },
   "runs": [
     {"label": "sheets", "scene": "desert", "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": false}},

@@ -1025,10 +1025,10 @@ public final class ModOptions {
 			public static int snowflakeScale = 100;
 
 			@Option("Dust Style")
-			@DefaultValue("puffs")
+			@DefaultValue("motes")
 			@LangKey(LANG_RAIN + ".DustStyle")
 			@Comment("How dust storms look with particle weather (Desert Fog on): puffs, large faint puffs, or motes, fine grains in shades of the dust's color filling the air and blowing with the wind, more of them as the storm grows")
-			public static DustStyle dustStyle = DustStyle.PUFFS;
+			public static DustStyle dustStyle = DustStyle.MOTES;
 
 			@Option("Snow on Sides")
 			@DefaultValue("true")

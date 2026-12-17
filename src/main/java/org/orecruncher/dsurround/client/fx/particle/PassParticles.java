@@ -129,10 +129,13 @@ final class PassParticles<T> {
 
 	/**
 	 * The state the passes draw in: the lightmap on, depth tested without writing, faded "over" what is behind, and
-	 * nothing too faint to see discarded; both faces drawn when {@code bothFaces}
+	 * nothing too faint to see discarded; both faces drawn when {@code bothFaces}; and fogged. The passes draw at
+	 * RenderWorldLastEvent, by which the game has turned the fog off, leaving its range and color set: without it they
+	 * stood out clear where all around them faded into a storm's fog. The soft shader reads it as it starts.
 	 */
 	static void beginDraw(@Nonnull final Minecraft mc, final boolean bothFaces) {
 		mc.entityRenderer.enableLightmap();
+		GlStateManager.enableFog();
 		GlStateManager.enableDepth();
 		GlStateManager.depthMask(false);
 		if (bothFaces)
@@ -158,6 +161,7 @@ final class PassParticles<T> {
 				GlStateManager.DestFactor.ZERO);
 		GlStateManager.disableBlend();
 		GlStateManager.depthMask(true);
+		GlStateManager.disableFog();
 		mc.entityRenderer.disableLightmap();
 	}
 }
