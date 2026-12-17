@@ -33,6 +33,7 @@ way as the 26.x line's `BENCHMARKS.md`. Kept as a baseline: after a change to an
 - [Results, 2026-12-13: enhanced sounds (`sound.json`)](#results-2026-12-13-enhanced-sounds-soundjson)
 - [Results, 2026-12-15: chain at 35% GPU clock](#results-2026-12-15-chain-at-35-gpu-clock)
   - [What a slower card pays for each effect](#what-a-slower-card-pays-for-each-effect)
+- [Results, 2026-12-17: frost breath drawn plain](#results-2026-12-17-frost-breath-drawn-plain)
 - [Rerunning](#rerunning)
 
 ## Method
@@ -969,6 +970,28 @@ and instancing), so where the card lacks them the CPU still writes them, on `Dus
   in view): those off screen are clipped before a pixel is drawn, and nothing is streamed from memory each frame (the
   CPU's 36,000-41,000 quads were 4.0-4.6 MB a frame).
 - The screenshots look alike: the same grains, shades and density.
+
+## Results, 2026-12-17: frost breath drawn plain
+Frost breath became a soft puff drawn by `MistPuffs` in `739e7076` (drawn after the water, so water behind it no longer
+tints it). On the next 35% chain every tundra run had a new `Waterfall Mist` timer of 0.07-0.09 GPU ms, the player's own
+breath: the first soft puff in view each frame copies the frame's depth (`SceneDepth`, the whole 1920x1080 frame), and on
+the tundra the breath was the only one. Measured with a probe scenario (not kept): the tundra of `particle-weather.json`
+with the sheets, breath on and off in one launch, 3 repeats of 30 s, RX 7600 at 35% clock. Frame GPU over breath-off,
+ms a frame, with the breath's timer:
+
+| Build | Frame GPU over off | Timer GPU | Timer CPU |
+|---|---:|---:|---:|
+| soft, as in `739e7076` | +0.051 | 0.054 | 0.009 |
+| soft, the depth copy skipped (a probe) | +0.017 | 0.016 | 0.009 |
+| plain, no soft shader (a probe) | +0.006 | 0.006 | 0.007 |
+| plain, breath only (`MistPuffs.addPlain`) | +0.007 | 0.006 | 0.010 |
+
+- The copy was about 70% of the breath's cost, the soft shading 0.01 ms, drawing the puffs next to nothing. These are
+  averages over the frames between breaths too (the breath shows 3 of every 8 half-seconds).
+- Breath is now drawn plainly (`MistPuffs.addPlain`): still late and fogged, but cut off where it meets a block, as the
+  game's cloud particle was. A puff under a tenth of a block across, alive 1-3 seconds, hardly ever meets one. Every other
+  puff stays soft, and only a soft one in view copies the depth.
+- Results in `run-bench/bench-results/breath-probe-20261217-*` (the last, `095248`, is the change).
 
 ## Rerunning
 

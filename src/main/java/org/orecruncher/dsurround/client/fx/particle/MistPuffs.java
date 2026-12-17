@@ -68,6 +68,10 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  * <p>
  * The world actors' puffs (a dust devil's dust, a snowspout's powder snow, {@code VortexPuff}) are drawn here too, as
  * 26.x draws every soft puff alike: each kind with its own texture, the puffs of a texture drawn together.
+ * <p>
+ * Frost breath is drawn here plainly ({@link #addPlain}), late and fogged but not soft: the first soft puff in view
+ * copies the frame's depth, and on the tundra the breath alone made that copy, 70% of its 0.05 ms of GPU a frame
+ * (BENCHMARKS.md, 2026-12-17), for a fade against walls a puff that small and short-lived hardly ever needs.
  */
 @SideOnly(Side.CLIENT)
 public final class MistPuffs {
@@ -114,20 +118,29 @@ public final class MistPuffs {
 	}
 
 	/**
+	 * Adds a puff drawn plainly, not soft: cut off where it meets a block, as the game's particles are, but drawn late
+	 * and fogged as the others. For small puffs that seldom meet one (frost breath), so they don't copy the depth by
+	 * themselves. None past the most there can be
+	 */
+	public static void addPlain(@Nonnull final SoftPuffParticle puff, @Nonnull final ResourceLocation texture) {
+		PUFFS.add(new Entry(puff, group(texture, false, false)));
+	}
+
+	/**
 	 * Adds a puff drawn with a texture, adding its light to what is behind it (fire: the 26.x line's flame layer) or
 	 * not; none past the most there can be
 	 */
 	public static void add(@Nonnull final SoftPuffParticle puff, @Nonnull final ResourceLocation texture,
 			final boolean additive) {
-		PUFFS.add(new Entry(puff, group(texture, additive)));
+		PUFFS.add(new Entry(puff, group(texture, additive, true)));
 	}
 
 	/**
-	 * The group of a texture and blend, the same instance each time
+	 * The group of a texture, blend and softness, the same instance each time
 	 */
 	@Nonnull
-	static Group group(@Nonnull final ResourceLocation texture, final boolean additive) {
-		return GROUPS.computeIfAbsent(new Group(texture, additive), g -> g);
+	static Group group(@Nonnull final ResourceLocation texture, final boolean additive, final boolean soft) {
+		return GROUPS.computeIfAbsent(new Group(texture, additive, soft), g -> g);
 	}
 
 	public static int count() {
@@ -152,24 +165,27 @@ public final class MistPuffs {
 		}
 	}
 
-	// What puffs are drawn together: those of a texture and a blend
+	// What puffs are drawn together: those of a texture, a blend and soft or plain
 	static final class Group {
 		final ResourceLocation texture;
 		final boolean additive;
+		final boolean soft;
 
-		Group(final ResourceLocation texture, final boolean additive) {
+		Group(final ResourceLocation texture, final boolean additive, final boolean soft) {
 			this.texture = texture;
 			this.additive = additive;
+			this.soft = soft;
 		}
 
 		@Override
 		public boolean equals(final Object o) {
-			return o instanceof Group && ((Group) o).texture.equals(this.texture) && ((Group) o).additive == this.additive;
+			return o instanceof Group && ((Group) o).texture.equals(this.texture) && ((Group) o).additive == this.additive
+					&& ((Group) o).soft == this.soft;
 		}
 
 		@Override
 		public int hashCode() {
-			return this.texture.hashCode() * 31 + (this.additive ? 1 : 0);
+			return (this.texture.hashCode() * 31 + (this.additive ? 1 : 0)) * 31 + (this.soft ? 1 : 0);
 		}
 	}
 
@@ -206,7 +222,10 @@ public final class MistPuffs {
 			// Puffs past the edges of the view are left out (the game's particles are drawn whole, but these are
 			// drawn here, and a dust devil's are many)
 			final ViewSides sides = ViewSides.ofDrawing();
-			boolean drawing = false;
+			// Whether the soft shader has been set up this frame (the depth copied), and whether it is in use: plain
+			// groups are drawn without it
+			boolean softBegun = false;
+			boolean inUse = false;
 			for (final Group group : GROUPS.values()) {
 				boolean begun = false;
 				for (int i = 0; i < PUFFS.size(); i++) {
@@ -215,10 +234,18 @@ public final class MistPuffs {
 							|| !entry.puff.inView(sides, partialTicks, view.viewerPosX, view.viewerPosY, view.viewerPosZ))
 						continue;
 					if (!begun) {
-						// Only once a puff is in view: copying the depth is most of what the pass costs the GPU
-						if (soft && !drawing)
+						// Only once a soft puff is in view: copying the depth is most of what the pass costs the GPU
+						if (soft && group.soft && !softBegun) {
 							beginSoft(event, SOFT_DISTANCE);
-						drawing = true;
+							softBegun = true;
+							inUse = true;
+						} else if (soft && group.soft != inUse) {
+							if (group.soft)
+								program.use();
+							else
+								program.unUse();
+							inUse = group.soft;
+						}
 						begin(mc, group);
 						QUADS.begin(PUFFS.size());
 						begun = true;
@@ -229,7 +256,7 @@ public final class MistPuffs {
 				if (begun)
 					QUADS.draw();
 			}
-			if (soft && drawing)
+			if (inUse)
 				program.unUse();
 		} catch (final Throwable t) {
 			PUFFS.failed(t);

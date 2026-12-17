@@ -46,7 +46,8 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  * A puff of frosty breath. A {@link SoftPuffParticle} drawn by {@link MistPuffs}, after the water, rather than the
  * game's cloud particle: that wrote no depth (or the frost on a window behind it was left out), and was drawn before
  * the water, so water behind a puff on screen was drawn over it, tinting it blue or hiding it. Drawn late it isn't,
- * and it is fogged and fades softly where it meets a wall. As 26.x's {@code FrostBreathParticle}, it is still the
+ * and it is fogged. Drawn plainly, not soft ({@link MistPuffs#addPlain}): a soft puff copies the frame's depth, most of
+ * what the breath cost, and one this small seldom meets a wall. As 26.x's {@code FrostBreathParticle}, it is still the
  * game's cloud: its frames from the game's particle sheet, stepping from the largest to the smallest as it ages, and
  * its speed, drag, size, faintness and life.
  */
@@ -82,7 +83,7 @@ public class ParticleFrostBreath extends SoftPuffParticle {
 		final boolean child = Breath.isChild(entity);
 		final Vec3d origin = Breath.mouth(entity, child ? 0.1D : 0.2D);
 		final Vec3d trajectory = Breath.trajectory(entity, XorShiftRandom.current());
-		MistPuffs.add(new ParticleFrostBreath(entity.getEntityWorld(), origin.x, origin.y, origin.z,
+		MistPuffs.addPlain(new ParticleFrostBreath(entity.getEntityWorld(), origin.x, origin.y, origin.z,
 				trajectory.x * SPEED, trajectory.y * SPEED, trajectory.z * SPEED, child, RANDOM),
 				SHEET);
 	}

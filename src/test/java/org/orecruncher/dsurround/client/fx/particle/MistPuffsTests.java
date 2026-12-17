@@ -16,10 +16,12 @@ class MistPuffsTests {
      * texture was ever drawn (no waterfall mist, dust devils or flames)
      */
     @Test
-    void puffsOfATextureAndBlendShareOneGroup() {
-        MistPuffs.Group mist = MistPuffs.group(new ResourceLocation("dsurround", "a.png"), false);
-        assertSame(mist, MistPuffs.group(new ResourceLocation("dsurround", "a.png"), false));
-        assertNotSame(mist, MistPuffs.group(new ResourceLocation("dsurround", "a.png"), true));
-        assertNotSame(mist, MistPuffs.group(new ResourceLocation("dsurround", "b.png"), false));
+    void puffsOfATextureBlendAndSoftnessShareOneGroup() {
+        MistPuffs.Group mist = MistPuffs.group(new ResourceLocation("dsurround", "a.png"), false, true);
+        assertSame(mist, MistPuffs.group(new ResourceLocation("dsurround", "a.png"), false, true));
+        assertNotSame(mist, MistPuffs.group(new ResourceLocation("dsurround", "a.png"), true, true));
+        assertNotSame(mist, MistPuffs.group(new ResourceLocation("dsurround", "b.png"), false, true));
+        // Plain puffs (frost breath) are drawn apart from soft ones of the same texture, so they don't copy the depth
+        assertNotSame(mist, MistPuffs.group(new ResourceLocation("dsurround", "a.png"), false, false));
     }
 }

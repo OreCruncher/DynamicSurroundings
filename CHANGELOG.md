@@ -43,7 +43,7 @@ Most of what is new comes from the 26.x line and behaves as it does there; its [
 * Speech bubbles cost much less to draw
 * Particle rain, snow and dust in front of water are no longer tinted blue by it, and rain ripples are rings drawn on the water rather than dark specks under it
 * Shore foam, water rings, waterfall mist and steam fade into the fog like everything around them
-* Frost breath and damage numbers in front of water are no longer tinted blue or hidden by it; frost breath is now a soft puff
+* Frost breath and damage numbers in front of water are no longer tinted blue or hidden by it
 
 > ### DynamicSurroundings-1.12.2-4.0.1
 **Requirements**
