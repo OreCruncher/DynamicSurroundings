@@ -862,7 +862,7 @@ Whole scenes without an off run, frame GPU ms and fps:
 | `aurora-cinematic` | cinematic-fancy | 6.747 | 19.645 | 138 | 50 |
 | `aurora` | aurora | 0.418 | 0.313 | 692 | 880 |
 | `biome-queries` | swamp-fog | 1.609 | 1.726 | 339 | 374 |
-| `heat-haze` | savanna-sun | 3.845 | 5.260 | 198 | 170 |
+| `heat-haze` | savanna-sun (under a flood, see below) | 3.845 | 5.260 | 198 | 170 |
 | `busy` | waterfalls | 1.240 | 1.762 | 344 | 368 |
 | `busy` | forest | 0.907 | 1.224 | 751 | 638 |
 | `seasons-far` | turn-on | 12.226 | 12.326 | 48 | 48 |
@@ -875,8 +875,11 @@ Whole scenes without an off run, frame GPU ms and fps:
 - **The cinematic aurora** is the one a slow card can't carry: 19.6 ms a frame at Fancy (50 fps), 5.8 at Fast
   (163 fps), against 6.7 and 2.3 at full clock, 2.9 and 2.5 times. 26.3's at Fancy was 13.9 ms over its off run at 35%.
 - **Ground fog at Fabulous** costs 1.94 ms over off (1.06 at full clock); Fancy 0.63, Fast 0.34, both little changed.
-  **Heat haze** 0.26 ms in the open, 0.51-0.65 over lava, a little more than at full clock; the savanna at noon, with
-  every haze source in view, 5.3 ms against 3.8.
+  **Heat haze** 0.26 ms in the open, 0.51-0.65 over lava, a little more than at full clock. The savanna at noon's 5.3
+  ms against 3.8 was not heat haze: found 2026-12-17, that scene had always stood under a waterfall an early
+  `busy.json` left at the savanna place (a row of water sources, still in the world), its camera under water in the
+  falls' mist (Waterfall Mist 3.97 GPU ms). Moved 96 blocks north, the savanna's haze costs 0.21 ms over off
+  (0.879 against 0.669 GPU; `savanna-probe-20261217-125620`).
 - **Dust devils**: twelve cost 0.43 ms of GPU (0.20 at full clock), four 0.25; the dust devil world actor 0.20 (0.08).
 - **Burning mobs' flames** 0.11 ms (0.02), **rainbows** 0.06-0.08, **death mist** 0.05: small, but grown.
 - **Firefly lights** stay about 0.28 ms (0.23 at full clock), where 26.3's grew to 0.58 at 35%.
