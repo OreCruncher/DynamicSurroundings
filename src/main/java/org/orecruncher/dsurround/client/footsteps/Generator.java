@@ -165,8 +165,9 @@ public class Generator {
 					null);
 		}
 
-		// The mod's footsteps in place of the game's (the game's muted), or the game's own
-		if (ModOptions.soundOptions.enableFootstepSounds) {
+		// The mod's footsteps in place of the game's (the game's muted), or the game's own. A mob with a step sound of
+		// its own (a skeleton's bone clinks, a zombie's shuffle) keeps it, the mod's playing under it
+		if (ModOptions.soundOptions.enableFootstepSounds && !OwnStepSounds.of(entity.getClass())) {
 			EntityUtil.setNextStepDistance(entity, Integer.MAX_VALUE);
 		} else {
 			final int dist = EntityUtil.getNextStepDistance(entity);

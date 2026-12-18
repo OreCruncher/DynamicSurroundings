@@ -39,6 +39,7 @@ Most of what is new comes from the 26.x line and behaves as it does there; its [
 * `/ds` from the server console; `/ds settime` in minutes and in dimensions sharing the overworld's weather
 * Servers older than 3.5 treated as without the mod, rather than their messages misread
 * Client chunk caching and dimension settings apply without a restart; snow and window streaks at Decreased particles
+* Skeletons, strays, wither skeletons and the zombies play their own steps again (bone clinks, a shuffle) under the mod's footsteps, as do mods' mobs that have steps of their own (DynamicSurroundings2 #70)
 * Twilight Forest plays its biomes' night sounds: its sun never moves, and it read as a sunset that played neither day nor night sounds (a dimension's `sunAngle` setting)
 * Galacticraft's settings go by its dimensions, as its worlds share three biomes: no spooky fog or apparitions there, wind on Mars and Venus, heat haze on Venus, no auroras without air
 * Speech bubbles cost much less to draw
