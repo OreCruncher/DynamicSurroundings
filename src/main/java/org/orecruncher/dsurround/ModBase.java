@@ -32,6 +32,7 @@ import javax.annotation.Nonnull;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.orecruncher.dsurround.config.LegacySoundLevels;
+import org.orecruncher.dsurround.launch.ModLoaded;
 import org.orecruncher.dsurround.network.Network;
 import org.orecruncher.dsurround.proxy.IProxy;
 import org.orecruncher.lib.VersionChecker;
@@ -126,6 +127,7 @@ public class ModBase {
 	}
 
 	public ModBase() {
+		ModLoaded.set();
 		logger = ModLog.setLogger(ModInfo.MOD_ID, LogManager.getLogger(ModInfo.MOD_ID));
 
 		final String cmdText = System.getProperty("dsurround.devMode");

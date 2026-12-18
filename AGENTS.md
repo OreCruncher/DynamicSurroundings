@@ -119,6 +119,10 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   Forge's error screen naming the providers (`MissingMixinException`, from `ProxyClient.preInit`). Every DS mixin is
   client side, so a dedicated server needs no provider (not a dependency in `ModInfo` for that reason too: Forge's
   dependency strings can't say "one of these").
+- The mixins are in even where Forge stops at an error screen before loading the mods (a mod missing one it
+  requires): the mod is never constructed there and OreLib's classes can't be loaded, so a hook reaching `ModBase`
+  threw (the enhanced sounds' start, as that screen's sound started). A hook that can run there asks
+  `launch/ModLoaded` (set in `ModBase`'s constructor, names nothing of OreLib's) first.
 - Built against SpongePowered's Mixin 0.8.5 (`mixin_version`, `compileOnly`), whose annotation processor writes the
   refmap (`mixins.dsurround.refmap.json`, `modUtils.enableMixins`). Not Fabric's build: it writes accessor entries as
   `field_x{,1}:F`, which an older Mixin (MixinBootstrap's 0.8) can't be counted on to read.
