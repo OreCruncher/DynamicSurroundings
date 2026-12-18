@@ -14,6 +14,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import org.orecruncher.dsurround.lib.Sun;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
 import org.orecruncher.dsurround.capabilities.season.ISeasonInfo;
@@ -104,7 +105,7 @@ public class RainbowHandler extends EffectHandlerBase {
         final Float held = this.held;
         final String blocked = SkyEffects.blocked(ModOptions.weatherOptions.sky.enableRainbows,
                 RainbowRenderer.isAvailable(), level);
-        final float celestialAngle = level.getCelestialAngle(1F) * 360F;
+        final float celestialAngle = Sun.celestialAngle(level, 1F) * 360F;
         if (blocked != null) {
             this.status = blocked;
         } else if (held != null) {
@@ -234,7 +235,7 @@ public class RainbowHandler extends EffectHandlerBase {
             return;
 
         final float secondary = Mth.lerp(partialTick, this.prevSecondary, this.secondary);
-        final float celestialAngle = level.getCelestialAngle(partialTick) * 360F;
+        final float celestialAngle = Sun.celestialAngle(level, partialTick) * 360F;
         final float time = ((level.getTotalWorldTime() & TIME_WRAP) + partialTick) / 20F;
         final boolean blocky = ModOptions.weatherOptions.sky.skyStyle == SkyStyle.BLOCKY;
         final Vec3d sky = level.getSkyColor(camera, partialTick);

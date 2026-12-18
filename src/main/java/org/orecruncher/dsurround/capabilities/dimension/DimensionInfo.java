@@ -28,7 +28,9 @@ import java.text.DecimalFormat;
 import java.util.Random;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
+import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.config.DimensionConfig;
@@ -79,6 +81,8 @@ public final class DimensionInfo implements IDimensionInfoEx {
 	protected boolean worldActors = false;
 	protected boolean dynamicClouds = false;
 	protected float heatHaze = 0F;
+	@Nullable
+	protected Float sunAngle = null;
 
 	public DimensionInfo() {
 		this.world = null;
@@ -114,6 +118,7 @@ public final class DimensionInfo implements IDimensionInfoEx {
 		this.alwaysOutside = false;
 		this.playBiomeSounds = true;
 		this.heatHaze = 0F;
+		this.sunAngle = null;
 		this.seaLevel = world.getSeaLevel();
 		this.skyHeight = world.getActualHeight();
 		this.cloudHeight = this.skyHeight;
@@ -175,6 +180,12 @@ public final class DimensionInfo implements IDimensionInfoEx {
 				this.dynamicClouds = entry.dynamicClouds;
 			if (entry.heatHaze != null)
 				this.heatHaze = Math.max(0F, Math.min(1F, entry.heatHaze));
+			if (entry.sunAngle != null) {
+				if (isSunAngle(entry.sunAngle))
+					this.sunAngle = entry.sunAngle;
+				else
+					ModBase.log().warn("sunAngle %s for dimension %s is not 0 to 360 degrees", entry.sunAngle, this.name);
+			}
 
 			this.spaceHeight = this.skyHeight + SPACE_HEIGHT_OFFSET;
 		}
@@ -265,6 +276,20 @@ public final class DimensionInfo implements IDimensionInfoEx {
 	public float heatHaze() {
 		current();
 		return this.heatHaze;
+	}
+
+	@Override
+	@Nullable
+	public Float sunAngle() {
+		current();
+		return this.sunAngle;
+	}
+
+	/**
+	 * Whether a dimension config's sunAngle is one: 0 to 360 degrees
+	 */
+	static boolean isSunAngle(final float degrees) {
+		return degrees >= 0F && degrees <= 360F;
 	}
 
 	@Override

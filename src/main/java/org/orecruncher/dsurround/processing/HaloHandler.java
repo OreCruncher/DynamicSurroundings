@@ -13,6 +13,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import org.orecruncher.dsurround.lib.Sun;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
 import org.orecruncher.dsurround.capabilities.season.ISeasonInfo;
@@ -69,7 +70,7 @@ public class HaloHandler extends EffectHandlerBase {
         } else if (!HaloConditions.slotHasHalo(level.getWorldTime(), ModOptions.weatherOptions.sky.haloChance / 100F)) {
             this.status = "none this time";
         } else {
-            final float elevation = RainbowConditions.sunElevation(level.getCelestialAngle(1F) * 360F);
+            final float elevation = RainbowConditions.sunElevation(Sun.celestialAngle(level, 1F) * 360F);
             // The clouds drawn are translucent, so the sky shows through them: they hide a halo only by being many.
             // Vanilla's say nothing of how cloudy it is
             final CloudHandler clouds = CloudHandler.instance();
@@ -118,7 +119,7 @@ public class HaloHandler extends EffectHandlerBase {
             return;
         final float sunDogs = Mth.lerp(partialTick, this.prevSunDogs, this.sunDogs);
         final boolean blocky = ModOptions.weatherOptions.sky.skyStyle == SkyStyle.BLOCKY;
-        HaloRenderer.render(level.getCelestialAngle(partialTick) * 360F, alpha, sunDogs, blocky);
+        HaloRenderer.render(Sun.celestialAngle(level, partialTick) * 360F, alpha, sunDogs, blocky);
     }
 
     /**

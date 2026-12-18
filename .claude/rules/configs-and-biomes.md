@@ -123,7 +123,10 @@ paths:
   `biomeSelector`, `_comment`, `priority`, `clearSounds`, fog and ground fog, 1.12.2's `precipitation`, `dust`,
   `dustColor`, `aurora`, `fog` and `spotSoundChance`, and `acoustics` naming factories, types `loop`, `mood`,
   `periodic`; every file's rules together, by priority, then in order), `blocks.json` (`clearSounds`, `clearEffects`,
-  1.12.2's one-in-N `chance`), `dimensions.json` (`dimId` a number or a name), `sound_mappings.json` (1.12.2's
+  1.12.2's one-in-N `chance`), `dimensions.json` (`dimId` a number or a name; `sunAngle` holds the sun, in degrees, for a dimension whose
+  sun never moves: every reader of ours goes through `lib/Sun` (the day cycle, fog, frost, clouds, haze, halos, rainbows,
+  `diurnal.celestialAngle`), never `World.getCelestialAngle` itself. Twilight Forest's fixed 81 read as sunset forever;
+  it is held at 180), `sound_mappings.json` (1.12.2's
   `sound`, or 26.x's default rule naming a factory), and 1.12.2's own: `footsteps.json` (footsteps,
   primitiveAcoustics, forgeMappings, footprints, acoustics, variators), `items.json`, `entities.json`,
   `biome_aliases.json`, `sound_metadata.json`, each as the old section. An acoustic takes what and how loud from its

@@ -20,6 +20,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldProvider;
 import net.minecraftforge.client.IRenderHandler;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import org.orecruncher.dsurround.lib.Sun;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilityDimensionInfo;
@@ -215,7 +216,7 @@ public class CloudHandler extends EffectHandlerBase {
         // What the clouds are like for each step of a biome's wetness, and over the player (they build up by the sun)
         final long dayTime = level.getWorldTime();
         final float dayCover = CloudCover.dayCover(dayTime);
-        final float sunAngle = level.getCelestialAngle(1F) * 360F;
+        final float sunAngle = Sun.celestialAngle(level, 1F) * 360F;
         this.covers.prepare(level, this.rainLevel, this.thunder, sunAngle, dayCover, held, at);
         final CloudCover target = CloudCover.of(rain, thunder, sunAngle, this.covers.playerWetness(), dayCover);
         this.targetCoverage = held == null ? target.coverage() : target.held(held.coverage, held.thickness).coverage();

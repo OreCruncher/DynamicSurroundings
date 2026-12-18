@@ -23,6 +23,7 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.IFluidBlock;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import org.orecruncher.dsurround.lib.Sun;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
 import org.orecruncher.dsurround.capabilities.season.ISeasonInfo;
@@ -165,7 +166,7 @@ public class HeatHazeHandler extends EffectHandlerBase {
         this.biomesPart = this.biomes(level, player);
         this.conditionsPart = 0F;
         if (this.biomesPart > 0F) {
-            final float elevation = RainbowConditions.sunElevation(level.getCelestialAngle(1F) * 360F);
+            final float elevation = RainbowConditions.sunElevation(Sun.celestialAngle(level, 1F) * 360F);
             final CloudHandler clouds = CloudHandler.instance();
             final float coverage = clouds != null && clouds.isLit() ? clouds.cover().coverage() : 0F;
             final int skyLight = level.getLightFor(EnumSkyBlock.SKY, this.eyes.setPos(at.posX, eyeY, at.posZ));

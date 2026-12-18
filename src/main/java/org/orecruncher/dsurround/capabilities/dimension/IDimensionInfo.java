@@ -24,6 +24,8 @@
 
 package org.orecruncher.dsurround.capabilities.dimension;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.util.INBTSerializable;
 
@@ -67,6 +69,13 @@ public interface IDimensionInfo extends INBTSerializable<NBTTagCompound> {
 	 * vanilla draws clouds, if not given)
 	 */
 	boolean dynamicClouds();
+
+	/**
+	 * Where the sun always is there for the mod's effects, in degrees, noon 0 (sunAngle in the dimension configs), or
+	 * null where the game's sun says; read through lib.Sun
+	 */
+	@Nullable
+	Float sunAngle();
 
 	boolean playBiomeSounds();
 

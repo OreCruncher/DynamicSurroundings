@@ -28,6 +28,7 @@ package org.orecruncher.dsurround.client.handlers;
 import javax.annotation.Nonnull;
 
 import org.apache.commons.lang3.StringUtils;
+import org.orecruncher.dsurround.lib.Sun;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilityDimensionInfo;
@@ -45,7 +46,6 @@ import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.biome.BiomeInfo;
 import org.orecruncher.dsurround.registry.biome.BiomeRegistry;
 import org.orecruncher.dsurround.registry.item.ItemClass;
-import org.orecruncher.lib.DiurnalUtils;
 import org.orecruncher.lib.DiurnalUtils.DayCycle;
 import org.orecruncher.lib.MinecraftClock;
 
@@ -327,7 +327,8 @@ public class EnvironStateHandler extends EffectHandlerBase {
 		final int skyLight = world.getLightFor(EnumSkyBlock.SKY, data.playerPosition) - world.calculateSkylightSubtracted(1.0F);
 		data.lightLevel = Math.max(blockLight, skyLight);
 
-		data.dayCycle = DiurnalUtils.getCycle(world);
+		// From the dimension's sun where it holds one (the Twilight Forest's, at midnight)
+		data.dayCycle = Sun.cycle(world);
 
 		// Resets cached script variables so they are updated
 		ExpressionEngine.instance().reset();

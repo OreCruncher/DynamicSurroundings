@@ -25,6 +25,7 @@ package org.orecruncher.dsurround.client.handlers.fog;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.lib.Sun;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.lib.math.MathStuff;
@@ -92,7 +93,7 @@ public class MorningFogRangeCalculator extends VanillaFogRangeCalculator {
 	@Nonnull
 	public FogResult calculate(@Nonnull final EntityViewRenderEvent.RenderFogEvent event) {
 		this.cache.set(event);
-		final float ca = EnvironState.getWorld().getCelestialAngle((float) event.getRenderPartialTicks());
+		final float ca = Sun.celestialAngle(EnvironState.getWorld(), (float) event.getRenderPartialTicks());
 		final float factor = strength(this.type, ca);
 		if (factor > 0F) {
 			final float end = this.cache.getEnd();

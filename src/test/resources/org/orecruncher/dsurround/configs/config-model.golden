@@ -318,7 +318,7 @@ dimension | {"name":"planet.mars","seaLevel":0,"weather":true,"fog":true}
 dimension | {"name":"planet.asteroids","seaLevel":0,"aurora":false}
 dimension | {"name":"planet.venus","seaLevel":0,"weather":true,"fog":true,"heatHaze":1.0}
 dimension | {"name":"betweenlands","seaLevel":121,"haze":false,"aurora":false,"weather":true,"fog":false}
-dimension | {"name":"twilight_forest","seaLevel":31,"haze":true,"aurora":false,"weather":true,"fog":true}
+dimension | {"name":"twilight_forest","seaLevel":31,"haze":true,"aurora":false,"weather":true,"fog":true,"sunAngle":180.0}
 mapping | minecraft:entity.lightning.thunder -> dsurround:thunder
 mapping | minecraft:entity.arrow.shoot -> dsurround:bow.loose
 mapping | minecraft:entity.skeleton.shoot -> dsurround:bow.loose.skeleton

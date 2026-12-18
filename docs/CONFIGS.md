@@ -43,7 +43,8 @@ an earlier one. An acoustic naming no factory plays the sound event of that name
 
 **`dimensions.json`**: a list of `{"dimId": ..., ...}`, `dimId` a number or a name, with `seaLevel`, `skyHeight`,
 `cloudHeight`, `haze`, `aurora`, `weather`, `fog`, `groundFog`, `heatHaze` (how strongly the air wavers everywhere in
-it, 0 to 1, day and night: the Nether's 1), `alwaysOutside`.
+it, 0 to 1, day and night: the Nether's 1), `alwaysOutside`, `sunAngle` (degrees, noon 0, sunset 90, midnight 180: where
+the sun always is for the mod's effects and scripts, for a dimension whose sun never moves; Twilight Forest's is 180).
 
 **`sound_mappings.json`**: a list of `{"soundEvent": "minecraft:entity.arrow.shoot", "sound": "dsurround:bow.loose"}`:
 the game's sound played as another. The 26.x line's `"rules": [{"factory": ...}]` form is read too (the rule without

@@ -24,6 +24,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import org.orecruncher.dsurround.lib.Sun;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
 import org.orecruncher.dsurround.capabilities.season.ISeasonInfo;
@@ -120,7 +121,7 @@ public final class WindowFrost {
         }
 
         // The sun's angle, as a share of the day; 0 is noon
-        final float timeOfDay = current.getCelestialAngle(1F);
+        final float timeOfDay = Sun.celestialAngle(current, 1F);
         final float clearSky = 1F - Math.min(1F, current.getRainStrength(1F));
         final float held = forced;
         final FrostField.FrostTarget target = isForced ? face -> held

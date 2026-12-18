@@ -22,6 +22,7 @@
  */
 package org.orecruncher.dsurround.expression;
 
+import org.orecruncher.dsurround.lib.Sun;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.lib.DiurnalUtils;
 import org.orecruncher.lib.DiurnalUtils.DayCycle;
@@ -39,6 +40,6 @@ public class DiurnalVariables extends Variables {
 				&& EnvironState.getDayCycle() != DayCycle.DAYTIME);
 		number("diurnal.moonPhaseFactor",
 				() -> DiurnalUtils.getMoonPhaseFactor(EnvironState.getWorld()));
-		number("diurnal.celestialAngle", () -> EnvironState.getWorld().getCelestialAngle(0));
+		number("diurnal.celestialAngle", () -> Sun.celestialAngle(EnvironState.getWorld(), 0));
 	}
 }

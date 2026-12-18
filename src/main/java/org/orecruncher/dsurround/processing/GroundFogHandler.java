@@ -16,6 +16,7 @@ import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.event.world.ChunkEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import org.orecruncher.dsurround.lib.Sun;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.handlers.EffectHandlerBase;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
@@ -162,7 +163,7 @@ public class GroundFogHandler extends EffectHandlerBase {
         // The time of day (by the sun), the wind, rain, and whether the player is out in it; all of it when set by command
         if (Float.isNaN(this.forced)) {
             final float exposure = Shelter.exposure(level, new BlockPos(player.posX, player.posY + player.getEyeHeight(), player.posZ));
-            final float sunAngle = level.getCelestialAngle(1F) * 360F;
+            final float sunAngle = Sun.celestialAngle(level, 1F) * 360F;
             this.target = GroundFogConditions.strength(sunAngle, WindService.percentOfFullStorm(), Weather.getIntensityLevel(), exposure);
         } else {
             this.target = 1F;

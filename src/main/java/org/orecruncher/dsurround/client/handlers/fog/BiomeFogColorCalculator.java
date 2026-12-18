@@ -26,6 +26,7 @@ package org.orecruncher.dsurround.client.handlers.fog;
 import javax.annotation.Nonnull;
 
 import net.minecraft.potion.PotionEffect;
+import org.orecruncher.dsurround.lib.Sun;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.client.handlers.scanners.BiomeSurvey;
 import org.orecruncher.dsurround.client.weather.Weather;
@@ -143,7 +144,7 @@ public class BiomeFogColorCalculator extends VanillaFogColorCalculator {
 		// took any fog color set for it down to almost black, and the Nether's provider doesn't scale it (#598)
 		final float baseScale;
 		if (world.provider.isSurfaceWorld()) {
-			final float celestialAngle = world.getCelestialAngle(partialTicks);
+			final float celestialAngle = Sun.celestialAngle(world, partialTicks);
 			baseScale = MathStuff.clamp(MathStuff.cos(celestialAngle * MathStuff.PI_F * 2.0F) * 2.0F + 0.5F, 0, 1);
 		} else {
 			baseScale = 1F;

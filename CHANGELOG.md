@@ -39,6 +39,7 @@ Most of what is new comes from the 26.x line and behaves as it does there; its [
 * `/ds` from the server console; `/ds settime` in minutes and in dimensions sharing the overworld's weather
 * Servers older than 3.5 treated as without the mod, rather than their messages misread
 * Client chunk caching and dimension settings apply without a restart; snow and window streaks at Decreased particles
+* Twilight Forest plays its biomes' night sounds: its sun never moves, and it read as a sunset that played neither day nor night sounds (a dimension's `sunAngle` setting)
 * Galacticraft's settings go by its dimensions, as its worlds share three biomes: no spooky fog or apparitions there, wind on Mars and Venus, heat haze on Venus, no auroras without air
 * Speech bubbles cost much less to draw
 * Particle rain, snow and dust in front of water are no longer tinted blue by it, and rain ripples are rings drawn on the water rather than dark specks under it

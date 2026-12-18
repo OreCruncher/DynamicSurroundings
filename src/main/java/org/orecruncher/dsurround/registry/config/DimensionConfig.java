@@ -60,6 +60,10 @@ public class DimensionConfig {
 	// How strong the heat haze is in it, 0 to 1; none if not given
 	@SerializedName("heatHaze")
 	public Float heatHaze = null;
+	// Where the sun always is there for the mod's effects, in degrees (noon 0, midnight 180), for a dimension whose sun
+	// never moves (Twilight Forest's is held at 81, which read as sunset forever); the game's sun if not given
+	@SerializedName("sunAngle")
+	public Float sunAngle = null;
 
 	@Override
 	@Nonnull
@@ -93,6 +97,8 @@ public class DimensionConfig {
 			builder.append("dynamicClouds: ").append(this.dynamicClouds.booleanValue()).append(" ");
 		if (this.heatHaze != null)
 			builder.append("heatHaze: ").append(this.heatHaze.floatValue()).append(" ");
+		if (this.sunAngle != null)
+			builder.append("sunAngle: ").append(this.sunAngle.floatValue()).append(" ");
 		return builder.toString();
 	}
 
