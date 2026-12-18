@@ -170,7 +170,9 @@ public final class PerformanceOverlay extends AbstractOverlay {
     @Override
     public void render(ScaledResolution resolution, float partialTick) {
         var client = Minecraft.getMinecraft();
-        if (!shown || this.rows.isEmpty() || !inGame(client) || client.gameSettings.showDebugInfo)
+        // Stands aside for the F3 screen and the mod's diagnostics overlay, whose text takes the same edge
+        if (!shown || this.rows.isEmpty() || !inGame(client) || client.gameSettings.showDebugInfo
+                || OverlayManager.DIAGNOSTICS.isShowingText())
             return;
         var font = client.fontRenderer;
         int lineHeight = font.FONT_HEIGHT + 2;

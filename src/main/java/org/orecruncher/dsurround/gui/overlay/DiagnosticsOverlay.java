@@ -126,6 +126,14 @@ public final class DiagnosticsOverlay extends AbstractOverlay {
         return this.mode == Mode.EFFECTS;
     }
 
+    /**
+     * Whether its text is on screen: any view but off, in a world, with the F3 screen closed. The performance overlay
+     * stands aside while it is, as both take the left edge.
+     */
+    public boolean isShowingText() {
+        return this.showDiagnosticHud(Minecraft.getMinecraft());
+    }
+
     @Override
     public void tick(Minecraft client) {
         final long start = System.nanoTime();
