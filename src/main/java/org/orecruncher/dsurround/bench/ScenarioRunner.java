@@ -366,6 +366,7 @@ public final class ScenarioRunner {
 		}
 		if (this.scenario.maxFps != null)
 			mc.gameSettings.limitFramerate = this.scenario.maxFps;
+		mc.gameSettings.clouds = this.scenario.clouds;
 		this.sessionRenderDistance = mc.gameSettings.renderDistanceChunks;
 		if (this.scenario.width != null && this.scenario.height != null)
 			setWindowSize(this.scenario.width, this.scenario.height);

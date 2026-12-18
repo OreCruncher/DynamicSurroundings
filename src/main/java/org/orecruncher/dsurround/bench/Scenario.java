@@ -215,6 +215,9 @@ final class Scenario {
 	// The render distance for the runs, in chunks, if given; the session's own is put back at the end
 	@Nullable
 	final Integer renderDistance;
+	// Vanilla's clouds, as GameSettings.clouds has them (0 off, 1 fast, 2 fancy): fancy unless the scenario says, so a
+	// run doesn't take what an earlier session left (the dynamic clouds draw only where vanilla's would)
+	final int clouds;
 	// The window's size for the session, if both are given: what a GPU draws scales with the pixels, so runs to
 	// compare need the same size
 	@Nullable
@@ -289,6 +292,7 @@ final class Scenario {
 		this.vsync = video.has("vsync") ? video.get("vsync").getAsBoolean() : null;
 		this.maxFps = video.has("maxFps") ? video.get("maxFps").getAsInt() : null;
 		this.renderDistance = video.has("renderDistance") ? video.get("renderDistance").getAsInt() : null;
+		this.clouds = clouds(video.has("clouds") ? video.get("clouds").getAsString() : "fancy");
 		this.width = video.has("width") ? video.get("width").getAsInt() : null;
 		this.height = video.has("height") ? video.get("height").getAsInt() : null;
 		this.screenshot = !json.has("screenshots") || json.get("screenshots").getAsBoolean();
@@ -340,5 +344,18 @@ final class Scenario {
 				list.add(element.getAsString());
 		}
 		return list;
+	}
+
+	private static int clouds(@Nonnull final String setting) {
+		switch (setting) {
+			case "off":
+				return 0;
+			case "fast":
+				return 1;
+			case "fancy":
+				return 2;
+			default:
+				throw new IllegalArgumentException("video.clouds is off, fast or fancy, not " + setting);
+		}
 	}
 }

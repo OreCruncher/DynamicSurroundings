@@ -103,6 +103,10 @@ Every measuring scenario, one after another, unattended (as `BENCHMARKS.md`'s ba
 - **Season holds**: the last scene's `/dsseason` hold is let go in the same tick as the next scene's commands run, so
   a scene holding the same season changes nothing, and one holding another changes the look once.
 
+- **Vanilla's clouds** (`video.clouds`: `fancy`, `fast` or `off`) are fancy unless a scenario says: they were left off
+  in `run-bench` from some time between 2026-12-06 and 12-14, and with them off the dynamic clouds aren't drawn
+  either, so the chains of 12-15 and 12-17 had no clouds in any scene (`clouds.json` compared nothing).
+
 - **The window's size** (`video.width` and `height`, both) is set for the session, out of fullscreen: what a GPU
   draws scales with the pixels, so runs to compare need the same size (the manifest's `window` says what it was).
 
