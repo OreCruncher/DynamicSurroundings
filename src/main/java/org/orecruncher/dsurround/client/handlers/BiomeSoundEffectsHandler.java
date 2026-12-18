@@ -30,6 +30,8 @@ import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.client.handlers.scanners.BiomeScanner;
 import org.orecruncher.dsurround.client.sound.SoundEffect;
+import org.orecruncher.dsurround.lib.compat.AmbientSoundsCompat;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.registry.biome.BiomeInfo;
 import org.orecruncher.dsurround.registry.biome.BiomeRegistry;
 import org.orecruncher.dsurround.runtime.weather.WindService;
@@ -61,6 +63,15 @@ public class BiomeSoundEffectsHandler extends EffectHandlerBase {
 	private boolean doBiomeSounds() {
 		return EnvironState.isPlayerUnderground() || EnvironState.getDimensionInfo().alwaysOutside()
 				|| !EnvironState.isPlayerInside();
+	}
+
+	/**
+	 * The biomes' background loops: their own option, and standing aside where AmbientSounds plays its own (its
+	 * silent dimensions keep ours). The spot sounds don't ask.
+	 */
+	private static boolean doBiomeTracks(@Nonnull final EntityPlayer player) {
+		return ModOptions.soundOptions.enableBiomeTracks
+				&& !(FeatureConflict.BIOME_TRACKS.isBlocked() && AmbientSoundsCompat.playsIn(player.world));
 	}
 
 	private void getBiomeSounds(@Nonnull final Object2FloatOpenHashMap<SoundEffect> result) {
@@ -103,7 +114,7 @@ public class BiomeSoundEffectsHandler extends EffectHandlerBase {
 		// sounds will cease playing.
 		if (player.isEntityAlive()) {
 
-			if (doBiomeSounds())
+			if (doBiomeSounds() && doBiomeTracks(player))
 				getBiomeSounds(sounds);
 
 			final ObjectArray<SoundEffect> playerSounds = new ObjectArray<>();

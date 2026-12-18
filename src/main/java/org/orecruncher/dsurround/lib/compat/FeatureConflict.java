@@ -123,6 +123,12 @@ public enum FeatureConflict {
 	ENHANCED_SOUNDS("Enhanced sound processing", Overriding.NEVER, ModEnvironment.SoundPhysics,
 			ModEnvironment.SoundFilters),
 	/**
+	 * AmbientSounds plays biome loops of its own (forests, plains, oceans, wind, caves, underwater), so the mod's
+	 * background loops stand aside, the spot sounds (birds and other animals) staying: in the dimensions it plays in
+	 * only, as the handler asks of {@link AmbientSoundsCompat} (where it is silent, ours play)
+	 */
+	BIOME_TRACKS("Biome tracks (the biomes' background loops)", ModEnvironment.AmbientSounds),
+	/**
 	 * RLCombat plays a swing sound of its own for the player's swings (each weapon of its list, and with its punch
 	 * sounds on every other item and the empty hand): the player's own swings only, as the effect asks of
 	 * {@link RLCombatCompat}, so other players and mobs keep theirs
@@ -210,6 +216,8 @@ public enum FeatureConflict {
 				return Arrays.asList("soundSystem.followDefaultDevice");
 			case ENHANCED_SOUNDS:
 				return Arrays.asList("enhancedSounds.enableEnhancedSounds");
+			case BIOME_TRACKS:
+				return Arrays.asList("soundOptions.enableBiomeTracks");
 			default:
 				return java.util.Collections.emptyList();
 		}

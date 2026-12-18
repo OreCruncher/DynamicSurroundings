@@ -320,6 +320,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   `RenderGlobal`, where OptiFine tints it (`CustomColors.updateWaterFX`); in a big pack that threw from inside the
   particle tick and ended the game, mostly in the rain, when leaves drip (#710). A throw is logged once and drips
   land without splashes until a restart.
+- AmbientSounds: the biome tracks (background loops, their own option) stand aside where it plays, its silent
+  dimensions keeping ours (`FeatureConflict.BIOME_TRACKS`, `AmbientSoundsCompat`; `.claude/rules/sounds.md`).
 - RLCombat: the player's own swing and toolbar sounds stand aside for the items it sounds itself
   (`FeatureConflict.PLAYER_SWING_SOUNDS`, `PLAYER_EQUIP_SOUNDS`, `RLCombatCompat`; `.claude/rules/sounds.md`).
 - Animania's farm addon is optional: `AnimaniaBadge` names its classes only when it is installed (#808).

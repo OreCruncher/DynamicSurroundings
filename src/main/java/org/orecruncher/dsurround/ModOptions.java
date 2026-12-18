@@ -362,6 +362,12 @@ public final class ModOptions {
 		@Comment("Enable biome background and spot sounds")
 		public static boolean enableBiomeSounds = true;
 
+		@Option("Biome Tracks")
+		@DefaultValue("true")
+		@LangKey(LANG_SOUND + ".BiomeTracks")
+		@Comment("Play the biomes' background loops (forests, plains, oceans, rivers, wind, caves, underwater); the spot sounds (birds and other animals) are Biome Sounds' own. Off by itself where AmbientSounds plays its own")
+		public static boolean enableBiomeTracks = true;
+
 		@Option("Dimension Blacklist")
 		@DefaultValue("")
 		@LangKey(LANG_BIOMES + ".DimBlacklist")

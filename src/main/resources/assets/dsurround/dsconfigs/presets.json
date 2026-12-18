@@ -80,6 +80,7 @@
       "entityEffects.enableBreathEffect": false,
 
       "soundOptions.enableBiomeSounds": true,
+      "soundOptions.enableBiomeTracks": true,
       "soundOptions.categoryVolumes.biomes": 100,
       "soundOptions.categoryVolumes.animals": 100,
       "soundOptions.categoryVolumes.blockAmbience": 100,
@@ -215,6 +216,7 @@
       "fireflyOptions.enableFireflies": true,
       "entityEffects.enableBreathEffect": true,
       "soundOptions.enableBiomeSounds": true,
+      "soundOptions.enableBiomeTracks": true,
       "waterfallOptions.enableSounds": true,
       "soundOptions.categoryVolumes.biomes": 100,
       "soundOptions.categoryVolumes.animals": 100,

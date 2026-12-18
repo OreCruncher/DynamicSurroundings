@@ -15,11 +15,24 @@ paths:
   - "**/assets/dsurround/sounds.json"
   - "**/assets/dsurround/sounds/**"
   - "scripts/sound-port-map.py"
+  - "**/lib/compat/AmbientSoundsCompat.java"
 ---
 
 # Sound content: footsteps, toolbar and item sounds, sounds from the 26.x line, music manager
 
 (Split from AGENTS.md; loaded when Claude reads a matching file.)
+
+## Biome tracks and AmbientSounds
+- Biome Tracks (`soundOptions.enableBiomeTracks`, under Biome Sounds): the biomes' `loop` acoustics (forests, plains,
+  oceans, rivers, wind, caves, underwater: `BiomeSoundEffectsHandler.getBiomeSounds`). The spot sounds (`mood`: birds
+  and other animals, rockfalls), the village and player sounds (`periodic`) and battle music don't ask it.
+- AmbientSounds (CreativeMD's, `ambientsounds`) plays biome loops of its own in the AMBIENT category, regions picked
+  from its `engine.json`. The tracks stand aside for it (`FeatureConflict.BIOME_TRACKS`, overridable) in the
+  dimensions it plays in only: `AmbientSoundsCompat` asks its engine's `getDimension(world)` by reflection each scan
+  (every 4 ticks), silent being its fallback dimension `silent` (no entry, or its config's silent dimensions),
+  `disable-all` (Galacticraft's moon, space, asteroids) or the dimension's volume at 0, and no engine loaded. Its
+  animals (bird ambience, owl, crow, wolf, frog, seagull) overlap ours in part; kept, by choice. Its rain and storm
+  loops overlap the weather's rain sounds: not looked at yet. Test pack `ambientsounds` (3.1.7, CreativeCore).
 
 ## Toolbar and item sounds
 - From the 26.x line's (`ItemLibrary`, `ItemBehavior`, `ArmorFamily`, `ToolbarEffect`; 2026-12-11): an item's class
