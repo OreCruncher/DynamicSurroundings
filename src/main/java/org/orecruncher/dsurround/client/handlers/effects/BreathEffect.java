@@ -28,6 +28,7 @@ import java.util.Optional;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.lib.compat.VampirismCompat;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
@@ -73,6 +74,9 @@ public class BreathEffect extends EntityEffect {
 	@Override
 	public void update(@Nonnull final Entity subject) {
 		if (!ModOptions.entityEffects.enableBreathEffect)
+			return;
+		// Vampirism's vampires don't breathe (it keeps their air topped up under water)
+		if (VampirismCompat.isVampire(subject))
 			return;
 
 		// Kept a long and wrapped with floorMod: past 2^31 ticks an int went negative, and frost breath showed every

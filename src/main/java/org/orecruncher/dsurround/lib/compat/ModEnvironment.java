@@ -66,7 +66,9 @@ public enum ModEnvironment {
 	// Sound Device Options (More Sound Config): the player picks the audio device
 	SoundDeviceOptions("moresoundconfig"),
 	// Sound Filters: reverb and occlusion of its own, through a sound library of its own in paulscode's place
-	SoundFilters("soundfilters");
+	SoundFilters("soundfilters"),
+	// Vampirism: its vampires, players among them, don't breathe, so they show no breath
+	Vampirism("vampirism");
 	//@formatter:on
 
 	protected final String modId;
