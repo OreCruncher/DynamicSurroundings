@@ -216,7 +216,10 @@ public class Generator {
 		if (this.scalStat != scal < 0.001f) {
 			this.scalStat = !this.scalStat;
 
-			if (this.scalStat && this.VAR.PLAY_WANDER && !hasSpecialStoppingConditions(entity)) {
+			// Only with the feet on the ground: in the air the block under the foot is air, and the resolver's edge
+			// fallback found the block beside it, so turning back while flying along a wall scuffed the wall
+			// (DynamicSurroundings2 #58)
+			if (this.scalStat && this.VAR.PLAY_WANDER && entity.onGround && !hasSpecialStoppingConditions(entity)) {
 				playSinglefoot(entity, 0d, EventType.WANDER, this.isRightFoot);
 			}
 		}
