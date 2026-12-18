@@ -68,7 +68,9 @@ public enum ModEnvironment {
 	// Sound Filters: reverb and occlusion of its own, through a sound library of its own in paulscode's place
 	SoundFilters("soundfilters"),
 	// Vampirism: its vampires, players among them, don't breathe, so they show no breath
-	Vampirism("vampirism");
+	Vampirism("vampirism"),
+	// RLCombat (RLCraft's Better Combat): swing, equip and sheathe sounds of its own for the player's weapons
+	RLCombat("bettercombatmod");
 	//@formatter:on
 
 	protected final String modId;

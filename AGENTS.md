@@ -316,6 +316,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   `RenderGlobal`, where OptiFine tints it (`CustomColors.updateWaterFX`); in a big pack that threw from inside the
   particle tick and ended the game, mostly in the rain, when leaves drip (#710). A throw is logged once and drips
   land without splashes until a restart.
+- RLCombat: the player's own swing and toolbar sounds stand aside for the items it sounds itself
+  (`FeatureConflict.PLAYER_SWING_SOUNDS`, `PLAYER_EQUIP_SOUNDS`, `RLCombatCompat`; `.claude/rules/sounds.md`).
 - Animania's farm addon is optional: `AnimaniaBadge` names its classes only when it is installed (#808).
 - Fog of other mods' own (SRParasites' parasite biomes): `FogHandler` notes the fog range as `RenderFogEvent` starts
   (vanilla's) and, setting ours last, only brings a range another mod changed closer, never back (nor touches a fog

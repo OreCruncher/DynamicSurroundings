@@ -36,11 +36,14 @@ import org.orecruncher.dsurround.client.effects.IEntityEffectFactory;
 import org.orecruncher.dsurround.client.effects.IEntityEffectFactoryFilter;
 import org.orecruncher.dsurround.client.sound.ISoundInstance;
 import org.orecruncher.dsurround.client.sound.SoundEffect;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
+import org.orecruncher.dsurround.lib.compat.RLCombatCompat;
 import org.orecruncher.dsurround.registry.effect.EntityEffectInfo;
 import org.orecruncher.dsurround.registry.item.ItemUtils;
 
 import com.google.common.collect.ImmutableList;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
@@ -96,6 +99,11 @@ public class PlayerToolBarSoundEffect extends EntityEffect {
 		return ItemUtils.getItemData(item).getItemClass();
 	}
 
+	private static boolean standsAsideForRLCombat(@Nonnull final EntityPlayer player, @Nonnull final ItemStack stack) {
+		return player == Minecraft.getMinecraft().player && FeatureConflict.PLAYER_EQUIP_SOUNDS.isBlocked()
+				&& RLCombatCompat.soundsEquip(stack);
+	}
+
 	@Nonnull
 	@Override
 	public String name() {
@@ -113,7 +121,9 @@ public class PlayerToolBarSoundEffect extends EntityEffect {
 					PlayerToolBarSoundEffect::kindOf);
 			if (hand != null) {
 				final ItemStack stack = player.getHeldItem(hand);
-				final SoundEffect sound = ItemUtils.getItemData(stack.getItem()).getEquipSound(stack);
+				// RLCombat sounds the player's own weapons of its list and shields itself
+				final SoundEffect sound = standsAsideForRLCombat(player, stack) ? null
+						: ItemUtils.getItemData(stack.getItem()).getEquipSound(stack);
 				if (sound != null) {
 					final ISoundInstance instance = getState().createSound(sound, player);
 					getState().playSound(instance);

@@ -121,7 +121,19 @@ public enum FeatureConflict {
 	 * line's, for Sound Physics Remastered and Perfected)
 	 */
 	ENHANCED_SOUNDS("Enhanced sound processing", Overriding.NEVER, ModEnvironment.SoundPhysics,
-			ModEnvironment.SoundFilters);
+			ModEnvironment.SoundFilters),
+	/**
+	 * RLCombat plays a swing sound of its own for the player's swings (each weapon of its list, and with its punch
+	 * sounds on every other item and the empty hand): the player's own swings only, as the effect asks of
+	 * {@link RLCombatCompat}, so other players and mobs keep theirs
+	 */
+	PLAYER_SWING_SOUNDS("The player's own swing sounds (RLCombat's instead)", ModEnvironment.RLCombat),
+	/**
+	 * RLCombat plays equip and sheathe sounds of its own for the weapons of its list and shields: the toolbar sound
+	 * stands aside for those items only, in the player's own hands
+	 */
+	PLAYER_EQUIP_SOUNDS("The toolbar sounds of the player's weapons and shields (RLCombat's instead)",
+			ModEnvironment.RLCombat);
 
 	/**
 	 * Whether a player can have a feature use its own setting with its mod installed (the 26.x line's, without its

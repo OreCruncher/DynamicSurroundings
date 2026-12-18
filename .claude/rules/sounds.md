@@ -45,6 +45,13 @@ paths:
 - `/dsdump items` writes every item to `config/dsurround/dumps/items-<time>.csv` (26.x's `ItemAudit` as a file):
   its class and why, and the sounds it makes in hand, swung, used and worn; a count per mod and class to the log.
   `ItemResultsTests` holds every vanilla item's class and sounds in `configs/item-results.golden`.
+- RLCombat (`bettercombatmod`, RLCraft's Better Combat) plays its own swing, equip and sheathe sounds for the
+  player's own hands only. The player's swing sound (`FeatureConflict.PLAYER_SWING_SOUNDS`) and toolbar sound
+  (`PLAYER_EQUIP_SOUNDS`) stand aside for the items it sounds, as `lib/compat/RLCombatCompat` asks its config and
+  weapon list by reflection each time: swings with its swing sounds on, of its listed weapons, or of anything with
+  its punch sounds on too; equips with its equip sounds on, of its listed weapons and shields. Other players and
+  mobs keep their swings, other items their toolbar sounds. Anything it can't reach (Better Combat Rebirth has the
+  same id and package) leaves ours playing. Its hit and crit sounds (server side) have no counterpart here.
 - For 26.3: its `toolbar.shield.swing` factory names `item.shield.swing`, which its `sounds.json` hasn't.
 
 ## Footsteps
