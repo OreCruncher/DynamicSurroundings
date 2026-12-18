@@ -84,8 +84,8 @@ paths:
 - `weatherOptions.sky.enableDynamicClouds` (on, experimental, as in 26.x; needs shaders, off under an OptiFine shader pack and with
   Weather2, `FeatureConflict.DYNAMIC_CLOUDS`), from the 26.x line's: blocky clouds that follow the weather, in place of
   vanilla's. `effects/clouds` (`CloudNoise`, `CloudField`, `CloudMesh`, `CloudSections`, `CloudLights`, tested;
-  `runtime/weather/CloudCover`, tested) ported as they are but for Java 8 (records to classes, `ByteBuffer`'s relative
-  bulk put); `CloudCover`'s sun angles are 1.12.2's day curve (`VanillaSun`), as the ground fog's.
+  `runtime/weather/CloudCover`, tested) ported as they are but for Java 8 (records to classes, no `MemoryUtil`: the
+  sections' writer fills an `int[]`, copied into its slot through an `IntBuffer`); `CloudCover`'s sun angles are 1.12.2's day curve (`VanillaSun`), as the ground fog's.
   `processing/CloudHandler` ticks them: the storm from `Weather.getIntensityLevel()` and the thunder, easing toward
   them; each cell as cloudy as its biome's rainfall (`BiomeUtil.biomeAt`, by 4 by 4 squares, cached); drift and the
   high streaks' heading from `UpperWind`; the grid out to the render distance (16 to 48 cells), past which the game's
@@ -99,7 +99,12 @@ paths:
   (`gl_Fog`), fade before the grid's edge, and add up to 8 lightning lights. At the provider's cloud height, in vanilla's
   cloud color, grayer as the sky closes. A drawing failure logs once and leaves vanilla's clouds (`RenderFailSafe`).
 - Per dimension `dynamicClouds` (`dimensions.json`; a surface world if not given, where vanilla draws clouds).
-  `/dsweather clouds [0-100 [thickness 1-120] | clear]` holds them. Timers `Clouds` and `- Field` (per tick); the
+  Each section keeps its vertices in slots of its own (`CloudArena`, a settled and a changing one, as 26.x's): a
+  rebuild copies and uploads (`glBufferSubData`) only the sections it built. Each slot's used part is drawn as a run
+  of its own in one `glMultiDrawArrays`: drawing the slots' room as zeros doubled the clouds' GPU time in a storm here
+  (26.x took the runs from this, and pads only where its device has no multi-draw).
+  `/dsweather clouds [0-100 [thickness 1-120] | clear]` holds them. Timers `Clouds` (building and drawing), its
+  `- Sections` (the rebuilds, every frame) and `- Field` (per tick); the
   diagnostics overlay has their line. Bench: `scripts/bench/clouds.json` (fair, overcast, towers; each against vanilla's).
 
 ## Rainbows and halos

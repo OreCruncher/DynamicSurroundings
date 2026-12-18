@@ -996,6 +996,32 @@ ms a frame, with the breath's timer:
   puff stays soft, and only a soft one in view copies the depth.
 - Results in `run-bench/bench-results/breath-probe-20261217-*` (the last, `095248`, is the change).
 
+## Results, 2026-12-17: the clouds' sections uploaded in slots
+
+From 26.x's 284b1e1d19: each section keeps its vertices in slots of its own (`CloudArena`), so a rebuild (every 3
+ticks, over half the sections in a storm) copies and uploads only what it built, where it laid every section out
+again and uploaded the whole. A new timer, `- Sections` under `Clouds`, times the rebuilds every frame. `clouds.json`'s
+dynamic runs, 2 repeats of 60 s, the old code with the new timers then the new, launched back to back. Worst frame
+is the `- Sections` timer's peak each second, median over each recording's seconds.
+
+| scene | build | fps | frame GPU / CPU | Clouds GPU / CPU | - Sections CPU | worst frame each second |
+|---|---|---|---|---|---|---|
+| overcast | before | 459 | 0.960 / 1.979 | 0.107, 0.096 / 0.026, 0.019 | 0.014, 0.007 | 0.80, 0.67 |
+| overcast | after | 500 | 0.921 / 1.841 | 0.111, 0.100 / 0.021, 0.016 | 0.007, 0.003 | 0.43, 0.31 |
+| towers | before | 492 | 0.893 / 1.853 | 0.078, 0.071 / 0.014, 0.015 | 0.003, 0.004 | 0.28, 0.35 |
+| towers | after | 512 | 0.873 / 1.791 | 0.072, 0.046 / 0.015, 0.013 | 0.002, 0.001 | 0.21, 0.14 |
+
+- The stalls are smaller here than on 26.x to begin with (its storm's were 3-8 ms): this grid goes 18 cells out at
+  render distance 16, 26.x's 48.
+- Drawn as 26.x first drew them, every slot whole with its room zeros (quads with no area), the clouds' GPU time doubled in
+  the storm (0.105, 0.089 to 0.203, 0.161; `clouds-probe-1122-20261217-163213`/`-164120`). So here each slot's used
+  part is a run of its own in one `glMultiDrawArrays`, and the GPU time is as before.
+- The 2026-12-15 and 12-17 chains drew no clouds at all: `run-bench`'s options had vanilla's clouds off (since some
+  time after 12-06), and the dynamic ones draw only where vanilla's would. Scenarios now set them (`video.clouds`,
+  fancy by default, `scripts/bench/README.md`), so the next chain's frames take in the clouds again.
+- Results: `clouds-probe-1122-20261217-165442` (before), `-170348` (after); the first try, with no clouds,
+  `-161036`/`-161945`.
+
 ## Rerunning
 
 - Run the chain from a clean tree, the machine otherwise idle, and note the commit (it is printed). Summarizing one

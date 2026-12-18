@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/clouds/CloudRenderer.java @ a67fcb1f85
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/clouds/CloudRenderer.java @ 407a7092ce
 // 26.x not taken: a67fcb1f85 newer Minecraft's render pipelines and uniform buffers: OpenGL 2.1 here, a vertex buffer each and plain uniforms, fogged by the fixed-function fog
 // 26.x not taken: de723b88da newer Minecraft's world render event and pipelines: drawn from Forge's cloud renderer here
 // 26.x not taken: a469ef76a3 newer Minecraft's GPU buffers and command encoders: OpenGL 2.1's vertex buffers here
 // 26.x not taken: 8f9f9cab5a its mesh data and fog uniforms: the sections' bytes go to a vertex buffer as they are, and the fog is GL's
 // 26.x not taken: 1345f070d1 newer Minecraft's buffer builders and fog renderer; the shader's parts are in clouds.vert/.frag
+// 26.x not taken: 284b1e1d19 its GPU buffer slices and command encoder: glBufferSubData here, and a buffer made with the arena's bytes
 
 package org.orecruncher.dsurround.effects.clouds;
 
@@ -15,8 +16,11 @@ import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.BufferUtils;
+import org.lwjgl.opengl.ARBVertexBufferObject;
+import org.lwjgl.opengl.GLContext;
 import org.lwjgl.opengl.ARBShaderObjects;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL14;
 import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL20;
 import org.orecruncher.dsurround.client.handlers.fog.GlFogState;
@@ -33,7 +37,7 @@ import java.nio.FloatBuffer;
 
 /**
  * Draws the clouds from their {@link CloudSections}, as the 26.x line's: the sections' vertices are uploaded to vertex
- * buffers when they change, and drawn each frame moved to where the clouds have drifted. The settled part twice: first
+ * buffers as they change (only the sections built, see {@link CloudArena}), and drawn each frame moved to where the clouds have drifted. The settled part twice: first
  * only its depth, then its color where it is nearest, so a cloud's faces behind its front don't show through it. The
  * changing part after, fading in or out in the shader as the game's time goes on, writing no depth: a part fading out
  * would otherwise hide what is behind it once it is all but gone.
@@ -45,7 +49,14 @@ import java.nio.FloatBuffer;
 @SideOnly(Side.CLIENT)
 public final class CloudRenderer {
 
+    /**
+     * Building the quads of the cells that changed and drawing them (see CloudHandler, which times both)
+     */
     public static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Clouds"));
+    /**
+     * Of that, building the quads again: every frame, nothing on most, as cells change every few ticks
+     */
+    public static final RenderTimer SECTIONS_TIMER = RenderTimers.add(new RenderTimer("- Sections", false, false));
     /**
      * How long working out the clouds again takes, on the CPU: every tick, a share of the cells at a time, on the tick
      * rather than while drawing, so it is timed apart (see CloudHandler)
@@ -64,10 +75,8 @@ public final class CloudRenderer {
     private static final RenderFailSafe SAFE = new RenderFailSafe(
             "Dynamic clouds couldn't be drawn; vanilla's clouds are drawn from now on");
 
-    private static int settled = -1;
-    private static int changing = -1;
-    // The sections' version the buffers were uploaded from
-    private static int uploadedVersion = -1;
+    private static final Part SETTLED_PART = new Part();
+    private static final Part CHANGING_PART = new Part();
     // The program's attribute and uniform locations, looked up on first use
     private static int[] attributes;
     private static int offsetNow, cloudColorFade, edgeFade, fogMode, lightPowers, lightPoints;
@@ -75,6 +84,53 @@ public final class CloudRenderer {
     private static final FloatBuffer POINTS = BufferUtils.createFloatBuffer(CloudLights.MAX * 4);
 
     private CloudRenderer() {
+    }
+
+    /**
+     * A part's vertex buffer, kept as its {@link CloudArena} is: only what changed is uploaded
+     */
+    private static final class Part implements CloudArena.Gpu {
+        int buffer = -1;
+        int size;
+        // The arena's generation the buffer is up to date with
+        int generation = -1;
+
+        void sync(CloudArena arena) {
+            this.generation = arena.sync(this, this.generation);
+        }
+
+        @Override
+        public boolean ensure(@Nonnull ByteBuffer whole) {
+            if (this.buffer != -1 && this.size >= whole.remaining())
+                return false;
+            if (this.buffer == -1)
+                this.buffer = OpenGlHelper.glGenBuffers();
+            this.size = whole.remaining();
+            OpenGlHelper.glBindBuffer(OpenGlHelper.GL_ARRAY_BUFFER, this.buffer);
+            OpenGlHelper.glBufferData(OpenGlHelper.GL_ARRAY_BUFFER, whole, GL15.GL_DYNAMIC_DRAW);
+            OpenGlHelper.glBindBuffer(OpenGlHelper.GL_ARRAY_BUFFER, 0);
+            return true;
+        }
+
+        @Override
+        public void write(int offset, @Nonnull ByteBuffer data) {
+            OpenGlHelper.glBindBuffer(OpenGlHelper.GL_ARRAY_BUFFER, this.buffer);
+            // As OpenGlHelper picks for glBufferData: OpenGL 1.5's, or the ARB extension's where the driver has only it
+            if (GLContext.getCapabilities().OpenGL15)
+                GL15.glBufferSubData(OpenGlHelper.GL_ARRAY_BUFFER, offset, data);
+            else
+                ARBVertexBufferObject.glBufferSubDataARB(OpenGlHelper.GL_ARRAY_BUFFER, offset, data);
+            OpenGlHelper.glBindBuffer(OpenGlHelper.GL_ARRAY_BUFFER, 0);
+        }
+
+        void release() {
+            if (this.buffer != -1) {
+                OpenGlHelper.glDeleteBuffers(this.buffer);
+                this.buffer = -1;
+            }
+            this.size = 0;
+            this.generation = -1;
+        }
     }
 
     /**
@@ -104,7 +160,7 @@ public final class CloudRenderer {
             return false;
         if (sections.settledVertices() + sections.changingVertices() == 0)
             return true;
-        RENDER_TIMER.begin();
+        // Timed by CloudHandler, with building the sections
         try {
             draw(sections, offsetX, offsetY, offsetZ, red, green, blue, now, edge, cloudsEnd, lights);
             // Quads, as 26.x's counts them
@@ -113,20 +169,18 @@ public final class CloudRenderer {
         } catch (final Throwable t) {
             SAFE.failed(t, CloudRenderer::tidy);
             return false;
-        } finally {
-            RENDER_TIMER.end();
         }
     }
 
     private static void draw(CloudSections sections, float offsetX, float offsetY, float offsetZ, float red, float green,
                              float blue, double now, float edge, float cloudsEnd, CloudLights lights) throws Exception {
-        if (uploadedVersion != sections.version()) {
-            settled = upload(settled, sections.settled(), sections.settledVertices());
-            changing = upload(changing, sections.changing(), sections.changingVertices());
-            uploadedVersion = sections.version();
-        }
-        final int settledVertices = sections.settledVertices();
-        final int changingVertices = sections.changingVertices();
+        SETTLED_PART.sync(sections.settled());
+        CHANGING_PART.sync(sections.changing());
+        // Each slot's used part, as a run of its own
+        final int settledVertices = sections.settled().live();
+        final int changingVertices = sections.changing().live();
+        final int settled = SETTLED_PART.buffer;
+        final int changing = CHANGING_PART.buffer;
 
         final ShaderProgram program = Shaders.CLOUDS;
         program.use();
@@ -167,15 +221,15 @@ public final class CloudRenderer {
             // Their depth, then their color where they are nearest
             GlStateManager.colorMask(false, false, false, false);
             GlStateManager.depthMask(true);
-            GL11.glDrawArrays(GL11.GL_QUADS, 0, settledVertices);
+            GL14.glMultiDrawArrays(GL11.GL_QUADS, sections.settled().firsts(), sections.settled().counts());
             GlStateManager.colorMask(true, true, true, true);
-            GL11.glDrawArrays(GL11.GL_QUADS, 0, settledVertices);
+            GL14.glMultiDrawArrays(GL11.GL_QUADS, sections.settled().firsts(), sections.settled().counts());
         }
         if (changingVertices > 0 && changing != -1) {
             // Over them, fading, writing no depth
             bind(changing);
             GlStateManager.depthMask(false);
-            GL11.glDrawArrays(GL11.GL_QUADS, 0, changingVertices);
+            GL14.glMultiDrawArrays(GL11.GL_QUADS, sections.changing().firsts(), sections.changing().counts());
         }
         tidy();
     }
@@ -233,35 +287,10 @@ public final class CloudRenderer {
 
 
     /**
-     * Uploads vertices laid out as CloudSections has them to a vertex buffer, made as needed; none leaves the buffer as
-     * it was, as it isn't drawn
-     */
-    private static int upload(int buffer, ByteBuffer vertices, int count) {
-        if (count == 0)
-            return buffer;
-        if (buffer == -1)
-            buffer = OpenGlHelper.glGenBuffers();
-        final ByteBuffer data = vertices.duplicate();
-        data.position(0);
-        data.limit(count * CloudSections.VERTEX_BYTES);
-        OpenGlHelper.glBindBuffer(OpenGlHelper.GL_ARRAY_BUFFER, buffer);
-        OpenGlHelper.glBufferData(OpenGlHelper.GL_ARRAY_BUFFER, data, GL15.GL_DYNAMIC_DRAW);
-        OpenGlHelper.glBindBuffer(OpenGlHelper.GL_ARRAY_BUFFER, 0);
-        return buffer;
-    }
-
-    /**
      * Lets go of the vertex buffers, as when leaving a world
      */
     public static void release() {
-        if (settled != -1) {
-            OpenGlHelper.glDeleteBuffers(settled);
-            settled = -1;
-        }
-        if (changing != -1) {
-            OpenGlHelper.glDeleteBuffers(changing);
-            changing = -1;
-        }
-        uploadedVersion = -1;
+        SETTLED_PART.release();
+        CHANGING_PART.release();
     }
 }

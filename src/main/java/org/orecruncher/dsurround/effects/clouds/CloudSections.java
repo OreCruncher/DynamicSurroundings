@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/clouds/CloudSections.java @ a67fcb1f85
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/clouds/CloudSections.java @ 284b1e1d19
+// 26.x not taken: 284b1e1d19 LWJGL 3's MemoryUtil: the writer fills an int array, copied into the section's slot whole (see CloudArena)
 
 package org.orecruncher.dsurround.effects.clouds;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 
-import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * The clouds' quads, kept in sections of {@link #SECTION} by {@link #SECTION} cells, so that when a few cells change
@@ -20,9 +23,10 @@ import java.nio.ByteOrder;
  * moves with the camera; the anchor moves (and every section is built again) only once the camera is far from it, to
  * keep positions to a float's precision. A changing part's start time is from an epoch tick for the same reason.
  * <p>
- * After {@link #update}, {@link #settled} and {@link #changing} hold every section's vertices one after another, laid
- * out as {@code DefaultVertexFormat.POSITION_TEX_COLOR}: position, UV0 (a change's start and direction, see
- * {@link CloudMesh.Sink}), then color as bytes. Render thread only.
+ * Each section's vertices are kept in slots of its own in two {@link CloudArena}s, {@link #settled} and
+ * {@link #changing}, laid out as {@code DefaultVertexFormat.POSITION_TEX_COLOR}: position, UV0 (a change's start and
+ * direction, see {@link CloudMesh.Sink}), then color as bytes. So a rebuild copies and uploads only the sections built.
+ * Render thread only.
  */
 public final class CloudSections {
 
@@ -38,13 +42,17 @@ public final class CloudSections {
     private static final int REANCHOR_CELLS = 1000;
     private static final long REEPOCH_TICKS = 1_000_000L;
 
+    // The bytes of a vertex's color, gray, gray, gray then alpha, put together as an int in the buffers' order
+    private static final boolean LITTLE_ENDIAN = ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN;
+
     /**
-     * Writes a section's vertices as the mesh hands them over: one for the settled part and one for the changing part,
-     * kept and pointed at each section in turn, so building one makes nothing new
+     * Writes a section's vertices as the mesh hands them over, as ints, before they go to the section's slot: one for
+     * the settled part and one for the changing part, kept, so building makes nothing new
      */
     private static final class Writer implements CloudMesh.Sink {
         private final boolean settledPart;
-        Section section;
+        int[] ints = new int[2048 * (VERTEX_BYTES / 4)];
+        int vertices;
         // The ticks from the epoch to the field's tick, which a change's start counts back from
         float start0;
 
@@ -54,22 +62,26 @@ public final class CloudSections {
 
         @Override
         public void vertex(float x, float y, float z, float shade, float alpha, float start, float direction) {
-            var s = this.section;
-            if (this.settledPart) {
-                s.settled = put(s.settled, x, y, z, 0F, direction, shade, alpha);
-                s.settledVertices++;
-            } else {
-                s.changing = put(s.changing, x, y, z, start + this.start0, direction, shade, alpha);
-                s.changingVertices++;
-            }
+            int at = this.vertices * (VERTEX_BYTES / 4);
+            if (at + VERTEX_BYTES / 4 > this.ints.length)
+                this.ints = Arrays.copyOf(this.ints, this.ints.length * 2);
+            final int[] a = this.ints;
+            final int gray = (int) (shade * 255F) & 0xFF;
+            final int opacity = (int) (alpha * 255F) & 0xFF;
+            a[at] = Float.floatToRawIntBits(x);
+            a[at + 1] = Float.floatToRawIntBits(y);
+            a[at + 2] = Float.floatToRawIntBits(z);
+            a[at + 3] = Float.floatToRawIntBits(this.settledPart ? 0F : start + this.start0);
+            a[at + 4] = Float.floatToRawIntBits(direction);
+            a[at + 5] = LITTLE_ENDIAN ? gray | gray << 8 | gray << 16 | opacity << 24
+                    : gray << 24 | gray << 16 | gray << 8 | opacity;
+            this.vertices++;
         }
     }
 
     private static final class Section {
-        ByteBuffer settled = allocate(4096);
-        ByteBuffer changing = allocate(256);
-        int settledVertices;
-        int changingVertices;
+        final CloudArena.Slot settled = new CloudArena.Slot();
+        final CloudArena.Slot changing = new CloudArena.Slot();
     }
 
     private final Long2ObjectOpenHashMap<Section> sections = new Long2ObjectOpenHashMap<>();
@@ -86,18 +98,16 @@ public final class CloudSections {
     private int originX;
     private int originZ;
     private int size = -1;
-    // Every section's vertices, one after another
-    private ByteBuffer settled = allocate(64 * 1024);
-    private ByteBuffer changing = allocate(4096);
-    private int settledVertices;
-    private int changingVertices;
+    // Every section's vertices, each in its slots
+    private final CloudArena settled = new CloudArena();
+    private final CloudArena changing = new CloudArena();
     private int version;
     // How many sections were built in the last update, for tests and the diagnostics
     private int built;
 
     /**
-     * Builds again the sections whose cells changed since the last update, and lays every section's vertices out
-     * again; nothing if the field hasn't changed
+     * Builds again the sections whose cells changed since the last update, into their slots; nothing if the field
+     * hasn't changed
      *
      * @return whether anything was built
      */
@@ -112,6 +122,8 @@ public final class CloudSections {
                 || field.tick() - this.epoch > REEPOCH_TICKS || field.tick() < this.epoch;
         if (all) {
             this.sections.clear();
+            this.settled.reset();
+            this.changing.reset();
             this.anchored = true;
             this.anchorX = field.originX() + size / 2;
             this.anchorZ = field.originZ() + size / 2;
@@ -130,7 +142,11 @@ public final class CloudSections {
         if (moved)
             this.sections.long2ObjectEntrySet().removeIf(e -> {
                 int sx = sectionX(e.getLongKey()), sz = sectionZ(e.getLongKey());
-                return sx < sx0 || sx > sx1 || sz < sz0 || sz > sz1;
+                if (sx >= sx0 && sx <= sx1 && sz >= sz0 && sz <= sz1)
+                    return false;
+                this.settled.release(e.getValue().settled);
+                this.changing.release(e.getValue().changing);
+                return true;
             });
 
         for (int sz = sz0; sz <= sz1; sz++)
@@ -151,7 +167,7 @@ public final class CloudSections {
                 }
             }
         field.clearDirty();
-        this.layOut();
+        this.packIfSparse();
         this.version++;
         return true;
     }
@@ -170,78 +186,27 @@ public final class CloudSections {
     }
 
     private void build(CloudField field, Section section, int sx, int sz) {
-        section.settled.clear();
-        section.changing.clear();
-        section.settledVertices = 0;
-        section.changingVertices = 0;
         int i0 = sx * SECTION - this.originX, j0 = sz * SECTION - this.originZ;
-        float start0 = (float) (field.tick() - this.epoch);
-        this.settledWriter.section = section;
-        this.changingWriter.section = section;
-        this.changingWriter.start0 = start0;
+        this.settledWriter.vertices = 0;
+        this.changingWriter.vertices = 0;
+        this.changingWriter.start0 = (float) (field.tick() - this.epoch);
         CloudMesh.build(field, i0, j0, i0 + SECTION, j0 + SECTION, this.originX - this.anchorX, this.originZ - this.anchorZ,
                 this.settledWriter, this.changingWriter, this.parts);
+        this.settled.put(section.settled, this.settledWriter.ints, this.settledWriter.vertices);
+        this.changing.put(section.changing, this.changingWriter.ints, this.changingWriter.vertices);
     }
 
-    private void layOut() {
-        int settledVertices = 0, changingVertices = 0;
-        for (var section : this.sections.values()) {
-            settledVertices += section.settledVertices;
-            changingVertices += section.changingVertices;
+    private void packIfSparse() {
+        if (!this.settled.isSparse() && !this.changing.isSparse())
+            return;
+        final List<CloudArena.Slot> settledSlots = new ArrayList<>(this.sections.size());
+        final List<CloudArena.Slot> changingSlots = new ArrayList<>(this.sections.size());
+        for (final Section section : this.sections.values()) {
+            settledSlots.add(section.settled);
+            changingSlots.add(section.changing);
         }
-        this.settled = room(this.settled, settledVertices * VERTEX_BYTES);
-        this.changing = room(this.changing, changingVertices * VERTEX_BYTES);
-        // One after another. 26.x copies by index (Java 13's absolute bulk put); Java 8 has only the relative one, so
-        // each section's buffer is read through a view of its filled part
-        this.settled.clear();
-        this.changing.clear();
-        int settledAt = 0, changingAt = 0;
-        for (var section : this.sections.values()) {
-            int settledBytes = section.settledVertices * VERTEX_BYTES;
-            int changingBytes = section.changingVertices * VERTEX_BYTES;
-            copy(this.settled, section.settled, settledBytes);
-            copy(this.changing, section.changing, changingBytes);
-            settledAt += settledBytes;
-            changingAt += changingBytes;
-        }
-        this.settled.clear().limit(settledAt);
-        this.changing.clear().limit(changingAt);
-        this.settledVertices = settledVertices;
-        this.changingVertices = changingVertices;
-    }
-
-    private static ByteBuffer put(ByteBuffer buffer, float x, float y, float z, float u, float v, float shade, float alpha) {
-        if (buffer.remaining() < VERTEX_BYTES)
-            buffer = grow(buffer, buffer.capacity() * 2);
-        int gray = (int) (shade * 255F) & 0xFF;
-        buffer.putFloat(x).putFloat(y).putFloat(z).putFloat(u).putFloat(v)
-                .put((byte) gray).put((byte) gray).put((byte) gray).put((byte) ((int) (alpha * 255F) & 0xFF));
-        return buffer;
-    }
-
-    /**
-     * Puts the first {@code bytes} of {@code from} at {@code into}'s position, leaving {@code from} as it was
-     */
-    private static void copy(ByteBuffer into, ByteBuffer from, int bytes) {
-        var view = from.duplicate();
-        view.position(0);
-        view.limit(bytes);
-        into.put(view);
-    }
-
-    private static ByteBuffer room(ByteBuffer buffer, int bytes) {
-        return buffer.capacity() >= bytes ? buffer : allocate(Math.max(bytes + bytes / 2, buffer.capacity() * 2));
-    }
-
-    private static ByteBuffer grow(ByteBuffer buffer, int capacity) {
-        var bigger = allocate(capacity);
-        buffer.flip();
-        bigger.put(buffer);
-        return bigger;
-    }
-
-    private static ByteBuffer allocate(int capacity) {
-        return ByteBuffer.allocateDirect(capacity).order(ByteOrder.nativeOrder());
+        this.settled.packIfSparse(settledSlots);
+        this.changing.packIfSparse(changingSlots);
     }
 
     private static long key(int sx, int sz) {
@@ -257,26 +222,29 @@ public final class CloudSections {
     }
 
     /**
-     * The settled part's vertices, read from its position to its limit; not to be kept past the next update
+     * The settled part's vertices, every section's in its slot
      */
-    public ByteBuffer settled() {
+    CloudArena settled() {
         return this.settled;
     }
 
-    public ByteBuffer changing() {
+    CloudArena changing() {
         return this.changing;
     }
 
+    /**
+     * How many vertices the sections hold, of the settled part; less than are drawn, with the slots' room
+     */
     public int settledVertices() {
-        return this.settledVertices;
+        return this.settled.live();
     }
 
     public int changingVertices() {
-        return this.changingVertices;
+        return this.changing.live();
     }
 
     /**
-     * Goes up each time the vertices are laid out again
+     * Goes up each time sections are built again
      */
     public int version() {
         return this.version;
@@ -319,9 +287,7 @@ public final class CloudSections {
         this.anchored = false;
         this.generation = Integer.MIN_VALUE;
         this.fieldVersion = Integer.MIN_VALUE;
-        this.settledVertices = 0;
-        this.changingVertices = 0;
-        this.settled.clear().flip();
-        this.changing.clear().flip();
+        this.settled.reset();
+        this.changing.reset();
     }
 }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/clouds/CloudSectionsTests.java @ a67fcb1f85
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/clouds/CloudSectionsTests.java @ 284b1e1d19
 
 package org.orecruncher.dsurround.effects.clouds;
 
@@ -10,7 +10,9 @@ import org.orecruncher.dsurround.runtime.weather.CloudCover;
 import org.orecruncher.dsurround.testing.VanillaSun;
 
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -113,6 +115,13 @@ public class CloudSectionsTests {
         }
     }
 
+    /**
+     * The vertices in a part's slots, less the room they don't use (all zeros, alpha 0: real ones always hide some)
+     */
+    private static List<Vertex> read(CloudArena arena) {
+        return read(arena.contents(), arena.extent());
+    }
+
     private static List<Vertex> read(ByteBuffer buffer, int count) {
         var vertices = new ArrayList<Vertex>();
         var b = buffer.duplicate().order(buffer.order());
@@ -124,6 +133,10 @@ public class CloudSectionsTests {
             b.get();
             b.get();
             int alpha = b.get() & 0xFF;
+            if (alpha == 0) {
+                assertEquals(new Vertex(0F, 0F, 0F, 0F, 0, 0), new Vertex(x, y, z, direction, shade, alpha), "room in a slot is zeros");
+                continue;
+            }
             vertices.add(new Vertex(x, y, z, direction, shade, alpha));
         }
         vertices.sort(null);
@@ -145,9 +158,51 @@ public class CloudSectionsTests {
         return vertices;
     }
 
-    private static void assertMatches(CloudField field, CloudSections sections) {
-        assertEquals(everything(field, sections, true), read(sections.settled(), sections.settledVertices()), "settled");
-        assertEquals(everything(field, sections, false), read(sections.changing(), sections.changingVertices()), "changing");
+    /**
+     * A GPU buffer, as uploads leave it: made anew full of garbage past what it is made with, so a range not uploaded
+     * shows
+     */
+    private static final class Mirror implements CloudArena.Gpu {
+        byte[] bytes = new byte[0];
+        int generation = -1;
+
+        void sync(CloudArena arena) {
+            this.generation = arena.sync(this, this.generation);
+        }
+
+        @Override
+        public boolean ensure(ByteBuffer whole) {
+            if (this.bytes.length >= whole.remaining())
+                return false;
+            this.bytes = new byte[whole.remaining() + 64];
+            Arrays.fill(this.bytes, (byte) 0x55);
+            whole.duplicate().get(this.bytes, 0, whole.remaining());
+            return true;
+        }
+
+        @Override
+        public void write(int offset, ByteBuffer data) {
+            data.duplicate().get(this.bytes, offset, data.remaining());
+        }
+
+        ByteBuffer drawn(CloudArena arena) {
+            return ByteBuffer.wrap(this.bytes, 0, arena.extent() * CloudSections.VERTEX_BYTES).slice().order(ByteOrder.nativeOrder());
+        }
+    }
+
+    private final Mirror settledGpu = new Mirror();
+    private final Mirror changingGpu = new Mirror();
+
+    private void assertMatches(CloudField field, CloudSections sections) {
+        assertEquals(everything(field, sections, true), read(sections.settled()), "settled");
+        assertEquals(everything(field, sections, false), read(sections.changing()), "changing");
+        assertEquals(sections.settledVertices(), read(sections.settled()).size());
+        assertEquals(sections.changingVertices(), read(sections.changing()).size());
+        // What was uploaded is what is held, up to what is drawn
+        this.settledGpu.sync(sections.settled());
+        this.changingGpu.sync(sections.changing());
+        assertEquals(sections.settled().contents(), this.settledGpu.drawn(sections.settled()), "settled, uploaded");
+        assertEquals(sections.changing().contents(), this.changingGpu.drawn(sections.changing()), "changing, uploaded");
     }
 
     @Test

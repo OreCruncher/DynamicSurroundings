@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/CloudHandler.java @ a67fcb1f85
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/CloudHandler.java @ 284b1e1d19
 // 26.x not taken: a67fcb1f85 newer Minecraft's cloud mixin and world render hook, its storm simulation and its biome library: drawn through Forge's cloud renderer, the storm's intensity this line's own, a biome's rainfall from 1.12.2's biomes
 // 26.x not taken: 6f9c6e1c96 its optional world effects hook: Forge's cloud renderer needs no mixin
 // 26.x not taken: de723b88da its world render event and the mixin's prepare: the game calls Forge's cloud renderer with its own camera, fog and projection
@@ -294,7 +294,12 @@ public class CloudHandler extends EffectHandlerBase {
         public void render(final float partialTicks, @Nonnull final WorldClient world, @Nonnull final Minecraft mc) {
             if (!CloudHandler.this.drawsClouds() || world != CloudHandler.this.level)
                 return;
-            CloudHandler.this.draw(world, mc, partialTicks);
+            CloudRenderer.RENDER_TIMER.begin();
+            try {
+                CloudHandler.this.draw(world, mc, partialTicks);
+            } finally {
+                CloudRenderer.RENDER_TIMER.end();
+            }
         }
     }
 
@@ -303,10 +308,15 @@ public class CloudHandler extends EffectHandlerBase {
         final double camX = manager.viewerPosX, camY = manager.viewerPosY, camZ = manager.viewerPosZ;
 
         // The quads of the cells that changed, every few ticks: a change's fade is timed from when it happened, so
-        // one built a tick or two late only shows it a little way in
-        if (this.ticks - this.sectionsBuilt >= SECTION_TICKS || this.sections.sections() == 0) {
-            if (this.sections.update(this.field))
-                this.sectionsBuilt = this.ticks;
+        // one built a tick or two late only shows it a little way in. Timed every frame, so its time is a frame's
+        CloudRenderer.SECTIONS_TIMER.begin();
+        try {
+            if (this.ticks - this.sectionsBuilt >= SECTION_TICKS || this.sections.sections() == 0) {
+                if (this.sections.update(this.field))
+                    this.sectionsBuilt = this.ticks;
+            }
+        } finally {
+            CloudRenderer.SECTIONS_TIMER.end();
         }
 
         this.upperWind.drift(level.getTotalWorldTime() + partialTick, this.drawnDrift);
