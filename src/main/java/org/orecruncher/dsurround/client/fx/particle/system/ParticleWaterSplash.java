@@ -152,8 +152,8 @@ public class ParticleWaterSplash extends ParticleJet {
 			final boolean far = distanceSq > WaterfallSplashes.PARTICLE_FULL_DISTANCE_SQ;
 			if (mistOn())
 				WaterfallSpray.addMist(this.world, this.location.getX() + 0.5D, this.location.getY() + WATER_SURFACE_HEIGHT,
-						this.location.getZ() + 0.5D, this.strength, SETTINGS.particleSetting, far, Randomizer.current(),
-						MistPuffs::add);
+						this.location.getZ() + 0.5D, this.strength, SETTINGS.particleSetting, far,
+						ModOptions.waterfallOptions.mistStyle, Randomizer.current(), MistPuffs::add);
 			if (ModOptions.waterfallOptions.enableFroth)
 				WaterfallSpray.addFoam(this.world, this.location, this.strength, SETTINGS.particleSetting, far,
 						Randomizer.current(), FoamPatches::add);

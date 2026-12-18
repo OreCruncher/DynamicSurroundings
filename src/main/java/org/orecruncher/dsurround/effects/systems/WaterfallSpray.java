@@ -2,7 +2,6 @@
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/WaterfallSpray.java @ d3c3c35165
-// 26.x not taken: e901bb1066 the Vanilla mist style isn't here (WaterfallMist)
 
 package org.orecruncher.dsurround.effects.systems;
 
@@ -15,6 +14,7 @@ import org.orecruncher.dsurround.effects.WaterRippleHandler;
 import org.orecruncher.dsurround.effects.particles.WaterFoam;
 import org.orecruncher.dsurround.effects.particles.WaterSurface;
 import org.orecruncher.dsurround.effects.particles.WaterRippleParticle;
+import org.orecruncher.dsurround.config.PuffStyle;
 import org.orecruncher.dsurround.effects.particles.WaterfallMist;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.random.IRandomizer;
@@ -147,7 +147,7 @@ public final class WaterfallSpray {
      * @param far             whether the waterfall is far from the camera
      */
     public static void addMist(World level, double x, double surfaceY, double z, int strength, int particleSetting,
-                               boolean far, IRandomizer random, Consumer<WaterfallMist> particles) {
+                               boolean far, PuffStyle style, IRandomizer random, Consumer<WaterfallMist> particles) {
         int count = mistCount(particleSetting, far);
 
         // Thrown harder by a bigger waterfall
@@ -174,7 +174,7 @@ public final class WaterfallSpray {
                     x + dirX * radius, surfaceY + lift, z + dirZ * radius,
                     dirX * outward, upward, dirZ * outward,
                     x, surfaceY, z,
-                    strength, random);
+                    strength, style, random);
             particles.accept(puff);
         }
     }

@@ -2,13 +2,14 @@
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/WaterfallMist.java @ d3c3c35165
-// 26.x not taken: e901bb1066 the Vanilla mist style uses newer Minecraft's geyser sprites; only the Mist style is here
-// 26.x not taken: 8833bc01eb the Vanilla mist style isn't here (above)
+// 26.x not taken: e901bb1066 the Vanilla mist style's geyser sprites, which 1.12.2 hasn't: its vanilla style is the
+// game's smoke frames, as this line's steam has them (ParticleSteamCloud)
 
 package org.orecruncher.dsurround.effects.particles;
 
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import org.orecruncher.dsurround.config.PuffStyle;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.mc.RandomSource;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
@@ -27,8 +28,12 @@ import org.orecruncher.lib.Color;
  * Puffs circulate around a ring encircling the impact the same way, and wobble a little each in its own rhythm so no
  * two follow the same path.
  * <p>
- * The waterfall_mist sprites (textures/particles/waterfall_mist.png, six side by side), drawn soft; one is picked at
- * random and kept. 26.x's vanilla style, the game's geyser puffs, isn't here: 1.12.2 has no such sprites.
+ * Its look follows the mist style ({@link PuffStyle}): the waterfall_mist sprites (textures/particles/waterfall_mist.png,
+ * six side by side), drawn soft; or, the vanilla style, one of the game's fuller smoke frames (5 to 7 of
+ * textures/particle/particles.png, as the steam has them), half the size, more solid and with an eased fade, drawn
+ * plainly ({@link org.orecruncher.dsurround.client.fx.particle.MistPuffs#addPlain}), so cut off where it meets blocks as
+ * the game's particles are. 26.x's vanilla style is the game's geyser puffs, which 1.12.2 hasn't. Either way one sprite
+ * is picked at random and kept, and it moves the same.
  */
 public class WaterfallMist extends SoftPuffParticle {
 
@@ -42,6 +47,19 @@ public class WaterfallMist extends SoftPuffParticle {
     // Its alpha once faded in: this, and up to this much more. Many overlap, so each is faint.
     private static final float MIN_ALPHA = 0.2F;
     private static final float ALPHA_RANGE = 0.2F;
+    // The vanilla style's, as 26.x's: half size (solid puffs at full size crowd the fall), a little more solid, and a
+    // longer fade out, eased, as its sprites are solid to their edges
+    private static final float VANILLA_SIZE = 0.5F;
+    private static final float VANILLA_MIN_ALPHA = 0.25F;
+    private static final float VANILLA_ALPHA_RANGE = 0.15F;
+    private static final float VANILLA_FADE_OUT = 0.7F;
+    // The vanilla style's sprites: the smoke's fuller frames in textures/particle/particles.png, a 16 by 16 grid, from
+    // this cell along its top row
+    static final int VANILLA_SPRITES = 3;
+    static final int VANILLA_FIRST_CELL = 5;
+    // A cell's width in the grid, a little short of a sixteenth as vanilla's particles take it, so the next cell's
+    // edge doesn't bleed in
+    private static final float CELL = 0.0624375F;
     // The sprites, side by side in one texture
     static final int SPRITES = 6;
 
@@ -84,18 +102,27 @@ public class WaterfallMist extends SoftPuffParticle {
      * @param surfaceY the height of the water's surface there
      * @param strength the waterfall's strength, the height of its drop: a bigger waterfall makes bigger puffs and a
      *                 bigger, stronger roll
+     * @param style    how it looks
      */
     public static WaterfallMist create(World level, double x, double y, double z, double xd, double yd, double zd,
-                                       double centerX, double surfaceY, double centerZ, int strength, RandomSource random) {
-        return new WaterfallMist(level, x, y, z, xd, yd, zd, centerX, surfaceY, centerZ, strength, random);
+                                       double centerX, double surfaceY, double centerZ, int strength, PuffStyle style,
+                                       RandomSource random) {
+        return new WaterfallMist(level, x, y, z, xd, yd, zd, centerX, surfaceY, centerZ, strength,
+                style == PuffStyle.VANILLA, random);
     }
 
     // How much of the wind reaches it, 0 to 1, from where it began
     private final float windExposure;
+    // Drawn as the vanilla style has it
+    private final boolean vanilla;
 
     protected WaterfallMist(World level, double x, double y, double z, double xd, double yd, double zd,
-                            double centerX, double surfaceY, double centerZ, int strength, RandomSource random) {
-        super(level, x, y, z, SPRITES, random, FADE_IN, FADE_OUT, GROWTH);
+                            double centerX, double surfaceY, double centerZ, int strength, boolean vanilla,
+                            RandomSource random) {
+        super(level, x, y, z, vanilla ? VANILLA_SPRITES : SPRITES, random, FADE_IN, vanilla ? VANILLA_FADE_OUT : FADE_OUT,
+                GROWTH);
+        this.vanilla = vanilla;
+        this.easedFade = vanilla;
         this.xd = xd;
         this.yd = yd;
         this.zd = zd;
@@ -112,8 +139,10 @@ public class WaterfallMist extends SoftPuffParticle {
         // waterfall makes the same number of puffs, so a bigger one fills its bigger cloud with bigger puffs: its ring
         // (see RING_RADIUS) covers about 4.7 times the area at strength 10 as at 1, and this makes its puffs about 2.2
         // times as wide, to cover it about as densely.
-        this.startSize = (0.2F + random.nextFloat() * 0.2F) * (1F + strength * 0.15F);
-        this.peakAlpha = MIN_ALPHA + random.nextFloat() * ALPHA_RANGE;
+        this.startSize = (0.2F + random.nextFloat() * 0.2F) * (1F + strength * 0.15F) * (vanilla ? VANILLA_SIZE : 1F);
+        this.peakAlpha = vanilla
+                ? VANILLA_MIN_ALPHA + random.nextFloat() * VANILLA_ALPHA_RANGE
+                : MIN_ALPHA + random.nextFloat() * ALPHA_RANGE;
 
         this.friction = 0.92F;
         this.windExposure = Shelter.exposure(level, new BlockPos(x, y, z));
@@ -180,6 +209,50 @@ public class WaterfallMist extends SoftPuffParticle {
         this.xd += dx / distance * outward;
         this.zd += dz / distance * outward;
         this.yd += upward;
+    }
+
+    /**
+     * Whether it is drawn as the vanilla style has it: plainly, with the game's particle texture
+     */
+    public boolean isVanilla() {
+        return this.vanilla;
+    }
+
+    // The vanilla style shows its smoke frame's cell of the game's particle texture
+    @Override
+    protected float u0() {
+        return this.vanilla ? vanillaU0(this.sprite) : super.u0();
+    }
+
+    @Override
+    protected float u1() {
+        return this.vanilla ? vanillaU0(this.sprite) + CELL : super.u1();
+    }
+
+    /**
+     * Where the vanilla style's smoke frame starts across the game's particle texture
+     *
+     * @param sprite which of its frames, 0 to {@link #VANILLA_SPRITES} - 1
+     */
+    static float vanillaU0(int sprite) {
+        return (VANILLA_FIRST_CELL + sprite) / 16F;
+    }
+
+    /**
+     * How tall (and wide) a cell of the game's particle texture is, as drawn
+     */
+    static float cell() {
+        return CELL;
+    }
+
+    @Override
+    protected float v0() {
+        return this.vanilla ? 0F : super.v0();
+    }
+
+    @Override
+    protected float v1() {
+        return this.vanilla ? CELL : super.v1();
     }
 
     /**

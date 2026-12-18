@@ -86,6 +86,7 @@ public final class MistPuffs {
 
 	private static final ResourceLocation MIST_TEXTURE = new ResourceLocation(ModInfo.RESOURCE_ID,
 			"textures/particles/waterfall_mist.png");
+	private static final ResourceLocation PARTICLE_TEXTURES = new ResourceLocation("textures/particle/particles.png");
 	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Waterfall Mist"));
 	private static final QuadWriter QUADS = new QuadWriter(QuadWriter.Format.PARTICLE);
 	// Each puff with what it is drawn with, in the order they came
@@ -106,7 +107,11 @@ public final class MistPuffs {
 	 * Adds a puff, in the player's world; none past the most there can be
 	 */
 	public static void add(@Nonnull final WaterfallMist puff) {
-		add(puff, MIST_TEXTURE);
+		// The vanilla style: the game's smoke frames, drawn plainly as the game's particles are
+		if (puff.isVanilla())
+			addPlain(puff, PARTICLE_TEXTURES);
+		else
+			add(puff, MIST_TEXTURE);
 	}
 
 	/**

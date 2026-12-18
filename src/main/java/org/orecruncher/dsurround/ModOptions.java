@@ -35,6 +35,7 @@ import org.orecruncher.dsurround.config.AuroraStyle;
 import org.orecruncher.dsurround.config.GroundFogQuality;
 import org.orecruncher.dsurround.config.SkyStyle;
 import org.orecruncher.dsurround.config.DustStyle;
+import org.orecruncher.dsurround.config.PuffStyle;
 import org.orecruncher.dsurround.registry.config.Profiles;
 import org.orecruncher.dsurround.registry.footstep.FootprintStyle;
 import org.orecruncher.lib.ConfigProcessor;
@@ -655,6 +656,12 @@ public final class ModOptions {
 		@Comment("Enable/disable mist where waterfalls land: puffs that churn in the air the falling water drives, fading softly into the rock")
 		@MovedFrom(category = "effects")
 		public static boolean enableMist = true;
+
+		@Option("Waterfall Mist Style")
+		@DefaultValue("mist")
+		@LangKey(LANG_EFFECTS + ".WaterfallMistStyle")
+		@Comment("How waterfall mist looks: mist, soft puffs that fade into the water and rock, or vanilla, the game's own smoke puffs, tinted by the water")
+		public static PuffStyle mistStyle = PuffStyle.MIST;
 
 		@Option("Enable Water Froth")
 		@DefaultValue("true")

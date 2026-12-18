@@ -106,8 +106,13 @@ paths:
   blocks of what is behind it, against `lib/SceneDepth`, the frame's depth copied once and shared with `PointLights`
   (only with a puff in view: the copy was most of the mist's GPU time, and was made with every puff off screen too);
   plain without shaders or under an OptiFine shader pack (the overlay's "Waterfall mist: N (soft)"). That depth has
-  no water in it, so puffs start on the surface, not under it as 26.3's do (its vanilla style's placement). Only the
-  Mist style: 26.3's Vanilla style uses newer Minecraft's geyser sprites. Sprites: `textures/particles/waterfall_mist.png`.
+  no water in it, so puffs start on the surface, not under it as 26.3's do (its vanilla style's placement). Sprites:
+  `textures/particles/waterfall_mist.png`. `waterfallOptions.mistStyle` (`config/PuffStyle`, MIST default, VANILLA) as
+  26.3's: VANILLA moves the same, but is the game's smoke frames 5-7 of `textures/particle/particles.png` (as the
+  steam's; 26.3's are newer Minecraft's geyser sprites), half size, alpha 0.25-0.4, eased 0.7 fade out, drawn plainly
+  (`MistPuffs.addPlain`: no soft edge, no depth copy). `waterfalls.json` has a `waterfall-vanilla-mist` run;
+  A-B-A on 2026-12-18 (RX 7600, 1080p): the mist's GPU 0.198/0.185 ms soft, 0.037 vanilla (the depth copy and soft
+  shader), CPU alike (0.09), frames within noise.
 - Rings (26.3's `effects/WaterRippleHandler`: `createRing`, `createWakeRing`, `stillSurface`; `effects/particles/WaterRippleParticle`),
   the base for waterfall, entity and boat rings: drawn after the water by `WaterRings`, in the rain ripples' style
   (`RippleStyle`, the rain's option) but always spreading (the pixelated style's frames over a ring's life), from 0.6

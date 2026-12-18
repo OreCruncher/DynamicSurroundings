@@ -7,7 +7,7 @@ Most of what is new comes from the 26.x line and behaves as it does there; its [
 
 **New from the 26.x line**
 * Weather and sky: branched lightning, dynamic clouds, rainbows and halos, ground fog, heat haze, Aurora Chance (not every night has one)
-* Water: rings from players, mobs and boats, boat wakes, beach waves, waterfall rings, mist and froth
+* Water: rings from players, mobs and boats, boat wakes, beach waves, waterfall rings, mist (soft, or the game's smoke puffs: Waterfall Mist Style) and froth
 * Effects: flame jets, cauldron steam, burning mob flames, death mist, drips after rain, damp spots and splashes where rain lands
 * World actors: dust devils, snowspouts, waterspouts, firespouts, wisps and apparitions
 * Simulated seasons (off; the World preset turns them on): seasonal temperature, leaf and grass colors, bare trees, falling leaves and windstorms (on a few days without seasons too)
