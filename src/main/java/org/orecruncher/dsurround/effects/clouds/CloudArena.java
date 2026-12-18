@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/clouds/CloudArena.java @ 407a7092ce
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/clouds/CloudArena.java @ 32a16ca34f
 // 26.x not taken: 284b1e1d19 LWJGL 3's MemoryUtil: LWJGL 2 has none, so vertices come as ints and are copied through an IntBuffer view, a native bulk copy as Java 8 has it; and a GPU buffer is made with the whole of this one (glBufferData), not made empty then written
 
 package org.orecruncher.dsurround.effects.clouds;
 
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
-import org.lwjgl.BufferUtils;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
+import org.lwjgl.BufferUtils;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.IntBuffer;
@@ -82,6 +83,11 @@ final class CloudArena {
 
     private ByteBuffer buffer = allocate(16 * 1024);
     private IntBuffer ints = this.buffer.asIntBuffer();
+    // What the slots are packed into, kept to be used again, as the buffer is after: allocating a new one each time
+    // (megabytes, zeroed by Java) was most of a pack's 1-3 ms on 26.x; and how far into it was written when last used
+    @Nullable
+    private ByteBuffer spare;
+    private int spareEnd;
     // The vertices handed out to slots, used or not; those in use; those in free slots
     private int end;
     private int live;
@@ -150,11 +156,15 @@ final class CloudArena {
     }
 
     private void zero(int offset, int vertices) {
-        this.ints.position(offset * VERTEX_INTS);
+        zero(this.ints, offset, vertices);
+    }
+
+    private static void zero(IntBuffer ints, int offset, int vertices) {
+        ints.position(offset * VERTEX_INTS);
         int left = vertices * VERTEX_INTS;
         while (left > 0) {
             final int n = Math.min(left, ZEROS.length);
-            this.ints.put(ZEROS, 0, n);
+            ints.put(ZEROS, 0, n);
             left -= n;
         }
     }
@@ -189,6 +199,8 @@ final class CloudArena {
         final ByteBuffer bigger = allocate(capacity);
         bigger.put(view(this.buffer, 0, this.buffer.capacity()));
         this.use(bigger);
+        // The spare is the old size: one of the new size is made at the next pack
+        this.spare = null;
         this.moved();
     }
 
@@ -207,7 +219,14 @@ final class CloudArena {
     void packIfSparse(@Nonnull Iterable<Slot> slots) {
         if (!this.isSparse())
             return;
-        final ByteBuffer packed = allocate(this.buffer.capacity() / VERTEX_BYTES);
+        ByteBuffer packed = this.spare;
+        int stale = this.spareEnd;
+        if (packed == null || packed.capacity() != this.buffer.capacity()) {
+            packed = allocate(this.buffer.capacity() / VERTEX_BYTES);
+            stale = 0;
+        }
+        packed.clear();
+        final IntBuffer packedInts = packed.asIntBuffer();
         this.used.clear();
         this.runsChanged = true;
         int at = 0;
@@ -216,11 +235,19 @@ final class CloudArena {
                 continue;
             packed.position(at * VERTEX_BYTES);
             packed.put(view(this.buffer, slot.offset * VERTEX_BYTES, (slot.offset + slot.used) * VERTEX_BYTES));
+            // The room it doesn't use is zeros, whatever the spare held there
+            if (at < stale)
+                zero(packedInts, at + slot.used, SIZES[slot.size] - slot.used);
             slot.offset = at;
             if (slot.used > 0)
                 this.used.put(at, slot.used);
             at += SIZES[slot.size];
         }
+        // Past the slots, zeros, as room is taken from there
+        if (stale > at)
+            zero(packedInts, at, stale - at);
+        this.spare = this.buffer;
+        this.spareEnd = this.end;
         this.use(packed);
         this.end = at;
         this.free = 0;

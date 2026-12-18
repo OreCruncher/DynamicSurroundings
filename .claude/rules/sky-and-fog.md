@@ -103,6 +103,10 @@ paths:
   rebuild copies and uploads (`glBufferSubData`) only the sections it built. Each slot's used part is drawn as a run
   of its own in one `glMultiDrawArrays`: drawing the slots' room as zeros doubled the clouds' GPU time in a storm here
   (26.x took the runs from this, and pads only where its device has no multi-draw).
+  In a storm over half the sections change each rebuild, so those found every `SECTION_TICKS` are queued nearest
+  the camera first and built over the next `SPREAD_TICKS`, a share each frame (`CloudSections.queue`/`drain`, the
+  share counted from the queuing frame's partial tick); only a new grid is built at once. A pack copies into a spare
+  buffer kept from the last (26.x's 32a16ca34f).
   `/dsweather clouds [0-100 [thickness 1-120] | clear]` holds them. Timers `Clouds` (building and drawing), its
   `- Sections` (the rebuilds, every frame) and `- Field` (per tick); the
   diagnostics overlay has their line. Bench: `scripts/bench/clouds.json` (fair, overcast, towers; each against vanilla's).

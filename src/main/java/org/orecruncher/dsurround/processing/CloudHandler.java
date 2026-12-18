@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/CloudHandler.java @ 284b1e1d19
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/CloudHandler.java @ 32a16ca34f
 // 26.x not taken: a67fcb1f85 newer Minecraft's cloud mixin and world render hook, its storm simulation and its biome library: drawn through Forge's cloud renderer, the storm's intensity this line's own, a biome's rainfall from 1.12.2's biomes
 // 26.x not taken: 6f9c6e1c96 its optional world effects hook: Forge's cloud renderer needs no mixin
 // 26.x not taken: de723b88da its world render event and the mixin's prepare: the game calls Forge's cloud renderer with its own camera, fog and projection
@@ -100,6 +100,11 @@ public class CloudHandler extends EffectHandlerBase {
      * here and there, and building their sections every few ticks costs a third as much
      */
     static final int SECTION_TICKS = 3;
+    /**
+     * The sections found changed are built over this many ticks, a share each frame, so they are done before the next
+     * are found (CloudSections.drain)
+     */
+    static final int SPREAD_TICKS = 2;
     // The fewest and the most cells out from the camera
     private static final int MIN_RADIUS = 16;
     private static final int MAX_RADIUS = 48;
@@ -113,6 +118,9 @@ public class CloudHandler extends EffectHandlerBase {
     // The quads, in sections built again as their cells change; and the tick they were last built on
     private final CloudSections sections = new CloudSections();
     private long sectionsBuilt = -SECTION_TICKS;
+    // The partial tick of the frame that queued the sections waiting, on the tick they were found: the drain's share
+    // counts from it, not from the tick, or the frame queuing them would build up to half at once
+    private float sectionsQueuedPartial;
     private boolean started;
     // The world they were worked out for: another (a new dimension) starts them over
     @Nullable
@@ -307,14 +315,21 @@ public class CloudHandler extends EffectHandlerBase {
         final RenderManager manager = mc.getRenderManager();
         final double camX = manager.viewerPosX, camY = manager.viewerPosY, camZ = manager.viewerPosZ;
 
-        // The quads of the cells that changed, every few ticks: a change's fade is timed from when it happened, so
-        // one built a tick or two late only shows it a little way in. Timed every frame, so its time is a frame's
+        // The quads of the cells that changed: found every few ticks and built over the next few frames, a change's
+        // fade timed from when it happened, so one built a few ticks late only shows it a little way in. A new grid
+        // is built at once. Timed every frame, so its time is a frame's
         CloudRenderer.SECTIONS_TIMER.begin();
         try {
-            if (this.ticks - this.sectionsBuilt >= SECTION_TICKS || this.sections.sections() == 0) {
+            if (this.sections.sections() == 0) {
                 if (this.sections.update(this.field))
                     this.sectionsBuilt = this.ticks;
+            } else if (this.ticks - this.sectionsBuilt >= SECTION_TICKS) {
+                if (this.sections.queue(this.field)) {
+                    this.sectionsBuilt = this.ticks;
+                    this.sectionsQueuedPartial = partialTick;
+                }
             }
+            this.sections.drain(this.field, (this.ticks - this.sectionsBuilt + partialTick - this.sectionsQueuedPartial) / SPREAD_TICKS);
         } finally {
             CloudRenderer.SECTIONS_TIMER.end();
         }

@@ -1022,6 +1022,28 @@ is the `- Sections` timer's peak each second, median over each recording's secon
 - Results: `clouds-probe-1122-20261217-165442` (before), `-170348` (after); the first try, with no clouds,
   `-161036`/`-161945`.
 
+## Results, 2026-12-18: the clouds' sections built over frames
+
+From 26.x's 32a16ca34f: the sections found changed every 3 ticks are queued nearest the camera first and built over the
+next 2 ticks, a share each frame, and a pack copies into a spare buffer kept from the last instead of allocating one.
+`clouds.json`'s dynamic runs, 2 repeats of 60 s, launched before, after, before again (26.x's evening showed launch
+order moving every timer). Worst frame is the `- Sections` timer's peak each second: median / p90 / max over each
+recording's seconds, ms, the two repeats.
+
+| scene | before | after | before again |
+|---|---|---|---|
+| fair | 0.10/0.21/0.42, 0.09/0.36/1.57 | 0.04/0.09/0.14, 0.03/0.13/0.16 | 0.10/0.23/0.34, 0.08/0.32/1.47 |
+| overcast | 0.45/1.77/2.46, 0.28/0.41/0.52 | 0.09/0.44/1.05, 0.04/0.07/0.11 | 0.46/1.66/3.04, 0.21/0.36/0.48 |
+| towers | 0.10/0.15/0.16, 0.18/0.24/0.27 | 0.03/0.07/0.12, 0.03/0.06/0.16 | 0.13/0.26/0.37, 0.21/0.30/0.33 |
+
+- The worst frames are a third to a fifth of what they were; the stalls were smaller here than on 26.x to begin with
+  (an 18-cell grid against 48).
+- Clouds GPU as before (overcast 0.104, 0.105, 0.102 ms). `- Sections` a frame on average 0.005, 0.009, 0.006 ms
+  overcast: a few microseconds more, the queue's sorting and the per-frame drain.
+- Frames fell through the session whatever ran (fps 609, 582, 481 fair; 550, 521, 428 overcast; CPU 1.55, 1.63, 1.91
+  ms fair), so they say nothing of the change: the order effect ran the other way this morning.
+- Results: `clouds-probe-1122-20261218-053423` (before), `-054331` (after), `-055235` (before again).
+
 ## Rerunning
 
 - Run the chain from a clean tree, the machine otherwise idle, and note the commit (it is printed). Summarizing one

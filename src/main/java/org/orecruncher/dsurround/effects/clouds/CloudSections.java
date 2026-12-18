@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/clouds/CloudSections.java @ 284b1e1d19
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/clouds/CloudSections.java @ 32a16ca34f
 // 26.x not taken: 284b1e1d19 LWJGL 3's MemoryUtil: the writer fills an int array, copied into the section's slot whole (see CloudArena)
+// 26.x not taken: 32a16ca34f LongList.sort, which fastutil 7 lacks: the queue is sorted through a long[] of distance and place
 
 package org.orecruncher.dsurround.effects.clouds;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 
 import java.nio.ByteOrder;
 import java.util.ArrayList;
@@ -26,7 +29,13 @@ import java.util.List;
  * Each section's vertices are kept in slots of its own in two {@link CloudArena}s, {@link #settled} and
  * {@link #changing}, laid out as {@code DefaultVertexFormat.POSITION_TEX_COLOR}: position, UV0 (a change's start and
  * direction, see {@link CloudMesh.Sink}), then color as bytes. So a rebuild copies and uploads only the sections built.
- * Render thread only.
+ * <p>
+ * In a storm most cells change within a few ticks, so each {@link #queue} finds over half the sections to build again:
+ * built at once, that held a frame 1-5 ms a few times a second (26.x). So they wait in a queue, nearest the grid's
+ * middle (the camera) first, and {@link #drain} builds a share each frame, as far through the queue as the time since
+ * it was queued is through the time given to it. A section is built from the field as it is then: a change's fade is
+ * timed from when it happened, so one built late only shows it a little way in. Building everything at once is left
+ * for a new grid ({@link #update}). Render thread only.
  */
 public final class CloudSections {
 
@@ -104,14 +113,33 @@ public final class CloudSections {
     private int version;
     // How many sections were built in the last update, for tests and the diagnostics
     private int built;
+    // The sections waiting to be built, nearest the grid's middle first, from next on; and how many there were when
+    // they were last queued, which the drain's share is of
+    private final LongArrayList pending = new LongArrayList();
+    private final LongOpenHashSet queued = new LongOpenHashSet();
+    private int next;
+    private int scheduled;
 
     /**
-     * Builds again the sections whose cells changed since the last update, into their slots; nothing if the field
-     * hasn't changed
+     * Builds again the sections whose cells changed since the last update, all at once; nothing if the field hasn't
+     * changed
      *
      * @return whether anything was built
      */
     public boolean update(CloudField field) {
+        final boolean changed = this.queue(field);
+        final int built = this.built + this.drain(field, 1F);
+        this.built = built;
+        return changed;
+    }
+
+    /**
+     * Finds the sections whose cells changed since the last time, and queues them for {@link #drain} to build; with a
+     * new grid (the field started over, or the anchor or epoch moved) builds every section at once
+     *
+     * @return whether the field had changed
+     */
+    public boolean queue(CloudField field) {
         if (field.version() == this.fieldVersion && field.generation() == this.generation)
             return false;
         this.built = 0;
@@ -122,6 +150,7 @@ public final class CloudSections {
                 || field.tick() - this.epoch > REEPOCH_TICKS || field.tick() < this.epoch;
         if (all) {
             this.sections.clear();
+            this.forgetPending();
             this.settled.reset();
             this.changing.reset();
             this.anchored = true;
@@ -162,14 +191,100 @@ public final class CloudSections {
                         section = new Section();
                         this.sections.put(key, section);
                     }
-                    this.build(field, section, sx, sz);
-                    this.built++;
+                    if (all) {
+                        this.build(field, section, sx, sz);
+                        this.built++;
+                    } else if (this.queued.add(key)) {
+                        this.pending.add(key);
+                    }
                 }
             }
         field.clearDirty();
-        this.packIfSparse();
+        if (all)
+            this.packIfSparse();
+        // What is left of the last queue, with the new: nearest the middle first
+        if (this.next > 0) {
+            this.pending.removeElements(0, this.next);
+            this.next = 0;
+        }
+        if (!this.pending.isEmpty())
+            this.sortPending(this.originX + size / 2, this.originZ + size / 2);
+        this.scheduled = this.pending.size();
         this.version++;
         return true;
+    }
+
+    /**
+     * Builds queued sections, as far through the queue as {@code share} of the time given to it has gone (1 or more:
+     * all of them), from the field as it is now
+     *
+     * @return how many were built
+     */
+    public int drain(CloudField field, float share) {
+        if (this.next >= this.pending.size())
+            return 0;
+        // A field started over is built whole by the next queue
+        if (field.generation() != this.generation)
+            return 0;
+        final int target = share >= 1F ? this.pending.size()
+                : Math.min(this.pending.size(), (int) Math.ceil(this.scheduled * Math.max(0F, share)));
+        int built = 0;
+        final int size = field.size();
+        final int fx = field.originX(), fz = field.originZ();
+        while (this.next < target) {
+            final long key = this.pending.getLong(this.next++);
+            this.queued.remove(key);
+            final Section section = this.sections.get(key);
+            final int sx = sectionX(key), sz = sectionZ(key);
+            // Gone, or out of the grid since it moved: the next queue drops it
+            if (section == null || (sx + 1) * SECTION <= fx || sx * SECTION >= fx + size
+                    || (sz + 1) * SECTION <= fz || sz * SECTION >= fz + size)
+                continue;
+            this.build(field, section, sx, sz);
+            built++;
+        }
+        if (built > 0) {
+            this.packIfSparse();
+            this.version++;
+        }
+        this.built = built;
+        return built;
+    }
+
+    /**
+     * How many sections wait to be built
+     */
+    public int pending() {
+        return this.pending.size() - this.next;
+    }
+
+    private void forgetPending() {
+        this.pending.clear();
+        this.queued.clear();
+        this.next = 0;
+        this.scheduled = 0;
+    }
+
+    /**
+     * Sorts the queue nearest the middle first: each section's distance and its place in the queue as one long, sorted
+     */
+    private void sortPending(int mx, int mz) {
+        final int n = this.pending.size();
+        final long[] keys = this.pending.elements();
+        final long[] order = new long[n];
+        for (int k = 0; k < n; k++)
+            order[k] = ((long) distance(keys[k], mx, mz) << 32) | k;
+        Arrays.sort(order);
+        final long[] sorted = new long[n];
+        for (int k = 0; k < n; k++)
+            sorted[k] = keys[(int) order[k]];
+        System.arraycopy(sorted, 0, keys, 0, n);
+    }
+
+    private static int distance(long key, int mx, int mz) {
+        final int dx = sectionX(key) * SECTION + SECTION / 2 - mx;
+        final int dz = sectionZ(key) * SECTION + SECTION / 2 - mz;
+        return dx * dx + dz * dz;
     }
 
     /**
@@ -186,11 +301,13 @@ public final class CloudSections {
     }
 
     private void build(CloudField field, Section section, int sx, int sz) {
-        int i0 = sx * SECTION - this.originX, j0 = sz * SECTION - this.originZ;
+        // From the field's grid as it is now, which may have moved since the section was queued
+        final int originX = field.originX(), originZ = field.originZ();
+        final int i0 = sx * SECTION - originX, j0 = sz * SECTION - originZ;
         this.settledWriter.vertices = 0;
         this.changingWriter.vertices = 0;
         this.changingWriter.start0 = (float) (field.tick() - this.epoch);
-        CloudMesh.build(field, i0, j0, i0 + SECTION, j0 + SECTION, this.originX - this.anchorX, this.originZ - this.anchorZ,
+        CloudMesh.build(field, i0, j0, i0 + SECTION, j0 + SECTION, originX - this.anchorX, originZ - this.anchorZ,
                 this.settledWriter, this.changingWriter, this.parts);
         this.settled.put(section.settled, this.settledWriter.ints, this.settledWriter.vertices);
         this.changing.put(section.changing, this.changingWriter.ints, this.changingWriter.vertices);
@@ -284,6 +401,7 @@ public final class CloudSections {
      */
     public void clear() {
         this.sections.clear();
+        this.forgetPending();
         this.anchored = false;
         this.generation = Integer.MIN_VALUE;
         this.fieldVersion = Integer.MIN_VALUE;
