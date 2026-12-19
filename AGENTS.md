@@ -316,6 +316,12 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   and sends `PacketEnvironment` only on a change, after a dimension change (the client resets on each connect) and
   every 10 seconds; it sent every tick. RLCraft's RLTweaker finds `EnvironmentService.tickEvent` by name and calls it
   at that same tick count ("Environment Service Delay"): keep the name and the timing.
+- RLCraft's RLMixins hooks `EntityChatEffect` as it was before `entity_chat.json` ("Chat Bubble Config
+  (DSurroundings)", a required mixin): it shadows `static void setTimers(String, int, int)` and redirects the
+  `Translations.load(String, String[])` in its static initializer to `config/rlmixins/dsurround_chat.cfg` (old
+  `chat.<mob>.<n>=weight,text`; RLCraft's adds lines and pigs). 4.1.0 dropped the method and the game crashed at the
+  main menu. Both stay in that shape (`EntityChatLegacyHookTests`); what it hands over is read as the last
+  `entity_chat.json` (`LegacyChatLines`: the mobs it names start over, as its lines replaced ours).
 - A water drip's landing splash (`ParticleDripOverride.spawnSplash`, vanilla's drip's own call) goes through
   `RenderGlobal`, where OptiFine tints it (`CustomColors.updateWaterFX`); in a big pack that threw from inside the
   particle tick and ended the game, mostly in the rain, when leaves drip (#710). A throw is logged once and drips

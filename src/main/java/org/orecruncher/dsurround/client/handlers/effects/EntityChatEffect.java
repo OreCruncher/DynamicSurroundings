@@ -28,7 +28,10 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Random;
 import java.util.function.Consumer;
 
@@ -47,10 +50,13 @@ import org.orecruncher.dsurround.lib.resources.ConfigFiles;
 import org.orecruncher.dsurround.lib.resources.GameConfigSources;
 import org.orecruncher.dsurround.registry.effect.EntityChat;
 import org.orecruncher.dsurround.registry.effect.EntityEffectInfo;
+import org.orecruncher.dsurround.registry.effect.LegacyChatLines;
+import org.orecruncher.lib.Translations;
 import org.orecruncher.lib.collections.ObjectArray;
 import org.orecruncher.lib.random.XorShiftRandom;
 
 import com.google.common.collect.ImmutableList;
+import com.google.gson.JsonObject;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.I18n;
@@ -66,6 +72,14 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 /**
  * A mob saying a line now and then, in a speech bubble: what and how often from dsconfigs/entity_chat.json
  * ({@link EntityChat}), read again with the entity effects' configs.
+ * <p>
+ * RLMixins (in RLCraft) hooks this class as it was before entity_chat.json, for its "Chat Bubble Config
+ * (DSurroundings)": it redirects the {@link Translations#load(String, String...)} called in the static initializer to
+ * its own config/rlmixins/dsurround_chat.cfg, and calls {@link #setTimers(String, int, int)} as the initializer
+ * returns, from dsurround_chat_time.cfg. Its mixin is required: without that method (4.1.0 at first) the game crashed
+ * at the main menu. So both stay, in that shape, and what it hands over is read as the last entity_chat.json
+ * ({@link LegacyChatLines}). Without RLMixins the load finds nothing and nothing calls setTimers.
+ * {@code EntityChatLegacyHookTests} holds the shape: keep the names, the descriptor and the call in the initializer.
  */
 @SideOnly(Side.CLIENT)
 public class EntityChatEffect extends EntityEffect {
@@ -76,7 +90,16 @@ public class EntityChatEffect extends EntityEffect {
 	// Read on first use, then again with the entity effects' configs (FxHandler)
 	private static volatile EntityChat lines;
 
+	// RLMixins' hook (the class comment): a folder that no longer exists, so this loads nothing unless redirected
+	private static final String LEGACY_CHAT_ROOT = "/assets/dsurround/dsurround/data/chat/";
+	private static final Translations legacyLines = new Translations();
+	private static final Map<String, int[]> legacyTimers = new LinkedHashMap<>();
+	private static boolean legacyLogged;
+
 	static {
+		// Called here, in the static initializer, for RLMixins' redirect to find
+		legacyLines.load(LEGACY_CHAT_ROOT, Translations.DEFAULT_LANGUAGE);
+
 		try (final IResource resource = Minecraft.getMinecraft().getResourceManager().getResource(SPLASH_TEXT)) {
 			final BufferedReader reader = new BufferedReader(
 					new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8));
@@ -90,6 +113,29 @@ public class EntityChatEffect extends EntityEffect {
 			// Squids then don't repeat the game's splash texts
 			ModBase.log().debug("Unable to read the game's splash texts: %s", t.toString());
 		}
+	}
+
+	/**
+	 * RLMixins' timers (the class comment): a mob, by its entity id's path, speaks every base ticks plus up to random
+	 * more. Called as the static initializer returns; keep the name and descriptor.
+	 */
+	static void setTimers(@Nonnull final String entity, final int base, final int random) {
+		legacyTimers.put(entity.trim().toLowerCase(Locale.ROOT), new int[] { base, random });
+	}
+
+	/**
+	 * What RLMixins handed over, as an entity_chat.json's contents, or null for nothing
+	 */
+	@Nullable
+	private static JsonObject legacySource(@Nonnull final Consumer<String> problems) {
+		final Map<String, String> entries = new LinkedHashMap<>();
+		legacyLines.forAll(entry -> {
+			if (entry != null)
+				entries.put(entry.getKey(), entry.getValue());
+			return true;
+		});
+		return LegacyChatLines.toSource(entries, legacyTimers,
+				problem -> problems.accept("[rlmixins] dsurround_chat.cfg: " + problem));
 	}
 
 	@Nonnull
@@ -119,6 +165,16 @@ public class EntityChatEffect extends EntityEffect {
 				sources.add(new EntityChat.Source(file.namespace(), ConfigReader.parse(file,
 						problem -> problems.accept("[" + file.namespace() + "] " + EntityChat.FILE_NAME + " ("
 								+ file.source() + "): " + problem))));
+			// Last, so it replaces the lines of the mobs it names, as it replaced the old ones
+			final JsonObject legacy = legacySource(problems);
+			if (legacy != null) {
+				sources.add(new EntityChat.Source("rlmixins", legacy));
+				if (!legacyLogged) {
+					legacyLogged = true;
+					ModBase.log().info("[Entity Chat] lines and timing for %d mobs from RLMixins' Chat Bubble Config",
+							legacy.size());
+				}
+			}
 			final EntityChat result = EntityChat.load(sources, problems);
 			ModBase.log().debug("[Entity Chat] lines for %d mobs loaded", result.chatters().size());
 			return result;
