@@ -32,7 +32,7 @@ paths:
   (every 4 ticks), silent being its fallback dimension `silent` (no entry, or its config's silent dimensions),
   `disable-all` (Galacticraft's moon, space, asteroids) or the dimension's volume at 0, and no engine loaded. Its
   animals (bird ambience, owl, crow, wolf, frog, seagull) overlap ours in part; kept, by choice. Its rain and storm
-  loops overlap the weather's rain sounds: not looked at yet. Test pack `ambientsounds` (3.1.7, CreativeCore).
+  loops play beside the weather's rain sounds: listened to in game (2026-12-18) and kept, no stand-aside. Test pack `ambientsounds` (3.1.7, CreativeCore).
 
 ## Toolbar and item sounds
 - From the 26.x line's (`ItemLibrary`, `ItemBehavior`, `ArmorFamily`, `ToolbarEffect`; 2026-12-11): an item's class
