@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/ProfileScene.java @ 4924dfd187
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/ProfileScene.java @ 4924dfd187
 // 26.x not taken: 2e383ee09e 26.x's platform API; the environment is read from 1.12.2's
 // 26.x not taken: 1aab600b5e 26.x's platform API; the environment is read from 1.12.2's
 
