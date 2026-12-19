@@ -30,7 +30,8 @@ paths:
   from its `engine.json`. The tracks stand aside for it (`FeatureConflict.BIOME_TRACKS`, overridable) in the
   dimensions it plays in only: `AmbientSoundsCompat` asks its engine's `getDimension(world)` by reflection each scan
   (every 4 ticks), silent being its fallback dimension `silent` (no entry, or its config's silent dimensions),
-  `disable-all` (Galacticraft's moon, space, asteroids) or the dimension's volume at 0, and no engine loaded. Its
+  `disable-all` (Galacticraft's moon, space, asteroids) or the dimension's volume at 0, and no engine loaded. The
+  setting's row has no `[Off: ambientsounds]` mark (`settings()` leaves it out): the tracks still play where it is silent. Its
   animals (bird ambience, owl, crow, wolf, frog, seagull) overlap ours in part; kept, by choice. Its rain and storm
   loops play beside the weather's rain sounds: listened to in game (2026-12-18) and kept, no stand-aside. Test pack `ambientsounds` (3.1.7, CreativeCore).
 

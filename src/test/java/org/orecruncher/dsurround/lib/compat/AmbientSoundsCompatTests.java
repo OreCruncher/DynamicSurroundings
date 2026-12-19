@@ -41,7 +41,8 @@ public class AmbientSoundsCompatTests {
 	@Test
 	public void tracksStandAsideForAmbientSoundsOnly() {
 		assertEquals(Collections.singletonList(ModEnvironment.AmbientSounds), FeatureConflict.BIOME_TRACKS.mods());
-		assertEquals(Collections.singletonList("soundOptions.enableBiomeTracks"), FeatureConflict.BIOME_TRACKS.settings());
+		// Its setting isn't marked off: the tracks still play where AmbientSounds is silent
+		assertTrue(FeatureConflict.BIOME_TRACKS.settings().isEmpty());
 		assertFalse(FeatureConflict.BIOME_TRACKS.isBlocked());
 		ModEnvironment.AmbientSounds.isLoaded = true;
 		assertTrue(FeatureConflict.BIOME_TRACKS.isBlocked());

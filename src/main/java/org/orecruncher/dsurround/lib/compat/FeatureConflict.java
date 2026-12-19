@@ -216,8 +216,7 @@ public enum FeatureConflict {
 				return Arrays.asList("soundSystem.followDefaultDevice");
 			case ENHANCED_SOUNDS:
 				return Arrays.asList("enhancedSounds.enableEnhancedSounds");
-			case BIOME_TRACKS:
-				return Arrays.asList("soundOptions.enableBiomeTracks");
+			// BIOME_TRACKS: none, as its setting still has the tracks play wherever AmbientSounds is silent
 			default:
 				return java.util.Collections.emptyList();
 		}
