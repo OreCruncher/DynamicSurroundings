@@ -29,6 +29,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.FailSafes;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.registry.RegistryDataEvent;
 import org.orecruncher.dsurround.registry.RegistryManager;
@@ -77,7 +78,9 @@ public class ConstructArmoryProducer implements IItemDataProducer {
 			this.leggings = Class.forName("c4.conarm.common.items.armor.Leggings");
 			this.boots = Class.forName("c4.conarm.common.items.armor.Boots");
 		} catch (@Nonnull final Throwable t) {
-			ModBase.log().error("Unable to initialize Construct Armory producer!", t);
+			final String message = "Unable to reach Construct's Armory's armor classes; its armor sounds as plain items";
+			ModBase.log().error(message, t);
+			FailSafes.turnedOff(message + ": " + t);
 			this.helmet = null;
 			this.chestplate = null;
 			this.leggings = null;

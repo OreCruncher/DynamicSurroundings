@@ -20,6 +20,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.FailSafes;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.handlers.EffectHandlerBase;
 import org.orecruncher.dsurround.client.sound.RecordDucking;
@@ -100,7 +101,9 @@ public class RecordDuckingHandler extends EffectHandlerBase {
             return (Map<BlockPos, ISound>) records.get(Minecraft.getMinecraft().renderGlobal);
         } catch (final Throwable t) {
             failed = true;
-            ModBase.log().error("Unable to read the records playing; record ducking is off", t);
+            final String message = "Unable to read the records playing; record ducking is off";
+            ModBase.log().error(message, t);
+            FailSafes.turnedOff(message + ": " + t);
             return null;
         }
     }

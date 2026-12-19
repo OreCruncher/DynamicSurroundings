@@ -33,6 +33,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.FailSafes;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
 
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
@@ -69,16 +70,21 @@ public final class FacadeHelper {
 				accessors.add(accessor);
 			}
 		} catch (final LinkageError | RuntimeException t) {
-			ModBase.log().warn("A facade accessor couldn't be set up; its blocks step as themselves: %s", t);
+			final String message = "A facade accessor couldn't be set up; its blocks step as themselves: " + t;
+			ModBase.log().warn("%s", message);
+			FailSafes.turnedOff(message);
 		}
 	}
 
 	private static void failed(@Nonnull final IFacadeAccessor accessor, @Nonnull final Throwable t) {
 		if (t instanceof VirtualMachineError)
 			throw (VirtualMachineError) t;
-		if (failed.add(accessor))
-			ModBase.log().error(String.format("Facade accessor %s failed; its blocks step as themselves until a "
-					+ "restart", accessor.getName()), t);
+		if (failed.add(accessor)) {
+			final String message = String.format("Facade accessor %s failed; its blocks step as themselves until a "
+					+ "restart", accessor.getName());
+			ModBase.log().error(message, t);
+			FailSafes.turnedOff(message + ": " + t);
+		}
 	}
 
 	static {

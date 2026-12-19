@@ -23,6 +23,7 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.FailSafes;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.sound.SoundEngine;
 import org.orecruncher.dsurround.gui.sound.SoundToast;
@@ -93,6 +94,8 @@ public final class DSurroundMusicTicker extends MusicTicker {
             if (current != null && current.getClass() != MusicTicker.class) {
                 ModBase.log().warn("The music ticker was already replaced by '%s'; leaving it. If music misbehaves, "
                         + "turn off the Dynamic Surroundings music manager in the configuration", current.getClass().getName());
+                FailSafes.turnedOff(String.format("The music ticker was already replaced by '%s'; the music manager is "
+                        + "off", current.getClass().getName()));
                 return;
             }
             field.set(mc, new DSurroundMusicTicker(mc));
@@ -101,6 +104,7 @@ public final class DSurroundMusicTicker extends MusicTicker {
             throw e;
         } catch (final Throwable t) {
             ModBase.log().error("Unable to replace Minecraft's music ticker", t);
+            FailSafes.turnedOff("Unable to replace Minecraft's music ticker; the music manager is off: " + t);
         }
     }
 

@@ -27,7 +27,6 @@ import java.lang.reflect.Method;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-import org.orecruncher.dsurround.ModBase;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -75,17 +74,16 @@ class FacadeAccessor implements IFacadeAccessor {
 	@Nullable
 	public IBlockState getBlockState(@Nonnull final EntityLivingBase entity, @Nonnull final IBlockState state,
 			@Nonnull final IBlockAccess world, @Nonnull final Vec3d pos, @Nullable final EnumFacing side) {
-		if (isValid())
-			try {
-				if (instanceOf(state.getBlock()))
-					return call(state, world, new BlockPos(pos), side);
-			} catch (@Nonnull final Throwable ex) {
-				ModBase.log().catching(ex);
-				this.IFacadeClass = null;
-				this.accessor = null;
-			}
-
-		return null;
+		if (!isValid() || !instanceOf(state.getBlock()))
+			return null;
+		// A throw goes to FacadeHelper, which turns this accessor off and says so in /dsconflicts
+		try {
+			return call(state, world, new BlockPos(pos), side);
+		} catch (final RuntimeException | Error e) {
+			throw e;
+		} catch (final Throwable t) {
+			throw new IllegalStateException(t);
+		}
 	}
 
 	protected Method getMethod(@Nonnull final String method) throws Throwable {
