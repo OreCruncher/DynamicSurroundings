@@ -18,6 +18,7 @@ import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.client.handlers.EffectHandlerBase;
 import org.orecruncher.dsurround.client.sound.ThinAir;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
+import org.orecruncher.dsurround.lib.FailSafes;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
 
 /**
@@ -93,7 +94,9 @@ public class ThinAirHandler extends EffectHandlerBase {
     private static void off(@Nonnull final Throwable t) {
         failed = true;
         galacticraft = null;
-        ModBase.log().error("Unable to read Galacticraft's air and gear; the mod's sounds aren't quieted in its thin air", t);
+        final String message = "Unable to read Galacticraft's air and gear; the mod's sounds aren't quieted in its thin air";
+        ModBase.log().error(message, t);
+        FailSafes.turnedOff(message + ": " + t);
     }
 
     @Override

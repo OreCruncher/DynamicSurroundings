@@ -52,7 +52,8 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  * in two slots); the toolbar stands aside then too.</li>
  * </ul>
  * Better Combat Rebirth has the same mod id and package; where what is asked for isn't there (its config is another),
- * or anything goes amiss, RLCombat is taken to play nothing, so the mod's own sounds play, logged once.
+ * it is taken to play nothing, so the mod's own sounds play, logged once as that mod, not as a failure. Anything else
+ * amiss is a failure: the same, and listed in {@code /dsconflicts}.
  */
 @SideOnly(Side.CLIENT)
 public final class RLCombatCompat {
@@ -148,6 +149,10 @@ public final class RLCombatCompat {
 			equipSounds = type.getField("customWeaponEquipSounds");
 			getCustomWeapon = handler.getMethod("getCustomWeapon", Item.class);
 			clientConfig = config;
+		} catch (final ClassNotFoundException | NoSuchFieldException | NoSuchMethodException e) {
+			// Not RLCombat's config: Better Combat Rebirth, which plays none of these sounds
+			clientConfig = null;
+			ModBase.log().info("The mod with RLCombat's id isn't RLCombat (Better Combat Rebirth?); the mod's own swing and toolbar sounds will play: %s", e);
 		} catch (final ReflectiveOperationException | RuntimeException | LinkageError e) {
 			clientConfig = null;
 			turnOff("Unable to reach RLCombat's sound settings; the mod's own swing and toolbar sounds will play: %s", e);
