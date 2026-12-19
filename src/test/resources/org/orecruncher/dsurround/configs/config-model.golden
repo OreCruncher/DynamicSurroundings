@@ -2994,6 +2994,7 @@ entity | minecraft:zombie = {"effects":"bow,swing,footprint,chat","variator":"de
 entity | minecraft:zombie_pigman = {"effects":"bow,swing,footprint","variator":"default"}
 entity | minecraft:witch = {"effects":"footprint,breath,chat","variator":"default"}
 entity | minecraft:squid = {"effects":"chat","variator":"default"}
+entity | minecraft:pig = {"effects":"chat","variator":"default"}
 entity | minecraft:player = {"effects":"bow,swing,footprint,breath,toolbar","variator":"player"}
 entity | ancientwarfarenpc:aw_npc_combat = {"effects":"bow,swing,footprint,breath","variator":"default"}
 entity | ancientwarfarenpc:aw_npc_worker = {"effects":"bow,swing,footprint,breath","variator":"default"}

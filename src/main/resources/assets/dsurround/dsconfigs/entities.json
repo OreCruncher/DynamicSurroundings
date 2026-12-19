@@ -42,6 +42,9 @@
 	"minecraft:squid": {
 		"effects": "chat"
 	},
+	"minecraft:pig": {
+		"effects": "chat"
+	},
 	"minecraft:player": {
 		"effects": "bow,swing,footprint,breath,toolbar",
 		"variator": "player"
