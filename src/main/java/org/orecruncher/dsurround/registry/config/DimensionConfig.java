@@ -64,6 +64,9 @@ public class DimensionConfig {
 	// never moves (Twilight Forest's is held at 81, which read as sunset forever); the game's sun if not given
 	@SerializedName("sunAngle")
 	public Float sunAngle = null;
+	// Whether halos and sun dogs show in its sky; yes if not given. Twilight Forest's sky has no sun or moon to ring
+	@SerializedName("halos")
+	public Boolean halos = null;
 
 	@Override
 	@Nonnull
@@ -99,6 +102,8 @@ public class DimensionConfig {
 			builder.append("heatHaze: ").append(this.heatHaze.floatValue()).append(" ");
 		if (this.sunAngle != null)
 			builder.append("sunAngle: ").append(this.sunAngle.floatValue()).append(" ");
+		if (this.halos != null)
+			builder.append("halos: ").append(this.halos.booleanValue()).append(" ");
 		return builder.toString();
 	}
 

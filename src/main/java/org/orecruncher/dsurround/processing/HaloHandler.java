@@ -15,7 +15,9 @@ import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.orecruncher.dsurround.lib.Sun;
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.capabilities.CapabilityDimensionInfo;
 import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
+import org.orecruncher.dsurround.capabilities.dimension.IDimensionInfo;
 import org.orecruncher.dsurround.capabilities.season.ISeasonInfo;
 import org.orecruncher.dsurround.capabilities.season.PrecipitationType;
 import org.orecruncher.dsurround.client.handlers.EffectHandlerBase;
@@ -51,6 +53,12 @@ public class HaloHandler extends EffectHandlerBase {
         super("Halo Handler");
     }
 
+    // Whether the dimension's sky has halos (its dimension config's halos)
+    private static boolean halosIn(@Nonnull final World level) {
+        final IDimensionInfo info = CapabilityDimensionInfo.getCapability(level);
+        return info == null || info.halos();
+    }
+
     @Override
     public void process(@Nonnull final EntityPlayer player) {
         this.prevStrength = this.strength;
@@ -63,6 +71,9 @@ public class HaloHandler extends EffectHandlerBase {
                 level);
         if (blocked != null) {
             this.status = blocked;
+        } else if (!halosIn(level)) {
+            // A sky with no sun or moon for them to ring (Twilight Forest's)
+            this.status = "none in this dimension";
         } else if (!snowsHere(level, player)) {
             this.status = "not a cold biome";
         } else if (Weather.getIntensityLevel() > 0F) {

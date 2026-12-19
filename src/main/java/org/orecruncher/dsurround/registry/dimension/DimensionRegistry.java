@@ -96,7 +96,9 @@ public final class DimensionRegistry extends Registry {
 		this.building.add(copy);
 	}
 
-	private static void merge(@Nonnull final DimensionConfig data, @Nonnull final DimensionConfig entry) {
+	// Every key of DimensionConfig, or it is lost here (sunAngle was: the Twilight Forest's held sun never came through);
+	// DimensionRegistryTests sets each and looks for it after
+	static void merge(@Nonnull final DimensionConfig data, @Nonnull final DimensionConfig entry) {
 		if (data.dimensionId == null)
 			data.dimensionId = entry.dimensionId;
 		if (data.name == null)
@@ -125,6 +127,10 @@ public final class DimensionRegistry extends Registry {
 			data.dynamicClouds = entry.dynamicClouds;
 		if (entry.heatHaze != null)
 			data.heatHaze = entry.heatHaze;
+		if (entry.sunAngle != null)
+			data.sunAngle = entry.sunAngle;
+		if (entry.halos != null)
+			data.halos = entry.halos;
 	}
 
 	@Nullable

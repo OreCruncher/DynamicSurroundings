@@ -77,6 +77,12 @@ public interface IDimensionInfo extends INBTSerializable<NBTTagCompound> {
 	@Nullable
 	Float sunAngle();
 
+	/**
+	 * Whether halos and sun dogs show in its sky (halos in the dimension configs; yes if not given): a sky without a
+	 * sun or moon has nothing for them to ring
+	 */
+	boolean halos();
+
 	boolean playBiomeSounds();
 
 	boolean alwaysOutside();

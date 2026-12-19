@@ -83,6 +83,7 @@ public final class DimensionInfo implements IDimensionInfoEx {
 	protected float heatHaze = 0F;
 	@Nullable
 	protected Float sunAngle = null;
+	protected boolean halos = true;
 
 	public DimensionInfo() {
 		this.world = null;
@@ -119,6 +120,7 @@ public final class DimensionInfo implements IDimensionInfoEx {
 		this.playBiomeSounds = true;
 		this.heatHaze = 0F;
 		this.sunAngle = null;
+		this.halos = true;
 		this.seaLevel = world.getSeaLevel();
 		this.skyHeight = world.getActualHeight();
 		this.cloudHeight = this.skyHeight;
@@ -186,6 +188,8 @@ public final class DimensionInfo implements IDimensionInfoEx {
 				else
 					ModBase.log().warn("sunAngle %s for dimension %s is not 0 to 360 degrees", entry.sunAngle, this.name);
 			}
+			if (entry.halos != null)
+				this.halos = entry.halos;
 
 			this.spaceHeight = this.skyHeight + SPACE_HEIGHT_OFFSET;
 		}
@@ -283,6 +287,12 @@ public final class DimensionInfo implements IDimensionInfoEx {
 	public Float sunAngle() {
 		current();
 		return this.sunAngle;
+	}
+
+	@Override
+	public boolean halos() {
+		current();
+		return this.halos;
 	}
 
 	/**
