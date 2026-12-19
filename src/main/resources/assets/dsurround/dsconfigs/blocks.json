@@ -1,0 +1,208 @@
+// Converted from data/mcp.json by scripts/convert-configs.py
+[
+	{
+		"blocks": [
+			"minecraft:dirt"
+		],
+		"effects": [
+			{
+				"effect": "dust",
+				"chance": 500
+			}
+		]
+	},
+	{
+		"blocks": [
+			"minecraft:lava"
+		],
+		"effects": [
+			{
+				"effect": "fire",
+				"chance": 1800
+			}
+		]
+	},
+	{
+		"_comment": "From the 26.x line: ripe nether wart smolders, now and then a small flame jet",
+		"blocks": [
+			"minecraft:nether_wart[age=3]"
+		],
+		"effects": [
+			{
+				"effect": "fire",
+				"chance": 200
+			}
+		]
+	},
+	{
+		"_comment": "From the 26.x line: a cauldron with water in it steams beside lava or magma",
+		"blocks": [
+			"minecraft:cauldron"
+		],
+		"effects": [
+			{
+				"effect": "steam",
+				"chance": 0
+			}
+		]
+	},
+	{
+		"blocks": [
+			"minecraft:water"
+		],
+		"effects": [
+			{
+				"effect": "bubble",
+				"chance": 1800
+			},
+			{
+				"effect": "steam",
+				"chance": 0
+			},
+			{
+				"effect": "splash",
+				"chance": 0
+			}
+		]
+	},
+	{
+		"blocks": [
+			"minecraft:ice",
+			"minecraft:packed_ice"
+		],
+		"chance": 10000,
+		"acoustics": [
+			{
+				"factory": "dsurround:ice.novariable"
+			}
+		]
+	},
+	{
+		"blocks": [
+			"minecraft:waterlily"
+		],
+		"chance": 25,
+		"acoustics": [
+			{
+				"factory": "dsurround:frog.variable_pitch",
+				"conditions": "!player.isInside && !weather.canWaterFreeze",
+				"weight": 30
+			},
+			{
+				"factory": "dsurround:bullfrog",
+				"conditions": "!player.isInside && !weather.canWaterFreeze",
+				"weight": 10
+			}
+		]
+	},
+	{
+		"blocks": [
+			"minecraft:soul_sand"
+		],
+		"chance": 8000,
+		"acoustics": [
+			{
+				"factory": "dsurround:soulsand.variable_pitch"
+			}
+		]
+	},
+	{
+		"blocks": [
+			"minecraft:nether_brick",
+			"minecraft:nether_brick_fence",
+			"minecraft:nether_brick_stairs"
+		],
+		"chance": 8000,
+		"acoustics": [
+			{
+				"factory": "dsurround:breathing.variable_pitch",
+				"conditions": "dim.id == -1"
+			}
+		]
+	},
+	{
+		"blocks": [
+			"minecraft:tallgrass"
+		],
+		"chance": 25000,
+		"acoustics": [
+			{
+				"factory": "dsurround:hiss.variable_pitch",
+				"conditions": "weather.isNotRaining && diurnal.isDay && !biome.isCold"
+			}
+		]
+	},
+	{
+		"blocks": [
+			"minecraft:monster_egg"
+		],
+		"chance": 600,
+		"acoustics": [
+			{
+				"factory": "dsurround:hiss.variable_pitch"
+			},
+			{
+				"factory": "dsurround:insectcrawl.variable_pitch"
+			}
+		]
+	},
+	{
+		"blocks": [
+			"minecraft:bookshelf"
+		],
+		"chance": 750,
+		"acoustics": [
+			{
+				"factory": "dsurround:bookshelf"
+			}
+		]
+	},
+	{
+		"blocks": [
+			"minecraft:deadbush"
+		],
+		"chance": 200,
+		"acoustics": [
+			{
+				"factory": "dsurround:rattlesnake",
+				"conditions": "weather.isNotRaining && diurnal.isDay && !(biome.isCold || biome.isSnowy)"
+			},
+			{
+				"factory": "dsurround:hiss.variable_pitch",
+				"conditions": "weather.isNotRaining && diurnal.isDay && !(biome.isCold || biome.isSnowy)"
+			},
+			{
+				"factory": "dsurround:insectcrawl.variable_pitch",
+				"conditions": "weather.isNotRaining && diurnal.isDay && !(biome.isCold || biome.isSnowy)"
+			}
+		]
+	},
+	{
+		"blocks": [
+			"minecraft:red_flower",
+			"minecraft:yellow_flower",
+			"minecraft:double_plant"
+		],
+		"effects": [
+			{
+				"effect": "firefly",
+				"conditions": "weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || weather.canWaterFreeze)",
+				"chance": 30
+			}
+		]
+	},
+	{
+		"_comment": "Leaves falling now and then, more as the trees thin in autumn (Seasonal Falling Leaves); the effect works out its own chance, newer Minecraft's",
+		"blocks": [
+			"minecraft:leaves",
+			"minecraft:leaves2",
+			"ore:treeLeaves"
+		],
+		"effects": [
+			{
+				"effect": "leaffall",
+				"chance": 1
+			}
+		]
+	}
+]

@@ -71,8 +71,8 @@ public abstract class Emitter {
 				if (!StringUtils.isEmpty(data.getTitle())) {
 					final StringBuilder builder = new StringBuilder();
 					builder.append(data.getTitle());
-					if (data.getCredits().size() > 0)
-						builder.append(" by ").append(data.getCredits().get(0));
+					if (data.getCredits().size() > 0 && !data.getCredits().get(0).getAuthor().isEmpty())
+						builder.append(" by ").append(data.getCredits().get(0).getAuthor());
 					this.titleEmitter = new RecordTitleEmitter(builder.toString(), timer);
 				} else {
 					this.titleEmitter = null;

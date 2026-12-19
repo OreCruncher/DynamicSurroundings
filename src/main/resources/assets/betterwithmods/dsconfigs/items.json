@@ -1,0 +1,18 @@
+// Converted from data/betterwithmods.json by scripts/convert-configs.py
+{
+	"LEATHER": [
+		"betterwithmods:leather_tanned_helmet",
+		"betterwithmods:leather_tanned_chest",
+		"betterwithmods:leather_tanned_pants",
+		"betterwithmods:leather_tanned_boots"
+	],
+	"PLATE": [
+		"betterwithmods:steel_helmet",
+		"betterwithmods:steel_chest",
+		"betterwithmods:steel_pants",
+		"betterwithmods:steel_boots"
+	],
+	"AXE": [
+		"betterwithmods.common.items.tools.ItemSoulForgedMattock"
+	]
+}

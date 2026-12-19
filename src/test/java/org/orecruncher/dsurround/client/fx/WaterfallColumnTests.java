@@ -22,6 +22,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/systems/WaterfallColumnTests.java @ 46ce45bf12
+
 package org.orecruncher.dsurround.client.fx;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -183,5 +185,68 @@ public class WaterfallColumnTests {
 	public void strengthStopsAtTheMost() {
 		final World world = new World().set(0, 63, 0, STONE).column(64, 90);
 		assertEquals(WaterfallColumn.MAX_STRENGTH, world.strength(64));
+	}
+
+	// ---- Steps: where flowing water drops a single block
+
+	private static final IBlockState FLOWING = water(1);
+	private static final IBlockState AIR = Blocks.AIR.getDefaultState();
+
+	// Blocks at y 0, 1 and 2 (bottom up) at x 0 z 0; is the one at y 1 a step?
+	private static boolean isStep(@Nonnull final IBlockState... column) {
+		final World world = new World();
+		for (int y = 0; y < column.length; y++)
+			world.set(0, y, 0, column[y]);
+		return WaterfallColumn.isStep(world, new BlockPos(0, 1, 0));
+	}
+
+	@Test
+	public void waterDroppingOneBlockOntoGroundIsAStep() {
+		// Flowing water spills over the edge (y 2), falls one block (y 1) and lands on the ground
+		assertTrue(isStep(STONE, FALLING, FLOWING));
+	}
+
+	@Test
+	public void waterDroppingOneBlockIntoAPoolIsAStep() {
+		assertTrue(isStep(SOURCE, FALLING, FLOWING));
+		assertTrue(isStep(SOURCE, FALLING, SOURCE), "spilling from a source");
+	}
+
+	@Test
+	public void aDropOfTwoOrMoreIsAWaterfallNotAStep() {
+		// Where it lands has falling water above (a waterfall's landing), and the falling block above that has nothing
+		// to land on
+		final World world = new World().set(0, 0, 0, STONE).set(0, 1, 0, FALLING).set(0, 2, 0, FALLING)
+				.set(0, 3, 0, FLOWING);
+		assertFalse(WaterfallColumn.isStep(world, new BlockPos(0, 1, 0)));
+		assertFalse(WaterfallColumn.isStep(world, new BlockPos(0, 2, 0)));
+	}
+
+	@Test
+	public void notAStepWithoutWaterAboveOrGroundBelow() {
+		assertFalse(isStep(STONE, FALLING, AIR), "nothing above");
+		assertFalse(isStep(AIR, FALLING, FLOWING), "nothing to land on");
+		assertFalse(isStep(FLOWING, FALLING, FLOWING), "lands on more moving water");
+		assertFalse(isStep(STONE, FLOWING, FLOWING), "not falling");
+		assertFalse(isStep(STONE, SOURCE, SOURCE), "still water");
+	}
+
+	// Blocks at y 0, 1 and 2 at x 0 z 0 as isStep's, with {@code around} beside the one at y 1 on every side
+	private static World walled(@Nonnull final IBlockState around, @Nonnull final IBlockState... column) {
+		final World world = new World();
+		for (int y = 0; y < column.length; y++)
+			world.set(0, y, 0, column[y]);
+		world.set(1, 1, 0, around).set(-1, 1, 0, around).set(0, 1, 1, around).set(0, 1, -1, around);
+		return world;
+	}
+
+	@Test
+	public void notAStepWhereItCantSpread() {
+		// A village well: still water over flowing water in a shaft walled in stone, or in more full water
+		final BlockPos step = new BlockPos(0, 1, 0);
+		assertFalse(WaterfallColumn.isStep(walled(STONE, STONE, FALLING, SOURCE), step), "walled in");
+		assertFalse(WaterfallColumn.isStep(walled(SOURCE, STONE, FALLING, SOURCE), step), "under a pool");
+		assertTrue(WaterfallColumn.isStep(walled(STONE, STONE, FALLING, SOURCE).set(1, 1, 0, FLOWING), step),
+				"spreading out one side");
 	}
 }

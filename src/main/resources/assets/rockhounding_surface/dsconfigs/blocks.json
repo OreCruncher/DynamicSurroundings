@@ -1,0 +1,14 @@
+// Converted from data/rockhounding_surface.json by scripts/convert-configs.py
+[
+	{
+		"blocks": [
+			"rockhounding_surface:white_sand"
+		],
+		"effects": [
+			{
+				"effect": "dust",
+				"chance": 500
+			}
+		]
+	}
+]

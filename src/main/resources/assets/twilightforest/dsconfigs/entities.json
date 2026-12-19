@@ -1,0 +1,55 @@
+// Converted from data/twilightforest.json by scripts/convert-configs.py
+{
+	"twilightforest:kobold": {
+		"effects": "footprint,breath,swing,bow",
+		"variator": "twilightforest_kobold"
+	},
+	"twilightforest:redcap": {
+		"effects": "footprint,breath,swing,bow",
+		"variator": "twilightforest_redcap"
+	},
+	"twilightforest:redcap_sapper": {
+		"effects": "footprint,breath,swing,bow",
+		"variator": "twilightforest_redcap"
+	},
+	"twilightforest:goblin_knight_upper": {
+		"effects": "footprint,swing,bow"
+	},
+	"twilightforest:goblin_knight_lower": {
+		"effects": "footprint,swing,bow"
+	},
+	"twilightforest:blockchain_goblin": {
+		"effects": "footprint,swing,bow",
+		"variator": "twilightforest_blockchain"
+	},
+	"twilightforest:minoshroom": {
+		"effects": "bow,swing"
+	},
+	"twilightforest:minotaur": {
+		"effects": "bow,swing,footprint"
+	},
+	"twilightforest:lich": {
+		"effects": "bow,swing,footprint",
+		"variator": "skeleton"
+	},
+	"twilightforest:yeti_alpha": {
+		"effects": "footprint",
+		"variator": "twilightforest_alphayeti"
+	},
+	"twilightforest:yeti": {
+		"effects": "footprint",
+		"variator": "twilightforest_yeti"
+	},
+	"twilightforest:troll": {
+		"effects": "footprint",
+		"variator": "twilightforest_yeti"
+	},
+	"twilightforest:giant_miner": {
+		"effects": "footprint,bow,swing",
+		"variator": "twilightforest_giant"
+	},
+	"twilightforest:armored_giant": {
+		"effects": "footprint,bow,swing",
+		"variator": "twilightforest_giant"
+	}
+}

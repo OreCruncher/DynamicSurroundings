@@ -34,7 +34,6 @@ import javax.annotation.Nullable;
 import org.orecruncher.dsurround.profiling.ProfileScene;
 import org.orecruncher.dsurround.profiling.Profiler;
 
-import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.command.WrongUsageException;
@@ -50,7 +49,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  * With no scene, the game as it is ({@link ProfileScene#GENERAL}); with no length, two minutes. A client command.
  */
 @SideOnly(Side.CLIENT)
-public final class CommandDSProfile extends CommandBase {
+public final class CommandDSProfile extends ClientCommandBase {
 
 	private static final String COMMAND = "dsprofile";
 	private static final int DEFAULT_SECONDS = 120;
@@ -68,16 +67,6 @@ public final class CommandDSProfile extends CommandBase {
 	public String getUsage(@Nonnull final ICommandSender sender) {
 		return "/" + COMMAND + " [" + String.join("|", sceneNames()) + "] [" + LEAST_SECONDS + "-" + MOST_SECONDS
 				+ " seconds]";
-	}
-
-	@Override
-	public int getRequiredPermissionLevel() {
-		return 0;
-	}
-
-	@Override
-	public boolean checkPermission(@Nonnull final MinecraftServer server, @Nonnull final ICommandSender sender) {
-		return true;
 	}
 
 	@Override

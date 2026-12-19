@@ -33,12 +33,19 @@ import org.orecruncher.dsurround.client.fx.particle.system.ParticleJet;
 import org.orecruncher.dsurround.client.fx.particle.system.ParticleSteamJet;
 import org.orecruncher.lib.chunk.IBlockAccessEx;
 
+import net.minecraft.block.BlockCauldron;
 import net.minecraft.block.BlockLiquid;
+import net.minecraft.init.Blocks;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * Steam rising from water next to a heat source (lava, magma), as the 26.x line's steam system: open water, or a
+ * cauldron with water in it, whose puffs are smaller and slower ({@link ParticleSteamJet}, which follows it). Found
+ * from the water's side by the always-on scanner, where 26.x looks out from each hot block.
+ */
 @SideOnly(Side.CLIENT)
 public class SteamJetEffect extends JetEffect {
 
@@ -73,9 +80,23 @@ public class SteamJetEffect extends JetEffect {
 
 	public static boolean isValidSpawnBlock(@Nonnull final IBlockState state, @Nonnull final IBlockAccessEx provider,
 			@Nonnull final BlockPos pos) {
-		if (!(state.getMaterial().isLiquid() && provider.isAirBlock(pos.up())))
+		if (!((state.getMaterial().isLiquid() || isWaterCauldron(state)) && provider.isAirBlock(pos.up())))
 			return false;
 		return lavaCount(provider, pos, true) > 0;
+	}
+
+	/**
+	 * Whether a block is a cauldron with water in it
+	 */
+	public static boolean isWaterCauldron(@Nonnull final IBlockState state) {
+		return state.getBlock() == Blocks.CAULDRON && state.getValue(BlockCauldron.LEVEL) > 0;
+	}
+
+	/**
+	 * The height of the water's surface in a cauldron, as the game draws it
+	 */
+	static float cauldronWaterHeight(@Nonnull final IBlockState state, @Nonnull final BlockPos pos) {
+		return pos.getY() + (6F + 3F * state.getValue(BlockCauldron.LEVEL)) / 16F;
 	}
 
 	@Override
@@ -89,9 +110,12 @@ public class SteamJetEffect extends JetEffect {
 			@Nonnull final BlockPos pos, @Nonnull final Random random) {
 		final int strength = lavaCount(provider, pos, false);
 		if (strength > 0) {
-			final float spawnHeight = BlockLiquid.getLiquidHeight(state, provider, pos);
+			// A cauldron is a small source: smaller, slower puffs than open water
+			final boolean small = isWaterCauldron(state);
+			final float spawnHeight = small ? cauldronWaterHeight(state, pos)
+					: BlockLiquid.getLiquidHeight(state, provider, pos);
 			final ParticleJet effect = new ParticleSteamJet(strength, provider.getWorld(), pos.getX() + 0.5D,
-					spawnHeight, pos.getZ() + 0.5D);
+					spawnHeight, pos.getZ() + 0.5D, small);
 			addEffect(pos, effect);
 		}
 	}

@@ -1,0 +1,26 @@
+// Converted from data/toroquest.json by scripts/convert-configs.py
+{
+	"toroquest:toroquest_bas": {
+		"effects": "bow,swing,footprint",
+		"variator": "tq_bas"
+	},
+	"toroquest:toroquest_rainbow_guard": {
+		"effects": "bow,swing,footprint,breath"
+	},
+	"toroquest:toroquest_sentry": {
+		"effects": "bow,swing,footprint,breath"
+	},
+	"toroquest:toroquest_guard": {
+		"effects": "bow,swing,footprint,breath"
+	},
+	"toroquest:toroquest_village_lord": {
+		"effects": "bow,swing,footprint,breath"
+	},
+	"toroquest:toroquest_mage": {
+		"effects": "bow,swing,footprint,breath"
+	},
+	"toroquest:toroquest_rainbow_king": {
+		"effects": "bow,swing,footprint",
+		"variator": "tq_rainbow_king"
+	}
+}

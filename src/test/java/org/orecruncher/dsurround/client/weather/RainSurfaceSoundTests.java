@@ -21,14 +21,24 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/runtime/weather/StormSoundsTests.java @ 7f9b86c394
+
 package org.orecruncher.dsurround.client.weather;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
+import org.orecruncher.dsurround.client.sound.SoundBuilder;
+import org.orecruncher.dsurround.client.sound.SoundInstance;
+import org.orecruncher.dsurround.runtime.audio.FixedFilter;
+
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.SoundCategory;
+import net.minecraft.util.SoundEvent;
 
 public class RainSurfaceSoundTests {
 
@@ -36,37 +46,38 @@ public class RainSurfaceSoundTests {
 
 	@Test
 	public void withoutASurfaceASingleSoundIsAsItWas() {
-		final RainMix mix = RainMix.single(null, 0.66F, 0.5F);
+		final RainMix mix = RainMix.single(null, 0.66F, 0.5F, true);
 		assertEquals(0.66F, mix.volume, EPSILON);
 		assertEquals(0.5F, mix.pitch, EPSILON);
 		assertNull(mix.layer);
 		assertEquals(0F, mix.layerVolume, EPSILON);
+		assertNull(mix.filter);
 	}
 
 	@Test
 	public void aSurfaceSetsTheRainsVolumeAndPitch() {
-		final RainMix mix = RainMix.single(RainSurface.SOFT, 0.6F, 1F);
-		assertEquals(0.6F * RainSurface.SOFT.volume(), mix.volume, EPSILON);
-		assertEquals(RainSurface.SOFT.pitch(), mix.pitch, EPSILON);
+		final RainMix mix = RainMix.single(RainSurface.SOFT, 0.6F, 1F, false);
+		assertEquals(0.6F * RainSurface.SOFT.volume(false), mix.volume, EPSILON);
+		assertEquals(RainSurface.SOFT.pitch(false), mix.pitch, EPSILON);
 		assertNull(mix.layer);
 	}
 
 	@Test
 	public void aSurfacesOwnRainTakesMostOfTheRainsPlace() {
-		final RainMix mix = RainMix.single(RainSurface.METAL, 0.5F, 0.5F);
-		final float volume = 0.5F * RainSurface.METAL.volume();
+		final RainMix mix = RainMix.single(RainSurface.METAL, 0.5F, 0.5F, true);
+		final float volume = 0.5F * RainSurface.METAL.volume(true);
 		assertNotNull(mix.layer);
 		assertEquals(volume * RainMix.LAYER_SHARE, mix.layerVolume, EPSILON);
 		assertEquals(volume * (1F - RainMix.LAYER_SHARE), mix.volume, EPSILON);
 		// Between them as loud as the surface's rain alone
 		assertEquals(volume, mix.volume + mix.layerVolume, EPSILON);
 		// The rain keeps a roof's lower pitch, as the surface has it
-		assertEquals(0.5F * RainSurface.METAL.pitch(), mix.pitch, EPSILON);
+		assertEquals(0.5F * RainSurface.METAL.pitch(true), mix.pitch, EPSILON);
 	}
 
 	@Test
 	public void theThreeRainsAreSharesOfVanillasVolume() {
-		final RainMix mix = RainMix.of(null, 0.2F, 0.9F, 0.6F);
+		final RainMix mix = RainMix.of(null, 0.2F, 0.9F, 0.6F, true);
 		assertEquals(0.2F * RainMix.calmShare(0.6F), mix.volume, EPSILON);
 		assertEquals(0.2F * RainMix.mediumShare(0.6F), mix.mediumVolume, EPSILON);
 		assertEquals(0.2F * RainMix.heavyShare(0.6F), mix.heavyVolume, EPSILON);
@@ -76,8 +87,8 @@ public class RainSurfaceSoundTests {
 
 	@Test
 	public void aSurfacesOwnRainTakesItsShareOfAllThree() {
-		final RainMix mix = RainMix.of(RainSurface.METAL, 1F, 1F, 0.8F);
-		final float onMetal = RainSurface.METAL.volume();
+		final RainMix mix = RainMix.of(RainSurface.METAL, 1F, 1F, 0.8F, true);
+		final float onMetal = RainSurface.METAL.volume(true);
 		assertNotNull(mix.layer);
 		assertEquals(onMetal * RainMix.layerShare(0.8F), mix.layerVolume, EPSILON);
 		final float kept = 1F - RainMix.LAYER_SHARE;
@@ -129,6 +140,67 @@ public class RainSurfaceSoundTests {
 				assertTrue(share <= last + 1e-6F, "falls, at " + level);
 			last = share;
 		}
+	}
+
+	@Test
+	public void aSurfacesFilterIsUsedOnlyWhereOneCanBeSet() {
+		// Wood has a filter and no rain of its own: filtered, it takes the filtered volume and pitch
+		final RainMix filtered = RainMix.of(RainSurface.WOOD, 1F, 1F, 1F, true);
+		assertSame(RainSurface.WOOD.filter(), filtered.filter);
+		assertEquals(RainSurface.WOOD.pitch(true), filtered.pitch, EPSILON);
+		assertEquals(RainSurface.WOOD.volume(true) * RainMix.calmShare(1F), filtered.volume, EPSILON);
+		// Without enhanced sound processing, by volume and pitch alone
+		final RainMix plain = RainMix.of(RainSurface.WOOD, 1F, 1F, 1F, false);
+		assertNull(plain.filter);
+		assertEquals(RainSurface.WOOD.pitch(false), plain.pitch, EPSILON);
+		assertEquals(RainSurface.WOOD.volume(false) * RainMix.calmShare(1F), plain.volume, EPSILON);
+		// A single sound the same
+		assertSame(RainSurface.WOOD.filter(), RainMix.single(RainSurface.WOOD, 0.5F, 1F, true).filter);
+		assertNull(RainMix.single(RainSurface.WOOD, 0.5F, 1F, false).filter);
+		// Hard ground has none to set
+		assertNull(RainMix.of(RainSurface.HARD, 1F, 1F, 1F, true).filter);
+	}
+
+	@Test
+	public void theHardGroundLeavesTheSoundAsItWas() {
+		for (final boolean filtered : new boolean[] { false, true }) {
+			assertEquals(1F, RainSurface.HARD.volume(filtered));
+			assertEquals(1F, RainSurface.HARD.pitch(filtered));
+		}
+		assertNull(RainSurface.HARD.filter());
+	}
+
+	@Test
+	public void everyOtherSurfaceHasAFilterAndSensibleShares() {
+		for (final RainSurface surface : RainSurface.values()) {
+			if (surface != RainSurface.HARD)
+				assertNotNull(surface.filter(), surface::name);
+			for (final boolean filtered : new boolean[] { false, true }) {
+				assertTrue(surface.volume(filtered) > 0F && surface.volume(filtered) <= 2F, surface::name);
+				assertTrue(surface.pitch(filtered) >= 0.5F && surface.pitch(filtered) <= 2F, surface::name);
+			}
+		}
+	}
+
+	@Test
+	public void softGroundTakesTheTrebleAndMetalTheBass() {
+		assertEquals(FixedFilter.Type.LOW_PASS, RainSurface.SOFT.filter().type());
+		assertTrue(RainSurface.SOFT.filter().gainHF() < 1F);
+		assertEquals(FixedFilter.Type.HIGH_PASS, RainSurface.METAL.filter().type());
+		assertTrue(RainSurface.METAL.filter().gainLF() < 1F);
+		// Glass is thinner than metal
+		assertTrue(RainSurface.GLASS.filter().gainLF() < RainSurface.METAL.filter().gainLF());
+	}
+
+	@Test
+	public void theRainSoundCarriesItsFilter() {
+		final FixedFilter filter = FixedFilter.lowPass(0.25F);
+		final SoundEvent rain = new SoundEvent(new ResourceLocation("minecraft", "weather.rain"));
+		final SoundInstance sound = SoundBuilder.builder(rain, SoundCategory.WEATHER).setVolume(0.2F)
+				.setFixedFilter(filter).build();
+		assertSame(filter, sound.fixedFilter());
+		assertEquals(SoundCategory.WEATHER, sound.getCategory());
+		assertNull(SoundBuilder.builder(rain, SoundCategory.WEATHER).build().fixedFilter());
 	}
 
 	@Test

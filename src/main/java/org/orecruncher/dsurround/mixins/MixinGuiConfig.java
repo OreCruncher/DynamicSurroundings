@@ -44,7 +44,7 @@ public class MixinGuiConfig {
 	)
 	//@formatter:on
 	public GuiConfigEntries constructEntries(GuiConfig parent, Minecraft mc) {
-		if (ModOptions.asm.enableOptionSearchASM)
+		if (ModOptions.generalOptions.enableOptionSearchASM)
 			return new GuiFilteredConfigEntries(parent, mc);
 		return new GuiConfigEntries(parent, mc);
 	}

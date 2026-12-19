@@ -53,6 +53,10 @@ public class PacketThunder implements IMessage {
 
 	@Override
 	public void fromBytes(@Nonnull final ByteBuf buf) {
+		if (Network.dropsServerPackets()) {
+			buf.skipBytes(buf.readableBytes());
+			return;
+		}
 		this.dimension = buf.readInt();
 		this.doFlash = buf.readBoolean();
 		this.pos = BlockPos.fromLong(buf.readLong());
@@ -69,8 +73,10 @@ public class PacketThunder implements IMessage {
 		@Override
 		@Nullable
 		public IMessage onMessage(@Nonnull final PacketThunder message, @Nullable final MessageContext ctx) {
+			if (Network.dropsServerPackets())
+				return null;
 			if (ctx != null) {
-				Network.postEvent(new ThunderEvent(message.dimension, message.doFlash, message.pos));
+				Network.postEvent(ctx, new ThunderEvent(message.dimension, message.doFlash, message.pos));
 			}
 			return null;
 		}

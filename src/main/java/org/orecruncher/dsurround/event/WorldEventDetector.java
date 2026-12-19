@@ -27,6 +27,9 @@ package org.orecruncher.dsurround.event;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModBase;
+
+import it.unimi.dsi.fastutil.longs.LongIterator;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 
 import net.minecraft.block.state.IBlockState;
@@ -41,6 +44,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -51,6 +55,10 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  */
 @SideOnly(Side.CLIENT)
 public class WorldEventDetector implements IWorldEventListener {
+
+	// The sections whose light has changed since the last client tick, as BlockPos longs of the sections' coordinates
+	private static final LongOpenHashSet LIGHT_CHANGES = new LongOpenHashSet();
+	private static final BlockPos.MutableBlockPos SECTION = new BlockPos.MutableBlockPos();
 
 	protected final World world;
 
@@ -76,7 +84,23 @@ public class WorldEventDetector implements IWorldEventListener {
 
 	@Override
 	public void notifyLightSet(@Nonnull final BlockPos pos) {
+		// Gathered by section and passed on once a tick (SectionLightEvent): a block at a time, hundreds for a torch,
+		// thousands as chunks load. The player's world only, on the game's thread
+		final Minecraft mc = Minecraft.getMinecraft();
+		if (this.world == mc.world && mc.isCallingFromMinecraftThread())
+			LIGHT_CHANGES.add(SECTION.setPos(pos.getX() >> 4, pos.getY() >> 4, pos.getZ() >> 4).toLong());
+	}
 
+	@SubscribeEvent
+	public static void onClientTick(@Nonnull final TickEvent.ClientTickEvent event) {
+		if (event.phase != TickEvent.Phase.START || LIGHT_CHANGES.isEmpty())
+			return;
+		final LongIterator sections = LIGHT_CHANGES.iterator();
+		while (sections.hasNext()) {
+			final BlockPos section = BlockPos.fromLong(sections.nextLong());
+			MinecraftForge.EVENT_BUS.post(new SectionLightEvent(section.getX(), section.getY(), section.getZ()));
+		}
+		LIGHT_CHANGES.clear();
 	}
 
 	@Override
@@ -131,6 +155,13 @@ public class WorldEventDetector implements IWorldEventListener {
 							  double p_190570_6_, double p_190570_8_, double p_190570_10_, double p_190570_12_, double p_190570_14_,
 							  @Nonnull int... p_190570_16_) {
 
+	}
+
+	@SubscribeEvent
+	public static void onWorldUnload(final WorldEvent.Unload event) {
+		// Sections of the world going: passed on next tick, they were taken as the next world's
+		if (event.getWorld().isRemote)
+			LIGHT_CHANGES.clear();
 	}
 
 	@SubscribeEvent()

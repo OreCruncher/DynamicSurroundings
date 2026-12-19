@@ -1,0 +1,13 @@
+// Converted from data/thermalexpansion.json by scripts/convert-configs.py
+{
+	"footsteps": {
+		"thermalexpansion:apparatus": "hardmetal",
+		"thermalexpansion:cache": "hardmetal",
+		"thermalexpansion:cell": "stoneutility",
+		"thermalexpansion:device": "hardmetal",
+		"thermalexpansion:dynamo": "stonemachine",
+		"thermalexpansion:machine": "hardmetal",
+		"thermalexpansion:strongbox": "hardmetal",
+		"thermalexpansion:tank": "glass"
+	}
+}

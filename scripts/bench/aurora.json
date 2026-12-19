@@ -1,5 +1,6 @@
 // An aurora over snowy tundra at midnight, looking up at it: the aurora's cost, the "before" for reworking it.
-// The aurora fades in over the warm-up
+// The aurora fades in over the warm-up. Every night has one (chance 100); the time is fixed, so every run has the same
+// night's aurora
 {
   "world": "bench",
   "seed": 20261126,
@@ -17,6 +18,6 @@
     }
   },
   "runs": [
-    {"label": "aurora", "scene": "tundra"}
+    {"label": "aurora", "scene": "tundra", "settings": {"auroraOptions.chance": 100}}
   ]
 }

@@ -1,0 +1,9 @@
+// Converted from data/thaumcraft.json by scripts/convert-configs.py
+[
+	{
+		"location": "dsurround:wind.vol0_8.pitch2_5",
+		"soundEvent": "dsurround:wind",
+		"volume": 0.8,
+		"pitch": 2.5
+	}
+]

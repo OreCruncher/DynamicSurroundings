@@ -1,0 +1,10 @@
+{
+  "values": [
+    "minecraft:glass",
+    "minecraft:stained_glass",
+    {
+      "id": "ore:blockGlass",
+      "required": false
+    }
+  ]
+}

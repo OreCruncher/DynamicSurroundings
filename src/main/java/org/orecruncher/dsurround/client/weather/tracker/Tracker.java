@@ -23,26 +23,21 @@
  */
 package org.orecruncher.dsurround.client.weather.tracker;
 
-import javax.annotation.Nonnull;
-
 import org.orecruncher.dsurround.client.weather.Weather.Properties;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.SoundEvent;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * The client's view of the weather: the game's own rain and thunder, which the simulation (SimulationTracker) and the
+ * server's weather (ServerDrivenTracker) build on
+ */
 @SideOnly(Side.CLIENT)
-public class Tracker {
+public abstract class Tracker {
 
-	public Tracker() {
-
-	}
-
-	protected String type() {
-		return "VANILLA";
-	}
+	protected abstract String type();
 
 	public final boolean isRaining() {
 		return getIntensityLevel() > 0F;
@@ -64,16 +59,8 @@ public class Tracker {
 		return 1.0F;
 	}
 
-	public int getNextRainChange() {
-		return getWorld().getWorldInfo().getRainTime();
-	}
-
 	public float getThunderStrength() {
 		return getWorld().getThunderStrength(1.0F);
-	}
-
-	public int getNextThunderChange() {
-		return getWorld().getWorldInfo().getThunderTime();
 	}
 
 	public int getNextThunderEvent() {
@@ -82,20 +69,6 @@ public class Tracker {
 
 	public float getCurrentVolume() {
 		return 0.66F;
-	}
-
-	@Nonnull
-	public SoundEvent getCurrentStormSound() {
-		return Properties.VANILLA.getStormSound();
-	}
-
-	@Nonnull
-	public SoundEvent getCurrentDustSound() {
-		return Properties.VANILLA.getDustSound();
-	}
-
-	public boolean doVanilla() {
-		return true;
 	}
 
 	public boolean backgroundThunderPossible() {

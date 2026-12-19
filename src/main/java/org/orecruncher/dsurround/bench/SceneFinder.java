@@ -21,6 +21,9 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/bench/SceneFinder.java @ 592a40e649
+// 26.x not taken: df1d939951 scenes in another dimension (under the Nether's roof): this line's bench has none
+
 package org.orecruncher.dsurround.bench;
 
 import javax.annotation.Nonnull;

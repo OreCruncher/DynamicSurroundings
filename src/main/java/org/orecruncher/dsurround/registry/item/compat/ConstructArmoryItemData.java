@@ -27,7 +27,6 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.apache.commons.lang3.StringUtils;
-import org.orecruncher.dsurround.client.sound.SoundEffect;
 import org.orecruncher.dsurround.registry.acoustics.IAcoustic;
 import org.orecruncher.dsurround.registry.item.ItemClass;
 import org.orecruncher.dsurround.registry.item.SimpleArmorItemData;
@@ -59,24 +58,6 @@ public class ConstructArmoryItemData extends SimpleArmorItemData {
 			}
 		}
 		return null;
-	}
-
-	@Override
-	@Nullable
-	public SoundEffect getEquipSound(@Nonnull final ItemStack stack) {
-		return super.getEquipSound(stack);
-	}
-
-	@Override
-	@Nullable
-	public SoundEffect getSwingSound(@Nonnull final ItemStack stack) {
-		return super.getSwingSound(stack);
-	}
-
-	@Override
-	@Nullable
-	public SoundEffect getUseSound(@Nonnull final ItemStack stack) {
-		return super.getUseSound(stack);
 	}
 
 	@Override

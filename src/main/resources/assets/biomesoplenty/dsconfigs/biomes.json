@@ -1,0 +1,33 @@
+// Converted from data/biomesoplenty.json by scripts/convert-configs.py
+[
+	{
+		"biomeSelector": "biome.name == 'Sacred Springs'",
+		"_comment": "Specific override for Sacred Springs",
+		"clearSounds": true,
+		"acoustics": [
+			{
+				"factory": "dsurround:forest",
+				"conditions": "weather.isNotRaining && diurnal.isDay"
+			},
+			{
+				"factory": "dsurround:crickets",
+				"conditions": "weather.isNotRaining && diurnal.isNight"
+			},
+			{
+				"factory": "dsurround:owl",
+				"conditions": "weather.isNotRaining && diurnal.isNight",
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:bird",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:woodpecker",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"type": "mood"
+			}
+		]
+	}
+]

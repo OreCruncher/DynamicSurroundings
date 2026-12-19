@@ -1,0 +1,8 @@
+// Converted from profiles/aurorasEverywhere.json by scripts/convert-configs.py
+[
+	{
+		"biomeSelector": "TRUE",
+		"_comment": "Always display aurora",
+		"aurora": true
+	}
+]

@@ -23,23 +23,24 @@
 
 package org.orecruncher.dsurround.registry.tags;
 
-import java.io.FileNotFoundException;
-import java.io.InputStreamReader;
 import java.io.Reader;
-import java.nio.charset.StandardCharsets;
+import java.io.StringReader;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.TreeSet;
+import java.util.function.Consumer;
 
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.resources.ConfigFile;
+import org.orecruncher.dsurround.lib.resources.ConfigFiles;
+import org.orecruncher.dsurround.lib.resources.GameConfigSources;
 import org.orecruncher.dsurround.registry.Registry;
 import org.orecruncher.dsurround.registry.blockstate.BlockStateMatcher;
 import org.orecruncher.dsurround.registry.config.ModConfiguration;
@@ -48,15 +49,8 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.IResource;
-import net.minecraft.client.resources.IResourceManager;
-import net.minecraft.client.resources.IResourcePack;
-import net.minecraft.client.resources.ResourcePackRepository;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.oredict.OreDictionary;
@@ -65,8 +59,9 @@ import net.minecraftforge.oredict.OreDictionary;
  * Block tags, the mod's own, as the 26.x line has (1.12.2 has none of the game's). Laid out as 26.x's:
  * {@code dsurround:effects/floor_squeaks} is defined by every
  * {@code assets/<namespace>/dsconfigs/tags/block/effects/floor_squeaks.json}, in mod jars (the mod's own carries
- * other mods' namespaces) and resource packs, read through the game's resource manager. A namespace that isn't an
- * installed mod's is skipped, but for files a player's resource pack brings. 1.12.2's resource manager can't list a
+ * other mods' namespaces) and resource packs, then {@code config/dsurround/configs/<namespace>/tags/block/...}, found
+ * as every config file is (ConfigFiles). A namespace that isn't an installed mod's is skipped, but for files a
+ * player's resource pack brings. 1.12.2's resource manager can't list a
  * folder, so the files looked for are those of the tags the mod uses ({@link BlockTags}) and of the tags they name.
  * A config file's {@code tags} section ({@code "effects/floor_squeaks": [...]}) adds to them, for players' external
  * config files. Entries:
@@ -124,7 +119,7 @@ public final class TagRegistry extends Registry {
 	}
 
 	/**
-	 * The tags a block state is in, by name, for the inspection overlay
+	 * The tags a block state is in, by name, for the diagnostics overlay's block view
 	 */
 	@Nonnull
 	public List<String> tagsOf(@Nonnull final IBlockState state) {
@@ -138,60 +133,41 @@ public final class TagRegistry extends Registry {
 	}
 
 	/**
-	 * Reads a tag's files from every namespace of the resource manager
+	 * Reads a tag's files where every config file is found (ConfigFiles: ours first, then each namespace
+	 * alphabetically, from the lowest pack up, an uninstalled mod's only from a player's pack; then the player's
+	 * config/dsurround/configs): it had a finder of its own, which never read the config folder
 	 */
 	private static final class TagFiles implements java.util.function.Function<String, List<String>> {
 
-		private final IResourceManager resources = Minecraft.getMinecraft().getResourceManager();
-		// The player's resource packs, by name, and the namespaces they hold
-		private final Set<String> playerPacks = new HashSet<>();
-		private final Set<String> playerNamespaces = new HashSet<>();
-
-		TagFiles() {
-			final ResourcePackRepository repository = Minecraft.getMinecraft().getResourcePackRepository();
-			for (final ResourcePackRepository.Entry entry : repository.getRepositoryEntries()) {
-				final IResourcePack pack = entry.getResourcePack();
-				this.playerPacks.add(pack.getPackName());
-				this.playerNamespaces.addAll(pack.getResourceDomains());
-			}
-		}
+		private final Consumer<String> problems = message -> ModBase.log().warn("[Tags] %s", message);
+		private final ConfigFiles.Sources sources = GameConfigSources.client(this.problems);
+		private final Path folder = ModBase.dataDirectory() == null ? null
+				: ModBase.dataDirectory().toPath().resolve("configs");
 
 		@Override
 		@Nonnull
 		public List<String> apply(@Nonnull final String tag) {
-			final String path = TagResolver.filePath(tag);
+			// The path within dsconfigs, which ConfigFiles adds
+			final String path = TagResolver.filePath(tag).substring(ConfigFiles.FOLDER.length() + 1);
 			final List<String> entries = new ArrayList<>();
-			for (final String namespace : new TreeSet<>(this.resources.getResourceDomains())) {
-				final boolean installed = "minecraft".equals(namespace) || Loader.isModLoaded(namespace);
-				if (!installed && !this.playerNamespaces.contains(namespace))
-					continue;
-				final List<IResource> found;
-				try {
-					found = this.resources.getAllResources(new ResourceLocation(namespace, path));
-				} catch (final FileNotFoundException none) {
-					continue;
+			for (final ConfigFile file : ConfigFiles.find(path, this.sources, this.folder, this.problems)) {
+				try (final Reader reader = new StringReader(file.text())) {
+					entries.addAll(TagResolver.parseFile(reader));
 				} catch (final Throwable t) {
-					ModBase.log().warn("Unable to look for %s:%s: %s", namespace, path, t.getMessage());
-					continue;
-				}
-				for (final IResource resource : found) {
-					try (final IResource r = resource;
-							final Reader reader = new InputStreamReader(r.getInputStream(), StandardCharsets.UTF_8)) {
-						if (!installed && !this.playerPacks.contains(r.getResourcePackName()))
-							continue;
-						entries.addAll(TagResolver.parseFile(reader));
-					} catch (final Throwable t) {
-						ModBase.log().warn("Tag file %s from %s is not read: %s", resource.getResourceLocation(),
-								resource.getResourcePackName(), t.getMessage());
-					}
+					this.problems.accept(String.format("Tag file %s from %s is not read: %s", path, file.source(),
+							t.getMessage()));
 				}
 			}
 			return entries;
 		}
 	}
 
+	/**
+	 * The block states a config entry names: a block as written elsewhere in the configs (with states) or
+	 * {@code ore:<name>}; none, with the reason logged, for an entry that names nothing
+	 */
 	@Nonnull
-	private static Collection<IBlockState> statesOf(@Nonnull final String entry) {
+	public static Collection<IBlockState> statesOf(@Nonnull final String entry) {
 		if (entry.startsWith("ore:"))
 			return oreStates(entry.substring(4));
 		final BlockStateMatcher matcher = BlockStateMatcher.create(entry);

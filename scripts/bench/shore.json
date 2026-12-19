@@ -1,0 +1,50 @@
+// Beach waves on a shore, calm and in a storm, and what looking for them costs (the 26.x line's shore.json). A pool in
+// the air with a sandstone rim (sand would fall) level with the water, nearly 190 blocks of shore in range of the
+// player: more than most beaches. Over a flower forest, to one side of its place. See README.md.
+{
+  "world": "bench",
+  "seed": 20261126,
+  "setup": ["gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false"],
+  "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},
+  "warmup": 15,
+  "record": 30,
+  "repeats": 2,
+  "scenes": {
+    "shore-calm": {
+      "biome": "minecraft:mutated_forest",
+      "pitch": 25,
+      "offset": [160, 0],
+      "commands": [
+        "time set 6000",
+        "weather clear 999999",
+        "tp @s ~ 150 ~",
+        "fill ~-30 ~-3 ~-30 ~30 ~-1 ~30 sandstone",
+        "fill ~-30 ~ ~-30 ~30 ~4 ~30 air",
+        "fill ~-23 ~-2 ~-23 ~23 ~-1 ~23 water",
+        "fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 barrier"
+      ],
+      "profile": "general"
+    },
+    "shore-storm": {
+      "biome": "minecraft:mutated_forest",
+      "pitch": 25,
+      "offset": [160, 0],
+      "commands": [
+        "time set 6000",
+        "tp @s ~ 150 ~",
+        "fill ~-30 ~-3 ~-30 ~30 ~-1 ~30 sandstone",
+        "fill ~-30 ~ ~-30 ~30 ~4 ~30 air",
+        "fill ~-23 ~-2 ~-23 ~23 ~-1 ~23 water",
+        "fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 barrier"
+      ],
+      // Holds a full storm (weather thunder, rain at 100)
+      "profile": "weather"
+    }
+  },
+  "runs": [
+    {"label": "calm-waves", "scene": "shore-calm", "settings": {"blockEffects.enableBeachWaves": true}},
+    {"label": "calm-off", "scene": "shore-calm", "settings": {"blockEffects.enableBeachWaves": false}},
+    {"label": "storm-waves", "scene": "shore-storm", "settings": {"blockEffects.enableBeachWaves": true}},
+    {"label": "storm-off", "scene": "shore-storm", "settings": {"blockEffects.enableBeachWaves": false}}
+  ]
+}

@@ -27,7 +27,6 @@ package org.orecruncher.dsurround.client.fx.particle;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.lib.Color;
-import org.orecruncher.lib.gfx.OpenGlState;
 
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
@@ -105,7 +104,10 @@ public class ParticleTextPopOff extends ParticleBase {
 
 		this.particleScale = scaleAt((this.particleAge + partialTicks) / 20F);
 
-		final OpenGlState glState = OpenGlState.push();
+		// The text changes only the matrix, the color, the alpha test (drawString turns it on) and the bound texture:
+		// the matrix and the color put back here, not the whole state, which read some 20 values back from GL for
+		// every number on screen
+		GlStateManager.pushMatrix();
 		GlStateManager.translate(locX, locY, locZ);
 		GlStateManager.rotate(yaw, 0.0F, 1.0F, 0.0F);
 		GlStateManager.rotate(pitch, 1.0F, 0.0F, 0.0F);
@@ -117,7 +119,9 @@ public class ParticleTextPopOff extends ParticleBase {
 		this.font.drawString(this.text, this.drawX, this.drawY, this.renderColor, false);
 		OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, OpenGlHelper.lastBrightnessX,
 				OpenGlHelper.lastBrightnessY);
-		OpenGlState.pop(glState);
+		// The text left its own color set, as vanilla's nameplates put back white after theirs
+		GlStateManager.color(1F, 1F, 1F, 1F);
+		GlStateManager.popMatrix();
 	}
 
 	// It grows to three times its size, then shrinks, by its age rather than each frame drawn (which ran twice as fast
@@ -135,9 +139,14 @@ public class ParticleTextPopOff extends ParticleBase {
 		return SIZE * 3F * (float) Math.exp(-SHRINK_RATE * (seconds - GROW_SECONDS));
 	}
 
+	/**
+	 * It writes its depth, as the game's particles do: drawn with no depth, the water drawn after the particles took
+	 * nothing to be in front of it and was drawn over a number with water behind it on screen. The letters are solid
+	 * and the space around them is dropped by the alpha test, so it hides only what the letters cover anyway.
+	 */
 	@Override
 	public boolean shouldDisableDepth() {
-		return true;
+		return false;
 	}
 
 	@Override

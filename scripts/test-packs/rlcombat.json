@@ -1,0 +1,11 @@
+{
+  "_about": "RLCombat (RLCraft's Better Combat) beside Dynamic Surroundings: the player's swing sounds and the toolbar sounds of its weapons and shields stand aside for its own (FeatureConflict PLAYER_SWING_SOUNDS, PLAYER_EQUIP_SOUNDS); other players' and mobs' swings, and other items' toolbar sounds, stay ours",
+  "modrinth": [
+    "mixinbooter"
+  ],
+  "curseforge": [
+    "rlcombat",
+    "reach-fix"
+  ],
+  "_dependencies": "RLCombat requires Meldexun's Reach Fix (mod id reachfix, CurseForge only), which its mcmod.info doesn't list"
+}

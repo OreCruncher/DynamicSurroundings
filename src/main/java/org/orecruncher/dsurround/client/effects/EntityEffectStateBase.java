@@ -72,18 +72,6 @@ public class EntityEffectStateBase extends EffectStateBase implements IEntityEff
 		return e != null && e.isEntityAlive();
 	}
 
-	/**
-	 * Determines the distance between the Entity subject and the specified Entity.
-	 *
-	 * @param entity The Entity to which the distance is measured.
-	 * @return The distance between the two Entities in blocks, squared.
-	 */
-	public double distanceSq(@Nonnull final Entity entity) {
-		final Entity e = this.subject.get();
-		if (e == null)
-			return Double.MAX_VALUE;
-		return e.getDistanceSq(entity);
-	}
 
 	/**
 	 * Returns the total world time, in ticks, the entity belongs to.

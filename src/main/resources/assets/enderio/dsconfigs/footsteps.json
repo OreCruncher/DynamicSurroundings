@@ -1,0 +1,10 @@
+// Converted from data/enderio.json by scripts/convert-configs.py
+{
+	"footsteps": {
+		"enderio:blockConduitBundle": "metalbar",
+		"enderio:block_dark_iron_bars": "metalbar",
+		"enderio:block_dark_steel_ladder": "metalbar",
+		"enderio:block_exit_rail": "NOT_EMITTER",
+		"enderio:block_exit_rail+foliage": "rails"
+	}
+}

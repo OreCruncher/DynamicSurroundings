@@ -21,6 +21,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/RenderFailSafe.java @ 4924dfd187
+
 package org.orecruncher.dsurround.lib;
 
 import java.util.function.BiConsumer;
@@ -64,7 +66,10 @@ public final class RenderFailSafe {
 	 * @param message what is logged when drawing fails: what couldn't be drawn and what happens instead
 	 */
 	public RenderFailSafe(@Nonnull final String message) {
-		this(message, (m, t) -> ModBase.log().error(m, t), RenderFailSafe::tidySharedState);
+		this(message, (m, t) -> {
+			ModBase.log().error(m, t);
+			FailSafes.turnedOff(m);
+		}, RenderFailSafe::tidySharedState);
 	}
 
 	RenderFailSafe(@Nonnull final String message, @Nonnull final BiConsumer<String, Throwable> report,

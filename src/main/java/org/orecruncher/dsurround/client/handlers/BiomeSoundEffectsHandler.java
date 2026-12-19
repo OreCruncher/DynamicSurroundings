@@ -30,9 +30,11 @@ import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.client.handlers.scanners.BiomeScanner;
 import org.orecruncher.dsurround.client.sound.SoundEffect;
-import org.orecruncher.dsurround.client.weather.wind.WindService;
-import org.orecruncher.dsurround.registry.RegistryManager;
+import org.orecruncher.dsurround.lib.compat.AmbientSoundsCompat;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.registry.biome.BiomeInfo;
+import org.orecruncher.dsurround.registry.biome.BiomeRegistry;
+import org.orecruncher.dsurround.runtime.weather.WindService;
 import org.orecruncher.lib.collections.ObjectArray;
 
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
@@ -53,7 +55,7 @@ public class BiomeSoundEffectsHandler extends EffectHandlerBase {
 
 	@Override
 	public boolean doTick(final int tick) {
-		return ModOptions.sound.enableBiomeSounds && (tick % SCAN_INTERVAL) == 0
+		return ModOptions.soundOptions.enableBiomeSounds && (tick % SCAN_INTERVAL) == 0
 				&& EnvironState.getDimensionInfo().playBiomeSounds()
 				&& EnvironState.getWorld().isBlockLoaded(EnvironState.getPlayerPosition());
 	}
@@ -63,15 +65,34 @@ public class BiomeSoundEffectsHandler extends EffectHandlerBase {
 				|| !EnvironState.isPlayerInside();
 	}
 
-	private void getBiomeSounds(@Nonnull final Object2FloatOpenHashMap<SoundEffect> result) {
-		// Need to collect sounds from all the applicable biomes
-		// along with their weights.
-		this.biomes.getBiomes().reference2FloatEntrySet()
-				.forEach(e -> e.getKey().findSoundMatches().forEach(fx -> result.addTo(fx, e.getFloatValue())));
+	/**
+	 * The biomes' background loops: their own option, and standing aside where AmbientSounds plays its own (its
+	 * silent dimensions keep ours). The spot sounds don't ask.
+	 */
+	private static boolean doBiomeTracks(@Nonnull final EntityPlayer player) {
+		return ModOptions.soundOptions.enableBiomeTracks
+				&& !(FeatureConflict.BIOME_TRACKS.isBlocked() && AmbientSoundsCompat.playsIn(player.world));
+	}
 
-		// Scale the volumes in the resulting list based on the weights
+	private void getBiomeSounds(@Nonnull final Object2FloatOpenHashMap<SoundEffect> result) {
+		// Need to collect sounds from all the applicable biomes along with their weights, and each sound's weight
+		// times its own volume now (an acoustic's volume script: the day's and night's loops crossing at dusk and
+		// dawn, as the 26.x line's)
+		final Object2FloatOpenHashMap<SoundEffect> heard = new Object2FloatOpenHashMap<>();
+		heard.defaultReturnValue(0);
+		this.biomes.getBiomes().reference2FloatEntrySet()
+				.forEach(e -> e.getKey().findSoundMatches().forEach(fx -> {
+					result.addTo(fx, e.getFloatValue());
+					final float own = fx.volumeScale();
+					if (own > 0F)
+						heard.addTo(fx, e.getFloatValue() * own);
+				}));
+
+		// Scale the volumes in the resulting list based on the weights, then by the sound's own volume (over the
+		// biomes it comes from, by their weights); at 0 it isn't playing
 		final float area = this.biomes.getBiomeArea();
-		result.replaceAll((fx, v) -> 0.1F + 0.9F * (v / area));
+		result.replaceAll((fx, v) -> v > 0F ? (0.1F + 0.9F * (v / area)) * (heard.getFloat(fx) / v) : 0F);
+		result.object2FloatEntrySet().removeIf(e -> e.getFloatValue() <= 0F);
 
 		// Wind loops rise and fall with the wind, and swell as gusts pass (WindSounds); where the air is still there is
 		// no wind to hear
@@ -93,16 +114,20 @@ public class BiomeSoundEffectsHandler extends EffectHandlerBase {
 		// sounds will cease playing.
 		if (player.isEntityAlive()) {
 
-			if (doBiomeSounds())
+			if (doBiomeSounds() && doBiomeTracks(player))
 				getBiomeSounds(sounds);
 
 			final ObjectArray<SoundEffect> playerSounds = new ObjectArray<>();
-			RegistryManager.BIOME.PLAYER_INFO.findSoundMatches(playerSounds);
-			RegistryManager.BIOME.BATTLE_MUSIC_INFO.findSoundMatches(playerSounds);
+			BiomeRegistry.PLAYER.getBiomeData().findSoundMatches(playerSounds);
+			BiomeRegistry.BATTLE_MUSIC.getBiomeData().findSoundMatches(playerSounds);
 			if (EnvironState.inVillage())
-				RegistryManager.BIOME.VILLAGE_INFO.findSoundMatches(playerSounds);
+				BiomeRegistry.VILLAGE.getBiomeData().findSoundMatches(playerSounds);
 
-			playerSounds.forEach(fx -> sounds.put(fx, 1.0F));
+			playerSounds.forEach(fx -> {
+				final float own = fx.volumeScale();
+				if (own > 0F)
+					sounds.put(fx, own);
+			});
 
 			if (doBiomeSounds()) {
 				final BiomeInfo playerBiome = EnvironState.getPlayerBiome();
@@ -111,7 +136,7 @@ public class BiomeSoundEffectsHandler extends EffectHandlerBase {
 					SoundEffectHandler.INSTANCE.playSoundAtPlayer(player, sound);
 			}
 
-			final SoundEffect sound = RegistryManager.BIOME.PLAYER_INFO.getSpotSound(this.RANDOM);
+			final SoundEffect sound = BiomeRegistry.PLAYER.getBiomeData().getSpotSound(this.RANDOM);
 			if (sound != null)
 				SoundEffectHandler.INSTANCE.playSoundAtPlayer(player, sound);
 		}

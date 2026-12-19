@@ -1,0 +1,58 @@
+// Converted from data/abyssalcraft.json by scripts/convert-configs.py
+{
+	"CHAIN": [
+		"abyssalcraft:dreadiumsamuraihelmet",
+		"abyssalcraft:dreadiumsamuraiplate",
+		"abyssalcraft:dreadiumsamurailegs",
+		"abyssalcraft:dreadiumsamuraiboots"
+	],
+	"PLATE": [
+		"abyssalcraft:ahelmet",
+		"abyssalcraft:aplate",
+		"abyssalcraft:alegs",
+		"abyssalcraft:aboots",
+		"abyssalcraft:dhelmet",
+		"abyssalcraft:dplate",
+		"abyssalcraft:dlegs",
+		"abyssalcraft:dboots",
+		"abyssalcraft:corhelmet",
+		"abyssalcraft:corplate",
+		"abyssalcraft:corlegs",
+		"abyssalcraft:corboots",
+		"abyssalcraft:corhelmetp",
+		"abyssalcraft:corplatep",
+		"abyssalcraft:corlegsp",
+		"abyssalcraft:corbootsp",
+		"abyssalcraft:depthshelmet",
+		"abyssalcraft:depthsplate",
+		"abyssalcraft:depthslegs",
+		"abyssalcraft:depthsboots",
+		"abyssalcraft:dreadiumhelmet",
+		"abyssalcraft:dreadiumplate",
+		"abyssalcraft:dreadiumlegs",
+		"abyssalcraft:dreadiumboots",
+		"abyssalcraft:ethaxiumhelmet",
+		"abyssalcraft:ethaxiumplate",
+		"abyssalcraft:ethaxiumlegs",
+		"abyssalcraft:ethaxiumboots"
+	],
+	"AXE": [
+		"com.shinoow.abyssalcraft.common.items.ItemACAxe",
+		"com.shinoow.abyssalcraft.common.items.ItemACPickaxe",
+		"com.shinoow.abyssalcraft.common.items.ItemCudgel"
+	],
+	"BOW": [
+		"com.shinoow.abyssalcraft.common.items.ItemCoraliumBow"
+	],
+	"SWORD": [
+		"com.shinoow.abyssalcraft.common.items.ItemACSword",
+		"com.shinoow.abyssalcraft.common.items.ItemDreadiumKatana",
+		"com.shinoow.abyssalcraft.common.items.ItemSoulReaper"
+	],
+	"TOOL": [
+		"com.shinoow.abyssalcraft.common.items.ItemStaff",
+		"com.shinoow.abyssalcraft.common.items.ItemDrainStaff",
+		"com.shinoow.abyssalcraft.common.items.ItemACShovel",
+		"com.shinoow.abyssalcraft.common.items.ItemACHoe"
+	]
+}

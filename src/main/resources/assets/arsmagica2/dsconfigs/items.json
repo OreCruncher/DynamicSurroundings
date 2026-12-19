@@ -1,0 +1,22 @@
+// Converted from data/arsmagica2.json by scripts/convert-configs.py
+{
+	"LEATHER": [
+		"am2.armor.AMArmor"
+	],
+	"AXE": [
+		"am2.items.ItemBoundAxe",
+		"am2.items.ItemBoundPickaxe"
+	],
+	"BOW": [
+		"am2.items.ItemBoundBow"
+	],
+	"SWORD": [
+		"am2.items.ItemBoundSword"
+	],
+	"TOOL": [
+		"am2.items.ItemBoundHoe",
+		"am2.items.ItemBoundShovel",
+		"am2.items.ItemMagicBroom",
+		"am2.items.ItemSpellStaff"
+	]
+}

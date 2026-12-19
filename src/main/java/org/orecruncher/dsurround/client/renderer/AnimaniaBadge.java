@@ -159,7 +159,7 @@ public final class AnimaniaBadge implements IEntityBadgeProvider {
 	// ====================================================================
 	public static void initialize() {
 
-		if (!ModOptions.speechbubbles.enableAnimaniaBadges)
+		if (!ModOptions.speechBubbles.enableAnimaniaBadges)
 			return;
 
 		// Iterate our entity class hierarchy looking for matches and make sure

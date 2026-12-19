@@ -1,0 +1,16 @@
+// Converted from data/twilightforest.json by scripts/convert-configs.py
+[
+	{
+		"name": "twilight_forest",
+		"seaLevel": 31,
+		"weather": true,
+		"fog": true,
+		"haze": true,
+		"aurora": false,
+		// Its sun is held at 81 degrees, which read as sunset forever, so no biome sound wanting day or night played;
+		// its sky is a starry night (isDaytime false, every star out), so the mod's effects take it as midnight
+		"sunAngle": 180,
+		// Its sky has no sun or moon for a halo or sun dogs to ring
+		"halos": false
+	}
+]

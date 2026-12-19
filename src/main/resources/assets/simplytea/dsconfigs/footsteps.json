@@ -1,0 +1,6 @@
+// Converted from data/simplytea.json by scripts/convert-configs.py
+{
+	"footsteps": {
+		"simplytea:tea_trunk": "leaves,wood"
+	}
+}

@@ -1,0 +1,8 @@
+// Converted from data/aroma1997sdimension.json by scripts/convert-configs.py
+[
+	{
+		"location": "dsurround:wind.vol0_2",
+		"soundEvent": "dsurround:wind",
+		"volume": 0.2
+	}
+]

@@ -4,8 +4,8 @@
   "setup": ["gamerule doDaylightCycle false", "time set 6000", "gamerule doWeatherCycle false",
             "gamerule doMobSpawning false"],
   "warmup": 15,
-  "record": 10,
-  "repeats": 1,
+  "record": 30,
+  "repeats": 2,
   "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},
   "scenes": {
     "wall": {"biome": "minecraft:plains", "yaw": -90, "pitch": 0,
@@ -13,7 +13,8 @@
                           "dsweather wind speed 200", "dsweather wind direction E", "dsweather frost clear"]}
   },
   "runs": [
-    {"label": "sheets", "scene": "wall", "settings": {"rain.particleWeather": false}},
-    {"label": "particles", "scene": "wall", "settings": {"rain.particleWeather": true}}
+    {"label": "sheets", "scene": "wall", "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": false}},
+    {"label": "particles", "scene": "wall", "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": true}},
+    {"label": "sheets-off", "scene": "wall", "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": false, "weatherOptions.precipitation.enableWindowStreaks": false}}
   ]
 }

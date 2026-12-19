@@ -34,17 +34,11 @@ public final class FogResult {
 
 	public static final float DEFAULT_PLANE_SCALE = 0.75F;
 
-	private int fogMode;
 	private float start;
 	private float end;
 
 	public FogResult() {
-		this.fogMode = 0;
 		this.end = this.start = 0F;
-	}
-
-	public FogResult(final int fogMode, final float distance, final float scale) {
-		this.set(fogMode, distance, scale);
 	}
 
 	public FogResult(final float start, final float end) {
@@ -55,24 +49,22 @@ public final class FogResult {
 		this.set(event);
 	}
 
+	/**
+	 * The game's own fog for this distance: from the player for its fog mode -1 (its sky's), else from
+	 * {@code scale} of the way
+	 */
 	public void set(final int fogMode, final float distance, final float scale) {
-		this.fogMode = fogMode;
 		this.start = fogMode < 0 ? 0F : distance * scale;
 		this.end = distance;
 	}
 
 	public void set(final float start, final float end) {
-		this.fogMode = 0;
 		this.start = start;
 		this.end = end;
 	}
 
 	public void set(@Nonnull final EntityViewRenderEvent.RenderFogEvent event) {
 		this.set(event.getFogMode(), event.getFarPlaneDistance(), DEFAULT_PLANE_SCALE);
-	}
-
-	public int getFogMode() {
-		return this.fogMode;
 	}
 
 	public float getStart() {
@@ -83,13 +75,9 @@ public final class FogResult {
 		return this.end;
 	}
 
-	public boolean isValid(@Nonnull final EntityViewRenderEvent.RenderFogEvent event) {
-		return this.end > this.start && event.getFogMode() == this.fogMode;
-	}
-
 	@Override
 	public String toString() {
-		return String.format("[mode: %d, start: %f, end: %f]", this.fogMode, this.start, this.end);
+		return String.format("[start: %f, end: %f]", this.start, this.end);
 	}
 
 }

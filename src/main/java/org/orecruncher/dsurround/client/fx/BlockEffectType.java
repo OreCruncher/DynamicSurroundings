@@ -24,8 +24,8 @@
 
 package org.orecruncher.dsurround.client.fx;
 
-import java.lang.reflect.Constructor;
 import java.util.Map;
+import java.util.function.IntFunction;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -50,62 +50,58 @@ public enum BlockEffectType {
 	},
 
 	/**
-	 * Not used currently
-	 */
-	SOUND("sound", null) {
-		@Override
-		public boolean isEnabled() {
-			return false;
-		}
-	},
-
-	/**
 	 * Firefly mote effect
 	 */
-	FIREFLY("firefly", FireFlyEffect.class) {
+	LEAFFALL("leaffall", LeafFallEffect::new) {
 		@Override
 		public boolean isEnabled() {
-			return ModOptions.effects.enableFireflies;
+			return ModOptions.seasonOptions.seasonalFallingLeaves;
+		}
+	},
+	FIREFLY("firefly", FireFlyEffect::new) {
+		@Override
+		public boolean isEnabled() {
+			return ModOptions.fireflyOptions.enableFireflies;
 		}
 	},
 
 	/**
 	 * Various jet like particle effects
 	 */
-	STEAM_JET("steam", SteamJetEffect.class) {
+	STEAM_JET("steam", SteamJetEffect::new) {
 		@Override
 		public boolean isEnabled() {
-			return ModOptions.effects.enableSteamJets;
+			return ModOptions.blockEffects.steamColumnEnabled;
 		}
 	},
-	FIRE_JET("fire", FireJetEffect.class) {
+	FIRE_JET("fire", FireJetEffect::new) {
 		@Override
 		public boolean isEnabled() {
-			return ModOptions.effects.enableFireJets;
+			return ModOptions.flameJetOptions.enableFlameJets;
 		}
 	},
-	BUBBLE_JET("bubble", BubbleJetEffect.class) {
+	BUBBLE_JET("bubble", BubbleJetEffect::new) {
 		@Override
 		public boolean isEnabled() {
-			return ModOptions.effects.enableBubbleJets;
+			return ModOptions.blockEffects.bubbleColumnEnabled;
 		}
 	},
-	DUST_JET("dust", DustJetEffect.class) {
+	DUST_JET("dust", DustJetEffect::new) {
 		@Override
 		public boolean isEnabled() {
-			return ModOptions.effects.enableDustJets;
+			return ModOptions.blockEffects.enableDustJets;
 		}
 	},
-	FOUNTAIN_JET("fountain", FountainJetEffect.class) {
+	FOUNTAIN_JET("fountain", FountainJetEffect::new) {
 		@Override
 		public boolean isEnabled() {
-			return ModOptions.effects.enableFountainJets;
+			return ModOptions.blockEffects.enableFountainJets;
 		}
 	},
-	SPLASH_JET("splash", WaterSplashJetEffect.class) {
+	SPLASH_JET("splash", WaterSplashJetEffect::new) {
 		@Override
 		public boolean isEnabled() {
-			return ModOptions.effects.enableWaterSplash;
+			return ModOptions.waterfallOptions.enableWaterfalls;
 		}
 	};
 
@@ -122,16 +118,13 @@ public enum BlockEffectType {
 	}
 
 	protected final String name;
-	protected Constructor<?> factory;
+	// Makes the effect for its chance (one in so many); none for UNKNOWN
+	@Nullable
+	protected final IntFunction<BlockEffect> factory;
 
-	BlockEffectType(@Nonnull final String name, @Nullable final Class<?> clazz) {
+	BlockEffectType(@Nonnull final String name, @Nullable final IntFunction<BlockEffect> factory) {
 		this.name = name;
-
-		try {
-			if (clazz != null)
-				this.factory = clazz.getConstructor(int.class);
-		} catch (@Nonnull final Throwable ignore) {
-		}
+		this.factory = factory;
 	}
 
 	@Nonnull
@@ -143,13 +136,6 @@ public enum BlockEffectType {
 
 	@Nullable
 	public BlockEffect getInstance(final int chance) {
-		if (this.factory != null) {
-			try {
-				return (BlockEffect) this.factory.newInstance(chance);
-			} catch (final Throwable ignore) {
-			}
-		}
-
-		return null;
+		return this.factory != null ? this.factory.apply(chance) : null;
 	}
 }

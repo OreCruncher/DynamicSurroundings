@@ -1,0 +1,8 @@
+// Converted from data/glasshearts.json by scripts/convert-configs.py
+{
+	"footsteps": {
+		"glasshearts:glass_heart": "ice",
+		"glasshearts:lifeforce_block": "composite",
+		"glasshearts:ore": "ore"
+	}
+}

@@ -23,8 +23,10 @@
 package org.orecruncher.dsurround.client.sound;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.mixins.IPositionedSoundMixin;
+import org.orecruncher.dsurround.runtime.audio.FixedFilter;
 import net.minecraft.client.audio.PositionedSound;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
@@ -75,6 +77,14 @@ public class SoundBuilder {
 
 	public SoundBuilder setPitch(final float p) {
 		this.sound.setPitch(p);
+		return this;
+	}
+
+	/**
+	 * The filter it plays through, set as it starts by enhanced sound processing (see FixedFilter); null for none
+	 */
+	public SoundBuilder setFixedFilter(@Nullable final FixedFilter filter) {
+		this.sound.setFixedFilter(filter);
 		return this;
 	}
 

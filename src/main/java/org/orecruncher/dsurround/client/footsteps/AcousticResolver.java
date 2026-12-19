@@ -75,9 +75,8 @@ public class AcousticResolver {
 	 * the player is walking on the edge of a block when walking over non-emitting
 	 * blocks like air or water)
 	 *
-	 * Returns null if no blocks are valid emitting blocks. Returns a string that
-	 * begins with "_NO_ASSOCIATION" if a matching block was found, but has no
-	 * association in the blockmap.
+	 * Returns null if no block there emits footsteps; the association otherwise, which may have no acoustics if
+	 * the block found has none.
 	 */
 	@Nullable
 	public Association findAssociationForEvent() {

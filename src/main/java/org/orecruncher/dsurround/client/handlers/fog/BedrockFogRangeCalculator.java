@@ -40,7 +40,9 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class BedrockFogRangeCalculator extends VanillaFogRangeCalculator {
 
 	protected final FogResult cached = new FogResult();
-	protected double skyLight;
+	// The sky light where the player is, 0 to 15, eased: a whole light level a tick moved the fog's end by several
+	// blocks at once
+	protected final EasedValue skyLight = new EasedValue(BiomeFogRangeCalculator.EASE_PER_TICK * 2F);
 
 	public BedrockFogRangeCalculator() {
 
@@ -61,7 +63,7 @@ public class BedrockFogRangeCalculator extends VanillaFogRangeCalculator {
 			final EntityLivingBase player = EnvironState.getPlayer();
 			final double factor = (player.lastTickPosY
 					+ (player.posY - player.lastTickPosY) * event.getRenderPartialTicks() + 4.0D) / 32.0D;
-			double d0 = (this.skyLight / 16.0D) + factor;
+			double d0 = (this.skyLight.get((float) event.getRenderPartialTicks()) / 16.0D) + factor;
 
 			float end = event.getFarPlaneDistance();
 			if (d0 < 1.0D) {
@@ -89,6 +91,6 @@ public class BedrockFogRangeCalculator extends VanillaFogRangeCalculator {
 
 	@Override
 	public void tick() {
-		this.skyLight = (EnvironState.getPlayer().getBrightnessForRender() & 0xF00000) >> 20;
+		this.skyLight.step((EnvironState.getPlayer().getBrightnessForRender() & 0xF00000) >> 20);
 	}
 }

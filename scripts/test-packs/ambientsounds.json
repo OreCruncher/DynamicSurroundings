@@ -1,0 +1,10 @@
+{
+  "_about": "AmbientSounds (CreativeMD's) beside Dynamic Surroundings: the biome tracks (background loops) stand aside where it plays (FeatureConflict BIOME_TRACKS, AmbientSoundsCompat), the spot sounds (birds and other animals), village and player sounds staying; in its silent dimensions (galacticraft's moon, ones it has no entry for) the tracks play",
+  "modrinth": [
+    "mixinbooter"
+  ],
+  "curseforge": [
+    "ambientsounds",
+    "creativecore"
+  ]
+}

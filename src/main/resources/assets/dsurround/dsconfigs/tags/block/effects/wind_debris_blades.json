@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:tallgrass[type=tall_grass]",
+    "minecraft:tallgrass[type=fern]",
+    "minecraft:double_plant[variant=double_grass]",
+    "minecraft:double_plant[variant=double_fern]",
+    "minecraft:reeds"
+  ]
+}

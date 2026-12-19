@@ -26,7 +26,6 @@ package org.orecruncher.dsurround.registry;
 
 import javax.annotation.Nonnull;
 
-import net.minecraft.client.resources.IResourceManager;
 import net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -39,15 +38,6 @@ public class RegistryDataEvent extends Event {
 	 * (Used by Light Level HUD to reload textures)
 	 */
 	@SideOnly(Side.CLIENT)
-	public static class Resources extends RegistryDataEvent {
-
-		public final IResourceManager manager;
-
-		public Resources(final IResourceManager manager) {
-			this.manager = manager;
-		}
-	}
-
 	/**
 	 * Event fired when a registry has reloaded and any dependents should update
 	 * it's references or take appropriate action.

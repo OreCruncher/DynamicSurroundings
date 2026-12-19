@@ -42,7 +42,7 @@ public class ToolTipProvider {
 
 	@SubscribeEvent
 	public static void tooltipEvent(@Nonnull final ItemTooltipEvent event) {
-		if (ModOptions.logging.enableDebugLogging) {
+		if (ModOptions.diagnostics.enableDebugLogging) {
 			final ItemStack stack = event.getItemStack();
 			final String itemName = ItemStackUtil.getItemName(stack);
 			if (itemName != null) {

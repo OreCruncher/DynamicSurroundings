@@ -1,5 +1,6 @@
 #version 120
 // This file is part of Dynamic Surroundings, licensed under the MIT License (MIT). Copyright (c) OreCruncher
+// 26.x source: common/src/main/resources/assets/dsurround/shaders/core/aurora_composite.fsh @ d792376e70
 // Ported from the 26.x line (shaders/core/aurora_composite.fsh).
 
 // The aurora's light, read smoothly between the pixels it was drawn at, added to the sky's. Four reads half a pixel

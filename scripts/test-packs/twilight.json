@@ -1,0 +1,9 @@
+{
+  "_about": "The Twilight Forest, whose sun never moves: Dynamic Surroundings holds it at midnight (assets/twilightforest/dsconfigs/dimensions.json sunAngle 180), so its night sounds play and Dynamic Surroundings: HUDs' clock reads midnight there (api/ClientSky)",
+  "modrinth": [
+    "mixinbooter"
+  ],
+  "curseforge": [
+    "the-twilight-forest"
+  ]
+}

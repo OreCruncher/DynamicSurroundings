@@ -1,0 +1,23 @@
+// Converted from data/erebus.json by scripts/convert-configs.py
+{
+	"footsteps": {
+		"erebus:mud": "mud",
+		"erebus:ore_temple": "ore",
+		"erebus:small_plant": "#plant",
+		"erebus:dark_fruit_vine": "#vine",
+		"erebus:thorns": "#vine",
+		"erebus:double_plant": "straw",
+		"erebus:double_plant+messy": "MESSY_GROUND",
+		"erebus:double_plant+foliage": "straw",
+		"erebus:giant_flower": "organic_dry",
+		"erebus:giant_flower_stigma": "organic_dry",
+		"erebus:wall_plants": "#moss",
+		"erebus:algae": "NOT_EMITTER",
+		"erebus:grandmas_shoes_mushroom_block": "organic",
+		"erebus:sarcastic_czech_mushroom_block": "organic",
+		"erebus:dark_capped_mushroom_block": "organic",
+		"erebus:dutch_cap_mushroom_block": "organic",
+		"erebus:swamp_berry_bush": "leaves",
+		"erebus:swamp_vent": "grass"
+	}
+}

@@ -1,0 +1,33 @@
+// Converted from data/integrateddynamics.json by scripts/convert-configs.py
+[
+	{
+		"biomeSelector": "biome.name == 'Meneglin'",
+		"_comment": "Gives Meneglin biome forest sounds.",
+		"clearSounds": true,
+		"acoustics": [
+			{
+				"factory": "dsurround:forest",
+				"conditions": "weather.isNotRaining && diurnal.isDay"
+			},
+			{
+				"factory": "dsurround:crickets",
+				"conditions": "weather.isNotRaining && diurnal.isNight"
+			},
+			{
+				"factory": "dsurround:bird",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:owl",
+				"conditions": "weather.isNotRaining && diurnal.isNight",
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:woodpecker",
+				"conditions": "weather.isNotRaining && diurnal.isDay",
+				"type": "mood"
+			}
+		]
+	}
+]

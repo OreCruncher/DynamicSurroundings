@@ -1,0 +1,195 @@
+// Death mist (entityEffects.enableDeathPuffs): waves of 13 cows summoned and killed in front of the player every
+// 6 seconds of the recording, each body leaving the mod's dark mist or vanilla's white poof as it vanishes, 20 ticks
+// after it dies (cows: zombies would burn at noon). The screenshot is taken as a wave vanishes, before the
+// recording's first (at 2 seconds). See README.md for the format.
+{
+  "world": "bench",
+  "setup": [
+    "gamerule doDaylightCycle false",
+    "gamerule doWeatherCycle false",
+    "gamerule doFireTick false",
+    "gamerule doMobSpawning false",
+    "gamerule doMobLoot false",
+    "difficulty normal",
+    "gamemode creative @p"
+  ],
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "vsync": false,
+    "maxFps": 260
+  },
+  "warmup": 10,
+  "record": 30,
+  "repeats": 2,
+  "scenes": {
+    "death-field": {
+      "biome": "minecraft:plains",
+      "yaw": 0,
+      "pitch": 15,
+      "commands": [
+        "time set 6000",
+        "weather clear 999999",
+        "kill @e[type=!player]"
+      ],
+      "settledCommands": [
+        "fill ~-16 ~ ~-4 ~16 ~5 ~24 air",
+        "fill ~-16 ~-1 ~-4 ~16 ~-1 ~24 grass",
+        "kill @e[type=!player]"
+      ],
+      "recordCommands": [
+        {
+          "at": 2,
+          "commands": [
+            "summon cow ~-6 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~-6 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~-3 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~-3 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~0 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~0 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~3 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~3 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~6 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~6 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~-4 ~ ~12 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~0 ~ ~12 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~4 ~ ~12 {NoAI:1b,PersistenceRequired:1b}"
+          ]
+        },
+        {
+          "at": 5,
+          "commands": [
+            "kill @e[type=cow]"
+          ]
+        },
+        {
+          "at": 8,
+          "commands": [
+            "summon cow ~-6 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~-6 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~-3 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~-3 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~0 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~0 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~3 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~3 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~6 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~6 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~-4 ~ ~12 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~0 ~ ~12 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~4 ~ ~12 {NoAI:1b,PersistenceRequired:1b}"
+          ]
+        },
+        {
+          "at": 11,
+          "commands": [
+            "kill @e[type=cow]"
+          ]
+        },
+        {
+          "at": 14,
+          "commands": [
+            "summon cow ~-6 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~-6 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~-3 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~-3 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~0 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~0 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~3 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~3 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~6 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~6 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~-4 ~ ~12 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~0 ~ ~12 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~4 ~ ~12 {NoAI:1b,PersistenceRequired:1b}"
+          ]
+        },
+        {
+          "at": 17,
+          "commands": [
+            "kill @e[type=cow]"
+          ]
+        },
+        {
+          "at": 20,
+          "commands": [
+            "summon cow ~-6 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~-6 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~-3 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~-3 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~0 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~0 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~3 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~3 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~6 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~6 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~-4 ~ ~12 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~0 ~ ~12 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~4 ~ ~12 {NoAI:1b,PersistenceRequired:1b}"
+          ]
+        },
+        {
+          "at": 23,
+          "commands": [
+            "kill @e[type=cow]"
+          ]
+        },
+        {
+          "at": 26,
+          "commands": [
+            "summon cow ~-6 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~-6 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~-3 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~-3 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~0 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~0 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~3 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~3 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~6 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~6 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~-4 ~ ~12 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~0 ~ ~12 {NoAI:1b,PersistenceRequired:1b}",
+            "summon cow ~4 ~ ~12 {NoAI:1b,PersistenceRequired:1b}"
+          ]
+        },
+        {
+          "at": 29,
+          "commands": [
+            "kill @e[type=cow]"
+          ]
+        }
+      ],
+      "shotCommands": [
+        "summon cow ~-6 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+        "summon cow ~-6 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+        "summon cow ~-3 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+        "summon cow ~-3 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+        "summon cow ~0 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+        "summon cow ~0 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+        "summon cow ~3 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+        "summon cow ~3 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+        "summon cow ~6 ~ ~6 {NoAI:1b,PersistenceRequired:1b}",
+        "summon cow ~6 ~ ~9 {NoAI:1b,PersistenceRequired:1b}",
+        "summon cow ~-4 ~ ~12 {NoAI:1b,PersistenceRequired:1b}",
+        "summon cow ~0 ~ ~12 {NoAI:1b,PersistenceRequired:1b}",
+        "summon cow ~4 ~ ~12 {NoAI:1b,PersistenceRequired:1b}",
+        "kill @e[type=cow]"
+      ],
+      "shotDelay": 21,
+      "profile": "general"
+    }
+  },
+  "runs": [
+    {
+      "label": "death-mist",
+      "scene": "death-field"
+    },
+    {
+      "label": "death-vanilla",
+      "scene": "death-field",
+      "settings": {
+        "entityEffects.enableDeathPuffs": false
+      }
+    }
+  ]
+}

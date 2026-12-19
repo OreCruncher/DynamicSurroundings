@@ -22,17 +22,23 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/RandomBlockSampler.java @ 73a51f280d
+// 26.x not taken: b68f3f9e4a one sampler for all distances fixed two running a block's effects at once; here ParticleSystemHandler keys effects by position, so they can't, and the tail past 32 blocks isn't in this line
+
 package org.orecruncher.dsurround.client.handlers.scanners;
 
 import java.util.Random;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.client.fx.BlockEffect;
+import org.orecruncher.dsurround.client.handlers.ParticleSystemHandler;
 import org.orecruncher.dsurround.client.sound.SoundEffect;
 import org.orecruncher.dsurround.lib.scanner.RandomScanner;
 import org.orecruncher.dsurround.lib.scanner.ScanLocus;
+import org.orecruncher.dsurround.profiling.RandomBlockSamples;
 import org.orecruncher.dsurround.registry.blockstate.BlockStateData;
 import org.orecruncher.dsurround.registry.blockstate.BlockStateUtil;
 import org.orecruncher.lib.chunk.IBlockAccessEx;
@@ -61,6 +67,26 @@ public class RandomBlockEffectScanner extends RandomScanner {
 	public static final int NEAR_RANGE = 16;
 	public static final int FAR_RANGE = 32;
 
+	// What the samplers find this tick, by distance from the player, while /dsprofile records (RandomBlockSamples):
+	// both samplers count into it. Null while nothing records; the client thread only
+	@Nullable
+	private static int[] counts;
+	private static BlockPos center = BlockPos.ORIGIN;
+
+	/**
+	 * Starts a tick's counts, if a recording wants them
+	 */
+	public static void beginCounts(@Nullable final int[] counts, @Nonnull final BlockPos center) {
+		RandomBlockEffectScanner.counts = counts;
+		RandomBlockEffectScanner.center = center;
+	}
+
+	private static void count(@Nonnull final BlockPos pos, final int kind, final int amount) {
+		final int[] c = counts;
+		if (c != null && amount != 0)
+			c[RandomBlockSamples.index(pos, center, kind)] += amount;
+	}
+
 	public RandomBlockEffectScanner(@Nonnull final ScanLocus locus, final int range) {
 		super(locus, "RandomBlockScanner: " + range, range, ITERATION_COUNT);
 		setLogger(ModBase.log());
@@ -79,6 +105,32 @@ public class RandomBlockEffectScanner extends RandomScanner {
 		return particleSetting != 1 || rand.nextInt(3) != 0;
 	}
 
+	/**
+	 * How many blocks a tick it samples
+	 */
+	public int samplesPerTick() {
+		return this.blocksPerTick;
+	}
+
+	@Override
+	@Nonnull
+	protected BlockPos nextPos(@Nonnull final BlockPos.MutableBlockPos workingPos, @Nonnull final Random rand) {
+		final BlockPos pos = super.nextPos(workingPos, rand);
+		if (counts != null)
+			count(pos, RandomBlockSamples.SAMPLES, 1);
+		return pos;
+	}
+
+	/**
+	 * A block sampled elsewhere (the game's random display tick, VanillaDisplayTicks), as one of its own samples
+	 */
+	void scan(@Nonnull final IBlockState state, @Nonnull final BlockPos pos) {
+		if (counts != null)
+			count(pos, RandomBlockSamples.SAMPLES, 1);
+		if (interestingBlock(state))
+			blockScan(state, pos, this.random);
+	}
+
 	@Override
 	protected boolean interestingBlock(@Nonnull final IBlockState state) {
 		return BlockStateUtil.getStateData(state).hasSoundsOrEffects();
@@ -89,15 +141,28 @@ public class RandomBlockEffectScanner extends RandomScanner {
 		final IBlockAccessEx provider = this.locus.getWorld();
 		final BlockStateData profile = BlockStateUtil.getStateData(state);
 		final BlockEffect[] effects = profile.getEffects();
-		if (effects != BlockStateData.NO_EFFECTS && startsEffects(Minecraft.getMinecraft().gameSettings.particleSetting, rand))
+		final boolean counting = counts != null;
+		if (counting && effects != BlockStateData.NO_EFFECTS)
+			count(pos, RandomBlockSamples.EFFECT_BLOCKS, 1);
+		if (effects != BlockStateData.NO_EFFECTS && startsEffects(Minecraft.getMinecraft().gameSettings.particleSetting, rand)) {
+			final int systems = counting ? ParticleSystemHandler.systemsAdded() : 0;
+			final int particles = counting ? RandomBlockSamples.particlesAdded() : 0;
 			for (final BlockEffect be : effects) {
 				if (be.canTrigger(provider, state, pos, rand))
 					be.doEffect(provider, state, pos, rand);
 			}
+			if (counting) {
+				count(pos, RandomBlockSamples.STARTS, ParticleSystemHandler.systemsAdded() - systems);
+				count(pos, RandomBlockSamples.PARTICLES, RandomBlockSamples.particlesAdded() - particles);
+			}
+		}
 
 		final SoundEffect sound = profile.getSoundToPlay(rand);
-		if (sound != null)
+		if (sound != null) {
 			sound.doEffect(provider, state, pos, rand);
+			if (counting)
+				count(pos, RandomBlockSamples.SOUNDS, 1);
+		}
 	}
 
 }

@@ -21,6 +21,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/bench/SceneLocations.java @ 4924dfd187
+
 package org.orecruncher.dsurround.bench;
 
 import java.io.IOException;
@@ -135,6 +137,18 @@ final class SceneLocations {
 		now.stream().filter(m -> !this.mods.contains(m)).forEach(m -> changes.add("+" + m));
 		this.mods.stream().filter(m -> !now.contains(m)).forEach(m -> changes.add("-" + m));
 		return changes;
+	}
+
+	/**
+	 * Notes the mods loaded now as those the scenes were found with, if that isn't known (a file from before the list
+	 * was kept), so later sessions can say what changed
+	 */
+	void noteModsIfUnknown(final long seed) throws IOException {
+		if (!this.mods.isEmpty() || this.scenes.isEmpty())
+			return;
+		this.seed = seed;
+		this.mods = mods();
+		save();
 	}
 
 	void put(@Nonnull final String scene, @Nonnull final Location location, final long seed) throws IOException {

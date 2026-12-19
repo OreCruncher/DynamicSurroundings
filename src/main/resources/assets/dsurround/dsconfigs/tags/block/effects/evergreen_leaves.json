@@ -1,0 +1,7 @@
+{
+	"values": [
+		"minecraft:leaves[variant=spruce]",
+		"minecraft:leaves[variant=jungle]",
+		"minecraft:leaves2[variant=acacia]"
+	]
+}

@@ -32,6 +32,7 @@ import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.client.fx.BlockEffect;
 import org.orecruncher.dsurround.lib.scanner.ScanLocus;
 import org.orecruncher.dsurround.lib.scanner.SphereScanner;
+import org.orecruncher.dsurround.profiling.BlockQuerySamples;
 import org.orecruncher.dsurround.registry.blockstate.BlockStateUtil;
 import org.orecruncher.lib.chunk.IBlockAccessEx;
 
@@ -53,6 +54,13 @@ public class AlwaysOnBlockEffectScanner extends SphereScanner {
 	public AlwaysOnBlockEffectScanner(@Nonnull final ScanLocus locus, final int range) {
 		super(locus, "AlwaysOnBlockEffectScanner", range);
 		setLogger(ModBase.log());
+	}
+
+	// The scan's time a block, for a recording (the 26.x line's systems scanner's)
+	@Override
+	protected void onTickWorked(final long nanos, final int blocksRead) {
+		if (BlockQuerySamples.isRecording())
+			BlockQuerySamples.scanned(nanos, blocksRead);
 	}
 
 	@Override

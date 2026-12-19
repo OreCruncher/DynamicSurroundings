@@ -33,9 +33,7 @@ import org.orecruncher.lib.random.XorShiftRandom;
 
 import com.google.common.base.MoreObjects;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -48,7 +46,7 @@ public abstract class EffectHandlerBase {
 
 	private final String handlerName;
 
-	EffectHandlerBase(@Nonnull final String name) {
+	protected EffectHandlerBase(@Nonnull final String name) {
 		this.handlerName = name;
 		this.timer = new TimerEMA(name);
 	}
@@ -95,15 +93,18 @@ public abstract class EffectHandlerBase {
 	public void onDisconnect() {
 	}
 
-	// Helper methods
-	protected static EntityPlayer getPlayer() {
-		return Minecraft.getMinecraft().player;
+	/**
+	 * Time spent for it elsewhere since last asked, in nanoseconds, counted in its timer: its particles' ticks, say,
+	 * which the game runs
+	 */
+	protected long otherNanos() {
+		return 0L;
 	}
-	
-	protected static World getWorld() {
-		return Minecraft.getMinecraft().world;
+
+	final long takeOtherNanos() {
+		return otherNanos();
 	}
-	
+
 	//////////////////////////////
 	//
 	// DO NOT HOOK THESE EVENTS!
@@ -113,8 +114,11 @@ public abstract class EffectHandlerBase {
 		this.timer.update(nanos);
 	}
 
+	final TimerEMA getTimer() {
+		return this.timer;
+	}
+
 	final void connect0() {
-		((DiagnosticHandler) EffectManager.instance().lookupService(DiagnosticHandler.class)).addTimer(this.timer);
 		onConnect();
 		MinecraftForge.EVENT_BUS.register(this);
 	}

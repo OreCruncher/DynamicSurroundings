@@ -19,6 +19,10 @@ Reading the results: the 26.x line's scripts, from its repository (`DynamicSurro
 
 Without `-Pscenario`, `runClientBench` is a plain client in the bench folder, for marking scenes.
 
+Every measuring scenario, one after another, unattended (as `BENCHMARKS.md`'s baselines are made):
+`python scripts/bench-chain.py` (`--only`, `--skip`, `--list`; Gradle on JDK 25 through `JAVA_HOME` or
+`--java-home`). It keeps the display awake while it runs, and leaves out the scenarios for listening to.
+
 ## Format
 
 ```jsonc
@@ -27,8 +31,13 @@ Without `-Pscenario`, `runClientBench` is a plain client in the bench folder, fo
   "seed": 20261126,            // seed to make it with
   "setup": ["gamerule doDaylightCycle false"],   // commands once the world is open
   "warmup": 15,                // seconds after the terrain is drawn, before recording
+  "terrainWait": 90,           // the longest wait for the terrain to be drawn, in seconds; past it the run goes on,
+                               // marked "terrainNotSettled" in the manifest
   "record": 60,                // seconds recorded a run
   "repeats": 2,                // the runs this many times, every other time reversed (A B, B A)
+                               // (-PbenchThrowaway, as bench-chain.py runs it: the first run is played once before,
+                               // recorded and thrown away, as the first run after the game starts reads high; the
+                               // manifest notes it as "throwaway", not among "runs")
   "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},   // each optional; 260 is no limit
   "screenshots": true,         // one a run, as recording starts, without the HUD
   "volume": 0.5,               // the master volume for the session, if given (and "musicVolume")
@@ -41,16 +50,18 @@ Without `-Pscenario`, `runClientBench` is a plain client in the bench folder, fo
     }
   },
   "runs": [
-    {"label": "no-thunder", "scene": "plains", "settings": {"rain.allowBackgroundThunder": false}}
+    {"label": "no-thunder", "scene": "plains", "settings": {"weatherOptions.storms.allowBackgroundThunder": false}}
   ]
 }
 ```
 
-- **Settings** are `ModOptions` paths: the nested class, then the field (`rain.allowBackgroundThunder`,
-  `aurora.maxBands`, `effects.blockEffectRange`). Each is set on the Forge config property behind the field, in memory,
+- **Settings** are `ModOptions` paths: the nested class, then the field (`weatherOptions.storms.allowBackgroundThunder`,
+  `auroraOptions.classic.maxBands`, `blockEffects.blockEffectRange`). Each is set on the Forge config property behind the field, in memory,
   and `ConfigProcessor` brings the fields in step, as the config screen does; nothing is written to the config file. A
   setting needing the game restarted (`@RestartRequired(server = true)`) is refused up front. Before each run, every
-  setting any run sets is put back to what it was when the session started, and again at the end. Some settings are
+  setting any run sets is put back to what it was when the session started, and again at the end. `/dsweather` holds
+  (the wind, frost, ground fog) are let go before each run too: a scene's `dsweather groundfog 100` carried into the
+  runs after it. Some settings are
   only read when something starts (an aurora picks its renderer as it appears): compare those across scenarios, not
   runs.
 - **Setting sets**: `"settingSets": {"off": {...}}` names a group of settings once; a run applies it with
@@ -61,6 +72,18 @@ Without `-Pscenario`, `runClientBench` is a plain client in the bench folder, fo
   logged with what it said and listed in the manifest's `failedCommands`, unless all it said was that it had nothing to
   change (a fill that builds a scene, on the scene's next run).
 - **Settled commands**: a scene's `"settledCommands"` run as the warm-up starts.
+- **Sounds**: a scene's `"sounds"` play around where the player's eyes are as the warm-up starts (after the commands
+  have moved them), through the warm-up and the recording, for enhanced sound processing to work on (`sound.json`):
+  `{"id": "minecraft:block.stone_button.click_on", "perSecond": 20, "minRadius": 1.5, "radius": 6, "seed": 1}` plays
+  one-shots at that rate, and `"count": 8` instead keeps that many loops playing (a sound made to loop, such as
+  `minecraft:block.portal.ambient`), at places evenly through the shell from `minRadius` to `radius` (default 0 to 8);
+  `volume` and `pitch` default to 1. Places come from `seed`, so every run of a scene hears the same; 1.12.2 picks a
+  sound's variant itself, so use sounds with one. A sound of volume 1 is heard out to 16 blocks, and one whose volume
+  works out to 0 isn't played at all: the scenario's `"volume"` sets the master volume for the session (0.05 is
+  quiet). Each run's manifest says whether processing ran (`enhancedSounds`: not without a sound device, or with it
+  off), `soundsPlayed`, and `soundsMuted` if the blocks' volume is 0. Enhanced sounds on or off, and the reverb rays
+  and bounces, need a restart, so can't be compared in one scenario. Build in the air from an absolute height
+  (`tp @s ~ 245 ~`): a scene found where another built stands on what that one left.
 - **Shot commands**: a scene's `"shotCommands"` run just before its screenshot, and `"shotDelay"` is how many ticks
   the shot then waits for what they start to show (2 at least).
 - **Offset**: a scene's `"offset": [x, z]` has the player arrive that many blocks east and south of its place, on the
@@ -68,15 +91,55 @@ Without `-Pscenario`, `runClientBench` is a plain client in the bench folder, fo
 - **Flying**: a scene's `"flySpeed"` flies the player east in blocks a tick at height 230, from the warm-up on, for
   what moving through terrain costs (the always-on block scan, chunk loading).
 
+- **Timed commands**: a scene's `"recordCommands": [{"at": 10, "commands": ["dsseason late_autumn"]}]` run that many
+  seconds into the recording, for what a change costs as it happens; the manifest lists the tick each ran on.
+- **Once**: a run with `"once": true` is made a single time, first, before every repeat of the others (a flight that
+  generates the terrain, or one to take the session's first run, which reads high).
+- **Render distance**: `video.renderDistance` (or a run's own `"video": {"renderDistance": 32}`) sets it for the
+  runs; the session's own is put back at the end. At 32, give a scenario that has the view built again (a change of
+  season) a long `terrainWait`: 1.12.2 hands the chunk builders about one section a frame once a frame runs past a
+  quarter of its time, some 40 a second there, so the whole view takes minutes, and until it is done the game searches
+  the view again every frame (about 41 fps against 60 settled on the bench machine, for some 2.5 minutes).
+- **Season holds**: the last scene's `/dsseason` hold is let go in the same tick as the next scene's commands run, so
+  a scene holding the same season changes nothing, and one holding another changes the look once.
+
+- **Vanilla's clouds** (`video.clouds`: `fancy`, `fast` or `off`) are fancy unless a scenario says: they were left off
+  in `run-bench` from some time between 2026-12-06 and 12-14, and with them off the dynamic clouds aren't drawn
+  either, so the chains of 12-15 and 12-17 had no clouds in any scene (`clouds.json` compared nothing).
+
 - **The window's size** (`video.width` and `height`, both) is set for the session, out of fullscreen: what a GPU
   draws scales with the pixels, so runs to compare need the same size (the manifest's `window` says what it was).
 
-Not ported from the 26.x line: sounds played around the player, boats, Improved Transparency.
+- **Each session starts in creative**, before the scenario's setup (which can change it): a scene played in survival
+  left the world's player there, and the next session's player drowned in a swamp. A player the world opens dead is
+  respawned.
+- **The screenshot** waits for frames drawn with the HUD hidden, not only ticks: a game behind (the recording starting
+  stalls it) runs up to ten ticks before drawing again, and the shot had the HUD.
+
+Not ported from the 26.x line: boats, Improved Transparency.
 
 ## Scenarios
 
 - `weather.json`, `particle-weather.json`, `rain-surfaces.json`, `window-frost.json`, `window-streaks.json`,
-  `aurora.json`, `aurora-cinematic.json`: the features they are named for.
+  `snow-flecks.json`, `steam.json`, `aurora.json`, `aurora-cinematic.json`, `world-actors.json`: the features they are
+  named for, each against it off where it can be switched off.
+- `ground-fog.json`, `lightning.json`, `shore.json`: the 26.x line's `swamp-fog.json`, `lightning.json` and
+  `shore.json` (ground fog at each quality, branched lightning, beach waves calm and in a storm) in 1.12.2's biomes and
+  commands.
+- `heat-haze.json`: the heat haze in a desert at noon, held at 100% with `/dsweather haze` (scenes can't be in the
+  Nether, where the dimension gives it): off, the default strength and 200%; the hot biomes' own, nothing held (the
+  desert at noon and mid-afternoon, a savanna at noon); then a pool of lava dug in the plains
+  with a wall beyond it, nothing held (the haze over hot surfaces): off and on; lava poured off a pillar, falling down
+  its sides (the haze beside a lavafall): off and on; lava falling out of a cobblestone roof, its source covered as in
+  a Nether ceiling: off and on.
+- `sound-remap.json`: sound mappings, to listen to: thunder, a bow shot and a skeleton's (`/playsound`), a lightning
+  bolt and a skeleton with a bow shooting at the player (survival, Resistance V), with the defaults, Remap Sounds off
+  and Replace Thunder off. With `diagnostics.traceMask` 1 in `run-bench`'s config, the log says what each played as.
+- `sound.json`: enhanced sound processing, the 26.x line's scenario of that name in 1.12.2's commands (portal hums in
+  place of beacon hums): sounds in open air, inside a stone box, and outside the box, each with occlusion or the
+  simplified shared airspace against the defaults, and a burst past the start budget. A sound run: first in a chain.
+- `biome-queries.json`: the biome lookups and surveys (the recording's `dsurround.BlockQueries`): standing, flying,
+  a thunderstorm with the sheets and with particle weather, ground fog in a swamp.
 - `busy.json`: busier scenes for finding what costs (a crowd, waterfalls and lava, a forest thunderstorm, flying).
 - `waterfalls.json`, `crowd.json`, `fireflies.json`: the 26.x line's scenes of those names (its `performance-rest.json`
   waterfall stage, its crowd pen, its poppy field at night) in 1.12.2's commands, with its run labels, for comparing

@@ -27,45 +27,40 @@ package org.orecruncher.dsurround.registry.blockstate;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-import org.orecruncher.dsurround.ModBase;
-import org.orecruncher.dsurround.registry.IDataAccessor;
 import org.orecruncher.dsurround.registry.RegistryManager;
 
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import net.minecraft.block.state.IBlockState;
 
 /**
- * Helper class used to access and manipulate the reference to our data we have
- * referenced in the IBlockState implementation class. Goal is to avoid all the
- * dictionary lookups and things.
+ * Each block state's data, kept by identity in a map the block state registry fills as it loads. It was a field mixed
+ * into BlockStateBase, reached by casting the state: a mod's block state that implements IBlockState itself has no such
+ * field, and the cast threw. A state the registry didn't load is worked out from the rules as it is first met, where a
+ * miss reloaded the whole registry. Read and written on the client thread only.
  */
 public final class BlockStateUtil {
 
-	@SuppressWarnings("unchecked")
+	private static final Reference2ObjectOpenHashMap<IBlockState, BlockStateData> DATA = new Reference2ObjectOpenHashMap<>(4096);
+
+	private BlockStateUtil() {
+	}
+
 	@Nonnull
-	public static <T extends BlockStateData> T getStateData(@Nonnull final IBlockState state) {
-		final IDataAccessor<T> accessor = (IDataAccessor<T>) state;
-		T result = accessor.getData();
-		if (result == null) {
-			RegistryManager.BLOCK.reload();
-			result = accessor.getData();
-			if (result == null) {
-				ModBase.log().warn("Unable to find BlockStateData for state [%s]", state.toString());
-				result = (T) (BlockStateData.DEFAULT);
-				accessor.setData(result);
-			}
-		}
-
-		return result;
+	public static BlockStateData getStateData(@Nonnull final IBlockState state) {
+		final BlockStateData data = DATA.get(state);
+		return data != null ? data : RegistryManager.BLOCK.resolve(state);
 	}
 
-	@SuppressWarnings("unchecked")
-	static <T extends BlockStateData> T getStateDataRaw(@Nonnull final IBlockState state) {
-		return ((IDataAccessor<T>) state).getData();
+	@Nullable
+	static BlockStateData getStateDataRaw(@Nonnull final IBlockState state) {
+		return DATA.get(state);
 	}
 
-	@SuppressWarnings("unchecked")
-	public static <T extends BlockStateData> void setStateData(@Nonnull final IBlockState state,
-			@Nullable final T data) {
-		((IDataAccessor<T>) state).setData(data);
+	static void setStateData(@Nonnull final IBlockState state, @Nonnull final BlockStateData data) {
+		DATA.put(state, data);
+	}
+
+	static void clear() {
+		DATA.clear();
 	}
 }

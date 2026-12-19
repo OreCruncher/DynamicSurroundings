@@ -21,6 +21,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/config/libraries/impl/RuleGuard.java @ 4924dfd187
+
 package org.orecruncher.dsurround.lib;
 
 import java.util.Map;

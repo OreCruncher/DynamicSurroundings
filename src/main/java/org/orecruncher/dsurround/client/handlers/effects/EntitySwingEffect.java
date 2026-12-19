@@ -33,6 +33,8 @@ import org.orecruncher.dsurround.client.effects.IEntityEffectFactory;
 import org.orecruncher.dsurround.client.effects.IEntityEffectFactoryFilter;
 import org.orecruncher.dsurround.client.sound.ISoundInstance;
 import org.orecruncher.dsurround.client.sound.SoundEffect;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
+import org.orecruncher.dsurround.lib.compat.RLCombatCompat;
 import org.orecruncher.dsurround.registry.effect.EntityEffectInfo;
 import org.orecruncher.dsurround.registry.item.IItemData;
 import org.orecruncher.dsurround.registry.item.ItemUtils;
@@ -93,6 +95,12 @@ public class EntitySwingEffect extends EntityEffect {
 		return inProgress && (!wasSwinging || progress < lastProgress);
 	}
 
+	private static boolean standsAsideForRLCombat(@Nonnull final EntityLivingBase entity,
+			@Nonnull final ItemStack stack) {
+		return entity == Minecraft.getMinecraft().player && FeatureConflict.PLAYER_SWING_SOUNDS.isBlocked()
+				&& RLCombatCompat.soundsSwing(stack);
+	}
+
 	@Nonnull
 	@Override
 	public String name() {
@@ -102,7 +110,7 @@ public class EntitySwingEffect extends EntityEffect {
 	@Override
 	public void update(@Nonnull final Entity subject) {
 
-		if (!ModOptions.sound.enableSwingSounds)
+		if (!ModOptions.entityEffects.enableSwingEffect)
 			return;
 
 		final EntityLivingBase entity = (EntityLivingBase) subject;
@@ -116,7 +124,9 @@ public class EntitySwingEffect extends EntityEffect {
 				&& !clickedABlock(entity)) {
 			final ItemStack currentItem = entity.getHeldItem(entity.swingingHand);
 			final IItemData data = ItemUtils.getItemData(currentItem.getItem());
-			final SoundEffect soundEffect = data.getSwingSound(currentItem);
+			// RLCombat sounds the player's own swings itself, those it has a sound for
+			final SoundEffect soundEffect = standsAsideForRLCombat(entity, currentItem) ? null
+					: data.getSwingSound(currentItem);
 			if (soundEffect != null) {
 				final RayTraceResult whatImHitting = RayTrace.trace(entity);
 				if (whatImHitting == null || whatImHitting.typeOfHit != Type.BLOCK) {

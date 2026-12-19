@@ -26,6 +26,8 @@ package org.orecruncher.dsurround.client.renderer.weather;
 
 import java.util.Random;
 
+import javax.annotation.Nullable;
+
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilityDimensionInfo;
 import org.orecruncher.dsurround.capabilities.CapabilitySeasonInfo;
@@ -42,7 +44,11 @@ import org.orecruncher.dsurround.client.weather.RainSoundSpots;
 import org.orecruncher.dsurround.client.weather.RainSurface;
 import org.orecruncher.dsurround.client.weather.RainSurfaceTally;
 import org.orecruncher.dsurround.client.weather.Weather;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
+import org.orecruncher.dsurround.processing.ParticleWeather;
 import org.orecruncher.dsurround.registry.RegistryManager;
+import org.orecruncher.dsurround.runtime.audio.EnhancedSoundProcessor;
+import org.orecruncher.dsurround.runtime.audio.FixedFilter;
 import org.orecruncher.dsurround.client.weather.compat.RandomThings;
 import org.orecruncher.lib.WorldUtils;
 import org.orecruncher.lib.chunk.ClientChunkCache;
@@ -113,12 +119,13 @@ public class StormSplashRenderer {
 
 		if (dust || block == Blocks.SOUL_SAND) {
 			return;
-		} else if ((block == Blocks.NETHERRACK || block == Blocks.MAGMA) && ModOptions.rain.enableNetherrackMagmaSplashEffect && this.RANDOM.nextInt(20) == 0) {
+		} else if ((block == Blocks.NETHERRACK || block == Blocks.MAGMA) && ModOptions.weatherOptions.precipitation.enableNetherrackMagmaSplashEffect && this.RANDOM.nextInt(20) == 0) {
 			particleType = EnumParticleTypes.LAVA;
 		} else if (state.getMaterial() == Material.LAVA) {
 			particleType = EnumParticleTypes.SMOKE_NORMAL;
 		} else if (WorldUtils.isFullWaterBlock(state)) {
-			ParticleCollections.addWaterRipple(world, x, y, z);
+			if (!FeatureConflict.RAIN_RIPPLES.isBlocked())
+				ParticleCollections.addWaterRipple(world, x, y, z);
 		} else if (state.getMaterial() != Material.AIR) {
 			ParticleCollections.addRainSplash(world, x, y, z);
 		}
@@ -159,37 +166,41 @@ public class StormSplashRenderer {
 			// With rain on surfaces, the rain sounds like the block it lands on: the one under the splash, which sits a
 			// little over the block's top (see addRainParticles)
 			RainSurface surface = null;
-			if (ModOptions.rain.enableRainSurfaces && pt == PrecipitationType.RAIN
+			if (ModOptions.weatherOptions.storms.enableRainSurfaces && pt == PrecipitationType.RAIN
 					&& sound == Weather.getWeatherProperties().getStormSound()) {
 				surface = RainSurface.of(world, new BlockPos(x, y - 0.101D, z));
 				RAIN_SURFACES.add(surface);
 			}
 
 			// The mod's rain is three, blended by the storm's strength at vanilla's volume for where it plays (see
-			// RainMix); vanilla's rain by option, and dust, are one sound at the storm's volume
+			// RainMix); vanilla's rain by option, and dust, are one sound at the storm's volume. Each through the
+			// surface's filter, where enhanced sound processing can set one
 			final boolean blend = pt == PrecipitationType.RAIN && sound == Sounds.RAIN;
+			final boolean filters = surface != null && EnhancedSoundProcessor.canSetFilter(surface.filter());
 			final RainMix mix = blend
 					? RainMix.of(surface, above ? RainMix.VANILLA_VOLUME_ABOVE : RainMix.VANILLA_VOLUME, pitch,
-							Weather.getIntensityLevel())
-					: RainMix.single(surface, calculateRainSoundVolume(world), pitch);
+							Weather.getIntensityLevel(), filters)
+					: RainMix.single(surface, calculateRainSoundVolume(world), pitch, filters);
 
-			playRain(sound, mix.volume, mix.pitch);
+			playRain(sound, mix.volume, mix.pitch, mix.filter);
 			if (mix.mediumVolume > 0F)
-				playRain(Sounds.RAIN_MEDIUM, mix.mediumVolume, mix.pitch);
+				playRain(Sounds.RAIN_MEDIUM, mix.mediumVolume, mix.pitch, mix.filter);
 			if (mix.heavyVolume > 0F)
-				playRain(above ? SoundEvents.WEATHER_RAIN_ABOVE : SoundEvents.WEATHER_RAIN, mix.heavyVolume, mix.pitch);
+				playRain(above ? SoundEvents.WEATHER_RAIN_ABOVE : SoundEvents.WEATHER_RAIN, mix.heavyVolume, mix.pitch,
+						mix.filter);
 			if (mix.layer != null) {
 				final SoundEvent layer = RegistryManager.SOUND.getSound(mix.layer);
-				// As recorded: not pitched, a roof's lower pitch included
+				// As recorded: neither filtered nor pitched, a roof's lower pitch included
 				if (layer != null)
-					playRain(layer, mix.layerVolume, 1F);
+					playRain(layer, mix.layerVolume, 1F, null);
 			}
 		}
 	}
 
-	private void playRain(final SoundEvent sound, final float volume, final float pitch) {
+	private void playRain(final SoundEvent sound, final float volume, final float pitch,
+			@Nullable final FixedFilter filter) {
 		final SoundInstance fx = SoundBuilder.builder(sound, SoundCategory.WEATHER).setVolume(volume).setPitch(pitch)
-				.setPosition(this.pos).build();
+				.setPosition(this.pos).setFixedFilter(filter).build();
 		SoundEffectHandler.INSTANCE.playSound(fx);
 	}
 
@@ -238,7 +249,7 @@ public class StormSplashRenderer {
 			final int locZ = playerZ + this.RANDOM.nextInt(RANGE) - this.RANDOM.nextInt(RANGE);
 			this.pos.setPos(locX, 0, locZ);
 
-			if (RandomThings.shouldRain(world, this.pos))
+			if (RandomThings.isRainShielded(world, this.pos))
 				continue;
 
 			final BlockPos precipHeight = getPrecipitationHeight(season, RANGE / 2, this.pos);
@@ -250,12 +261,17 @@ public class StormSplashRenderer {
 
 				final BlockPos blockPos = precipHeight.down();
 				final IBlockState state = ClientChunkCache.instance().getBlockState(blockPos);
-				final double posX = locX + this.RANDOM.nextFloat();
+				// Doubles: an int plus a float adds as floats, which far out snapped every splash to a grid (#618:
+				// whole blocks past 8.4 million, every other block past 16.7 million)
+				final double posX = locX + this.RANDOM.nextDouble();
 				// On top of the block below, as vanilla does: a slab or path is lower than a full block
 				final double posY = blockPos.getY() + 0.1F + state.getBoundingBox(world, blockPos).maxY;
-				final double posZ = locZ + this.RANDOM.nextFloat();
+				final double posZ = locZ + this.RANDOM.nextDouble();
 
-				spawnBlockParticle(state, hasDust, world, posX, posY, posZ);
+				// With particle weather its landings make the rain's splashes, ripples and damp spots, where its drops
+				// land (Landings); here only the spot for the rain's sound is picked
+				if (hasDust || !ParticleWeather.isActive())
+					spawnBlockParticle(state, hasDust, world, posX, posY, posZ);
 
 				if (this.RANDOM.nextInt(++particlesSpawned) == 0) {
 					spawnX = posX;
@@ -287,7 +303,7 @@ public class StormSplashRenderer {
 			final double x = entity.posX + Math.cos(angle) * distance;
 			final double z = entity.posZ + Math.sin(angle) * distance;
 			this.pos.setPos(x, 0, z);
-			if (RandomThings.shouldRain(world, this.pos))
+			if (RandomThings.isRainShielded(world, this.pos))
 				continue;
 			final BlockPos precipHeight = getPrecipitationHeight(season, range / 2, this.pos);
 			final PrecipitationType pt = season.getPrecipitationType(precipHeight, null);

@@ -1,0 +1,6 @@
+// Converted from data/enderstorage.json by scripts/convert-configs.py
+{
+	"footsteps": {
+		"enderstorage:ender_storage": "stoneutility"
+	}
+}

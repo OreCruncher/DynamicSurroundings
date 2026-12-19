@@ -1,0 +1,9 @@
+// Converted from data/evilcraft.json by scripts/convert-configs.py
+[
+	{
+		"location": "dsurround:wind.vol1.pitch2_3",
+		"soundEvent": "dsurround:wind",
+		"volume": 1.0,
+		"pitch": 2.3
+	}
+]

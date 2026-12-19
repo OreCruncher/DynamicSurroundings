@@ -26,13 +26,14 @@ package org.orecruncher.dsurround.commands;
 
 import java.util.List;
 
+import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
-import org.orecruncher.lib.expression.Expression;
-import org.orecruncher.lib.expression.ExpressionException;
-import org.orecruncher.lib.expression.IVariant;
+import org.orecruncher.lib.scripting.engine.ClassicValues;
+import org.orecruncher.lib.scripting.engine.ScriptDialect;
+import org.orecruncher.lib.scripting.engine.ScriptEngine;
+import org.orecruncher.lib.scripting.engine.ScriptException;
 import com.google.common.collect.ImmutableList;
 
-import net.minecraft.command.CommandBase;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.TextComponentString;
@@ -43,7 +44,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nonnull;
 
 @SideOnly(Side.CLIENT)
-public class CommandCalc extends CommandBase {
+public class CommandCalc extends ClientCommandBase {
 
 	private final static String COMMAND = ModOptions.commands.calc.commandNameCalc;
 	private final static String COMMAND_OPTION_HELP = "help";
@@ -60,15 +61,17 @@ public class CommandCalc extends CommandBase {
 			.add(TextFormatting.YELLOW + "/" + COMMAND + " funcs").add(TextFormatting.YELLOW + "/" + COMMAND + " vars")
 			.add(TextFormatting.YELLOW + "/" + COMMAND + " ops").build();
 
+	// The classic dialect's operators, by precedence, weakest first
+	private static final List<String> OPERATORS = ImmutableList.of("?: (condition ? then : else)", "||", "&&",
+			"== = != <>", "< <= > >=", "+ - ! (not)", "* / %", "- (negation)");
+
+	// The script engine conditions run on, with no game names: its functions and constants
+	private static final ScriptEngine ENGINE = new ScriptEngine(ScriptDialect.CLASSIC);
+
 	@Nonnull
 	@Override
 	public String getName() {
 		return COMMAND;
-	}
-
-	@Override
-	public int getRequiredPermissionLevel() {
-		return 0;
 	}
 
 	@Nonnull
@@ -92,24 +95,19 @@ public class CommandCalc extends CommandBase {
 				showHelp = true;
 			} else if (COMMAND_OPTION_HELP.compareToIgnoreCase(parms[0]) == 0) {
 				showHelp = true;
-			} else if (COMMAND_OPTION_FUNCS.compareToIgnoreCase(parms[0]) == 0) {
-				final Expression exp = new Expression("0");
-				for (final String line : exp.getDeclaredFunctions())
-					sender.sendMessage(new TextComponentString(line));
-			} else if (COMMAND_OPTION_VARS.compareToIgnoreCase(parms[0]) == 0) {
-				final Expression exp = new Expression("0");
-				for (final String line : exp.getDeclaredVariables())
-					sender.sendMessage(new TextComponentString(line));
+			} else if (COMMAND_OPTION_FUNCS.compareToIgnoreCase(parms[0]) == 0
+					|| COMMAND_OPTION_VARS.compareToIgnoreCase(parms[0]) == 0) {
+				// The engine lists its functions and constants together
+				sender.sendMessage(new TextComponentString(String.join(", ", ENGINE.names())));
+				sender.sendMessage(new TextComponentString("TRUE, FALSE"));
 			} else if (COMMAND_OPTION_OPS.compareToIgnoreCase(parms[0]) == 0) {
-				final Expression exp = new Expression("0");
-				for (final String line : exp.getDeclaredOperators())
+				for (final String line : OPERATORS)
 					sender.sendMessage(new TextComponentString(line));
 			} else {
 				try {
-					final Expression exp = new Expression(buildString(parms, 0));
-					final IVariant result = exp.eval();
-					sender.sendMessage(new TextComponentString(TextFormatting.GREEN + "-> " + result.asString()));
-				} catch (final ExpressionException t) {
+					final Object result = ENGINE.compile(buildString(parms, 0)).eval();
+					sender.sendMessage(new TextComponentString(TextFormatting.GREEN + "-> " + ClassicValues.asString(result)));
+				} catch (final ScriptException t) {
 					sender.sendMessage(new TextComponentString(TextFormatting.RED + t.getMessage()));
 				} catch (final Throwable t) {
 					sender.sendMessage(new TextComponentString(TextFormatting.RED + "Internal error"));
@@ -123,7 +121,7 @@ public class CommandCalc extends CommandBase {
 			}
 
 		} catch (final Exception ex) {
-			ex.printStackTrace();
+			ModBase.log().error("/calc failed", ex);
 		}
 	}
 

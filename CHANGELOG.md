@@ -1,3 +1,54 @@
+> ### DynamicSurroundings-1.12.2-4.1.0 (not released yet)
+**Requirements**
+* Forge 2847+, OreLib-1.12.2-3.7.0+
+* Any one mod that provides Mixin, on the client: FermiumBooter, MixinBooter or MixinBootstrap. A dedicated server needs none.
+
+Most of what is new comes from the 26.x line and behaves as it does there; its [documentation](https://dynamic-surroundings.readthedocs.io/en/latest/) describes each feature and option.
+
+**New from the 26.x line**
+* Weather and sky: branched lightning, dynamic clouds, rainbows and halos, ground fog, heat haze, Aurora Chance (not every night has one)
+* Water: rings from players, mobs and boats, boat wakes, beach waves, waterfall rings, mist (soft, or the game's smoke puffs: Waterfall Mist Style) and froth
+* Effects: flame jets, cauldron steam, burning mob flames, death mist, drips after rain, damp spots and splashes where rain lands
+* World actors: dust devils, snowspouts, waterspouts, firespouts, wisps and apparitions
+* Simulated seasons (off; the World preset turns them on): seasonal temperature, leaf and grass colors, bare trees, falling leaves and windstorms (on a few days without seasons too)
+* Wind blown debris: a strong wind lifts petals, grass and twigs from the plants around you, dead bushes roll off as tumbleweeds, and falling leaves settle where they land (Leaves Settle)
+* Dust storms with particle weather: dust blown along the ground in faint puffs, or as fine grains filling the air (Dust Style, grains by default), in place of the dust sheets
+* Snow in a strong wind looks as thick facing into the wind as with it, and flying down through it no longer leaves a sheet of flakes overhead
+* Sound: enhanced sounds (reverb, occlusion, rain filtered by what it lands on), with Reverb Tail Length and Reverb Level; the music manager and its resource packs; toolbar and item sounds; sound remapping; record ducking; sound pruning; Footsteps, Biomes, Animals and Block Ambience volume sliders; the individual sound settings screen; Attributions on the Music & Sounds screen
+* Biome sounds: day and night ambience cross at dusk and dawn (#174), animal calls follow the time of day, savannas have jackals and fish eagles, and the 26.x line's biome fixes
+* Config: options grouped as in the 26.x line (settings carried over), one folding list with sliders, presets, and options another mod turns off marked; config files in the 26.x line's `dsconfigs` layout (old-style files still work) and its script engine
+* Commands and tools: `/dsperf` performance advice, `/dsconflicts`, the diagnostics overlay (in place of the F3 lines), `/dsseason`, `/dsactor`
+* Compatibility: features stand aside for Living Horizons and Wakes Reforged, and can be set to use their own setting anyway; other mods' sounds played off the client thread are discarded
+* Scary Content also quiets the scary sounds and turns off branched lightning and apparitions
+
+**This line's own**
+* Faster loading in large packs: footstep sounds are worked out when a block is first stepped on (thanks roidrole!)
+* Sound follows the system's audio device (Follow Audio Device), so headphones turned on later are used
+* Mob chat lines are in `dsconfigs/entity_chat.json` and the language files; speech bubbles stay up as long as a line takes to read
+* Glass overhead keeps the biome heard (#547)
+* In Galacticraft's thin air the biome loops and thunder are quieted, as the world's sounds are (#854)
+* New option Footstep Sounds: off, the game's own footsteps play
+* Wooden floors squeak half as often; arrows keep their particle trail; style options are chosen by name
+* Sound Culling Interval now goes up to 200 ticks
+* Dynamic Surroundings: HUDs' clock shows the simulated season (through a small API other mods can ask)
+
+**Fixes**
+* An effect or config rule that fails is logged and turned off, rather than ending the game or emptying the configs
+* A water drip's splash crashing with OptiFine (#710); rain splashes snapped to a grid far from spawn (#618)
+* The first person hand turning see-through near flames; music toasts for songs muted at volume 0
+* `/ds` from the server console; `/ds settime` in minutes and in dimensions sharing the overworld's weather
+* Servers older than 3.5 treated as without the mod, rather than their messages misread
+* Client chunk caching and dimension settings apply without a restart; snow and window streaks at Decreased particles
+* Skeletons, strays, wither skeletons and the zombies play their own steps again (bone clinks, a shuffle) under the mod's footsteps, as do mods' mobs that have steps of their own (DynamicSurroundings2 #70)
+* Vampirism's vampires, players among them, no longer breathe frost in the cold or bubbles under water (DynamicSurroundings2 #46)
+* Turning back while flying along a wall no longer makes scuffing steps on the wall (DynamicSurroundings2 #58)
+* Twilight Forest plays its biomes' night sounds: its sun never moves, and it read as a sunset that played neither day nor night sounds (a dimension's `sunAngle` setting)
+* Galacticraft's settings go by its dimensions, as its worlds share three biomes: no spooky fog or apparitions there, wind on Mars and Venus, heat haze on Venus, no auroras without air
+* Speech bubbles cost much less to draw
+* Particle rain, snow and dust in front of water are no longer tinted blue by it, and rain ripples are rings drawn on the water rather than dark specks under it
+* Shore foam, water rings, waterfall mist and steam fade into the fog like everything around them
+* Frost breath and damage numbers in front of water are no longer tinted blue or hidden by it
+
 > ### DynamicSurroundings-1.12.2-4.0.1
 **Requirements**
 * Forge 2847+, OreLib-1.12.2-3.6.0.2+

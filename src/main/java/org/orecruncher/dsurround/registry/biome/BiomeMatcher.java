@@ -23,20 +23,21 @@
 
 package org.orecruncher.dsurround.registry.biome;
 
+import java.util.Locale;
 import java.util.Set;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
+import org.apache.commons.lang3.StringUtils;
 import org.orecruncher.dsurround.registry.config.BiomeConfig;
-import org.orecruncher.lib.expression.BooleanValue;
-import org.orecruncher.lib.expression.Expression;
-import org.orecruncher.lib.expression.Function;
-import org.orecruncher.lib.expression.IVariant;
-import org.orecruncher.lib.expression.NumberValue;
-import org.orecruncher.lib.expression.StringValue;
-import org.orecruncher.lib.expression.Variant;
-
-import com.google.common.primitives.Booleans;
+import org.orecruncher.lib.scripting.ArgType;
+import org.orecruncher.lib.scripting.ConstantVariable;
+import org.orecruncher.lib.scripting.ScriptDefinitions;
+import org.orecruncher.lib.scripting.engine.ClassicValues;
+import org.orecruncher.lib.scripting.engine.ScriptDialect;
+import org.orecruncher.lib.scripting.engine.ScriptEngine;
+import org.orecruncher.lib.scripting.engine.expression.Expression;
 
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.biome.Biome;
@@ -44,273 +45,125 @@ import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * A biome rule's conditions, matched against each biome as the configs load, through OreLib's script engine in its
+ * classic dialect. A rule reads the biome being matched: {@code biome.name}, {@code biome.id}, {@code biome.modid},
+ * {@code biome.rainfall}, {@code biome.temperature} (its number), {@code biome.isFake}, each biome dictionary type
+ * as {@code biome.isMountain} and as the bare {@code MOUNTAIN} (the 26.x line's form), {@code biomeType.<name>} for
+ * each vanilla biome's id, and {@code biome.isLike('minecraft:desert')}.
+ * <p>
+ * As before, a rule that doesn't compile, is empty, or fails on a biome is left out whole (BiomeRegistry's "Skipping
+ * biome entry"): the failure is thrown. ScriptCorpusTests holds what each shipped rule matches.
+ */
 @SideOnly(Side.CLIENT)
 public abstract class BiomeMatcher {
 
 	public abstract boolean match(@Nonnull final BiomeInfo info);
 
+	/**
+	 * A rule's matcher
+	 *
+	 * @throws RuntimeException if its conditions are empty or don't compile
+	 */
 	public static BiomeMatcher getMatcher(@Nonnull final BiomeConfig cfg) {
 		if (cfg.conditions == null)
 			cfg.conditions = "";
 		return new ConditionsImpl(cfg);
 	}
 
-	private static class ConditionsImpl extends BiomeMatcher {
+	/**
+	 * The config files' script definitions (scripts.json): the constants and the biome rules' functions, as def.
+	 * names, in place of those before; before the rules are matched
+	 */
+	public static void defineScripts(@Nonnull final ScriptDefinitions definitions,
+			@Nonnull final java.util.function.Consumer<String> problems) {
+		definitions.defineIn(Rules.engine(), ScriptDefinitions.Section.BIOME, problems);
+	}
 
-		private class BiomeTypeVariable extends Variant {
+	private static final class ConditionsImpl extends BiomeMatcher {
 
-			private final BiomeDictionary.Type type;
+		private final Expression exp;
 
-			public BiomeTypeVariable(@Nonnull final BiomeDictionary.Type t) {
-				super("biome.is" + t.getName());
-				this.type = t;
-			}
-
-			@Override
-			public int compareTo(IVariant o) {
-				return Booleans.compare(asBoolean(), o.asBoolean());
-			}
-
-			@Override
-			public float asNumber() {
-				return asBoolean() ? 1 : 0;
-			}
-
-			@Override
-			public String asString() {
-				return Boolean.toString(asBoolean());
-			}
-
-			@Override
-			public boolean asBoolean() {
-				return ConditionsImpl.this.current.isBiomeType(this.type);
-			}
-
-			@Nonnull
-			@Override
-			public Variant add(@Nonnull IVariant term) {
-				return new BooleanValue(asBoolean() || term.asBoolean());
-			}
-		}
-
-		protected BiomeInfo current;
-		protected final Expression exp;
-
-		public ConditionsImpl(@Nonnull final BiomeConfig config) {
-			this.exp = new Expression(config.conditions);
-
-			// Biome name!
-			this.exp.addVariable(new Variant("biome.name") {
-
-				@Override
-				public int compareTo(@Nonnull IVariant o) {
-					return asString().compareTo(o.asString());
-				}
-
-				@Override
-				public float asNumber() {
-					return 0;
-				}
-
-				@Override
-				public String asString() {
-					return ConditionsImpl.this.current.getBiomeName();
-				}
-
-				@Override
-				public boolean asBoolean() {
-					return false;
-				}
-
-				@Nonnull
-				@Override
-				public IVariant add(@Nonnull IVariant term) {
-					return new StringValue(asString().concat(term.asString()));
-				}
-
-			});
-
-			this.exp.addVariable(new Variant("biome.id") {
-
-				@Override
-				public int compareTo(@Nonnull IVariant o) {
-					return asString().compareTo(o.asString());
-				}
-
-				@Override
-				public float asNumber() {
-					return 0;
-				}
-
-				@Override
-				public String asString() {
-					return ConditionsImpl.this.current.getKey().toString();
-				}
-
-				@Override
-				public boolean asBoolean() {
-					return false;
-				}
-
-				@Nonnull
-				@Override
-				public IVariant add(@Nonnull IVariant term) {
-					return new StringValue(asString().concat(term.asString()));
-				}
-
-			});
-
-			this.exp.addVariable(new Variant("biome.modid") {
-
-				@Override
-				public int compareTo(@Nonnull IVariant o) {
-					return asString().compareTo(o.asString());
-				}
-
-				@Override
-				public float asNumber() {
-					return 0;
-				}
-
-				@Override
-				public String asString() {
-					return ConditionsImpl.this.current.getKey().getResourceDomain();
-				}
-
-				@Override
-				public boolean asBoolean() {
-					return false;
-				}
-
-				@Nonnull
-				@Override
-				public IVariant add(@Nonnull IVariant term) {
-					return new StringValue(asString().concat(term.asString()));
-				}
-
-			});
-
-			this.exp.addVariable(new Variant("biome.rainfall") {
-				@Override
-				public int compareTo(@Nonnull IVariant o) {
-					return Float.compare(asNumber(), o.asNumber());
-				}
-
-				@Override
-				public float asNumber() {
-					return ConditionsImpl.this.current.getRainfall();
-				}
-
-				@Override
-				public String asString() {
-					return Float.toString(asNumber());
-				}
-
-				@Override
-				public boolean asBoolean() {
-					return asNumber() != 0F;
-				}
-
-				@Nonnull
-				@Override
-				public IVariant add(@Nonnull IVariant term) {
-					return new NumberValue(asNumber() + term.asNumber());
-				}
-
-			});
-
-			// The biome's own temperature (not at a height): the 26.x line's forests are temperate between 0.2 and 1
-			this.exp.addVariable(new Variant("biome.temperature") {
-				@Override
-				public int compareTo(@Nonnull IVariant o) {
-					return Float.compare(asNumber(), o.asNumber());
-				}
-
-				@Override
-				public float asNumber() {
-					return ConditionsImpl.this.current.getTemperature();
-				}
-
-				@Override
-				public String asString() {
-					return Float.toString(asNumber());
-				}
-
-				@Override
-				public boolean asBoolean() {
-					return asNumber() != 0F;
-				}
-
-				@Nonnull
-				@Override
-				public IVariant add(@Nonnull IVariant term) {
-					return new NumberValue(asNumber() + term.asNumber());
-				}
-
-			});
-
-			// Fake biome
-			this.exp.addVariable(new Variant("biome.isFake") {
-
-				@Override
-				public int compareTo(@Nonnull IVariant o) {
-					return asString().compareTo(o.asString());
-				}
-
-				@Override
-				public float asNumber() {
-					return asBoolean() ? 1 : 0;
-				}
-
-				@Override
-				public String asString() {
-					return Boolean.toString(asBoolean());
-				}
-
-				@Override
-				public boolean asBoolean() {
-					return ConditionsImpl.this.current.isFake();
-				}
-
-				@Nonnull
-				@Override
-				public IVariant add(@Nonnull IVariant term) {
-					return new BooleanValue(asBoolean() || term.asBoolean());
-				}
-
-			});
-
-			// Scan the BiomeDictionary adding the the types
-			final Set<BiomeDictionary.Type> stuff = BiomeUtil.getBiomeTypes();
-			for (final BiomeDictionary.Type t : stuff)
-				this.exp.addVariable(new BiomeTypeVariable(t));
-
-			// Add the biomes in the biome list
-			for (final ResourceLocation b : Biome.REGISTRY.getKeys())
-				if ("minecraft".equals(b.getResourceDomain()))
-					this.exp.addVariable(new StringValue("biomeType." + b.getResourcePath(), b.toString()));
-
-			// Add a function to do some biome comparisons
-			this.exp.addFunction(new Function("biome.isLike", 1) {
-				@Override
-				public IVariant eval(final IVariant... params) {
-					final String biomeName = params[0].asString();
-					final Biome biome = Biome.REGISTRY.getObject(new ResourceLocation(biomeName));
-					return biome != null && ConditionsImpl.this.current.areBiomesSameClass(biome) ? Expression.TRUE
-							: Expression.FALSE;
-				}
-			});
-
-			// Compile it
-			this.exp.getRPN();
-
+		ConditionsImpl(@Nonnull final BiomeConfig config) {
+			if (StringUtils.isBlank(config.conditions))
+				throw new IllegalArgumentException("Empty expression");
+			this.exp = Rules.engine().compile(config.conditions);
 		}
 
 		@Override
 		public boolean match(@Nonnull final BiomeInfo info) {
-			this.current = info;
-			return this.exp.eval().asBoolean();
+			Rules.current = info;
+			try {
+				return ClassicValues.asBoolean(this.exp.eval());
+			} finally {
+				Rules.current = null;
+			}
+		}
+	}
+
+	/**
+	 * The names a rule reads, of the biome being matched ({@link #current}); on the client thread, as the configs load
+	 */
+	private static final class Rules {
+
+		@Nullable
+		static BiomeInfo current;
+		@Nullable
+		private static ScriptEngine engine;
+
+		static ScriptEngine engine() {
+			if (engine == null)
+				engine = build();
+			return engine;
 		}
 
+		private static BiomeInfo biome() {
+			if (current == null)
+				throw new IllegalStateException("No biome is being matched");
+			return current;
+		}
+
+		private static ScriptEngine build() {
+			final ScriptEngine e = new ScriptEngine(ScriptDialect.CLASSIC);
+			e.property("biome.name", () -> biome().getBiomeName());
+			e.property("biome.id", () -> biome().getKey().toString());
+			e.property("biome.modid", () -> biome().getKey().getResourceDomain());
+			e.property("biome.rainfall", () -> (double) biome().getRainfall());
+			e.property("biome.temperature", () -> (double) biome().getTemperature());
+			e.property("biome.isFake", () -> biome().isFake());
+
+			// Each biome dictionary type, as biome.isMountain and as the bare MOUNTAIN; a bare name some other name
+			// already has (a mod's type named as a function) is left out
+			final Set<BiomeDictionary.Type> types = BiomeUtil.getBiomeTypes();
+			for (final BiomeDictionary.Type t : types)
+				e.property("biome.is" + t.getName(), () -> biome().isBiomeType(t));
+			final Set<String> taken = e.names();
+			for (final BiomeDictionary.Type t : types) {
+				final String bare = t.getName().toUpperCase(Locale.ROOT);
+				if (!taken.contains(bare) && !"TRUE".equals(bare) && !"FALSE".equals(bare))
+					e.property(bare, () -> biome().isBiomeType(t));
+			}
+
+			// The 26.x line's biome tags its rules name that Forge's types don't have (26.3's resource packs' music
+			// rules), worked out from the types and names; a bare name a mod's type already has keeps the type
+			final Set<String> named = e.names();
+			for (final LineTag tag : LineTag.values())
+				if (!named.contains(tag.name()))
+					e.property(tag.name(), () -> tag.test(biome()));
+
+			// The vanilla biomes' ids, by their names
+			for (final ResourceLocation b : Biome.REGISTRY.getKeys())
+				if ("minecraft".equals(b.getResourceDomain()))
+					e.defineVariable("biomeType." + b.getResourcePath(), ConstantVariable.of(b.toString()));
+
+			// Whether the biome is of the same kind (class) as another
+			e.function("biome.isLike")
+					.param(ArgType.STRING)
+					.handler(args -> {
+						final Biome other = Biome.REGISTRY.getObject(new ResourceLocation(args.string(0)));
+						return other != null && biome().areBiomesSameClass(other);
+					});
+			return e;
+		}
 	}
 }

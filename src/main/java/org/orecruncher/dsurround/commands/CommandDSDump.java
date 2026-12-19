@@ -26,6 +26,7 @@ package org.orecruncher.dsurround.commands;
 import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.text.SimpleDateFormat;
@@ -41,21 +42,29 @@ import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.client.sound.SoundEffect;
+import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.biome.BiomeInfo;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
 import org.orecruncher.dsurround.registry.biome.traits.BiomeTraits;
+import org.orecruncher.dsurround.registry.item.IArmorItemData;
+import org.orecruncher.dsurround.registry.item.IItemData;
+import org.orecruncher.dsurround.registry.item.ItemBehavior.Classification;
+import org.orecruncher.dsurround.registry.item.ItemUtils;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.command.WrongUsageException;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.TextComponentString;
@@ -67,6 +76,9 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 /**
+ * /dsdump items writes every item to config/dsurround/dumps/items-(time).csv: the class its sounds come from, why, and
+ * the sounds it makes (dumpItems).
+ * <p>
  * /dsdump biomes writes every biome to config/dsurround/dumps/biomes-(time).csv, for seeing how well the biomes in a
  * pack are classified: each biome's mod, its Forge biome dictionary types and whether Forge had to guess them (a
  * biome registered with none: Forge guesses from its climate and logs a warning, read from this session's log), its
@@ -74,10 +86,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  * that matched). A summary goes to chat. A client command: the mod's biome information is the client's.
  */
 @SideOnly(Side.CLIENT)
-public final class CommandDSDump extends CommandBase {
+public final class CommandDSDump extends ClientCommandBase {
 
 	private static final String COMMAND = "dsdump";
 	private static final String BIOMES = "biomes";
+	private static final String ITEMS = "items";
 	// Forge's warning for a biome registered without types
 	private static final Pattern GUESSED = Pattern.compile("No types have been added to Biome (\\S+?),");
 
@@ -90,29 +103,29 @@ public final class CommandDSDump extends CommandBase {
 	@Override
 	@Nonnull
 	public String getUsage(@Nonnull final ICommandSender sender) {
-		return "/" + COMMAND + " " + BIOMES;
-	}
-
-	@Override
-	public int getRequiredPermissionLevel() {
-		return 0;
-	}
-
-	@Override
-	public boolean checkPermission(@Nonnull final MinecraftServer server, @Nonnull final ICommandSender sender) {
-		return true;
+		return "/" + COMMAND + " <" + BIOMES + "|" + ITEMS + ">";
 	}
 
 	@Override
 	@Nonnull
 	public List<String> getTabCompletions(@Nonnull final MinecraftServer server, @Nonnull final ICommandSender sender,
 			@Nonnull final String[] args, @Nullable final net.minecraft.util.math.BlockPos targetPos) {
-		return args.length == 1 ? getListOfStringsMatchingLastWord(args, BIOMES) : Collections.emptyList();
+		return args.length == 1 ? getListOfStringsMatchingLastWord(args, BIOMES, ITEMS) : Collections.emptyList();
 	}
 
 	@Override
 	public void execute(@Nullable final MinecraftServer server, @Nonnull final ICommandSender sender,
 			@Nonnull final String[] args) throws CommandException {
+		if (args.length == 1 && ITEMS.equalsIgnoreCase(args[0])) {
+			try {
+				final File file = dumpItems();
+				sender.sendMessage(new TextComponentString("Items written to " + file.getPath()));
+			} catch (final Throwable t) {
+				ModBase.log().error("Unable to dump the items", t);
+				sender.sendMessage(new TextComponentString("Unable to dump the items: " + t.getMessage()));
+			}
+			return;
+		}
 		if (args.length != 1 || !BIOMES.equalsIgnoreCase(args[0]))
 			throw new WrongUsageException(getUsage(sender));
 		try {
@@ -217,13 +230,14 @@ public final class CommandDSDump extends CommandBase {
 		final File log = new File(Minecraft.getMinecraft().mcDataDir, "logs/latest.log");
 		if (!log.exists())
 			return result;
-		try {
-			for (final String line : Files.readAllLines(log.toPath(), StandardCharsets.ISO_8859_1)) {
+		// A line at a time: read whole, a long session's log (hundreds of megabytes in a big pack) was all in memory
+		try (Stream<String> lines = Files.lines(log.toPath(), StandardCharsets.ISO_8859_1)) {
+			lines.forEach(line -> {
 				final Matcher m = GUESSED.matcher(line);
 				if (m.find())
 					result.add(m.group(1));
-			}
-		} catch (final IOException e) {
+			});
+		} catch (final IOException | UncheckedIOException e) {
 			ModBase.log().warn("Unable to read %s for the biomes Forge guessed: %s", log, e.getMessage());
 		}
 		return result;
@@ -244,6 +258,63 @@ public final class CommandDSDump extends CommandBase {
 			return "";
 		final ResourceLocation key = state.getBlock().getRegistryName();
 		return key == null ? state.toString() : key.toString();
+	}
+
+	/**
+	 * Every item, the class its sounds come from and why (the 26.x line's ItemAudit, written as a file), and the sounds
+	 * it makes: taken in hand, swung, used, worn. A per mod count of each class goes to the log, the items of no class
+	 * first: those play their own sound or the default click.
+	 */
+	@Nonnull
+	private static File dumpItems() throws IOException {
+		final List<Item> items = new ArrayList<>(ForgeRegistries.ITEMS.getValuesCollection());
+		items.sort((a, b) -> String.valueOf(a.getRegistryName()).compareTo(String.valueOf(b.getRegistryName())));
+
+		final File folder = new File(ModBase.dataDirectory(), "dumps");
+		folder.mkdirs();
+		final String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(new Date());
+		final File file = new File(folder, "items-" + stamp + ".csv");
+
+		final Map<String, Map<String, Integer>> byMod = new TreeMap<>();
+		int total = 0;
+		try (final PrintWriter out = new PrintWriter(Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8))) {
+			out.println("item,mod,name,javaClass,itemClass,why,equipSound,swingSound,useSound,armorSound,footArmorSound");
+			for (final Item item : items) {
+				final ItemStack stack = new ItemStack(item);
+				final Classification why = RegistryManager.ITEMS.explain(item);
+				final IItemData data = ItemUtils.getItemData(item);
+				final String id = String.valueOf(item.getRegistryName());
+				final String mod = item.getRegistryName() == null ? "" : item.getRegistryName().getResourceDomain();
+				String name;
+				try {
+					name = stack.getDisplayName();
+				} catch (final Throwable t) {
+					name = "";
+				}
+				String armor = "", foot = "";
+				if (data instanceof IArmorItemData) {
+					armor = String.valueOf(((IArmorItemData) data).getArmorSound(stack));
+					foot = String.valueOf(((IArmorItemData) data).getFootArmorSound(stack));
+				}
+				out.println(String.join(",", csv(id), csv(mod), csv(name), csv(item.getClass().getName()),
+						csv(data.getItemClass()), csv(why.reason), csv(soundName(data.getEquipSound(stack))),
+						csv(soundName(data.getSwingSound(stack))), csv(soundName(data.getUseSound(stack))), csv(armor),
+						csv(foot)));
+				byMod.computeIfAbsent(mod, k -> new TreeMap<>()).merge(String.valueOf(data.getItemClass()), 1,
+						Integer::sum);
+				total++;
+			}
+		}
+
+		ModBase.log().info("/dsdump items: %d items written to %s", total, file.getPath());
+		for (final Map.Entry<String, Map<String, Integer>> e : byMod.entrySet())
+			ModBase.log().info("  %s: %s", e.getKey(), e.getValue());
+		return file;
+	}
+
+	@Nonnull
+	private static String soundName(@Nullable final SoundEffect sound) {
+		return sound == null ? "" : sound.getSoundName();
 	}
 
 	@Nonnull

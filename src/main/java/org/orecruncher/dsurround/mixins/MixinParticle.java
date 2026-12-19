@@ -21,10 +21,13 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinParticle.java @ 592a40e649
+
 package org.orecruncher.dsurround.mixins;
 
 import org.orecruncher.dsurround.client.weather.wind.IWindBlown;
-import org.orecruncher.dsurround.client.weather.wind.SceneWind;
+import org.orecruncher.dsurround.client.weather.wind.WindFailSafe;
+import org.orecruncher.dsurround.runtime.weather.SceneWind;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -37,6 +40,8 @@ import net.minecraft.client.particle.Particle;
  * Carries wind blown particles downwind (ported from the 26.x line). The drift is added to how far the particle moves,
  * not to its speed: a particle's drag can't be relied on, and going through its move keeps it stopping at walls.
  * Particles that place themselves rather than move aren't touched, nor any not marked (see {@link IWindBlown#blow}).
+ * Optional, and guarded as 26.x's are ({@link WindFailSafe}): a mod that rewrites the move, or a wind that throws,
+ * costs the drift, nothing else.
  */
 @Mixin(Particle.class)
 public abstract class MixinParticle implements IWindBlown {
@@ -59,21 +64,31 @@ public abstract class MixinParticle implements IWindBlown {
 		this.dsurround$windExposure = exposure;
 	}
 
-	@ModifyVariable(method = "move(DDD)V", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+	@ModifyVariable(method = "move(DDD)V", at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 0)
 	private double dsurround$driftX(final double dx) {
-		if (this.dsurround$windExposure == 0F)
+		if (this.dsurround$windExposure == 0F || !WindFailSafe.carries())
 			return dx;
-		this.dsurround$driftX = SceneWind.drift(this.dsurround$driftX, SceneWind.x(this.posX, this.posZ),
-				this.dsurround$windExposure);
-		return dx + this.dsurround$driftX;
+		try {
+			this.dsurround$driftX = SceneWind.drift(this.dsurround$driftX, SceneWind.x(this.posX, this.posZ),
+					this.dsurround$windExposure);
+			return dx + this.dsurround$driftX;
+		} catch (final Throwable t) {
+			WindFailSafe.failed(t);
+			return dx;
+		}
 	}
 
-	@ModifyVariable(method = "move(DDD)V", at = @At("HEAD"), argsOnly = true, ordinal = 2)
+	@ModifyVariable(method = "move(DDD)V", at = @At("HEAD"), argsOnly = true, ordinal = 2, require = 0)
 	private double dsurround$driftZ(final double dz) {
-		if (this.dsurround$windExposure == 0F)
+		if (this.dsurround$windExposure == 0F || !WindFailSafe.carries())
 			return dz;
-		this.dsurround$driftZ = SceneWind.drift(this.dsurround$driftZ, SceneWind.z(this.posX, this.posZ),
-				this.dsurround$windExposure);
-		return dz + this.dsurround$driftZ;
+		try {
+			this.dsurround$driftZ = SceneWind.drift(this.dsurround$driftZ, SceneWind.z(this.posX, this.posZ),
+					this.dsurround$windExposure);
+			return dz + this.dsurround$driftZ;
+		} catch (final Throwable t) {
+			WindFailSafe.failed(t);
+			return dz;
+		}
 	}
 }

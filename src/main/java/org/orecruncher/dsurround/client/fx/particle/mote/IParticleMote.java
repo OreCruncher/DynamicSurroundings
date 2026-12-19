@@ -33,11 +33,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public interface IParticleMote {
 
 	/**
-	 * Indicates if a mote is active or is considered dead.
+	 * Indicates if a mote is dead: killed, or done (the collection then lets it go).
 	 *
-	 * @return true if the mote is active; false otherwise
+	 * @return true if the mote is dead; false while it is active
 	 */
-	boolean isAlive();
+	boolean isDead();
 
 	/**
 	 * Kills a mote. It will stop displaying and be released from collections.

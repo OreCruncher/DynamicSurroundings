@@ -1,0 +1,57 @@
+// Drips after rain (weatherOptions.precipitation.enableAfterRainDrips): a forest at noon, raining through the
+// warm-up, the rain stopped as the recording starts, so the leaves drip for the first minute after it, fewer and
+// fewer (the recording is its first 30 seconds, the hardest). See README.md for the format.
+{
+  "world": "bench",
+  "setup": [
+    "gamerule doDaylightCycle false",
+    "gamerule doWeatherCycle false",
+    "gamerule doMobSpawning false",
+    "difficulty normal",
+    "gamemode creative @p"
+  ],
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "vsync": false,
+    "maxFps": 260
+  },
+  "warmup": 15,
+  "record": 30,
+  "repeats": 2,
+  "scenes": {
+    "drips-forest": {
+      "biome": "minecraft:forest",
+      "pitch": 5,
+      "commands": [
+        "time set 6000",
+        "weather rain 999999"
+      ],
+      "settledCommands": [
+        "weather rain 999999"
+      ],
+      "recordCommands": [
+        {
+          "at": 0,
+          "commands": [
+            "weather clear 999999"
+          ]
+        }
+      ],
+      "profile": "general"
+    }
+  },
+  "runs": [
+    {
+      "label": "drips-on",
+      "scene": "drips-forest"
+    },
+    {
+      "label": "drips-off",
+      "scene": "drips-forest",
+      "settings": {
+        "weatherOptions.precipitation.enableAfterRainDrips": false
+      }
+    }
+  ]
+}

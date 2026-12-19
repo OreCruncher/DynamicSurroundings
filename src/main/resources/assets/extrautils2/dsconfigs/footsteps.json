@@ -1,0 +1,6 @@
+// Converted from data/extrautils2.json by scripts/convert-configs.py
+{
+	"footsteps": {
+		"extrautils2:cursedearth": "dirt"
+	}
+}

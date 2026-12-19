@@ -62,7 +62,7 @@ public class CraftingSoundEffect extends EventEffect {
 
 	@SubscribeEvent
 	public void onEvent(@Nonnull final ItemCraftedEvent event) {
-		if (!ModOptions.sound.enableCraftingSound || !isClientValid(event))
+		if (!ModOptions.soundOptions.enableCraftingSound || !isClientValid(event))
 			return;
 
 		if (this.craftSoundThrottle >= (EnvironState.getTickCounter() - 30))

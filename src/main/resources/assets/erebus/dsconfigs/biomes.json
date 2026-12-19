@@ -1,0 +1,80 @@
+// Converted from data/erebus.json by scripts/convert-configs.py
+[
+	{
+		"biomeSelector": "biome.modid == 'erebus'",
+		"_comment": "All Erebus biomes",
+		"clearSounds": true,
+		"acoustics": [
+			{
+				"factory": "dsurround:insectbuzz.variable_pitch",
+				"weight": 7,
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:insectcrawl.variable_pitch",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.id = 'erebus:elysian_fields'",
+		"_comment": "<PLAINS,LUSH>",
+		"acoustics": [
+			{
+				"factory": "dsurround:crickets"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.id = 'erebus:fields_sub_forest'",
+		"_comment": "<MAGICAL,LUSH,FOREST>",
+		"acoustics": [
+			{
+				"factory": "dsurround:deep_crickets"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.id = 'erebus:fungal_forest'",
+		"_comment": "<MUSHROOM,DENSE,SPOOKY>"
+	},
+	{
+		"biomeSelector": "biome.id = 'erebus:petrified_forest'",
+		"_comment": "<DRY,HOT,DEAD>"
+	},
+	{
+		"biomeSelector": "biome.id = 'erebus:submerged_swamp'",
+		"_comment": "<WATER,HOT,SWAMP,WET>",
+		"acoustics": [
+			{
+				"factory": "dsurround:crickets"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.id = 'erebus:subterranean_savannah'",
+		"_comment": "<SAVANNA>",
+		"acoustics": [
+			{
+				"factory": "dsurround:savanna.night"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.id = 'erebus:ulterior_outback'",
+		"_comment": "<DRY,HOT,SANDY>"
+	},
+	{
+		"biomeSelector": "biome.id = 'erebus:underground_jungle'",
+		"_comment": "<JUNGLE,DENSE,HOT,LUSH>",
+		"acoustics": [
+			{
+				"factory": "dsurround:savanna.night"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.id = 'erebus:volcanic_desert'",
+		"_comment": "<DRY,HOT,SANDY>"
+	}
+]

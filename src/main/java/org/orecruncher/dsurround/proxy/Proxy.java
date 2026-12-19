@@ -63,9 +63,8 @@ public class Proxy implements IProxy {
 		MinecraftForge.EVENT_BUS.register(clazz);
 	}
 
+	// What isn't an @EventBusSubscriber (the entity data's handler and the registry manager are, so Forge finds them)
 	protected void eventBusRegistrations() {
-		register(CapabilityEntityData.EventHandler.class);
-		register(RegistryManager.class);
 	}
 
 	public boolean isRunningAsServer() {

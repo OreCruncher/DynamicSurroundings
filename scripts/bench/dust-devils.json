@@ -1,0 +1,81 @@
+{
+  "_comment": "Dust devils, as the 26.x line's dust-devils.json (26.3), to set this line's against its: summoned with /dsactor as the warm-up starts, on a flat platform of sand built high over a desert, so no wall or water breaks them up and nothing else is in view. The platform is built again as the warm-up starts, and the player put back on it: on a session's first run its chunks aren't all loaded when the scene's commands run, the fill fails, and a creative player not flying falls to the ground. At night, so none start on their own: each run has only the summoned ones. Each is summoned with a fixed seed (dsactor <kind> <n>), the same seeds as 26.3's, and the bigger run's first ones are the smaller run's. Four and twelve. Facing east, as 26.3's. world-actors.json measures one of each kind close up; this is the scene 26.3's numbers are from",
+  "world": "bench-actors",
+  "seed": 20261203,
+  "setup": [
+    "gamerule doDaylightCycle false",
+    "gamerule doWeatherCycle false",
+    "gamerule doMobSpawning false"
+  ],
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "vsync": false,
+    "maxFps": 260
+  },
+  "warmup": 12,
+  "record": 25,
+  "repeats": 2,
+  "screenshots": true,
+  "scenes": {
+    "devils": {
+      "biome": "minecraft:desert",
+      "yaw": -90,
+      "pitch": 10,
+      "offset": [160, 0],
+      "commands": [
+        "time set 18000",
+        "weather clear",
+        "tp @s ~ 201 ~",
+        "fill ~-64 ~-2 ~-64 ~64 ~-2 ~64 sandstone",
+        "fill ~-64 ~-1 ~-64 ~64 ~-1 ~64 sand"
+      ],
+      "settledCommands": [
+        "fill ~-64 199 ~-64 ~64 199 ~64 sandstone",
+        "fill ~-64 200 ~-64 ~64 200 ~64 sand",
+        "tp @s ~ 201 ~",
+        "dsactor dust_devil 1",
+        "dsactor dust_devil 2",
+        "dsactor dust_devil 3",
+        "dsactor dust_devil 4"
+      ],
+      "profile": "general"
+    },
+    "devils-many": {
+      "biome": "minecraft:desert",
+      "yaw": -90,
+      "pitch": 10,
+      "offset": [160, 0],
+      "commands": [
+        "time set 18000",
+        "weather clear",
+        "tp @s ~ 201 ~",
+        "fill ~-64 ~-2 ~-64 ~64 ~-2 ~64 sandstone",
+        "fill ~-64 ~-1 ~-64 ~64 ~-1 ~64 sand"
+      ],
+      "settledCommands": [
+        "fill ~-64 199 ~-64 ~64 199 ~64 sandstone",
+        "fill ~-64 200 ~-64 ~64 200 ~64 sand",
+        "tp @s ~ 201 ~",
+        "dsactor dust_devil 1",
+        "dsactor dust_devil 2",
+        "dsactor dust_devil 3",
+        "dsactor dust_devil 4",
+        "dsactor dust_devil 5",
+        "dsactor dust_devil 6",
+        "dsactor dust_devil 7",
+        "dsactor dust_devil 8",
+        "dsactor dust_devil 9",
+        "dsactor dust_devil 10",
+        "dsactor dust_devil 11",
+        "dsactor dust_devil 12"
+      ],
+      "profile": "general"
+    }
+  },
+  "runs": [
+    {"label": "devils-4", "scene": "devils"},
+    {"label": "devils-12", "scene": "devils-many"},
+    {"label": "devils-off", "scene": "devils", "settings": {"worldActorOptions.enableDustDevils": false}}
+  ]
+}

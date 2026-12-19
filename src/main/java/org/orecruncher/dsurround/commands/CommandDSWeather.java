@@ -21,6 +21,10 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/commands/handlers/WeatherCommandHandler.java @ 592a40e649
+// 26.x not taken: 6a57d07729 26.x's command API; /dsweather frost is here on 1.12.2's
+// 26.x not taken: ae6efac036 its own clear and status names; here releaseHolds and each hold's clear, the same holds
+
 package org.orecruncher.dsurround.commands;
 
 import java.util.ArrayList;
@@ -31,12 +35,18 @@ import java.util.Locale;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-import org.orecruncher.dsurround.client.weather.frost.WindowFrost;
-import org.orecruncher.dsurround.client.weather.wind.Wind;
-import org.orecruncher.dsurround.client.weather.wind.WindService;
+import org.orecruncher.dsurround.effects.lightning.Strike;
+import org.orecruncher.dsurround.processing.CloudHandler;
+import org.orecruncher.dsurround.processing.GroundFogHandler;
+import org.orecruncher.dsurround.processing.HeatHazeHandler;
+import org.orecruncher.dsurround.processing.LightningHandler;
+import org.orecruncher.dsurround.processing.RainbowHandler;
+import org.orecruncher.dsurround.processing.WindowFrost;
+import org.orecruncher.dsurround.runtime.weather.CloudCover;
+import org.orecruncher.dsurround.runtime.weather.Wind;
+import org.orecruncher.dsurround.runtime.weather.WindService;
 import org.orecruncher.lib.Localization;
 
-import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.command.WrongUsageException;
@@ -50,12 +60,14 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  * /dsweather holds the weather's look for testing, as the 26.x line's command does. /dsweather wind shows the wind;
  * wind speed 0-300 holds its speed, as a percent of a full storm's wind (a thunderstorm or a dust storm blows harder);
  * wind direction holds the way it blows toward, as degrees clockwise from north or a compass point; wind clear lets it
- * go its own way. /dsweather frost 0-100 gives every window that much frost, as a percent of the most, whatever the
- * weather; frost clear goes back to the weather's. /dsweather clear lets both go. Disconnecting clears them too. A
- * client command: the wind and the frost are the client's own.
+ * go its own way. frost 0-100 gives every window that much frost, as a percent of the most, whatever the weather;
+ * groundfog 0-100 and haze 0-100 hold the ground fog's thickness and the heat haze's strength everywhere; clouds holds
+ * the dynamic clouds' cover and thickness; rainbow holds a rainbow; each with clear to go back to the weather's.
+ * lightning strikes ahead. /dsweather clear lets every hold go, as disconnecting does. A client command: all of these
+ * are the client's own.
  */
 @SideOnly(Side.CLIENT)
-public final class CommandDSWeather extends CommandBase {
+public final class CommandDSWeather extends ClientCommandBase {
 
 	private static final String COMMAND = "dsweather";
 	private static final String CLEAR = "clear";
@@ -63,6 +75,14 @@ public final class CommandDSWeather extends CommandBase {
 	private static final String SPEED = "speed";
 	private static final String DIRECTION = "direction";
 	private static final String FROST = "frost";
+	private static final String LIGHTNING = "lightning";
+	private static final String GROUND_FOG = "groundfog";
+	private static final String HAZE = "haze";
+	private static final String CLOUDS = "clouds";
+	private static final String RAINBOW = "rainbow";
+	private static final String PRIMARY = "primary";
+	// The thickest clouds can be set, in blocks, as the 26.x line's
+	private static final int MAX_CLOUD_THICKNESS = 120;
 	// A full storm's wind is 100: thunderstorms and dust storms blow harder
 	private static final int MAX_WIND_PERCENT = 300;
 
@@ -77,17 +97,10 @@ public final class CommandDSWeather extends CommandBase {
 	public String getUsage(@Nonnull final ICommandSender sender) {
 		return "/" + COMMAND + " wind [speed 0-" + MAX_WIND_PERCENT + " | direction <0-360|"
 				+ String.join("|", Wind.compassPoints()) + "> | clear] | /" + COMMAND + " frost [0-100 | clear] | /"
-				+ COMMAND + " clear";
-	}
-
-	@Override
-	public int getRequiredPermissionLevel() {
-		return 0;
-	}
-
-	@Override
-	public boolean checkPermission(@Nonnull final MinecraftServer server, @Nonnull final ICommandSender sender) {
-		return true;
+				+ COMMAND + " lightning <ground|spider|sheet> | /" + COMMAND + " groundfog [0-100 | clear] | /"
+				+ COMMAND + " haze [0-100 | clear] | /"
+				+ COMMAND + " clouds [0-100 [thickness 1-" + MAX_CLOUD_THICKNESS + "] | clear] | /" + COMMAND
+				+ " rainbow [0-100 [primary] | clear] | /" + COMMAND + " clear";
 	}
 
 	@Override
@@ -96,8 +109,7 @@ public final class CommandDSWeather extends CommandBase {
 		final Wind wind = WindService.wind();
 		final String message;
 		if (args.length == 1 && CLEAR.equalsIgnoreCase(args[0])) {
-			wind.clearSet();
-			WindowFrost.clearForced();
+			releaseHolds();
 			message = Localization.format("dsurround.msg.dsweather.clear");
 		} else if (args.length == 1 && FROST.equalsIgnoreCase(args[0])) {
 			final float frost = WindowFrost.forced();
@@ -112,6 +124,21 @@ public final class CommandDSWeather extends CommandBase {
 			final int percent = parseInt(args[1], 0, 100);
 			WindowFrost.setForced(percent / 100F);
 			message = Localization.format("dsurround.msg.dsweather.frost", percent);
+		} else if (args.length >= 1 && args.length <= 2 && GROUND_FOG.equalsIgnoreCase(args[0])) {
+			message = groundFog(args.length == 2 ? args[1] : null);
+		} else if (args.length >= 1 && args.length <= 2 && HAZE.equalsIgnoreCase(args[0])) {
+			message = haze(args.length == 2 ? args[1] : null);
+		} else if (args.length >= 1 && args.length <= 3 && RAINBOW.equalsIgnoreCase(args[0])) {
+			message = rainbow(args.length >= 2 ? args[1] : null, args.length == 3 ? args[2] : null);
+		} else if (args.length >= 1 && args.length <= 3 && CLOUDS.equalsIgnoreCase(args[0])) {
+			message = clouds(args.length >= 2 ? args[1] : null, args.length == 3 ? args[2] : null);
+		} else if (args.length == 2 && LIGHTNING.equalsIgnoreCase(args[0])) {
+			final Strike.Kind kind = strikeKind(args[1]);
+			if (kind == null)
+				throw new WrongUsageException(getUsage(sender));
+			message = LightningHandler.strikeNow(kind)
+					? Localization.format("dsurround.msg.dsweather.lightning", kind.name().toLowerCase(Locale.ROOT))
+					: Localization.format("dsurround.msg.dsweather.lightning.off");
 		} else if (args.length == 1 && WIND.equalsIgnoreCase(args[0])) {
 			message = status(wind);
 		} else if (args.length == 2 && WIND.equalsIgnoreCase(args[0]) && CLEAR.equalsIgnoreCase(args[1])) {
@@ -141,7 +168,27 @@ public final class CommandDSWeather extends CommandBase {
 				Math.round(wind.bearing()));
 	}
 
-	@Nonnull
+	/**
+	 * Lets every hold go (the wind, the frost, the ground fog, the heat haze, the clouds, a rainbow), as /dsweather
+	 * clear does: the bench does it as each run starts, so one scene's holds don't carry into the next
+	 */
+	public static void releaseHolds() {
+		WindService.wind().clearSet();
+		WindowFrost.clearForced();
+		final GroundFogHandler fog = GroundFogHandler.instance();
+		if (fog != null)
+			fog.clearForced();
+		final HeatHazeHandler haze = HeatHazeHandler.instance();
+		if (haze != null)
+			haze.clearForced();
+		final CloudHandler clouds = CloudHandler.instance();
+		if (clouds != null && clouds.forced() != null)
+			clouds.clearForced();
+		final RainbowHandler rainbows = RainbowHandler.instance();
+		if (rainbows != null)
+			rainbows.clearHeld();
+	}
+
 	private static String clear(@Nonnull final Wind wind) {
 		if (!wind.isSet())
 			return Localization.format("dsurround.msg.dsweather.wind.clear.notset");
@@ -162,13 +209,129 @@ public final class CommandDSWeather extends CommandBase {
 	public List<String> getTabCompletions(@Nonnull final MinecraftServer server, @Nonnull final ICommandSender sender,
 			@Nonnull final String[] args, @Nullable final BlockPos targetPos) {
 		if (args.length == 1)
-			return getListOfStringsMatchingLastWord(args, WIND, FROST, CLEAR);
+			return getListOfStringsMatchingLastWord(args, WIND, FROST, LIGHTNING, GROUND_FOG, HAZE, CLOUDS, RAINBOW, CLEAR);
 		if (args.length == 2 && FROST.equalsIgnoreCase(args[0]))
 			return getListOfStringsMatchingLastWord(args, CLEAR);
 		if (args.length == 2 && WIND.equalsIgnoreCase(args[0]))
 			return getListOfStringsMatchingLastWord(args, SPEED, DIRECTION, CLEAR);
+		if (args.length == 3 && RAINBOW.equalsIgnoreCase(args[0]))
+			return getListOfStringsMatchingLastWord(args, PRIMARY);
+		if (args.length == 2 && (GROUND_FOG.equalsIgnoreCase(args[0]) || HAZE.equalsIgnoreCase(args[0])
+				|| CLOUDS.equalsIgnoreCase(args[0]) || RAINBOW.equalsIgnoreCase(args[0])))
+			return getListOfStringsMatchingLastWord(args, CLEAR);
+		if (args.length == 2 && LIGHTNING.equalsIgnoreCase(args[0]))
+			return getListOfStringsMatchingLastWord(args, "ground", "spider", "sheet");
 		if (args.length == 3 && WIND.equalsIgnoreCase(args[0]) && DIRECTION.equalsIgnoreCase(args[1]))
 			return getListOfStringsMatchingLastWord(args, new ArrayList<>(Wind.compassPoints()));
 		return Collections.emptyList();
+	}
+
+	@Nullable
+	private static Strike.Kind strikeKind(@Nonnull final String name) {
+		for (final Strike.Kind kind : Strike.Kind.values())
+			if (kind.name().equalsIgnoreCase(name))
+				return kind;
+		return null;
+	}
+
+	/**
+	 * /dsweather groundfog: its status, a thickness everywhere (0 to 100), or clear for the biomes' again
+	 */
+	@Nonnull
+	private static String groundFog(@Nullable final String arg) throws CommandException {
+		final GroundFogHandler fog = GroundFogHandler.instance();
+		if (fog == null)
+			return Localization.format("dsurround.msg.dsweather.groundfog.status");
+		if (arg == null) {
+			final float forced = fog.forced();
+			return Float.isNaN(forced) ? Localization.format("dsurround.msg.dsweather.groundfog.status")
+					: Localization.format("dsurround.msg.dsweather.groundfog.status.set", Math.round(forced * 100F));
+		}
+		if (CLEAR.equalsIgnoreCase(arg)) {
+			fog.clearForced();
+			return Localization.format("dsurround.msg.dsweather.groundfog.clear");
+		}
+		final int percent = parseInt(arg, 0, 100);
+		fog.setForced(percent / 100F);
+		return Localization.format("dsurround.msg.dsweather.groundfog", percent);
+	}
+
+	/**
+	 * /dsweather haze: its status, a strength everywhere (0 to 100), or clear for the dimension's again
+	 */
+	@Nonnull
+	private static String haze(@Nullable final String arg) throws CommandException {
+		final HeatHazeHandler haze = HeatHazeHandler.instance();
+		if (haze == null)
+			return Localization.format("dsurround.msg.dsweather.haze.status");
+		if (arg == null) {
+			final float forced = haze.forced();
+			return Float.isNaN(forced) ? Localization.format("dsurround.msg.dsweather.haze.status")
+					: Localization.format("dsurround.msg.dsweather.haze.status.set", Math.round(forced * 100F));
+		}
+		if (CLEAR.equalsIgnoreCase(arg)) {
+			haze.clearForced();
+			return Localization.format("dsurround.msg.dsweather.haze.clear");
+		}
+		final int percent = parseInt(arg, 0, 100);
+		haze.setForced(percent / 100F);
+		return Localization.format("dsurround.msg.dsweather.haze", percent);
+	}
+
+	/**
+	 * /dsweather clouds: what the clouds are like, a coverage (0 to 100) and optionally the thickness of the thickest
+	 * (1 to 120 blocks) held until clear, or clear for the weather's again, as the 26.x line's
+	 */
+	@Nonnull
+	private static String clouds(@Nullable final String coverage, @Nullable final String thickness) throws CommandException {
+		final CloudHandler clouds = CloudHandler.instance();
+		if (clouds == null)
+			return Localization.format("dsurround.msg.dsweather.clouds.off");
+		if (coverage == null) {
+			if (!clouds.isLit())
+				return Localization.format("dsurround.msg.dsweather.clouds.off");
+			final CloudCover cover = clouds.cover();
+			return Localization.format(clouds.forced() == null ? "dsurround.msg.dsweather.clouds.status"
+					: "dsurround.msg.dsweather.clouds.status.set", Math.round(cover.coverage() * 100F),
+					Math.round(cover.minThickness()), Math.round(cover.maxThickness()), Math.round(cover.baseDrop()));
+		}
+		if (CLEAR.equalsIgnoreCase(coverage) && thickness == null) {
+			if (clouds.forced() == null)
+				return Localization.format("dsurround.msg.dsweather.clouds.clear.notset");
+			clouds.clearForced();
+			return Localization.format("dsurround.msg.dsweather.clouds.clear");
+		}
+		final int percent = parseInt(coverage, 0, 100);
+		final int thick = thickness == null ? -1 : parseInt(thickness, 1, MAX_CLOUD_THICKNESS);
+		clouds.setForced(percent / 100F, thick < 0 ? Float.NaN : thick);
+		final String off = clouds.isActive() ? "" : ".later";
+		return thick < 0 ? Localization.format("dsurround.msg.dsweather.clouds" + off, percent)
+				: Localization.format("dsurround.msg.dsweather.clouds.thickness" + off, percent, thick);
+	}
+
+	/**
+	 * /dsweather rainbow: why there is or isn't one; a rainbow held at a strength (0 to 100), with the secondary bow
+	 * unless "primary", whatever the weather; or clear to let the weather decide again, as the 26.x line's
+	 */
+	@Nonnull
+	private static String rainbow(@Nullable final String strength, @Nullable final String primary)
+			throws CommandException {
+		final RainbowHandler rainbows = RainbowHandler.instance();
+		if (rainbows == null)
+			return Localization.format("dsurround.msg.dsweather.rainbow.status", RainbowHandler.NO_STATUS);
+		if (strength == null) {
+			final Float held = rainbows.held();
+			return held == null ? Localization.format("dsurround.msg.dsweather.rainbow.status", rainbows.status())
+					: Localization.format("dsurround.msg.dsweather.rainbow.status.held", Math.round(held * 100F));
+		}
+		if (CLEAR.equalsIgnoreCase(strength) && primary == null)
+			return Localization.format(rainbows.clearHeld() ? "dsurround.msg.dsweather.rainbow.clear"
+					: "dsurround.msg.dsweather.rainbow.clear.notset");
+		if (primary != null && !PRIMARY.equalsIgnoreCase(primary))
+			throw new WrongUsageException("/" + COMMAND + " rainbow [0-100 [primary] | clear]");
+		final int percent = parseInt(strength, 0, 100);
+		rainbows.hold(percent / 100F, primary == null);
+		return Localization.format(primary == null ? "dsurround.msg.dsweather.rainbow" : "dsurround.msg.dsweather.rainbow.primary",
+				percent);
 	}
 }

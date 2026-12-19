@@ -27,6 +27,7 @@ import java.util.List;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.effects.EntityEffect;
 import org.orecruncher.dsurround.client.effects.IEntityEffectFactory;
 import org.orecruncher.dsurround.client.effects.IEntityEffectFactoryFilter;
@@ -65,7 +66,8 @@ public class EntityBowSoundEffect extends EntityEffect {
 			if (!ItemStack.areItemStacksEqual(currentStack, this.lastActiveStack)) {
 				final IItemData data = ItemUtils.getItemData(currentStack.getItem());
 				final ItemClass itemClass = data.getItemClass();
-				if (itemClass == ItemClass.BOW || itemClass == ItemClass.SHIELD) {
+				if ((itemClass == ItemClass.BOW && ModOptions.entityEffects.enableBowPull)
+						|| itemClass == ItemClass.SHIELD) {
 					final SoundEffect soundEffect = data.getUseSound(currentStack);
 					if (soundEffect != null) {
 						final ISoundInstance fx = getState().createSound(soundEffect, entity);

@@ -59,6 +59,10 @@ public class PacketEntityData implements IMessage {
 
 	@Override
 	public void fromBytes(@Nonnull final ByteBuf buf) {
+		if (Network.dropsServerPackets()) {
+			buf.skipBytes(buf.readableBytes());
+			return;
+		}
 		this.entityId = buf.readInt();
 		this.isAttacking = buf.readBoolean();
 		this.isFleeing = buf.readBoolean();
@@ -75,6 +79,8 @@ public class PacketEntityData implements IMessage {
 		@Override
 		@Nullable
 		public IMessage onMessage(@Nonnull final PacketEntityData message, @Nullable final MessageContext ctx) {
+			if (Network.dropsServerPackets())
+				return null;
 			if (ctx != null) {
 				ModBase.proxy().getThreadListener(ctx).addScheduledTask(() -> {
 					final World world = EnvironState.getWorld();

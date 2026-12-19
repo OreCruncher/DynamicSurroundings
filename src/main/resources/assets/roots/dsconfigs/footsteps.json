@@ -1,0 +1,10 @@
+// Converted from data/roots.json by scripts/convert-configs.py
+{
+	"footsteps": {
+		"roots:runestone": "brickstone",
+		"roots:runestone_brick": "brickstone",
+		"roots:chiseled_runestone": "brickstone",
+		"roots:offertory_plate": "brickstone",
+		"roots:thatch": "leaves"
+	}
+}

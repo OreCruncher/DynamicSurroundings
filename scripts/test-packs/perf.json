@@ -1,0 +1,27 @@
+{
+  "_comment": "Performance and tweak mods common in 1.12.2 packs, for checking Dynamic Surroundings beside them. OptiFine left out on purpose. Modrinth slugs; a pinned version is \"slug@version_number\". Required dependencies are fetched too.",
+  "modrinth": [
+    "mixinbooter",
+    "vintagefix",
+    "nothirium",
+    "entity-culling",
+    "alfheim-lighting-engine",
+    "universal-tweaks",
+    "clumps"
+  ],
+  "_exclude": "Dependencies not fetched: Meldexun's mods (Nothirium, Entity Culling, RenderLib) name MixinBootstrap as required on Modrinth, but run on MixinBooter, and two Mixin providers clash",
+  "exclude": ["mixinbootstrap"],
+  "_left_out": {
+    "foamfix": "VintageFix 0.7.2 declares it incompatible (FML stops at start)",
+    "ai-improvements": "Universal Tweaks says it is incompatible (a warning screen at start) and covers its AI changes",
+    "valkyrie": "its RenderGlobal.setupTerrain mixin fails beside Nothirium (no matching local), crashing as the world renderer loads"
+  },
+  "manual": {
+    "_comment": "Not on Modrinth for 1.12.2: download from CurseForge (or the author's site) into the pack folder by hand if wanted",
+    "CensoredASM": "https://www.curseforge.com/minecraft/mc-mods/censored-asm",
+    "Celeritas (replaces Nothirium: use one)": "https://git.taumc.org/embeddedt/celeritas",
+    "FastWorkbench": "https://www.curseforge.com/minecraft/mc-mods/fastworkbench",
+    "FastFurnace": "https://www.curseforge.com/minecraft/mc-mods/fastfurnace",
+    "RandomPatches": "https://www.curseforge.com/minecraft/mc-mods/randompatches"
+  }
+}

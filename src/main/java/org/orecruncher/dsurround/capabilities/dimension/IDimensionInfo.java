@@ -24,6 +24,8 @@
 
 package org.orecruncher.dsurround.capabilities.dimension;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.util.INBTSerializable;
 
@@ -46,6 +48,40 @@ public interface IDimensionInfo extends INBTSerializable<NBTTagCompound> {
 	boolean hasWeather();
 
 	boolean hasFog();
+
+	/**
+	 * Whether the ground fog lies in it (groundFog in the dimension configs; a surface world with sky light if not given)
+	 */
+	boolean hasGroundFog();
+
+	/**
+	 * Whether world actors appear in it (worldActors in the dimension configs; a dimension with sky light if not given)
+	 */
+	boolean worldActors();
+
+	/**
+	 * How strong the heat haze is everywhere in it, 0 to 1 (heatHaze in the dimension configs; none if not given)
+	 */
+	float heatHaze();
+
+	/**
+	 * Whether the mod's dynamic clouds are drawn in it (dynamicClouds in the dimension configs; a surface world, where
+	 * vanilla draws clouds, if not given)
+	 */
+	boolean dynamicClouds();
+
+	/**
+	 * Where the sun always is there for the mod's effects, in degrees, noon 0 (sunAngle in the dimension configs), or
+	 * null where the game's sun says; read through lib.Sun
+	 */
+	@Nullable
+	Float sunAngle();
+
+	/**
+	 * Whether halos and sun dogs show in its sky (halos in the dimension configs; yes if not given): a sky without a
+	 * sun or moon has nothing for them to ring
+	 */
+	boolean halos();
 
 	boolean playBiomeSounds();
 

@@ -65,12 +65,22 @@ public class SimpleItemData implements IItemData {
 	@Override
 	@Nullable
 	public SoundEffect getEquipSound(@Nonnull final ItemStack stack) {
+		// An item of no class: its own sound (a bucket's fill sound, armor's own equip sound), else the default, as
+		// the 26.x line's
+		if (this.itemClass == ItemClass.NONE) {
+			final SoundEffect own = ItemSounds.own(stack);
+			if (own != null)
+				return own;
+		}
 		return this.itemClass.getEquipSound();
 	}
 
 	@Override
 	@Nullable
 	public SoundEffect getSwingSound(@Nonnull final ItemStack stack) {
+		// An item of no class swings with its own sound, or none
+		if (this.itemClass == ItemClass.NONE)
+			return ItemSounds.own(stack);
 		return this.itemClass.getSwingSound();
 	}
 

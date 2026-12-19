@@ -1,0 +1,96 @@
+{
+  "_comment": "Apparitions (the 26.x line's scripts/bench/apparitions.json; WorldActorHandler, Apparition, ApparitionRenderer): at midnight, on a sheet of grass built high over plains (one) and savanna (three, the most there can be), so no trees hide them and the three never meet the one's leftovers. The sheet is built as the warm-up starts (fill refuses unloaded chunks), the player teleported up to it first; the apparitions are summoned just before the screenshot, which waits 5 seconds for them to show (summoned with the sheet, in the same tick, they stood on the ground below it, which the client still had as the top). 26.x summons them as the warm-up starts. Scary Content on. Against them off. Early in a session parts of the sheet may not be drawn yet (the first plains run's screenshot shows the fogged ground far below through them), and an apparition summoned over such a part can stand on the ground below, out of the shot; the recording still draws it. Each is a villager's model drawn in two passes, and walks around what is in its way (ApparitionRoute). Facing south. Each is summoned with a fixed seed ('dsactor apparition <n>'), so every run has the same ones (profession, path, life), and the bigger run's first is the smaller run's. Silent: no sound needed.",
+  "world": "bench",
+  "seed": 20261030,
+  "setup": [
+    "gamerule doDaylightCycle false",
+    "gamerule doWeatherCycle false",
+    "gamerule doMobSpawning false"
+  ],
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "vsync": false,
+    "maxFps": 260
+  },
+  "warmup": 12,
+  "record": 30,
+  "repeats": 2,
+  "screenshots": true,
+  "scenes": {
+    "apparitions": {
+      "biome": "minecraft:plains",
+      "yaw": 0,
+      "pitch": 5,
+      "offset": [
+        0,
+        160
+      ],
+      "commands": [
+        "time set 18000",
+        "weather clear 999999",
+        "kill @e[type=!player]"
+      ],
+      "settledCommands": [
+        "tp @p ~ 130 ~",
+        "fill ~-40 ~-1 ~-40 ~40 ~-1 ~40 grass"
+      ],
+      "profile": "general",
+      "shotCommands": [
+        "dsactor apparition 1"
+      ],
+      "shotDelay": 100
+    },
+    "apparitions-many": {
+      "biome": "minecraft:savanna",
+      "yaw": 0,
+      "pitch": 5,
+      "offset": [
+        0,
+        160
+      ],
+      "commands": [
+        "time set 18000",
+        "weather clear 999999",
+        "kill @e[type=!player]"
+      ],
+      "settledCommands": [
+        "tp @p ~ 130 ~",
+        "fill ~-40 ~-1 ~-40 ~40 ~-1 ~40 grass"
+      ],
+      "profile": "general",
+      "shotCommands": [
+        "dsactor apparition 1",
+        "dsactor apparition 2",
+        "dsactor apparition 3"
+      ],
+      "shotDelay": 100
+    }
+  },
+  "runs": [
+    {
+      "label": "apparitions-1",
+      "scene": "apparitions",
+      "settings": {
+        "scaryContent.allowScaryContent": true,
+        "worldActorOptions.enableApparitions": true
+      }
+    },
+    {
+      "label": "apparitions-3",
+      "scene": "apparitions-many",
+      "settings": {
+        "scaryContent.allowScaryContent": true,
+        "worldActorOptions.enableApparitions": true
+      }
+    },
+    {
+      "label": "apparitions-off",
+      "scene": "apparitions",
+      "settings": {
+        "scaryContent.allowScaryContent": true,
+        "worldActorOptions.enableApparitions": false
+      }
+    }
+  ]
+}

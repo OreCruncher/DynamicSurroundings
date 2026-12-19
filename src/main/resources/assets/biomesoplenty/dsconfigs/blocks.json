@@ -1,0 +1,87 @@
+// Converted from data/biomesoplenty.json by scripts/convert-configs.py
+[
+	{
+		"blocks": [
+			"biomesoplenty:blood",
+			"biomesoplenty:poison"
+		],
+		"effects": [
+			{
+				"effect": "fountain",
+				"chance": 500
+			},
+			{
+				"effect": "bubble",
+				"chance": 1800
+			}
+		]
+	},
+	{
+		"blocks": [
+			"biomesoplenty:hot_spring_water"
+		],
+		"effects": [
+			{
+				"effect": "bubble",
+				"chance": 1800
+			}
+		]
+	},
+	{
+		"blocks": [
+			"biomesoplenty:waterlily[variant=flower]"
+		],
+		"chance": 25,
+		"acoustics": [
+			{
+				"factory": "dsurround:frog.variable_pitch",
+				"conditions": "!player.isInside && !weather.canWaterFreeze",
+				"weight": 30
+			},
+			{
+				"factory": "dsurround:bullfrog",
+				"conditions": "!player.isInside && !weather.canWaterFreeze",
+				"weight": 10
+			}
+		]
+	},
+	{
+		"blocks": [
+			"biomesoplenty:flower_0[variant=swampflower]",
+			"biomesoplenty:flower_0[variant=glowflower]",
+			"biomesoplenty:flower_0[variant=blue_hydrangea]",
+			"biomesoplenty:flower_0[variant=orange_cosmos]",
+			"biomesoplenty:flower_0[variant=pink_daffodil]",
+			"biomesoplenty:flower_0[variant=wildflower]",
+			"biomesoplenty:flower_0[variant=violet]",
+			"biomesoplenty:flower_0[variant=white_anemone]",
+			"biomesoplenty:flower_0[variant=bromeliad]",
+			"biomesoplenty:flower_0[variant=pink_hibiscus]",
+			"biomesoplenty:flower_0[variant=lily_of_the_valley]",
+			"biomesoplenty:flower_1[variant=lavender]",
+			"biomesoplenty:flower_1[variant=goldenrod]",
+			"biomesoplenty:flower_1[variant=bluebells]",
+			"biomesoplenty:flower_1[variant=rose]",
+			"biomesoplenty:plant_0[variant=mediumgrass]",
+			"biomesoplenty:plant_0[variant=bush]",
+			"biomesoplenty:plant_0[variant=sprout]",
+			"biomesoplenty:plant_0[variant=berrybush]",
+			"biomesoplenty:plant_0[variant=shrub]",
+			"biomesoplenty:plant_0[variant=wheatgrass]",
+			"biomesoplenty:plant_0[variant=dampgrass]",
+			"biomesoplenty:plant_1[variant=wildrice]",
+			"biomesoplenty:plant_1[variant=cattail]",
+			"biomesoplenty:plant_1[variant=rivercane]",
+			"biomesoplenty:plant_1[variant=rafflesia]",
+			"biomesoplenty:double_plant[variant=flax]",
+			"biomesoplenty:double_plant[variant=tall_cattail]"
+		],
+		"effects": [
+			{
+				"effect": "firefly",
+				"conditions": "weather.isNotRaining && (diurnal.isNight || diurnal.isSunset) && !(biome.isHot || weather.canWaterFreeze)",
+				"chance": 50
+			}
+		]
+	}
+]

@@ -1,0 +1,6 @@
+// Converted from data/totemic.json by scripts/convert-configs.py
+{
+	"totemic:baykok": {
+		"effects": "bow,swing,footprint"
+	}
+}

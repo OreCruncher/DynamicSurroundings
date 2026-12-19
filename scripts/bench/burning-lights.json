@@ -1,0 +1,97 @@
+// Burning mobs and their light (26.3's burning-lights.json in 1.12.2's commands): 30 zombies on fire for the whole
+// recording (a long fire timer, fire resistance so they never die, no AI so they stay put), at night for the light, on
+// a cleared grass floor in plains. Burning mobs light their surroundings with the flame jets' light
+// (flameJetOptions.enableLight). They are lit again for the screenshot, as 26.3's are. See README.md for the format.
+{
+  "world": "bench",
+  "setup": [
+    "gamerule doDaylightCycle false",
+    "gamerule doWeatherCycle false",
+    "gamerule doFireTick false",
+    "gamerule doMobSpawning false",
+    "gamerule doMobLoot false",
+    "difficulty normal",
+    "gamemode creative @p"
+  ],
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "vsync": false,
+    "maxFps": 260
+  },
+  "warmup": 10,
+  "record": 45,
+  "repeats": 2,
+  "scenes": {
+    "burning-crowd": {
+      "biome": "minecraft:plains",
+      "yaw": 0,
+      "pitch": 10,
+      "commands": [
+        "time set 18000",
+        "weather clear 999999",
+        "kill @e[type=!player]"
+      ],
+      "settledCommands": [
+        "fill ~-31 ~ ~-31 ~31 ~5 ~31 air",
+        "fill ~-31 ~-1 ~-31 ~31 ~-1 ~31 grass",
+        "kill @e[type=!player]",
+        "summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~0 ~ ~6 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~-6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~0 ~ ~-6 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~10 ~ ~7 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~-4 ~ ~11 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~-12 ~ ~0 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~-4 ~ ~-11 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~10 ~ ~-7 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~9 ~ ~16 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~-9 ~ ~16 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~-18 ~ ~0 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~-9 ~ ~-16 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~9 ~ ~-16 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~18 ~ ~0 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~5 ~ ~23 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~-15 ~ ~19 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~-24 ~ ~0 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~-15 ~ ~-19 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~5 ~ ~-23 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~22 ~ ~-10 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~22 ~ ~10 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~0 ~ ~30 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~-21 ~ ~21 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~-30 ~ ~0 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~-21 ~ ~-21 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~0 ~ ~-30 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~21 ~ ~-21 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~30 ~ ~0 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}",
+        "summon zombie ~21 ~ ~21 {NoAI:1b,PersistenceRequired:1b,Fire:32767s,ActiveEffects:[{Id:12b,Amplifier:0b,Duration:1000000,ShowParticles:0b}]}"
+      ],
+      "shotCommands": [
+        "entitydata @e[type=zombie,r=48] {Fire:32767s}"
+      ],
+      "shotDelay": 4,
+      "profile": "general"
+    }
+  },
+  "runs": [
+    {
+      "label": "burning-default",
+      "scene": "burning-crowd"
+    },
+    {
+      "label": "burning-nolights",
+      "scene": "burning-crowd",
+      "settings": {
+        "flameJetOptions.enableLight": false
+      }
+    },
+    {
+      "label": "burning-noflames",
+      "scene": "burning-crowd",
+      "settings": {
+        "entityEffects.enableBurningEffect": false
+      }
+    }
+  ]
+}

@@ -111,7 +111,7 @@ public class BattleScanner {
 
 	public void update(final EntityPlayer player) {
 
-		if (!ModOptions.sound.enableBattleMusic) {
+		if (!ModOptions.soundOptions.enableBattleMusic) {
 			reset();
 			return;
 		}
@@ -195,7 +195,7 @@ public class BattleScanner {
 	@Nonnull
 	public String toString() {
 
-		if (!ModOptions.sound.enableBattleMusic) {
+		if (!ModOptions.soundOptions.enableBattleMusic) {
 			return DEBUG_NOT_ENABLED;
 		}
 

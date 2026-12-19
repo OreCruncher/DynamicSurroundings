@@ -1,0 +1,37 @@
+// Galacticraft 4 registers three biomes that every body shares (BiomeAdaptive): galacticraftcore:outer space is the
+// Moon, Mars Flat, Venus Flat, the asteroids or space, and galacticraftplanets:outer space 1 and 2 are Venus Mountain
+// and Venus Valley. Each takes the name of the body last loaded, and the biome types of the one it was registered
+// for (the first is typed spooky), so rules go by the mod and the dimension, not the biome's name: what differs between
+// bodies is decided as it plays (dim.name), and heat haze comes from dimensions.json
+[
+	{
+		"biomeSelector": "biome.modid == 'galacticraftcore' || biome.modid == 'galacticraftplanets'",
+		"_comment": "Galacticraft: none of the spooky fog, ground fog, apparitions or desert dust their biome types would give; wind on Mars and Venus",
+		"clearSounds": true,
+		"fog": false,
+		"dust": false,
+		"aurora": false,
+		"groundFog": "none",
+		"heatHaze": 0,
+		"actors": [
+			{
+				"actor": "dsurround:apparition",
+				"chance": 0
+			},
+			{
+				"actor": "dsurround:dust_devil",
+				"chance": 0
+			}
+		],
+		"acoustics": [
+			{
+				"factory": "dsurround:wind.vol0_4.random60",
+				"conditions": "dim.name == 'planet.mars'"
+			},
+			{
+				"factory": "dsurround:wind.vol1_2",
+				"conditions": "dim.name == 'planet.venus'"
+			}
+		]
+	}
+]

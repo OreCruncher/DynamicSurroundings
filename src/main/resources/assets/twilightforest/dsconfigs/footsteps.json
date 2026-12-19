@@ -1,0 +1,48 @@
+// Converted from data/twilightforest.json by scripts/convert-configs.py
+{
+	"footsteps": {
+		"twilightforest:root": "log",
+		"twilightforest:twilight_plant": "NOT_EMITTER",
+		"twilightforest:twilight_plant+messy": "MESSY_GROUND",
+		"twilightforest:twilight_plant+foliage": "brush",
+		"twilightforest:twilight_plant[variant=mosspatch]+carpet": "rug",
+		"twilightforest:twilight_plant[variant=deadbush]+foliage": "straw",
+		"twilightforest:twilight_plant[variant=root_strand]+foliage": "straw",
+		"twilightforest:huge_lilypad": "waterfine",
+		"twilightforest:huge_lilypad+carpet": "waterfine",
+		"twilightforest:huge_waterlily": "brush_straw_transition",
+		"twilightforest:huge_waterlily+messy": "MESSY_GROUND",
+		"twilightforest:huge_waterlily+foliage": "brush_straw_transition",
+		"twilightforest:firefly_jar": "woodutility",
+		"twilightforest:firefly": "NOT_EMITTER"
+	},
+	"variators": {
+		"twilightforest_kobold": {
+			"stride": 0.375,
+			"strideStair": 0.24375,
+			"distanceToCenter": 0.1
+		},
+		"twilightforest_blockchain": {
+			"distanceToCenter": 0.1
+		},
+		"twilightforest_redcap": {
+			"distanceToCenter": 0.1,
+			"footprintScale": 0.75
+		},
+		"twilightforest_alphayeti": {
+			"distanceToCenter": 1.25,
+			"footprintScale": 10,
+			"volumeScale": 3
+		},
+		"twilightforest_yeti": {
+			"distanceToCenter": 0.35,
+			"footprintScale": 2,
+			"volumeScale": 3
+		},
+		"twilightforest_giant": {
+			"distanceToCenter": 0.8,
+			"footprintScale": 5,
+			"volumeScale": 10
+		}
+	}
+}

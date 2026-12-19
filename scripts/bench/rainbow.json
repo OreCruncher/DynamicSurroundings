@@ -1,0 +1,44 @@
+// The rainbow's cost (the 26.x line's rainbow.json): held at full strength with its secondary bow, Realistic and
+// Blocky, with the primary alone, and off, in the same scene. The pass runs over the whole screen, but a pixel further
+// than 56 degrees from the point opposite the sun stops after one dot product, so what it costs follows how much of
+// the screen is near the bow: the scene faces the bow squarely. See README.md.
+{
+  "world": "bench",
+  "seed": 20261206,
+  "setup": ["gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false"],
+  // What the GPU draws scales with the pixels: the same size for every run to compare
+  "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},
+  "warmup": 15,
+  "record": 60,
+  "repeats": 2,
+  "settingSets": {
+    "off": {"weatherOptions.sky.enableRainbows": false},
+    "realistic": {"weatherOptions.sky.skyStyle": "realistic"}
+  },
+  // A beach (open and flat), scene names of its own. Late afternoon, the sun 20 degrees up in the west (time 11500, in
+  // 1.12.2's day as in 26.x's): the point opposite it is 20 degrees below the horizon in the east, and the primary bow's
+  // top 22 degrees above it. Facing east (yaw -90), looking a little up. The clouds are held off so none hides part of
+  // the bow on one run and not another
+  "scenes": {
+    "rainbow-both": {
+      "biome": "minecraft:beaches",
+      "yaw": -90,
+      "pitch": -10,
+      "commands": ["time set 11500", "weather clear 999999", "dsweather clouds 0", "dsweather rainbow 100"],
+      "profile": "general"
+    },
+    "rainbow-primary": {
+      "biome": "minecraft:beaches",
+      "yaw": -90,
+      "pitch": -10,
+      "commands": ["time set 11500", "weather clear 999999", "dsweather clouds 0", "dsweather rainbow 100 primary"],
+      "profile": "general"
+    }
+  },
+  "runs": [
+    {"label": "rainbow-both", "scene": "rainbow-both", "use": "realistic"},
+    {"label": "rainbow-primary", "scene": "rainbow-primary", "use": "realistic"},
+    {"label": "rainbow-blocky", "scene": "rainbow-both", "settings": {"weatherOptions.sky.skyStyle": "blocky"}},
+    {"label": "rainbow-off", "scene": "rainbow-both", "use": "off"}
+  ]
+}

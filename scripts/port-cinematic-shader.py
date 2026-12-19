@@ -1,3 +1,5 @@
+# 26.x source: common/src/main/resources/assets/dsurround/shaders/core/aurora_cinematic.fsh @ 283d004e67
+# 26.x not taken: a582f73782 the names missing are the shader's, which this script carries into aurora_cinematic.frag; it holds only the edits
 """Makes 1.12.2's GLSL 1.20 aurora_cinematic.frag from the 26.x line's aurora_cinematic.fsh (and its include).
 
 usage: python scripts/port-cinematic-shader.py <26.x shaders folder> <out file>
@@ -53,6 +55,11 @@ uniform vec4 RibbonLight[MAX_RIBBONS];
 // Each ribbon's curl: xy its middle on the ground; z how far out its twist reaches; w how far it turns the layer at
 // its middle now, in radians (0: no curl)
 uniform vec4 RibbonCurl[MAX_RIBBONS];
+// At Fast (drawn at half size each way), pixels where the world hides the sky are left out (1.12.2's own: the 26.x line
+// draws the aurora before the world): the frame's depth (SceneDepth), a full size texel of it, and whether to look
+uniform sampler2D DepthSampler;
+uniform vec2 DepthTexel;
+uniform float DepthCull;
 """)
 swap("layout(location = 0) in vec2 screenPos;\n", "varying vec2 screenPos;\n")
 swap("layout(location = 0) out vec4 fragColor;\n\n", "")
@@ -76,6 +83,25 @@ for old in ["if (!curled && g0 * g1", "if (!curled && sheet.x", "} else if (curl
             "if (!curled && aura.x", "int pieces = curled ? curlPieces", "vec2 partAura = curled ? sheet_path"]:
     swap(old, old.replace("curled", "curledStep"))
 swap("fragColor = vec4(color, 0.0);", "gl_FragColor = vec4(color, 0.0);")
+# Fast's pixels with the world in front of all the sky they could show are left out before anything is marched: at
+# Fancy the depth test does that (a tenth of Fast's march in the bench's tundra, where clouds and a hill cover a little
+# of the aurora; more where trees or mountains do). A pixel is kept if any
+# of the four full size pixels it covers shows the sky (depth 1.0, the far plane), or the corners two pixels out: the
+# composite reads between pixels, so a pixel left out beside one kept would darken the edge of the world against the
+# aurora
+swap("void main() {\n", """void main() {
+    if (DepthCull > 0.0) {
+        vec2 own = (gl_FragCoord.xy * 2.0 - 0.5) * DepthTexel;
+        vec2 ring = DepthTexel * 2.0;
+        float sky = max(max(texture2D(DepthSampler, own).r, texture2D(DepthSampler, own + vec2(DepthTexel.x, 0.0)).r),
+                        max(texture2D(DepthSampler, own + vec2(0.0, DepthTexel.y)).r, texture2D(DepthSampler, own + DepthTexel).r));
+        sky = max(sky, max(max(texture2D(DepthSampler, own - ring).r, texture2D(DepthSampler, own + vec2(DepthTexel.x * 3.0, -ring.y)).r),
+                           max(texture2D(DepthSampler, own + vec2(-ring.x, DepthTexel.y * 3.0)).r, texture2D(DepthSampler, own + DepthTexel * 3.0).r)));
+        if (sky < 1.0) {
+            discard;
+        }
+    }
+""")
 # The 26.x line draws with reverse-Z (depth cleared to 0), so its near point is at z 1.0; here depth is OpenGL's own,
 # z -1.0 the near plane and 1.0 the far one: taken at 1.0, the direction pointed back at the camera, and every pixel
 # looking up was discarded
