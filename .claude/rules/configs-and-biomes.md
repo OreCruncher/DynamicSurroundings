@@ -126,7 +126,9 @@ paths:
   1.12.2's one-in-N `chance`), `dimensions.json` (`dimId` a number or a name; `sunAngle` holds the sun, in degrees, for a dimension whose
   sun never moves: every reader of ours goes through `lib/Sun` (the day cycle, fog, frost, clouds, haze, halos, rainbows,
   `diurnal.celestialAngle`), never `World.getCelestialAngle` itself. Twilight Forest's fixed 81 read as sunset forever;
-  it is held at 180), `sound_mappings.json` (1.12.2's
+  it is held at 180; Dynamic Surroundings: HUDs' clock follows it through `api/ClientSky.heldSunAngle`, by reflection:
+  keep the names, `ClientSkyTests`; `halos` false keeps halos and sun dogs out of a sky with no sun or moon to
+  ring, the Twilight Forest's), `sound_mappings.json` (1.12.2's
   `sound`, or 26.x's default rule naming a factory), and 1.12.2's own: `footsteps.json` (footsteps,
   primitiveAcoustics, forgeMappings, footprints, acoustics, variators), `items.json`, `entities.json`,
   `biome_aliases.json`, `sound_metadata.json`, each as the old section. An acoustic takes what and how loud from its

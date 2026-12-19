@@ -66,8 +66,12 @@ public final class Sun {
 		return MathStuff.sin(radians) > 0F ? DayCycle.SUNSET : DayCycle.SUNRISE;
 	}
 
+	/**
+	 * Where the dimension holds the sun, in degrees from noon (its sunAngle in the dimension configs), or null for the
+	 * game's own sun
+	 */
 	@Nullable
-	private static Float fixedDegrees(@Nonnull final World world) {
+	public static Float fixedDegrees(@Nonnull final World world) {
 		final IDimensionInfo info = CapabilityDimensionInfo.getCapability(world);
 		return info != null ? info.sunAngle() : null;
 	}
