@@ -30,6 +30,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.FailSafes;
 
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemShield;
@@ -123,8 +124,17 @@ public final class RLCombatCompat {
 
 	private static void failed(@Nonnull final String what, @Nonnull final Throwable e) {
 		clientConfig = null;
-		ModBase.log().warn("Unable to ask RLCombat about %s; the mod's own swing and toolbar sounds will play: %s",
+		turnOff("Unable to ask RLCombat about %s; the mod's own swing and toolbar sounds will play: %s",
 				what, e);
+	}
+
+	/**
+	 * Logs why, once (it stays off), and lists it in {@code /dsconflicts}
+	 */
+	private static void turnOff(@Nonnull final String format, @Nonnull final Object... args) {
+		final String message = String.format(format, args);
+		ModBase.log().warn("%s", message);
+		FailSafes.turnedOff(message);
 	}
 
 	private static void resolve() {
@@ -140,7 +150,7 @@ public final class RLCombatCompat {
 			clientConfig = config;
 		} catch (final ReflectiveOperationException | RuntimeException | LinkageError e) {
 			clientConfig = null;
-			ModBase.log().warn("Unable to reach RLCombat's sound settings; the mod's own swing and toolbar sounds will play: %s", e);
+			turnOff("Unable to reach RLCombat's sound settings; the mod's own swing and toolbar sounds will play: %s", e);
 		}
 	}
 }

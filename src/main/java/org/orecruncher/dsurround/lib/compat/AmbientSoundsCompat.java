@@ -10,6 +10,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.FailSafes;
 
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
@@ -71,7 +72,7 @@ public final class AmbientSoundsCompat {
 					volumeField.getDouble(dim));
 		} catch (final ReflectiveOperationException | RuntimeException | LinkageError e) {
 			failed = true;
-			ModBase.log().warn("Unable to ask AmbientSounds where it plays; the biome tracks will play: %s", e);
+			turnOff("Unable to ask AmbientSounds where it plays; the biome tracks will play: %s", e);
 			return false;
 		}
 	}
@@ -82,6 +83,15 @@ public final class AmbientSoundsCompat {
 	 */
 	static boolean plays(@Nullable final String name, final boolean disableAll, final double volume) {
 		return !SILENT.equals(name) && !disableAll && volume > 0D;
+	}
+
+	/**
+	 * Logs why, once (it stays off), and lists it in {@code /dsconflicts}
+	 */
+	private static void turnOff(@Nonnull final String format, @Nonnull final Object... args) {
+		final String message = String.format(format, args);
+		ModBase.log().warn("%s", message);
+		FailSafes.turnedOff(message);
 	}
 
 	private static void resolve() {
@@ -98,7 +108,7 @@ public final class AmbientSoundsCompat {
 			volumeField = dimension.getField("volumeSetting");
 		} catch (final ReflectiveOperationException | RuntimeException | LinkageError e) {
 			failed = true;
-			ModBase.log().warn("Unable to reach AmbientSounds' engine; the biome tracks will play: %s", e);
+			turnOff("Unable to reach AmbientSounds' engine; the biome tracks will play: %s", e);
 		}
 	}
 }

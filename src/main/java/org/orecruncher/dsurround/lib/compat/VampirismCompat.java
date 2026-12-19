@@ -14,6 +14,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.FailSafes;
 
 import net.minecraft.entity.Entity;
 import net.minecraftforge.fml.relauncher.Side;
@@ -56,7 +57,7 @@ public final class VampirismCompat {
 			return isVampireFaction(method.invoke(registry, entity), vampires.get(null));
 		} catch (final ReflectiveOperationException | RuntimeException | LinkageError e) {
 			getFaction = null;
-			ModBase.log().warn("Unable to ask Vampirism whether an entity is a vampire; vampires will breathe: %s", e);
+			turnOff("Unable to ask Vampirism whether an entity is a vampire; vampires will breathe: %s", e);
 			return false;
 		}
 	}
@@ -66,6 +67,15 @@ public final class VampirismCompat {
 	 */
 	static boolean isVampireFaction(@Nullable final Object faction, @Nullable final Object vampires) {
 		return faction != null && faction.equals(vampires);
+	}
+
+	/**
+	 * Logs why, once (it stays off), and lists it in {@code /dsconflicts}
+	 */
+	private static void turnOff(@Nonnull final String format, @Nonnull final Object... args) {
+		final String message = String.format(format, args);
+		ModBase.log().warn("%s", message);
+		FailSafes.turnedOff(message);
 	}
 
 	private static void resolve() {
@@ -80,7 +90,7 @@ public final class VampirismCompat {
 			registry = null;
 			getFaction = null;
 			vampireFaction = null;
-			ModBase.log().warn("Unable to reach Vampirism's API; vampires will breathe: %s", e);
+			turnOff("Unable to reach Vampirism's API; vampires will breathe: %s", e);
 		}
 	}
 }
