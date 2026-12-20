@@ -34,6 +34,7 @@ way as the 26.x line's `BENCHMARKS.md`. Kept as a baseline: after a change to an
 - [Results, 2026-12-15: chain at 35% GPU clock](#results-2026-12-15-chain-at-35-gpu-clock)
   - [What a slower card pays for each effect](#what-a-slower-card-pays-for-each-effect)
 - [Results, 2026-12-17: frost breath drawn plain](#results-2026-12-17-frost-breath-drawn-plain)
+- [Results, 2026-12-20: OreLib's shader uniforms cached](#results-2026-12-20-orelibs-shader-uniforms-cached)
 - [Rerunning](#rerunning)
 
 ## Method
@@ -1043,6 +1044,28 @@ recording's seconds, ms, the two repeats.
 - Frames fell through the session whatever ran (fps 609, 582, 481 fair; 550, 521, 428 overcast; CPU 1.55, 1.63, 1.91
   ms fair), so they say nothing of the change: the order effect ran the other way this morning.
 - Results: `clouds-probe-1122-20261218-053423` (before), `-054331` (after), `-055235` (before again).
+
+## Results, 2026-12-20: OreLib's shader uniforms cached
+
+A check, not a baseline: OreLib 3.7.0's `ShaderProgram` reworked (each uniform's location looked up once and kept, no
+direct buffer made for each vector set, a declared uniform the driver left out set as a no-op instead of throwing).
+Seven scenarios that draw through it (`aurora`, `aurora-cinematic`, `ground-fog`, `heat-haze`, `apparitions`,
+`lightning`, `burning-lights`), RX 7600 at full clock, at `de982f117` with the change uncommitted in OreLib. Every
+scenario finished; no shader error, "Unknown uniform" or fail-safe in any log. Report page:
+https://claude.ai/artifact/MVhwjbEgZhdTbvWc8QMqnj
+
+Against the 2026-12-17 chain (35% clock, so GPU times don't compare), frame CPU was 0.15-0.5 ms higher in every
+scenario, effects drawn or not: drift between sessions. The effects' own timers, CPU ms a frame:
+
+| Timer | Run | 12-20 | 12-17 |
+|---|---|---:|---:|
+| Aurora | aurora | 0.062 | 0.145 |
+| Aurora (cinematic) | cinematic-fast | 0.024 | 0.026 |
+| Heat Haze | desert-sun | 0.013 | 0.009 |
+| Apparitions | apparitions-1 | 0.021 | 0.016 |
+| Point Lights | burning-default | 0.005 | 0.005 |
+
+The classic aurora's six sets a frame show; the rest is inside the drift, as expected of some 33 sets a frame in all.
 
 ## Rerunning
 
