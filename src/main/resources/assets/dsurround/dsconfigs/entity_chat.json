@@ -1,5 +1,5 @@
 {
-	"_comment": "What mobs say in speech bubbles (Entity Chat). Each mob by its entity id: how often it speaks (every 'interval' ticks plus up to 'random' more), its 'lines' as [text, weight] (a key in the language files, or the text itself; the higher the weight, the more often), and 'splash', a weight for one of the game's title screen splash texts. Villagers' 'flee' is what they say running from a threat. A later file adds lines to a mob's and replaces its timing; a line given again replaces its weight, weight 0 takes it out, and 'clearLines' starts the mob over. The mob also needs the 'chat' effect in entities.json.",
+	"_comment": "What mobs say in speech bubbles (Entity Chat). Each mob by its entity id, or a family of them by an entity tag ('#dsurround:zombies', tags/entity_type; a mob's own id wins over a tag): how often it speaks (every 'interval' ticks plus up to 'random' more), its 'lines' as [text, weight] (a key in the language files, or the text itself; the higher the weight, the more often), and 'splash', a weight for one of the game's title screen splash texts. Villagers' 'flee' is what they say running from a threat. A later file adds lines to a mob's and replaces its timing; a line given again replaces its weight, weight 0 takes it out, and 'clearLines' starts the mob over. Lines are all a mob needs to speak.",
 	"minecraft:villager": {
 		"interval": 400,
 		"random": 1200,
@@ -98,7 +98,7 @@
 			]
 		}
 	},
-	"minecraft:zombie": {
+	"#dsurround:zombies": {
 		"interval": 400,
 		"random": 1200,
 		"lines": [
@@ -121,7 +121,7 @@
 			["dsurround.chat.zombie.now_that_ive_introduced", 10]
 		]
 	},
-	"minecraft:skeleton": {
+	"#dsurround:skeletons": {
 		"interval": 400,
 		"random": 1200,
 		"lines": [

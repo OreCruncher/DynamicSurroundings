@@ -61,7 +61,9 @@ the game's sound played as another. The 26.x line's `"rules": [{"factory": ...}]
 `biome` functions are for `biomeSelector`, `conditions` functions for every other script; constants for both. A later
 file's name replaces an earlier one's.
 
-**`entity_chat.json`**: what mobs say in speech bubbles (the Entity Chat option), each mob by its entity id:
+**`entity_chat.json`**: what mobs say in speech bubbles (the Entity Chat option), each mob by its entity id, or a
+family of them by an entity tag (`"#dsurround:zombies"`: husks, zombie villagers and zombie pigmen speak the zombie's
+lines). A mob's own id's entry wins over a tag's; in several tags with lines, it speaks the first's in file order:
 ```
 {
   "minecraft:villager": {
@@ -76,8 +78,8 @@ A mob speaks every `interval` ticks plus up to `random` more (defaults 400 and 1
 the text a key in the language files (so it can be translated) or the text itself; the higher the weight, the more
 often. `splash` is the weight of one of the game's title screen splash texts. A villager's `flee` is what it says
 running from a threat. A later file adds its lines to a mob's and replaces the timing it gives; a line given again
-replaces its weight, weight 0 takes it out, and `"clearLines": true` drops the earlier lines first. The mob also needs
-the `chat` effect in `entities.json`.
+replaces its weight, weight 0 takes it out, and `"clearLines": true` drops the earlier lines first. Lines are all a
+mob needs to speak (the `chat` effect `entities.json` had is passed over).
 
 **1.12.2's own**, each as its old section: `footsteps.json` (`footsteps`, `primitiveAcoustics`, `forgeMappings`,
 `footprints`, `acoustics`, `variators`), `items.json`, `entities.json`, `biome_aliases.json`, `sound_metadata.json`.
@@ -88,6 +90,16 @@ and license may be left out). The old `credits` lines (name, author and license,
 are still read; `python scripts/convert-sound-credits.py <your sounds.json>` converts them.
 
 **Block tags**: `tags/block/<path>.json`, `{"values": [...]}`, as before.
+
+**Entity tags**: `tags/entity_type/<path>.json`, `{"values": [...]}`, as the 26.x line's: entity ids
+(`minecraft:zombie`; `minecraft:player` for every player) and `#<tag>`. The groups `dsurround:zombies`,
+`dsurround:skeletons`, `dsurround:illagers` and `dsurround:villagers`; an entity in `effects/bow_pull`,
+`effects/item_swing`, `effects/frost_breath`, `effects/toolbar` or `effects/footprints/<style>` (`square`, `paw`,
+`hoof`, `bird`: here the footstep variator gives the style) has that effect, its footsteps for the last. A mob no
+effect tag names takes the effects of the nearest class it comes from that one does (a mod's zombie, the zombie's). An
+`entities.json` entry's `"effects"` list (`bow`, `swing`, `breath`, `toolbar`, `footprint`) still puts the mob in
+those; its `variator` names its footstep variator. A config file's `entityTags` section adds to the tags, as `tags`
+does to the block tags.
 
 ## Scripts
 Scripts are written as before: `&&`, `||`, `!`, comparisons (`==` or `=`, `!=` or `<>`), arithmetic and `%`, text in

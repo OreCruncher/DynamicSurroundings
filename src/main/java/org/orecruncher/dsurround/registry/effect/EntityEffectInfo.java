@@ -22,38 +22,54 @@
  */
 package org.orecruncher.dsurround.registry.effect;
 
-import javax.annotation.Nonnull;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.Set;
+import java.util.stream.Collectors;
 
-import org.apache.commons.lang3.StringUtils;
-import org.orecruncher.dsurround.registry.config.EntityConfig;
+import javax.annotation.Nonnull;
 
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * An entity class's effects (from the entity tags, {@link EffectRegistry}) and its footstep variator (entities.json)
+ */
 @SideOnly(Side.CLIENT)
 public class EntityEffectInfo {
 
-	public final String effects;
+	public static final String DEFAULT_VARIATOR = "default";
+
+	private final Set<EntityEffectType> effects;
 	public final String variator;
 
 	public EntityEffectInfo() {
-		this.effects = StringUtils.EMPTY;
-		this.variator = "default";
+		this(EnumSet.noneOf(EntityEffectType.class), DEFAULT_VARIATOR);
 	}
 
-	public EntityEffectInfo(@Nonnull final EntityConfig ec) {
-		this.effects = ec.effects;
-		this.variator = ec.variator;
+	public EntityEffectInfo(@Nonnull final Set<EntityEffectType> effects, @Nonnull final String variator) {
+		this.effects = effects.isEmpty() ? Collections.emptySet()
+				: Collections.unmodifiableSet(EnumSet.copyOf(effects));
+		this.variator = variator;
+	}
+
+	/**
+	 * Whether the entity has the effect
+	 */
+	public boolean has(@Nonnull final EntityEffectType effect) {
+		return this.effects.contains(effect);
+	}
+
+	@Nonnull
+	public Set<EntityEffectType> effects() {
+		return this.effects;
 	}
 
 	@Override
 	public String toString() {
-		if (!this.effects.isEmpty()) {
-			StringBuilder builder = new StringBuilder();
-			builder.append(this.effects);
-			builder.append("; variator=").append(this.variator);
-			return builder.toString();
-		}
-		return "<NONE>";
+		if (this.effects.isEmpty())
+			return "<NONE>";
+		return this.effects.stream().map(EntityEffectType::getName).collect(Collectors.joining(","))
+				+ "; variator=" + this.variator;
 	}
 }

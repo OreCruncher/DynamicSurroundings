@@ -1,0 +1,9 @@
+{
+	"values": [
+		"minecraft:player",
+		"#dsurround:villagers",
+		"#dsurround:illagers",
+		"#dsurround:zombies",
+		"#dsurround:skeletons"
+	]
+}

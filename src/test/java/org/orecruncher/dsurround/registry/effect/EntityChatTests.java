@@ -75,7 +75,7 @@ class EntityChatTests {
         List<String> problems = new ArrayList<>();
         EntityChat chat = load(problems, modFile());
         assertEquals(Collections.emptyList(), problems);
-        assertEquals(new HashSet<>(Arrays.asList("minecraft:villager", "minecraft:zombie", "minecraft:skeleton",
+        assertEquals(new HashSet<>(Arrays.asList("minecraft:villager", "#dsurround:zombies", "#dsurround:skeletons",
                 "minecraft:witch", "minecraft:squid")), chat.chatters().keySet());
         EntityChat.Chatter villager = chat.chatterFor("minecraft:villager");
         assertNotNull(villager);
@@ -209,7 +209,7 @@ class EntityChatTests {
                 "[apack] entity_chat.json: minecraft:zombie: line 4 has no text",
                 "[apack] entity_chat.json: minecraft:zombie: line 5 is not [text, weight]",
                 "[apack] entity_chat.json: minecraft:villager flee: unknown key 'flee' (fleeing has no flee of its own)",
-                "[apack] entity_chat.json: 'Not An Id!' is not an entity id",
+                "[apack] entity_chat.json: 'Not An Id!' is not an entity id or #tag",
                 "[apack] entity_chat.json: minecraft:witch is not an object",
                 "[other] entity_chat.json: not an object of mobs"), problems);
     }
@@ -232,5 +232,31 @@ class EntityChatTests {
             int ticks = squid.nextInterval(random);
             assertTrue(ticks >= EntityChat.DEFAULT_INTERVAL && ticks < EntityChat.DEFAULT_INTERVAL + EntityChat.DEFAULT_RANDOM);
         }
+    }
+
+    @Test
+    void aFamilySpeaksThroughItsTagAndAMobsOwnIdWins() {
+        List<String> problems = new ArrayList<>();
+        EntityChat chat = load(problems, file("dsurround", "{"
+                + "\"#zombies\": {\"lines\": [[\"Brains.\", 1]]},"
+                + "\"minecraft:husk\": {\"lines\": [[\"Sand.\", 1]]},"
+                + "\"#Undead\": {\"lines\": [[\"Boo.\", 1]]},"
+                + "\"#not a tag\": {}}"));
+        assertEquals(Collections.singletonList("[dsurround] entity_chat.json: '#not a tag' is not an entity id or #tag"),
+                problems);
+        assertTrue(chat.chatters().containsKey("#dsurround:zombies"));
+        assertTrue(chat.chatters().containsKey("#dsurround:undead"));
+
+        Set<String> zombieTags = new HashSet<>(Arrays.asList("dsurround:zombies", "dsurround:undead"));
+        List<List<String>> several = new ArrayList<>();
+        // A zombie villager: in both tags, no entry of its own: the first tag's lines, and told of both
+        EntityChat.Chatter villager = chat.chatterFor("minecraft:zombie_villager", zombieTags::contains, several::add);
+        assertEquals(Collections.singletonList("Brains."), villager.texts());
+        assertEquals(Collections.singletonList(Arrays.asList("dsurround:zombies", "dsurround:undead")), several);
+        // A husk: its own
+        assertEquals(Collections.singletonList("Sand."),
+                chat.chatterFor("minecraft:husk", zombieTags::contains, s -> fail("own id")).texts());
+        // In no tag, no entry: silent
+        assertNull(chat.chatterFor("minecraft:pig", t -> false, s -> fail("none")));
     }
 }

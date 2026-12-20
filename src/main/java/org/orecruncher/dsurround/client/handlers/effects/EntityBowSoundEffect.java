@@ -34,6 +34,7 @@ import org.orecruncher.dsurround.client.effects.IEntityEffectFactoryFilter;
 import org.orecruncher.dsurround.client.sound.ISoundInstance;
 import org.orecruncher.dsurround.client.sound.SoundEffect;
 import org.orecruncher.dsurround.registry.effect.EntityEffectInfo;
+import org.orecruncher.dsurround.registry.effect.EntityEffectType;
 import org.orecruncher.dsurround.registry.item.IItemData;
 import org.orecruncher.dsurround.registry.item.ItemClass;
 import org.orecruncher.dsurround.registry.item.ItemUtils;
@@ -84,7 +85,7 @@ public class EntityBowSoundEffect extends EntityEffect {
 	}
 
 	public static final IEntityEffectFactoryFilter DEFAULT_FILTER = (@Nonnull final Entity e,
-			@Nonnull final EntityEffectInfo eei) -> eei.effects.contains("bow");
+			@Nonnull final EntityEffectInfo eei) -> eei.has(EntityEffectType.BOW_PULL);
 
 	public static class Factory implements IEntityEffectFactory {
 

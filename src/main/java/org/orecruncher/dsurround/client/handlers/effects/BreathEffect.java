@@ -39,6 +39,7 @@ import org.orecruncher.dsurround.client.effects.IEntityEffectHandlerState;
 import org.orecruncher.dsurround.client.fx.particle.ParticleBubbleBreath;
 import org.orecruncher.dsurround.client.fx.particle.ParticleFrostBreath;
 import org.orecruncher.dsurround.registry.effect.EntityEffectInfo;
+import org.orecruncher.dsurround.registry.effect.EntityEffectType;
 
 import com.google.common.collect.ImmutableList;
 
@@ -131,7 +132,7 @@ public class BreathEffect extends EntityEffect {
 	}
 
 	public static final IEntityEffectFactoryFilter DEFAULT_FILTER = (@Nonnull final Entity e,
-			@Nonnull final EntityEffectInfo eei) -> eei.effects.contains("breath");
+			@Nonnull final EntityEffectInfo eei) -> eei.has(EntityEffectType.FROST_BREATH);
 
 	public static class Factory implements IEntityEffectFactory {
 

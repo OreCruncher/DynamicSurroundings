@@ -28,11 +28,13 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.function.Consumer;
 
 import javax.annotation.Nonnull;
@@ -48,9 +50,11 @@ import org.orecruncher.dsurround.config.data.ConfigReader;
 import org.orecruncher.dsurround.lib.resources.ConfigFile;
 import org.orecruncher.dsurround.lib.resources.ConfigFiles;
 import org.orecruncher.dsurround.lib.resources.GameConfigSources;
+import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.effect.EntityChat;
 import org.orecruncher.dsurround.registry.effect.EntityEffectInfo;
 import org.orecruncher.dsurround.registry.effect.LegacyChatLines;
+import org.orecruncher.dsurround.registry.tags.TagRegistry;
 import org.orecruncher.lib.Translations;
 import org.orecruncher.lib.collections.ObjectArray;
 import org.orecruncher.lib.random.XorShiftRandom;
@@ -195,14 +199,23 @@ public class EntityChatEffect extends EntityEffect {
 		return key == null ? null : key.toString();
 	}
 
+	// Each entity type in several tags with lines, logged once
+	private static final Set<Class<?>> SEVERAL_LOGGED = new HashSet<>();
+
 	/**
-	 * What the entity says, if anything
+	 * What the entity says, if anything: its id's lines, or its entity tags' (exactly its class's tags)
 	 */
 	@Nullable
 	static EntityChat.Chatter chatterFor(@Nonnull final Entity entity) {
 		if (entity instanceof EntityPlayer)
 			return null;
-		return lines().chatterFor(entityId(entity));
+		final Class<? extends Entity> type = entity.getClass();
+		final TagRegistry tags = RegistryManager.TAGS;
+		return lines().chatterFor(entityId(entity), tag -> tags != null && tags.is(tag, type), several -> {
+			if (SEVERAL_LOGGED.add(type))
+				ModBase.log().warn("[Entity Chat] %s is in several tags with lines (%s): it speaks the first's",
+						entityId(entity), String.join(", ", several));
+		});
 	}
 
 	/**
@@ -258,7 +271,7 @@ public class EntityChatEffect extends EntityEffect {
 	}
 
 	public static final IEntityEffectFactoryFilter DEFAULT_FILTER = (@Nonnull final Entity e,
-			@Nonnull final EntityEffectInfo eei) -> eei.effects.contains("chat") && !(e instanceof EntityVillager)
+			@Nonnull final EntityEffectInfo eei) -> !(e instanceof EntityVillager)
 					&& chatterFor(e) != null;
 
 	public static class Factory implements IEntityEffectFactory {

@@ -36,6 +36,7 @@ import org.orecruncher.dsurround.client.sound.SoundEffect;
 import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.lib.compat.RLCombatCompat;
 import org.orecruncher.dsurround.registry.effect.EntityEffectInfo;
+import org.orecruncher.dsurround.registry.effect.EntityEffectType;
 import org.orecruncher.dsurround.registry.item.IItemData;
 import org.orecruncher.dsurround.registry.item.ItemUtils;
 import org.orecruncher.lib.math.RayTrace;
@@ -141,7 +142,7 @@ public class EntitySwingEffect extends EntityEffect {
 	}
 
 	public static final IEntityEffectFactoryFilter DEFAULT_FILTER = (@Nonnull final Entity e,
-			@Nonnull final EntityEffectInfo eei) -> eei.effects.contains("swing");
+			@Nonnull final EntityEffectInfo eei) -> eei.has(EntityEffectType.ITEM_SWING);
 
 	public static class Factory implements IEntityEffectFactory {
 

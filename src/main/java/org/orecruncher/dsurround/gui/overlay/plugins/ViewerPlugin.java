@@ -133,6 +133,8 @@ public final class ViewerPlugin implements IDiagnosticPlugin {
         event.add(Section.EntityView, key != null ? key.toString() : "No ID Found");
         event.add(Section.EntityView, entity.getClass().getName(), CLASS_COLOR);
         heading(event, Section.EntityView, "Entity Tags", new ArrayList<>(entity.getTags()));
+        // The mod's entity tags (tags/entity_type), apart from the game's scoreboard tags above
+        heading(event, Section.EntityView, "DS Tags", RegistryManager.TAGS.tagsOf(entity.getClass()));
 
         final IEntityData data = CapabilityEntityData.getCapability(entity);
         if (data != null)

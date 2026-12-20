@@ -35,6 +35,20 @@ paths:
   (`"effects/floor_squeaks": [...]`) adds to them, for players' external config files. `TagResolver` does the paths,
   files and resolving with no game in it (tested); `TagRegistry` (`RegistryManager.TAGS.is(BlockTags.X, state)`)
   holds the block states; the log gives each tag's count, and the diagnostics overlay's block view a block's tags.
+- Entity tags (2026-12-19, as 26.x's `EntityEffectTags`): `tags/entity_type/<path>.json` the same way (`EntityTags`,
+  `TagRegistry.is(tag, Class)`, a config's `entityTags` section), entries entity ids (no namespace is `minecraft:`;
+  `minecraft:player` is `EntityPlayer`, every player) and `#tags`; members are exact classes. Groups are ours (1.12.2
+  has none of the game's): `zombies`, `skeletons`, `illagers`, `villagers`. Effects (`registry/effect/
+  EntityEffectType`, 26.x's names): `effects/bow_pull`, `item_swing`, `frost_breath`, `toolbar`, and any
+  `effects/footprints/<style>` for footsteps and prints (the variator gives the style). `EffectRegistry` takes them
+  plus an `entities.json` "effects" list (old words `bow,swing,breath,toolbar,footprint` put the mob in those; `chat`
+  passed over), and its `variator`. Kept from before, not 26.x's: an entity nothing names (no effect tag, no
+  entities.json entry) takes the effects of its nearest superclass something names, and the variator of its nearest
+  with an entities.json entry; mod mobs from `EntityZombie` rely on it. `EntityEffectInfo.effects` was a string tested
+  with `contains` (a substring). `entity-effect-results.golden` (`EntityEffectResultsTests`) holds every vanilla
+  entity's effects and variator; `EntityTagFilesTests` the shipped tag files and every `entities.json` effect word.
+  `dsurround/entities.json` has only variators now; other mods' files keep their "effects" lists. The overlay's entity
+  view lists an entity's tags ("DS Tags"; "Entity Tags" are the game's scoreboard tags).
 - Floor squeaks (`footstepAccents.enableFloorSqueaks`, `FloorSqueakAccent`, from the 26.x line): one step in ten on the
   `floor_squeaks` tag (planks, wooden slabs and stairs) adds `floorsqueak`.
 - Wet steps (`footstepAccents.enableWetSurfaceAccents`, `WaterySurfaceAccent`, from the 26.x line, in place of the old rain splash):
@@ -103,7 +117,10 @@ paths:
   comments), a list file's entries each on its own (a bad one is left out, named). Tested with fakes
   (`ConfigFilesTests`, `ConfigReaderTests`).
 - `entity_chat.json` (`registry/effect/EntityChat`, 1.12.2's own; tested in `EntityChatTests`): what mobs say in
-  speech bubbles, keyed by whole entity id, `interval`/`random` ticks, `lines` as `[text, weight]` (a
+  speech bubbles, keyed by whole entity id or an entity tag (`"#dsurround:zombies"`; a mob's own id wins, then the
+  first tag in file order it is in, several logged once per type). Lines alone make a mob speak (no `chat` effect
+  since 2026-12-19); the zombie and skeleton lines are keyed by their families' tags, so husks, zombie villagers,
+  pigmen, strays and wither skeletons speak them, `interval`/`random` ticks, `lines` as `[text, weight]` (a
   `dsurround.chat.*` key in the language files, or the text itself), `splash` (a weight for the game's splash texts),
   a villager's `flee`; a later file adds lines and replaces timing, weight 0 removes, `clearLines` starts over. Read
   by `EntityChatEffect` on first use and again on the entity effects' reload (`FxHandler.registryReload`). It

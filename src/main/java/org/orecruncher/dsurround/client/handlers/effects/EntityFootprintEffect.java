@@ -38,6 +38,7 @@ import org.orecruncher.dsurround.client.effects.IEntityEffectHandlerState;
 import org.orecruncher.dsurround.client.footsteps.Generator;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.effect.EntityEffectInfo;
+import org.orecruncher.dsurround.registry.effect.EntityEffectType;
 import org.orecruncher.lib.random.XorShiftRandom;
 
 import com.google.common.collect.ImmutableList;
@@ -97,7 +98,7 @@ public class EntityFootprintEffect extends EntityEffect {
 	}
 
 	public static final IEntityEffectFactoryFilter DEFAULT_FILTER = (@Nonnull final Entity e,
-			@Nonnull final EntityEffectInfo eei) -> eei.effects.contains("footprint");
+			@Nonnull final EntityEffectInfo eei) -> eei.has(EntityEffectType.FOOTPRINTS);
 
 	public static class Factory implements IEntityEffectFactory {
 

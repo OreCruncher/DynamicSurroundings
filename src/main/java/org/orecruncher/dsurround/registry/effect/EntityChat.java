@@ -19,6 +19,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 /**
@@ -34,7 +35,9 @@ import java.util.regex.Pattern;
  *   "minecraft:squid": { "interval": 600, "splash": 20 }
  * }
  * </pre>
- * A mob is keyed by its entity id ({@code minecraft:} when it names no namespace). It speaks every {@code interval}
+ * A mob is keyed by its entity id ({@code minecraft:} when it names no namespace), or a family of them by an entity
+ * tag, {@code "#dsurround:zombies"} ({@code dsurround:} when it names none): a mob takes its own id's entry, or else
+ * the first tag's it is in, in file order. It speaks every {@code interval}
  * ticks plus up to {@code random} more, a line picked by weight: its text a key in the language files, or the text
  * itself. {@code splash} is the weight of one of the game's title screen splash texts. {@code flee} is what a
  * villager says running from a threat, in the same shape. A later file adds its lines to a mob's (a line given again
@@ -173,11 +176,39 @@ public final class EntityChat {
     }
 
     /**
-     * What a mob says, by its entity id, or null when it says nothing
+     * What a mob says, by its entity id alone, or null when it says nothing
      */
     @Nullable
     public Chatter chatterFor(@Nullable String entityId) {
         return entityId == null ? null : this.chatters.get(entityId);
+    }
+
+    /**
+     * What a mob says: its entity id's entry, or else the first entity tag's it is in (file order), or null when it
+     * says nothing
+     *
+     * @param inTag   whether the mob is in a tag, by the tag's name ({@code dsurround:zombies})
+     * @param several told of every tag the mob is in that has lines, when there is more than one
+     */
+    @Nullable
+    public Chatter chatterFor(@Nullable String entityId, @Nonnull Predicate<String> inTag,
+            @Nonnull Consumer<List<String>> several) {
+        final Chatter own = chatterFor(entityId);
+        if (own != null)
+            return own;
+        Chatter found = null;
+        final List<String> tags = new ArrayList<>(1);
+        for (Map.Entry<String, Chatter> entry : this.chatters.entrySet()) {
+            final String key = entry.getKey();
+            if (key.charAt(0) == '#' && inTag.test(key.substring(1))) {
+                if (found == null)
+                    found = entry.getValue();
+                tags.add(key.substring(1));
+            }
+        }
+        if (tags.size() > 1)
+            several.accept(tags);
+        return found;
     }
 
     /**
@@ -232,9 +263,9 @@ public final class EntityChat {
                 final String key = entry.getKey();
                 if (key.startsWith("_"))
                     continue;
-                final String id = entityId(key);
+                final String id = key.trim().startsWith("#") ? tagKey(key) : entityId(key);
                 if (id == null) {
-                    problems.accept(String.format("%s: '%s' is not an entity id", source, key));
+                    problems.accept(String.format("%s: '%s' is not an entity id or #tag", source, key));
                     continue;
                 }
                 final String where = String.format("%s: %s", source, id);
@@ -265,6 +296,17 @@ public final class EntityChat {
         if (id.indexOf(':') < 0)
             id = "minecraft:" + id;
         return ENTITY_ID.matcher(id).matches() ? id : null;
+    }
+
+    /**
+     * An entity tag key as kept, {@code #dsurround:zombies}, or null if it can't be one
+     */
+    @Nullable
+    static String tagKey(@Nonnull String key) {
+        String name = key.trim().substring(1).trim().toLowerCase(Locale.ROOT);
+        if (name.indexOf(':') < 0)
+            name = "dsurround:" + name;
+        return ENTITY_ID.matcher(name).matches() ? "#" + name : null;
     }
 
     private static void apply(Draft draft, JsonObject object, String where, boolean mayFlee, Consumer<String> problems) {

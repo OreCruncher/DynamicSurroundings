@@ -132,7 +132,7 @@ public class VillagerChatEffect extends EntityEffect {
 	}
 
 	public static final IEntityEffectFactoryFilter DEFAULT_FILTER = (@Nonnull final Entity e,
-			@Nonnull final EntityEffectInfo eei) -> eei.effects.contains("chat") && e instanceof EntityVillager
+			@Nonnull final EntityEffectInfo eei) -> e instanceof EntityVillager
 					&& EntityChatEffect.chatterFor(e) != null;
 
 	public static class Factory implements IEntityEffectFactory {

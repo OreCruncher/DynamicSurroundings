@@ -32,10 +32,13 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.Locale;
 import java.util.TreeMap;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.lib.resources.ConfigFile;
@@ -49,8 +52,13 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityList;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.oredict.OreDictionary;
@@ -73,41 +81,100 @@ import net.minecraftforge.oredict.OreDictionary;
  * <li>{@code #floor_squeaks}: another tag's members.</li>
  * </ul>
  * A tag in several files has all their entries. Members are the block states themselves, so a check is a map and a
- * set lookup. Client only.
+ * set lookup.
+ * <p>
+ * Entity tags the same way, under {@code tags/entity_type/} ({@link EntityTags}; a config file's {@code entityTags}
+ * section): entries are entity ids ({@code minecraft:zombie}; one without a namespace is the game's), with
+ * {@code minecraft:player} for every player, and {@code #tags}. Members are the entity classes, exactly: a class
+ * that comes from a member isn't one (the effects registry has its own rule for those). Client only.
  */
 @SideOnly(Side.CLIENT)
 public final class TagRegistry extends Registry {
 
 	private final Map<String, List<String>> definitions = new TreeMap<>();
 	private Map<String, Set<IBlockState>> tags = Collections.emptyMap();
+	private final Map<String, List<String>> entityDefinitions = new TreeMap<>();
+	private Map<String, Set<Class<? extends Entity>>> entityTags = Collections.emptyMap();
+
+	// Where the tag files are found: the game's packs and jars, or the shipped files in a test
+	private final Function<Consumer<String>, ConfigFiles.Sources> sources;
+	@Nullable
+	private final Path folder;
 
 	public TagRegistry() {
+		this(GameConfigSources::client,
+				ModBase.dataDirectory() == null ? null : ModBase.dataDirectory().toPath().resolve("configs"));
+	}
+
+	/**
+	 * Tags read from these sources, then the config folder's configs (none if null)
+	 */
+	public TagRegistry(@Nonnull final Function<Consumer<String>, ConfigFiles.Sources> sources,
+			@Nullable final Path folder) {
 		super("Tag Registry");
+		this.sources = sources;
+		this.folder = folder;
 	}
 
 	@Override
 	protected void preInit() {
 		this.definitions.clear();
 		this.tags = Collections.emptyMap();
+		this.entityDefinitions.clear();
+		this.entityTags = Collections.emptyMap();
 	}
 
 	@Override
 	protected void init(@Nonnull final ModConfiguration cfg) {
 		TagResolver.merge(this.definitions, cfg.tags);
+		TagResolver.merge(this.entityDefinitions, cfg.entityTags);
 	}
 
 	@Override
 	protected void postInit() {
-		TagResolver.load(this.definitions, BlockTags.ALL, new TagFiles());
+		final Consumer<String> problems = message -> ModBase.log().warn("[Tags] %s", message);
+		final ConfigFiles.Sources found = this.sources.apply(problems);
+		TagResolver.load(this.definitions, BlockTags.ALL, new TagFiles(TagResolver.BLOCK, found, this.folder, problems));
 		final Map<String, Set<IBlockState>> resolved = TagResolver.resolve(this.definitions, TagRegistry::statesOf,
 				ReferenceOpenHashSet::new, msg -> ModBase.log().warn(msg));
 		this.tags = new Object2ObjectOpenHashMap<>(resolved);
+
+		TagResolver.load(this.entityDefinitions, EntityTags.ALL,
+				new TagFiles(TagResolver.ENTITY_TYPE, found, this.folder, problems));
+		final Map<String, Set<Class<? extends Entity>>> entities = TagResolver.resolve(this.entityDefinitions,
+				TagRegistry::entityClassesOf, ReferenceOpenHashSet::new, msg -> ModBase.log().warn(msg));
+		this.entityTags = new Object2ObjectOpenHashMap<>(entities);
 	}
 
 	@Override
 	protected void complete() {
 		this.tags.forEach((name, members) -> ModBase.log().info("[%s] %s: %d block states", getName(), name,
 				members.size()));
+		this.entityTags.forEach((name, members) -> ModBase.log().info("[%s] %s: %d entity types", getName(), name,
+				members.size()));
+	}
+
+	/**
+	 * Whether an entity class is in an entity tag (a name from {@link EntityTags}, or any other entity tag defined):
+	 * the class itself, not one it comes from
+	 */
+	public boolean is(@Nonnull final String tag, @Nonnull final Class<? extends Entity> entity) {
+		final Set<Class<? extends Entity>> members = this.entityTags.get(tag);
+		return members != null && members.contains(entity);
+	}
+
+	/**
+	 * The entity tags an entity class is in, by name, for the diagnostics overlay's entity view
+	 */
+	@Nonnull
+	public List<String> tagsOf(@Nonnull final Class<? extends Entity> entity) {
+		final List<String> result = new ArrayList<>();
+		this.entityTags.forEach((name, members) -> {
+			if (members.contains(entity))
+				result.add(name);
+		});
+		Collections.sort(result);
+		return result;
 	}
 
 	/**
@@ -137,18 +204,27 @@ public final class TagRegistry extends Registry {
 	 * alphabetically, from the lowest pack up, an uninstalled mod's only from a player's pack; then the player's
 	 * config/dsurround/configs): it had a finder of its own, which never read the config folder
 	 */
-	private static final class TagFiles implements java.util.function.Function<String, List<String>> {
+	private static final class TagFiles implements Function<String, List<String>> {
 
-		private final Consumer<String> problems = message -> ModBase.log().warn("[Tags] %s", message);
-		private final ConfigFiles.Sources sources = GameConfigSources.client(this.problems);
-		private final Path folder = ModBase.dataDirectory() == null ? null
-				: ModBase.dataDirectory().toPath().resolve("configs");
+		private final String kind;
+		private final ConfigFiles.Sources sources;
+		@Nullable
+		private final Path folder;
+		private final Consumer<String> problems;
+
+		TagFiles(@Nonnull final String kind, @Nonnull final ConfigFiles.Sources sources, @Nullable final Path folder,
+				@Nonnull final Consumer<String> problems) {
+			this.kind = kind;
+			this.sources = sources;
+			this.folder = folder;
+			this.problems = problems;
+		}
 
 		@Override
 		@Nonnull
 		public List<String> apply(@Nonnull final String tag) {
 			// The path within dsconfigs, which ConfigFiles adds
-			final String path = TagResolver.filePath(tag).substring(ConfigFiles.FOLDER.length() + 1);
+			final String path = TagResolver.filePath(this.kind, tag).substring(ConfigFiles.FOLDER.length() + 1);
 			final List<String> entries = new ArrayList<>();
 			for (final ConfigFile file : ConfigFiles.find(path, this.sources, this.folder, this.problems)) {
 				try (final Reader reader = new StringReader(file.text())) {
@@ -160,6 +236,38 @@ public final class TagRegistry extends Registry {
 			}
 			return entries;
 		}
+	}
+
+	/**
+	 * The entity classes an entity tag entry names: the game's or a mod's entity by id ({@code minecraft:} when it
+	 * names no namespace), or every player for {@code minecraft:player}; none for an id nothing has (logged, but
+	 * quietly for a mod that isn't installed: a pack's tag may name mods it doesn't have)
+	 */
+	@Nonnull
+	public static Collection<Class<? extends Entity>> entityClassesOf(@Nonnull final String entry) {
+		final String id = entityId(entry);
+		if (PLAYER.equals(id))
+			return Collections.singletonList(EntityPlayer.class);
+		final Class<? extends Entity> type = EntityList.getClass(new ResourceLocation(id));
+		if (type != null)
+			return Collections.singletonList(type);
+		final String namespace = id.substring(0, id.indexOf(':'));
+		if ("minecraft".equals(namespace) || Loader.isModLoaded(namespace))
+			ModBase.log().warn("[Tags] '%s' in an entity tag is not an entity", entry);
+		else
+			ModBase.log().debug("[Tags] '%s' in an entity tag is from %s, not installed", entry, namespace);
+		return Collections.emptyList();
+	}
+
+	private static final String PLAYER = "minecraft:player";
+
+	/**
+	 * An entity tag entry as an id: lower case, the game's namespace when it names none
+	 */
+	@Nonnull
+	static String entityId(@Nonnull final String entry) {
+		final String id = entry.trim().toLowerCase(Locale.ROOT);
+		return id.indexOf(':') < 0 ? "minecraft:" + id : id;
 	}
 
 	/**

@@ -132,6 +132,11 @@ public class TagResolverTests {
 				TagResolver.filePath(BlockTags.FLOOR_SQUEAKS));
 		assertEquals("dsurround:effects/floor_squeaks", BlockTags.FLOOR_SQUEAKS);
 		assertTrue(BlockTags.ALL.contains(BlockTags.FLOOR_SQUEAKS));
+		assertEquals("dsconfigs/tags/entity_type/zombies.json",
+				TagResolver.filePath(TagResolver.ENTITY_TYPE, EntityTags.ZOMBIES));
+		assertEquals("dsconfigs/tags/entity_type/effects/footprints/square.json",
+				TagResolver.filePath(TagResolver.ENTITY_TYPE, EntityTags.FOOTPRINTS_SQUARE));
+		assertTrue(EntityTags.ALL.contains(EntityTags.BOW_PULL));
 	}
 
 	@Test
