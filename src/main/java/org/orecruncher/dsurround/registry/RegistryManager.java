@@ -106,9 +106,10 @@ public final class RegistryManager {
 			// Sound is first because other registries depend on it
 			SOUND = new SoundRegistry();
 			ACOUSTICS = new AcousticRegistry();
+			// The tags before the biomes: a biome in a biome tag has its type (BiomeHandler)
+			TAGS = new TagRegistry();
 			BIOME = new BiomeRegistry();
 			BLOCK = new BlockStateRegistry();
-			TAGS = new TagRegistry();
 			FOOTSTEPS = new FootstepsRegistry();
 			ITEMS = new ItemRegistry();
 			EFFECTS = new EffectRegistry();

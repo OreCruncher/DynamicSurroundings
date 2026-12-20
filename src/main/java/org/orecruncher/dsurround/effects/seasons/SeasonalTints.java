@@ -4,7 +4,6 @@
 // 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/seasons/SeasonalTints.java @ 0656894b4f
 // 26.x not taken: 6dab5682bf its tint source wrapper, color resolvers and leaf litter: 1.12.2's BlockColors.colorMultiplier is hooked (MixinBlockColors), BiomeColorHelper says which biome color a block asked for (MixinBiomeColorHelper), and 1.12.2 has no dry foliage
 // 26.x not taken: 6dab5682bf its leaves known by tag: 1.12.2 has no leaves tag, so by material (Material.LEAVES)
-// 26.x not taken: 6dab5682bf its no_seasonal_tint biome tag: 1.12.2 has no biome tags (a biome too warm or snowy has no seasons, and one whose colors aren't green keeps them)
 // 26.x not taken: df1d939951 its section build samples for /dsprofile: 1.12.2's recordings have no section build events
 
 package org.orecruncher.dsurround.effects.seasons;
@@ -20,6 +19,7 @@ import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.lib.FailSafes;
 import org.orecruncher.dsurround.lib.seasons.SeasonCalendar;
 import org.orecruncher.dsurround.registry.RegistryManager;
+import org.orecruncher.dsurround.registry.tags.BiomeTags;
 import org.orecruncher.dsurround.registry.tags.BlockTags;
 import org.orecruncher.dsurround.registry.tags.TagRegistry;
 
@@ -402,11 +402,17 @@ public final class SeasonalTints {
     }
 
     /**
-     * Whether a biome has seasons, 1 or 0, as the season's temperature does: neither too warm nor snowy
+     * Whether a biome has seasons, 1 or 0, as the season's temperature does: neither too warm nor snowy, and not
+     * opted out by the no_seasonal_tint biome tag
      */
     static float biomeWeight(IBlockAccess world, BlockPos pos) {
         var biome = world.getBiome(pos);
-        return BIOME_WEIGHTS.computeIfAbsent(biome, b -> SeasonCalendar.hasSeasons(b.getDefaultTemperature()) ? 1F : 0F);
+        return BIOME_WEIGHTS.computeIfAbsent(biome, b -> {
+            var library = RegistryManager.TAGS;
+            var id = b.getRegistryName();
+            boolean opted = library != null && id != null && library.is(BiomeTags.NO_SEASONAL_TINT, id);
+            return !opted && SeasonCalendar.hasSeasons(b.getDefaultTemperature()) ? 1F : 0F;
+        });
     }
 
     static boolean isFailed() {

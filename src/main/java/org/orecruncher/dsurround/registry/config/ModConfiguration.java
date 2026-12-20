@@ -86,6 +86,10 @@ public final class ModConfiguration {
 	@SerializedName("entityTags")
 	public Map<String, List<String>> entityTags = ImmutableMap.of();
 
+	// Biome tags: each tag's entries (biome ids, #tags), see TagRegistry and BiomeTags
+	@SerializedName("biomeTags")
+	public Map<String, List<String>> biomeTags = ImmutableMap.of();
+
 	// Sounds the game plays that are played as others instead, see SoundRegistry
 	@SerializedName("soundMappings")
 	public List<SoundMappingConfig> soundMappings = ImmutableList.of();

@@ -39,6 +39,10 @@ public enum TraitSource {
 	 */
 	DICTIONARY("biome dictionary", false),
 	/**
+	 * The biome's tags (is_forest gives FOREST: tags/worldgen/biome files), given as the dictionary's are
+	 */
+	TAG("tag", false),
+	/**
 	 * Follows from types taken as given (snowy is cold)
 	 */
 	DERIVED("derived", false),

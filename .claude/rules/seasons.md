@@ -53,8 +53,10 @@ paths:
   material. Autumn from tree-sized Voronoi patches (5-block cells, position only), each turning on its own day, a
   palette per kind of leaves (`dsconfigs/seasonal_leaves.json`: blocks with states, or a mod's block tag);
   `dsurround:effects/evergreen_leaves` (spruce, jungle, acacia) never turn; the shift is scaled by the base color's
-  greenness, so an autumnal or blue biome keeps its own. Not 26.3's leaf litter (1.12.2 has no dry foliage) nor its
-  `no_seasonal_tint` biome tag (no biome tags).
+  greenness, so an autumnal or blue biome keeps its own. A biome in the `dsurround:no_seasonal_tint` biome tag (26.3's;
+  none shipped, for packs) has no seasons whatever its temperature (`SeasonalTints.biomeWeight`, cached per biome,
+  cleared on a tag reload): no colors, thinning or seasonal leaf fall. Not 26.3's leaf litter (1.12.2 has no dry
+  foliage).
 - `processing/SeasonalTintHandler` hands a new `Look` over once a day (or on a setting, hold, world or tag reload)
   and has the chunks in view built again a ring of columns at a time over 100 ticks (`RingRebuild`, 26.3's: all at
   once held a frame 36-122 ms there), through `RenderGlobal.markBlockRangeForRenderUpdate` (never the immediate

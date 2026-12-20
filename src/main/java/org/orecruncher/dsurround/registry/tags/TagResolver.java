@@ -64,6 +64,7 @@ public final class TagResolver {
 	// What a tag's members are, the folder its files are in (tags/block, tags/entity_type), as the game's tags
 	public static final String BLOCK = "block";
 	public static final String ENTITY_TYPE = "entity_type";
+	public static final String BIOME = "worldgen/biome";
 
 	private TagResolver() {
 	}

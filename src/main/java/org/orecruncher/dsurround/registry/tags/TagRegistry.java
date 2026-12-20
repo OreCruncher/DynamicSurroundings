@@ -46,10 +46,12 @@ import org.orecruncher.dsurround.lib.resources.ConfigFile;
 import org.orecruncher.dsurround.lib.resources.ConfigFiles;
 import org.orecruncher.dsurround.lib.resources.GameConfigSources;
 import org.orecruncher.dsurround.registry.Registry;
+import org.orecruncher.dsurround.registry.biome.BiomeUtil;
 import org.orecruncher.dsurround.registry.blockstate.BlockStateMatcher;
 import org.orecruncher.dsurround.registry.config.ModConfiguration;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -59,6 +61,8 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.biome.Biome;
+import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.oredict.OreDictionary;
@@ -86,7 +90,13 @@ import net.minecraftforge.oredict.OreDictionary;
  * Entity tags the same way, under {@code tags/entity_type/} ({@link EntityTags}; a config file's {@code entityTags}
  * section): entries are entity ids ({@code minecraft:zombie}; one without a namespace is the game's), with
  * {@code minecraft:player} for every player, and {@code #tags}. Members are the entity classes, exactly: a class
- * that comes from a member isn't one (the effects registry has its own rule for those). Client only.
+ * that comes from a member isn't one (the effects registry has its own rule for those).
+ * <p>
+ * Biome tags the same way, under {@code tags/worldgen/biome/} ({@link BiomeTags}: {@code is_<type>} for each biome
+ * dictionary type; a config file's {@code biomeTags} section): entries are biome ids ({@code minecraft:} when none
+ * is named) and {@code #tags}. Members are ids, as the 26.x line matches biomes by id, so a biome met later that
+ * wasn't registered (OTG's, BiomeRegistry.resolve) is in a tag by its name. A biome in {@code is_forest} has FOREST,
+ * given as its dictionary types are (BiomeHandler, BiomeTraits): loaded before the biome registry. Client only.
  */
 @SideOnly(Side.CLIENT)
 public final class TagRegistry extends Registry {
@@ -95,6 +105,9 @@ public final class TagRegistry extends Registry {
 	private Map<String, Set<IBlockState>> tags = Collections.emptyMap();
 	private final Map<String, List<String>> entityDefinitions = new TreeMap<>();
 	private Map<String, Set<Class<? extends Entity>>> entityTags = Collections.emptyMap();
+	private final Map<String, List<String>> biomeDefinitions = new TreeMap<>();
+	// Replaced whole on a load: read by the seasonal tints from the chunk builders' threads
+	private volatile Map<String, Set<ResourceLocation>> biomeTags = Collections.emptyMap();
 
 	// Where the tag files are found: the game's packs and jars, or the shipped files in a test
 	private final Function<Consumer<String>, ConfigFiles.Sources> sources;
@@ -122,12 +135,15 @@ public final class TagRegistry extends Registry {
 		this.tags = Collections.emptyMap();
 		this.entityDefinitions.clear();
 		this.entityTags = Collections.emptyMap();
+		this.biomeDefinitions.clear();
+		this.biomeTags = Collections.emptyMap();
 	}
 
 	@Override
 	protected void init(@Nonnull final ModConfiguration cfg) {
 		TagResolver.merge(this.definitions, cfg.tags);
 		TagResolver.merge(this.entityDefinitions, cfg.entityTags);
+		TagResolver.merge(this.biomeDefinitions, cfg.biomeTags);
 	}
 
 	@Override
@@ -144,6 +160,16 @@ public final class TagRegistry extends Registry {
 		final Map<String, Set<Class<? extends Entity>>> entities = TagResolver.resolve(this.entityDefinitions,
 				entry -> entityClassesOf(entry, found::installed), ReferenceOpenHashSet::new, msg -> ModBase.log().warn(msg));
 		this.entityTags = new Object2ObjectOpenHashMap<>(entities);
+
+		final List<String> types = new ArrayList<>();
+		for (final BiomeDictionary.Type type : BiomeUtil.getBiomeTypes())
+			types.add(type.getName());
+		Collections.sort(types);
+		TagResolver.load(this.biomeDefinitions, BiomeTags.all(types),
+				new TagFiles(TagResolver.BIOME, found, this.folder, problems));
+		final Map<String, Set<ResourceLocation>> biomes = TagResolver.resolve(this.biomeDefinitions,
+				entry -> biomeIdsOf(entry, found::installed), ObjectOpenHashSet::new, msg -> ModBase.log().warn(msg));
+		this.biomeTags = new Object2ObjectOpenHashMap<>(biomes);
 	}
 
 	@Override
@@ -151,6 +177,8 @@ public final class TagRegistry extends Registry {
 		this.tags.forEach((name, members) -> ModBase.log().info("[%s] %s: %d block states", getName(), name,
 				members.size()));
 		this.entityTags.forEach((name, members) -> ModBase.log().info("[%s] %s: %d entity types", getName(), name,
+				members.size()));
+		this.biomeTags.forEach((name, members) -> ModBase.log().info("[%s] %s: %d biomes", getName(), name,
 				members.size()));
 	}
 
@@ -171,6 +199,28 @@ public final class TagRegistry extends Registry {
 		final List<String> result = new ArrayList<>();
 		this.entityTags.forEach((name, members) -> {
 			if (members.contains(entity))
+				result.add(name);
+		});
+		Collections.sort(result);
+		return result;
+	}
+
+	/**
+	 * Whether a biome, by its id, is in a biome tag ({@link BiomeTags})
+	 */
+	public boolean is(@Nonnull final String tag, @Nonnull final ResourceLocation biome) {
+		final Set<ResourceLocation> members = this.biomeTags.get(tag);
+		return members != null && members.contains(biome);
+	}
+
+	/**
+	 * The biome tags a biome is in, by name
+	 */
+	@Nonnull
+	public List<String> tagsOf(@Nonnull final ResourceLocation biome) {
+		final List<String> result = new ArrayList<>();
+		this.biomeTags.forEach((name, members) -> {
+			if (members.contains(biome))
 				result.add(name);
 		});
 		Collections.sort(result);
@@ -266,7 +316,29 @@ public final class TagRegistry extends Registry {
 	private static final String PLAYER = "minecraft:player";
 
 	/**
-	 * An entity tag entry as an id: lower case, the game's namespace when it names none
+	 * The biome a biome tag entry names, by id ({@code minecraft:} when it names no namespace). An id the biome
+	 * registry doesn't have is kept, as a mod can make biomes it never registers (OTG), but logged; one of a mod that
+	 * isn't installed is left out, quietly (a pack's tag may name mods it doesn't have)
+	 *
+	 * @param installed whether a namespace is an installed mod's (see {@link #entityClassesOf})
+	 */
+	@Nonnull
+	public static Collection<ResourceLocation> biomeIdsOf(@Nonnull final String entry,
+			@Nonnull final Predicate<String> installed) {
+		final ResourceLocation id = new ResourceLocation(entityId(entry));
+		if (Biome.REGISTRY.containsKey(id))
+			return Collections.singletonList(id);
+		final String namespace = id.getResourceDomain();
+		if ("minecraft".equals(namespace) || installed.test(namespace)) {
+			ModBase.log().warn("[Tags] '%s' in a biome tag is not a registered biome (kept, for one made later)", entry);
+			return Collections.singletonList(id);
+		}
+		ModBase.log().debug("[Tags] '%s' in a biome tag is from %s, not installed", entry, namespace);
+		return Collections.emptyList();
+	}
+
+	/**
+	 * An entity or biome tag entry as an id: lower case, the game's namespace when it names none
 	 */
 	@Nonnull
 	static String entityId(@Nonnull final String entry) {

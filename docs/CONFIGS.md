@@ -101,6 +101,19 @@ effect tag names takes the effects of the nearest class it comes from that one d
 those; its `variator` names its footstep variator. A config file's `entityTags` section adds to the tags, as `tags`
 does to the block tags.
 
+**Biome tags**: `tags/worldgen/biome/is_<type>.json`, `{"values": [...]}`, as the 26.x line's: biome ids
+(`minecraft:birch_forest`; no namespace is `minecraft:`) and `#<tag>`. There is one tag for each Forge biome
+dictionary type, `dsurround:is_` and the type's name in lower case (`is_forest`, `is_swamp`, `is_cold`, a mod's own
+types too), and a biome in one has that type, as if its mod had given it: the biome rules see it
+(`biome.isSwamp`, `SWAMP`). This is the way to type a mod's biomes its mod typed too loosely, rather than a biome
+rule. A tagged type is taken as given, as the dictionary's are, so it keeps Dynamic Surroundings' own guesses (from
+the climate, the name, the top block) out of its group: a biome tagged `is_forest` isn't made a swamp by its name.
+Tags only add: a type the biome's mod gave can't be taken away. Put a mod's files under its own namespace
+(`assets/<modid>/dsconfigs/tags/worldgen/biome/is_forest.json`), read only with it installed. `/dsdump biomes`
+shows each type's source (`tag` for these). A config file's `biomeTags` section adds to the tags.
+`tags/worldgen/biome/no_seasonal_tint.json`, as the 26.x line's: a biome in it keeps its grass and leaf colors and
+its leaves all year under simulated seasons, whatever its temperature.
+
 ## Scripts
 Scripts are written as before: `&&`, `||`, `!`, comparisons (`==` or `=`, `!=` or `<>`), arithmetic and `%`, text in
 single quotes, and the functions `IF`, `NOT`, `MATCH`, `ONEOF`, `MIN`, `MAX`, `CLAMP`, `ROUND`, `SIN` (degrees)... Also

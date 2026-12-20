@@ -22,13 +22,19 @@
  */
 package org.orecruncher.dsurround.registry.biome;
 
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
+import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.biome.traits.BiomeEvidence;
 import org.orecruncher.dsurround.registry.biome.traits.BiomeTraits;
+import org.orecruncher.dsurround.registry.tags.BiomeTags;
+import org.orecruncher.dsurround.registry.tags.TagRegistry;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.ResourceLocation;
@@ -52,7 +58,7 @@ public class BiomeHandler implements IBiome {
 		this.biome = biome;
 		this.id = Biome.getIdForBiome(this.biome);
 		this.name = BiomeUtil.getBiomeName(this.biome);
-		// The biome dictionary's types, and those worked out where its mod gave too few (BiomeTraits)
+		// The biome dictionary's types, its tags' (is_forest), and those worked out where they gave too few (BiomeTraits)
 		this.traits = BiomeTraits.from(evidence(this.biome, this.name));
 		this.types = this.traits.names().stream().map(BiomeDictionary.Type::getType).collect(Collectors.toSet());
 	}
@@ -91,8 +97,25 @@ public class BiomeHandler implements IBiome {
 	private static BiomeEvidence evidence(@Nonnull final Biome biome, @Nonnull final String name) {
 		final ResourceLocation key = biome.getRegistryName();
 		final Set<String> types = BiomeUtil.getBiomeTypes(biome).stream().map(Type::getName).collect(Collectors.toSet());
-		return new BiomeEvidence(key == null ? "" : key.getResourcePath(), name, types, biome.getDefaultTemperature(),
-				biome.getRainfall(), biome.canRain(), biome.getEnableSnow(), biome.isHighHumidity(), blockId(biome.topBlock));
+		return new BiomeEvidence(key == null ? "" : key.getResourcePath(), name, types, tagged(key),
+				biome.getDefaultTemperature(), biome.getRainfall(), biome.canRain(), biome.getEnableSnow(),
+				biome.isHighHumidity(), blockId(biome.topBlock));
+	}
+
+	/**
+	 * The types the biome's tags give it ({@code dsurround:is_forest} gives FOREST): the tag registry loads before
+	 * the biome registry; none where there is no tag registry (a dedicated server, a test, a load that failed)
+	 */
+	@Nonnull
+	private static Set<String> tagged(@Nullable final ResourceLocation key) {
+		final TagRegistry tags = RegistryManager.TAGS;
+		if (key == null || tags == null)
+			return Collections.emptySet();
+		final Set<String> result = new LinkedHashSet<>();
+		for (final Type type : BiomeUtil.getBiomeTypes())
+			if (tags.is(BiomeTags.of(type.getName()), key))
+				result.add(type.getName());
+		return result;
 	}
 
 	@Nonnull

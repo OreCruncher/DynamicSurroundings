@@ -53,6 +53,9 @@ import javax.annotation.Nonnull;
  * added (snowy is cold). A biome with neither is worked out from its climate (unless left at the defaults), then its
  * name, then its top block, each filling only the groups ({@link TraitGroup}) nothing before it filled, then what
  * follows from those; last, conflicting guesses are cleaned up.
+ * <p>
+ * A biome's tags ({@code dsurround:is_forest}, tag files a pack maker writes for a mod's biomes) give types as its
+ * mod's are given: a tagged kind keeps the guesses out as a dictionary kind does.
  */
 public final class BiomeTraits {
 
@@ -71,6 +74,9 @@ public final class BiomeTraits {
 		final BiomeTraits result = new BiomeTraits();
 		for (final String t : biome.types)
 			result.types.put(t, TraitSource.DICTIONARY);
+		// The 26.x line takes its tags first, as the most trusted; here the dictionary's types come first and a tag
+		// adds beside them, both given: a tag settles a group before any guess, and can't take a type away
+		result.add(biome.tagged, TraitSource.TAG);
 		result.add(derive(result.names()), TraitSource.DERIVED);
 
 		if (result.hasAny(TraitGroup.KIND) || result.hasAny(TraitGroup.DIMENSION))
@@ -98,7 +104,7 @@ public final class BiomeTraits {
 	}
 
 	/**
-	 * The types worked out, not given
+	 * The types the biome dictionary didn't give: worked out, or from tags
 	 */
 	@Nonnull
 	public Set<String> added() {

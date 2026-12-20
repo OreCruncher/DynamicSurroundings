@@ -98,6 +98,17 @@ paths:
   nothing), its id and name (`BiomeNameTraits`, whole words: BYG runs an id's words together), then its top block,
   each only filling groups nothing before it did. In the survey 15 of 250 biomes gained a type, no vanilla one.
 - The dump's `typesAdded` and `typeSources` columns show what was worked out and from what.
+- Biome tags (2026-12-20, as 26.3's tag files settle its traits): `dsurround:is_<type>` for each Forge type
+  (`BiomeTags`, made from the types there are as the tags load, mods' `Type.getType` ones too: no folder listing),
+  `tags/worldgen/biome/is_<type>.json` and a config's `biomeTags` section, entries biome ids (no namespace is
+  `minecraft:`) and `#tags`. Members are ids (`TagRegistry.is(tag, ResourceLocation)`), as 26.x matches biomes, so an
+  unregistered biome (OTG, `BiomeRegistry.resolve`) is in a tag by its name; an unregistered id of an installed mod
+  is kept (logged), an uninstalled mod's dropped. `BiomeHandler` gives a biome its tags' types as `TraitSource.TAG`,
+  given (not a guess), right after the dictionary's: they settle a group before any guess, and cleanup never takes
+  them. Tags only add. The tag registry loads before the biome registry (`RegistryManager.initialize`) for this. A
+  mod biome Forge guessed types for keeps Forge's guess beside its tags. Beside them, 26.3's `no_seasonal_tint`
+  (`BiomeTags.NO_SEASONAL_TINT`, read by the seasonal tints; `.claude/rules/seasons.md`). None shipped yet;
+  `BiomeTagsTests`, `NoSeasonalTintTests`.
 
 ## Biome surveys
 - The biome sounds' weights (`BiomeScanner`) and the fog's range and color count the biomes of a square of columns

@@ -122,4 +122,40 @@ public class BiomeTraitsTests {
 		assertTrue(t.names().contains("WET"));
 		assertFalse(t.names().contains("DRY"));
 	}
+	private static BiomeTraits tagged(final String path, final String name, final String types, final String tagged,
+			final float temp, final float rain, final String top) {
+		return BiomeTraits.from(new BiomeEvidence(path, name, set(types), set(tagged), temp, rain, true, false, false, top));
+	}
+
+	@Test
+	public void aTaggedKindKeepsTheGuessesOut() {
+		// The name says swamp; a tag says forest, which settles the kind as the dictionary's would
+		final BiomeTraits t = tagged("abyssal_swamp", "Abyssal Swamp", "DEAD", "FOREST", 0.5F, 0.5F, "minecraft:grass");
+		assertEquals(TraitSource.TAG, t.sourceOf("FOREST"));
+		assertFalse(t.names().contains("SWAMP"));
+		assertEquals("DEAD (biome dictionary); FOREST (tag)", t.describe());
+	}
+
+	@Test
+	public void aTaggedClimateSettlesItsGroup() {
+		// Tagged cold: the climate's HOT guess can't add to the temperature group, and nothing cleans the tag away
+		final BiomeTraits t = tagged("odd", "Odd Place", "", "COLD", 1.5F, 0.5F, "minecraft:grass");
+		assertEquals(TraitSource.TAG, t.sourceOf("COLD"));
+		assertFalse(t.names().contains("HOT"));
+	}
+
+	@Test
+	public void tagsFollowAsGivenTypesDo() {
+		// Snowy from a tag is cold, derived; a type the dictionary gave stays the dictionary's
+		final BiomeTraits t = tagged("frosty_woods", "Frosty Woods", "FOREST", "SNOWY FOREST", 0.5F, 0.5F, "minecraft:grass");
+		assertEquals(TraitSource.TAG, t.sourceOf("SNOWY"));
+		assertEquals(TraitSource.DERIVED, t.sourceOf("COLD"));
+		assertEquals(TraitSource.DICTIONARY, t.sourceOf("FOREST"));
+	}
+
+	@Test
+	public void noTagsWorksOutAsBefore() {
+		assertEquals(traits("abyssal_swamp", "Abyssal Swamp", "DEAD", 0.5F, 0.5F, "x:y").describe(),
+				tagged("abyssal_swamp", "Abyssal Swamp", "DEAD", "", 0.5F, 0.5F, "x:y").describe());
+	}
 }
