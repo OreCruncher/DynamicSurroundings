@@ -49,6 +49,20 @@ paths:
   entity's effects and variator; `EntityTagFilesTests` the shipped tag files and every `entities.json` effect word.
   `dsurround/entities.json` has only variators now; other mods' files keep their "effects" lists. The overlay's entity
   view lists an entity's tags ("DS Tags"; "Entity Tags" are the game's scoreboard tags).
+- `/dsdump entities` (`CommandDSDump`) writes every registered entity to `config/dsurround/dumps/entities-<time>.csv`:
+  id, name, Java class, the game's class it comes from and the mod classes between, its tags, effects, the class that
+  gave them where it isn't its own (`EffectRegistry.effectsFrom`), variator, and what its chat lines are keyed by
+  (`EntityChatEffect.chatSourceOf`, as `chatterFor` picks). For writing tags and lines for a pack's mobs.
+- Mods' mobs go in the mod's own namespace (`assets/trumpetskeleton/dsconfigs/tags/entity_type/skeletons.json` adds
+  to `dsurround:skeletons`; a variator in its `entities.json`), read only with the mod installed. Written from
+  RLCraft's `/dsdump entities` (2026-12-19): Trumpet Skeleton, Player Bosses, Quark's pirate and archaeologist, Ice and
+  Fire's snow villager, troll and cyclops, Defiled Lands' walkers, SRParasites' assimilated humans; Lycanites left out
+  (the user's call). Whether a namespace is installed comes from the config sources (`entityClassesOf`'s
+  `installed`): Forge's `Loader` isn't there in the tests.
+- Corrupted biomes (Defiled Lands, SRParasites' parasite biome; their mods' `biomes.json`): typed as healthy land plus
+  SPOOKY, they took its wildlife; each starts its sounds over (`clearSounds`) and keeps wind, crows, owls (ravens on
+  snow). Fog, ground fog, apparitions, wisps, the storm wind and the game music come from rules that clearing
+  doesn't touch.
 - Floor squeaks (`footstepAccents.enableFloorSqueaks`, `FloorSqueakAccent`, from the 26.x line): one step in ten on the
   `floor_squeaks` tag (planks, wooden slabs and stairs) adds `floorsqueak`.
 - Wet steps (`footstepAccents.enableWetSurfaceAccents`, `WaterySurfaceAccent`, from the 26.x line, in place of the old rain splash):
@@ -119,8 +133,8 @@ paths:
 - `entity_chat.json` (`registry/effect/EntityChat`, 1.12.2's own; tested in `EntityChatTests`): what mobs say in
   speech bubbles, keyed by whole entity id or an entity tag (`"#dsurround:zombies"`; a mob's own id wins, then the
   first tag in file order it is in, several logged once per type). Lines alone make a mob speak (no `chat` effect
-  since 2026-12-19); the zombie and skeleton lines are keyed by their families' tags, so husks, zombie villagers,
-  pigmen, strays and wither skeletons speak them, `interval`/`random` ticks, `lines` as `[text, weight]` (a
+  since 2026-12-19); the zombie, skeleton and villager lines are keyed by their families' tags, so husks, zombie
+  villagers, pigmen, strays, wither skeletons and mods' mobs added to the tags speak them, `interval`/`random` ticks, `lines` as `[text, weight]` (a
   `dsurround.chat.*` key in the language files, or the text itself), `splash` (a weight for the game's splash texts),
   a villager's `flee`; a later file adds lines and replaces timing, weight 0 removes, `clearLines` starts over. Read
   by `EntityChatEffect` on first use and again on the entity effects' reload (`FxHandler.registryReload`). It

@@ -56,6 +56,9 @@ class LegacyChatLinesTests {
         assertEquals(600, villager.interval());
         assertEquals(1200, villager.random());
         assertEquals(Arrays.asList("Run away! Run away!"), villager.flee().texts());
+        // No timer for the flee lines: 4.0.x's, which its villager effect set
+        assertEquals(LegacyChatLines.FLEE_INTERVAL, villager.flee().interval());
+        assertEquals(LegacyChatLines.FLEE_RANDOM, villager.flee().random());
 
         final EntityChat.Chatter squid = chat.chatterFor("minecraft:squid");
         assertEquals(20, squid.splash());
@@ -77,6 +80,19 @@ class LegacyChatLinesTests {
                 .chatterFor("minecraft:villager");
         assertEquals(Arrays.asList("dsurround.chat.zombie.brains"), villager.texts());
         assertEquals(Arrays.asList("Help!"), villager.flee().texts());
+    }
+
+    @Test
+    void aFleeTimerTimesTheFleeLines() {
+        final Map<String, String> lines = new LinkedHashMap<>();
+        lines.put("chat.villager.flee.0", "20,Help!");
+        final Map<String, int[]> timers = new LinkedHashMap<>();
+        timers.put("villager.flee", new int[] { 100, 50 });
+        final List<String> problems = new ArrayList<>();
+        final EntityChat.Chatter villager = merged(lines, timers, problems).chatterFor("minecraft:villager");
+        assertEquals(new ArrayList<String>(), problems);
+        assertEquals(100, villager.flee().interval());
+        assertEquals(50, villager.flee().random());
     }
 
     @Test

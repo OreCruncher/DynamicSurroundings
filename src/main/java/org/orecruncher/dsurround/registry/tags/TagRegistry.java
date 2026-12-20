@@ -36,6 +36,7 @@ import java.util.Locale;
 import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -58,7 +59,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.oredict.OreDictionary;
@@ -142,7 +142,7 @@ public final class TagRegistry extends Registry {
 		TagResolver.load(this.entityDefinitions, EntityTags.ALL,
 				new TagFiles(TagResolver.ENTITY_TYPE, found, this.folder, problems));
 		final Map<String, Set<Class<? extends Entity>>> entities = TagResolver.resolve(this.entityDefinitions,
-				TagRegistry::entityClassesOf, ReferenceOpenHashSet::new, msg -> ModBase.log().warn(msg));
+				entry -> entityClassesOf(entry, found::installed), ReferenceOpenHashSet::new, msg -> ModBase.log().warn(msg));
 		this.entityTags = new Object2ObjectOpenHashMap<>(entities);
 	}
 
@@ -242,9 +242,13 @@ public final class TagRegistry extends Registry {
 	 * The entity classes an entity tag entry names: the game's or a mod's entity by id ({@code minecraft:} when it
 	 * names no namespace), or every player for {@code minecraft:player}; none for an id nothing has (logged, but
 	 * quietly for a mod that isn't installed: a pack's tag may name mods it doesn't have)
+	 *
+	 * @param installed whether a namespace is an installed mod's, as the config files are found (the sources': Forge's
+	 *                  loader is asked in game, and isn't there in the tests)
 	 */
 	@Nonnull
-	public static Collection<Class<? extends Entity>> entityClassesOf(@Nonnull final String entry) {
+	public static Collection<Class<? extends Entity>> entityClassesOf(@Nonnull final String entry,
+			@Nonnull final Predicate<String> installed) {
 		final String id = entityId(entry);
 		if (PLAYER.equals(id))
 			return Collections.singletonList(EntityPlayer.class);
@@ -252,7 +256,7 @@ public final class TagRegistry extends Registry {
 		if (type != null)
 			return Collections.singletonList(type);
 		final String namespace = id.substring(0, id.indexOf(':'));
-		if ("minecraft".equals(namespace) || Loader.isModLoaded(namespace))
+		if ("minecraft".equals(namespace) || installed.test(namespace))
 			ModBase.log().warn("[Tags] '%s' in an entity tag is not an entity", entry);
 		else
 			ModBase.log().debug("[Tags] '%s' in an entity tag is from %s, not installed", entry, namespace);

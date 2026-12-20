@@ -1,0 +1,6 @@
+// The footstep variators of playerbosses's mobs
+{
+	"playerbosses:player_boss": {
+		"variator": "player"
+	}
+}

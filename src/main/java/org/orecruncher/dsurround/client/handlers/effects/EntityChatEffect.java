@@ -219,6 +219,27 @@ public class EntityChatEffect extends EntityEffect {
 	}
 
 	/**
+	 * For /dsdump entities: what an entity type's lines are keyed by in entity_chat.json (its id, or the first #tag it
+	 * is in that has lines, as chatterFor picks), with the number of lines; null where it has none
+	 */
+	@Nullable
+	public static String chatSourceOf(@Nullable final String entityId, @Nonnull final Class<? extends Entity> type) {
+		final EntityChat chat = lines();
+		final EntityChat.Chatter own = chat.chatterFor(entityId);
+		if (own != null)
+			return entityId + " (" + own.texts().size() + " lines)";
+		final TagRegistry tags = RegistryManager.TAGS;
+		if (tags == null)
+			return null;
+		for (final Map.Entry<String, EntityChat.Chatter> entry : chat.chatters().entrySet()) {
+			final String key = entry.getKey();
+			if (key.charAt(0) == '#' && tags.is(key.substring(1), type))
+				return key + " (" + entry.getValue().texts().size() + " lines)";
+		}
+		return null;
+	}
+
+	/**
 	 * A line's text to show: a language key translated, or the text as it is written. Null for a splash text the game
 	 * didn't have.
 	 */

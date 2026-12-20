@@ -173,6 +173,23 @@ biome | biome.name == 'Sacred Springs' | Specific override for Sacred Springs | 
   sound | dsurround:owl | weather.isNotRaining && diurnal.isNight | SPOT | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
   sound | dsurround:bird | weather.isNotRaining && diurnal.isDay | SPOT | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
   sound | dsurround:woodpecker | weather.isNotRaining && diurnal.isDay | SPOT | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
+biome | biome.modid == 'defiledlands' | Defiled Lands: corrupted land, no wildlife | precipitation null, dust null , aurora null, fog null  null, groundFog , reset true, spot chance null, mood chance def.callChance()
+biome | biome.modid == 'defiledlands' && biome.isSandy | Defiled Lands: the desert's wind | precipitation null, dust null , aurora null, fog null  null, groundFog , reset null, spot chance null
+  sound | dsurround:desert.wind |  | BACKGROUND | category null, volume 0.15, pitch 1.0, weight 10, variable false, repeat 0+0, wind true, step false, title 
+biome | biome.modid == 'defiledlands' && biome.isMountain | Defiled Lands: the mountain's wind | precipitation null, dust null , aurora null, fog null  null, groundFog , reset null, spot chance null
+  sound | dsurround:wind |  | BACKGROUND | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind true, step false, title 
+biome | biome.modid == 'defiledlands' && biome.isSnowy | Defiled Lands: the arctic wind | precipitation null, dust null , aurora null, fog null  null, groundFog , reset null, spot chance null
+  sound | dsurround:wind.arctic |  | BACKGROUND | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind true, step false, title 
+biome | biome.modid == 'defiledlands' && (biome.isPlains || biome.isForest) | Defiled Lands: a light wind over the plains and through the dead woods | precipitation null, dust null , aurora null, fog null  null, groundFog , reset null, spot chance null
+  sound | dsurround:wind |  | BACKGROUND | category null, volume 0.2, pitch 1.5, weight 10, variable false, repeat 0+0, wind true, step false, title 
+biome | biome.modid == 'defiledlands' && !biome.isSnowy | Defiled Lands: crows | precipitation null, dust null , aurora null, fog null  null, groundFog , reset null, spot chance null
+  sound | dsurround:crow | def.isFairDaylight() | SPOT | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
+biome | biome.modid == 'defiledlands' && biome.isSnowy | Defiled Lands: ravens on the snow | precipitation null, dust null , aurora null, fog null  null, groundFog , reset null, spot chance null
+  sound | dsurround:raven | def.isFairDaylight() | SPOT | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
+biome | biome.modid == 'defiledlands' && !(biome.isSandy || biome.isSnowy || biome.isSwamp) | Defiled Lands: owls | precipitation null, dust null , aurora null, fog null  null, groundFog , reset null, spot chance null
+  sound | dsurround:owl | def.isFairNightOrTwilight() | SPOT | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
+biome | biome.modid == 'defiledlands' && biome.isSwamp | Defiled Lands: barred owls in the swamp | precipitation null, dust null , aurora null, fog null  null, groundFog , reset null, spot chance null
+  sound | dsurround:owl.barred | def.isFairNightOrTwilight() | SPOT | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
 biome | biome.modid == 'erebus' | All Erebus biomes | precipitation null, dust null , aurora null, fog null  null, groundFog , reset true, spot chance null
   sound | dsurround:insectbuzz |  | SPOT | category null, volume 1.0, pitch 1.0, weight 7, variable true, repeat 0+0, wind false, step false, title 
   sound | dsurround:insectcrawl |  | SPOT | category null, volume 1.0, pitch 1.0, weight 10, variable true, repeat 0+0, wind false, step false, title 
@@ -201,6 +218,10 @@ biome | biome.name == 'Meneglin' | Gives Meneglin biome forest sounds. | precipi
   sound | dsurround:bird | weather.isNotRaining && diurnal.isDay | SPOT | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
   sound | dsurround:owl | weather.isNotRaining && diurnal.isNight | SPOT | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
   sound | dsurround:woodpecker | weather.isNotRaining && diurnal.isDay | SPOT | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
+biome | biome.modid == 'srparasites' | SRParasites: land the parasites have taken, no wildlife | precipitation null, dust null , aurora null, fog null  null, groundFog , reset true, spot chance null, mood chance def.callChance()
+  sound | dsurround:wind |  | BACKGROUND | category null, volume 0.2, pitch 1.5, weight 10, variable false, repeat 0+0, wind true, step false, title 
+  sound | dsurround:crow | def.isFairDaylight() | SPOT | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
+  sound | dsurround:owl | def.isFairNightOrTwilight() | SPOT | category null, volume 1.0, pitch 1.0, weight 10, variable false, repeat 0+0, wind false, step false, title 
 biome | biome.name == 'Eerie' | Similar to EvilCraft's Degraded biome, this gives Thaumcraft's Eerie biome wind sounds. | precipitation null, dust null , aurora null, fog null  null, groundFog , reset true, spot chance null
   sound | dsurround:wind |  | BACKGROUND | category null, volume 0.8, pitch 2.5, weight 10, variable false, repeat 0+0, wind false, step false, title 
 biome | biome.modid == 'thebetweenlands' | The Betweenlands Biome Reset | precipitation null, dust false , aurora null, fog false  null, groundFog , reset true, spot chance null
@@ -3009,6 +3030,7 @@ entity | minecolonies:citizen = {"effects":"bow,swing,footprint,breath","variato
 entity | minecolonies:barbarian = {"effects":"bow,swing,footprint,breath","variator":"default"}
 entity | minecolonies:archerbarbarian = {"effects":"bow,swing,footprint,breath","variator":"default"}
 entity | minecolonies:chiefbarbarian = {"effects":"bow,swing,footprint,breath","variator":"default"}
+entity | playerbosses:player_boss = {"effects":"","variator":"player"}
 entity | thebetweenlands:dark_druid = {"effects":"footprint","variator":"default"}
 entity | thebetweenlands:tar_beast = {"effects":"footprint","variator":"default"}
 entity | thebetweenlands:swamp_hag = {"effects":"footprint","variator":"default"}
@@ -3020,6 +3042,7 @@ entity | toroquest:toroquest_village_lord = {"effects":"bow,swing,footprint,brea
 entity | toroquest:toroquest_mage = {"effects":"bow,swing,footprint,breath","variator":"default"}
 entity | toroquest:toroquest_rainbow_king = {"effects":"bow,swing,footprint","variator":"tq_rainbow_king"}
 entity | totemic:baykok = {"effects":"bow,swing,footprint","variator":"default"}
+entity | trumpetskeleton:trumpet_skeleton = {"effects":"","variator":"skeleton"}
 entity | twilightforest:kobold = {"effects":"footprint,breath,swing,bow","variator":"twilightforest_kobold"}
 entity | twilightforest:redcap = {"effects":"footprint,breath,swing,bow","variator":"twilightforest_redcap"}
 entity | twilightforest:redcap_sapper = {"effects":"footprint,breath,swing,bow","variator":"twilightforest_redcap"}

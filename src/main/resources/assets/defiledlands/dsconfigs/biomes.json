@@ -1,0 +1,92 @@
+// Defiled Lands' biomes are corrupted land that nothing natural lives in, but are typed as any other (plains, forest,
+// swamp... and SPOOKY), so the rules gave them the wildlife of healthy ones: songbirds, woodpeckers, bison, crocodiles,
+// insects. Their sounds start over here, keeping the wind, crows and owls (ravens on the snow); the fog, ground fog,
+// apparitions, swamp wisps, storm wind and music come from the other rules as before.
+[
+	{
+		"biomeSelector": "biome.modid == 'defiledlands'",
+		"_comment": "Defiled Lands: corrupted land, no wildlife",
+		"clearSounds": true,
+		"moodSoundChance": "def.callChance()"
+	},
+	{
+		"biomeSelector": "biome.modid == 'defiledlands' && biome.isSandy",
+		"_comment": "Defiled Lands: the desert's wind",
+		"acoustics": [
+			{
+				"factory": "dsurround:desert.wind.vol0_15.follows_wind"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.modid == 'defiledlands' && biome.isMountain",
+		"_comment": "Defiled Lands: the mountain's wind",
+		"acoustics": [
+			{
+				"factory": "dsurround:wind.follows_wind"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.modid == 'defiledlands' && biome.isSnowy",
+		"_comment": "Defiled Lands: the arctic wind",
+		"acoustics": [
+			{
+				"factory": "dsurround:wind.arctic.follows_wind"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.modid == 'defiledlands' && (biome.isPlains || biome.isForest)",
+		"_comment": "Defiled Lands: a light wind over the plains and through the dead woods",
+		"acoustics": [
+			{
+				"factory": "dsurround:wind.vol0_2.pitch1_5.follows_wind"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.modid == 'defiledlands' && !biome.isSnowy",
+		"_comment": "Defiled Lands: crows",
+		"acoustics": [
+			{
+				"factory": "dsurround:crow",
+				"conditions": "def.isFairDaylight()",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.modid == 'defiledlands' && biome.isSnowy",
+		"_comment": "Defiled Lands: ravens on the snow",
+		"acoustics": [
+			{
+				"factory": "dsurround:raven",
+				"conditions": "def.isFairDaylight()",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.modid == 'defiledlands' && !(biome.isSandy || biome.isSnowy || biome.isSwamp)",
+		"_comment": "Defiled Lands: owls",
+		"acoustics": [
+			{
+				"factory": "dsurround:owl",
+				"conditions": "def.isFairNightOrTwilight()",
+				"type": "mood"
+			}
+		]
+	},
+	{
+		"biomeSelector": "biome.modid == 'defiledlands' && biome.isSwamp",
+		"_comment": "Defiled Lands: barred owls in the swamp",
+		"acoustics": [
+			{
+				"factory": "dsurround:owl.barred",
+				"conditions": "def.isFairNightOrTwilight()",
+				"type": "mood"
+			}
+		]
+	}
+]

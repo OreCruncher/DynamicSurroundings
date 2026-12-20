@@ -71,6 +71,8 @@ public class EffectRegistry extends Registry {
 	// From entities.json, as the files are read: the effects each lists, and the variator
 	private final Map<Class<? extends Entity>, Set<EntityEffectType>> listed = new HashMap<>();
 	private final Map<Class<? extends Entity>, String> variators = new HashMap<>();
+	// For /dsdump entities: the class that named the effects each class took, where it isn't the class itself
+	private final Map<Class<?>, Class<?>> effectsFrom = new HashMap<>();
 
 	public EffectRegistry() {
 		super("Effects Registry");
@@ -82,6 +84,7 @@ public class EffectRegistry extends Registry {
 		this.effects.clear();
 		this.listed.clear();
 		this.variators.clear();
+		this.effectsFrom.clear();
 	}
 
 	@Override
@@ -141,6 +144,9 @@ public class EffectRegistry extends Registry {
 		// take either, from one run to the next.
 		for (final Class<? extends Entity> clazz : classes) {
 			final Set<EntityEffectType> types = nearest(clazz, named);
+			final Class<?> from = nearestClass(clazz, named);
+			if (from != null && from != clazz)
+				this.effectsFrom.put(clazz, from);
 			final String variator = nearest(clazz, this.variators);
 			final EntityEffectInfo info = (types == null || types.isEmpty()) && variator == null ? DEFAULT
 					: new EntityEffectInfo(types == null ? EnumSet.noneOf(EntityEffectType.class) : types,
@@ -159,6 +165,14 @@ public class EffectRegistry extends Registry {
 			if (found != null)
 				return found;
 		}
+		return null;
+	}
+
+	@Nullable
+	private static Class<?> nearestClass(@Nonnull final Class<?> clazz, @Nonnull final Map<?, ?> map) {
+		for (Class<?> c = clazz; c != null; c = c.getSuperclass())
+			if (map.containsKey(c))
+				return c;
 		return null;
 	}
 
@@ -185,6 +199,25 @@ public class EffectRegistry extends Registry {
 		if (entity instanceof EntityPlayer)
 			return this.playerEffects;
 		return this.effects.getOrDefault(entity.getClass(), DEFAULT);
+	}
+
+	/**
+	 * An entity type's effects, by its class (a player's for EntityPlayer)
+	 */
+	@Nonnull
+	public EntityEffectInfo getEffects(@Nonnull final Class<? extends Entity> entity) {
+		if (entity == EntityPlayer.class)
+			return this.playerEffects;
+		return this.effects.getOrDefault(entity, DEFAULT);
+	}
+
+	/**
+	 * The class whose tags or entities.json entry gave an entity type its effects, when it took them from a class it
+	 * comes from; null where its own did, or nothing did
+	 */
+	@Nullable
+	public Class<?> effectsFrom(@Nonnull final Class<? extends Entity> entity) {
+		return this.effectsFrom.get(entity);
 	}
 
 }

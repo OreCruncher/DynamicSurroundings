@@ -63,10 +63,10 @@ file's name replaces an earlier one's.
 
 **`entity_chat.json`**: what mobs say in speech bubbles (the Entity Chat option), each mob by its entity id, or a
 family of them by an entity tag (`"#dsurround:zombies"`: husks, zombie villagers and zombie pigmen speak the zombie's
-lines). A mob's own id's entry wins over a tag's; in several tags with lines, it speaks the first's in file order:
+lines; the shipped villager lines are `"#dsurround:villagers"`'s, so a mod's villager added to that tag speaks them). A mob's own id's entry wins over a tag's; in several tags with lines, it speaks the first's in file order:
 ```
 {
-  "minecraft:villager": {
+  "#dsurround:villagers": {
     "interval": 400, "random": 1200,
     "lines": [["dsurround.chat.villager.gazebo", 10], ["Plain text works too.", 5]],
     "flee": { "interval": 250, "random": 200, "lines": [["dsurround.chat.villager_flee.help", 20]] }

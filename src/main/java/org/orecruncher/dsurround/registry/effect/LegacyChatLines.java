@@ -45,13 +45,19 @@ import com.google.gson.JsonPrimitive;
  * the game's splash texts, and timers as {@code mob -> [base, random]}.
  * <p>
  * The old lines replaced the mod's own, so each mob given lines here starts over ({@code clearLines}); mobs it doesn't
- * name keep theirs. A timer sets the mob's timing, as the old {@code setTimers} did.
+ * name keep theirs. A timer sets the mob's timing, as the old {@code setTimers} did ({@code villager.flee}'s the flee
+ * lines'); flee lines with none take 4.0.x's 250 + up to 200 ticks.
  */
 public final class LegacyChatLines {
 
 	public static final String SPLASH_TOKEN = "$MINECRAFT$";
 
 	private static final String FLEE = ".flee";
+	// 4.0.x's timing for what a villager says fleeing, which its villager effect set (setTimers("villager.flee", 250,
+	// 200)), not the old files: RLMixins' lines stand alone now (the mod's own are under #dsurround:villagers), so a
+	// flee given no timer of its own takes it here
+	static final int FLEE_INTERVAL = 250;
+	static final int FLEE_RANDOM = 200;
 	private static final Pattern KEY = Pattern.compile("chat\\.([a-zA-Z0-9_.]*)\\.[0-9]+$");
 	private static final Pattern VALUE = Pattern.compile("^\\s*([0-9]+)\\s*,(.*)$", Pattern.DOTALL);
 
@@ -110,10 +116,26 @@ public final class LegacyChatLines {
 						timer.getKey(), EntityChat.MAX_TICKS));
 				continue;
 			}
-			final JsonObject entry = mobs.computeIfAbsent(timer.getKey().trim().toLowerCase(Locale.ROOT),
-					k -> new JsonObject());
+			String mob = timer.getKey().trim().toLowerCase(Locale.ROOT);
+			final boolean flee = mob.endsWith(FLEE);
+			if (flee)
+				mob = mob.substring(0, mob.length() - FLEE.length());
+			JsonObject entry = mobs.computeIfAbsent(mob, k -> new JsonObject());
+			if (flee) {
+				if (!entry.has("flee"))
+					entry.add("flee", new JsonObject());
+				entry = entry.getAsJsonObject("flee");
+			}
 			entry.addProperty("interval", ticks[0]);
 			entry.addProperty("random", ticks[1]);
+		}
+
+		for (final JsonObject mob : mobs.values()) {
+			final JsonObject flee = mob.getAsJsonObject("flee");
+			if (flee != null && !flee.has("interval")) {
+				flee.addProperty("interval", FLEE_INTERVAL);
+				flee.addProperty("random", FLEE_RANDOM);
+			}
 		}
 
 		if (mobs.isEmpty())

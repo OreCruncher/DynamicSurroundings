@@ -129,9 +129,27 @@ biome.isSwamp && !biome.isForest
   => minecraft:mutated_swampland minecraft:swampland
 biome.isSwamp && (biome.isCold || biome.isForest)
   => (none)
+biome.modid == 'defiledlands'
+  => (none)
+biome.modid == 'defiledlands' && !(biome.isSandy || biome.isSnowy || biome.isSwamp)
+  => (none)
+biome.modid == 'defiledlands' && !biome.isSnowy
+  => (none)
+biome.modid == 'defiledlands' && (biome.isPlains || biome.isForest)
+  => (none)
+biome.modid == 'defiledlands' && biome.isMountain
+  => (none)
+biome.modid == 'defiledlands' && biome.isSandy
+  => (none)
+biome.modid == 'defiledlands' && biome.isSnowy
+  => (none)
+biome.modid == 'defiledlands' && biome.isSwamp
+  => (none)
 biome.modid == 'erebus'
   => (none)
 biome.modid == 'galacticraftcore' || biome.modid == 'galacticraftplanets'
+  => (none)
+biome.modid == 'srparasites'
   => (none)
 biome.modid == 'thebetweenlands'
   => (none)

@@ -75,9 +75,9 @@ class EntityChatTests {
         List<String> problems = new ArrayList<>();
         EntityChat chat = load(problems, modFile());
         assertEquals(Collections.emptyList(), problems);
-        assertEquals(new HashSet<>(Arrays.asList("minecraft:villager", "#dsurround:zombies", "#dsurround:skeletons",
+        assertEquals(new HashSet<>(Arrays.asList("#dsurround:villagers", "#dsurround:zombies", "#dsurround:skeletons",
                 "minecraft:witch", "minecraft:squid")), chat.chatters().keySet());
-        EntityChat.Chatter villager = chat.chatterFor("minecraft:villager");
+        EntityChat.Chatter villager = chat.chatterFor("#dsurround:villagers");
         assertNotNull(villager);
         assertEquals(66, villager.texts().size());
         assertNotNull(villager.flee());
@@ -133,11 +133,11 @@ class EntityChatTests {
     void aLaterFileAddsLinesReplacesWeightsAndTiming() throws IOException {
         List<String> problems = new ArrayList<>();
         EntityChat chat = load(problems,
-                file("apack", "{\"minecraft:villager\": {\"interval\": 100, \"lines\": [[\"Hello there.\", 7],"
+                file("apack", "{\"#dsurround:villagers\": {\"interval\": 100, \"lines\": [[\"Hello there.\", 7],"
                         + " [\"dsurround.chat.villager.gazebo\", 50], [\"dsurround.chat.villager.yeah\", 0]]}}"),
                 modFile());
         assertEquals(Collections.emptyList(), problems);
-        EntityChat.Chatter villager = chat.chatterFor("minecraft:villager");
+        EntityChat.Chatter villager = chat.chatterFor("#dsurround:villagers");
         assertNotNull(villager);
         assertEquals(100, villager.interval());
         assertEquals(EntityChat.DEFAULT_RANDOM, villager.random());
