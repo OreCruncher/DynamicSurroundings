@@ -30,6 +30,7 @@ import javax.annotation.Nullable;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.capabilities.season.ISeasonInfo;
 import org.orecruncher.dsurround.capabilities.season.SeasonInfo;
+import org.orecruncher.dsurround.lib.Lifetimes;
 import org.orecruncher.lib.capability.CapabilityProviderSerializable;
 import org.orecruncher.lib.capability.CapabilityUtils;
 import org.orecruncher.lib.capability.NullStorage;
@@ -44,7 +45,6 @@ import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.common.network.FMLNetworkEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -65,6 +65,10 @@ public class CapabilitySeasonInfo {
 	private static World fallbackWorld;
 	@Nullable
 	private static ISeasonInfo fallback;
+
+	static {
+		Lifetimes.onSessionEnd(() -> forgetFallback(null));
+	}
 
 	/**
 	 * The world's season info. Never null: a world the capability wasn't attached to (another mod's, or one made
@@ -118,9 +122,5 @@ public class CapabilitySeasonInfo {
 			forgetFallback(event.getWorld());
 		}
 
-		@SubscribeEvent
-		public static void disconnected(@Nonnull final FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
-			forgetFallback(null);
-		}
 	}
 }

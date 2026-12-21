@@ -18,6 +18,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraftforge.common.property.IExtendedBlockState;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.lib.FailSafes;
+import org.orecruncher.dsurround.lib.Lifetimes;
 import org.orecruncher.dsurround.lib.seasons.SeasonCalendar;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.tags.BiomeTags;
@@ -173,7 +174,13 @@ public final class SeasonalTints {
 
     private static final Map<IBlockState, Profile> PROFILES = new ConcurrentHashMap<>();
     // Whether a biome has seasons, 1 or 0
-    private static final Map<Biome, Float> BIOME_WEIGHTS = new ConcurrentHashMap<>();
+    // A connection's: a mod making its biomes for each world it joins (OTG) made new ones each time, and the old stayed
+    private static final Lifetimes.Scoped<Map<Biome, Float>> BIOME_WEIGHTS =
+            Lifetimes.perSession("Seasonal tints: biome weights", ConcurrentHashMap::new);
+
+    static {
+        Lifetimes.watch("Seasonal tints: block profiles", PROFILES::size);
+    }
 
     private static volatile Look look = Look.OFF;
     private static volatile SeasonalLeaves palettes = SeasonalLeaves.NONE;
@@ -207,15 +214,7 @@ public final class SeasonalTints {
             palettes = leaves;
         }
         PROFILES.clear();
-        BIOME_WEIGHTS.clear();
-    }
-
-    /**
-     * Lets go of the biomes' weights as the connection ends: a mod making its biomes for each world it joins (OTG) made
-     * new ones each time, and the old stayed
-     */
-    public static void forgetBiomes() {
-        BIOME_WEIGHTS.clear();
+        BIOME_WEIGHTS.drop();
     }
 
     public static SeasonalLeaves palettes() {
@@ -422,7 +421,7 @@ public final class SeasonalTints {
      */
     static float biomeWeight(IBlockAccess world, BlockPos pos) {
         var biome = world.getBiome(pos);
-        return BIOME_WEIGHTS.computeIfAbsent(biome, b -> {
+        return BIOME_WEIGHTS.get().computeIfAbsent(biome, b -> {
             var library = RegistryManager.TAGS;
             var id = b.getRegistryName();
             boolean opted = library != null && id != null && library.is(BiomeTags.NO_SEASONAL_TINT, id);

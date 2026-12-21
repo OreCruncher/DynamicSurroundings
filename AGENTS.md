@@ -81,6 +81,23 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   localhost --port 25565"` joins it.
 - Quitting a client from a script: `CloseMainWindow` doesn't reach the LWJGL 2 window; stop the process you launched.
 
+## Lifetimes (lib/Lifetimes)
+- What the client keeps says how long it lives where it is kept: a cache is `Lifetimes.perWorld(name, ...)` (let go as
+  the player's world ends: a dimension change, or leaving) or `Lifetimes.perSession(name, ...)` (as the connection
+  ends), and an action to let go of something is `Lifetimes.onWorldEnd` / `onSessionEnd`. A handler overrides
+  `EffectHandlerBase.onWorldEnd()` (run by `EffectManager` before anything ticks in the new world) rather than
+  watching for a new world itself. `client/ClientLifetimes` is the one place that ends them (the client tick, and
+  `ProxyClient.clientDisconnect`). Each feature remembering its world and comparing it had been the pattern, and
+  those that didn't held old worlds: the wind debris and the block scanner (2026-12-21). `Lifetimes` itself is
+  plain Java, safe on a server, where nothing ends its lifetimes.
+- A long-lived collection the client fills (a static map, a list kept by a handler) is named with `Lifetimes.watch`
+  (scoped caches are named for themselves), so `clientLeakCheck` shows its count before and after worlds come and go.
+- What leaked before, so it isn't written again: an `IBlockState` as a key without `getClean()` (a mod's extended
+  states are new each chunk build); a map by identity of lists a model hands out (multipart models make a new one each
+  call); a `WeakHashMap` whose values hold their keys (a season info holds its world: nothing was let go); particles
+  the game drops with the world (on a dimension change it ends none of them: a list of ours kept them alive); anything
+  keyed by a biome a mod makes for each world it joins (OTG).
+
 ## Options (ModOptions)
 - `ModOptions` is read by OreLib's `ConfigProcessor` into a Forge `.cfg`: nested `@Category` classes are categories
   and subcategories (`commands./ds`). Since OreLib 3.7.0 an option can be an enum, saved as the constant's name in lower

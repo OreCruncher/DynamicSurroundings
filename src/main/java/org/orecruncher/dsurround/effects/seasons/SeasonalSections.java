@@ -5,6 +5,7 @@ package org.orecruncher.dsurround.effects.seasons;
 
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import org.orecruncher.dsurround.lib.Lifetimes;
 
 /**
  * The chunk sections that drew something the season changes, as they were built: a block given a seasonal color
@@ -21,6 +22,10 @@ public final class SeasonalSections {
 
     private static final Object LOCK = new Object();
     private static final LongOpenHashSet SECTIONS = new LongOpenHashSet();
+
+    static {
+        Lifetimes.watch("Seasonal sections", SeasonalSections::size);
+    }
     // Bumped by clear, so a thread's remembered section from before it is added again
     private static volatile int generation;
 

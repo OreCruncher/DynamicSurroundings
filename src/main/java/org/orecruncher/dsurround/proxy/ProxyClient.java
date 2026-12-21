@@ -31,7 +31,6 @@ import java.util.stream.Collectors;
 import org.orecruncher.dsurround.client.gui.MissingMixinException;
 import org.orecruncher.dsurround.effects.particles.PointLights;
 import org.orecruncher.dsurround.effects.precipitation.WindowRain;
-import org.orecruncher.dsurround.effects.seasons.SeasonalTints;
 import org.orecruncher.dsurround.launch.MixinSetup;
 import org.orecruncher.dsurround.client.fx.particle.FoamPatches;
 import org.orecruncher.dsurround.client.fx.particle.MistPuffs;
@@ -67,6 +66,7 @@ import org.orecruncher.dsurround.capabilities.CapabilitySpeechData;
 import org.orecruncher.dsurround.client.fx.ParticleCollections;
 import org.orecruncher.dsurround.client.fx.particle.ParticleDripOverride;
 import org.orecruncher.dsurround.client.gui.HumDinger;
+import org.orecruncher.dsurround.client.ClientLifetimes;
 import org.orecruncher.dsurround.client.handlers.EffectManager;
 import org.orecruncher.dsurround.client.keyboard.KeyHandler;
 import org.orecruncher.dsurround.gui.overlay.OverlayManager;
@@ -82,7 +82,6 @@ import org.orecruncher.dsurround.client.handlers.scanners.BiomeSurvey;
 import org.orecruncher.dsurround.event.WorldEventDetector;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
 import org.orecruncher.dsurround.registry.RegistryManager;
-import org.orecruncher.dsurround.registry.biome.BiomeUtil;
 import org.orecruncher.lib.ForgeUtils;
 import org.orecruncher.lib.Localization;
 import org.orecruncher.lib.chunk.ClientChunkCache;
@@ -267,9 +266,8 @@ public class ProxyClient extends Proxy implements IProxy, ISelectiveResourceRelo
 			// So is a season held by /dsseason
 			CommandDSSeason.releaseHold();
 			BiomeSurvey.forgetWorld();
-			// Biomes a mod made for the world just left (OTG's)
-			BiomeUtil.forgetLateBiomes();
-			SeasonalTints.forgetBiomes();
+			// What was kept for the world and the connection (lib/Lifetimes)
+			ClientLifetimes.sessionEnded();
 		});
 	}
 

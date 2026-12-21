@@ -140,4 +140,9 @@ public final class AreaBlockEffectsHandler extends EffectHandlerBase {
 		this.alwaysOn.reset();
 	}
 
+	@Override
+	public void onWorldEnd() {
+		this.alwaysOn.reset();
+	}
+
 }

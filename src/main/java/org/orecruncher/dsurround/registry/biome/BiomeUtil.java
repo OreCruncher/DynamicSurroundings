@@ -32,6 +32,7 @@ import javax.annotation.Nullable;
 
 import org.apache.commons.lang3.StringUtils;
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.Lifetimes;
 import org.orecruncher.dsurround.profiling.BlockQuerySamples;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.lib.Color;
@@ -102,6 +103,11 @@ public final class BiomeUtil {
 	// The biomes worked out as they were met, not loaded with the registry: a mod making its biomes for each world it
 	// joins (OTG) made new ones each time, and the old stayed
 	private static final ReferenceOpenHashSet<Biome> LATE = new ReferenceOpenHashSet<>();
+
+	static {
+		Lifetimes.onSessionEnd(BiomeUtil::forgetLateBiomes);
+		Lifetimes.watch("Biome data", DATA::size);
+	}
 
 	private static int generation;
 

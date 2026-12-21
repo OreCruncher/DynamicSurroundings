@@ -94,6 +94,14 @@ public abstract class EffectHandlerBase {
 	}
 
 	/**
+	 * Called as the player's world ends (a dimension change, or leaving it; lib/Lifetimes), before anything ticks in
+	 * the next: let go of whatever was kept of that world (particles the game dropped with it, positions in it). A
+	 * handler doesn't watch for a new world itself.
+	 */
+	public void onWorldEnd() {
+	}
+
+	/**
 	 * Time spent for it elsewhere since last asked, in nanoseconds, counted in its timer: its particles' ticks, say,
 	 * which the game runs
 	 */

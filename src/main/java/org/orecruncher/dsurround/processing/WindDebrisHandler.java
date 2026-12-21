@@ -29,6 +29,7 @@ import org.orecruncher.dsurround.effects.particles.Tumbleweed;
 import org.orecruncher.dsurround.effects.particles.VortexDebris;
 import org.orecruncher.dsurround.effects.particles.WindDebris;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
+import org.orecruncher.dsurround.lib.Lifetimes;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.tags.BlockTags;
 import org.orecruncher.dsurround.runtime.weather.SceneWind;
@@ -91,24 +92,18 @@ public class WindDebrisHandler extends EffectHandlerBase {
     // Oldest first
     private final List<WindDebris> pieces = new ArrayList<>();
     private final List<Tumbleweed> tumbleweeds = new ArrayList<>();
-    // The world the pieces are in: the game drops its particles on a dimension change without ending them, so ours
-    // stayed alive in the list (holding the old world, and the cap, so no debris came in the new one)
-    @Nullable
-    private World world;
     // The next piece to have its exposure read
     private int exposureNext;
 
     public WindDebrisHandler() {
         super("Wind Debris");
+        Lifetimes.watch("Wind debris: pieces", this.pieces::size);
+        Lifetimes.watch("Wind debris: tumbleweeds", this.tumbleweeds::size);
     }
 
     @Override
     public void process(@Nonnull final EntityPlayer player) {
         final World level = player.world;
-        if (level != this.world) {
-            this.forget();
-            this.world = level;
-        }
         WindDebris.drainRipples(ripple -> WaterRippleHandler.createRing(level, ripple[0], ripple[1], ripple[2],
                 RIPPLE_SIZE, WaterRippleHandler.FLOATING_RING_LIGHTEN).ifPresent(WaterRings::add));
         // A leaf with no room for it is gone where it landed
@@ -379,7 +374,15 @@ public class WindDebrisHandler extends EffectHandlerBase {
     @Override
     public void onDisconnect() {
         this.forget();
-        this.world = null;
+    }
+
+    /**
+     * The game drops its particles with the world without ending them: kept, ours stayed alive in the lists (holding
+     * the old world, and the cap, so no debris came in the next)
+     */
+    @Override
+    public void onWorldEnd() {
+        this.forget();
     }
 
     /**

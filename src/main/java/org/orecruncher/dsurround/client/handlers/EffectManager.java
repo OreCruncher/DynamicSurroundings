@@ -48,6 +48,8 @@ import org.orecruncher.dsurround.processing.WindDebrisHandler;
 import org.orecruncher.dsurround.profiling.HandlerTicks;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.lib.FailSafes;
+import org.orecruncher.dsurround.lib.Lifetimes;
+import org.orecruncher.dsurround.client.ClientLifetimes;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
@@ -86,6 +88,25 @@ public class EffectManager {
 
 	private EffectManager() {
 		init();
+		Lifetimes.onWorldEnd(this::worldEnded);
+	}
+
+	/**
+	 * The player's world has ended (lib/Lifetimes): each handler lets go of what it kept of it, before any ticks in the
+	 * next. One that throws is logged as its tick's failures are, and the rest still let go
+	 */
+	private void worldEnded() {
+		if (!isConnected)
+			return;
+		for (final EffectHandlerBase h : this.effectHandlers) {
+			try {
+				h.onWorldEnd();
+			} catch (final VirtualMachineError e) {
+				throw e;
+			} catch (final Throwable t) {
+				handlerFailed(h, t);
+			}
+		}
 	}
 
 	private void register(@Nonnull final EffectHandlerBase handler) {
@@ -219,6 +240,9 @@ public class EffectManager {
 
 		if (!checkReady(event))
 			return;
+
+		// A world that changed since the last tick ends before the handlers tick the new one
+		ClientLifetimes.check();
 
 		final long start = System.nanoTime();
 
