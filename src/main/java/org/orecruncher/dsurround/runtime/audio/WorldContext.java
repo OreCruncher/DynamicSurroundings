@@ -70,9 +70,18 @@ public final class WorldContext {
      */
     public final Submersion submersion;
 
+    /**
+     * No world: what the enhanced sounds hold while they aren't running, so they keep no world after they stop
+     */
+    public static final WorldContext NONE = new WorldContext(false);
+
     public WorldContext() {
-        final Minecraft client = Minecraft.getMinecraft();
-        if (client.world != null && client.player != null) {
+        this(true);
+    }
+
+    private WorldContext(final boolean ofTheGame) {
+        final Minecraft client = ofTheGame ? Minecraft.getMinecraft() : null;
+        if (client != null && client.world != null && client.player != null) {
             this.world = client.world;
             this.player = client.player;
             this.isPrecipitating = Weather.isRaining();

@@ -111,7 +111,7 @@ public final class EnhancedSoundProcessor {
     // into/cause any problems with other tasks in the common pool.
     private static ExecutorService threadPool;
 
-    private static volatile WorldContext worldContext = new WorldContext();
+    private static volatile WorldContext worldContext = WorldContext.NONE;
 
     static {
         // The game's own sounds; integrations register theirs
@@ -189,6 +189,8 @@ public final class EnhancedSoundProcessor {
             sources = null;
             efx = null;
         }
+        // Not refreshed while they are off: the last tick's held the world (and the player) until they came back
+        worldContext = WorldContext.NONE;
         PENDING.clear();
         FIXED.clear();
     }
