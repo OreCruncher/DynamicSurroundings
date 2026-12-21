@@ -101,9 +101,8 @@ public final class FacadeHelper {
 
 		addAccessor(accessors, EnderIOFacadeAccessor::new);
 		addAccessor(accessors, CoFHCoreCoverAccessor::new);
-
-		// Last hail mary - is this even supported anymore?
-		addAccessor(accessors, ChiselFacadeAccessor::new);
+		// Chisel's own facade interface (team.chisel.api.IFacade) isn't in its 1.12.2 releases (checked in 1.0.2.45);
+		// CTM's, above, is the one mods' facades take: the accessor found nothing, and was taken out
 
 		// Iterate through the block list filling out our cracker list.
 		if (accessors.size() > 0) {
