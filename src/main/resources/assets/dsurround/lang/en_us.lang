@@ -759,6 +759,7 @@ dsurround.hook.death_mist=Death mist (the game's white poof is shown)
 dsurround.hook.sound_pruning=Sound pruning
 dsurround.hook.display_tick_samples=Random block effects reusing the game's own samples (the mod samples its own)
 dsurround.hook.enhanced_sounds=Enhanced sound processing (reverb, occlusion, sound under water)
+dsurround.hook.early_weather_dust=Particle weather's dust built ahead on a thread of its own (it is built as it is drawn)
 
 # Entity chat: the lines dsconfigs/entity_chat.json names
 dsurround.chat.villager.i_like_living_in=I like living in Dynamic Surroundings.

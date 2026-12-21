@@ -37,8 +37,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class OptionalHookTests {
 
     private static final Path MIXINS = Paths.get("src/main/java/org/orecruncher/dsurround/mixins");
-    // An optional injection's handler: the first of the mod's methods after "require = 0"
-    private static final Pattern OPTIONAL = Pattern.compile("require\\s*=\\s*0.*?(dsurround\\$\\w+)\\s*\\(", Pattern.DOTALL);
+    // An optional injection's handler: the first method declared after "require = 0", whatever its name (one named
+    // dsurround_ rather than dsurround$ went unseen while this looked for the prefix)
+    private static final Pattern OPTIONAL = Pattern.compile("require\\s*=\\s*0.*?[\\w$<>\\[\\]]+\\s+([\\w$]+)\\s*\\(", Pattern.DOTALL);
 
     private static ClassNode mixin(String name) throws IOException {
         try (InputStream in = OptionalHookTests.class.getResourceAsStream(
@@ -71,9 +72,12 @@ public class OptionalHookTests {
             for (Path file : files) {
                 String mixin = file.getFileName().toString().replace(".java", "");
                 Matcher m = OPTIONAL.matcher(new String(Files.readAllBytes(file), StandardCharsets.UTF_8));
-                while (m.find())
+                while (m.find()) {
+                    assertTrue(m.group(1).startsWith("dsurround$"),
+                            mixin + "." + m.group(1) + " is optional (require = 0) but not named dsurround$...");
                     assertTrue(listed.contains(mixin + "." + m.group(1)),
                             mixin + "." + m.group(1) + " is optional (require = 0) but not in OptionalHook");
+                }
             }
         }
     }

@@ -35,10 +35,15 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+/**
+ * Ender IO's painted blocks step as what they are painted as. Its 1.12.2 releases (5.x) keep the interface in
+ * {@code crazypants.enderio.base.paint}; the name was that of the releases before 1.12, so the painted blocks stepped
+ * as themselves unless CTM was installed (they are CTM facades too).
+ */
 @SideOnly(Side.CLIENT)
 final class EnderIOFacadeAccessor extends FacadeAccessor {
 
-	private static final String CLASS = "crazypants.enderio.paint.IPaintable";
+	private static final String CLASS = "crazypants.enderio.base.paint.IPaintable";
 	private static final String METHOD = "getPaintSource";
 
 	public EnderIOFacadeAccessor() {

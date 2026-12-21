@@ -289,7 +289,7 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 ## Optional hooks
 - From the 26.x line's (`mixinutils/OptionalHook`, 2026-12-11; tested): the injections marked `require = 0` (seasonal
   colors, leaf thinning and shade, wind drift, particle profiling, burning flames, death mist, sound pruning, the
-  display tick samples), each with the feature lost and its text (`dsurround.hook.<name>`). `mixinutils/MixinPlugin`
+  display tick samples, the weather dust built ahead), each with the feature lost and its text (`dsurround.hook.<name>`). `mixinutils/MixinPlugin`
   (`"plugin"` in `mixins.dsurround.json`, Mixin's own 0.8 API) hands each class a hook's mixin was applied to over;
   a hook applied if that class's code calls its handler (by name, or as Mixin renamed it, `...$<name>`), looked at
   once asked (the class whole by then) and kept. `OptionalHookReport` logs one line of every hook's status at the
@@ -326,7 +326,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Village detection (`EnvironmentService`, on the server) checks once a second (player tick count a multiple of 20)
   and sends `PacketEnvironment` only on a change, after a dimension change (the client resets on each connect) and
   every 10 seconds; it sent every tick. RLCraft's RLTweaker finds `EnvironmentService.tickEvent` by name and calls it
-  at that same tick count ("Environment Service Delay"): keep the name and the timing.
+  at that same tick count ("Environment Service Delay"): keep the name and the timing
+  (`EnvironmentServiceContractTests`). OreLib's `Translations.lookup` is RLMixins' too (OreLib's `AGENTS.md`).
 - RLCraft's RLMixins hooks `EntityChatEffect` as it was before `entity_chat.json` ("Chat Bubble Config
   (DSurroundings)", a required mixin): it shadows `static void setTimers(String, int, int)` and redirects the
   `Translations.load(String, String[])` in its static initializer to `config/rlmixins/dsurround_chat.cfg` (old

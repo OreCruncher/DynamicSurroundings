@@ -15,6 +15,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraftforge.common.property.IExtendedBlockState;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.lib.FailSafes;
 import org.orecruncher.dsurround.lib.seasons.SeasonCalendar;
@@ -387,8 +388,14 @@ public final class SeasonalTints {
         return profile.leaves && !profile.evergreen;
     }
 
+    /**
+     * The profile of a state's plain form: a mod's leaves with unlisted properties (connected textures, Forestry's)
+     * come as a new extended state each time the color hook or a chunk build asks, which as keys grew the map all
+     * session and held their chunk caches, and their worlds, in it
+     */
     private static Profile profile(IBlockState state) {
-        return PROFILES.computeIfAbsent(state, s -> {
+        var clean = state instanceof IExtendedBlockState ? ((IExtendedBlockState) state).getClean() : state;
+        return PROFILES.computeIfAbsent(clean, s -> {
             var tags = RegistryManager.TAGS;
             boolean leaves = s.getMaterial() == Material.LEAVES;
             boolean evergreen = tags != null && tags.is(BlockTags.EVERGREEN_LEAVES, s);

@@ -137,6 +137,7 @@ public final class AreaBlockEffectsHandler extends EffectHandlerBase {
 	public void onDisconnect() {
 		VanillaDisplayTicks.clear();
 		MinecraftForge.EVENT_BUS.unregister(this.alwaysOn);
+		this.alwaysOn.reset();
 	}
 
 }

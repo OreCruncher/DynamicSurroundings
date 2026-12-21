@@ -83,7 +83,9 @@ public enum OptionalHook {
 			site("MixinPaulscodeSource", "dsurround$cleanup"),
 			site("MixinSoundManager", "dsurround$soundPlaying"),
 			site("MixinSoundManager", "dsurround$soundPlayed"),
-			site("MixinSoundManager", "dsurround$playQueued"));
+			site("MixinSoundManager", "dsurround$playQueued")),
+	EARLY_WEATHER_DUST("Particle weather's dust built ahead on a thread of its own (it is built as it is drawn)",
+			site("MixinEntityRenderer", "dsurround$beforeWorldPass"));
 	//@formatter:on
 
 	/**

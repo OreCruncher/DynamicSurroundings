@@ -91,6 +91,10 @@ public class WindDebrisHandler extends EffectHandlerBase {
     // Oldest first
     private final List<WindDebris> pieces = new ArrayList<>();
     private final List<Tumbleweed> tumbleweeds = new ArrayList<>();
+    // The world the pieces are in: the game drops its particles on a dimension change without ending them, so ours
+    // stayed alive in the list (holding the old world, and the cap, so no debris came in the new one)
+    @Nullable
+    private World world;
     // The next piece to have its exposure read
     private int exposureNext;
 
@@ -101,6 +105,10 @@ public class WindDebrisHandler extends EffectHandlerBase {
     @Override
     public void process(@Nonnull final EntityPlayer player) {
         final World level = player.world;
+        if (level != this.world) {
+            this.forget();
+            this.world = level;
+        }
         WindDebris.drainRipples(ripple -> WaterRippleHandler.createRing(level, ripple[0], ripple[1], ripple[2],
                 RIPPLE_SIZE, WaterRippleHandler.FLOATING_RING_LIGHTEN).ifPresent(WaterRings::add));
         // A leaf with no room for it is gone where it landed
@@ -370,6 +378,14 @@ public class WindDebrisHandler extends EffectHandlerBase {
 
     @Override
     public void onDisconnect() {
+        this.forget();
+        this.world = null;
+    }
+
+    /**
+     * Forgets every piece and what is queued for them
+     */
+    private void forget() {
         this.pieces.clear();
         this.tumbleweeds.clear();
         WindDebris.clearQueues();

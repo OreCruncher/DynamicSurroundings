@@ -50,7 +50,7 @@ public abstract class MixinEntityRenderer {
 	 * overload of updateRenderInfo, which has no SRG name to map to.
 	 */
 	@Inject(method = "renderWorldPass(IFJ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ActiveRenderInfo;updateRenderInfo(Lnet/minecraft/entity/Entity;Z)V", shift = At.Shift.AFTER, remap = false), require = 0)
-	public void dsurround_beforeWorldPass(final int pass, final float partialTicks, final long finishTimeNano, final CallbackInfo ci) {
+	public void dsurround$beforeWorldPass(final int pass, final float partialTicks, final long finishTimeNano, final CallbackInfo ci) {
 		RenderWeather.beforeWorldPass(partialTicks);
 	}
 }

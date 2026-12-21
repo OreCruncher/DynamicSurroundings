@@ -159,6 +159,15 @@ public abstract class SphereScanner extends Scanner {
 			queue(ScanJob.full(this.activeSphere, worldMinY(world), worldMaxY(world)));
 	}
 
+	/**
+	 * Lets go of the world and the work queued in it, as the connection ends: the next update starts a full scan
+	 */
+	public void reset() {
+		this.lastWorld = null;
+		this.activeSphere = null;
+		this.jobs.clear();
+	}
+
 	private void queue(@Nonnull final ScanJob job) {
 		if (!job.isDone())
 			this.jobs.add(job);
