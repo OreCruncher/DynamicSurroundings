@@ -358,7 +358,7 @@ tasks.register('runClientBench') {
 
 // The development bench is never published. Dev runs load the jar task's output (the -dev jar) too, so it is only
 // left out when no run is asked for; checkReleaseJar fails a build whose release jar has it
-def anyRun = gradle.startParameter.taskNames.any { it.toLowerCase().contains('run') }
+def anyRun = gradle.startParameter.taskNames.any { it.toLowerCase().contains('run') || it.contains('serverSmokeTest') }
 jar {
     if (!anyRun)
         exclude 'org/orecruncher/dsurround/bench/**'
@@ -396,6 +396,48 @@ idea {
                 afterSync 'injectTags'
             }
         }
+    }
+}
+
+// serverSmokeTest, a step before publishing (not part of build): a dedicated server started with the mod in a folder
+// of its own (run-server-smoke, a new world each time), run 100 ticks and stopped by the dev-only bench/ServerSmokeTest,
+// which writes "passed" only if it got there; the task fails without it. Catches a client-only class reached from code a
+// server loads, which neither the dev client nor the unit tests can (Forge's SideTransformer only acts on a server): a
+// stray @SideOnly crashed every server from 2026-12-08 to 2026-12-21. Minecraft's EULA: run-server-smoke/eula.txt, or
+// -Pminecraft_eula=true to accept it there (the server won't start otherwise)
+def smokeRun = gradle.startParameter.taskNames.any { it.contains('serverSmokeTest') }
+def smokeDir = file('run-server-smoke')
+def smokeResult = new File(smokeDir, 'smoke-test-result.txt')
+tasks.named('runServer', RunMinecraftTask).configure {
+    if (smokeRun) {
+        workingDir = smokeDir
+        args 'nogui'
+        systemProperty 'dsurround.serverSmokeTest', smokeResult.absolutePath
+        timeout = java.time.Duration.ofMinutes(5)
+        def acceptEula = project.findProperty('minecraft_eula')?.toString() == 'true'
+        // Before RFG's own doFirst, which asks for the EULA and online mode on a console the daemon can't reach
+        doFirst {
+            smokeDir.mkdirs()
+            project.delete(new File(smokeDir, 'world'), smokeResult)
+            def eula = new File(smokeDir, 'eula.txt')
+            if (acceptEula)
+                eula.text = 'eula=true' + System.lineSeparator()
+            if (!eula.exists() || !eula.text.contains('eula=true'))
+                throw new GradleException("Minecraft's EULA (https://account.mojang.com/documents/minecraft_eula) isn't accepted for ${smokeDir}: write eula=true to ${eula}, or pass -Pminecraft_eula=true")
+            def properties = new File(smokeDir, 'server.properties')
+            if (!properties.exists())
+                properties.text = 'online-mode=false' + System.lineSeparator()
+        }
+    }
+}
+tasks.register('serverSmokeTest') {
+    group = 'verification'
+    description = 'Starts a dedicated server with the mod, runs it 100 ticks and stops it; fails if it never got there (a step before publishing)'
+    dependsOn 'runServer'
+    doLast {
+        if (!smokeResult.exists() || !smokeResult.text.startsWith('passed'))
+            throw new GradleException("The dedicated server didn't start and run with the mod: see ${new File(smokeDir, 'logs/latest.log')} (and crash-reports)")
+        logger.lifecycle("Server smoke test ${smokeResult.text.trim()}")
     }
 }
 

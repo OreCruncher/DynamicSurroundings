@@ -68,11 +68,17 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   copied into its mods folder (`copyOrelibToObfMods`). A local jar goes through `rfg.deobf`, which Gradle caches under a hash of
   the jar: each OreLib rebuild gives a new path, so reload the Gradle project in IntelliJ after one (until then it
   reads the old jar, and OreLib's new classes show as unresolved while Gradle builds).
-- Dedicated server: `./gradlew runServer --args=nogui` (in `run/`, world `run/world`; `run/eula.txt` and
-  `server.properties` written, as RFG's console prompts can't be answered through the Gradle daemon), then
-  `runClient --args="--server localhost --port 25565"` joins it. A `@SideOnly(CLIENT)` left on `RegistryDataEvent.Reload`
-  (504f6116d) crashed every server at startup from 2026-12-08, unseen by the dev client and the tests: start one after
-  touching anything a server loads (`ModOptions`, the registries, `server/`, `network/`, the proxies).
+- Dedicated server smoke test, a step before publishing (not part of `build`): `./gradlew serverSmokeTest` starts a
+  dedicated server in `run-server-smoke` (a new world each time), and the dev-only `bench/ServerSmokeTest` (started
+  by `profiling/ServerSmokeHook`, through `-Ddsurround.serverSmokeTest`) runs it 100 ticks, writes "passed" and stops
+  it; the task fails without that (about 25 s; a hang ends at 5 minutes). Minecraft's EULA: `run-server-smoke/eula.txt`
+  (accepted on this machine 2026-12-21), or `-Pminecraft_eula=true` writes it (CI). Run it on its own, not beside
+  `build`: it puts the bench in the jar, which `checkReleaseJar` then fails. Run it too after touching anything a
+  server loads (`ModOptions`, the registries, `server/`, `network/`, the proxies, `launch/`, the OreLib version): a
+  `@SideOnly(CLIENT)` left on `RegistryDataEvent.Reload` (504f6116d) crashed every server at startup from 2026-12-08
+  to 2026-12-21, unseen by the dev client and the tests (Forge's SideTransformer acts only in a real server); the
+  test fails on it in 20 s. By hand: `./gradlew runServer --args=nogui` (in `run/`), and `runClient --args="--server
+  localhost --port 25565"` joins it.
 - Quitting a client from a script: `CloseMainWindow` doesn't reach the LWJGL 2 window; stop the process you launched.
 
 ## Options (ModOptions)

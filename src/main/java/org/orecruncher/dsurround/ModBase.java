@@ -247,6 +247,8 @@ public class ModBase {
 	@EventHandler
 	public void serverStarting(@Nonnull final FMLServerStartingEvent event) {
 		proxy.serverStarting(event);
+		// Gradle's serverSmokeTest only (development; nothing in a published jar)
+		org.orecruncher.dsurround.profiling.ServerSmokeHook.start(event.getServer());
 	}
 
 	@EventHandler
