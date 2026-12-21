@@ -32,6 +32,7 @@ import org.orecruncher.dsurround.lib.compat.ModEnvironment;
 import org.orecruncher.dsurround.registry.item.IItemData;
 import org.orecruncher.dsurround.registry.item.ItemClass;
 import org.orecruncher.dsurround.registry.item.SimpleItemData;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import net.minecraft.item.Item;
 import net.minecraftforge.fml.relauncher.Side;
@@ -40,6 +41,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public final class ItemDataProducer {
 
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final List<IItemDataProducer> PRODUCERS = new ArrayList<>();
 
 	static {

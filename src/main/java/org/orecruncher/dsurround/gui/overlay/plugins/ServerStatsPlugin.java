@@ -6,6 +6,7 @@ package org.orecruncher.dsurround.gui.overlay.plugins;
 import com.google.common.collect.ImmutableList;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.gui.overlay.IDiagnosticPlugin;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -16,6 +17,7 @@ import java.util.List;
  */
 public final class ServerStatsPlugin implements IDiagnosticPlugin {
 
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "replaced by each report from the server; emptied on disconnect")
     private static volatile List<String> report = ImmutableList.of();
 
     /**

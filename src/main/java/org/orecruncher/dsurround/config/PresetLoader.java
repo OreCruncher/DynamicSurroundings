@@ -14,6 +14,7 @@ import org.orecruncher.dsurround.config.data.ConfigReader;
 import org.orecruncher.dsurround.lib.resources.ConfigFile;
 import org.orecruncher.dsurround.lib.resources.ConfigFiles;
 import org.orecruncher.dsurround.lib.resources.GameConfigSources;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -36,6 +37,7 @@ public final class PresetLoader {
      * Groups no preset may change: Scary Content is a comfort choice that a preset must not turn back on; the commands'
      * names and the diagnostics aren't the player's look and feel
      */
+    @Lifetime(Lifetime.Scope.GAME)
     private static final List<String> OFF_LIMITS = ImmutableList.of("scaryContent.", "commands.", "diagnostics.");
 
     private PresetLoader() {

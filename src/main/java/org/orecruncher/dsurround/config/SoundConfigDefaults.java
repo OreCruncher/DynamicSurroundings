@@ -8,6 +8,7 @@ package org.orecruncher.dsurround.config;
 import net.minecraft.util.ResourceLocation;
 import org.apache.commons.lang3.StringUtils;
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.ConfigProcessor.DefaultValue;
 
 import javax.annotation.Nonnull;
@@ -72,6 +73,7 @@ public final class SoundConfigDefaults {
         }
     }
 
+    @Lifetime(Lifetime.Scope.GAME)
     private static final Map<ResourceLocation, Policy> POLICIES = new LinkedHashMap<>();
 
     static {

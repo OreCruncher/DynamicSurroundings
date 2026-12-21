@@ -30,6 +30,7 @@ import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.lib.FailSafes;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import net.minecraft.entity.Entity;
 import net.minecraftforge.fml.relauncher.Side;
@@ -43,6 +44,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public final class EntityEffectFailures {
 
+	@Lifetime(value = Lifetime.Scope.BOUNDED, note = "one an effect and entity type, each logged once")
 	private static final Set<String> LOGGED = new HashSet<>();
 
 	private EntityEffectFailures() {

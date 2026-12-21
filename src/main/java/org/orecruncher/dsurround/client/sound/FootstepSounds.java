@@ -39,6 +39,7 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 /**
  * Which sounds are footsteps, for the Footsteps volume: every block's step sound, a mob's own ({@code entity.zombie.step}),
@@ -52,6 +53,7 @@ public final class FootstepSounds {
 	private static final Pattern ENTITY_STEP = Pattern.compile("entity\\..+\\.step(_[a-z0-9_]+)?");
 
 	// The block step sounds and those the metadata puts among the footsteps, as of the last load
+	@Lifetime(value = Lifetime.Scope.GAME, note = "replaced as the configs load")
 	private static volatile Set<ResourceLocation> steps = ImmutableSet.of();
 
 	private FootstepSounds() {

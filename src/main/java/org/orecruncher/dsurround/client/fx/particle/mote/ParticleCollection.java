@@ -36,6 +36,7 @@ import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.client.fx.particle.ParticleBase;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.collections.ObjectArray;
 import org.orecruncher.lib.gfx.OpenGlState;
 
@@ -146,6 +147,7 @@ public class ParticleCollection extends ParticleBase {
 
 	// A render timer for each kind of collection (by its texture: rain splashes, ripples, footprints...), for
 	// /dsprofile recordings. The render thread only
+	@Lifetime(value = Lifetime.Scope.GAME, note = "one a kind of collection")
 	private static final Map<ResourceLocation, RenderTimer> TIMERS = new HashMap<>();
 
 	@Nonnull

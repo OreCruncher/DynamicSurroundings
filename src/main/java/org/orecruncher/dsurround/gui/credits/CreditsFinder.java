@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 /**
  * Finds the credits files of the active packs, for the credits screen.
@@ -31,6 +32,7 @@ import java.util.function.Function;
  */
 public final class CreditsFinder {
 
+    @Lifetime(Lifetime.Scope.GAME)
     static final List<String> ROOT_FILES = Arrays.asList("CREDITS.md", "credits.md");
     static final String ASSET_FILE = "credits.md";
     static final char BOM = 0xFEFF;

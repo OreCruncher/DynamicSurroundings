@@ -29,6 +29,7 @@ import org.orecruncher.dsurround.lib.gui.ColorPalette;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.sound.SoundCredit;
 import org.orecruncher.dsurround.registry.sound.SoundMetadata;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -62,6 +63,7 @@ public class IndividualSoundControlListEntry implements GuiListExtended.IGuiList
     // Room either side of a button's text
     private static final int BUTTON_TEXT_PADDING = CONTROL_SPACING * 5;
 
+    @Lifetime(Lifetime.Scope.GAME)
     private static final Map<SoundAction, Integer> ACTION_COLORS = new EnumMap<>(SoundAction.class);
 
     static {

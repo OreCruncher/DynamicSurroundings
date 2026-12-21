@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.LongAdder;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 /**
  * What particles cost the CPU, for the recording /dsprofile is making (see {@link ParticlesEvent}): for each of the
@@ -79,6 +80,7 @@ public final class ParticleSamples {
         }
     }
 
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "one a particle class")
     private static final Map<String, Counters> BY_TYPE = new ConcurrentHashMap<>();
     private static final Counters OTHER = counters(OTHERS);
     private static final ClassValue<Counters> OF_CLASS = new ClassValue<Counters>() {

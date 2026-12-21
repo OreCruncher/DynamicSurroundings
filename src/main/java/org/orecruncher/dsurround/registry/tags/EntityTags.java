@@ -27,6 +27,7 @@ package org.orecruncher.dsurround.registry.tags;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 /**
  * The mod's entity tags, defined by {@code assets/<namespace>/dsconfigs/tags/entity_type/<name>.json} files (see
@@ -36,6 +37,7 @@ import java.util.List;
  */
 public final class EntityTags {
 
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final List<String> TAGS = new ArrayList<>();
 
 	// Groups, for the effect tags and entity_chat.json to name: the zombie and skeleton families, the illagers (26.x
@@ -60,6 +62,7 @@ public final class EntityTags {
 	/**
 	 * Every tag the mod uses, whose files are read
 	 */
+	@Lifetime(Lifetime.Scope.GAME)
 	public static final List<String> ALL = Collections.unmodifiableList(TAGS);
 
 	private static String effects(final String name) {

@@ -10,6 +10,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import net.minecraftforge.common.config.Configuration;
 import org.orecruncher.dsurround.config.ConfigPreset;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -91,6 +92,7 @@ public final class PerformanceAdvice {
         }
     }
 
+    @Lifetime(Lifetime.Scope.GAME)
     static final Map<String, List<Step>> STEPS = new LinkedHashMap<>();
 
     static {

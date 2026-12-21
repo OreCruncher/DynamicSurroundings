@@ -30,8 +30,11 @@ import org.orecruncher.dsurround.ModBase;
  */
 public final class Lifetimes {
 
+	@Lifetime(value = Lifetime.Scope.GAME, note = "registered as classes load")
 	private static final List<Runnable> WORLD_ENDS = new CopyOnWriteArrayList<>();
+	@Lifetime(value = Lifetime.Scope.GAME, note = "registered as classes load")
 	private static final List<Runnable> SESSION_ENDS = new CopyOnWriteArrayList<>();
+	@Lifetime(value = Lifetime.Scope.GAME, note = "registered as classes load")
 	private static final Map<String, IntSupplier> WATCHED = new ConcurrentHashMap<>();
 
 	private Lifetimes() {

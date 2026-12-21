@@ -16,6 +16,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 /**
  * A set of the names conditions read, for OreLib's script engine (lib/scripting, the classic dialect): each a value of
@@ -26,6 +27,7 @@ import java.util.function.Supplier;
 public abstract class Variables extends VariableSet {
 
     // Every name defined, with its kind: boolean, number or string
+    @Lifetime(Lifetime.Scope.GAME)
     private static final Map<String, String> KINDS = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 
     private final List<Consumer<IConfigureDefinition>> definitions = new ArrayList<>();

@@ -44,6 +44,7 @@ import org.orecruncher.dsurround.registry.footstep.BlockMap;
 import org.orecruncher.dsurround.registry.footstep.FootprintStyle;
 import org.orecruncher.dsurround.registry.footstep.Substrate;
 import org.orecruncher.dsurround.registry.footstep.Variator;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.TimeUtils;
 import org.orecruncher.lib.chunk.ClientChunkCache;
 import org.orecruncher.lib.collections.ObjectArray;
@@ -111,6 +112,7 @@ public class Generator {
 	protected double distanceWalkedOnStepModified;
 	protected int pedometer;
 
+	@Lifetime(value = Lifetime.Scope.BOUNDED, note = "emptied for each footstep")
 	protected static final ObjectArray<IAcoustic> accents = new ObjectArray<>(4);
 	protected final ObjectArray<Footprint> footprints = new ObjectArray<>(4);
 	protected final SoundPlayer soundPlayer;

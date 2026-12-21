@@ -34,6 +34,7 @@ import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.tags.BlockTags;
 import org.orecruncher.dsurround.runtime.weather.SceneWind;
 import org.orecruncher.dsurround.runtime.weather.Shelter;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -90,7 +91,9 @@ public class WindDebrisHandler extends EffectHandlerBase {
 
     private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
     // Oldest first
+    @Lifetime(value = Lifetime.Scope.WORLD, note = "capped (DebrisCap); let go in onWorldEnd and onDisconnect")
     private final List<WindDebris> pieces = new ArrayList<>();
+    @Lifetime(value = Lifetime.Scope.WORLD, note = "capped; let go in onWorldEnd and onDisconnect")
     private final List<Tumbleweed> tumbleweeds = new ArrayList<>();
     // The next piece to have its exposure read
     private int exposureNext;

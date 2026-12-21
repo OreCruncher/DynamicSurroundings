@@ -33,6 +33,7 @@ package org.orecruncher.dsurround.registry.tags;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 /**
  * The mod's block tags, named as the 26.x line's {@code BlockEffectTags} ({@code dsurround:effects/<name>}), defined
@@ -40,6 +41,7 @@ import java.util.List;
  */
 public final class BlockTags {
 
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final List<String> TAGS = new ArrayList<>();
 
 	// Leaves of every kind: the game's, and mods' by the ore dictionary's treeLeaves (used by tags and block rules alike)
@@ -109,6 +111,7 @@ public final class BlockTags {
 	/**
 	 * Every tag the mod uses, whose files are read
 	 */
+	@Lifetime(Lifetime.Scope.GAME)
 	public static final List<String> ALL = Collections.unmodifiableList(TAGS);
 
 	private static String effects(final String name) {

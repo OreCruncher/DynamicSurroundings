@@ -38,6 +38,7 @@ import org.orecruncher.dsurround.registry.acoustics.IAcoustic;
 import org.orecruncher.dsurround.registry.item.IItemData;
 import org.orecruncher.dsurround.registry.item.ItemClass;
 import org.orecruncher.dsurround.registry.item.SimpleItemData;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.item.Item;
@@ -48,7 +49,9 @@ import net.minecraftforge.fml.relauncher.Side;
 @EventBusSubscriber(modid = ModInfo.MOD_ID, value = Side.CLIENT)
 public class ConstructArmoryProducer implements IItemDataProducer {
 
+	@Lifetime(Lifetime.Scope.GAME)
 	static final Map<String, IAcoustic> ARMOR = new Object2ObjectOpenHashMap<>();
+	@Lifetime(Lifetime.Scope.GAME)
 	static final Map<String, IAcoustic> FOOT = new Object2ObjectOpenHashMap<>();
 
 	private Class<?> helmet;

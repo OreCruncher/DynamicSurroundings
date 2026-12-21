@@ -32,6 +32,7 @@ import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.CapabilityDimensionInfo;
 import org.orecruncher.dsurround.capabilities.dimension.IDimensionInfoEx;
 import org.orecruncher.dsurround.registry.RegistryManager;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.Localization;
 
 import com.google.common.collect.ImmutableList;
@@ -62,10 +63,12 @@ public final class CommandDS extends CommandBase {
 	private static final String COMMAND_OPTION_SETTIME = "settime";
 	private static final String COMMAND_OPTION_CONFIG = "config";
 
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final List<String> ALIAS = ImmutableList.<String>builder()
 			.add(ModOptions.commands.ds.commandAliasDS.split(" ")).build();
 	private static final DecimalFormat FORMATTER = new DecimalFormat("0.0");
 
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final List<String> HELP = ImmutableList.<String>builder()
 			.add(TextFormatting.GOLD + "Dynamic Surroundings command help:")
 			.add(TextFormatting.YELLOW + "/" + COMMAND + " reset")

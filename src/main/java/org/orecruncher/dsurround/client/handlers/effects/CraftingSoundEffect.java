@@ -33,6 +33,7 @@ import org.orecruncher.dsurround.client.effects.EventEffect;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.client.sound.ISoundInstance;
 import org.orecruncher.dsurround.client.sound.Sounds;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import com.google.common.collect.ImmutableSet;
 
@@ -48,6 +49,7 @@ public class CraftingSoundEffect extends EventEffect {
 
 	// Crafting screens of other mods that play a sound of their own when something is made (Tinkers' tool station
 	// and tool forge, whose crafting also fires the crafting event); a subclass counts too
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final Set<String> OWN_SOUND = ImmutableSet.of(
 			"slimeknights.tconstruct.tools.common.inventory.ContainerToolStation");
 

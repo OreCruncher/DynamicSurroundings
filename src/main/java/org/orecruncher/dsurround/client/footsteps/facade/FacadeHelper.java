@@ -35,6 +35,7 @@ import javax.annotation.Nullable;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.lib.FailSafes;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
@@ -51,9 +52,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public final class FacadeHelper {
 
+	@Lifetime(value = Lifetime.Scope.GAME, note = "one a block, worked out as the game starts")
 	private static final Map<Block, IFacadeAccessor> crackers = new Reference2ObjectOpenHashMap<>();
 
 	// Accessors that threw (another mod's API not what it was built against), turned off with their blocks
+	@Lifetime(value = Lifetime.Scope.GAME, note = "the accessors, a handful")
 	private static final Set<IFacadeAccessor> failed = new ReferenceOpenHashSet<>();
 
 	/**

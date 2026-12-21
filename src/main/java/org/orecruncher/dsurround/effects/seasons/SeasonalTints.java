@@ -24,6 +24,7 @@ import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.tags.BiomeTags;
 import org.orecruncher.dsurround.registry.tags.BlockTags;
 import org.orecruncher.dsurround.registry.tags.TagRegistry;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import javax.annotation.Nullable;
 import java.util.Collections;
@@ -172,6 +173,7 @@ public final class SeasonalTints {
         }
     }
 
+    @Lifetime(value = Lifetime.Scope.GAME, note = "by plain block state (getClean), one a registered state; emptied on a reload")
     private static final Map<IBlockState, Profile> PROFILES = new ConcurrentHashMap<>();
     // Whether a biome has seasons, 1 or 0
     // A connection's: a mod making its biomes for each world it joins (OTG) made new ones each time, and the old stayed
@@ -185,6 +187,7 @@ public final class SeasonalTints {
     private static volatile Look look = Look.OFF;
     private static volatile SeasonalLeaves palettes = SeasonalLeaves.NONE;
     // The block states each of the palettes' block entries names, worked out as they load
+    @Lifetime(value = Lifetime.Scope.GAME, note = "replaced as the configs load")
     private static volatile Map<String, Set<IBlockState>> paletteBlocks = Collections.emptyMap();
     private static volatile boolean failed;
 

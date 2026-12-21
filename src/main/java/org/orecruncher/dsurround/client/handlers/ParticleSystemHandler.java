@@ -33,6 +33,7 @@ import org.orecruncher.dsurround.client.fx.particle.system.ParticleSystem;
 import org.orecruncher.dsurround.client.fx.particle.system.WaterStepSounds;
 import org.orecruncher.dsurround.client.fx.particle.system.WaterfallSounds;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.entity.player.EntityPlayer;
@@ -46,6 +47,7 @@ public class ParticleSystemHandler extends EffectHandlerBase {
 	private static ParticleSystemHandler _instance = null;
 	private static int systemsAdded;
 
+	@Lifetime(value = Lifetime.Scope.WORLD, note = "let go in onWorldEnd and onDisconnect; dead or out of range ones each tick")
 	private final Object2ObjectOpenHashMap<BlockPos, ParticleSystem> systems = new Object2ObjectOpenHashMap<>();
 
 	public ParticleSystemHandler() {

@@ -38,6 +38,7 @@ import org.orecruncher.dsurround.lib.threading.Tasks;
 import org.orecruncher.dsurround.lib.threading.Worker;
 import org.orecruncher.dsurround.profiling.SoundSamples;
 import org.orecruncher.dsurround.runtime.audio.effects.Efx;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import paulscode.sound.Channel;
 import paulscode.sound.Source;
@@ -84,8 +85,10 @@ public final class EnhancedSoundProcessor {
     private static volatile AtomicReferenceArray<SourceContext> sources;
 
     // The game's sounds, by paulscode source name, from the play being queued until the source is cleaned up
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "a sound's from its play queued to its source cleaned up; emptied as the sounds stop")
     private static final Map<String, ISoundEmitter> PENDING = new ConcurrentHashMap<>();
     // The fixed filters of sounds that carry one (rain on a surface), by paulscode source name, the same way
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "a sound's from its play queued to its source cleaned up; emptied as the sounds stop")
     private static final Map<String, FixedFilter> FIXED = new ConcurrentHashMap<>();
     // The sound the game is in playSound for (client thread)
     @Nullable

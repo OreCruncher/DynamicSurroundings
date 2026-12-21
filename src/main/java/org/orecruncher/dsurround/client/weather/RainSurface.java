@@ -44,6 +44,7 @@ import javax.annotation.Nullable;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.tags.BlockTags;
 import org.orecruncher.dsurround.runtime.audio.FixedFilter;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -224,13 +225,18 @@ public enum RainSurface {
 	// Apart from the enum and made on first use, so that the enum can be used where the game's sounds aren't (tests)
 	private static final class Sorting {
 
+		@Lifetime(Lifetime.Scope.GAME)
 		private static final Set<SoundType> METAL_SOUNDS = set(SoundType.METAL, SoundType.ANVIL);
+		@Lifetime(Lifetime.Scope.GAME)
 		private static final Set<SoundType> GLASS_SOUNDS = set(SoundType.GLASS);
+		@Lifetime(Lifetime.Scope.GAME)
 		private static final Set<SoundType> WOOD_SOUNDS = set(SoundType.WOOD, SoundType.LADDER);
+		@Lifetime(Lifetime.Scope.GAME)
 		private static final Set<SoundType> SOFT_SOUNDS = set(SoundType.GROUND, SoundType.PLANT, SoundType.CLOTH,
 				SoundType.SAND, SoundType.SNOW, SoundType.SLIME);
 
 		// In the order they are looked up: a tag wins over the sound type
+		@Lifetime(Lifetime.Scope.GAME)
 		private static final List<Sorted> TAGS = Arrays.asList(new Sorted(METAL, BlockTags.RAIN_ON_METAL),
 				new Sorted(GLASS, BlockTags.RAIN_ON_GLASS), new Sorted(LEAVES, BlockTags.RAIN_ON_LEAVES),
 				new Sorted(WOOD, BlockTags.RAIN_ON_WOOD), new Sorted(SOFT, BlockTags.RAIN_ABSORBING));
@@ -242,7 +248,9 @@ public enum RainSurface {
 
 		// The game's sound types: each one's field name, and what each step sound is to the rain where every game
 		// sound type stepping with it agrees
+		@Lifetime(Lifetime.Scope.GAME)
 		private static final Map<SoundType, String> NAMES = new IdentityHashMap<>();
+		@Lifetime(value = Lifetime.Scope.GAME, note = "one a step sound")
 		private static final Map<ResourceLocation, Sorted> BY_STEP = new HashMap<>();
 
 		static {

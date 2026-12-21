@@ -42,6 +42,7 @@ import org.orecruncher.dsurround.client.fx.WaterfallColumn;
 import org.orecruncher.dsurround.client.sound.PositionedEmitter;
 import org.orecruncher.dsurround.client.sound.SoundEffect;
 import org.orecruncher.dsurround.client.sound.Sounds;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.random.XorShiftRandom;
 
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
@@ -76,6 +77,7 @@ public final class WaterfallSounds {
 
 	private static final LoopedEmitters<ParticleWaterSplash> SOUNDS = new LoopedEmitters<>(SOUND_CHECK_INTERVAL);
 	// Each tier's squared play range, from its volume in sounds.json
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final Map<SoundEffect, Double> RANGE_SQ = new Reference2ObjectOpenHashMap<>();
 	private static final XorShiftRandom RANDOM = new XorShiftRandom();
 

@@ -12,6 +12,7 @@ import net.minecraft.entity.Entity;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.lib.FailSafes;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 /**
  * The entities whose fire {@link BurningEffect} draws, by id, so vanilla's fire sheets are left off for them and only
@@ -25,6 +26,7 @@ import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironStat
 public final class BurningEntities {
 
     // Fastutil 7.1, the game's: no getOrDefault
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "the mobs burning now: those not marked last tick swept; emptied on disconnect")
     private static final Int2IntOpenHashMap MARKED = new Int2IntOpenHashMap();
     // The last tick anything was marked, and whether the render hook has been seen to run: without it vanilla's fire
     // can't be left off, and both together would be too much

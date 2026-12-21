@@ -35,6 +35,7 @@ import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.lib.Lifetimes;
 import org.orecruncher.dsurround.profiling.BlockQuerySamples;
 import org.orecruncher.dsurround.registry.RegistryManager;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.Color;
 import org.orecruncher.lib.ReflectedField;
 import org.orecruncher.lib.ReflectedField.FloatField;
@@ -99,9 +100,11 @@ public final class BiomeUtil {
 	 * registry didn't load (one a mod made without registering it, as OTG can) is now worked out from the rules as it
 	 * is first met. Read and written on the client thread only.
 	 */
+	@Lifetime(value = Lifetime.Scope.GAME, note = "the registered biomes; those met unregistered are let go as the connection ends (LATE)")
 	private static final Reference2ObjectOpenHashMap<Biome, BiomeInfo> DATA = new Reference2ObjectOpenHashMap<>(256);
 	// The biomes worked out as they were met, not loaded with the registry: a mod making its biomes for each world it
 	// joins (OTG) made new ones each time, and the old stayed
+	@Lifetime(value = Lifetime.Scope.SESSION, note = "forgetLateBiomes, as the connection ends")
 	private static final ReferenceOpenHashSet<Biome> LATE = new ReferenceOpenHashSet<>();
 
 	static {

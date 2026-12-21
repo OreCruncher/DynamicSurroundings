@@ -30,6 +30,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import com.google.common.collect.ImmutableMap;
 
@@ -47,6 +48,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public final class VolumeCategories {
 
 	// The sounds the metadata tags, as of the last load
+	@Lifetime(value = Lifetime.Scope.GAME, note = "replaced as the configs load")
 	private static volatile Map<ResourceLocation, VolumeCategory> tagged = ImmutableMap.of();
 
 	private VolumeCategories() {

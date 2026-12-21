@@ -43,6 +43,7 @@ import org.orecruncher.dsurround.lib.SceneDepth;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.profiling.RenderTimers;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.gfx.shaders.ShaderProgram;
 
 import net.minecraft.client.Minecraft;
@@ -96,8 +97,10 @@ public final class MistPuffs {
 	// The textures and blends there have been puffs in (alpha, or added for fire), in the order first seen: a draw for
 	// each, the puffs of a group drawn together. By itself: the one instance every puff of the group has, as the
 	// drawing tells groups apart by identity
+	@Lifetime(value = Lifetime.Scope.GAME, note = "one a kind of puff (texture, blending), a handful")
 	private static final Map<Group, Group> GROUPS = new LinkedHashMap<>();
 	// Textures drawn smoothed (linear filtering): small sprites seen big, whose texels would show
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final Set<ResourceLocation> SMOOTHED = new HashSet<>();
 
 	private MistPuffs() {

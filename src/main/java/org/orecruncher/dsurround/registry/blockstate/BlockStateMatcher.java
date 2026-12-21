@@ -34,6 +34,7 @@ import javax.annotation.Nullable;
 
 import com.google.common.collect.ImmutableMap;
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.BlockNameUtil;
 import org.orecruncher.lib.BlockNameUtil.NameResult;
 
@@ -52,6 +53,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public final class BlockStateMatcher {
 
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final Reference2ObjectOpenHashMap<IProperty<?>, Object> EMPTY = new Reference2ObjectOpenHashMap<>(0);
 
 	// We all know about air...

@@ -14,6 +14,7 @@ import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiMainMenu;
@@ -38,6 +39,7 @@ public final class OptionalHookReport {
 	// Client ticks in a world before looking again
 	private static final int WORLD_DELAY = 200;
 
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final Set<OptionalHook> REPORTED = EnumSet.noneOf(OptionalHook.class);
 	private static boolean atMenu;
 	private static boolean inWorld;

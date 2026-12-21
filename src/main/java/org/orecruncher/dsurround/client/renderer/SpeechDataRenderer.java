@@ -39,6 +39,7 @@ import org.orecruncher.dsurround.capabilities.speech.ISpeechData;
 import org.orecruncher.dsurround.capabilities.speech.RenderContext;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.Color;
 import org.orecruncher.lib.collections.ObjectArray;
 import org.orecruncher.lib.gfx.OpenGlState;
@@ -80,6 +81,7 @@ public class SpeechDataRenderer {
 	// The entities with something to say. Bubbles were looked for by walking every loaded entity each frame, testing
 	// each within range against the view (a new Frustum, the matrices read back from GL) before asking whether it had
 	// anything to say, and every living entity's speech data was ticked: now only these. Client thread only
+	@Lifetime(value = Lifetime.Scope.BOUNDED, note = "those with messages showing: dropped when silent, dead or in another world")
 	private static final List<Entity> SPEAKERS = new ArrayList<>();
 
 	private static RenderManager getRenderManager() {

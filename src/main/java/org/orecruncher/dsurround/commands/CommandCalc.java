@@ -28,6 +28,7 @@ import java.util.List;
 
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.scripting.engine.ClassicValues;
 import org.orecruncher.lib.scripting.engine.ScriptDialect;
 import org.orecruncher.lib.scripting.engine.ScriptEngine;
@@ -52,9 +53,11 @@ public class CommandCalc extends ClientCommandBase {
 	private final static String COMMAND_OPTION_VARS = "vars";
 	private final static String COMMAND_OPTION_OPS = "ops";
 
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final List<String> ALIAS = ImmutableList.<String>builder()
 			.add(ModOptions.commands.calc.commandAliasCalc.split(" ")).build();
 
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final List<String> HELP = ImmutableList.<String>builder()
 			.add(TextFormatting.GOLD + "Calculator command help:")
 			.add(TextFormatting.YELLOW + "/" + COMMAND + " <expression>")
@@ -62,6 +65,7 @@ public class CommandCalc extends ClientCommandBase {
 			.add(TextFormatting.YELLOW + "/" + COMMAND + " ops").build();
 
 	// The classic dialect's operators, by precedence, weakest first
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final List<String> OPERATORS = ImmutableList.of("?: (condition ? then : else)", "||", "&&",
 			"== = != <>", "< <= > >=", "+ - ! (not)", "* / %", "- (negation)");
 

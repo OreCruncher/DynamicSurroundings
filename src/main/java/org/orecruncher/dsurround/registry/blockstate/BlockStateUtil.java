@@ -28,6 +28,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.registry.RegistryManager;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import net.minecraft.block.state.IBlockState;
@@ -40,6 +41,7 @@ import net.minecraft.block.state.IBlockState;
  */
 public final class BlockStateUtil {
 
+	@Lifetime(value = Lifetime.Scope.GAME, note = "one a block state the world hands out (not extended ones); emptied on a reload")
 	private static final Reference2ObjectOpenHashMap<IBlockState, BlockStateData> DATA = new Reference2ObjectOpenHashMap<>(4096);
 
 	private BlockStateUtil() {

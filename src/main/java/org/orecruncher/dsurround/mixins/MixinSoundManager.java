@@ -36,6 +36,7 @@ import org.orecruncher.dsurround.client.sound.SoundState;
 import org.orecruncher.dsurround.ModOptions.Trace;
 import org.orecruncher.dsurround.runtime.audio.AudioUtilities;
 import org.orecruncher.dsurround.runtime.audio.EnhancedSoundProcessor;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -174,6 +175,7 @@ public abstract class MixinSoundManager {
 	}
 
 	// The sounds discarded so far, logged once each
+	@Lifetime(value = Lifetime.Scope.BOUNDED, note = "one a sound name discarded, each logged once")
 	@Unique
 	private static final java.util.Set<String> dsurround$discarded = java.util.concurrent.ConcurrentHashMap.newKeySet();
 

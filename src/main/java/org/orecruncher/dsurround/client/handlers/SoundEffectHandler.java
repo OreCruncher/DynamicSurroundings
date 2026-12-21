@@ -32,6 +32,7 @@ import org.orecruncher.dsurround.client.sound.*;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.registry.RegistryDataEvent;
 import org.orecruncher.dsurround.registry.sound.SoundRegistry;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.ReflectedField.IntegerField;
 import org.orecruncher.lib.collections.ObjectArray;
 
@@ -82,7 +83,9 @@ public class SoundEffectHandler extends EffectHandlerBase {
 		}
 	}
 
+	@Lifetime(value = Lifetime.Scope.BOUNDED, note = "at most one a sound effect the configs name; emptied on disconnect")
 	private final Object2ObjectOpenHashMap<SoundEffect, Emitter> emitters = new Object2ObjectOpenHashMap<>();
+	@Lifetime(value = Lifetime.Scope.BOUNDED, note = "each dropped as it plays")
 	private final ObjectArray<PendingSound> pending = new ObjectArray<>();
 
 	private SoundEffectHandler() {

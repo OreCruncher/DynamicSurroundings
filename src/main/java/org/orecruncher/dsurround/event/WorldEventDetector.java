@@ -31,6 +31,7 @@ import org.orecruncher.dsurround.ModBase;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
@@ -57,6 +58,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class WorldEventDetector implements IWorldEventListener {
 
 	// The sections whose light has changed since the last client tick, as BlockPos longs of the sections' coordinates
+	@Lifetime(value = Lifetime.Scope.BOUNDED, note = "drained each client tick")
 	private static final LongOpenHashSet LIGHT_CHANGES = new LongOpenHashSet();
 	private static final BlockPos.MutableBlockPos SECTION = new BlockPos.MutableBlockPos();
 

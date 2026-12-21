@@ -50,6 +50,7 @@ import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.runtime.audio.EnhancedSoundProcessor;
 import org.orecruncher.dsurround.runtime.audio.FixedFilter;
 import org.orecruncher.dsurround.client.weather.compat.RandomThings;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.WorldUtils;
 import org.orecruncher.lib.chunk.ClientChunkCache;
 import org.orecruncher.lib.gfx.ParticleHelper;
@@ -85,6 +86,7 @@ public class StormSplashRenderer {
 	 * What the last rain sounds fell on, for the diagnostics overlay
 	 */
 	public static final RainSurfaceTally RAIN_SURFACES = new RainSurfaceTally();
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final Int2ObjectOpenHashMap<StormSplashRenderer> splashRenderers = new Int2ObjectOpenHashMap<>();
 	private static final StormSplashRenderer DEFAULT = new StormSplashRenderer();
 

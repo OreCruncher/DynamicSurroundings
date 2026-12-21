@@ -98,6 +98,11 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   `ProxyClient.clientDisconnect`). Each feature remembering its world and comparing it had been the pattern, and
   those that didn't held old worlds: the wind debris and the block scanner (2026-12-21). `Lifetimes` itself is
   plain Java, safe on a server, where nothing ends its lifetimes.
+- Every static collection field, and every collection field of an effect handler, carries `@Lifetime` (`lib/Lifetime`:
+  `GAME`, `WORLD`, `SESSION` or `BOUNDED`, with a `note` saying what lets it go or holds it down; `BOUNDED` needs
+  one), or `LifetimeAnnotationTests` fails naming it: the question a leak comes from is answered as the field is
+  written. Giving the 125 there were their labels (2026-12-21) found `ParticleSystemHandler` keeping its systems, and
+  their world, across a dimension change (now `onWorldEnd`).
 - A long-lived collection the client fills (a static map, a list kept by a handler) is named with `Lifetimes.watch`
   (scoped caches are named for themselves), so `clientLeakCheck` shows its count before and after worlds come and go.
 - What leaked before, so it isn't written again: an `IBlockState` as a key without `getClean()` (a mod's extended

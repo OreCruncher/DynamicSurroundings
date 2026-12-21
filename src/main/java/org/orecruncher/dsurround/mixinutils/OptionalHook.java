@@ -29,6 +29,7 @@ import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 /**
  * The mod's hooks into game code other mods often change too, made optional ({@code require = 0}) so a clash leaves
@@ -119,7 +120,9 @@ public enum OptionalHook {
 	static final String MIXIN_PACKAGE = "org.orecruncher.dsurround.mixins.";
 
 	// The classes the hooks' mixins were applied to, by mixin, until looked at; then what was found, by site
+	@Lifetime(value = Lifetime.Scope.GAME, note = "the hooks' target classes, a handful, until looked at")
 	private static final Map<String, ClassNode> TARGETS = new HashMap<>();
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final Map<Site, Boolean> CALLED = new HashMap<>();
 
 	private final String feature;

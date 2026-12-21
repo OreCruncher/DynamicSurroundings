@@ -45,6 +45,7 @@ import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
 import org.orecruncher.dsurround.registry.sound.SoundFactory;
 import org.orecruncher.dsurround.runtime.weather.UpperWind;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -88,6 +89,7 @@ public class WorldActorHandler extends EffectHandlerBase {
     static final int APPARITION_RANGE = 48;
     private static final int APPARITION_KEEP_RANGE = 64;
     // Up to three in a cell, the second and third less likely, as a share of the biome's chance; three at most at once
+    @Lifetime(Lifetime.Scope.GAME)
     static final List<Float> APPARITION_SHARES = Collections.unmodifiableList(Arrays.asList(1F, 0.5F, 0.25F));
     static final int APPARITION_MOST = 3;
     // How often chances are looked at, in ticks
@@ -213,18 +215,24 @@ public class WorldActorHandler extends EffectHandlerBase {
         }
     }
 
+    @Lifetime(Lifetime.Scope.GAME)
     private final Map<ActorKind, Type<?>> types = new EnumMap<>(ActorKind.class);
     // The longest any actor lives, in slots, so chances from slots before it can still be running
     private final int lifetimeSlots;
+    @Lifetime(value = Lifetime.Scope.WORLD, note = "capped by kind; emptied as the world changes and on disconnect")
     private final List<IActor> actors = new ArrayList<>();
     // The kinds whose actor has thrown ticking, said once each
+    @Lifetime(Lifetime.Scope.GAME)
     private final EnumSet<ActorKind> failedKinds = EnumSet.noneOf(ActorKind.class);
     // The chance each running actor started from, by actor; summoned ones have none
+    @Lifetime(value = Lifetime.Scope.WORLD, note = "one a running actor; emptied as the world changes and on disconnect")
     private final Map<IActor, Long> chances = new IdentityHashMap<>();
     // The chances looked at, by key, with the slot they were in, to forget them once past
+    @Lifetime(value = Lifetime.Scope.WORLD, note = "forgotten once their slot is past; emptied as the world changes and on disconnect")
     private final Long2LongOpenHashMap seen = new Long2LongOpenHashMap();
     // The paths of chances begun but not yet looked at (out of reach, or their kind full), by key, so each check
     // doesn't work them out again; forgotten with their slot, as seen ones are
+    @Lifetime(value = Lifetime.Scope.WORLD, note = "forgotten with their slot; emptied as the world changes and on disconnect")
     private final Long2ObjectOpenHashMap<Pending> pending = new Long2ObjectOpenHashMap<>();
     // How many of each kind are running, kept as they start and are dropped
     private final int[] counts = new int[ActorKind.values().length];

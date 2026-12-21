@@ -29,6 +29,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.apache.commons.lang3.tuple.Pair;
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import javax.annotation.Nullable;
 import javax.vecmath.Matrix4f;
@@ -91,7 +92,9 @@ public final class ThinnedLeaves {
 
     // Each leaf texture's thinned copies by name, registered as the atlas loads, and then each leaf sprite's copies in
     // the atlas, by the sprite itself (identity: the models' quads hold these very sprites)
+    @Lifetime(value = Lifetime.Scope.GAME, note = "replaced as the block atlas loads")
     private static volatile Map<String, ResourceLocation[]> stitching = Collections.emptyMap();
+    @Lifetime(value = Lifetime.Scope.GAME, note = "replaced as the block atlas loads")
     private static volatile Map<TextureAtlasSprite, TextureAtlasSprite[]> sprites = Collections.emptyMap();
     private static volatile int generation;
 

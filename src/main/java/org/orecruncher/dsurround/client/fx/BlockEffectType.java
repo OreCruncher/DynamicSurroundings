@@ -31,6 +31,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 
@@ -105,6 +106,7 @@ public enum BlockEffectType {
 		}
 	};
 
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final Map<String, BlockEffectType> typeMap = new Object2ObjectOpenHashMap<>();
 	static {
 		for (final BlockEffectType effect : BlockEffectType.values())

@@ -32,6 +32,7 @@ import javax.annotation.Nullable;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.footsteps.IFootstepAccentProvider;
 import org.orecruncher.dsurround.registry.acoustics.IAcoustic;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.collections.ObjectArray;
 
 import net.minecraft.entity.EntityLivingBase;
@@ -46,6 +47,7 @@ public class FootstepAccents {
 
 	}
 
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final List<IFootstepAccentProvider> providers = new ArrayList<>();
 
 	static {

@@ -44,6 +44,7 @@ import org.orecruncher.dsurround.registry.acoustics.IAcoustic;
 import org.orecruncher.dsurround.registry.blockstate.BlockStateMatcher;
 import org.orecruncher.dsurround.registry.config.ModConfiguration;
 import org.orecruncher.dsurround.registry.effect.EntityEffectInfo;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.ItemStackUtil;
 import org.orecruncher.lib.MCHelper;
 
@@ -85,6 +86,7 @@ import net.minecraftforge.oredict.OreDictionary;
 public final class FootstepsRegistry extends Registry {
 
 	//@formatter:off
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final List<String> FOOTPRINT_SOUND_PROFILE =
 		Arrays.asList(
 			"minecraft:block.sand.step",

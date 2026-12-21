@@ -14,6 +14,7 @@ import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.expression.ExpressionEngine;
 import org.orecruncher.dsurround.gui.overlay.IDiagnosticPlugin;
 import org.orecruncher.dsurround.lib.gui.ColorPalette;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.scripting.Script;
 
 import java.util.List;
@@ -24,6 +25,7 @@ import java.util.List;
  */
 public class RuntimeDiagnosticsPlugin implements IDiagnosticPlugin {
 
+    @Lifetime(Lifetime.Scope.GAME)
     private static final List<String> SCRIPT_TEXT = ImmutableList.of(
             "'Dim: ' + dim.id + '/' + dim.name",
             "'Biome: ' + biome.name + ' (' + biome.id + '); Temp ' + biome.temperature + '/' + biome.temperatureValue + ' rainfall: ' + biome.rainfall + ' traits: ' + biome.traits",
@@ -34,6 +36,7 @@ public class RuntimeDiagnosticsPlugin implements IDiagnosticPlugin {
     );
 
     // Compiled once: each tick's compiling cost more than the rest of the overlay's lines together
+    @Lifetime(Lifetime.Scope.GAME)
     private static final List<Script> SCRIPTS = SCRIPT_TEXT.stream().map(Script::new).collect(ImmutableList.toImmutableList());
 
     @Override

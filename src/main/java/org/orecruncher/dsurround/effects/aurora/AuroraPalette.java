@@ -13,6 +13,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 /**
  * The colors of an aurora, from its lower edge (the brightest part) up to where it fades out at the top. These are the
@@ -83,6 +84,7 @@ public final class AuroraPalette {
     private static final float WARMER = 0.3F;
     private static final float COOLER = -0.3F;
 
+    @Lifetime(Lifetime.Scope.GAME)
     public static final List<AuroraPalette> PALETTES;
 
     static {

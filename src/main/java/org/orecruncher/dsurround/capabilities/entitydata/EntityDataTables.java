@@ -65,6 +65,7 @@ import net.minecraft.entity.monster.EntityVex;
 import net.minecraft.entity.monster.EntityVindicator;
 import net.minecraft.entity.passive.EntityRabbit;
 import net.minecraft.entity.passive.EntityWolf;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 public final class EntityDataTables {
 
@@ -86,11 +87,13 @@ public final class EntityDataTables {
 	}
 
 	// Class types mapped to a TaskType
+	@Lifetime(value = Lifetime.Scope.GAME, note = "one an AI task class")
 	private final static Map<Class<?>, TaskType> AI_TASKS = new Reference2ObjectOpenHashMap<>(128);
 
 	// Name mappings to types. Need this because some of the AI task classes are not
 	// accessible
 	// to Dynamic Surroundings. I'm looking at you Eclipse Open J9...
+	@Lifetime(Lifetime.Scope.GAME)
 	private final static Map<String, TaskType> MAPPINGS = new Object2ObjectOpenHashMap<>();
 
 	private static void add(@Nonnull final Class<?> clazz, @Nonnull TaskType ct) {

@@ -41,6 +41,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import javax.annotation.Nonnull;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 /**
  * A biome's Forge biome dictionary types, the ones its mod gave and those worked out for it, and where each came
@@ -59,6 +60,7 @@ import javax.annotation.Nonnull;
  */
 public final class BiomeTraits {
 
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final Set<String> WET_KINDS = new HashSet<>(Arrays.asList("BEACH", "OCEAN", "RIVER", "SWAMP"));
 
 	// In the order added

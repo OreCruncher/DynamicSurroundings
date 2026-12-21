@@ -39,6 +39,7 @@ import org.orecruncher.dsurround.registry.footstep.FootstepsRegistry;
 import org.orecruncher.dsurround.registry.item.ItemRegistry;
 import org.orecruncher.dsurround.registry.sound.SoundRegistry;
 import org.orecruncher.dsurround.registry.tags.TagRegistry;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.Singleton;
 import org.orecruncher.lib.collections.ObjectArray;
 import org.orecruncher.lib.task.Scheduler;
@@ -84,6 +85,7 @@ public final class RegistryManager {
 		}
 	};
 
+	@Lifetime(Lifetime.Scope.GAME)
 	final static ObjectArray<Registry> REGISTRIES = new ObjectArray<>(8);
 
 	/**

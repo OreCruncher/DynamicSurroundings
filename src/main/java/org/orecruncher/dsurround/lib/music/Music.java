@@ -9,6 +9,7 @@ import net.minecraft.util.SoundEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import javax.annotation.Nonnull;
 import java.util.HashMap;
@@ -31,6 +32,7 @@ public final class Music {
     // Not an EnumMap, nor a switch over the type (whose table is an array as well): mods add music types with
     // Forge's EnumHelperClient.addMusicType, possibly once these are made, and an array sized for the types there were
     // then threw on such a type, out of the music ticker, which runs in the game's loop
+    @Lifetime(value = Lifetime.Scope.GAME, note = "one a music type")
     private static final Map<MusicTicker.MusicType, Music> GAME = new HashMap<>();
 
     private final SoundEvent sound;

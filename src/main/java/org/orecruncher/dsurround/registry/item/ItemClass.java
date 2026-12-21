@@ -32,6 +32,7 @@ import javax.annotation.Nullable;
 import org.orecruncher.dsurround.client.sound.SoundEffect;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
 import org.orecruncher.dsurround.registry.RegistryManager;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import lain.mods.cos.api.CosArmorAPI;
 import lain.mods.cos.api.inventory.CAStacksBase;
@@ -77,6 +78,7 @@ public enum ItemClass {
 
 	// The armor class a piece of armor equips as, by its material's equip sound: nearly every mod's armor reuses one
 	// of vanilla's, so a mod's bronze plate that equips with the iron sound clanks as plate with nothing to configure
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final Map<ResourceLocation, ItemClass> BY_EQUIP_SOUND = new HashMap<>();
 
 	static {

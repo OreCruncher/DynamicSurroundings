@@ -7,6 +7,7 @@ import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent.Line;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent.Section;
 import org.orecruncher.dsurround.lib.gui.ColorPalette;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -27,8 +28,11 @@ final class DiagnosticsLayout {
      */
     static final String UNDERLINE = "§n";
 
+    @Lifetime(Lifetime.Scope.GAME)
     static final Map<Section, Integer> COLOR_MAP = new EnumMap<>(Section.class);
+    @Lifetime(Lifetime.Scope.GAME)
     static final List<Section> LEFT_SIDE_LAYOUT;
+    @Lifetime(Lifetime.Scope.GAME)
     static final List<Section> RIGHT_SIDE_LAYOUT;
 
     static {

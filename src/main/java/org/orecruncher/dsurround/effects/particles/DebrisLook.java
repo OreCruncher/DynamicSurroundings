@@ -18,6 +18,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.orecruncher.dsurround.ModInfo;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
@@ -46,6 +47,7 @@ public final class DebrisLook {
     // How many pixels are tried for one that isn't see-through, to center a scrap on
     private static final int OPAQUE_TRIES = 12;
     // Each sprite's pixels that aren't see-through, read from its file; none where it couldn't be read
+    @Lifetime(value = Lifetime.Scope.GAME, note = "by sprite, weakly")
     private static final Map<TextureAtlasSprite, Opacity> OPACITY = new WeakHashMap<>();
     private static final Opacity UNKNOWN = new Opacity(0, 0, new boolean[0]);
 

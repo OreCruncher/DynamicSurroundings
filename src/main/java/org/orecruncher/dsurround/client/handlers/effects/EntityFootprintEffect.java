@@ -39,6 +39,7 @@ import org.orecruncher.dsurround.client.footsteps.Generator;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.effect.EntityEffectInfo;
 import org.orecruncher.dsurround.registry.effect.EntityEffectType;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.random.XorShiftRandom;
 
 import com.google.common.collect.ImmutableList;
@@ -54,6 +55,7 @@ public class EntityFootprintEffect extends EntityEffect {
 	protected static final Random RANDOM = XorShiftRandom.current();
 
 	// The entity types whose footsteps failed, so each is logged once
+	@Lifetime(value = Lifetime.Scope.BOUNDED, note = "one an entity class, each logged once")
 	private static final Set<Class<?>> FAILED = new HashSet<>();
 
 	protected Generator generator;

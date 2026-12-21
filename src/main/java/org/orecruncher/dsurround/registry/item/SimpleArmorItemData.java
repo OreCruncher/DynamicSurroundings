@@ -33,6 +33,7 @@ import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.acoustics.AcousticRegistry;
 import org.orecruncher.dsurround.registry.acoustics.IAcoustic;
 import org.orecruncher.dsurround.registry.footstep.FootstepsRegistry;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import net.minecraft.item.ItemStack;
@@ -43,7 +44,9 @@ import net.minecraftforge.fml.relauncher.Side;
 @EventBusSubscriber(modid = ModInfo.MOD_ID, value = Side.CLIENT)
 public class SimpleArmorItemData extends SimpleItemData implements IArmorItemData {
 
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final Map<ItemClass, IAcoustic> ARMOR = new Reference2ObjectOpenHashMap<>();
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final Map<ItemClass, IAcoustic> FOOT = new Reference2ObjectOpenHashMap<>();
 
 	@SubscribeEvent

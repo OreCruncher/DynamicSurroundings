@@ -19,7 +19,9 @@ import javax.annotation.Nonnull;
  */
 public final class FailSafes {
 
+	@Lifetime(value = Lifetime.Scope.BOUNDED, note = "one a feature turned off")
 	private static final Set<String> TURNED_OFF = new LinkedHashSet<>();
+	@Lifetime(value = Lifetime.Scope.BOUNDED, note = "one a failure message, each logged once")
 	private static final Set<String> LOGGED = new LinkedHashSet<>();
 
 	private FailSafes() {

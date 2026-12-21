@@ -37,6 +37,7 @@ import org.orecruncher.dsurround.lib.seasons.SimulatedSeasons;
 import org.orecruncher.dsurround.registry.RegistryDataEvent;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.tags.TagResolver;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -83,6 +84,7 @@ public class SeasonalTintHandler extends EffectHandlerBase {
     private double eyeX;
     private double eyeY;
     private double eyeZ;
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "drained a few a tick; emptied on a world change")
     private final LongArrayFIFOQueue nearSections = new LongArrayFIFOQueue();
     // Whether this rebuild marks only the sections recorded as seasonal, and what it marked and passed over so far
     private boolean selective;

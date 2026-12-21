@@ -8,6 +8,7 @@ package org.orecruncher.dsurround.gui.overlay;
 import com.google.common.collect.ImmutableList;
 import net.minecraft.client.Minecraft;
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.Lifetime;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -29,9 +30,11 @@ public final class OverlayManager {
     public static final ProfileOverlay PROFILE = new ProfileOverlay();
     public static final PerformanceOverlay PERFORMANCE = new PerformanceOverlay();
 
+    @Lifetime(Lifetime.Scope.GAME)
     private static final List<AbstractOverlay> OVERLAYS = ImmutableList.of(DIAGNOSTICS, PROFILE, PERFORMANCE);
 
     // Each overlay's first failure, ticking or drawing, is logged; later ones are dropped
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "one an overlay")
     private static final Set<String> FAILURES = new HashSet<>();
 
     private OverlayManager() {

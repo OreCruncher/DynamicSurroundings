@@ -39,6 +39,7 @@ import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.random.IRandomizer;
 import org.orecruncher.dsurround.lib.random.Randomizer;
 import org.orecruncher.dsurround.runtime.weather.WindService;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -89,8 +90,10 @@ public class LightningHandler extends EffectHandlerBase {
     @Nullable
     private static LightningHandler instance;
 
+    @Lifetime(value = Lifetime.Scope.WORLD, note = "capped (MAX_STRIKES); emptied as the world changes (inLevel) and on disconnect")
     private final List<Active> strikes = new ArrayList<>();
     // The game's bolts drawn as strikes, by entity id, until they are gone
+    @Lifetime(value = Lifetime.Scope.WORLD, note = "emptied as the world changes (inLevel) and on disconnect; gone bolts dropped each tick")
     private final IntSet bolts = new IntOpenHashSet();
     // The world the strikes are in, held weakly so a world left isn't kept in memory
     private WeakReference<World> level = new WeakReference<>(null);
@@ -98,6 +101,7 @@ public class LightningHandler extends EffectHandlerBase {
     private String status = "none";
     private int drawn;
     // Handed to the renderer each frame
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "filled anew each frame")
     private final List<Strike> toDraw = new ArrayList<>();
 
     private static final class Active {

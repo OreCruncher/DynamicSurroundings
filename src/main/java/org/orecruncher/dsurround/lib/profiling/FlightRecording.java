@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 /**
  * A Java Flight Recorder recording of the running game, made in the game itself: the JDK's "profile" settings, only for
@@ -59,6 +60,7 @@ public final class FlightRecording {
      * a way the whole JVM can't stop during, so any stop that came then (a collection, a lock's bias) held every thread
      * until it was done, 20 to 114 ms. Those were the longest frames of the recordings.
      */
+    @Lifetime(Lifetime.Scope.GAME)
     public static final Set<String> ALLOWED = ImmutableSet.of(
             // The machine
             "jdk.CPUInformation", "jdk.CPUTimeStampCounter", "jdk.ThreadCPULoad",
@@ -94,6 +96,7 @@ public final class FlightRecording {
      * description holds the machine's name on some systems), thread dumps, the recording's own destination, the JVM's
      * text flags and heap dumps (paths).
      */
+    @Lifetime(Lifetime.Scope.GAME)
     public static final Set<String> PRIVATE = ImmutableSet.of("jdk.JVMInformation", "jdk.InitialEnvironmentVariable",
             "jdk.InitialSystemProperty", "jdk.InitialSecurityProperty", "jdk.SecurityPropertyModification",
             "jdk.OSInformation", "jdk.SystemProcess", "jdk.NativeLibrary", "jdk.JavaAgent", "jdk.NativeAgent",

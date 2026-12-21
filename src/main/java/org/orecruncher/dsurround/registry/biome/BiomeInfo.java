@@ -48,6 +48,7 @@ import org.orecruncher.dsurround.registry.biome.traits.BiomeTraits;
 import org.orecruncher.dsurround.registry.config.BiomeConfig;
 import org.orecruncher.dsurround.registry.config.SoundConfig;
 import org.orecruncher.dsurround.registry.config.SoundType;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.Color;
 import org.orecruncher.lib.MyUtils;
 import org.orecruncher.lib.WeightTable;
@@ -340,6 +341,7 @@ public final class BiomeInfo implements Comparable<BiomeInfo> {
 	}
 
 	// DS's wind recordings: a biome playing one has wind of its own, whether or not a rule made it follow the wind
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final Set<String> WIND_SOUNDS = ImmutableSet.of("dsurround:wind", "dsurround:desert.wind",
 			"dsurround:wind.arctic");
 

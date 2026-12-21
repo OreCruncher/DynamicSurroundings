@@ -13,6 +13,7 @@ import org.orecruncher.dsurround.effects.particles.PointLights;
 import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.random.Mixers;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 /**
  * The light a burning mob casts while the mod draws its fire (see {@link BurningEffect}): one flickering light at the
@@ -42,6 +43,7 @@ public final class BurningLight {
 
     // The frame (PointLights.frame) each mob's light was last added in, by entity id: a mob drawn again in the same
     // frame (some mods draw entities more than once, the inventory draws the player) adds no second light
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "emptied each frame")
     private static final Int2IntOpenHashMap ADDED = new Int2IntOpenHashMap();
     private static int frame = Integer.MIN_VALUE;
 

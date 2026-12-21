@@ -24,6 +24,7 @@ import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.client.fx.particle.system.ParticleSystem;
 import org.orecruncher.dsurround.client.handlers.ParticleSystemHandler;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -54,7 +55,9 @@ public final class EffectSystemsRenderer {
     private static final int LABEL_BACKGROUND = 0x40000000;
 
     private static final RenderFailSafe SAFE = new RenderFailSafe("The diagnostics overlay's tracked effects failed to draw; they are off until the game restarts");
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "filled anew for each system drawn")
     private static final List<String> LINES = new ArrayList<>();
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "filled anew each time drawn")
     private static final List<ParticleSystem> SYSTEMS = new ArrayList<>();
 
     private EffectSystemsRenderer() {

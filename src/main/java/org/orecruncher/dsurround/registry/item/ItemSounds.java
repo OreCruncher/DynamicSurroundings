@@ -23,6 +23,7 @@ import org.orecruncher.dsurround.client.sound.SoundEffect;
 import org.orecruncher.dsurround.registry.RegistryDataEvent;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.sound.SoundFactory;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import net.minecraft.init.Items;
 import net.minecraft.init.SoundEvents;
@@ -57,7 +58,9 @@ public final class ItemSounds {
 	static final float OWN_PITCH_MAX = 1.2F;
 
 	// Optional.empty() records a factory that isn't there, so it isn't looked for again
+	@Lifetime(value = Lifetime.Scope.GAME, note = "one a sound name the configs give")
 	private static final Map<ResourceLocation, Optional<SoundEffect>> FACTORIES = new HashMap<>();
+	@Lifetime(value = Lifetime.Scope.GAME, note = "one a sound name the configs give")
 	private static final Map<ResourceLocation, SoundEffect> OWN = new HashMap<>();
 
 	private ItemSounds() {

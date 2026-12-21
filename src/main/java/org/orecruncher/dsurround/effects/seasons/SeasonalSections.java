@@ -6,6 +6,7 @@ package org.orecruncher.dsurround.effects.seasons;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import org.orecruncher.dsurround.lib.Lifetimes;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 /**
  * The chunk sections that drew something the season changes, as they were built: a block given a seasonal color
@@ -21,6 +22,7 @@ import org.orecruncher.dsurround.lib.Lifetimes;
 public final class SeasonalSections {
 
     private static final Object LOCK = new Object();
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "sections near the camera: pruned to the view as it moves; emptied on a world change")
     private static final LongOpenHashSet SECTIONS = new LongOpenHashSet();
 
     static {

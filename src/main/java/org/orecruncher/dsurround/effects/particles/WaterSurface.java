@@ -19,6 +19,7 @@ import net.minecraftforge.fluids.BlockFluidBase;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.mc.Quaternionf;
 import org.orecruncher.dsurround.lib.mc.Quaternionfc;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import java.lang.ref.WeakReference;
 
@@ -87,6 +88,7 @@ public final class WaterSurface {
     // lastSweep (1.12.2 ticks foam on the client thread alone, but costs nothing to keep safe). The level is held
     // weakly, so a world left isn't kept in memory.
     static final int SURFACE_TICKS = 10;
+    @Lifetime(value = Lifetime.Scope.WORLD, note = "emptied when another world asks; stale ones swept")
     private static final Long2ObjectOpenHashMap<Surface> SURFACES = new Long2ObjectOpenHashMap<>();
     private static WeakReference<World> surfacesLevel = new WeakReference<>(null);
     private static long lastSweep = Long.MIN_VALUE;

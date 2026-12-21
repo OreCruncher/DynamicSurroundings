@@ -37,6 +37,7 @@ import javax.annotation.Nonnull;
 import org.apache.commons.lang3.StringUtils;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.ReflectedField.ObjectField;
 import org.orecruncher.lib.collections.EmptyList;
 
@@ -71,6 +72,7 @@ public final class Network {
 	// cause Mayhem.
 	private static final ObjectField<NetworkDispatcher, EntityPlayerMP> player = new ObjectField<>(
 			NetworkDispatcher.class, "player", null);
+	@Lifetime(value = Lifetime.Scope.BOUNDED, note = "players online without the mod, removed as they leave")
 	private static final ObjectOpenHashSet<UUID> blockList = new ObjectOpenHashSet<>();
 	private static final SimpleNetworkWrapper NETWORK = NetworkRegistry.INSTANCE.newSimpleChannel(ModInfo.MOD_ID);
 

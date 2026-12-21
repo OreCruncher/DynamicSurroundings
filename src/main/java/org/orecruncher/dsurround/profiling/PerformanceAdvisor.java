@@ -27,6 +27,7 @@ import org.orecruncher.dsurround.client.handlers.EffectManager;
 import org.orecruncher.dsurround.commands.handlers.PerformanceCommandHandler;
 import org.orecruncher.dsurround.lib.FailSafes;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -77,6 +78,7 @@ public final class PerformanceAdvisor {
     private static WeakReference<World> world = new WeakReference<>(null);
     // The effects hinted of this launch: each once, whenever it comes up (an aurora at night, heat haze in a desert
     // half an hour later)
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "one an effect, each hinted once a launch")
     private static final Set<String> hinted = new HashSet<>();
     private static boolean failed;
     // The advice last taken, until the settings change again or the player leaves the world

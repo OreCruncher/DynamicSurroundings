@@ -55,6 +55,7 @@ import org.orecruncher.dsurround.registry.effect.EntityChat;
 import org.orecruncher.dsurround.registry.effect.EntityEffectInfo;
 import org.orecruncher.dsurround.registry.effect.LegacyChatLines;
 import org.orecruncher.dsurround.registry.tags.TagRegistry;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.Translations;
 import org.orecruncher.lib.collections.ObjectArray;
 import org.orecruncher.lib.random.XorShiftRandom;
@@ -89,6 +90,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class EntityChatEffect extends EntityEffect {
 
 	private static final ResourceLocation SPLASH_TEXT = new ResourceLocation("texts/splashes.txt");
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final ObjectArray<String> minecraftSplashText = new ObjectArray<>();
 
 	// Read on first use, then again with the entity effects' configs (FxHandler)
@@ -97,6 +99,7 @@ public class EntityChatEffect extends EntityEffect {
 	// RLMixins' hook (the class comment): a folder that no longer exists, so this loads nothing unless redirected
 	private static final String LEGACY_CHAT_ROOT = "/assets/dsurround/dsurround/data/chat/";
 	private static final Translations legacyLines = new Translations();
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final Map<String, int[]> legacyTimers = new LinkedHashMap<>();
 	private static boolean legacyLogged;
 
@@ -200,6 +203,7 @@ public class EntityChatEffect extends EntityEffect {
 	}
 
 	// Each entity type in several tags with lines, logged once
+	@Lifetime(value = Lifetime.Scope.BOUNDED, note = "one an entity class, each logged once")
 	private static final Set<Class<?>> SEVERAL_LOGGED = new HashSet<>();
 
 	/**

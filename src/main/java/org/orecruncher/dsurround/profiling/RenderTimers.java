@@ -11,6 +11,7 @@
 package org.orecruncher.dsurround.profiling;
 
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -23,6 +24,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 public final class RenderTimers {
 
+    @Lifetime(Lifetime.Scope.GAME)
     private static final List<RenderTimer> ALL = new CopyOnWriteArrayList<>();
 
     private RenderTimers() {

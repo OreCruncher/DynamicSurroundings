@@ -10,6 +10,7 @@ import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.tags.BlockTags;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockBanner;
@@ -79,6 +80,7 @@ public final class BlockAcoustics {
     }
 
     // Reflectivity then occlusion, per state
+    @Lifetime(value = Lifetime.Scope.GAME, note = "one a block state the world hands out (not extended ones); emptied as the world changes and on a reload")
     private static final Map<IBlockState, float[]> VALUES = new ConcurrentHashMap<>();
 
     private BlockAcoustics() {

@@ -27,6 +27,7 @@ package org.orecruncher.dsurround.registry.item;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.registry.RegistryManager;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 
@@ -42,6 +43,7 @@ public final class ItemUtils {
 	 * was a field mixed into Item, reached by casting the item, and a miss reloaded the whole registry; an item the
 	 * registry didn't load is now sorted by its class as it is first met. Read and written on the client thread only.
 	 */
+	@Lifetime(value = Lifetime.Scope.GAME, note = "one an item")
 	private static final Reference2ObjectOpenHashMap<Item, IItemData> DATA = new Reference2ObjectOpenHashMap<>(1024);
 
 	@Nonnull
