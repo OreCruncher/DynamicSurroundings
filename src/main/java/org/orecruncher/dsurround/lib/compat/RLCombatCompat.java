@@ -35,6 +35,8 @@ import org.orecruncher.dsurround.lib.FailSafes;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemShield;
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.fml.common.Loader;
+import net.minecraftforge.fml.common.ModContainer;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -51,8 +53,10 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  * ({@code SoundHandler.playEquipSound}). It doesn't sound a stack the same as the one in hand before (two swords alike
  * in two slots); the toolbar stands aside then too.</li>
  * </ul>
- * Better Combat Rebirth has the same mod id and package; where what is asked for isn't there (its config is another),
- * it is taken to play nothing, so the mod's own sounds play, logged once as that mod, not as a failure. Anything else
+ * RLCombat before 2.2 (2.0.x, older RLCraft) has no such sound settings and plays only its hit and critical sounds,
+ * and Better Combat Rebirth has the same mod id and package and none either; where what is asked for isn't there, it
+ * is taken to play none, so the mod's own sounds play, logged once, not as a failure (it was logged as "isn't RLCombat",
+ * which an older RLCombat is). Anything else
  * amiss is a failure: the same, and listed in {@code /dsconflicts}.
  */
 @SideOnly(Side.CLIENT)
@@ -138,6 +142,12 @@ public final class RLCombatCompat {
 		FailSafes.turnedOff(message);
 	}
 
+	@Nonnull
+	private static String installedVersion() {
+		final ModContainer mod = Loader.instance().getIndexedModList().get(ModEnvironment.RLCombat.getModId());
+		return mod == null ? "unknown version" : mod.getName() + " " + mod.getVersion();
+	}
+
 	private static void resolve() {
 		resolved = true;
 		try {
@@ -150,9 +160,10 @@ public final class RLCombatCompat {
 			getCustomWeapon = handler.getMethod("getCustomWeapon", Item.class);
 			clientConfig = config;
 		} catch (final ClassNotFoundException | NoSuchFieldException | NoSuchMethodException e) {
-			// Not RLCombat's config: Better Combat Rebirth, which plays none of these sounds
+			// No sound settings: RLCombat before 2.2 or Better Combat Rebirth, neither playing these sounds
 			clientConfig = null;
-			ModBase.log().info("The mod with RLCombat's id isn't RLCombat (Better Combat Rebirth?); the mod's own swing and toolbar sounds will play: %s", e);
+			ModBase.log().info("The mod with RLCombat's id (%s) has no swing or equip sounds of its own (RLCombat before 2.2, or Better Combat Rebirth); the mod's own swing and toolbar sounds will play: %s",
+					installedVersion(), e);
 		} catch (final ReflectiveOperationException | RuntimeException | LinkageError e) {
 			clientConfig = null;
 			turnOff("Unable to reach RLCombat's sound settings; the mod's own swing and toolbar sounds will play: %s", e);
