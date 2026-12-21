@@ -94,6 +94,18 @@ public class ParticleSystemHandler extends EffectHandlerBase {
 		WaterStepSounds.clear();
 	}
 
+	/**
+	 * The systems are ticked here, by position, not by the game: kept across a dimension change, those near where the
+	 * player came out went on ticking in the world left, holding it (until out of range, which may be never)
+	 */
+	@Override
+	public void onWorldEnd() {
+		this.systems.values().forEach(ParticleSystem::setExpired);
+		this.systems.clear();
+		WaterfallSounds.clear();
+		WaterStepSounds.clear();
+	}
+
 	@Override
 	public void onDisconnect() {
 		this.systems.clear();
