@@ -76,11 +76,16 @@ public final class ThinnedLeaves {
         @Nullable
         IBlockAccess blocks;
         final BlockPos.MutableBlockPos scratch = new BlockPos.MutableBlockPos();
-        // A model's quad list as each stage draws it, for the atlas it was made with
-        final Map<List<BakedQuad>, List<BakedQuad>[]> lists = new IdentityHashMap<>();
+        // A model's quad list as each stage draws it, for the atlas it was made with: found by the quads in it, as
+        // multipart and many mods' models make a new list each time (by the list, the map grew every chunk built)
+        final ListsByContent<BakedQuad, List<BakedQuad>[]> lists = new ListsByContent<>(MOST_LISTS);
         int generation = -1;
         final Thinned model = new Thinned();
     }
+
+    // The most quad lists a thread keeps, against models making new quads each time (a pack's leaf blocks' models
+    // with their variants come to a few hundred)
+    static final int MOST_LISTS = 4096;
 
     private static final ThreadLocal<Meshing> MESHING = ThreadLocal.withInitial(Meshing::new);
 
@@ -311,7 +316,7 @@ public final class ThinnedLeaves {
     private static List<BakedQuad> quads(List<BakedQuad> quads, int stage, Meshing meshing) {
         if (quads.isEmpty())
             return quads;
-        var byStage = meshing.lists.computeIfAbsent(quads, ThinnedLeaves::thinnedLists);
+        var byStage = meshing.lists.get(quads, ThinnedLeaves::thinnedLists);
         return byStage[stage - 1];
     }
 
