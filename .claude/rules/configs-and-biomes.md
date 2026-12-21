@@ -35,6 +35,12 @@ paths:
   (`"effects/floor_squeaks": [...]`) adds to them, for players' external config files. `TagResolver` does the paths,
   files and resolving with no game in it (tested); `TagRegistry` (`RegistryManager.TAGS.is(BlockTags.X, state)`)
   holds the block states; the log gives each tag's count, and the diagnostics overlay's block view a block's tags.
+- `blocks.json` lists (`BlockStateRegistry.rulesOf`) take `#<tag>` and `ore:<name>` beside block names, as the docs
+  always said (2026-12-21; before, both were "Unknown block", so the leaf fall's `ore:treeLeaves` reached no mod's
+  leaves). A block a tag or ore name takes whole is one generic rule for the block, as if named (a variant's rule
+  still wins); one taken in part, a rule a state. A tag a block rule names is read beside `BlockTags.ALL`
+  (`TagRegistry.named`), so a pack's own works; the tag registry loads first. `dsurround:leaves` (the game's leaves,
+  `ore:treeLeaves`) is what our files name for leaves. `BlockListEntriesTests`.
 - Entity tags (2026-12-19, as 26.x's `EntityEffectTags`): `tags/entity_type/<path>.json` the same way (`EntityTags`,
   `TagRegistry.is(tag, Class)`, a config's `entityTags` section), entries entity ids (no namespace is `minecraft:`;
   `minecraft:player` is `EntityPlayer`, every player) and `#tags`; members are exact classes. Groups are ours (1.12.2

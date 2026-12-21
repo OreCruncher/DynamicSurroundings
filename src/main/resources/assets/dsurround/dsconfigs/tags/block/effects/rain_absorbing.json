@@ -14,13 +14,11 @@
     "minecraft:wool",
     "minecraft:carpet",
     "minecraft:hay_block",
-    "minecraft:leaves",
-    "minecraft:leaves2",
+    "#dsurround:leaves",
     "ore:sand",
     "ore:gravel",
     "ore:blockWool",
     "ore:dirt",
-    "ore:grass",
-    "ore:treeLeaves"
+    "ore:grass"
   ]
 }

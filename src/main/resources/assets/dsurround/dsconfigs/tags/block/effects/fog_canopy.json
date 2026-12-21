@@ -1,8 +1,6 @@
 {
 	"values": [
-		"minecraft:leaves",
-		"minecraft:leaves2",
-		"ore:treeLeaves",
+		"#dsurround:leaves",
 		"minecraft:brown_mushroom_block",
 		"minecraft:red_mushroom_block"
 	]

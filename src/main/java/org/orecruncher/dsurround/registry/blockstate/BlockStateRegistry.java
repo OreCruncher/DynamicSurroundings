@@ -153,17 +153,69 @@ public final class BlockStateRegistry extends Registry {
 
 		final SoundRegistry soundRegistry = RegistryManager.SOUND;
 
-		for (final String blockName : entry.blocks) {
-			final BlockStateMatcher blockInfo = BlockStateMatcher.create(blockName);
-			if (blockInfo == null) {
-				ModBase.log().warn("Unknown block [%s] in block config file", blockName);
-				continue;
-			}
+		for (final String blockName : entry.blocks)
+			for (final BlockStateMatcher blockInfo : rulesOf(blockName))
+				register(entry, blockName, blockInfo, soundRegistry);
+	}
 
+	/**
+	 * The rules an entry of a block list names: a block as written elsewhere in the configs (with states), or, as the
+	 * tag files take them, {@code #<tag>} (a block tag, {@code dsurround:} without a namespace) and {@code ore:<name>}
+	 * (the blocks of the ore dictionary's items). A tag's or ore name's block it takes whole is one rule for the block,
+	 * as if the block were named; the states of one it takes in part each a rule of their own. None, logged, for a
+	 * block or tag nothing has; none quietly for an ore name nothing is listed under (a mod not installed).
+	 */
+	@Nonnull
+	static List<BlockStateMatcher> rulesOf(@Nonnull final String entry) {
+		final String name = entry.trim();
+		final java.util.Collection<IBlockState> states;
+		if (name.startsWith("#")) {
+			states = RegistryManager.TAGS == null ? null : RegistryManager.TAGS.statesOfTag(name.substring(1));
+			if (states == null) {
+				ModBase.log().warn("Unknown block tag [%s] in block config file", name);
+				return java.util.Collections.emptyList();
+			}
+		} else if (name.startsWith("ore:")) {
+			states = org.orecruncher.dsurround.registry.tags.TagRegistry.statesOf(name);
+		} else {
+			final BlockStateMatcher matcher = BlockStateMatcher.create(name);
+			if (matcher == null) {
+				ModBase.log().warn("Unknown block [%s] in block config file", name);
+				return java.util.Collections.emptyList();
+			}
+			return java.util.Collections.singletonList(matcher);
+		}
+		return rulesFor(states);
+	}
+
+	/**
+	 * A set of states as rules: a block whose every state is there one rule for the block (a block named), the rest
+	 * a rule a state, in the order met
+	 */
+	@Nonnull
+	static List<BlockStateMatcher> rulesFor(@Nonnull final java.util.Collection<IBlockState> states) {
+		final Map<Block, List<IBlockState>> byBlock = new java.util.LinkedHashMap<>();
+		for (final IBlockState state : states)
+			byBlock.computeIfAbsent(state.getBlock(), b -> new ArrayList<>()).add(state);
+		final List<BlockStateMatcher> rules = new ArrayList<>();
+		byBlock.forEach((block, taken) -> {
+			if (new java.util.HashSet<>(taken).containsAll(block.getBlockState().getValidStates())) {
+				rules.add(BlockStateMatcher.asGeneric(block.getDefaultState()));
+			} else {
+				for (final IBlockState state : taken)
+					rules.add(BlockStateMatcher.create(state));
+			}
+		});
+		return rules;
+	}
+
+	private void register(@Nonnull final BlockConfig entry, @Nonnull final String blockName,
+			@Nonnull final BlockStateMatcher blockInfo, @Nonnull final SoundRegistry soundRegistry) {
+		{
 			final BlockStateProfile blockData = getOrCreateProfile(blockInfo);
 			if (blockData == null) {
 				ModBase.log().warn("Unknown block [%s] in block config file", blockName);
-				continue;
+				return;
 			}
 
 			// Reset of a block clears all registry

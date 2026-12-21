@@ -75,14 +75,27 @@ public class BlockAndDimensionResultsTests {
         lines.add("# Each block rule's blocks after the shipped rules (BlockAndDimensionResultsTests): mcp.json, then that");
         lines.add("# and each profile; sorted by the block (states) the rule names");
         int i = 0;
-        for (List<ModConfiguration> run : runs(names)) {
-            BlockStateRegistry blocks = new BlockStateRegistry();
-            GameStandIn.set(blocks, "registry", new it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap<>());
-            for (ModConfiguration config : run)
-                GameStandIn.call(blocks, "init", config);
-            lines.add("## " + names.get(i++));
-            Map<Object, Object> registry = (Map<Object, Object>) GameStandIn.get(blocks, "registry");
-            registry.entrySet().stream().map(e -> e.getKey() + " =>" + e.getValue()).sorted().forEach(lines::add);
+        org.orecruncher.dsurround.registry.tags.TagRegistry before = org.orecruncher.dsurround.registry.RegistryManager.TAGS;
+        try {
+            for (List<ModConfiguration> run : runs(names)) {
+                // The tags first, as the game loads them (a block rule may name one): the shipped tag files and the run's
+                org.orecruncher.dsurround.registry.tags.TagRegistry tags = new org.orecruncher.dsurround.registry.tags.TagRegistry(
+                        problems -> org.orecruncher.dsurround.testing.ShippedConfigs.all(), null);
+                GameStandIn.call(tags, "preInit");
+                for (ModConfiguration config : run)
+                    GameStandIn.call(tags, "init", config);
+                GameStandIn.call(tags, "postInit");
+                org.orecruncher.dsurround.registry.RegistryManager.TAGS = tags;
+                BlockStateRegistry blocks = new BlockStateRegistry();
+                GameStandIn.set(blocks, "registry", new it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap<>());
+                for (ModConfiguration config : run)
+                    GameStandIn.call(blocks, "init", config);
+                lines.add("## " + names.get(i++));
+                Map<Object, Object> registry = (Map<Object, Object>) GameStandIn.get(blocks, "registry");
+                registry.entrySet().stream().map(e -> e.getKey() + " =>" + e.getValue()).sorted().forEach(lines::add);
+            }
+        } finally {
+            org.orecruncher.dsurround.registry.RegistryManager.TAGS = before;
         }
         Golden.check("org/orecruncher/dsurround/configs/block-results.golden", lines);
     }

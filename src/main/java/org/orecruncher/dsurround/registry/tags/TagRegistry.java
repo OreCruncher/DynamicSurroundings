@@ -48,6 +48,7 @@ import org.orecruncher.dsurround.lib.resources.GameConfigSources;
 import org.orecruncher.dsurround.registry.Registry;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
 import org.orecruncher.dsurround.registry.blockstate.BlockStateMatcher;
+import org.orecruncher.dsurround.registry.config.BlockConfig;
 import org.orecruncher.dsurround.registry.config.ModConfiguration;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
@@ -103,6 +104,8 @@ public final class TagRegistry extends Registry {
 
 	private final Map<String, List<String>> definitions = new TreeMap<>();
 	private Map<String, Set<IBlockState>> tags = Collections.emptyMap();
+	// Block tags the block rules name (blocks.json's "#tag" entries), read beside the mod's own
+	private final Set<String> named = new java.util.TreeSet<>();
 	private final Map<String, List<String>> entityDefinitions = new TreeMap<>();
 	private Map<String, Set<Class<? extends Entity>>> entityTags = Collections.emptyMap();
 	private final Map<String, List<String>> biomeDefinitions = new TreeMap<>();
@@ -133,6 +136,7 @@ public final class TagRegistry extends Registry {
 	protected void preInit() {
 		this.definitions.clear();
 		this.tags = Collections.emptyMap();
+		this.named.clear();
 		this.entityDefinitions.clear();
 		this.entityTags = Collections.emptyMap();
 		this.biomeDefinitions.clear();
@@ -142,6 +146,10 @@ public final class TagRegistry extends Registry {
 	@Override
 	protected void init(@Nonnull final ModConfiguration cfg) {
 		TagResolver.merge(this.definitions, cfg.tags);
+		for (final BlockConfig rule : cfg.blocks)
+			for (final String entry : rule.blocks)
+				if (entry != null && entry.trim().startsWith("#"))
+					this.named.add(TagResolver.normalize(entry.trim().substring(1)));
 		TagResolver.merge(this.entityDefinitions, cfg.entityTags);
 		TagResolver.merge(this.biomeDefinitions, cfg.biomeTags);
 	}
@@ -150,7 +158,9 @@ public final class TagRegistry extends Registry {
 	protected void postInit() {
 		final Consumer<String> problems = message -> ModBase.log().warn("[Tags] %s", message);
 		final ConfigFiles.Sources found = this.sources.apply(problems);
-		TagResolver.load(this.definitions, BlockTags.ALL, new TagFiles(TagResolver.BLOCK, found, this.folder, problems));
+		final List<String> blockTags = new ArrayList<>(BlockTags.ALL);
+		blockTags.addAll(this.named);
+		TagResolver.load(this.definitions, blockTags, new TagFiles(TagResolver.BLOCK, found, this.folder, problems));
 		final Map<String, Set<IBlockState>> resolved = TagResolver.resolve(this.definitions, TagRegistry::statesOf,
 				ReferenceOpenHashSet::new, msg -> ModBase.log().warn(msg));
 		this.tags = new Object2ObjectOpenHashMap<>(resolved);
@@ -233,6 +243,16 @@ public final class TagRegistry extends Registry {
 	public boolean is(@Nonnull final String tag, @Nonnull final IBlockState state) {
 		final Set<IBlockState> members = this.tags.get(tag);
 		return members != null && members.contains(state);
+	}
+
+	/**
+	 * A block tag's states (a name from {@link BlockTags}, or one a block rule names; without a namespace,
+	 * {@code dsurround:}), or null for a tag nothing defines
+	 */
+	@Nullable
+	public Set<IBlockState> statesOfTag(@Nonnull final String tag) {
+		final Set<IBlockState> members = this.tags.get(TagResolver.normalize(tag));
+		return members == null ? null : Collections.unmodifiableSet(members);
 	}
 
 	/**

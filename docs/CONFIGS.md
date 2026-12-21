@@ -31,6 +31,7 @@ one later, so it wins), then in the order read.
 
 **`blocks.json`**: a list of block rules.
 - `blocks`: block names (`minecraft:planks`, with states `minecraft:log[variant=oak]`), `ore:<name>`, or `#<tag>`
+  (`#dsurround:leaves`: the game's leaves and every `treeLeaves` in the ore dictionary)
 - `clearSounds`, `clearEffects`: forget what earlier rules gave these blocks
 - `chance`: one in this many ticks a block's sound plays
 - `acoustics`: as for biomes
@@ -89,7 +90,8 @@ line's `ds_credits`, an object a recording, `{"name": ..., "author": ..., "websi
 and license may be left out). The old `credits` lines (name, author and license, recordings apart by an empty line)
 are still read; `python scripts/convert-sound-credits.py <your sounds.json>` converts them.
 
-**Block tags**: `tags/block/<path>.json`, `{"values": [...]}`, as before.
+**Block tags**: `tags/block/<path>.json`, `{"values": [...]}`, as before. A tag a `blocks.json` rule names is read
+too, so a pack can add its own.
 
 **Entity tags**: `tags/entity_type/<path>.json`, `{"values": [...]}`, as the 26.x line's: entity ids
 (`minecraft:zombie`; `minecraft:player` for every player) and `#<tag>`. The groups `dsurround:zombies`,

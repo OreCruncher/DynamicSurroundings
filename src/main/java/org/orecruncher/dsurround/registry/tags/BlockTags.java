@@ -42,6 +42,9 @@ public final class BlockTags {
 
 	private static final List<String> TAGS = new ArrayList<>();
 
+	// Leaves of every kind: the game's, and mods' by the ore dictionary's treeLeaves (used by tags and block rules alike)
+	public static final String LEAVES = named("leaves");
+
 	// Wooden floors that squeak now and then underfoot
 	public static final String FLOOR_SQUEAKS = effects("floor_squeaks");
 
