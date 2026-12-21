@@ -106,6 +106,16 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   the game drops with the world (on a dimension change it ends none of them: a list of ours kept them alive); anything
   keyed by a biome a mod makes for each world it joins (OTG).
 
+## Reviews
+- A broad review (of the code base, a feature, a release) covers each of these, each reviewer told which, beside what
+  it was asked for: correctness; threading (the client thread, the chunk builders, the sound threads, the server's);
+  the two sides (a client-only class reached from code a server loads; `serverSmokeTest`); lifetimes and leaks (what
+  is kept across ticks, worlds and connections, and what lets it go; `clientLeakCheck`, `lib/Lifetimes`); names other
+  mods rely on, and the names ours rely on in theirs (reflection, mixin targets, the RLCraft contracts, the release
+  jar's SRG names); performance (per tick, per frame, per chunk built). A finding says which.
+- Leaks rarely look wrong where they are written: follow what is kept from where it is put to where it is let go,
+  through a dimension change, a disconnect and a resource reload.
+
 ## Options (ModOptions)
 - `ModOptions` is read by OreLib's `ConfigProcessor` into a Forge `.cfg`: nested `@Category` classes are categories
   and subcategories (`commands./ds`). Since OreLib 3.7.0 an option can be an enum, saved as the constant's name in lower
