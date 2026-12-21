@@ -40,7 +40,8 @@ paths:
   (`registry/item/ItemClass`: none, the armor classes leather, chain, crystal, plate, then shield, sword, axe,
   pickaxe, bow, tool, book, potion) is found in 26.x's order (`ItemRegistry.resolveClass`, cached per item): the
   `items.json` lists (an item's name, then its Java class: where 26.x has tags), then what it does
-  (`ItemBehavior`: drawn like a bow, raised like a shield, a drink with a potion in it, Forge's `isShield`, the tool
+  (`ItemBehavior`: drawn like a bow (the bow's use action and the model's `pull` property: mods use the action for
+  anything held down to use, some 100 medkits, scrolls, guns and instruments in RLCraft), raised like a shield, a drink with a potion in it, Forge's `isShield`, the tool
   classes axe, pickaxe, shovel, attack damage in the hand), then a piece of armor's class by its material's equip
   sound (iron and gold plate, diamond crystal: a mod's armor that reuses one clanks as it, walking accents too).
   The food class is gone, as in 26.x (a pack's `FOOD` list is passed over): food clicks as any item.

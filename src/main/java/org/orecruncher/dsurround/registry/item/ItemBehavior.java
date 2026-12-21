@@ -21,6 +21,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.PotionUtils;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -34,6 +35,9 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  */
 @SideOnly(Side.CLIENT)
 public final class ItemBehavior {
+
+	// The model property a bow draws its pulled-back frames by (vanilla's ItemBow, and mods' bows after it)
+	private static final ResourceLocation PULL = new ResourceLocation("pull");
 
 	private ItemBehavior() {
 	}
@@ -73,7 +77,11 @@ public final class ItemBehavior {
 
 		switch (stack.getItemUseAction()) {
 			case BOW:
-				return new Classification(ItemClass.BOW, "drawn like a bow");
+				// Mods use the bow's action for anything held down to use (RLCraft: some 100 medkits, scrolls, guns,
+				// instruments); a bow also draws its pull, the rest fall through to what else they do
+				if (item.getPropertyGetter(PULL) != null)
+					return new Classification(ItemClass.BOW, "drawn like a bow");
+				break;
 			case BLOCK:
 				return new Classification(ItemClass.SHIELD, "raised like a shield");
 			case DRINK:

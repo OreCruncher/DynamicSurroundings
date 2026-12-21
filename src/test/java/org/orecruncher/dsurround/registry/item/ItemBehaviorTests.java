@@ -8,9 +8,11 @@ package org.orecruncher.dsurround.registry.item;
 
 import net.minecraft.init.Items;
 import net.minecraft.init.PotionTypes;
+import net.minecraft.item.EnumAction;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.PotionUtils;
+import net.minecraft.util.ResourceLocation;
 import org.junit.jupiter.api.Test;
 import org.orecruncher.dsurround.testing.GameStandIn;
 
@@ -64,5 +66,24 @@ public class ItemBehaviorTests {
         chopper.setHarvestLevel("axe", 2);
         chopper.setHarvestLevel("pickaxe", 2);
         assertEquals(ItemClass.AXE, of(chopper), "a tool that chops sounds as an axe, as 26.x's");
+    }
+
+    // Held down to use as a bow is, optionally drawing a pull as a bow does
+    private static Item heldDown(boolean pull) {
+        Item item = new Item() {
+            @Override
+            public EnumAction getItemUseAction(ItemStack stack) {
+                return EnumAction.BOW;
+            }
+        };
+        if (pull)
+            item.addPropertyOverride(new ResourceLocation("pull"), (stack, world, entity) -> 0F);
+        return item;
+    }
+
+    @Test
+    void onlyAnItemThatDrawsAPullIsABow() {
+        assertEquals(ItemClass.BOW, of(heldDown(true)), "a mod's bow draws its pull as vanilla's does");
+        assertEquals(ItemClass.NONE, of(heldDown(false)), "a medkit or scroll held down to use isn't a bow");
     }
 }
