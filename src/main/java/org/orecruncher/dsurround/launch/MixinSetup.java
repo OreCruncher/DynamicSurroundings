@@ -28,6 +28,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.spongepowered.asm.mixin.Mixins;
 
+import net.minecraftforge.fml.relauncher.FMLLaunchHandler;
+
 /**
  * Hands the mod's mixin config to Mixin, from whichever mod brought Mixin to the game. DS bundles no Mixin and depends
  * on no one mod for it: its mixins only target vanilla and Forge classes, so any mod that starts Mixin early does.
@@ -55,6 +57,11 @@ public final class MixinSetup {
 	/** Called from the coremod's {@code injectData}, once every coremod, a Mixin provider's included, is set up. */
 	static void addConfiguration() {
 		if (!isMixinPresent()) {
+			// A dedicated server was told to install one it has no use for
+			if (FMLLaunchHandler.side().isServer()) {
+				LOGGER.info("No mod provides Mixin; a dedicated server needs none (Dynamic Surroundings' mixins are all client side)");
+				return;
+			}
 			LOGGER.warn("No mod provides Mixin, so Dynamic Surroundings' mixins can't be applied; install one of {}",
 					String.join(", ", PROVIDERS));
 			return;

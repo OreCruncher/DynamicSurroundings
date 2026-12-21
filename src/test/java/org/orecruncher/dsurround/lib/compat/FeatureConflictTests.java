@@ -162,4 +162,25 @@ public class FeatureConflictTests {
 				"dsurround.cfg.tooltip.conflict.never", "dsurround.cfg.tooltip.conflict.overridden"))
 			assertTrue(keys.contains(key), key);
 	}
+
+	@Test
+	public void theServerLogsOnlyItsOwnConflicts() throws java.io.IOException {
+		// A dedicated server logs only the conflicts of its own features: those its code (server/) asks of
+		final java.util.Set<String> asked = new java.util.TreeSet<>();
+		final java.util.regex.Pattern use = java.util.regex.Pattern.compile("FeatureConflict\\.([A-Z_]+)");
+		try (java.util.stream.Stream<java.nio.file.Path> files = java.nio.file.Files
+				.walk(java.nio.file.Paths.get("src/main/java/org/orecruncher/dsurround/server"))) {
+			for (final java.nio.file.Path file : (Iterable<java.nio.file.Path>) files.filter(f -> f.toString().endsWith(".java"))::iterator) {
+				final java.util.regex.Matcher m = use.matcher(new String(java.nio.file.Files.readAllBytes(file),
+						java.nio.charset.StandardCharsets.UTF_8));
+				while (m.find())
+					asked.add(m.group(1));
+			}
+		}
+		final java.util.Set<String> onTheServer = new java.util.TreeSet<>();
+		for (final FeatureConflict conflict : FeatureConflict.values())
+			if (conflict.onTheServer())
+				onTheServer.add(conflict.name());
+		assertEquals(asked, onTheServer);
+	}
 }

@@ -336,11 +336,21 @@ public enum FeatureConflict {
 	}
 
 	/**
-	 * Logs each feature that is off for a mod installed; once, as the mods are known
+	 * Whether it is a feature a dedicated server has: the rest are the client's
+	 */
+	public boolean onTheServer() {
+		return this == SERVER_RAIN;
+	}
+
+	/**
+	 * Logs each feature that is off for a mod installed; once, as the mods are known. A dedicated server only its own:
+	 * it listed the client's features as off
 	 */
 	public static void logBlocked() {
+		final boolean dedicatedServer = net.minecraftforge.fml.common.FMLCommonHandler.instance().getSide().isServer();
 		for (final FeatureConflict conflict : values())
-			describe(conflict).ifPresent(line -> ModBase.log().info("%s", line));
+			if (!dedicatedServer || conflict.onTheServer())
+				describe(conflict).ifPresent(line -> ModBase.log().info("%s", line));
 	}
 
 	/**
