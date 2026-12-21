@@ -116,6 +116,15 @@ Every measuring scenario, one after another, unattended (as `BENCHMARKS.md`'s ba
 - **The screenshot** waits for frames drawn with the HUD hidden, not only ticks: a game behind (the recording starting
   stalls it) runs up to ten ticks before drawing again, and the shot had the HUD.
 
+- **Leak check**: `"leakCheck": {"dimensions": [-1, 1], "cycles": 2, "stay": 10, "heapDump": true}` (each
+  optional; these are the defaults) runs after the runs (a scenario with one needs none): to each dimension and back
+  to the overworld with `/forge setdim`, `cycles` times, `stay` seconds in each, then out to the title screen. The
+  manifest's `leakCheck` names the worlds still in memory after the dimension changes (any client world but the
+  player's) and after leaving (any world), `passed`, the counts `lib/Lifetimes` watches at each point (`sizes`), and
+  the heap dump written when a world was left (`leak-check.hprof`, a gigabyte or so; open it in Eclipse MAT or
+  VisualVM and look at the world's paths to the garbage collector's roots). `leak-check.json` is the one
+  `./gradlew clientLeakCheck` runs.
+
 Not ported from the 26.x line: boats, Improved Transparency.
 
 ## Scenarios

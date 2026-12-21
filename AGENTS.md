@@ -79,6 +79,14 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   to 2026-12-21, unseen by the dev client and the tests (Forge's SideTransformer acts only in a real server); the
   test fails on it in 20 s. By hand: `./gradlew runServer --args=nogui` (in `run/`), and `runClient --args="--server
   localhost --port 25565"` joins it.
+- Client leak check, a step before publishing (not part of `build`), beside `serverSmokeTest`: `./gradlew
+  clientLeakCheck` runs the bench scenario `scripts/bench/leak-check.json` in `run-bench` (a short run in a rainy
+  forest, then to the Nether and the End and back twice, then out to the title screen; about 3 minutes, a window opens
+  and closes by itself). `bench/LeakCheck` follows every world loaded with a weak reference: after the dimension
+  changes only the player's client world may be left, after leaving none; the task fails naming any, with a heap
+  dump (`leak-check.hprof`) in the results folder to show what holds it. The manifest's `leakCheck.sizes` has each
+  count `Lifetimes.watch` names at the start, after the dimension changes and after leaving. Run it on its own (it
+  puts the bench in the jar), and after touching anything that keeps state across ticks.
 - Quitting a client from a script: `CloseMainWindow` doesn't reach the LWJGL 2 window; stop the process you launched.
 
 ## Lifetimes (lib/Lifetimes)

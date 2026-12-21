@@ -163,10 +163,14 @@ public final class ScenarioRunner {
 	private int sessionRenderDistance;
 	// How fast the player is flown east in this scene
 	private double flySpeed;
+	// The leak check, if the scenario asks for one: following every world from the start
+	@Nullable
+	private final LeakCheck leaks;
 
 	private ScenarioRunner(@Nonnull final Scenario scenario, @Nonnull final Path results) {
 		this.scenario = scenario;
 		this.results = results;
+		this.leaks = scenario.leakCheck != null ? new LeakCheck() : null;
 	}
 
 	/**
@@ -400,7 +404,103 @@ public final class ScenarioRunner {
 			queueRun(-1, order.get(0), order.size(), true);
 		for (int i = 0; i < order.size(); i++)
 			queueRun(i, order.get(i), order.size(), false);
+		if (this.leaks != null && this.scenario.leakCheck != null)
+			queueLeakCheck(this.leaks, this.scenario.leakCheck);
 		return true;
+	}
+
+	// How long the garbage is collected for before a leak check looks, and the longest the server may take to stop
+	private static final int COLLECT_SECONDS = 5;
+	private static final int SERVER_STOP_SECONDS = 120;
+
+	/**
+	 * The leak check, after the runs: to each of its dimensions and back to the overworld, so many times, staying a
+	 * while in each; then every client world but the player's should be collectable. Then out to the title screen,
+	 * after which every world should be. See {@link LeakCheck}
+	 */
+	private void queueLeakCheck(@Nonnull final LeakCheck leaks, @Nonnull final Scenario.LeakCheckSpec spec) {
+		final double[] home = new double[3];
+		step("leak check: start", () -> {
+			this.flySpeed = 0D;
+			final EntityPlayerSP player = Minecraft.getMinecraft().player;
+			home[0] = player.posX;
+			home[1] = player.posY;
+			home[2] = player.posZ;
+			leaks.noteSizes("start");
+			return true;
+		}, 0);
+		for (int cycle = 1; cycle <= spec.cycles; cycle++) {
+			for (final int dimension : spec.dimensions) {
+				travel(String.format(Locale.ROOT, "leak check %d: to dimension %d", cycle, dimension), dimension,
+						() -> new double[] { 0.5D, 100D, 0.5D }, spec.stay);
+				travel(String.format(Locale.ROOT, "leak check %d: back to the overworld", cycle), 0, () -> home,
+						spec.stay);
+			}
+		}
+		collectGarbage("leak check: collect the garbage");
+		step("leak check: after the dimension changes", () -> {
+			leaks.checkAfterDimensionChanges();
+			leaks.noteSizes("afterDimensionChanges");
+			return true;
+		}, 0);
+		step("leak check: leave the world", () -> {
+			final Minecraft mc = Minecraft.getMinecraft();
+			stopSounds();
+			// As the pause menu's button does
+			mc.world.sendQuittingDisconnectingPacket();
+			mc.loadWorld(null);
+			mc.displayGuiScreen(new GuiMainMenu());
+			return true;
+		}, 0);
+		step("leak check: wait for the server to stop", () -> {
+			final Minecraft mc = Minecraft.getMinecraft();
+			if (mc.world != null || mc.getIntegratedServer() != null)
+				return false;
+			for (final Thread thread : Thread.getAllStackTraces().keySet())
+				if ("Server thread".equals(thread.getName()) && thread.isAlive())
+					return false;
+			return true;
+		}, SERVER_STOP_SECONDS * TICKS_PER_SECOND);
+		collectGarbage("leak check: collect the garbage again");
+		step("leak check: after leaving", () -> {
+			leaks.checkAfterLeaving();
+			leaks.noteSizes("afterLeaving");
+			this.manifest.add("leakCheck", leaks.finish(this.results, spec.heapDump));
+			return true;
+		}, 0);
+	}
+
+	/**
+	 * To a dimension with Forge's /forge setdim, at a place, then a stay there once the player is in it
+	 */
+	private void travel(@Nonnull final String name, final int dimension,
+			@Nonnull final java.util.function.Supplier<double[]> where, final int staySeconds) {
+		final int[] stayed = new int[1];
+		step(name, () -> {
+			final double[] at = where.get();
+			command(String.format(Locale.ROOT, "forge setdim @p %d %.2f %.2f %.2f", dimension, at[0], at[1], at[2]));
+			return true;
+		}, 0);
+		step(name + ": stay", () -> {
+			final Minecraft mc = Minecraft.getMinecraft();
+			final Integer in = LeakCheck.dimensionOf(mc.world);
+			if (in == null || in != dimension || mc.player == null || mc.player.world != mc.world
+					|| mc.currentScreen != null)
+				return false;
+			return ++stayed[0] >= staySeconds * TICKS_PER_SECOND;
+		}, (ARRIVE_SECONDS + staySeconds) * TICKS_PER_SECOND);
+	}
+
+	/**
+	 * Collects the garbage once a second for {@link #COLLECT_SECONDS}
+	 */
+	private void collectGarbage(@Nonnull final String name) {
+		final int[] ticks = new int[1];
+		step(name, () -> {
+			if (ticks[0]++ % TICKS_PER_SECOND == 0)
+				LeakCheck.collect();
+			return ticks[0] >= COLLECT_SECONDS * TICKS_PER_SECOND;
+		}, 0);
 	}
 
 	/**

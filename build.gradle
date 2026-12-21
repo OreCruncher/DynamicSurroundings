@@ -316,7 +316,9 @@ processResources {
 // The development bench (org.orecruncher.dsurround.bench: scenario runs, /dsbench; scripts/bench/README.md). With
 // runClientBench, runClient runs in a folder of its own, run-bench (config, options, worlds), so the dev settings and
 // worlds are never touched, and with -Pscenario=<file> runs that scenario and closes the game
-def benchRun = gradle.startParameter.taskNames.any { it.contains('runClientBench') }
+// clientLeakCheck runs the bench's leak check scenario there too (below)
+def leakRun = gradle.startParameter.taskNames.any { it.contains('clientLeakCheck') }
+def benchRun = leakRun || gradle.startParameter.taskNames.any { it.contains('runClientBench') }
 tasks.named('runClient', RunMinecraftTask).configure {
     def runName = benchRun ? 'runClientBench' : 'runClient'
     // System properties, not extraJvmArgs: adding to that list dropped RFG's own arguments, the natives' path among
@@ -337,7 +339,7 @@ tasks.named('runClient', RunMinecraftTask).configure {
     if (benchRun) {
         def folder = file('run-bench')
         workingDir = folder
-        def scenario = project.findProperty('scenario')
+        def scenario = leakRun ? 'scripts/bench/leak-check.json' : project.findProperty('scenario')
         if (scenario)
             systemProperty 'dsurround.scenario', file(scenario).absolutePath
         // A throwaway run before the first (bench-chain.py asks for it): the first run after the game starts reads high
@@ -347,7 +349,12 @@ tasks.named('runClient', RunMinecraftTask).configure {
         // measure against it
         if (project.hasProperty('seasonRebuildAtOnce'))
             systemProperty 'dsurround.seasonRebuildAtOnce', 'true'
-        doFirst { folder.mkdirs() }
+        doFirst {
+            folder.mkdirs()
+            // So clientLeakCheck never reads an earlier session's results
+            if (leakRun)
+                project.delete(new File(folder, 'bench-results/latest.txt'))
+        }
     }
 }
 tasks.register('runClientBench') {
@@ -358,7 +365,7 @@ tasks.register('runClientBench') {
 
 // The development bench is never published. Dev runs load the jar task's output (the -dev jar) too, so it is only
 // left out when no run is asked for; checkReleaseJar fails a build whose release jar has it
-def anyRun = gradle.startParameter.taskNames.any { it.toLowerCase().contains('run') || it.contains('serverSmokeTest') }
+def anyRun = gradle.startParameter.taskNames.any { it.toLowerCase().contains('run') || it.contains('serverSmokeTest') || it.contains('clientLeakCheck') }
 jar {
     if (!anyRun)
         exclude 'org/orecruncher/dsurround/bench/**'
@@ -438,6 +445,31 @@ tasks.register('serverSmokeTest') {
         if (!smokeResult.exists() || !smokeResult.text.startsWith('passed'))
             throw new GradleException("The dedicated server didn't start and run with the mod: see ${new File(smokeDir, 'logs/latest.log')} (and crash-reports)")
         logger.lifecycle("Server smoke test ${smokeResult.text.trim()}")
+    }
+}
+
+// clientLeakCheck, a step before publishing (not part of build), as serverSmokeTest: the bench's leak check scenario
+// (scripts/bench/leak-check.json) in run-bench: a short run, then to the Nether and the End and back twice, then out to
+// the title screen; fails if a world is left in memory after either (bench/LeakCheck), with a heap dump in the
+// results folder to show what holds it. A window opens and closes by itself (about 3 minutes)
+tasks.register('clientLeakCheck') {
+    group = 'verification'
+    description = 'Runs the bench leak check (dimension changes, leaving the world); fails if a world is left in memory'
+    dependsOn 'runClient'
+    doLast {
+        def latest = file('run-bench/bench-results/latest.txt')
+        if (!latest.exists())
+            throw new GradleException("The leak check left no results: see run-bench/logs/latest.log")
+        def folder = new File(latest.text.trim())
+        def manifest = new groovy.json.JsonSlurper().parse(new File(folder, 'manifest.json'))
+        if (manifest.error)
+            throw new GradleException("The leak check didn't finish: ${manifest.error} (${folder})")
+        def leak = manifest.leakCheck
+        if (leak == null)
+            throw new GradleException("The leak check didn't run (${folder})")
+        if (!leak.passed)
+            throw new GradleException("Worlds left in memory: after the dimension changes ${leak.leftAfterDimensionChanges}, after leaving ${leak.leftAfterLeaving}${leak.heapDump ? '; heap dump ' + leak.heapDump : ''} (${folder})")
+        logger.lifecycle("Leak check passed: ${leak.worldsSeen} worlds seen, none left (${folder})")
     }
 }
 

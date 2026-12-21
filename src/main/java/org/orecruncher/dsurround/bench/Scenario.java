@@ -231,6 +231,35 @@ final class Scenario {
 	final Float musicVolume;
 	final Map<String, Scene> scenes = new LinkedHashMap<>();
 	final List<Run> runs = new ArrayList<>();
+	// The leak check after the runs, if asked for (LeakCheck)
+	@Nullable
+	final LeakCheckSpec leakCheck;
+
+	/**
+	 * The leak check (scripts/bench/leak-check.json): the dimensions gone to and back from the overworld, how many
+	 * times, how long the player stays in each, and whether a heap dump is written when a world is left behind
+	 */
+	static final class LeakCheckSpec {
+		final List<Integer> dimensions = new ArrayList<>();
+		final int cycles;
+		final int stay;
+		final boolean heapDump;
+
+		LeakCheckSpec(@Nonnull final JsonObject json) {
+			if (json.has("dimensions"))
+				for (final JsonElement e : json.getAsJsonArray("dimensions"))
+					this.dimensions.add(e.getAsInt());
+			else {
+				this.dimensions.add(-1);
+				this.dimensions.add(1);
+			}
+			if (this.dimensions.contains(0))
+				throw new IllegalArgumentException("leakCheck.dimensions: the overworld is where each trip starts and ends");
+			this.cycles = json.has("cycles") ? Math.max(1, json.get("cycles").getAsInt()) : 2;
+			this.stay = json.has("stay") ? Math.max(1, json.get("stay").getAsInt()) : 10;
+			this.heapDump = !json.has("heapDump") || json.get("heapDump").getAsBoolean();
+		}
+	}
 
 	private Scenario(@Nonnull final String name, @Nonnull final JsonObject json) {
 		this.name = name;
@@ -278,7 +307,8 @@ final class Scenario {
 						r.has("once") && r.get("once").getAsBoolean()));
 			}
 		}
-		if (this.runs.isEmpty())
+		this.leakCheck = json.has("leakCheck") ? new LeakCheckSpec(json.getAsJsonObject("leakCheck")) : null;
+		if (this.runs.isEmpty() && this.leakCheck == null)
 			throw new IllegalArgumentException("a scenario needs runs");
 
 		final JsonObject video = json.has("video") ? json.getAsJsonObject("video") : new JsonObject();
