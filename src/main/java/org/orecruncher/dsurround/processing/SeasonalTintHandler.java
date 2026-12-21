@@ -65,6 +65,10 @@ public class SeasonalTintHandler extends EffectHandlerBase {
     // for the camera moving on while they are marked
     private static final double NEAR_DISTANCE_SQ = 36D * 36D;
     private static final int NEAR_SECTIONS_A_TICK = 2;
+    // How far, in chunks, the camera goes before the record of seasonal sections lets go of those left behind. A
+    // rebuild did it alone, once a day: with the season standing still (lengths of 0, a held /dsseason) the record
+    // grew with every section the player ever passed
+    static final int PRUNE_CHUNKS = 8;
 
     // Set by a reload: the chunks in view are built again on the next tick
     private boolean rebuildWanted;
@@ -84,9 +88,11 @@ public class SeasonalTintHandler extends EffectHandlerBase {
     private boolean selective;
     private int markedSections;
     private int skippedSections;
-    // The world the record of seasonal sections is for
+    // The world the record of seasonal sections is for, and the column it was last pruned around
     @Nullable
     private World recordLevel;
+    private int prunedX;
+    private int prunedZ;
 
     public SeasonalTintHandler() {
         super("Seasonal Tints");
@@ -140,7 +146,10 @@ public class SeasonalTintHandler extends EffectHandlerBase {
             // A new world draws differently (the look's level changes too), so everything in view is built again
             SeasonalSections.clear();
             this.recordLevel = level;
+            this.prunedX = MathHelper.floor(player.posX) >> 4;
+            this.prunedZ = MathHelper.floor(player.posZ) >> 4;
         }
+        this.pruneRecord(player);
         final boolean changed = next.differsFrom(current);
         if (changed)
             SeasonalTints.publish(next);
@@ -159,6 +168,22 @@ public class SeasonalTintHandler extends EffectHandlerBase {
             final long section = this.nearSections.dequeueLong();
             markSection(BlockPos.fromLong(section));
         }
+    }
+
+    /**
+     * Lets the record of seasonal sections go of those far behind, once the camera has gone some way: a section
+     * coming back into view is recorded again as it is built
+     */
+    private void pruneRecord(@Nonnull final EntityPlayer player) {
+        final Minecraft mc = Minecraft.getMinecraft();
+        final Entity camera = mc.getRenderViewEntity() != null ? mc.getRenderViewEntity() : player;
+        final int x = MathHelper.floor(camera.posX) >> 4;
+        final int z = MathHelper.floor(camera.posZ) >> 4;
+        if (Math.max(Math.abs(x - this.prunedX), Math.abs(z - this.prunedZ)) < PRUNE_CHUNKS)
+            return;
+        this.prunedX = x;
+        this.prunedZ = z;
+        SeasonalSections.keepNear(x, z, mc.gameSettings.renderDistanceChunks + 2);
     }
 
     @Override
