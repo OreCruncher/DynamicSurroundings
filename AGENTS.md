@@ -84,7 +84,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   forest, then to the Nether and the End and back twice, then out to the title screen; about 3 minutes, a window opens
   and closes by itself). `bench/LeakCheck` follows every world loaded with a weak reference: after the dimension
   changes only the player's client world may be left, after leaving none; the task fails naming any, with a heap
-  dump (`leak-check.hprof`) in the results folder to show what holds it. The manifest's `leakCheck.sizes` has each
+  dump (`leak-check.hprof`) in the results folder to show what holds it: `java -Xmx24g scripts/HprofPaths.java <dump>
+  net.minecraft.client.multiplayer.WorldClient` (JDK 25) prints the shortest strong path from a root to each world left. The manifest's `leakCheck.sizes` has each
   count `Lifetimes.watch` names at the start, after the dimension changes and after leaving. Run it on its own (it
   puts the bench in the jar), and after touching anything that keeps state across ticks.
 - Quitting a client from a script: `CloseMainWindow` doesn't reach the LWJGL 2 window; stop the process you launched.

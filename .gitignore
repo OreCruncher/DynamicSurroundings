@@ -37,6 +37,7 @@
 !/scripts/test-packs/
 !/scripts/reverb-ir/
 !/scripts/*.py
+!/scripts/*.java
 /minetweaker.log
 /forge-1.10.2-12.18.2.2179-changelog.txt
 /Paulscode IBXM Library License.txt
