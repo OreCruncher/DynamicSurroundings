@@ -155,6 +155,9 @@ public final class ParticleCollections {
 			theSprays.clear();
 			thePrints.clear();
 			theFireFlies.clear();
+			// Left out, the falling leaves' collection, dropped by the game with the world but never ended, was still
+			// the one leaves went into (full, and no longer drawn) until it was garbage collected: none fell meanwhile
+			theLeaves.clear();
 		}
 	}
 
