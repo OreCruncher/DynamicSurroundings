@@ -261,7 +261,7 @@ public final class BiomeRegistry extends Registry {
 			ModBase.log().error("Unable to work out biome [" + biome.getRegistryName() + "]", e);
 			info = wtfInfo();
 		}
-		BiomeUtil.setBiomeData(biome, info);
+		BiomeUtil.setLateBiomeData(biome, info);
 		return info;
 	}
 

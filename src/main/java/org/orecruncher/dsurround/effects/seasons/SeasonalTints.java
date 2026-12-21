@@ -210,6 +210,14 @@ public final class SeasonalTints {
         BIOME_WEIGHTS.clear();
     }
 
+    /**
+     * Lets go of the biomes' weights as the connection ends: a mod making its biomes for each world it joins (OTG) made
+     * new ones each time, and the old stayed
+     */
+    public static void forgetBiomes() {
+        BIOME_WEIGHTS.clear();
+    }
+
     public static SeasonalLeaves palettes() {
         return palettes;
     }

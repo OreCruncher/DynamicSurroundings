@@ -99,6 +99,9 @@ public final class BiomeUtil {
 	 * is first met. Read and written on the client thread only.
 	 */
 	private static final Reference2ObjectOpenHashMap<Biome, BiomeInfo> DATA = new Reference2ObjectOpenHashMap<>(256);
+	// The biomes worked out as they were met, not loaded with the registry: a mod making its biomes for each world it
+	// joins (OTG) made new ones each time, and the old stayed
+	private static final ReferenceOpenHashSet<Biome> LATE = new ReferenceOpenHashSet<>();
 
 	private static int generation;
 
@@ -133,8 +136,26 @@ public final class BiomeUtil {
 		return generation;
 	}
 
+	/**
+	 * A biome's BiomeInfo worked out as it was first met ({@link BiomeRegistry#resolve}), let go as the connection ends
+	 */
+	static void setLateBiomeData(@Nonnull final Biome biome, @Nonnull final BiomeInfo data) {
+		DATA.put(biome, data);
+		LATE.add(biome);
+	}
+
+	/**
+	 * Lets go of the biomes worked out as they were met, as the connection ends: met again, they are worked out again
+	 */
+	public static void forgetLateBiomes() {
+		for (final Biome biome : LATE)
+			DATA.remove(biome);
+		LATE.clear();
+	}
+
 	static void clearBiomeData() {
 		DATA.clear();
+		LATE.clear();
 		generation++;
 	}
 
