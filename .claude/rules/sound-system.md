@@ -53,7 +53,9 @@ paths:
   master, music and weather sounds. `FeatureConflict.ENHANCED_SOUNDS` (Sound Physics, Sound Filters; never overridden).
 - Paulscode on LWJGL 2: OpenAL Soft 1.15.1's plain `AL.create()` context already has 4 aux sends, so nothing reopens
   it. A sound is tied to its paulscode source name on the client thread (`playSound` at `SoundManager.playSound`'s
-  head, `playQueued` at paulscode's `play(String)`), never "the last sound played" (Sound Physics' race). The context
+  head, then again at Forge's `SoundSourceEvent` with the sound actually played, after `PlaySoundEvent` may have put
+  another in its place; `playQueued` at paulscode's `play(String)`), never "the last sound played" (Sound Physics'
+  race). The context
   is made and first calculated at `SourceLWJGLOpenAL.play`, before the channel plays (paulscode's command thread,
   holding `THREAD_SYNC`), after `Efx.reset`: paulscode makes its channels' sources once and reuses them, so what one
   sound set would stay for the next. Workers upload after each pass under `SoundSystemConfig.THREAD_SYNC`; every

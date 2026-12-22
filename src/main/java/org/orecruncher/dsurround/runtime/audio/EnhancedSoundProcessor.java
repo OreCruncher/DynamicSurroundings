@@ -24,6 +24,7 @@ import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.ISound;
 import net.minecraft.util.SoundCategory;
+import net.minecraftforge.client.event.sound.SoundEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
@@ -362,6 +363,16 @@ public final class EnhancedSoundProcessor {
             return al == null ? 0 : al.get(0);
         }
         return 0;
+    }
+
+    /**
+     * The sound the game is about to hand paulscode, after Forge's PlaySoundEvent: a sound mapping or another mod may
+     * have put one of its own in place of the one playSound began with, at another place or with another filter. Posted
+     * as the source is made, just before paulscode's play (playQueued)
+     */
+    @SubscribeEvent
+    public static void onSoundSource(@Nonnull final SoundEvent.SoundSourceEvent event) {
+        playSound(event.getSound());
     }
 
     /**
