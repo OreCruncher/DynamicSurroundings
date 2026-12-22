@@ -1124,8 +1124,10 @@ distance 16.
 - The forest in the open: falling leaves 0.027-0.041 ms CPU a frame; the Wind Debris handler at the cap 0.312 ms a
   tick (0.349 before, where the hollow's spot also had ground fog, 0.3 ms GPU, now gone).
 - `busy`'s waterfalls moved: the mist 0.249 ms GPU (0.164).
-- `column-grids` `terrain` (the `storm` scene, not moved) drew no ground fog this time (0.212 ms GPU on 2026-12-17);
-  not looked into.
+- `column-grids`' `terrain` and `flying` runs (the `swamp-flying` scene, flown at y 230) draw no ground fog now: 0.212
+  ms GPU a frame on 2026-12-17, the frame's GPU 0.749 and 0.756 ms then, 0.532 and 0.645 now. Not the move: the camera
+  is some 165 blocks over the mist's top, and the mist is marched only 48 blocks along a line of sight, so since
+  822a2cfb2 the frame is left out there; before, each pass ran with every pixel's march starting past its end.
 - Results: `ground-fog-20261222-092739`, `column-grids-20261222-093630`, `wind-debris-20261222-094912`,
   `busy-20261222-100316`.
 
