@@ -387,6 +387,18 @@ public final class SeasonalTints {
     }
 
     /**
+     * The most {@link #leafFall} can give for any leaves today: 1 outside the fall, when no patch is shedding
+     */
+    public static float leafFallMost() {
+        var current = look;
+        if (!current.falling() || !current.seasonal() || failed)
+            return 1F;
+        var place = current.place();
+        float most = LeafFall.seasonMost(place.position(), PATCH_SHIFT);
+        return place.blend() > 0F ? Math.max(most, LeafFall.seasonMost(place.next(), PATCH_SHIFT)) : most;
+    }
+
+    /**
      * How far a patch's leaves turn early (negative) or late, in sub-seasons
      */
     static float patchShift(int x, int z) {

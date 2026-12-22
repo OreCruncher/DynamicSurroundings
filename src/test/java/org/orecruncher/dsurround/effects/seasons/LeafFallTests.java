@@ -54,13 +54,29 @@ class LeafFallTests {
     }
 
     @Test
-    void noChanceIsPastTheCeiling() {
-        // LeafFallEffect turns a roll at or past the ceiling down before working the factors out
-        for (float vanilla : new float[]{0.01F, 0.1F, 0.5F})
-            for (float season = 0F; season <= 6F; season += 0.25F)
-                for (float wind = 0F; wind <= 2F; wind += 0.1F) {
-                    float chance = LeafFall.chance(vanilla, season * LeafFall.wind(wind));
-                    assertTrue(chance <= LeafFall.ceiling(vanilla), vanilla + " " + season + " " + wind + ": " + chance);
-                }
+    void noSeasonIsPastTheDaysMost() {
+        // LeafFallEffect turns a roll past the chance at the day's most down before working the factors out
+        for (double position = -1D; position <= SeasonCalendar.SUB_SEASONS + 1D; position += 0.01D) {
+            float most = LeafFall.seasonMost(position, 0.6F);
+            for (float shift = -0.6F; shift <= 0.6F; shift += 0.01F)
+                assertTrue(LeafFall.season(position, shift) <= most, position + " " + shift);
+        }
+    }
+
+    @Test
+    void theDaysMostIsTheBaseRateOutsideTheFall() {
+        // Summer, well before any patch starts to shed, and spring
+        assertEquals(1F, LeafFall.seasonMost(4D, 0.6F));
+        assertEquals(1F, LeafFall.seasonMost(1D, 0.6F));
+        assertTrue(LeafFall.seasonMost(8.5D, 0.6F) > 1F);
+        // A late patch still shedding just past the fall's end, an early one just before its start
+        assertTrue(LeafFall.seasonMost(LeafThinning.BARE + 0.5D, 0.6F) > 1F);
+        assertTrue(LeafFall.seasonMost(LeafThinning.FALL_START - 0.5D, 0.6F) > 1F);
+    }
+
+    @Test
+    void theWindsMostIsTheStrongestCounted() {
+        assertEquals(LeafFall.wind(LeafFall.MAX_WIND), LeafFall.windMost());
+        assertEquals(LeafFall.wind(5F), LeafFall.windMost());
     }
 }

@@ -53,10 +53,14 @@ public class LeafFallEffect extends BlockEffect {
         // bench's settings), which reloads nothing
         if (!ModOptions.seasonOptions.seasonalFallingLeaves)
             return false;
-        // Rolled first: most samples are turned down past the most the season and wind could give, before either is
-        // worked out (they were 0.05 ms a tick in a forest, the samplers' whole time 0.075)
+        // Rolled first: most samples are turned down past the most the season and wind could give today, before either
+        // is worked out for the block (they were 0.05 ms a tick in a forest, the samplers' whole time 0.075). Outside
+        // the fall that is a fifth of the cap or less, which most rolls under the cap were still asked past
         final float roll = random.nextFloat();
-        if (roll >= LeafFall.ceiling(BASE_CHANCE))
+        float most = SeasonalTints.leafFallMost();
+        if (ModOptions.particleTweaks.windBlowsParticles)
+            most *= LeafFall.windMost();
+        if (roll >= LeafFall.chance(BASE_CHANCE, most))
             return false;
         float factor = SeasonalTints.leafFall(state, provider, pos);
         if (ModOptions.particleTweaks.windBlowsParticles)

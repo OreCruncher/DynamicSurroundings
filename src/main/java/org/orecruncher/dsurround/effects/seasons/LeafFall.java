@@ -60,6 +60,27 @@ public final class LeafFall {
     }
 
     /**
+     * The most {@link #season} gives at a place in the year for any patch turning up to {@code shiftMost} early or
+     * late: past the fall's peak only while a patch can be shedding, 1 the rest of the year
+     */
+    public static float seasonMost(double position, float shiftMost) {
+        double lo = position - shiftMost;
+        lo -= Math.floor(lo / SeasonCalendar.SUB_SEASONS) * SeasonCalendar.SUB_SEASONS;
+        double hi = lo + 2D * shiftMost;
+        boolean shedding = (lo < LeafThinning.BARE && hi >= LeafThinning.FALL_START)
+                || (hi >= LeafThinning.FALL_START + SeasonCalendar.SUB_SEASONS);
+        // While shedding: lerp(1, BARE_RATE) is at most 1, and the peak's sine at most 1
+        return shedding ? 1F + SHEDDING_PEAK : 1F;
+    }
+
+    /**
+     * The most {@link #wind} gives, in any wind
+     */
+    public static float windMost() {
+        return wind(MAX_WIND);
+    }
+
+    /**
      * How much more often leaves fall in a wind
      *
      * @param strength the wind's, as a share of a full storm's (SceneWind.strength)
@@ -76,14 +97,6 @@ public final class LeafFall {
         float chance = vanilla * factor;
         // A block whose own chance is already over the cap (cherry's 10%) keeps it
         return chance <= vanilla ? chance : Math.min(chance, Math.max(vanilla, MAX_CHANCE));
-    }
-
-    /**
-     * The most {@link #chance} can give for a block whose game's chance is {@code vanilla}, whatever the season and
-     * wind: a roll at or past it needs neither worked out
-     */
-    public static float ceiling(float vanilla) {
-        return Math.max(vanilla, MAX_CHANCE);
     }
 
     private static float lerp(float a, float b, float t) {
