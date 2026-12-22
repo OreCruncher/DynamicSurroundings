@@ -140,9 +140,11 @@ public class ParticleTextPopOff extends ParticleBase {
 	}
 
 	/**
-	 * It writes its depth, as the game's particles do: drawn with no depth, the water drawn after the particles took
-	 * nothing to be in front of it and was drawn over a number with water behind it on screen. The letters are solid
-	 * and the space around them is dropped by the alpha test, so it hides only what the letters cover anyway.
+	 * Not what makes it write its depth: on layer 3 it is drawn by ParticleManager.renderLitParticles, which never reads
+	 * this (only renderParticles' layers 0 to 2 turn the depth mask off by it), with the depth mask already on after the
+	 * entities. So it writes its depth, and the water drawn after the particles stays behind a number rather than over
+	 * it. Kept false so it says the same should it ever move to a lower layer. The letters are solid and the space
+	 * around them is dropped by the alpha test, so it hides only what the letters cover anyway.
 	 */
 	@Override
 	public boolean shouldDisableDepth() {
