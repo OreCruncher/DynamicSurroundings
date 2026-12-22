@@ -40,7 +40,7 @@ public abstract class MixinBlockRendererDispatcher {
     @Inject(method = RENDER_BLOCK, at = @At("HEAD"), require = 0)
     private void dsurround$meshing(final IBlockState state, final BlockPos pos, final IBlockAccess world,
             final BufferBuilder buffer, final CallbackInfoReturnable<Boolean> cir) {
-        ThinnedLeaves.meshing();
+        ThinnedLeaves.meshing(world);
     }
 
     @Inject(method = RENDER_BLOCK, at = @At("RETURN"), require = 0)

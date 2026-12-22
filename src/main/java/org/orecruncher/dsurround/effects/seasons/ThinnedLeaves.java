@@ -83,12 +83,20 @@ public final class ThinnedLeaves {
         final ListsByContent<BakedQuad, List<BakedQuad>[]> lists = new ListsByContent<>(MOST_LISTS);
         int generation = -1;
         final Thinned model = new Thinned();
-        // renderBlock calls under way on this thread, and what the outer ones had noted: a model drawing another
-        // block from inside its own (a mod's) would otherwise leave the outer leaf's wrapper emptied mid-draw
-        int depth;
-        @Nullable
-        ArrayDeque<Outer> outer;
+        // The renderBlock calls under way on this thread, one entry each: what the outer one had noted (an Outer), or
+        // NOTHING. A model drawing another block from inside its own (a mod's) would otherwise leave the outer leaf's
+        // wrapper emptied mid-draw
+        final ArrayDeque<Object> calls = new ArrayDeque<>();
+
+        void clear() {
+            this.active = false;
+            this.blocks = null;
+            this.model.set(null, 0, null);
+        }
     }
+
+    // A renderBlock call with nothing of an outer one's to give back
+    private static final Object NOTHING = new Object();
 
     /**
      * What a renderBlock had noted, kept while a block drawn from inside it is built
@@ -129,7 +137,7 @@ public final class ThinnedLeaves {
     // with their variants come to a few hundred)
     static final int MOST_LISTS = 4096;
 
-    // The deepest blocks are drawn inside each other's drawing before the count is taken for one left by a throw
+    // The most calls kept: deeper than any real nesting, so what is left is calls a throw cut short
     private static final int MOST_NESTED = 8;
 
     private static final ThreadLocal<Meshing> MESHING = ThreadLocal.withInitial(Meshing::new);
@@ -334,21 +342,19 @@ public final class ThinnedLeaves {
     }
 
     /**
-     * From MixinBlockRendererDispatcher, as a block is to be drawn: inside another's drawing, what that one noted is
-     * kept for it
+     * From MixinBlockRendererDispatcher, as a block is to be drawn: inside another's drawing (the same blocks), what
+     * that one noted is kept for it
      */
-    public static void meshing() {
+    public static void meshing(IBlockAccess blocks) {
         var meshing = MESHING.get();
-        // A draw that threw skipped its RETURN: past any real nesting, start over rather than keep what it left
-        if (meshing.depth > MOST_NESTED) {
-            meshing.depth = 0;
-            meshing.outer = null;
+        // Calls whose RETURN never came (a draw threw and something caught it) noted another build's blocks: they
+        // aren't drawing around this one. Start over, rather than keep that build's chunk cache, and its world
+        if (!meshing.calls.isEmpty() && (meshing.blocks != null && meshing.blocks != blocks
+                || meshing.calls.size() >= MOST_NESTED)) {
+            meshing.calls.clear();
+            meshing.clear();
         }
-        if (meshing.depth++ > 0) {
-            if (meshing.outer == null)
-                meshing.outer = new ArrayDeque<>();
-            meshing.outer.push(new Outer(meshing));
-        }
+        meshing.calls.push(meshing.active && meshing.blocks == blocks ? new Outer(meshing) : NOTHING);
     }
 
     /**
@@ -356,15 +362,11 @@ public final class ThinnedLeaves {
      */
     public static void meshed() {
         var meshing = MESHING.get();
-        if (meshing.depth > 1 && meshing.outer != null && !meshing.outer.isEmpty()) {
-            meshing.depth--;
-            meshing.outer.pop().restore(meshing);
-            return;
-        }
-        meshing.depth = 0;
-        meshing.active = false;
-        meshing.blocks = null;
-        meshing.model.set(null, 0, null);
+        var outer = meshing.calls.pollFirst();
+        if (outer instanceof Outer)
+            ((Outer) outer).restore(meshing);
+        else
+            meshing.clear();
     }
 
     /**
