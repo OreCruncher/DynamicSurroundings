@@ -313,7 +313,7 @@ public class CloudFieldTests {
     /**
      * Covers that are an estimate (overcast) until told they are known, then clear
      */
-    private static final class Loading implements CloudField.Cover {
+    private static class Loading implements CloudField.Cover {
         boolean loaded;
 
         @Override
@@ -345,6 +345,38 @@ public class CloudFieldTests {
         assertEquals(0, field.count(CloudField.Layer.LOW));
         // Fading out from the estimate, not gone at once
         assertTrue(field.isFading(0, 0));
+    }
+
+    @Test
+    void pastTheKnownReachAnEstimateWaitsForItsTurn() {
+        var covers = new Loading() {
+            int asked;
+
+            @Override
+            public boolean isKnown(int cx, int cz) {
+                this.asked++;
+                return super.isKnown(cx, cz);
+            }
+
+            @Override
+            public int knownReach() {
+                return 2;
+            }
+        };
+        var field = new CloudField();
+        field.update(covers, 0, 0, RADIUS, 0, 1F, 0F, 0, 0, 1);
+        int cells = field.size() * field.size();
+        covers.loaded = true;
+        covers.asked = 0;
+        field.update(covers, 0, 0, RADIUS, 0, 1F, 0F, 100, 3, 20);
+        // Within the reach every cell at once; past it only those whose turn it is
+        for (int j = RADIUS - 2; j <= RADIUS + 2; j++)
+            for (int i = RADIUS - 2; i <= RADIUS + 2; i++)
+                assertFalse(field.has(CloudField.Layer.LOW, i, j), "cell " + i + ", " + j);
+        int left = field.count(CloudField.Layer.LOW);
+        assertTrue(left > (cells - 25) * 0.8F && left < cells - 25, "left " + left + " of " + cells);
+        // Asked of the 25 within the reach, and again of each cell worked out: not of every estimated cell
+        assertTrue(covers.asked < cells / 2, "asked " + covers.asked + " of " + cells);
     }
 
     @Test

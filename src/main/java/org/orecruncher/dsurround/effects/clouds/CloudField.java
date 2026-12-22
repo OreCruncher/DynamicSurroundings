@@ -120,6 +120,15 @@ public final class CloudField {
         default boolean isKnown(int cx, int cz) {
             return true;
         }
+
+        /**
+         * How many cells out from the grid's middle a cell can become known, at most: past it nothing under a cell is
+         * ever loaded (the client keeps chunks only so far around the player), so an estimated cell there isn't asked
+         * every tick whether it is known now, only on its own turn. Too small only waits for that turn
+         */
+        default int knownReach() {
+            return Integer.MAX_VALUE;
+        }
     }
 
     /**
@@ -232,6 +241,7 @@ public final class CloudField {
         float length = Mth.sqrt(streakX * streakX + streakZ * streakZ);
         float alongX = length > 0F ? streakX / length : 1F;
         float alongZ = length > 0F ? streakZ / length : 0F;
+        int reach = covers.knownReach();
 
         for (int j = 0; j < this.size; j++) {
             int cz = this.originZ + j;
@@ -240,8 +250,10 @@ public final class CloudField {
                 int cx = this.originX + i;
                 int index = i + j * this.size;
                 boolean known = this.known[index];
-                // Worked out from an estimate, and now known: again at once, and nothing held from the estimate
-                boolean nowKnown = known && this.estimated[index] && covers.isKnown(cx, cz);
+                // Worked out from an estimate, and now known: again at once, and nothing held from the estimate. Past
+                // the reach it can't be yet: most of a wide grid, which was asked every tick
+                boolean nowKnown = known && this.estimated[index]
+                        && Math.max(Math.abs(i - radius), fromCameraZ) <= reach && covers.isKnown(cx, cz);
                 if (!known) {
                     this.turnHash[index] = turnHash(cx, cz);
                 } else if (!nowKnown) {

@@ -537,6 +537,15 @@ public class CloudHandler extends EffectHandlerBase {
          * Whether the chunk under a cell is loaded: otherwise its clouds are the player's biome's, an estimate
          */
         @Override
+        public int knownReach() {
+            // The server sends chunks its view distance out from the player's chunk, and a single player's is the render
+            // distance: a cell's middle that far, and the player's chunk and the camera a little off the grid's middle,
+            // with room to spare. A server that sends farther only has those cells wait for their turn
+            int chunks = Minecraft.getMinecraft().gameSettings.renderDistanceChunks + 3;
+            return (chunks * 16 + 32) / CloudField.CELL + 1;
+        }
+
+        @Override
         public boolean isKnown(int cx, int cz) {
             return this.isLoaded(this.blockX(cx), this.blockZ(cz));
         }
