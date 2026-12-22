@@ -61,6 +61,16 @@ public final class SimulatedSeasons {
                 clampDays(ModOptions.seasonOptions.simulated.winterDays)};
     }
 
+    /**
+     * Whether {@code days} are {@link #seasonDays()}, without making them: asked with every temperature question
+     */
+    static boolean hasSeasonDays(int[] days) {
+        return days[0] == clampDays(ModOptions.seasonOptions.simulated.springDays)
+                && days[1] == clampDays(ModOptions.seasonOptions.simulated.summerDays)
+                && days[2] == clampDays(ModOptions.seasonOptions.simulated.autumnDays)
+                && days[3] == clampDays(ModOptions.seasonOptions.simulated.winterDays);
+    }
+
     private static int clampDays(int days) {
         return Math.max(0, Math.min(30, days));
     }
@@ -87,10 +97,11 @@ public final class SimulatedSeasons {
      */
     public static Today today(long clockTicks) {
         long day = SeasonCalendar.day(clockTicks);
-        int[] days = seasonDays();
         var hold = held;
         var current = today;
-        if (current.day() != day || !Arrays.equals(current.seasonDays(), days) || current.held() != hold) {
+        // Asked for every column's temperature: the days made only when they change
+        if (current.day() != day || current.held() != hold || !hasSeasonDays(current.seasonDays())) {
+            int[] days = seasonDays();
             var place = hold == null ? SeasonCalendar.place(day, days) : SeasonCalendar.Place.at(SeasonCalendar.middleOf(hold));
             var subSeason = SubSeason.at(place.position());
             current = new Today(day, days, hold, place, subSeason, place.blended(SeasonCalendar::temperatureOffset));
