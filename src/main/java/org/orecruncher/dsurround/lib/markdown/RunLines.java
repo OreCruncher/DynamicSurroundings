@@ -11,7 +11,7 @@ import java.util.function.ToIntFunction;
 
 /**
  * Lays {@link Run}s out in lines of a width, as newer Minecraft's font splits a component (the 26.x line's text
- * panel has the game do it): words wrap whole, a word wider than a line is cut where it fills it, spaces where a line
+ * panel has the game do it): words wrap whole (one going on across runs, "**bold**ly", too), a word wider than a line is cut where it fills it, spaces where a line
  * wraps are dropped, and a newline always ends a line. Each line holds pieces, a run's text at an x, for the font to
  * draw and the mouse to be found over. Widths come from the font, given the run's formatting codes and the text
  * (bold is wider), so nothing here needs the game.
@@ -87,9 +87,23 @@ public final class RunLines {
                 this.put(run, chunk, w);
                 return;
             }
-            if (this.x > 0)
-                this.wrap();
-            if (w <= this.width) {
+            if (this.x > 0) {
+                // The word may have begun in the run before ("**bold**ly"): its start goes down with it when the
+                // whole fits on a line, rather than the line wrapping inside the word
+                var carried = this.wordBegun();
+                int carriedWidth = 0;
+                for (Piece piece : carried)
+                    carriedWidth += this.measure(piece.run, piece.text);
+                if (carried.isEmpty() || carriedWidth + w > this.width) {
+                    this.wrap();
+                } else {
+                    this.dropWordBegun(carried);
+                    this.wrap();
+                    for (Piece piece : carried)
+                        this.put(piece.run, piece.text, this.measure(piece.run, piece.text));
+                }
+            }
+            if (this.x + w <= this.width) {
                 this.put(run, chunk, w);
                 return;
             }
@@ -104,6 +118,41 @@ public final class RunLines {
                 rest = rest.substring(n);
                 if (!rest.isEmpty())
                     this.endLine();
+            }
+        }
+
+        /**
+         * The end of the line after its last space, as pieces in order, where a space comes before it on the line:
+         * the start of a word another run goes on with. Empty when the line ends in a space, or is one word
+         */
+        private List<Piece> wordBegun() {
+            var begun = new ArrayList<Piece>();
+            for (int i = this.line.size() - 1; i >= 0; i--) {
+                var piece = this.line.get(i);
+                int space = piece.text.lastIndexOf(' ');
+                if (space < 0) {
+                    begun.add(0, piece);
+                    continue;
+                }
+                if (space < piece.text.length() - 1)
+                    begun.add(0, new Piece(piece.run, piece.text.substring(space + 1), 0, 0));
+                return begun;
+            }
+            return Collections.emptyList();
+        }
+
+        /**
+         * Takes {@link #wordBegun()}'s pieces off the end of the line
+         */
+        private void dropWordBegun(List<Piece> begun) {
+            for (int n = begun.size() - 1; n >= 0; n--) {
+                int last = this.line.size() - 1;
+                var piece = this.line.get(last);
+                String left = piece.text.substring(0, piece.text.length() - begun.get(n).text.length());
+                if (left.isEmpty())
+                    this.line.remove(last);
+                else
+                    this.line.set(last, new Piece(piece.run, left, piece.x, this.measure(piece.run, left)));
             }
         }
 

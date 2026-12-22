@@ -61,6 +61,16 @@ class RunLinesTests {
     }
 
     @Test
+    void aWordGoingOnIntoAnotherRunWrapsWhole() {
+        // "**ab**cd" is one word: "ab" bold is 4 wide, "cd" 2, "x " 2; 7 holds "x ab" but not "x abcd"
+        assertEquals(Arrays.asList("x", "abcd"), texts(layout("x **ab**cd", 7)));
+        // Too wide for a line with its start: cut where the run changes, as before
+        assertEquals(Arrays.asList("x ab", "cdefg"), texts(layout("x **ab**cdefg", 7)));
+        // A line that is one word has nowhere better to go
+        assertEquals(Arrays.asList("abcd", "ef"), texts(layout("**abcd**ef", 8)));
+    }
+
+    @Test
     void newlinesEndLinesAndBlankLinesStay() {
         assertEquals(Arrays.asList("a", "", "b"), texts(layout("a\n\nb", 20)));
     }
