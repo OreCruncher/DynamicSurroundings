@@ -21,6 +21,7 @@ import java.util.function.Consumer;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.ISound;
 import net.minecraft.util.SoundCategory;
 import net.minecraftforge.fml.common.Mod;
@@ -252,13 +253,19 @@ public final class EnhancedSoundProcessor {
      * The game begins or ends playing a sound (SoundManager.playSound): client thread
      */
     public static void playSound(@Nullable final ISound sound) {
-        playing = sound;
+        // Only the client thread's: with soundOptions.discardNonClientSoundPlays off, another thread's play (a mod's,
+        // the integrated server's) wrote the sound the client thread's play was about to tie to its source
+        if (Minecraft.getMinecraft().isCallingFromMinecraftThread())
+            playing = sound;
     }
 
     /**
      * The game queues paulscode's play of a source (SoundSystem.play), normally while in playSound: client thread
      */
     public static void playQueued(@Nullable final String sourceName) {
+        // Another thread's play would take the client thread's sound for its own source (see playSound)
+        if (!Minecraft.getMinecraft().isCallingFromMinecraftThread())
+            return;
         final ISound sound = playing;
         if (sound == null || sourceName == null || !isAvailable())
             return;

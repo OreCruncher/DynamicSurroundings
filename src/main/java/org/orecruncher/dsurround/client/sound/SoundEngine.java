@@ -419,6 +419,10 @@ public final class SoundEngine {
 	 */
 	@SubscribeEvent
 	public void onSoundSourceEvent(@Nonnull final SoundSourceEvent event) {
+		// Another thread's play (soundOptions.discardNonClientSoundPlays off) would record its sound as the one
+		// playSound0 is playing on the client thread
+		if (!Minecraft.getMinecraft().isCallingFromMinecraftThread())
+			return;
 		this.guard.check("playSound");
 		this.playedSoundId = event.getUuid();
 		this.playedSound = event.getSound();
