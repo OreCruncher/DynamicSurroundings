@@ -1131,6 +1131,40 @@ distance 16.
 - Results: `ground-fog-20261222-092739`, `column-grids-20261222-093630`, `wind-debris-20261222-094912`,
   `busy-20261222-100316`.
 
+## Results, 2026-12-22: the performance review's first group
+
+The chain over the scenarios the review's fixes touch, at 1c8d41119, RX 7600 at full clock, render distance 16, 2
+repeats of each label. Each fix's own measure against the scenario's last run (crowd, particle weather and window frost
+the 2026-12-17 chain, at 35% GPU clock; seasons 2026-12-21; clouds the 2026-12-18 probe). Frame CPU was 0.1-0.4 ms off
+the last runs in either direction in every scenario, the runs a fix doesn't touch alike: drift, so frames aren't read
+for the fixes here.
+
+| Fix | Run | Measure | Before | After |
+|---|---|---|---:|---:|
+| Rain splashes looked at only for a due sound (cb31f8180) | plains, CPU / GPU drops | Rain Splashes ms CPU | 0.085 / 0.081 | 0.048 / 0.058 |
+| | tundra, CPU / GPU drops | Rain Splashes ms CPU | 0.024 / 0.025 | 0.009 / 0.009 |
+| | plains / tundra, sheets (not changed) | Rain Splashes ms CPU | 0.085 / 0.025 | 0.083 / 0.023 |
+| Falling leaves turned down past today's most (3998f6281) | `seasons` gale-on | falling leaves ms CPU | 0.058 | 0.021 |
+| | | Wind Debris ms a tick | 0.387 | 0.365 |
+| Footprints out of view not drawn (fb15b3ece) | `crowd` default | footprints ms CPU | 0.002 | under 0.0005 |
+| Clouds: known only within reach, turns kept (e113674b4, daa81dba8) | fair / overcast / towers | Cloud Handler ms a tick | 0.127 / 0.123 / 0.115 | 0.120 / 0.123 / 0.107 |
+| Window frost: windowless sections passed over (910879ef0) | natural / full / part | Window Frost ms GPU | 0.056 / 0.053 / 0.051 | 0.046 / 0.045 / 0.042 |
+
+- The rain splash change is the one a player would notice in the weather: 0.02-0.04 ms a frame with particle weather
+  on, where the sheets' runs, which it doesn't touch, stayed put.
+- The clouds' two changes come to some 0.005 ms a tick here (an 18-cell grid). 26.3's clouds bench (2817a4d0,
+  NeoForge, against `clouds-20261213-230757`) shows no gain: Cloud Handler 0.231 / 0.247 / 0.226 against 0.224 / 0.232
+  / 0.215, while the vanilla runs' frame CPU rose 35-50% between the two days (0.405 / 0.512 / 0.512 against 0.292 /
+  0.338 / 0.341), so it's no loss either.
+- The frost's turns have no timer of their own; its pass shows nothing that comes from them.
+- `waterfalls` has a new baseline, its scene found again (above): default 341 fps, 1.780 ms GPU, 2.708 ms CPU, p95
+  4.87; the mist 0.365 ms GPU, 0.153 CPU; the vanilla mist 0.058 GPU. The heat haze is the costliest effect in view
+  (0.46 ms GPU, lava in front of the built falls).
+- Both client leak checks passed the same day: 1.12.2 16 worlds seen, none left; 26.3 12 levels, none left.
+- Results: `crowd-20261222-103257`, `waterfalls-20261222-104452`, `particle-weather-20261222-105648`,
+  `seasons-20261222-111234`, `window-frost-20261222-113216`, `clouds-20261222-113932`; 26.3's
+  `clouds-20261222-120408`.
+
 ## Rerunning
 
 - Run the chain from a clean tree, the machine otherwise idle, and note the commit (it is printed). Summarizing one
