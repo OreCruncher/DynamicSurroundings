@@ -6,6 +6,7 @@
 package org.orecruncher.dsurround.runtime.audio;
 
 import java.util.concurrent.Callable;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.google.common.base.MoreObjects;
 import net.minecraft.util.SoundCategory;
@@ -55,7 +56,13 @@ public final class SourceContext implements Callable<Void> {
 
     // Cleared by disable(), on the thread playing the sound; read by the worker threads
     private volatile boolean isEnabled = true;
-    private int updateCount;
+    // 1, not 0: a context is made as its sound is asked to play and calculated as it starts (exec); at 0 the workers'
+    // next pass took it at once, often before then
+    private int updateCount = 1;
+    // Held through a calculation: the workers and the thread starting the sound both calculate, and SourceAcoustics'
+    // traces and cache are one calculation's at a time. Two at once wrote one result over the other, cached it as
+    // valid and shared it with the sounds about it
+    private final AtomicBoolean calculating = new AtomicBoolean();
 
     /**
      * @param sourceId the OpenAL source the sound plays on
@@ -178,8 +185,15 @@ public final class SourceContext implements Callable<Void> {
     public Void call() {
         final boolean timed = SoundSamples.isRecording();
         final long began = timed ? System.nanoTime() : 0;
-        this.captureState();
-        this.updateImpl();
+        // The sound starting has it: its result is this pass's
+        if (!this.calculating.compareAndSet(false, true))
+            return null;
+        try {
+            this.captureState();
+            this.updateImpl();
+        } finally {
+            this.calculating.set(false);
+        }
         if (timed)
             SoundSamples.updated(System.nanoTime() - began);
         return null;
@@ -191,7 +205,9 @@ public final class SourceContext implements Callable<Void> {
      * {@link #tick()} is.
      */
     public void exec() {
-        if (!START_BUDGET.mayCalculate()) {
+        // A worker calculating it already (or past the budget): the sound starts without its effects, due on the next
+        // pass
+        if (!START_BUDGET.mayCalculate() || !this.calculating.compareAndSet(false, true)) {
             // Due on the next pass: shouldExecute() is true when the count is a multiple of the frequency
             this.updateCount = 0;
             if (SoundSamples.isRecording())
@@ -199,8 +215,12 @@ public final class SourceContext implements Callable<Void> {
             return;
         }
         final long began = System.nanoTime();
-        this.captureState();
-        this.updateImpl();
+        try {
+            this.captureState();
+            this.updateImpl();
+        } finally {
+            this.calculating.set(false);
+        }
         this.updateCount = Randomizer.current().nextInt(UPDATE_FEQUENCY_TICKS);
         this.tick();
         final long took = System.nanoTime() - began;
