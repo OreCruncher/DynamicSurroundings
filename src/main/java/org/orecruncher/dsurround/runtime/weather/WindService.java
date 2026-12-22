@@ -55,7 +55,7 @@ public final class WindService {
     private static int percent;
     private static boolean stormWind;
     private static float loopScale;
-    // The windstorms' chance of the storm day under way and of the one before it (see windstorm)
+    // The storm day last seen, its chance as last seen, and the chance of the day before it (see windstorm)
     private static long chanceDay = Long.MIN_VALUE;
     private static float dayChance;
     private static float yesterdayChance;
@@ -170,16 +170,16 @@ public final class WindService {
             final SubSeason sub = SubSeason.at(place.get().position());
             chance = Windstorms.chance(true, sub.season() == 0, sub.season() == 2, sub.part());
         }
-        // A storm day keeps the chance first seen in it, and yesterday's storm, blowing on past the day's turn, is
-        // judged by yesterday's: a seasons mod can't be asked where in the year yesterday was. Joined in the middle
-        // of one, both are today's
+        // Yesterday's storm, blowing on past the day's turn, is judged by yesterday's chance as last seen: a seasons
+        // mod can't be asked where in the year yesterday was. Today's is asked each tick, so a season that arrives
+        // late (synced after joining) corrects it. Joined in the middle of a day, yesterday's is today's
         final long day = Windstorms.dayOf(world.getWorldTime());
         if (day != chanceDay) {
             yesterdayChance = day == chanceDay + 1 ? dayChance : chance;
-            dayChance = chance;
             chanceDay = day;
         }
-        return Windstorms.strength(world.getWorldTime(), dayChance, yesterdayChance);
+        dayChance = chance;
+        return Windstorms.strength(world.getWorldTime(), chance, yesterdayChance);
     }
 
     /**
@@ -199,6 +199,8 @@ public final class WindService {
             percent = 0;
             stormWind = false;
             loopScale = 0F;
+            // Another world's days are not the next one's
+            chanceDay = Long.MIN_VALUE;
         }
     }
 
