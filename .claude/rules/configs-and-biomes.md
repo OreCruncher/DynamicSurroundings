@@ -149,7 +149,8 @@ paths:
   (`ConfigFilesTests`, `ConfigReaderTests`).
 - `entity_chat.json` (`registry/effect/EntityChat`, 1.12.2's own; tested in `EntityChatTests`): what mobs say in
   speech bubbles, keyed by whole entity id or an entity tag (`"#dsurround:zombies"`; a mob's own id wins, then the
-  first tag in file order it is in, several logged once per type). Lines alone make a mob speak (no `chat` effect
+  first tag in file order it is in, several logged once per type; a tag a key names is read beside `EntityTags.ALL`,
+  `TagRegistry.chatTags`, so a pack's own works, as the block rules' `#tags` do). Lines alone make a mob speak (no `chat` effect
   since 2026-12-19); the zombie, skeleton and villager lines are keyed by their families' tags, so husks, zombie
   villagers, pigmen, strays, wither skeletons and mods' mobs added to the tags speak them, `interval`/`random` ticks, `lines` as `[text, weight]` (a
   `dsurround.chat.*` key in the language files, or the text itself), `splash` (a weight for the game's splash texts),

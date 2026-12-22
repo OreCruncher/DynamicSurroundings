@@ -42,6 +42,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.config.data.ConfigReader;
 import org.orecruncher.dsurround.lib.resources.ConfigFile;
 import org.orecruncher.dsurround.lib.resources.ConfigFiles;
 import org.orecruncher.dsurround.lib.resources.GameConfigSources;
@@ -50,6 +51,10 @@ import org.orecruncher.dsurround.registry.biome.BiomeUtil;
 import org.orecruncher.dsurround.registry.blockstate.BlockStateMatcher;
 import org.orecruncher.dsurround.registry.config.BlockConfig;
 import org.orecruncher.dsurround.registry.config.ModConfiguration;
+import org.orecruncher.dsurround.registry.effect.EntityChat;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
@@ -167,7 +172,9 @@ public final class TagRegistry extends Registry {
 				ReferenceOpenHashSet::new, msg -> ModBase.log().warn(msg));
 		this.tags = new Object2ObjectOpenHashMap<>(resolved);
 
-		TagResolver.load(this.entityDefinitions, EntityTags.ALL,
+		final List<String> entityTags = new ArrayList<>(EntityTags.ALL);
+		entityTags.addAll(chatTags(found, this.folder));
+		TagResolver.load(this.entityDefinitions, entityTags,
 				new TagFiles(TagResolver.ENTITY_TYPE, found, this.folder, problems));
 		final Map<String, Set<Class<? extends Entity>>> entities = TagResolver.resolve(this.entityDefinitions,
 				entry -> entityClassesOf(entry, found::installed), ReferenceOpenHashSet::new, msg -> ModBase.log().warn(msg));
@@ -269,6 +276,28 @@ public final class TagRegistry extends Registry {
 		});
 		Collections.sort(result);
 		return result;
+	}
+
+	/**
+	 * The entity tags entity_chat.json's keys name ("#mypack:goblins"), as the block rules' "#tag" entries are named:
+	 * a pack's tag named only there, and not in entityTags, was never read, and its mobs said nothing. Its problems
+	 * are the chat loader's to report
+	 */
+	@Nonnull
+	static List<String> chatTags(@Nonnull final ConfigFiles.Sources found, @Nullable final Path folder) {
+		final Consumer<String> quiet = message -> {
+		};
+		final List<String> names = new ArrayList<>();
+		for (final ConfigFile file : ConfigFiles.find(EntityChat.FILE_NAME, found, folder, quiet)) {
+			final JsonElement content = ConfigReader.parse(file, quiet);
+			if (content instanceof JsonObject)
+				for (final Map.Entry<String, JsonElement> entry : ((JsonObject) content).entrySet()) {
+					final String key = entry.getKey().trim();
+					if (key.startsWith("#") && key.length() > 1)
+						names.add(TagResolver.normalize(key.substring(1)));
+				}
+		}
+		return names;
 	}
 
 	/**
