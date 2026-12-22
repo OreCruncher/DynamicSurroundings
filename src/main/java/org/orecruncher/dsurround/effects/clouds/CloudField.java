@@ -172,6 +172,11 @@ public final class CloudField {
     private int generation;
     // Each cell's turn's hash (see turnOf), worked out as it came into the grid
     private int[] turnHash = new int[0];
+    // Each cell's turn, near and far (see update), for turnsFor turns: a cell's turn doesn't change while it is in the
+    // grid, and working it out was a division for every cell every tick
+    private int[] nearTurn = new int[0];
+    private int[] farTurn = new int[0];
+    private int turnsFor = -1;
     // Spares, for moving the grid's columns without making new arrays each time
     private int[] spare = new int[0];
     private boolean[] spareKnown = new boolean[0];
@@ -236,6 +241,11 @@ public final class CloudField {
 
         // The far cells' turn: they take turns over FAR_TURNS rounds of the near cells', one round after another
         int farTurns = turns * FAR_TURNS;
+        if (turns != this.turnsFor) {
+            this.turnsFor = turns;
+            for (int index = 0; index < this.turnHash.length; index++)
+                this.turnsOf(index, turns);
+        }
         int farTurn = turns <= 1 ? 0 : turn + turns * (int) Math.floorMod(Math.floorDiv(tick, (long) turns), (long) FAR_TURNS);
 
         float length = Mth.sqrt(streakX * streakX + streakZ * streakZ);
@@ -256,10 +266,11 @@ public final class CloudField {
                         && Math.max(Math.abs(i - radius), fromCameraZ) <= reach && covers.isKnown(cx, cz);
                 if (!known) {
                     this.turnHash[index] = turnHash(cx, cz);
+                    this.turnsOf(index, turns);
                 } else if (!nowKnown) {
                     changed |= this.fadeEnds(index, tick);
                     boolean far = Math.max(Math.abs(i - radius), fromCameraZ) > NEAR_CELLS;
-                    if (!(far ? this.isDue(index, tick, farTurn, farTurns) : this.isDue(index, tick, turn, turns)))
+                    if (!(far ? this.isDue(index, tick, farTurn, farTurns, this.farTurn) : this.isDue(index, tick, turn, turns, this.nearTurn)))
                         continue;
                 }
 
@@ -296,10 +307,20 @@ public final class CloudField {
      * Whether a cell already worked out is to be worked out again now: not while a change is still fading (it is left
      * as it is until that is over), and only on its own turn
      */
-    private boolean isDue(int index, long tick, int turn, int turns) {
+    private boolean isDue(int index, long tick, int turn, int turns, int[] turnOf) {
         if (tick - (long) this.changeTick[index] < FADE_TICKS)
             return false;
-        return turns <= 1 || Integer.remainderUnsigned(this.turnHash[index], turns) == turn;
+        return turns <= 1 || turnOf[index] == turn;
+    }
+
+    /**
+     * A cell's turns, near and far, out of {@code turns} (see {@link #update})
+     */
+    private void turnsOf(int index, int turns) {
+        if (turns > 1)
+            this.nearTurn[index] = Integer.remainderUnsigned(this.turnHash[index], turns);
+        if (turns * FAR_TURNS > 1)
+            this.farTurn[index] = Integer.remainderUnsigned(this.turnHash[index], turns * FAR_TURNS);
     }
 
     /**
@@ -446,6 +467,8 @@ public final class CloudField {
         this.dirty = new boolean[cells];
         this.generation++;
         this.turnHash = new int[cells];
+        this.nearTurn = new int[cells];
+        this.farTurn = new int[cells];
         this.prevLowBase = new int[cells];
         this.prevLowTop = new int[cells];
         this.prevHighBase = new int[cells];
@@ -471,6 +494,8 @@ public final class CloudField {
         this.highBase = this.shifted(this.highBase, dx, dz);
         this.highTop = this.shifted(this.highTop, dx, dz);
         this.turnHash = this.shifted(this.turnHash, dx, dz);
+        this.nearTurn = this.shifted(this.nearTurn, dx, dz);
+        this.farTurn = this.shifted(this.farTurn, dx, dz);
         this.prevLowBase = this.shifted(this.prevLowBase, dx, dz);
         this.prevLowTop = this.shifted(this.prevLowTop, dx, dz);
         this.prevHighBase = this.shifted(this.prevHighBase, dx, dz);
