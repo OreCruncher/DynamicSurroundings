@@ -55,6 +55,7 @@ public enum OptionalHook {
 			site("MixinTextureMap", "dsurround$thinnedLeaves")),
 	THINNED_LEAF_MODELS("Seasonal leaf thinning",
 			site("MixinBlockRendererDispatcher", "dsurround$thinnedLeaves"),
+			site("MixinBlockRendererDispatcher", "dsurround$meshing"),
 			site("MixinBlockRendererDispatcher", "dsurround$meshed")),
 	LEAF_SHADE("Lighter shading under thinning leaves",
 			site("MixinBlock", "dsurround$leafShade")),

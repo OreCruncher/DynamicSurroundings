@@ -33,6 +33,7 @@ import org.orecruncher.dsurround.lib.Lifetime;
 
 import javax.annotation.Nullable;
 import javax.vecmath.Matrix4f;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -82,11 +83,54 @@ public final class ThinnedLeaves {
         final ListsByContent<BakedQuad, List<BakedQuad>[]> lists = new ListsByContent<>(MOST_LISTS);
         int generation = -1;
         final Thinned model = new Thinned();
+        // renderBlock calls under way on this thread, and what the outer ones had noted: a model drawing another
+        // block from inside its own (a mod's) would otherwise leave the outer leaf's wrapper emptied mid-draw
+        int depth;
+        @Nullable
+        ArrayDeque<Outer> outer;
+    }
+
+    /**
+     * What a renderBlock had noted, kept while a block drawn from inside it is built
+     */
+    private static final class Outer {
+        final boolean active;
+        final int x, y, z;
+        @Nullable
+        final IBlockAccess blocks;
+        @Nullable
+        final IBakedModel model;
+        final int stage;
+        @Nullable
+        final Meshing meshing;
+
+        Outer(Meshing from) {
+            this.active = from.active;
+            this.x = from.x;
+            this.y = from.y;
+            this.z = from.z;
+            this.blocks = from.blocks;
+            this.model = from.model.model;
+            this.stage = from.model.stage;
+            this.meshing = from.model.meshing;
+        }
+
+        void restore(Meshing to) {
+            to.active = this.active;
+            to.x = this.x;
+            to.y = this.y;
+            to.z = this.z;
+            to.blocks = this.blocks;
+            to.model.set(this.model, this.stage, this.meshing);
+        }
     }
 
     // The most quad lists a thread keeps, against models making new quads each time (a pack's leaf blocks' models
     // with their variants come to a few hundred)
     static final int MOST_LISTS = 4096;
+
+    // The deepest blocks are drawn inside each other's drawing before the count is taken for one left by a throw
+    private static final int MOST_NESTED = 8;
 
     private static final ThreadLocal<Meshing> MESHING = ThreadLocal.withInitial(Meshing::new);
 
@@ -290,10 +334,34 @@ public final class ThinnedLeaves {
     }
 
     /**
+     * From MixinBlockRendererDispatcher, as a block is to be drawn: inside another's drawing, what that one noted is
+     * kept for it
+     */
+    public static void meshing() {
+        var meshing = MESHING.get();
+        // A draw that threw skipped its RETURN: past any real nesting, start over rather than keep what it left
+        if (meshing.depth > MOST_NESTED) {
+            meshing.depth = 0;
+            meshing.outer = null;
+        }
+        if (meshing.depth++ > 0) {
+            if (meshing.outer == null)
+                meshing.outer = new ArrayDeque<>();
+            meshing.outer.push(new Outer(meshing));
+        }
+    }
+
+    /**
      * From MixinBlockRendererDispatcher, once the block is drawn
      */
     public static void meshed() {
         var meshing = MESHING.get();
+        if (meshing.depth > 1 && meshing.outer != null && !meshing.outer.isEmpty()) {
+            meshing.depth--;
+            meshing.outer.pop().restore(meshing);
+            return;
+        }
+        meshing.depth = 0;
         meshing.active = false;
         meshing.blocks = null;
         meshing.model.set(null, 0, null);
