@@ -105,7 +105,15 @@ public final class FootstepSounds {
 	 * Whether a sound, by its id, is a footstep, given the block step sounds and the tagged ones
 	 */
 	static boolean isStep(@Nonnull final ResourceLocation id, @Nonnull final Set<ResourceLocation> steps) {
-		return steps.contains(id) || ENTITY_STEP.matcher(id.getResourcePath()).matches();
+		return steps.contains(id) || isEntityStep(id.getResourcePath());
+	}
+
+	/**
+	 * A mob's own step sound. Asked for each sound playing while a category's volume is turned down: the pattern runs
+	 * only for a path that could match it, which most don't
+	 */
+	private static boolean isEntityStep(@Nonnull final String path) {
+		return path.startsWith("entity.") && path.contains(".step") && ENTITY_STEP.matcher(path).matches();
 	}
 
 	/**
