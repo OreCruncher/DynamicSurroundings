@@ -167,6 +167,19 @@ public class ColumnSurveyTests {
 	}
 
 	@Test
+	public void columnsComingInUnloadedAreReadOnceAnUpdate() {
+		final World world = new World();
+		world.unloaded.add(World.chunk(0, 0));
+		final ColumnSurvey<String> survey = new ColumnSurvey<>(20);
+		// The 16 by 16 unloaded columns were read twice in the update they came in
+		assertEquals(41 * 41, survey.update(world, 0, 0));
+		assertEquals(41 * 41, world.reads);
+		// Stepping east: the 41 columns coming in, then the 16 by 16 again
+		assertEquals(41 + 16 * 16, survey.update(world, 1, 0));
+		assertEquals(world.square(1, 0, 20), asMap(survey.counts()));
+	}
+
+	@Test
 	public void staleColumnsLeavingTheSquareAreForgotten() {
 		final World world = new World();
 		world.unloaded.add(World.chunk(-20, 0));

@@ -152,11 +152,13 @@ public final class ColumnSurvey<T> {
 		try {
 			this.notReadyCount = 0;
 			this.ring.moveTo(x - radius, z - radius, this.entering, this.leaving);
+			// The columns left unread before, then those that came in unready flagged for the next update: flagged
+			// first, they were read twice in this one, just after entering
+			this.ring.drainFlags(this.stale);
 			for (int n = 0; n < this.notReadyCount; n++) {
 				this.ring.flagSlot(this.notReady[n], STALE);
 				this.staleCount++;
 			}
-			this.ring.drainFlags(this.stale);
 		} finally {
 			this.columns = null;
 		}
