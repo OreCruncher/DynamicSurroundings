@@ -35,6 +35,7 @@ import org.orecruncher.dsurround.profiling.RenderTimers;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.client.fx.particle.ParticleBase;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
+import org.orecruncher.dsurround.effects.ViewSides;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.collections.ObjectArray;
@@ -132,9 +133,15 @@ public class ParticleCollection extends ParticleBase {
 			bindTexture(this.texture);
 			preRender();
 
+			// 1.12.2 draws every particle: the motes outside the view's edges are passed over (0.2 ms a frame of
+			// footprints in a crowd, about half of them out of view)
+			final ViewSides sides = ViewSides.ofDrawing();
 			buffer.begin(GL11.GL_QUADS, getVertexFormat());
-			for (int i = 0; i < this.myParticles.size(); i++)
-				this.myParticles.get(i).renderParticle(buffer, entityIn, partialTicks, rotX, rotZ, rotYZ, rotXY, rotXZ);
+			for (int i = 0; i < this.myParticles.size(); i++) {
+				final IParticleMote mote = this.myParticles.get(i);
+				if (mote.inView(sides, partialTicks))
+					mote.renderParticle(buffer, entityIn, partialTicks, rotX, rotZ, rotYZ, rotXY, rotXZ);
+			}
 			Tessellator.getInstance().draw();
 
 			postRender();
