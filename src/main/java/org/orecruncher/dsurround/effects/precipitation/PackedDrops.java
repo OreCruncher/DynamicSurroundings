@@ -21,8 +21,9 @@ import org.orecruncher.dsurround.lib.mc.Mth;
  * rain drop falls.
  * <p>
  * Packed when first asked for after the drops change: by the GPU drops' upload, once a tick, or the first frame's
- * build on the CPU. The 26.x line builds on a thread of its own as well as the render thread, hence its lock; here
- * only the render thread packs.
+ * build on the CPU. Packed from more than one thread, as on the 26.x line: the render thread, and the dust's builders
+ * (DustQuads, through DropRenderer's buildMotes and buildDust), hence the lock on packIfStale and invalidate, through
+ * which every reader goes before reading the data. Keep it.
  */
 final class PackedDrops {
 

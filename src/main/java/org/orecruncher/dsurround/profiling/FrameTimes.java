@@ -34,7 +34,8 @@ public final class FrameTimes {
 
     private static volatile boolean recording;
     private static volatile boolean watching;
-    // Render thread only: when the last frame's drawing began, by System.nanoTime; 0 for none yet
+    // The render thread's (and start's reset, best effort): when the last frame's drawing began, by System.nanoTime; 0
+    // for none yet
     private static long lastBegin;
     // Render thread only: whether the timer was begun this frame, so it is ended even if recording stopped meanwhile
     private static boolean timing;
@@ -101,7 +102,9 @@ public final class FrameTimes {
 
     static void start() {
         RECORDED.clear();
-        // Read on the render thread only once recording is seen, so the first frame after starts afresh
+        // Best effort, from the recording's thread: while the advisor watches, the render thread is writing lastBegin
+        // too, and either this reset or that frame's start lands. Either way the first frame measured is a real frame's
+        // length, or none
         lastBegin = 0;
         recording = true;
     }
