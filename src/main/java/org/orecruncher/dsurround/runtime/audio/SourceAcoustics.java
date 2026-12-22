@@ -402,9 +402,10 @@ public final class SourceAcoustics {
         float factor = calcFactor(ctx.precipitation, 0.25F);
         factor += calcFactor(ctx.precipitation, 0.5F);
         factor += calcFactor(ctx.precipitation, 0.25F);
-        factor *= ctx.precipitationStrength;
-
-        return factor;
+        // From clear air (1) toward the weather's own as it strengthens. Scaling the weather's factor itself (26.x's,
+        // too) put light rain, and any weather in a dry biome, below clear air: sounds carried their treble further
+        // as a shower began than on a clear day
+        return 1F + (factor - 1F) * ctx.precipitationStrength;
     }
 
     private static float getReflectivity(IBlockState state) {
