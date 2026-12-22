@@ -38,6 +38,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.FailSafes;
 import org.orecruncher.dsurround.registry.Registry;
 import org.orecruncher.dsurround.registry.config.ModConfiguration;
 import org.orecruncher.dsurround.registry.item.ItemBehavior.Classification;
@@ -108,10 +109,9 @@ public final class ItemRegistry extends Registry {
 		// matching.
 		for (Item item : Item.REGISTRY) {
 			if (!this.items.containsKey(item)) {
-				final ItemClass ic = resolveClass(item).type;
-				if (ic != ItemClass.NONE) {
-					this.items.put(item, ItemDataProducer.create(item, ic));
-				}
+				final IItemData data = guardedData(item);
+				if (data != null)
+					this.items.put(item, data);
 			}
 		}
 
@@ -127,10 +127,31 @@ public final class ItemRegistry extends Registry {
 	 */
 	@Nonnull
 	public IItemData resolve(@Nonnull final Item item) {
-		final ItemClass ic = this.classMap == null ? ItemClass.NONE : resolveClass(item).type;
-		final IItemData data = ic == ItemClass.NONE ? this.NONE_DATA : ItemDataProducer.create(item, ic);
+		final IItemData found = this.classMap == null ? null : guardedData(item);
+		final IItemData data = found == null ? this.NONE_DATA : found;
 		ItemUtils.setItemData(item, data);
 		return data;
+	}
+
+	/**
+	 * An item's data, or null for one of no class. Sorting an item asks the mod's code what it does (its use action,
+	 * whether it is a shield, its tool classes and attributes, on a stack with no NBT), which may throw: that item is of
+	 * no class, logged, and the rest are sorted. Unguarded, one throw in postInit ended it, and no item had its data
+	 */
+	@Nullable
+	private IItemData guardedData(@Nonnull final Item item) {
+		try {
+			final ItemClass ic = resolveClass(item).type;
+			return ic == ItemClass.NONE ? null : ItemDataProducer.create(item, ic);
+		} catch (final VirtualMachineError e) {
+			throw e;
+		} catch (final Throwable t) {
+			final String message = String.format("Item %s couldn't be sorted for its sounds; it sounds as an item of no class",
+					item.getRegistryName());
+			ModBase.log().warn("%s: %s", message, t);
+			FailSafes.logged(message);
+			return null;
+		}
 	}
 
 	/**
@@ -170,8 +191,15 @@ public final class ItemRegistry extends Registry {
 	public Classification explain(@Nonnull final Item item) {
 		if (item == Items.AIR)
 			return new Classification(ItemClass.EMPTY, "air");
-		return this.classMap == null ? new Classification(ItemClass.NONE, "the registry isn't loaded")
-				: resolveClass(item);
+		if (this.classMap == null)
+			return new Classification(ItemClass.NONE, "the registry isn't loaded");
+		try {
+			return resolveClass(item);
+		} catch (final VirtualMachineError e) {
+			throw e;
+		} catch (final Throwable t) {
+			return new Classification(ItemClass.NONE, "sorting it threw " + t);
+		}
 	}
 
 	private boolean doesBelong(@Nonnull final Set<Class<?>> itemSet, @Nonnull final Item item) {
