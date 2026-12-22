@@ -100,7 +100,11 @@ public class CompatibilityEntry extends GuiConfigEntries.CategoryEntry {
 	static final class Page extends GuiConfig {
 
 		Page(@Nonnull final GuiScreen parent) {
-			super(parent, toggles(), ModInfo.MOD_ID, "compatibility", false, false,
+			// No configID: with one, Forge's onGuiClosed has the parent build its rows again from the saved config as
+			// this page closes (Done or Escape), and the edits made there and not yet saved were lost. Done here saves
+			// and notifies itself (actionPerformed). The parent's [Off: mod] marks follow the change the next time the
+			// config screen opens
+			super(parent, toggles(), ModInfo.MOD_ID, false, false,
 					I18n.format("dsurround.cfg.compatibility.UseOursAnyway"));
 			if (this.configElements.isEmpty())
 				this.titleLine2 = I18n.format("dsurround.conflict.override.none");
