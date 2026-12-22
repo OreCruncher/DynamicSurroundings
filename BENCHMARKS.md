@@ -1067,6 +1067,33 @@ scenario, effects drawn or not: drift between sessions. The effects' own timers,
 
 The classic aurora's six sets a frame show; the rest is inside the drift, as expected of some 33 sets a frame in all.
 
+## Results, 2026-12-21: the leak fixes
+
+A check, not a baseline: the 2026-12-21 leak fixes that run while chunks are built or each tick (seasonal tints
+keyed by clean state, thinned leaves' quad lists found by their quads, seasonal sections pruned as the camera moves,
+wind debris kept per world, `Lifetimes`' world end each tick). `seasons-mesh`, `wind-debris`, `seasons`,
+`seasons-far`, RX 7600 at full clock, at `adb94ceea`; every scenario finished, 1.2 hours. Report page:
+https://claude.ai/artifact/4neEFBUxKRGBafpxP7g2JB
+
+Against the 2026-12-17 chain (35% clock, so GPU times don't compare; frame CPU drifted both ways, `seasons` 0.2 ms
+higher in every run, off runs too, `seasons-mesh` in the same forest 0.1 lower), each effect over its off run, frame
+CPU ms:
+
+| Scenario | Run against | 12-21 | 12-17 |
+|---|---|---:|---:|
+| `seasons-mesh` | turn-on vs turn-off | +0.461 | +0.377 |
+| `seasons` | winter-on vs off | +0.003 | +0.055 |
+| `seasons` | winter-unthinned vs off | +0.043 | +0.082 |
+| `seasons` | gale-on vs no-falling | +0.104 | +0.108 |
+| `seasons-far` | turn-on vs turn-off | +4.869 | +5.587 |
+| `wind-debris` | flowers-on vs off | +0.100 | +0.184 |
+
+- The season turn (every chunk in view built again, the leaves' lists looked up by content) is inside the 0.38-0.55
+  ms of earlier chains (+0.546 on 2026-12-14). At render distance 32 it ran 52 fps (p95 23.6 ms) against 47 (27.0).
+- The Wind Debris handler at the cap: 0.346 ms a tick in the flowers (0.364), 0.349 in the forest (0.379).
+- Results: `seasons-mesh-20261221-165728`, `wind-debris-20261221-170629`, `seasons-20261221-172121`,
+  `seasons-far-20261221-174129`.
+
 ## Rerunning
 
 - Run the chain from a clean tree, the machine otherwise idle, and note the commit (it is printed). Summarizing one
