@@ -760,7 +760,7 @@ public final class ScenarioRunner {
 					if (scene.biome == null)
 						throw new IllegalStateException(
 								"scene '" + name + "' has no biome to find it by: mark it with /dsbench mark " + name);
-					how = remembered == null ? "found" : "found again (its biome had moved)";
+					how = remembered == null ? "found" : "found again (its biome had moved, or it was no place to stand)";
 					location = SceneFinder.find(world, scene.biome, 0, 0);
 					try {
 						this.locations.put(name, location, world.getSeed());

@@ -28,9 +28,12 @@ package org.orecruncher.dsurround.bench;
 
 import javax.annotation.Nonnull;
 
+import net.minecraft.block.material.Material;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldServer;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeProvider;
 
@@ -40,6 +43,12 @@ import net.minecraft.world.biome.BiomeProvider;
  * a coarse grid around there for where the most of it is, and on a fine one around that for the place with the most of
  * the ground around it being that biome; then dry ground of it near there, the height from the generated chunk, looking
  * toward the most of it. Ported from the 26.x line.
+ * <p>
+ * The ground is read as 26.x's height map has it, water and lava stopping it (vanilla's getTopSolidOrLiquidBlock passes
+ * through them, so the "dry ground" found was often a pond's floor: the swamp scenes stood underwater), but under the
+ * trees rather than on their leaves. Where 26.x stands anywhere dry, this line also wants the sky overhead and a clear
+ * view the way it looks, taking a spot without them only where none near has them: the forest scenes stood in a hollow
+ * under a log, a trunk filling half the screen.
  */
 final class SceneFinder {
 
@@ -57,6 +66,8 @@ final class SceneFinder {
 	// How far to look for dry ground of the biome to stand on, and in what steps
 	private static final int DRY_RADIUS = 32;
 	private static final int DRY_STEP = 4;
+	// The clear view a spot to stand should have at eye height the way it looks, in blocks
+	private static final int OPEN_VIEW = 16;
 	// Looking a little down at the scene
 	private static final float PITCH = 5F;
 
@@ -75,14 +86,17 @@ final class SceneFinder {
 			throw new IllegalArgumentException("no " + biomeName + " within " + SEARCH_RADIUS + " blocks");
 		final Best coarse = best(provider, biome, found[0], found[1], COARSE_SPAN, COARSE_STEP, COARSE_RADIUS);
 		final Best fine = best(provider, biome, coarse.x, coarse.z, FINE_SPAN, FINE_STEP, FINE_RADIUS);
-		// Generates the chunk if it must: the height is then the real ground's
-		final int[] dry = dryGround(world, biome, fine.x, fine.z);
-		final int x = dry[0], z = dry[1];
-		final int y = world.getTopSolidOrLiquidBlock(new BlockPos(x, 0, z)).getY();
 		// Minecraft's yaw: 0 looks south (+z), 90 west (-x)
 		final float yaw = fine.lookX == 0 && fine.lookZ == 0 ? 0F
 				: (float) Math.toDegrees(Math.atan2(-fine.lookX, fine.lookZ));
-		return new SceneLocations.Location(biomeName, x + 0.5, y, z + 0.5, yaw, PITCH, fine.share, false);
+		// Generates the chunk if it must: the height is then the real ground's
+		final int[] dry = dryGround(world, biome, fine.x, fine.z, yaw);
+		final int x = dry[0], z = dry[1];
+		final int y = groundY(world, x, z);
+		final SceneLocations.Location location = new SceneLocations.Location(biomeName, x + 0.5, y, z + 0.5, yaw,
+				PITCH, fine.share, false);
+		location.checked = true;
+		return location;
 	}
 
 	/**
@@ -93,20 +107,77 @@ final class SceneFinder {
 			@Nonnull final SceneLocations.Location location, final int dx, final int dz) {
 		final double x = location.x + dx, z = location.z + dz;
 		final int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
-		world.getChunkFromChunkCoords(bx >> 4, bz >> 4);
-		final int y = world.getTopSolidOrLiquidBlock(new BlockPos(bx, 0, bz)).getY();
+		final int y = groundY(world, bx, bz);
 		return new SceneLocations.Location(location.biome, x, y, z, location.yaw, location.pitch, location.biomeShare,
 				location.marked);
 	}
 
 	/**
-	 * Whether a remembered scene is still in its biome (a worldgen mod added or updated moves them)
+	 * Whether a remembered scene is still in its biome (a worldgen mod added or updated moves them), and, found before
+	 * the ground was read through water, a place to stand in the open: a pond's floor, or a hollow under a log, is
+	 * found again
 	 */
 	static boolean stillThere(@Nonnull final WorldServer world, @Nonnull final SceneLocations.Location location) {
-		final Biome biome = world.getBiomeProvider()
-				.getBiome(new BlockPos(location.x, location.y, location.z));
+		final BlockPos feet = new BlockPos(location.x, location.y, location.z);
+		final Biome biome = world.getBiomeProvider().getBiome(feet);
 		final ResourceLocation key = Biome.REGISTRY.getNameForObject(biome);
-		return key != null && key.toString().equals(location.biome);
+		if (key == null || !key.toString().equals(location.biome))
+			return false;
+		return location.checked || (standable(world, feet) && open(world, feet, location.yaw));
+	}
+
+	/**
+	 * The height to stand at in a column: above the highest block that blocks movement or is a liquid, leaves and
+	 * plants left out (the ground under the trees). Generates the chunk if it must
+	 */
+	static int groundY(@Nonnull final WorldServer world, final int x, final int z) {
+		final Chunk chunk = world.getChunkFromChunkCoords(x >> 4, z >> 4);
+		final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		for (int y = chunk.getTopFilledSegment() + 15; y >= 0; y--) {
+			pos.setPos(x, y, z);
+			final IBlockState state = chunk.getBlockState(pos);
+			final Material material = state.getMaterial();
+			if (material.isLiquid() || material.blocksMovement() && !state.getBlock().isLeaves(state, world, pos)
+					&& !state.getBlock().isFoliage(world, pos))
+				return y + 1;
+		}
+		return 0;
+	}
+
+	/**
+	 * Room to stand: on something solid and dry, the feet and head out of anything solid or liquid
+	 */
+	private static boolean standable(@Nonnull final WorldServer world, @Nonnull final BlockPos feet) {
+		final Material floor = world.getBlockState(feet.down()).getMaterial();
+		if (floor.isLiquid() || !floor.blocksMovement())
+			return false;
+		for (int i = 0; i < 2; i++) {
+			final Material m = world.getBlockState(feet.up(i)).getMaterial();
+			if (m.isLiquid() || m.blocksMovement())
+				return false;
+		}
+		return true;
+	}
+
+	/**
+	 * In the open: the sky overhead (no log or canopy), and a clear view the way the scene looks, {@link #OPEN_VIEW}
+	 * blocks at eye height
+	 */
+	private static boolean open(@Nonnull final WorldServer world, @Nonnull final BlockPos feet, final float yaw) {
+		if (!world.canSeeSky(feet.up()))
+			return false;
+		final double rad = Math.toRadians(yaw);
+		final double dx = -Math.sin(rad), dz = Math.cos(rad);
+		final double ex = feet.getX() + 0.5, ey = feet.getY() + 1.62, ez = feet.getZ() + 0.5;
+		final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		for (double d = 0.5; d <= OPEN_VIEW; d += 0.5) {
+			pos.setPos(ex + dx * d, ey, ez + dz * d);
+			final IBlockState state = world.getBlockState(pos);
+			final Material m = state.getMaterial();
+			if (m.isLiquid() || m.blocksMovement() || state.getBlock().isLeaves(state, world, pos))
+				return false;
+		}
+		return true;
 	}
 
 	// The nearest sample of the biome, ring by ring out from the origin; null if none
@@ -190,21 +261,29 @@ final class SceneFinder {
 		return new Best(cx + (bestI - cells) * step, cz + (bestJ - cells) * step, share, lookX, lookZ);
 	}
 
+	/**
+	 * The nearest place of the biome to stand that isn't in water or lava, in the open ({@link #open}) if any within
+	 * {@link #DRY_RADIUS} is, else the nearest dry one, else the place itself (the player then swims)
+	 */
 	private static int[] dryGround(@Nonnull final WorldServer world, @Nonnull final Biome biome, final int x,
-			final int z) {
+			final int z, final float yaw) {
+		int[] dry = null;
 		for (int r = 0; r <= DRY_RADIUS; r += DRY_STEP) {
 			for (int dx = -r; dx <= r; dx += DRY_STEP) {
 				for (int dz = -r; dz <= r; dz += DRY_STEP) {
 					if (Math.max(Math.abs(dx), Math.abs(dz)) != r)
 						continue;
 					final int px = x + dx, pz = z + dz;
-					world.getChunkFromChunkCoords(px >> 4, pz >> 4);
-					final BlockPos feet = world.getTopSolidOrLiquidBlock(new BlockPos(px, 0, pz));
-					if (!world.getBlockState(feet.down()).getMaterial().isLiquid() && world.getBiome(feet) == biome)
+					final BlockPos feet = new BlockPos(px, groundY(world, px, pz), pz);
+					if (world.getBiome(feet) != biome || !standable(world, feet))
+						continue;
+					if (open(world, feet, yaw))
 						return new int[] { px, pz };
+					if (dry == null)
+						dry = new int[] { px, pz };
 				}
 			}
 		}
-		return new int[] { x, z };
+		return dry != null ? dry : new int[] { x, z };
 	}
 }

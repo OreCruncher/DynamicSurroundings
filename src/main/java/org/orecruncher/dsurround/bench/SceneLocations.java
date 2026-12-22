@@ -72,6 +72,9 @@ final class SceneLocations {
 		float pitch;
 		double biomeShare;
 		boolean marked;
+		// Found by the finder that reads the ground through water and wants the open (absent in older files: false),
+		// so kept even where nothing near was in the open
+		boolean checked;
 
 		Location(@Nonnull final String biome, final double x, final double y, final double z, final float yaw,
 				final float pitch, final double biomeShare, final boolean marked) {
