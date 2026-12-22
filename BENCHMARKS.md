@@ -1094,6 +1094,41 @@ CPU ms:
 - Results: `seasons-mesh-20261221-165728`, `wind-debris-20261221-170629`, `seasons-20261221-172121`,
   `seasons-far-20261221-174129`.
 
+## Results, 2026-12-22: scenes found again on dry ground, in the open
+
+New baselines for the scenes that moved, not comparable with their earlier numbers. The scene finder read the ground
+with vanilla's `getTopSolidOrLiquidBlock`, which passes through water, so its "dry ground" was often a pond's floor:
+the swamp (`ground-fog`, `column-grids`' fog scenes) stood underwater in every run since at least 2026-12-15 (26.x's
+`swamp-fog.json` lifts the player out with `execute positioned over`, which 1.12.2 lacks). The forest scene
+(`wind-debris`, `busy`) stood in a hollow under a log, a trunk filling half the screen (764 fps, little drawn). The
+finder now reads the ground as 26.x's height map does (water stops it, leaves don't) and wants dry footing, the sky
+overhead and 16 clear blocks the way it looks; a remembered scene that fails that is found again once. Moved: the
+swamp (`swamp-fog`, `swamp-still`, `swamp-flying`), `forest`, `flowers`, `waterfall` (`busy`, and `waterfalls.json`,
+which shares the name). Kept: `storm`, `lava-haze`, `desert`, `crowd`, `flying`. RX 7600 at full clock, render
+distance 16.
+
+| Scenario | Run | fps | GPU ms | CPU ms | p95 worst | Before (fps / GPU / CPU) |
+|---|---|---:|---:|---:|---:|---|
+| `ground-fog` | off | 314 | 1.306 | 2.383 | 5.37 | 432 / 1.019 / 1.679 |
+| `ground-fog` | fast | 316 | 1.669 | 2.361 | 5.04 | 428 / 1.314 / 1.703 |
+| `ground-fog` | fancy | 308 | 1.900 | 2.479 | 5.86 | 425 / 1.427 / 1.723 |
+| `ground-fog` | fabulous | 304 | 2.103 | 2.521 | 6.47 | 428 / 1.490 / 1.695 |
+| `column-grids` | fog-still | 271 | 2.124 | 2.734 | 5.74 | 364 / 1.794 / 2.111 |
+| `wind-debris` | forest-on | 351 | 1.177 | 2.191 | 5.11 | 764 / 0.733 / 1.197 |
+| `wind-debris` | forest-off | 342 | 1.171 | 2.210 | 4.85 | 808 / 0.695 / 1.132 |
+| `busy` | forest | 350 | 1.417 | 2.368 | 7.80 | 644 / 1.209 / 1.173 |
+| `busy` | waterfalls | 378 | 1.620 | 2.297 | 8.00 | 372 / 1.659 / 2.250 |
+
+- Ground fog over the swamp, seen from in it: 0.446 / 0.734 / 1.192 ms GPU (fast, fancy, fabulous; the march 0.152 /
+  0.405 / 0.865), against 0.324 / 0.520 / 0.826 from under the water. Its handler is unchanged, 0.026 ms a tick.
+- The forest in the open: falling leaves 0.027-0.041 ms CPU a frame; the Wind Debris handler at the cap 0.312 ms a
+  tick (0.349 before, where the hollow's spot also had ground fog, 0.3 ms GPU, now gone).
+- `busy`'s waterfalls moved: the mist 0.249 ms GPU (0.164).
+- `column-grids` `terrain` (the `storm` scene, not moved) drew no ground fog this time (0.212 ms GPU on 2026-12-17);
+  not looked into.
+- Results: `ground-fog-20261222-092739`, `column-grids-20261222-093630`, `wind-debris-20261222-094912`,
+  `busy-20261222-100316`.
+
 ## Rerunning
 
 - Run the chain from a clean tree, the machine otherwise idle, and note the commit (it is printed). Summarizing one
