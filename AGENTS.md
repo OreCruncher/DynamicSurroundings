@@ -376,7 +376,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   main menu. Both stay in that shape (`EntityChatLegacyHookTests`); what it hands over is read as the last
   `entity_chat.json` (`LegacyChatLines`: the mobs it names start over, as its lines replaced ours). Its lines stay
   keyed by exact id, so with ours under `#dsurround:villagers` its villager entry stands alone: flee lines given no
-  timer take 4.0.x's 250 + 200 ticks, which 4.0's villager effect set, not RLMixins.
+  timer take 4.0.x's 250 + 200 ticks, which 4.0's villager effect set, not RLMixins. A timer with no lines (a mob
+  it only retimes) times the lines of the mob's tag (`EntityChat.Timing`): it was dropped.
 - A water drip's landing splash (`ParticleDripOverride.spawnSplash`, vanilla's drip's own call) goes through
   `RenderGlobal`, where OptiFine tints it (`CustomColors.updateWaterFX`); in a big pack that threw from inside the
   particle tick and ended the game, mostly in the rain, when leaves drip (#710). A throw is logged once and drips

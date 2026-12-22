@@ -96,6 +96,41 @@ class LegacyChatLinesTests {
     }
 
     @Test
+    void aTimerAloneRetimesTheTagsLines() {
+        // Ours keyed by the family's tag, RLMixins' timer for one of them with no lines of its own
+        final JsonObject ours = new JsonParser().parse("{"
+                + "\"#dsurround:zombies\": {\"interval\": 400, \"random\": 1200,"
+                + " \"lines\": [[\"dsurround.chat.zombie.brains\", 25]]},"
+                + "\"#dsurround:villagers\": {\"lines\": [[\"a\", 1]], \"flee\": {\"interval\": 100, \"random\": 50,"
+                + " \"lines\": [[\"b\", 1]]}}}").getAsJsonObject();
+        final Map<String, int[]> timers = new LinkedHashMap<>();
+        timers.put("zombie", new int[] { 3000, 600 });
+        timers.put("villager.flee", new int[] { 20, 10 });
+        final List<String> problems = new ArrayList<>();
+        final JsonObject legacy = LegacyChatLines.toSource(new LinkedHashMap<>(), timers, problems::add);
+        final EntityChat chat = EntityChat.load(Arrays.asList(new EntityChat.Source("dsurround", ours),
+                new EntityChat.Source("rlmixins", legacy)), problems::add);
+        assertEquals(new ArrayList<String>(), problems);
+
+        final EntityChat.Chatter zombie = chat.chatterFor("minecraft:zombie", "dsurround:zombies"::equals, t -> fail());
+        assertEquals(3000, zombie.interval());
+        assertEquals(600, zombie.random());
+        assertEquals(25, zombie.weightOf("dsurround.chat.zombie.brains"));
+        // The rest of the family keeps the tag's timing
+        final EntityChat.Chatter husk = chat.chatterFor("minecraft:husk", "dsurround:zombies"::equals, t -> fail());
+        assertEquals(400, husk.interval());
+        // A flee timer alone retimes the flee only
+        final EntityChat.Chatter villager = chat.chatterFor("minecraft:villager", "dsurround:villagers"::equals,
+                t -> fail());
+        assertEquals(EntityChat.DEFAULT_INTERVAL, villager.interval());
+        assertEquals(20, villager.flee().interval());
+        assertEquals(10, villager.flee().random());
+        assertEquals(1, villager.flee().weightOf("b"));
+        // Nothing to retime: still nothing
+        assertNull(chat.chatterFor("minecraft:zombie", t -> false, t -> fail()));
+    }
+
+    @Test
     void nothingHandedOverIsNoSource() {
         assertNull(LegacyChatLines.toSource(new LinkedHashMap<>(), new LinkedHashMap<>(), p -> fail(p)));
     }

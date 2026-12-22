@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -42,7 +43,8 @@ import java.util.regex.Pattern;
  * itself. {@code splash} is the weight of one of the game's title screen splash texts. {@code flee} is what a
  * villager says running from a threat, in the same shape. A later file adds its lines to a mob's (a line given again
  * replaces its weight, weight 0 takes it out) and replaces the timing it gives; {@code "clearLines": true} drops the
- * lines and splash before it. Keys starting with an underscore are comments.
+ * lines and splash before it. An entity id's entry with timing and no lines times what the mob says from its tag.
+ * Keys starting with an underscore are comments.
  */
 public final class EntityChat {
 
@@ -160,12 +162,46 @@ public final class EntityChat {
             }
             return null;
         }
+
+        /**
+         * The same lines at a mob's own timing, where it gives one (its flee's too)
+         */
+        Chatter retimed(@Nonnull Timing timing) {
+            final Chatter fleeing = this.flee == null || timing.flee == null ? this.flee : this.flee.retimed(timing.flee);
+            return new Chatter(timing.interval == null ? this.interval : timing.interval,
+                    timing.random == null ? this.random : timing.random, this.texts, this.weights, this.splash, fleeing);
+        }
+    }
+
+    /**
+     * An entity id's entry that gives timing and no lines: the mob speaks its tag's lines at that timing. RLMixins'
+     * Chat Bubble Config times mobs whose lines it leaves to ours (a timer with no lines), and ours are keyed by tags
+     */
+    static final class Timing {
+        @Nullable
+        final Integer interval;
+        @Nullable
+        final Integer random;
+        @Nullable
+        final Timing flee;
+
+        Timing(@Nullable Integer interval, @Nullable Integer random, @Nullable Timing flee) {
+            this.interval = interval;
+            this.random = random;
+            this.flee = flee;
+        }
     }
 
     private final Map<String, Chatter> chatters;
+    private final Map<String, Timing> timings;
 
     EntityChat(Map<String, Chatter> chatters) {
+        this(chatters, Collections.emptyMap());
+    }
+
+    EntityChat(Map<String, Chatter> chatters, Map<String, Timing> timings) {
         this.chatters = chatters;
+        this.timings = timings;
     }
 
     /**
@@ -184,8 +220,8 @@ public final class EntityChat {
     }
 
     /**
-     * What a mob says: its entity id's entry, or else the first entity tag's it is in (file order), or null when it
-     * says nothing
+     * What a mob says: its entity id's entry, or else the first entity tag's it is in (file order), at its id's own
+     * timing where an entry gives only that, or null when it says nothing
      *
      * @param inTag   whether the mob is in a tag, by the tag's name ({@code dsurround:zombies})
      * @param several told of every tag the mob is in that has lines, when there is more than one
@@ -208,7 +244,8 @@ public final class EntityChat {
         }
         if (tags.size() > 1)
             several.accept(tags);
-        return found;
+        final Timing timing = found == null || entityId == null ? null : this.timings.get(entityId);
+        return timing == null ? found : found.retimed(timing);
     }
 
     /**
@@ -240,6 +277,17 @@ public final class EntityChat {
             return new Chatter(this.interval == null ? DEFAULT_INTERVAL : this.interval,
                     this.random == null ? DEFAULT_RANDOM : this.random,
                     Collections.unmodifiableList(texts), weightArray, Math.max(0, this.splash), fleeing);
+        }
+
+        /**
+         * The timing it gives, or null when it gives none
+         */
+        @Nullable
+        Timing timing() {
+            final Timing fleeing = this.flee == null ? null : this.flee.timing();
+            if (this.interval == null && this.random == null && fleeing == null)
+                return null;
+            return new Timing(this.interval, this.random, fleeing);
         }
     }
 
@@ -279,12 +327,18 @@ public final class EntityChat {
         }
 
         final Map<String, Chatter> chatters = new LinkedHashMap<>();
+        final Map<String, Timing> timings = new HashMap<>();
         for (Map.Entry<String, Draft> entry : drafts.entrySet()) {
             final Chatter chatter = entry.getValue().build();
-            if (chatter != null)
+            if (chatter != null) {
                 chatters.put(entry.getKey(), chatter);
+            } else if (entry.getKey().charAt(0) != '#') {
+                final Timing timing = entry.getValue().timing();
+                if (timing != null)
+                    timings.put(entry.getKey(), timing);
+            }
         }
-        return new EntityChat(Collections.unmodifiableMap(chatters));
+        return new EntityChat(Collections.unmodifiableMap(chatters), timings);
     }
 
     /**
