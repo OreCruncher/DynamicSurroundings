@@ -290,7 +290,15 @@ public final class EnhancedSoundProcessor {
         current.set(id - 1, null);
         // paulscode checks its own calls' errors as it makes them: one left over isn't this source's
         AL10.alGetError();
-        efx.reset(id);
+        try {
+            efx.reset(id);
+        } catch (final Exception e) {
+            // OpenAL has one error flag, and paulscode's stream thread makes its calls without THREAD_SYNC: an error
+            // seen here may be the stream's. The sound plays as it is; turning the feature off for it would end it
+            // for the session
+            UPLOAD_ERRORS.error(e, "Unable to reset the source of %s", source.sourcename);
+            return;
+        }
         // A sound with a fixed filter of its own (rain on a surface): that, set before it starts, and nothing else.
         // 26.x queues it after the start on its sound engine's thread; here it is set on the same thread, before
         final FixedFilter fixed = source.sourcename == null ? null : FIXED.get(source.sourcename);
