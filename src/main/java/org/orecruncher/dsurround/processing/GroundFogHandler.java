@@ -129,7 +129,10 @@ public class GroundFogHandler extends EffectHandlerBase {
 
     @SubscribeEvent
     public void onChunkLoad(@Nonnull final ChunkEvent.Load event) {
-        if (event.getWorld().isRemote)
+        // The player's world, on the game's thread, as WorldEventDetector: another client world (Futurepack's,
+        // filled from its own thread) flagged the columns from there
+        var mc = Minecraft.getMinecraft();
+        if (event.getWorld() == mc.world && mc.isCallingFromMinecraftThread())
             this.field.chunkChanged(event.getChunk().x, event.getChunk().z);
     }
 
