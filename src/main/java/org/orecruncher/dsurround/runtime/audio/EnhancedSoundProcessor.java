@@ -373,6 +373,10 @@ public final class EnhancedSoundProcessor {
             return;
         if (isAvailable()) {
             worldContext = new WorldContext();
+        } else if (worldContext != WorldContext.NONE) {
+            // Off (the fail-safe turned them off, or they aren't loaded): the last context held its world and player
+            // until a restart
+            worldContext = WorldContext.NONE;
         }
         updateTraceCounts();
     }
