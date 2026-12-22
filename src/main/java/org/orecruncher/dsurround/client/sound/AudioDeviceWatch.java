@@ -79,6 +79,13 @@ public final class AudioDeviceWatch {
 
 	@SubscribeEvent
 	public static void onClientTick(@Nonnull final TickEvent.ClientTickEvent event) {
+		// An unload runs whole inside a tick or between ticks: still held here, the unload threw before its RETURN
+		// let go, and the checks' tryLock would fail from then on, following the device no more, without a word
+		if (event.phase == TickEvent.Phase.END && UNLOADING.isHeldByCurrentThread()) {
+			while (UNLOADING.isHeldByCurrentThread())
+				UNLOADING.unlock();
+			ModBase.log().warn("[Audio] The sound system's unload didn't finish; following the audio device again");
+		}
 		if (event.phase == TickEvent.Phase.END && checks == null && !failed) {
 			checks = Executors.newSingleThreadScheduledExecutor(task -> {
 				final Thread thread = new Thread(task, "dsurround-AudioDevices");
