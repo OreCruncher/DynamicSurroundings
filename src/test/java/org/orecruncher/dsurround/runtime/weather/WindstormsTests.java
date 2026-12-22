@@ -77,6 +77,25 @@ class WindstormsTests {
     }
 
     @Test
+    void yesterdaysStormBlowsOnByYesterdaysChance() {
+        // A storm that began late in autumn's last day blows on into winter's first (a chance of 0), and a day with no
+        // chance yesterday has none carried over from it
+        int carried = 0;
+        for (long day = 1; day < 200; day++) {
+            for (long t = day * DAY; t < day * DAY + DAY / 2; t += 200) {
+                float intoWinter = Windstorms.strength(t, 0F, Windstorms.AUTUMN_CHANCE);
+                assertEquals(Windstorms.ofDay(day - 1, t, Windstorms.AUTUMN_CHANCE), intoWinter);
+                if (intoWinter > 0F)
+                    carried++;
+                assertEquals(Windstorms.ofDay(day, t, Windstorms.AUTUMN_CHANCE),
+                        Windstorms.strength(t, Windstorms.AUTUMN_CHANCE, 0F));
+            }
+        }
+        assertTrue(carried > 0, "no storm ran past a day's turn");
+        assertEquals(0F, Windstorms.strength(5L * DAY, 0F, 0F));
+    }
+
+    @Test
     void windstormRaisesTheWindWithoutRainAndBringsGustsCloser() {
         var calm = new Wind();
         var windy = new Wind();

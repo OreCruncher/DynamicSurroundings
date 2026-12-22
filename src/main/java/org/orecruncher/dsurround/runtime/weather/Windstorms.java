@@ -60,10 +60,29 @@ public final class Windstorms {
      * @param chance    the share of days one blows on now (see {@link #chance})
      */
     public static float strength(long clockTime, float chance) {
-        if (chance <= 0F)
-            return 0F;
+        return strength(clockTime, chance, chance);
+    }
+
+    /**
+     * As {@link #strength(long, float)}, yesterday's windstorm, still blowing past the day's turn, judged by yesterday's
+     * chance: by today's, one that began in late autumn ended the moment winter came (a chance of 0), and spring's
+     * stopped as its chance fell
+     *
+     * @param chance          the share of days one blows on today
+     * @param yesterdayChance the share of days one blew on yesterday
+     */
+    public static float strength(long clockTime, float chance, float yesterdayChance) {
         long day = Math.floorDiv(clockTime, TICKS_PER_DAY);
-        return Math.max(ofDay(day, clockTime, chance), ofDay(day - 1, clockTime, chance));
+        float today = chance > 0F ? ofDay(day, clockTime, chance) : 0F;
+        float yesterday = yesterdayChance > 0F ? ofDay(day - 1, clockTime, yesterdayChance) : 0F;
+        return Math.max(today, yesterday);
+    }
+
+    /**
+     * The day a clock time falls in, as the windstorms count days
+     */
+    public static long dayOf(long clockTime) {
+        return Math.floorDiv(clockTime, TICKS_PER_DAY);
     }
 
     // The windstorm of one day at a time, which may be after that day has ended
