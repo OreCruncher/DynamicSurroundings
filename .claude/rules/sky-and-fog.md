@@ -52,8 +52,9 @@ paths:
   so they show only where the sky is. The ported classes are in `effects/aurora` as in 26.x; 1.12.2's own (the
   `IAurora` styles `AuroraClassic` and `AuroraCinematic`, `AuroraFactory`, `AuroraLifeTracker`) stay in `client/aurora`.
 - Which nights (`auroraOptions.chance`, 33 as 26.x's; 2026-12-14): `Aurora.appears(night, chance)`, the night being
-  the world's day (`EnvironState.getClock().getDay()`, the same all night and for every player), not the aurora's
-  seed, which adds the real day (GMT) and would change in the middle of a night. While `/dsprofile aurora` runs every
+  the world's time over a day's ticks (`AuroraUtils.night()`, as 26.x's: the same all night and for every player).
+  Not OreLib's clock's day, which turns at midnight (it counts from 6 in the morning): the chance and the look were
+  drawn again halfway through a night (until 2026-12-21). Not the aurora's seed either, which adds the real day (GMT). While `/dsprofile aurora` runs every
   night has one (`Profiler.scene()`; 26.x holds one with `/dsaurora`, which this line hasn't); the aurora bench
   scenarios set the chance to 100.
 - `aurora_cinematic.frag` is made from the 26.x line's shader by `scripts/port-cinematic-shader.py` (GLSL 1.20,

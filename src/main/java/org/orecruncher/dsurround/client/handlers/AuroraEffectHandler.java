@@ -86,12 +86,12 @@ public final class AuroraEffectHandler extends EffectHandlerBase {
 	}
 
 	/**
-	 * Whether tonight has an aurora, as the 26.x line decides: the night's number (the world's day, the same all
+	 * Whether tonight has an aurora, as the 26.x line decides: the night's number (AuroraUtils.night: the same all
 	 * night, and for every player in the world) against the chance. While /dsprofile aurora runs, every night does,
 	 * as 26.x's scene holds one with /dsaurora, which this line hasn't
 	 */
 	private static boolean tonight() {
-		return Aurora.appears(EnvironState.getClock().getDay(), ModOptions.auroraOptions.chance)
+		return Aurora.appears(AuroraUtils.night(), ModOptions.auroraOptions.chance)
 				|| Profiler.scene() == ProfileScene.AURORA;
 	}
 
