@@ -184,6 +184,11 @@ public enum OptionalHook {
 	/**
 	 * Called by the mixin plugin once one of the mod's mixins is applied to a class: the class is kept, if one of the
 	 * hooks is in that mixin, until it is looked at (more may be applied to it after this)
+	 * <p>
+	 * Threads: this runs on whichever thread loads the target (a chunk builder for the biome colors' class), and the
+	 * class node is read later on the client thread. TARGETS' lock covers the map, not the node, which Mixin could still
+	 * be changing for another mod's config at that moment; accepted (threading review, 2026-12-21): the node is read only
+	 * once asked, at the main menu or some 10 seconds into a world, long after the class finished loading.
 	 */
 	static void record(@Nonnull final String mixinClassName, @Nonnull final ClassNode target) {
 		for (final OptionalHook hook : values())
