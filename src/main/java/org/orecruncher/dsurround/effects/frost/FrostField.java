@@ -47,6 +47,9 @@ public final class FrostField {
         final int x, y, z;
         List<FrostFace> faces = Collections.emptyList();
         boolean dirty = true;
+        // Whether its last look found any block that frosts: one with none gains one only by a block change or a chunk
+        // arriving, which mark it to look again, so it has no need of a turn
+        boolean windows = true;
 
         Section(int x, int y, int z) {
             this.key = key(x, y, z);
@@ -139,10 +142,15 @@ public final class FrostField {
             final int pz, @Nonnull final FrostTarget target) {
         this.setRange(MIN_SECTION_Y, MAX_SECTION_Y, px, py, pz);
 
-        // One section in turn looks again, for the temperature and the light
-        if (!this.inTurn.isEmpty()) {
+        // One section with windows in turn looks again, for the temperature and the light: those without are passed
+        // over, as a turn's look at one was 4096 blocks read for nothing
+        for (int tries = this.inTurn.size(); tries > 0; tries--) {
             this.turn = (this.turn + 1) % this.inTurn.size();
-            this.inTurn.get(this.turn).dirty = true;
+            final Section next = this.inTurn.get(this.turn);
+            if (next.windows) {
+                next.dirty = true;
+                break;
+            }
         }
 
         this.pending.clear();
@@ -213,6 +221,7 @@ public final class FrostField {
     private void scan(@Nonnull final World world, @Nonnull final IFrostWorld frostWorld,
             @Nonnull final Section section, @Nonnull final FrostTarget target) {
         section.dirty = false;
+        section.windows = false;
         var old = section.faces;
         section.faces = Collections.emptyList();
 
@@ -236,6 +245,7 @@ public final class FrostField {
                     final IBlockState state = blocks.get(lx, ly, lz);
                     if (!frostWorld.frosts(state))
                         continue;
+                    section.windows = true;
                     this.pos.setPos(baseX + lx, baseY + ly, baseZ + lz);
                     FrostFaces.facesOf(frostWorld, this.pos.toImmutable(), state, face -> {
                         face.target = target.of(face);
