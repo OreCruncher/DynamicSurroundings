@@ -103,11 +103,13 @@ import net.minecraftforge.oredict.OreDictionary;
 public final class TagRegistry extends Registry {
 
 	private final Map<String, List<String>> definitions = new TreeMap<>();
-	private Map<String, Set<IBlockState>> tags = Collections.emptyMap();
+	// Replaced whole on a load, as biomeTags: read from the chunk builders (the seasonal tints) and the enhanced sounds'
+	// workers (block acoustics)
+	private volatile Map<String, Set<IBlockState>> tags = Collections.emptyMap();
 	// Block tags the block rules name (blocks.json's "#tag" entries), read beside the mod's own
 	private final Set<String> named = new java.util.TreeSet<>();
 	private final Map<String, List<String>> entityDefinitions = new TreeMap<>();
-	private Map<String, Set<Class<? extends Entity>>> entityTags = Collections.emptyMap();
+	private volatile Map<String, Set<Class<? extends Entity>>> entityTags = Collections.emptyMap();
 	private final Map<String, List<String>> biomeDefinitions = new TreeMap<>();
 	// Replaced whole on a load: read by the seasonal tints from the chunk builders' threads
 	private volatile Map<String, Set<ResourceLocation>> biomeTags = Collections.emptyMap();
