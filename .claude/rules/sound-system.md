@@ -218,3 +218,7 @@ paths:
   at the head of `playSound` and declared first, so the enhanced sounds' and Forge's hooks never see the sound, drops
   a play from any thread but the client's. Logged once a session for each sound (26.x logs each time), with the stack
   under `logStacktraceWhenDiscarding`. Required, not optional: a head injection can't miss.
+- Only `playSound` is covered: `playDelayedSound` (a put into vanilla's `delayedSounds` map) and `stopSound` from
+  another thread still reach the game's maps, as in vanilla; the mod only asks those maps `containsKey` on the client
+  thread. With the option off, the hooks that tie a sound to its source (`EnhancedSoundProcessor.playSound`,
+  `playQueued`, `SoundEngine.onSoundSourceEvent`) pass over other threads' plays, which then play as the game's own.
