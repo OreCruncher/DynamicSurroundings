@@ -189,7 +189,9 @@ public class ModBase {
 	public boolean checkModLists(@Nonnull final Map<String, String> modList, @Nonnull final Side side) {
 		final String modVersion = modList.get(ModInfo.MOD_ID);
 
-		if (side == Side.SERVER) {
+		// The multiplayer screen's pings ask too, for each server listed, from Netty threads of their own: one answered
+		// after the joined server's handshake set what that server has. Only the handshake's answer is kept
+		if (side == Side.SERVER && !fromServerList()) {
 			installedOnServer = !StringUtils.isEmpty(modVersion);
 			Network.dropServerPackets(false);
 			if (installedOnServer) {
@@ -210,11 +212,23 @@ public class ModBase {
 		return true;
 	}
 
+	/**
+	 * Whether the mod list check comes from a server list ping (FMLClientHandler.bindServerListData), not a connection's
+	 * handshake (FMLHandshakeClientState). Forge passes nothing that tells them apart; this runs once a ping or a
+	 * connection.
+	 */
+	private static boolean fromServerList() {
+		for (final StackTraceElement frame : Thread.currentThread().getStackTrace())
+			if ("bindServerListData".equals(frame.getMethodName())
+					&& "net.minecraftforge.fml.client.FMLClientHandler".equals(frame.getClassName()))
+				return true;
+		return false;
+	}
+
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public void clientConnect(@Nonnull final ClientConnectedToServerEvent event) {
-		// The check handler also runs for every server the multiplayer screen pings,
-		// and a vanilla server sends no mod list, so the last ping's answer would
-		// stand. A modded server's handshake runs the check before this event.
+		// A vanilla server sends no mod list, so no handshake check ran for it. A
+		// modded server's handshake runs the check before this event.
 		if ("VANILLA".equals(event.getConnectionType()))
 			installedOnServer = false;
 		proxy.clientConnect(event);
