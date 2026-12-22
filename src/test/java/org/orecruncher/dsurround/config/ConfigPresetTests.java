@@ -138,6 +138,19 @@ public class ConfigPresetTests {
     }
 
     @Test
+    void aListWrittenByHandWithTheSameNamesIsNoChange() {
+        final Configuration config = fresh();
+        // As a player might write it in the .cfg: another case, spaces, another order
+        OptionPaths.resolve(config, "compatibility.useOursAnyway").property
+                .set(new String[] { "FOG ", " Beach_Waves" });
+        final ConfigPreset preset = preset("{\"id\": \"a\", \"values\": {"
+                + "\"compatibility.useOursAnyway\": [\"beach_waves\", \"fog\"]}}");
+        assertTrue(preset.changes(config).isEmpty(), () -> preset.changes(config).toString());
+        assertTrue(ConfigPreset.sameNames("a,b", " B , a,"));
+        assertFalse(ConfigPreset.sameNames("a,b", "a"));
+    }
+
+    @Test
     void aListMustBeAnArrayOfText() {
         final Configuration config = fresh();
         for (String bad : new String[] { "\"beach_waves\"", "[\"a\", 1]", "[{}]" }) {

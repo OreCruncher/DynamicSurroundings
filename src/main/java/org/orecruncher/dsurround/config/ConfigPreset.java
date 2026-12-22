@@ -393,7 +393,7 @@ public final class ConfigPreset {
             final String from = target.property.isList() ? joined(target.property.getStringList())
                     : target.property.getString();
             final String to = clamp(target.property, value);
-            if (!same(target.property, from, to))
+            if (target.property.isList() ? !sameNames(from, to) : !same(target.property, from, to))
                 changes.add(new Change(entry.getKey(), target, from, to));
         }
         return changes;
@@ -482,6 +482,25 @@ public final class ConfigPreset {
     @Nonnull
     private static String joined(@Nonnull String[] names) {
         return String.join(",", names);
+    }
+
+    /**
+     * Whether two lists of names hold the same names, tidied as {@link #list} tidies them, in any order: the config's
+     * list as written ("Beach_Waves", a space after a comma, another order) counted as a change to the same names
+     */
+    static boolean sameNames(@Nonnull String a, @Nonnull String b) {
+        return tidied(a).equals(tidied(b));
+    }
+
+    @Nonnull
+    private static java.util.Set<String> tidied(@Nonnull String joined) {
+        final java.util.Set<String> names = new java.util.HashSet<>();
+        for (final String name : joined.split(",")) {
+            final String n = name.trim().toLowerCase(Locale.ROOT);
+            if (!n.isEmpty())
+                names.add(n);
+        }
+        return names;
     }
 
     @Nonnull
