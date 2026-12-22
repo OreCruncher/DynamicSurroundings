@@ -1165,6 +1165,31 @@ for the fixes here.
   `seasons-20261222-111234`, `window-frost-20261222-113216`, `clouds-20261222-113932`; 26.3's
   `clouds-20261222-120408`.
 
+## Results, 2026-12-22: seasonal profiles found by identity
+
+`SeasonalTints.profile` (a block state's leaves, evergreen and palette) was a `ConcurrentHashMap` by block state. In
+1.12.2 a state's `hashCode` hashes its whole property map on every call, and states of different blocks with the same
+properties hash alike, so the map's bins had grown into trees. The leaf shade hook (`MixinBlock` at
+`getAmbientOcclusionLightValue`) asks for every full block beside a block drawn: in `seasons-mesh-20261221-165728`
+it was 23-25% of the chunk builders' samples with seasons on (turn-on 33 of 141, flying-on 69 of 273), nearly all of
+it the hashing and the tree bins, and about 1% with them off. The profiles met last are now kept in 1024 slots by
+identity ahead of the map.
+
+`seasons-mesh` with and without, back to back (`seasons-mesh-20261222-142228` with, `-143157` without; both
+recorded without sound), the shade hook's share of the chunk builders' JFR samples:
+
+| Run | Without | With |
+|---|---:|---:|
+| turn-on (two runs) | 88 / 353, 91 / 365 (25%) | 20 / 363, 26 / 373 (6%) |
+| flying-on (two runs) | 64 / 244, 55 / 229 (25%) | 13 / 238, 21 / 233 (7%) |
+| flying-off, turn-off | 0-2 | 0-2 |
+
+- Frames: turn-on 310 fps, 3.098 ms CPU with against 283 fps, 3.306 without, with the turn-off runs 368 / 2.492
+  against 330 / 2.624, so most of the difference is drift: the turn-on's cost over turn-off is 0.61 ms against 0.68.
+  The lowest fps in the seconds after the season turns on: 223 against 201-206.
+- What a player sees is the same: the profiles are the map's.
+- 26.3 doesn't need it: its block states hash by identity.
+
 ## Rerunning
 
 - Run the chain from a clean tree, the machine otherwise idle, and note the commit (it is printed). Summarizing one

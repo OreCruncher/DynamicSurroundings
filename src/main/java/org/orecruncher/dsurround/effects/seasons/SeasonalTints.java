@@ -180,6 +180,25 @@ public final class SeasonalTints {
     private static final Lifetimes.Scoped<Map<Biome, Float>> BIOME_WEIGHTS =
             Lifetimes.perSession("Seasonal tints: biome weights", ConcurrentHashMap::new);
 
+    // The profiles met last, by identity, ahead of PROFILES: a block state's hashCode hashes its whole property map
+    // each call (1.12.2's StateImplementation keeps none), and the states of different blocks with the same properties
+    // hash alike, so the map's bins had turned to trees. The leaf shade hook asks for every full block beside a block
+    // drawn: it was a quarter of the chunk builders' time with seasons on (BENCHMARKS.md). A slot is an immutable
+    // RecentProfile, so a thread reading it unsynchronized sees it whole; a slot lost to a race is only a miss.
+    private static final int RECENT_SLOTS = 1024;
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "1024 slots of registered states; replaced on a reload")
+    private static volatile RecentProfile[] recent = new RecentProfile[RECENT_SLOTS];
+
+    private static final class RecentProfile {
+        final IBlockState state;
+        final Profile profile;
+
+        RecentProfile(IBlockState state, Profile profile) {
+            this.state = state;
+            this.profile = profile;
+        }
+    }
+
     static {
         Lifetimes.watch("Seasonal tints: block profiles", PROFILES::size);
     }
@@ -216,6 +235,7 @@ public final class SeasonalTints {
             paletteBlocks = blocks;
             palettes = leaves;
         }
+        recent = new RecentProfile[RECENT_SLOTS];
         PROFILES.clear();
         BIOME_WEIGHTS.drop();
     }
@@ -417,6 +437,18 @@ public final class SeasonalTints {
      */
     private static Profile profile(IBlockState state) {
         var clean = state instanceof IExtendedBlockState ? ((IExtendedBlockState) state).getClean() : state;
+        var slots = recent;
+        int slot = System.identityHashCode(clean) & (RECENT_SLOTS - 1);
+        var met = slots[slot];
+        if (met != null && met.state == clean)
+            return met.profile;
+        var found = profileOf(clean);
+        // Into the slots read above: after a reload's new ones, a profile worked out before it goes nowhere
+        slots[slot] = new RecentProfile(clean, found);
+        return found;
+    }
+
+    private static Profile profileOf(IBlockState clean) {
         // Looked up first: Java 8's computeIfAbsent locks the key's bin even when the key is there (Java 9 added the
         // fast path), and every chunk builder asks for the same few leaves and grass, block after block
         var known = PROFILES.get(clean);
