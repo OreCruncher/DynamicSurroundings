@@ -235,7 +235,7 @@ public final class PerformanceAdvisor {
      * Whether this second says something about how the game runs
      */
     private static boolean measuring(@Nonnull Minecraft mc) {
-        return secondsInWorld >= SETTLE_SECONDS
+        return secondsInWorld > SETTLE_SECONDS
                 && !mc.isGamePaused()
                 && mc.currentScreen == null
                 && Display.isActive()
