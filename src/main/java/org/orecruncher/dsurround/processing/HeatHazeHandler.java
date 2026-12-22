@@ -129,6 +129,11 @@ public class HeatHazeHandler extends EffectHandlerBase {
         // drew the pass over the whole screen for nothing
         if (this.strength < MIN_STRENGTH && !this.field.hasSurfaces(fromOpen(mc.world, camera)))
             return;
+        // Easing in or out, at dawn and dusk, at a hot biome's edge: air bending under a twentieth of a pixel, which the
+        // shader discards pixel by pixel, after two screen copies and a full pass
+        if (this.field.isEmpty() && HeatHazeRenderer.bendsTooLittle(this.strength,
+                ModOptions.fogOptions.heatHazeStrength / 100F, mc.getFramebuffer().framebufferHeight))
+            return;
         // From inside water or lava the game's own fog is all there is to see
         if (ActiveRenderInfo.getBlockStateAtEntityViewpoint(mc.world, camera, event.getPartialTicks()).getMaterial().isLiquid())
             return;

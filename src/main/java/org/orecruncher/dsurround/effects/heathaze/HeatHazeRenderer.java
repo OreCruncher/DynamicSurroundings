@@ -44,6 +44,8 @@ public final class HeatHazeRenderer {
      * The furthest a pixel is read from away at full strength, as a share of the screen's height: 3 pixels at 1080
      */
     public static final float AMPLITUDE = 0.003F;
+    // The least bending, in pixels, heat_haze.frag draws: less is discarded
+    private static final float LEAST_PIXELS = 0.05F;
     /**
      * The noise texture's size, in cells, which it repeats at: {@code CELLS_AROUND} in the shader is a whole number
      * of them
@@ -96,6 +98,16 @@ public final class HeatHazeRenderer {
      * @param field    the hot surfaces around the camera, or null for none
      * @param seconds  a running time, for the shimmer to rise
      */
+    /**
+     * Whether the dimension's air alone bends too little anywhere for the shader to draw a pixel of it: its amount is
+     * below the dimension's strength everywhere (heat_haze.frag), so every pixel would be discarded
+     *
+     * @param height the framebuffer's height, in pixels
+     */
+    public static boolean bendsTooLittle(float strength, float scale, int height) {
+        return strength * AMPLITUDE * scale * height < LEAST_PIXELS;
+    }
+
     public static void render(@Nonnull Object frame, float strength, float scale, @Nullable HeatField field, float seconds) {
         if (!isUsable())
             return;
