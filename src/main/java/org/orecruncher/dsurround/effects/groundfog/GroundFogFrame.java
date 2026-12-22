@@ -73,7 +73,8 @@ public final class GroundFogFrame {
      * @param driftX     how far the mist's noise has drifted with the wind, in blocks
      * @param seconds    for the noise's slow churn
      * @param fogStart   where the distance fog starts, in blocks, and {@code fogEnd} where it hides everything
-     * @return null if the matrices can't be inverted
+     * @return null if the matrices can't be inverted, or no line of sight reaches the mist: the camera more than the
+     * march's reach above its top
      */
     public static GroundFogFrame of(GroundFogField field, double originX, double originY, double originZ, int baseY,
                                     float highest, Matrix4f projection, Matrix4f modelView, int width, int height,
@@ -91,6 +92,10 @@ public final class GroundFogFrame {
         double camX = originX + eye.x, camY = originY + eye.y, camZ = originZ + eye.z;
 
         float top = highest + GroundFogVolume.MIST_DEPTH;
+        // Every line of sight would start its march past its end (ground_fog_volume.frag, from above the mist): nothing
+        // to draw, and no three passes over the screen to draw it
+        if (camY - top > GroundFogVolume.MAX_DISTANCE)
+            return null;
         // The mist thins to nothing a block inside the area's edge, from where the camera is: beyond that, the field has
         // no cells (see GroundFogField.prepare)
         float fadeWidth = field.radius() * GroundFogField.EDGE_FADE;

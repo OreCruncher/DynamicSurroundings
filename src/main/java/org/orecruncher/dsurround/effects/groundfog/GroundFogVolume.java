@@ -82,6 +82,8 @@ public final class GroundFogVolume {
      * How deep the mist is over the ground, in blocks: it thins to nothing at this height
      */
     static final float MIST_DEPTH = 1.8F;
+    // How far along a line of sight the mist is marched, at most (ground_fog_volume.frag's MAX_DISTANCE)
+    static final float MAX_DISTANCE = 48F;
     /**
      * How quickly the mist hides what is behind it, for each block of it looked through at full thickness
      */

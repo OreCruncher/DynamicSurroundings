@@ -162,6 +162,15 @@ public class GroundFogFrameTests {
     }
 
     @Test
+    void farAboveTheMistNothingIsDrawn() {
+        var field = field(Integer.MAX_VALUE, 0.5, 0.5);
+        float top = GROUND + GroundFogVolume.MIST_DEPTH;
+        // The march reaches MAX_DISTANCE along a line of sight: from higher above the mist's top, no line reaches it
+        assertNull(frame(field, 0.5, top + GroundFogVolume.MAX_DISTANCE + 1D, 0.5, 60, GROUND, new Matrix4f(), 1F));
+        assertNotNull(frame(field, 0.5, top + GroundFogVolume.MAX_DISTANCE - 1D, 0.5, 60, GROUND, new Matrix4f(), 1F));
+    }
+
+    @Test
     void theMistsTargetsCoverTheScreen() {
         assertEquals(960, GroundFogFrame.reduced(1920, 2));
         assertEquals(961, GroundFogFrame.reduced(1921, 2));
