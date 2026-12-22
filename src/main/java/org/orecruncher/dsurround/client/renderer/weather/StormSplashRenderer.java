@@ -246,6 +246,18 @@ public class StormSplashRenderer {
 
 		final ISeasonInfo season = CapabilitySeasonInfo.getCapability(world);
 
+		// With particle weather its landings make the rain's splashes, ripples and damp spots (Landings), and the
+		// columns below only offer a spot for the rain's sound should none near the player do: looked at only then,
+		// not every tick for a sound played one tick in a few
+		final boolean splashes = !ParticleWeather.isActive();
+		if (!splashes) {
+			if (this.RANDOM.nextInt(PARTICLE_SOUND_CHANCE) >= this.rainSoundCounter++)
+				return;
+			this.rainSoundCounter = 0;
+			if (findSoundSpot(season, world, entity, RANGE))
+				return;
+		}
+
 		for (int j1 = 0; j1 < particleCount; ++j1) {
 			final int locX = playerX + this.RANDOM.nextInt(RANGE) - this.RANDOM.nextInt(RANGE);
 			final int locZ = playerZ + this.RANDOM.nextInt(RANGE) - this.RANDOM.nextInt(RANGE);
@@ -270,9 +282,7 @@ public class StormSplashRenderer {
 				final double posY = blockPos.getY() + 0.1F + state.getBoundingBox(world, blockPos).maxY;
 				final double posZ = locZ + this.RANDOM.nextDouble();
 
-				// With particle weather its landings make the rain's splashes, ripples and damp spots, where its drops
-				// land (Landings); here only the spot for the rain's sound is picked
-				if (hasDust || !ParticleWeather.isActive())
+				if (splashes)
 					spawnBlockParticle(state, hasDust, world, posX, posY, posZ);
 
 				if (this.RANDOM.nextInt(++particlesSpawned) == 0) {
@@ -283,7 +293,11 @@ public class StormSplashRenderer {
 			}
 		}
 
-		if (particlesSpawned > 0 && this.RANDOM.nextInt(PARTICLE_SOUND_CHANCE) < this.rainSoundCounter++) {
+		if (!splashes) {
+			// The sound was due, and no column near the player would do
+			if (particlesSpawned > 0)
+				playSplashSound(season, world, entity, spawnX, spawnY, spawnZ);
+		} else if (particlesSpawned > 0 && this.RANDOM.nextInt(PARTICLE_SOUND_CHANCE) < this.rainSoundCounter++) {
 			this.rainSoundCounter = 0;
 			// Mostly near the player (see RainSoundSpots), or on a splash's spot if no column nearby will do
 			if (!findSoundSpot(season, world, entity, RANGE))
