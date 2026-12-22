@@ -189,8 +189,12 @@ public final class EnhancedSoundProcessor {
                 soundProcessor.stop();
                 soundProcessor = null;
             }
-            sources = null;
-            efx = null;
+            // Under THREAD_SYNC, which onSourcePlay holds on paulscode's command thread: cleared between its check
+            // and its use of them, a sound starting then threw, and the fail-safe turned the feature off
+            synchronized (SoundSystemConfig.THREAD_SYNC) {
+                sources = null;
+                efx = null;
+            }
         }
         // Not refreshed while they are off: the last tick's held the world (and the player) until they came back
         worldContext = WorldContext.NONE;
@@ -282,8 +286,9 @@ public final class EnhancedSoundProcessor {
         if (!isAvailable())
             return;
         final AtomicReferenceArray<SourceContext> current = sources;
+        final Efx effects = efx;
         final int id = sourceOf(source.channel);
-        if (current == null || id <= 0 || id > current.length())
+        if (current == null || effects == null || id <= 0 || id > current.length())
             return;
         // The channel's source played other sounds before: start this one without what they had set. A context still
         // there is let go (no longer uploaded), its sound having lost the channel
@@ -291,7 +296,7 @@ public final class EnhancedSoundProcessor {
         // paulscode checks its own calls' errors as it makes them: one left over isn't this source's
         AL10.alGetError();
         try {
-            efx.reset(id);
+            effects.reset(id);
         } catch (final Exception e) {
             // OpenAL has one error flag, and paulscode's stream thread makes its calls without THREAD_SYNC: an error
             // seen here may be the stream's. The sound plays as it is; turning the feature off for it would end it
@@ -304,7 +309,7 @@ public final class EnhancedSoundProcessor {
         final FixedFilter fixed = source.sourcename == null ? null : FIXED.get(source.sourcename);
         if (fixed != null) {
             try {
-                efx.uploadFixed(id, fixed);
+                effects.uploadFixed(id, fixed);
             } catch (final Exception e) {
                 // The sound plays as it is
                 FIXED_FILTER_ERRORS.error(e, "Unable to set a fixed filter on %s", source.sourcename);
@@ -315,7 +320,7 @@ public final class EnhancedSoundProcessor {
         if (emitter == null)
             // Not one of the game's processed sounds
             return;
-        final SourceContext ctx = new SourceContext(id, efx, emitter, source);
+        final SourceContext ctx = new SourceContext(id, effects, emitter, source);
         try {
             ctx.exec();
             current.set(id - 1, ctx);
