@@ -405,6 +405,11 @@ public final class SeasonalTints {
      */
     private static Profile profile(IBlockState state) {
         var clean = state instanceof IExtendedBlockState ? ((IExtendedBlockState) state).getClean() : state;
+        // Looked up first: Java 8's computeIfAbsent locks the key's bin even when the key is there (Java 9 added the
+        // fast path), and every chunk builder asks for the same few leaves and grass, block after block
+        var known = PROFILES.get(clean);
+        if (known != null)
+            return known;
         return PROFILES.computeIfAbsent(clean, s -> {
             var tags = RegistryManager.TAGS;
             boolean leaves = s.getMaterial() == Material.LEAVES;
@@ -424,7 +429,12 @@ public final class SeasonalTints {
      */
     static float biomeWeight(IBlockAccess world, BlockPos pos) {
         var biome = world.getBiome(pos);
-        return BIOME_WEIGHTS.get().computeIfAbsent(biome, b -> {
+        var weights = BIOME_WEIGHTS.get();
+        // Looked up first, as profile's
+        var known = weights.get(biome);
+        if (known != null)
+            return known;
+        return weights.computeIfAbsent(biome, b -> {
             var library = RegistryManager.TAGS;
             var id = b.getRegistryName();
             boolean opted = library != null && id != null && library.is(BiomeTags.NO_SEASONAL_TINT, id);
