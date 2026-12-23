@@ -7,6 +7,7 @@ package org.orecruncher.dsurround.effects.groundfog;
 
 import org.lwjgl.util.vector.Matrix4f;
 import org.lwjgl.util.vector.Vector3f;
+import org.lwjgl.util.vector.Vector4f;
 import org.orecruncher.dsurround.config.GroundFogQuality;
 import org.orecruncher.dsurround.lib.mc.Mth;
 
@@ -74,7 +75,7 @@ public final class GroundFogFrame {
      * @param seconds    for the noise's slow churn
      * @param fogStart   where the distance fog starts, in blocks, and {@code fogEnd} where it hides everything
      * @return null if the matrices can't be inverted, or no line of sight reaches the mist: the camera more than the
-     * march's reach above its top
+     * march's reach above its top, or what of it is in reach out of view (looking up from above it)
      */
     public static GroundFogFrame of(GroundFogField field, double originX, double originY, double originZ, int baseY,
                                     float highest, Matrix4f projection, Matrix4f modelView, int width, int height,
@@ -96,6 +97,8 @@ public final class GroundFogFrame {
         // to draw, and no three passes over the screen to draw it
         if (camY - top > GroundFogVolume.MAX_DISTANCE)
             return null;
+        if (!inView(Matrix4f.mul(projection, modelView, null), eye, (float) (top - originY)))
+            return null;
         // The mist thins to nothing a block inside the area's edge, from where the camera is: beyond that, the field has
         // no cells (see GroundFogField.prepare)
         float fadeWidth = field.radius() * GroundFogField.EDGE_FADE;
@@ -114,6 +117,41 @@ public final class GroundFogFrame {
         put(v, 6, field.radius() - 1F, fadeWidth, GroundFogVolume.THICKNESS * strength, 0F);
         put(v, 7, fogStart, Math.max(fogEnd, fogStart + 1F), 0F, 0F);
         return new GroundFogFrame(invViewProj, v);
+    }
+
+    /**
+     * Whether any of the mist a line of sight can reach may be in view: the box from the march's reach below the eye
+     * up to the mist's top, as far around the eye as the march reaches, not wholly outside one side of the view. A box
+     * round a sphere, so it errs toward drawing.
+     *
+     * @param viewProj the frame's projection and the camera's matrix, from the origin
+     * @param eye      the eye, from the origin
+     * @param top      the mist's top, from the origin
+     */
+    static boolean inView(Matrix4f viewProj, Vector3f eye, float top) {
+        float reach = GroundFogVolume.MAX_DISTANCE;
+        float low = eye.y - reach;
+        if (top <= low)
+            return false;
+        // Each side of the view (x, y, z each below -w or above w): the corners outside it
+        int[] outside = new int[6];
+        var corner = new Vector4f();
+        for (int i = 0; i < 8; i++) {
+            corner.set(eye.x + ((i & 1) == 0 ? -reach : reach), (i & 2) == 0 ? low : top,
+                    eye.z + ((i & 4) == 0 ? -reach : reach), 1F);
+            var clip = Matrix4f.transform(viewProj, corner, null);
+            float w = clip.w;
+            if (clip.x < -w) outside[0]++;
+            if (clip.x > w) outside[1]++;
+            if (clip.y < -w) outside[2]++;
+            if (clip.y > w) outside[3]++;
+            if (clip.z < -w) outside[4]++;
+            if (clip.z > w) outside[5]++;
+        }
+        for (int count : outside)
+            if (count == 8)
+                return false;
+        return true;
     }
 
     private static void put(float[] v, int vector, float x, float y, float z, float w) {

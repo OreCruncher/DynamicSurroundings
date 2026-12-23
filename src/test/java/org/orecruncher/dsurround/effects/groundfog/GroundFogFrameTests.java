@@ -166,8 +166,30 @@ public class GroundFogFrameTests {
         var field = field(Integer.MAX_VALUE, 0.5, 0.5);
         float top = GROUND + GroundFogVolume.MIST_DEPTH;
         // The march reaches MAX_DISTANCE along a line of sight: from higher above the mist's top, no line reaches it
-        assertNull(frame(field, 0.5, top + GroundFogVolume.MAX_DISTANCE + 1D, 0.5, 60, GROUND, new Matrix4f(), 1F));
-        assertNotNull(frame(field, 0.5, top + GroundFogVolume.MAX_DISTANCE - 1D, 0.5, 60, GROUND, new Matrix4f(), 1F));
+        var down = new Matrix4f().rotate((float) (Math.PI / 2D), new Vector3f(1, 0, 0));
+        assertNull(frame(field, 0.5, top + GroundFogVolume.MAX_DISTANCE + 1D, 0.5, 60, GROUND, down, 1F));
+        assertNotNull(frame(field, 0.5, top + GroundFogVolume.MAX_DISTANCE - 1D, 0.5, 60, GROUND, down, 1F));
+    }
+
+    @Test
+    void lookingUpFromAboveTheMistNothingIsDrawn() {
+        var field = field(Integer.MAX_VALUE, 0.5, 0.5);
+        float top = GROUND + GroundFogVolume.MIST_DEPTH;
+        var up = new Matrix4f().rotate((float) (-Math.PI / 2D), new Vector3f(1, 0, 0));
+        var level = new Matrix4f();
+        assertNull(frame(field, 0.5, top + 3D, 0.5, 60, GROUND, up, 1F), "the mist is all below the view");
+        assertNotNull(frame(field, 0.5, top + 3D, 0.5, 60, GROUND, level, 1F), "looking ahead, the ground is in view");
+        // In the mist, some of it is in view whichever way the camera looks
+        assertNotNull(frame(field, 0.5, top - 1D, 0.5, 60, GROUND, up, 1F));
+    }
+
+    @Test
+    void lookingAheadFromHighAboveTheMistNothingIsDrawn() {
+        // The view's lower edge is 35 degrees down: 40 above the mist, the march's 48 blocks along it don't reach it
+        var field = field(Integer.MAX_VALUE, 0.5, 0.5);
+        float top = GROUND + GroundFogVolume.MIST_DEPTH;
+        assertNull(frame(field, 0.5, top + 40D, 0.5, 60, GROUND, new Matrix4f(), 1F));
+        assertNotNull(frame(field, 0.5, top + 20D, 0.5, 60, GROUND, new Matrix4f(), 1F));
     }
 
     @Test
