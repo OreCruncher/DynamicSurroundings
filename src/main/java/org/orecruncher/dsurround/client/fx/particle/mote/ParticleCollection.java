@@ -96,8 +96,16 @@ public class ParticleCollection extends ParticleBase {
 	}
 
 	public boolean shouldDie() {
+		return isStale() || size() == 0;
+	}
+
+	/**
+	 * Whether the game no longer updates it (dropped from its particle manager) or it is another world's: not to be
+	 * added to. Unlike {@link #shouldDie}, an empty one isn't, so a collection just made can be filled.
+	 */
+	public boolean isStale() {
 		final boolean timeout = (EnvironState.getTickCounter() - this.lastTickUpdate) > TICK_GRACE;
-		return timeout || size() == 0 || this.world != EnvironState.getWorld();
+		return timeout || this.world != EnvironState.getWorld();
 	}
 
 	@Override
