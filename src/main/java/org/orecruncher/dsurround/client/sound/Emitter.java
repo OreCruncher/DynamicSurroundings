@@ -169,7 +169,9 @@ public abstract class Emitter {
 
 	@Override
 	public String toString() {
-		return this.activeSound.toString();
+		// No sound until the first tick makes one: said so, rather than throwing from a log line or the diagnostics
+		return this.activeSound != null ? this.activeSound.toString()
+				: getClass().getSimpleName() + "[no sound yet: " + this.effect.getSound() + "]";
 	}
 
 }
