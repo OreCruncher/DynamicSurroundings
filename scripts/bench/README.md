@@ -40,7 +40,7 @@ Every measuring scenario, one after another, unattended (as `BENCHMARKS.md`'s ba
                                // manifest notes it as "throwaway", not among "runs")
   "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},   // each optional; 260 is no limit
   "screenshots": true,         // one a run, as recording starts, without the HUD
-  "volume": 0.5,               // the master volume for the session, if given (and "musicVolume")
+  "volume": 0.5,               // the master volume for the session (and "musicVolume"); else 0.1 (music 0.01)
   "scenes": {
     "plains": {
       "biome": "minecraft:plains",   // found if the world doesn't remember the scene
@@ -80,7 +80,8 @@ Every measuring scenario, one after another, unattended (as `BENCHMARKS.md`'s ba
   `volume` and `pitch` default to 1. Places come from `seed`, so every run of a scene hears the same; 1.12.2 picks a
   sound's variant itself, so use sounds with one. A sound of volume 1 is heard out to 16 blocks, and one whose volume
   works out to 0 isn't played at all: the scenario's `"volume"` sets the master volume for the session (0.05 is
-  quiet). Each run's manifest says whether processing ran (`enhancedSounds`: not without a sound device, or with it
+  quiet; without it, 0.1, and music 0.01 without `"musicVolume"`: low for whoever wears the headset, and nothing
+  measured changes with the volume as long as it isn't 0). Each run's manifest says whether processing ran (`enhancedSounds`: not without a sound device, or with it
   off), `soundsPlayed`, and `soundsMuted` if the blocks' volume is 0. Enhanced sounds on or off, and the reverb rays
   and bounces, need a restart, so can't be compared in one scenario. Build in the air from an absolute height
   (`tp @s ~ 245 ~`): a scene found where another built stands on what that one left.

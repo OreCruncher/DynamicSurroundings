@@ -106,6 +106,10 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
  */
 public final class ScenarioRunner {
 
+	// The session's master and music volumes where the scenario gives none: low, for whoever wears the headset. The
+	// volume changes nothing measured as long as it isn't 0 (a sound that works out to 0 isn't played, nor processed)
+	private static final float QUIET_MASTER = 0.10F;
+	private static final float QUIET_MUSIC = 0.01F;
 	private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 	// How long each wait may take before the run is given up
 	private static final int OPEN_SECONDS = 600;
@@ -374,10 +378,10 @@ public final class ScenarioRunner {
 		this.sessionRenderDistance = mc.gameSettings.renderDistanceChunks;
 		if (this.scenario.width != null && this.scenario.height != null)
 			setWindowSize(this.scenario.width, this.scenario.height);
-		if (this.scenario.volume != null)
-			mc.gameSettings.setSoundLevel(SoundCategory.MASTER, this.scenario.volume);
-		if (this.scenario.musicVolume != null)
-			mc.gameSettings.setSoundLevel(SoundCategory.MUSIC, this.scenario.musicVolume);
+		mc.gameSettings.setSoundLevel(SoundCategory.MASTER,
+				this.scenario.volume != null ? this.scenario.volume : QUIET_MASTER);
+		mc.gameSettings.setSoundLevel(SoundCategory.MUSIC,
+				this.scenario.musicVolume != null ? this.scenario.musicVolume : QUIET_MUSIC);
 		// Its hints would sit in every screenshot
 		mc.gameSettings.tutorialStep = TutorialSteps.NONE;
 		mc.gameSettings.saveOptions();
