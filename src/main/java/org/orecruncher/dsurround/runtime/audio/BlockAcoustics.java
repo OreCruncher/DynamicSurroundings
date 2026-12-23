@@ -80,7 +80,7 @@ public final class BlockAcoustics {
     }
 
     // Reflectivity then occlusion, per state
-    @Lifetime(value = Lifetime.Scope.GAME, note = "one a block state the world hands out (not extended ones); emptied as the world changes and on a reload")
+    @Lifetime(value = Lifetime.Scope.GAME, note = "one a block state the world hands out (registered ones: never an extended state); kept across worlds, emptied only on a reload (WorldChangeTracker.onReload)")
     private static final Map<IBlockState, float[]> VALUES = new ConcurrentHashMap<>();
 
     private BlockAcoustics() {
