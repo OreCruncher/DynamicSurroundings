@@ -27,14 +27,14 @@ import java.util.List;
 
 /**
  * Rain and snow with their quads made on the GPU: the drops are uploaded into a vertex buffer when they change, once a
- * tick, four vertices a drop, each with the drop's packed record ({@link PackedDrops}) and which corner it is; the
- * vertex shader (shaders/drops.vert) makes each frame's quad from them for the frame's camera and partial tick, as
- * {@link DropRenderer#build} does on the CPU. Nothing is built each frame, and nothing is culled: the GPU clips what
- * is off screen.
+ * tick, four vertices a drop (made ahead on the precipitation thread, see {@link #prepare}), each with the drop's
+ * packed record ({@link PackedDrops}) and which corner it is; the vertex shader (shaders/drops.vert) makes each frame's
+ * quad from them for the frame's camera and partial tick, as {@link DropRenderer#build} does on the CPU. Nothing is
+ * built each frame, and nothing is culled: the GPU clips what is off screen.
  * <p>
  * OpenGL 2.1 only, as this line keeps to: a plain vertex buffer and vertex attributes, a vertex repeated for each
  * corner. The 26.x line reads one record a drop from a texel buffer by the vertex's index, which needs OpenGL 3.1.
- * Render thread only.
+ * Render thread only, but {@link #prepare}.
  */
 @SideOnly(Side.CLIENT)
 public final class GpuDrops {
@@ -53,6 +53,15 @@ public final class GpuDrops {
     private int vertices;
     // Where the uploaded drops were packed around
     private double anchorX, anchorY, anchorZ;
+    // What the vertices in the bytes were made from (see prepare): the drops' pack, which of its packs, and the
+    // snowflakes; madeFor null while none are, or while they are being made. The draw reads only what send copied
+    // from them: they are written on the precipitation thread.
+    private PackedDrops madeFor;
+    private int madeVertices;
+    private double madeX, madeY, madeZ;
+    private int madeOf;
+    private List<Snowflakes.Flake> madeFlakes;
+    private int madeLargest;
     // The program's attribute and uniform locations, looked up on first use
     private int[] attributes;
     private int offset, left, up, eye, field, rainColor, fog, sampler, lightmap;
@@ -67,7 +76,23 @@ public final class GpuDrops {
     }
 
     /**
-     * Uploads the drops drawn, packed around the camera at the given position
+     * Packs the drops drawn and makes their vertices, ready for the next {@link #upload}: on the precipitation thread,
+     * queued as a tick's step finishes and before the next step, so the render thread only hands the buffer over.
+     * Made on the render thread, packing and making the vertices held the one frame of each tick that uploaded 0.5 to 2
+     * ms longer (BENCHMARKS.md). Nothing reads the vertices until {@link #upload}, which waits for this first (see
+     * ParticleWeather); a failure here is left to the upload, which makes them again where failures are handled.
+     *
+     * @param snowflakes the flakes of the snow texture; empty to draw plain flakes
+     * @param largest    the largest of them, in pixels
+     */
+    public void prepare(@Nonnull final PrecipitationField field, final double cameraX, final double cameraY,
+            final double cameraZ, @Nonnull final List<Snowflakes.Flake> snowflakes, final int largest) {
+        this.vertices(field.packed(cameraX, cameraY, cameraZ), snowflakes, largest);
+    }
+
+    /**
+     * Uploads the drops drawn: the vertices {@link #prepare} made if they are of the drops packed now, with the same
+     * snowflakes, or made here
      *
      * @param snowflakes the flakes of the snow texture; empty to draw plain flakes
      * @param largest    the largest of them, in pixels
@@ -75,26 +100,31 @@ public final class GpuDrops {
     public void upload(@Nonnull final PrecipitationField field, final double cameraX, final double cameraY,
             final double cameraZ, @Nonnull final List<Snowflakes.Flake> snowflakes, final int largest) {
         try {
-            this.pack(field, cameraX, cameraY, cameraZ, snowflakes, largest);
+            final PackedDrops packed = field.packed(cameraX, cameraY, cameraZ);
+            if (packed != this.madeFor || packed.packs() != this.madeOf || snowflakes != this.madeFlakes
+                    || largest != this.madeLargest)
+                this.vertices(packed, snowflakes, largest);
+            this.send();
         } catch (final Throwable t) {
             // Built on the CPU from the next frame, as when drawing fails
             this.vertices = 0;
+            this.madeFor = null;
             this.safe.failed(t, () -> OpenGlHelper.glBindBuffer(OpenGlHelper.GL_ARRAY_BUFFER, 0));
         }
     }
 
-    private void pack(@Nonnull final PrecipitationField field, final double cameraX, final double cameraY,
-            final double cameraZ, @Nonnull final List<Snowflakes.Flake> snowflakes, final int largest) {
-        final PackedDrops packed = field.packed(cameraX, cameraY, cameraZ);
+    // Makes the vertices of the drops packed, four a drop, into the bytes; no OpenGL, so any thread
+    private void vertices(@Nonnull final PackedDrops packed, @Nonnull final List<Snowflakes.Flake> snowflakes,
+            final int largest) {
+        this.madeFor = null;
+        final int madeOf = packed.packs();
         final int drops = packed.solid;
-        this.vertices = drops * 4;
-        this.anchorX = packed.anchorX;
-        this.anchorY = packed.anchorY;
-        this.anchorZ = packed.anchorZ;
-        if (drops == 0)
-            return;
+        this.madeVertices = drops * 4;
+        this.madeX = packed.anchorX;
+        this.madeY = packed.anchorY;
+        this.madeZ = packed.anchorZ;
 
-        final int needed = this.vertices * STRIDE;
+        final int needed = this.madeVertices * STRIDE;
         if (this.bytes.capacity() < needed) {
             this.bytes = GLAllocation.createDirectByteBuffer(Math.max(needed, this.bytes.capacity() * 3 / 2));
             this.floats = this.bytes.asFloatBuffer();
@@ -143,8 +173,22 @@ public final class GpuDrops {
                 out.put(vertex);
             }
         }
+        this.madeFor = packed;
+        this.madeOf = madeOf;
+        this.madeFlakes = snowflakes;
+        this.madeLargest = largest;
+    }
+
+    // Hands the vertices made to OpenGL: render thread
+    private void send() {
+        this.vertices = this.madeVertices;
+        this.anchorX = this.madeX;
+        this.anchorY = this.madeY;
+        this.anchorZ = this.madeZ;
+        if (this.vertices == 0)
+            return;
         this.bytes.position(0);
-        this.bytes.limit(needed);
+        this.bytes.limit(this.vertices * STRIDE);
         if (this.buffer == -1)
             this.buffer = OpenGlHelper.glGenBuffers();
         OpenGlHelper.glBindBuffer(OpenGlHelper.GL_ARRAY_BUFFER, this.buffer);

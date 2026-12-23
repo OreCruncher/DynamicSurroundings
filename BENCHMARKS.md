@@ -1190,6 +1190,33 @@ recorded without sound), the shade hook's share of the chunk builders' JFR sampl
 - What a player sees is the same: the profiles are the map's.
 - 26.3 doesn't need it: its block states hash by identity.
 
+## Results, 2026-12-22: the GPU drops' vertices made on the precipitation thread
+
+Once a tick the frame that uploaded the GPU drops also packed them (`PackedDrops`) and made four 21-float vertices of
+each: in `particle-weather-20261222-105648` that was about 8% of the client thread's Java samples in the GPU drops
+runs (plains 20 of 279, tundra 30 of 247 and 25 of 215), most of it the vertices, all in one frame of 20-25 (the
+"Drops on the GPU" timer's 0.040 / 0.092 ms CPU a frame is 0.5 to 2 ms in that frame). Both are now queued on the
+precipitation thread as the step finishes, ahead of the next step (`GpuDrops.prepare`); the upload hands the buffer
+over.
+
+`particle-weather` with and without, back to back (`particle-weather-20261222-163355` with, `-164948` without). The
+run without was slower throughout (the sheets, which this doesn't touch, 0.21-0.29 ms more CPU), so the GPU drops are
+read against their sheets:
+
+| Run | Measure | Without | With |
+|---|---|---:|---:|
+| plains | Drops on the GPU, ms CPU | 0.049 | 0.023 |
+| tundra | Drops on the GPU, ms CPU | 0.107 | 0.073 |
+| plains | frame CPU over the sheets' | +0.091 | +0.024 |
+| tundra | frame CPU over the sheets' | +0.073 | +0.032 |
+
+- GPU time is unchanged. The p95 is mixed (plains 4.45 against 3.92, tundra 3.26 against 3.54).
+- What is left in tundra's timer is mostly the upload itself, some 3 MB of snow a tick.
+- Looked at and left, from the same review: the sound start's first calculation holding paulscode's `THREAD_SYNC`
+  (0.284 ms a start at 9.1 starts a second in `crowd`: the lock held 0.26% of the time, no wait of 10 ms or more
+  recorded), and replaying the enhanced sounds' bounces as the player walks (worker threads, under 1 ms a second
+  standing; a replay saves only the bounce rays).
+
 ## Rerunning
 
 - Run the chain from a clean tree, the machine otherwise idle, and note the commit (it is printed). Summarizing one

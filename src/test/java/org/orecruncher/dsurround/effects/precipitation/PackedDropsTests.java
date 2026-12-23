@@ -178,4 +178,15 @@ public class PackedDropsTests {
         var packed = field.packed(0.5, CAMERA_Y, 0.5);
         assertEquals(0, packed.solid + packed.dust, "none after clearing");
     }
+
+    // GpuDrops uses the vertices it made ahead only while the drops' pack is the one they were made of
+    @Test
+    public void eachPackIsCounted() {
+        var field = field(0.5, 0.5);
+        var packed = field.packed(0.5, CAMERA_Y, 0.5);
+        int first = packed.packs();
+        assertEquals(first, field.packed(0.5, CAMERA_Y, 0.5).packs(), "asked again, not packed again");
+        packed.invalidate();
+        assertEquals(first + 1, field.packed(0.5, CAMERA_Y, 0.5).packs(), "packed again once invalidated");
+    }
 }

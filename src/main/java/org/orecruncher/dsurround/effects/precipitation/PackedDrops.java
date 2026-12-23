@@ -63,6 +63,9 @@ final class PackedDrops {
     int dust;
     double anchorX, anchorY, anchorZ;
     private boolean stale = true;
+    // This line's own: counts the packs, so GpuDrops can tell whether the vertices it made ahead, on the precipitation
+    // thread, are of the data packed now
+    private int packs;
 
     /**
      * Says the drops changed: the next build packs them again
@@ -100,6 +103,14 @@ final class PackedDrops {
         }
         this.dust = at / STRIDE - this.solid - this.motes;
         this.stale = false;
+        this.packs++;
+    }
+
+    /**
+     * How many times these drops have been packed: read after {@link #packIfStale}, it names the data packed
+     */
+    synchronized int packs() {
+        return this.packs;
     }
 
     private int pack(PrecipitationField.Drops d, int i, int at) {

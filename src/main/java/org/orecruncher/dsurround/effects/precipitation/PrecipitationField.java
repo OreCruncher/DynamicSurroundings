@@ -274,6 +274,14 @@ public final class PrecipitationField {
         return d.packed;
     }
 
+    /**
+     * Packs the drops drawn if they changed (see {@link #packed}), ahead of the frames that read them: this line's own,
+     * from the step's thread (see ParticleWeather.prepare)
+     */
+    public void pack(double cameraX, double cameraY, double cameraZ) {
+        this.packed(cameraX, cameraY, cameraZ);
+    }
+
     public int count() {
         return this.drops.count;
     }

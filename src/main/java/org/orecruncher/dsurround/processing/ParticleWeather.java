@@ -71,6 +71,7 @@ import org.orecruncher.lib.gfx.ParticleHelper;
 import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
@@ -171,6 +172,12 @@ public final class ParticleWeather {
     private boolean dustStorms = ModOptions.fogOptions.allowDesertFog;
     // The drops changed since they were last uploaded for the GPU
     private boolean uploadDue;
+    // The drops drawn packed, and their vertices made for the GPU, on the step's thread (see GpuDrops.prepare); waited
+    // for before the upload. Queued ahead of the next step, so whatever waits for a step waits for this too.
+    private CompletableFuture<Void> preparing;
+    // The snowflakes the last frame drew with, for the vertices made ahead
+    private List<Snowflakes.Flake> drawnFlakes;
+    private int drawnLargest;
     private World world;
     private int lastTick = Integer.MIN_VALUE;
 
@@ -254,6 +261,12 @@ public final class ParticleWeather {
      */
     private void tidyAfterFailure(@Nonnull final EntityRenderer renderer) {
         this.dustQuads.awaitQuietly();
+        // A failure after the step finished leaves no step queued behind the packing to wait for
+        try {
+            this.awaitPrepared();
+        } catch (final RuntimeException ignored) {
+            // It only packed
+        }
         this.field.clear();
         this.flecks.clear();
         this.dampSpots.clear();
@@ -314,6 +327,7 @@ public final class ParticleWeather {
         if (this.field.finish(this.columns)) {
             this.uploadDue = true;
             this.motesDue = true;
+            this.prepare(camera);
         }
         // Dust storms switched on or off (Desert Fog): the columns can't see that change, so they are looked up again
         final boolean dustStorms = ModOptions.fogOptions.allowDesertFog;
@@ -330,6 +344,38 @@ public final class ParticleWeather {
         this.field.start(this.columns, camera.posX, camera.posY + camera.getEyeHeight(), camera.posZ, rainLevel,
                 density(ModOptions.weatherOptions.precipitation.precipitationDensity, particles), WindService.wind(),
                 this.stepRandom, STEPPER);
+    }
+
+    // Waits for the vertices made ahead, if they are still being made
+    private void awaitPrepared() {
+        final CompletableFuture<Void> running = this.preparing;
+        if (running == null)
+            return;
+        this.preparing = null;
+        running.join();
+    }
+
+    /**
+     * Queues the packing of the drops now drawn, and their vertices for the GPU when they are drawn there, on the step's
+     * thread, ahead of the next step: the frame that uploads them then only hands them over
+     */
+    private void prepare(@Nonnull final Entity camera) {
+        final PrecipitationField field = this.field;
+        final double x = camera.posX, y = camera.posY + camera.getEyeHeight(), z = camera.posZ;
+        final List<Snowflakes.Flake> flakes = this.drawnFlakes;
+        final int largest = this.drawnLargest;
+        final GpuDrops gpu = ModOptions.weatherOptions.precipitation.gpuDrops && flakes != null
+                && this.gpu.isAvailable() ? this.gpu : null;
+        this.preparing = CompletableFuture.runAsync(() -> {
+            try {
+                if (gpu != null)
+                    gpu.prepare(field, x, y, z, flakes, largest);
+                else
+                    field.pack(x, y, z);
+            } catch (final RuntimeException ignored) {
+                // Done again on the render thread, where a failure turns the drawing off
+            }
+        }, STEPPER);
     }
 
     /**
@@ -490,6 +536,8 @@ public final class ParticleWeather {
         final Minecraft mc = Minecraft.getMinecraft();
         final DropRenderer.View view = view(mc, partialTicks);
         final List<Snowflakes.Flake> flakes = this.snowflakes.flakes(mc.getResourceManager());
+        this.drawnFlakes = flakes;
+        this.drawnLargest = this.snowflakes.largest();
         final boolean onGpu = ModOptions.weatherOptions.precipitation.gpuDrops && this.gpu.isAvailable();
         final DropScales scales = scales();
         final RainColor rainColor = RainColor.ofTint(ModOptions.weatherOptions.precipitation.rainTint);
@@ -499,6 +547,7 @@ public final class ParticleWeather {
             // Uploaded once a tick; the shader makes each frame's quads
             if (this.uploadDue) {
                 this.uploadDue = false;
+                this.awaitPrepared();
                 this.gpu.upload(this.field, view.x, view.y, view.z, flakes, this.snowflakes.largest());
             }
         } else {
