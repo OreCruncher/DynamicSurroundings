@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/WorldActorHandler.java @ 592a40e649
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/WorldActorHandler.java @ 29be495193
 
 
 package org.orecruncher.dsurround.processing;
@@ -220,20 +220,20 @@ public class WorldActorHandler extends EffectHandlerBase {
     private final Map<ActorKind, Type<?>> types = new EnumMap<>(ActorKind.class);
     // The longest any actor lives, in slots, so chances from slots before it can still be running
     private final int lifetimeSlots;
-    @Lifetime(value = Lifetime.Scope.WORLD, note = "capped by kind; emptied as the world changes and on disconnect")
+    @Lifetime(value = Lifetime.Scope.WORLD, note = "capped by kind; cleared in onWorldEnd and on disconnect")
     private final List<IActor> actors = new ArrayList<>();
     // The kinds whose actor has thrown ticking, said once each
     @Lifetime(Lifetime.Scope.GAME)
     private final EnumSet<ActorKind> failedKinds = EnumSet.noneOf(ActorKind.class);
     // The chance each running actor started from, by actor; summoned ones have none
-    @Lifetime(value = Lifetime.Scope.WORLD, note = "one a running actor; emptied as the world changes and on disconnect")
+    @Lifetime(value = Lifetime.Scope.WORLD, note = "removed with its actor; cleared in onWorldEnd and on disconnect")
     private final Map<IActor, Long> chances = new IdentityHashMap<>();
     // The chances looked at, by key, with the slot they were in, to forget them once past
-    @Lifetime(value = Lifetime.Scope.WORLD, note = "forgotten once their slot is past; emptied as the world changes and on disconnect")
+    @Lifetime(value = Lifetime.Scope.WORLD, note = "past slots pruned at each check; cleared in onWorldEnd and on disconnect")
     private final Long2LongOpenHashMap seen = new Long2LongOpenHashMap();
     // The paths of chances begun but not yet looked at (out of reach, or their kind full), by key, so each check
     // doesn't work them out again; forgotten with their slot, as seen ones are
-    @Lifetime(value = Lifetime.Scope.WORLD, note = "forgotten with their slot; emptied as the world changes and on disconnect")
+    @Lifetime(value = Lifetime.Scope.WORLD, note = "past slots pruned at each check; cleared in onWorldEnd and on disconnect")
     private final Long2ObjectOpenHashMap<Pending> pending = new Long2ObjectOpenHashMap<>();
     // How many of each kind are running, kept as they start and are dropped
     private final int[] counts = new int[ActorKind.values().length];
@@ -313,7 +313,7 @@ public class WorldActorHandler extends EffectHandlerBase {
             if (this.failedKinds.add(actor.kind())) {
                 ModBase.log().error(String.format("A world actor (%s) failed and was dropped (logged once a kind)",
                         actor.kind()), t);
-                FailSafes.logged(String.format("A world actor (%s) failed and was dropped", actor.kind()));
+                FailSafes.logged(String.format("A world actor (%s) failed and was dropped: %s", actor.kind(), t));
             }
             return false;
         }
@@ -570,12 +570,10 @@ public class WorldActorHandler extends EffectHandlerBase {
         return -Math.floorDiv(-x, y);
     }
 
-    // A new level is a fresh start
+    // The level the actors are in; a new one is a fresh start (onWorldEnd)
     private void follow(World level) {
-        if (level != this.level.get()) {
-            this.clear();
+        if (level != this.level.get())
             this.level = new WeakReference<>(level);
-        }
     }
 
     private void markSeen(long key, long slot) {
@@ -601,6 +599,11 @@ public class WorldActorHandler extends EffectHandlerBase {
         this.pending.clear();
         Arrays.fill(this.counts, 0);
         this.level = new WeakReference<>(null);
+    }
+
+    @Override
+    public void onWorldEnd() {
+        this.clear();
     }
 
     @Override
