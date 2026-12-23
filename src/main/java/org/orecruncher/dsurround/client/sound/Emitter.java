@@ -135,7 +135,9 @@ public abstract class Emitter {
 
 	public void fade() {
 		if (this.activeSound != null) {
-			ModBase.log().debug("FADE: %s", this.activeSound.toString());
+			// Built only while debugging: a toString for every fade, logged or not
+			if (ModBase.log().isDebugging())
+				ModBase.log().debug("FADE: %s", this.activeSound);
 			this.activeSound.fade();
 		}
 	}
@@ -149,7 +151,9 @@ public abstract class Emitter {
 
 	public void unfade() {
 		if (this.activeSound != null) {
-			ModBase.log().debug("UNFADE: %s", this.activeSound.toString());
+			// Built only while debugging: a toString for every fade, logged or not
+			if (ModBase.log().isDebugging())
+				ModBase.log().debug("UNFADE: %s", this.activeSound);
 			this.activeSound.unfade();
 		}
 	}
