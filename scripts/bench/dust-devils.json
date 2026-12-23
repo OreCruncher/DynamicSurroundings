@@ -1,5 +1,5 @@
 {
-  "_comment": "Dust devils, as the 26.x line's dust-devils.json (26.3), to set this line's against its: summoned with /dsactor as the warm-up starts, on a flat platform of sand built high over a desert, so no wall or water breaks them up and nothing else is in view. The platform is built again as the warm-up starts, and the player put back on it: on a session's first run its chunks aren't all loaded when the scene's commands run, the fill fails, and a creative player not flying falls to the ground. At night, so none start on their own: each run has only the summoned ones. Each is summoned with a fixed seed (dsactor <kind> <n>), the same seeds as 26.3's, and the bigger run's first ones are the smaller run's. Four and twelve. Facing east, as 26.3's. world-actors.json measures one of each kind close up; this is the scene 26.3's numbers are from",
+  "_comment": "Dust devils, as the 26.x line's dust-devils.json (26.3), to set this line's against its: summoned with /dsactor as the warm-up starts, on a flat platform of sand built high over a desert, so no wall or water breaks them up and nothing else is in view. The platform is built again as the warm-up starts, and the player put back on it: on a session's first run its chunks aren't all loaded when the scene's commands run, the fill fails, and a creative player not flying falls to the ground. At night, so none start on their own: each run has only the summoned ones. Each is summoned with a fixed seed and a bearing (dsactor <kind> <n> 90), the same as 26.3's, so every run has the same ones going the same way, and the bigger run's first ones are the smaller run's. Four and twelve. Facing east, as 26.3's, and they drift east, away from the camera. Without the bearing they drift with the day's wind, and the day is the world's total time's, which goes on while the time of day is held: each launch's went another way (found on 26.3, 2026-12-23). world-actors.json measures one of each kind close up; this is the scene 26.3's numbers are from",
   "world": "bench-actors",
   "seed": 20261203,
   "setup": [
@@ -34,10 +34,10 @@
         "fill ~-64 199 ~-64 ~64 199 ~64 sandstone",
         "fill ~-64 200 ~-64 ~64 200 ~64 sand",
         "tp @s ~ 201 ~",
-        "dsactor dust_devil 1",
-        "dsactor dust_devil 2",
-        "dsactor dust_devil 3",
-        "dsactor dust_devil 4"
+        "dsactor dust_devil 1 90",
+        "dsactor dust_devil 2 90",
+        "dsactor dust_devil 3 90",
+        "dsactor dust_devil 4 90"
       ],
       "profile": "general"
     },
@@ -57,18 +57,18 @@
         "fill ~-64 199 ~-64 ~64 199 ~64 sandstone",
         "fill ~-64 200 ~-64 ~64 200 ~64 sand",
         "tp @s ~ 201 ~",
-        "dsactor dust_devil 1",
-        "dsactor dust_devil 2",
-        "dsactor dust_devil 3",
-        "dsactor dust_devil 4",
-        "dsactor dust_devil 5",
-        "dsactor dust_devil 6",
-        "dsactor dust_devil 7",
-        "dsactor dust_devil 8",
-        "dsactor dust_devil 9",
-        "dsactor dust_devil 10",
-        "dsactor dust_devil 11",
-        "dsactor dust_devil 12"
+        "dsactor dust_devil 1 90",
+        "dsactor dust_devil 2 90",
+        "dsactor dust_devil 3 90",
+        "dsactor dust_devil 4 90",
+        "dsactor dust_devil 5 90",
+        "dsactor dust_devil 6 90",
+        "dsactor dust_devil 7 90",
+        "dsactor dust_devil 8 90",
+        "dsactor dust_devil 9 90",
+        "dsactor dust_devil 10 90",
+        "dsactor dust_devil 11 90",
+        "dsactor dust_devil 12 90"
       ],
       "profile": "general"
     }

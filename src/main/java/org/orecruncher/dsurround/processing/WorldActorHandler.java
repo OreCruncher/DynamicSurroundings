@@ -45,6 +45,7 @@ import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.biome.BiomeUtil;
 import org.orecruncher.dsurround.registry.sound.SoundFactory;
 import org.orecruncher.dsurround.runtime.weather.UpperWind;
+import org.orecruncher.dsurround.runtime.weather.Wind;
 import org.orecruncher.dsurround.lib.Lifetime;
 
 import javax.annotation.Nonnull;
@@ -424,10 +425,14 @@ public class WorldActorHandler extends EffectHandlerBase {
     /**
      * Starts one ahead of the player, whatever the biome and weather, for testing
      *
-     * @param seed its path's seed (size, course, life), so the same seed summons the same one again
+     * @param seed    its path's seed (size, course, life), so the same seed summons the same one again
+     * @param bearing the compass bearing it drifts toward, in degrees clockwise from north, or null for the day's wind.
+     *                The day is the world's total time's, which goes on while the time of day is held: a bench scene
+     *                gives a bearing, or each launch's ones drift another way
      * @return how it went
      */
-    public Summoned summon(@Nonnull final EntityPlayer player, @Nonnull final ActorKind kind, final long seed) {
+    public Summoned summon(@Nonnull final EntityPlayer player, @Nonnull final ActorKind kind, final long seed,
+            @Nullable final Float bearing) {
         final World level = player.getEntityWorld();
         if (!(level instanceof WorldClient) || !this.enabled() || !this.kindEnabled(kind))
             return Summoned.OFF;
@@ -448,13 +453,14 @@ public class WorldActorHandler extends EffectHandlerBase {
         var length = Math.max(1e-3D, Math.sqrt(look.x * look.x + look.z * look.z));
         final double x = player.posX + look.x / length * SUMMON_AHEAD;
         final double z = player.posZ + look.z / length * SUMMON_AHEAD;
-        return this.summon(type, level, x, z, seed);
+        final float heading = bearing != null ? Wind.angleFor(bearing) : windHeading(level.getTotalWorldTime());
+        return this.summon(type, level, x, z, seed, heading);
     }
 
-    private <P extends ActorPath> Summoned summon(Type<P> type, World level, double x, double z, long seed) {
+    private <P extends ActorPath> Summoned summon(Type<P> type, World level, double x, double z, long seed, float heading) {
         if (!isLoaded(level, x, z) || (!type.summonsAnywhere && !type.placement.canStart(level, x, z)))
             return Summoned.NO_PLACE;
-        final P path = type.path.make(x, z, seed, windHeading(level.getTotalWorldTime()));
+        final P path = type.path.make(x, z, seed, heading);
         return this.start(type, level, path, 0, biomeAt(type, level, x, z), null) ? Summoned.STARTED : Summoned.NO_PLACE;
     }
 

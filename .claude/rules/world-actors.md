@@ -14,7 +14,7 @@ paths:
 (Split from AGENTS.md; loaded when Claude reads a matching file.)
 
 ## World actors
-- From the 26.x line (`effects/actors`, `processing/WorldActorHandler`, `/dsactor [kind] [seed]`, `CommandDSActor`):
+- From the 26.x line (`effects/actors`, `processing/WorldActorHandler`, `/dsactor [kind] [seed [bearing]]`, `CommandDSActor`):
   things that move through the world on their own, client side, no entities: dust devils and snowspouts
   (`GroundVortex`), waterspouts, firespouts (`VortexActor` along a `VortexPath`), wisps (`Wisp`, `WispPath`) and
   apparitions (below).

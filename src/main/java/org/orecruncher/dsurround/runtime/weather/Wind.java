@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/Wind.java @ 0656894b4f
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/Wind.java @ 29be495193
 
 package org.orecruncher.dsurround.runtime.weather;
 
@@ -380,7 +380,7 @@ public final class Wind {
      * The direction angle, as {@link #x} and {@link #z} use it, for a compass bearing: degrees clockwise from north,
      * which is toward negative z
      */
-    static float angleFor(float bearing) {
+    public static float angleFor(float bearing) {
         var radians = Math.toRadians(bearing);
         return (float) Math.atan2(-Math.cos(radians), Math.sin(radians));
     }

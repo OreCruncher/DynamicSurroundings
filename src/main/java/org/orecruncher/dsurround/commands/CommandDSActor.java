@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/commands/handlers/ActorCommandHandler.java @ d3c3c351
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/commands/handlers/ActorCommandHandler.java @ 29be495193
 // 26.x package: not followed (1.12.2's client commands are CommandBase classes in commands, one class a command)
 
 package org.orecruncher.dsurround.commands;
@@ -32,9 +32,12 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 
 /**
- * /dsactor tells how many world actors of each kind are about; /dsactor &lt;kind&gt; [seed] starts one ahead of the
- * player, whatever the biome and weather, for testing, as the 26.x line's command does. The reply names the seed, so
- * the same one can be summoned again. A client command: world actors are the client's own.
+ * /dsactor tells how many world actors of each kind are about; /dsactor &lt;kind&gt; [seed [bearing]] starts one ahead
+ * of the player, whatever the biome and weather, for testing, as the 26.x line's command does. The reply names the
+ * seed, so the same one can be summoned again. A bearing (compass degrees clockwise from north: 90 is east) has it drift
+ * that way rather than with the day's wind, which a bench scene needs to see the same ones go the same way every
+ * launch: the wind's day is the world's total time's, which goes on while the time of day is held. A client command:
+ * world actors are the client's own.
  */
 @SideOnly(Side.CLIENT)
 public final class CommandDSActor extends ClientCommandBase {
@@ -51,7 +54,7 @@ public final class CommandDSActor extends ClientCommandBase {
     @Override
     @Nonnull
     public String getUsage(@Nonnull final ICommandSender sender) {
-        return "/" + COMMAND + " [" + String.join("|", kindNames()) + " [seed]]";
+        return "/" + COMMAND + " [" + String.join("|", kindNames()) + " [seed [bearing]]]";
     }
 
     // The kinds this line has
@@ -74,19 +77,23 @@ public final class CommandDSActor extends ClientCommandBase {
             final String counts = Arrays.stream(ActorKind.values()).filter(handler::hasKind)
                     .map(kind -> kind.getName() + " " + handler.count(kind)).collect(Collectors.joining(", "));
             message = Localization.format(KEY + "status", counts);
-        } else if (args.length <= 2) {
+        } else if (args.length <= 3) {
             final ActorKind kind = Arrays.stream(ActorKind.values())
                     .filter(k -> handler.hasKind(k) && k.getName().equals(args[0].toLowerCase(Locale.ROOT)))
                     .findFirst().orElse(null);
             if (kind == null)
                 throw new WrongUsageException(getUsage(sender));
             final long seed;
+            final Float bearing;
             try {
-                seed = args.length == 2 ? Long.parseLong(args[1]) : Randomizer.current().nextLong();
+                seed = args.length >= 2 ? Long.parseLong(args[1]) : Randomizer.current().nextLong();
+                bearing = args.length == 3 ? Float.parseFloat(args[2]) : null;
             } catch (final NumberFormatException e) {
                 throw new WrongUsageException(getUsage(sender));
             }
-            final WorldActorHandler.Summoned summoned = handler.summon(player, kind, seed);
+            if (bearing != null && !(bearing >= 0F && bearing <= 360F))
+                throw new WrongUsageException(getUsage(sender));
+            final WorldActorHandler.Summoned summoned = handler.summon(player, kind, seed, bearing);
             final String result;
             switch (summoned) {
                 case STARTED:
