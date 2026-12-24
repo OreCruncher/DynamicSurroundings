@@ -21,7 +21,7 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/bench/ScenarioRunner.java @ 5dcd48874d
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/bench/ScenarioRunner.java @ 899d84301d
 
 // 26.x not taken: 68bfe18310 26.x's command sources; commands run as the player through 1.12.2's own sender here
 // 26.x not taken: 9eb88952bc 1.12.2 has no inactivity frame limit
@@ -40,6 +40,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -63,6 +64,7 @@ import org.lwjgl.opengl.GL12;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.commands.CommandDSSeason;
 import org.orecruncher.dsurround.commands.CommandDSWeather;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.dsurround.profiling.ProfileScene;
 import org.orecruncher.dsurround.profiling.Profiler;
 import org.orecruncher.dsurround.runtime.audio.EnhancedSoundProcessor;
@@ -101,6 +103,9 @@ import net.minecraft.world.WorldSettings;
 import net.minecraft.world.WorldType;
 import net.minecraftforge.client.ClientCommandHandler;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.client.FMLClientHandler;
+import net.minecraftforge.fml.common.Loader;
+import net.minecraftforge.fml.common.ModContainer;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
@@ -123,6 +128,10 @@ public final class ScenarioRunner {
 	// volume changes nothing measured as long as it isn't 0 (a sound that works out to 0 isn't played, nor processed)
 	private static final float QUIET_MASTER = 0.10F;
 	private static final float QUIET_MUSIC = 0.01F;
+	// Mods that build and draw the terrain in the game's place, by mod id (each one's mcmod.info), named in the
+	// manifest (renderingMods). 26.x's are Sodium, Iris and Oculus; OptiFine has no mod id here, so is asked of Forge
+	@Lifetime(Lifetime.Scope.GAME)
+	private static final List<String> RENDERING_MODS = Arrays.asList("nothirium", "celeritas");
 	private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 	// How long each wait may take before the run is given up
 	private static final int OPEN_SECONDS = 600;
@@ -275,6 +284,7 @@ public final class ScenarioRunner {
 		this.manifest.addProperty("scenario", file.toAbsolutePath().toString());
 		this.manifest.addProperty("started", LocalDateTime.now().toString());
 		this.manifest.addProperty("world", this.scenario.world);
+		this.manifest.add("renderingMods", renderingMods());
 		this.manifest.add("runs", this.runResults);
 		this.manifest.add("failedCommands", this.failedCommands);
 		this.manifest.addProperty("finished", false);
@@ -875,6 +885,24 @@ public final class ScenarioRunner {
 			}
 		});
 		result.addProperty("screenshot", "screenshots/" + name);
+	}
+
+	/**
+	 * The mods loaded that draw in the game's place, id@version (Nothirium and Celeritas build and draw the terrain,
+	 * OptiFine draws with its own renderer and shader packs): their frame times don't compare with the game's own.
+	 * Empty: the game's own
+	 */
+	@Nonnull
+	private static JsonArray renderingMods() {
+		final JsonArray mods = new JsonArray();
+		for (final String id : RENDERING_MODS) {
+			final ModContainer mod = Loader.instance().getIndexedModList().get(id);
+			if (mod != null)
+				mods.add(id + "@" + mod.getVersion());
+		}
+		if (FMLClientHandler.instance().hasOptifine())
+			mods.add("optifine");
+		return mods;
 	}
 
 	// Waits for the screenshots still being written: the game exits with System.exit, which doesn't wait for them

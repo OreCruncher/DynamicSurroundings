@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/VortexDebris.java @ 9c8a959433
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/VortexDebris.java @ c5c3773e2e
 
 package org.orecruncher.dsurround.effects.particles;
 
@@ -15,6 +15,7 @@ import net.minecraft.world.World;
 import org.orecruncher.dsurround.client.fx.particle.mote.ParticleQuad;
 import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.dsurround.effects.actors.VortexPath;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.dsurround.lib.collections.BoundedQueue;
 import org.orecruncher.dsurround.lib.mc.Mth;
 import org.orecruncher.dsurround.lib.mc.RandomSource;
@@ -54,6 +55,7 @@ public class VortexDebris extends ParticleDigging {
     private static final float SCRAP_SCALE = 3.5F;
     private static final float SCRAP_TEXTURE = 0.5F;
     // The scraps thrown out, waiting for the wind debris: past these many, more are dropped
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "at most 64; drained each tick by WindDebrisHandler, emptied as the world ends")
     private static final BoundedQueue<VortexDebris> THROWN = new BoundedQueue<>(64);
 
     private final FunnelOrbit orbit;

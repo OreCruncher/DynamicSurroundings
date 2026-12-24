@@ -21,7 +21,7 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/bench/ScenarioTests.java @ 5dcd48874d
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/bench/ScenarioTests.java @ 968443f821
 // 26.x not taken: 792bfb9642 a command with nothing to change isn't a failure here either (ScenarioRunner)
 // 26.x not taken: ff0ddde998 scenes take offsetX and offsetZ here
 // 26.x not taken: 5601cf5daa settled commands are here; 1.12.2 has one graphics API
@@ -33,6 +33,7 @@ package org.orecruncher.dsurround.bench;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -40,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -163,5 +165,25 @@ public class ScenarioTests {
 							|| scene.profile.equals("weather"), file + ": " + scene.profile);
 			}
 		}
+	}
+
+	@Test
+	public void aLeakCheckNeedsNoRunsAndHasDefaults() {
+		final Scenario scenario = parse("{\"scenes\": {}, \"leakCheck\": {}}");
+		assertTrue(scenario.runs.isEmpty());
+		final Scenario.LeakCheckSpec spec = scenario.leakCheck;
+		assertNotNull(spec);
+		assertEquals(Arrays.asList(-1, 1), spec.dimensions);
+		assertEquals(2, spec.cycles);
+		assertEquals(10, spec.stay);
+		assertTrue(spec.heapDump);
+		assertThrows(IllegalArgumentException.class, () -> parse("{\"leakCheck\": {\"dimensions\": [0]}}"),
+				"the overworld is where each trip starts and ends");
+	}
+
+	@Test
+	public void readsTheLeakCheckScenario() throws Exception {
+		assertNotNull(Scenario.read(Paths.get("scripts", "bench", "leak-check.json")).leakCheck);
+		assertNull(Scenario.read(Paths.get("scripts", "bench", "sound.json")).leakCheck);
 	}
 }

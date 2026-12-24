@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/Tumbleweed.java @ 9c8a959433
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/Tumbleweed.java @ c5c3773e2e
 
 package org.orecruncher.dsurround.effects.particles;
 
@@ -12,6 +12,7 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.world.World;
 import org.orecruncher.dsurround.effects.debris.DebrisTumble;
 import org.orecruncher.dsurround.effects.debris.TumbleweedMotion;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.dsurround.lib.collections.BoundedQueue;
 import org.orecruncher.dsurround.runtime.weather.SceneWind;
 
@@ -39,6 +40,7 @@ public class Tumbleweed extends DebrisParticle {
     // Its box, as a share of its width: a bramble is mostly gaps, so it settles into the ground a little
     private static final float BOX = 0.8F;
     // Those broken apart waiting for the handler: past these many, more are dropped
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "at most 32; drained each tick by WindDebrisHandler, emptied as the world ends")
     private static final BoundedQueue<Breakup> BREAKUPS = new BoundedQueue<>(32);
 
     /**

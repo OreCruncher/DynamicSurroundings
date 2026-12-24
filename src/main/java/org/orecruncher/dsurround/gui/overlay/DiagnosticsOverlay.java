@@ -27,6 +27,7 @@ import org.orecruncher.dsurround.gui.overlay.plugins.RuntimeDiagnosticsPlugin;
 import org.orecruncher.dsurround.gui.overlay.plugins.ServerStatsPlugin;
 import org.orecruncher.dsurround.gui.overlay.plugins.SoundEngineDiagnosticsPlugin;
 import org.orecruncher.dsurround.gui.overlay.plugins.ViewerPlugin;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.lib.compat.ModEnvironment;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
@@ -68,14 +69,22 @@ public final class DiagnosticsOverlay extends AbstractOverlay {
     private final String branding;
     private final ClientProfilerPlugin clientProfiler = new ClientProfilerPlugin();
     // Asked before the mod's handlers and effects are, as 26.x's run at a higher priority
+    @Lifetime(Lifetime.Scope.GAME)
     private final List<IDiagnosticPlugin> firstPlugins;
+    @Lifetime(Lifetime.Scope.GAME)
     private final List<IDiagnosticPlugin> plugins;
     // What threw collecting its lines this tick, and what has been logged
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "one a plugin and the event's subscribers, filled anew each tick")
     private final Set<String> failed = new LinkedHashSet<>();
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "one a plugin and the event's subscribers")
     private final Set<String> logged = new HashSet<>();
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "filled anew each tick")
     private final List<Line> left = new ArrayList<>(64);
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "filled anew each tick")
     private final List<Line> right = new ArrayList<>(64);
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "filled anew each tick")
     private final List<Line> biomeText = new ArrayList<>(64);
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "one a kind of particle system, filled anew each tick")
     private final List<Line> effectsLegend = new ArrayList<>(8);
     private List<String> specialMods;
     private Mode mode = Mode.OFF;
