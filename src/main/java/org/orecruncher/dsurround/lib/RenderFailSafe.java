@@ -21,7 +21,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/RenderFailSafe.java @ 4924dfd187
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/RenderFailSafe.java @ 955eb4df56
+// 26.x not taken: 955eb4df56 FailSafes.cleared on a resource reload: a failed effect stays off until a restart here
 
 package org.orecruncher.dsurround.lib;
 

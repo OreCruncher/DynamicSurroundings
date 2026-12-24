@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/config/SoundConfigDefaults.java @ d3c3c351
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/config/SoundConfigDefaults.java @ c5c3773e2e
 
 package org.orecruncher.dsurround.config;
 

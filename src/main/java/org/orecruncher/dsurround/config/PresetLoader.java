@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/config/PresetLoader.java @ 3c9b48ca1b
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/config/PresetLoader.java @ c5c3773e2e
 // 26.x not taken: 3c9b48ca1b its resource reload listener and the configuration holding the presets: read as they are wanted (the config screen, /dsconfig), through ConfigFiles as the other dsconfigs files are
 
 package org.orecruncher.dsurround.config;

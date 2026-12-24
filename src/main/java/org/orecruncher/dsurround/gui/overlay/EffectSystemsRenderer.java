@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/gui/overlay/EffectSystemsRenderer.java @ d3c3c35165
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/gui/overlay/EffectSystemsRenderer.java @ c5c3773e2e
 
 package org.orecruncher.dsurround.gui.overlay;
 

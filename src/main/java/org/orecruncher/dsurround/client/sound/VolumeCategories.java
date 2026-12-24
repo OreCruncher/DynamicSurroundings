@@ -21,7 +21,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/sound/VolumeCategories.java @ 79527712
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/sound/VolumeCategories.java @ c5c3773e2e
+// 26.x not taken: 955eb4df56 sourceName: the volume group is in the sound's own description here (SoundInstance)
 package org.orecruncher.dsurround.client.sound;
 
 import java.util.Map;

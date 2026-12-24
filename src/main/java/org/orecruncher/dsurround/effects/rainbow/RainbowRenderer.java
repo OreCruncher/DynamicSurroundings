@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/rainbow/RainbowRenderer.java @ 17e92bf684
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/rainbow/RainbowRenderer.java @ c5c3773e2e
 // 26.x not taken: 17e92bf684 newer Minecraft's pipelines, uniform buffer and textures, drawn in the sky pass: OpenGL 2.1 here, on the far plane after the world (SkyPass), as the cinematic aurora is
 // 26.x not taken: 48e34397ec its pipelines, uniform block, buffers and texture views: OpenGL 2.1 uniforms, SkyPass's quad and a DynamicTexture here
 

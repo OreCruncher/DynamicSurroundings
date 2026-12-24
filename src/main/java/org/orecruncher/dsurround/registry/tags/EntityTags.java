@@ -20,7 +20,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/tags/EntityEffectTags.java @ 1dcc8b13d5
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/tags/EntityEffectTags.java @ c5c3773e2e
 
 package org.orecruncher.dsurround.registry.tags;
 

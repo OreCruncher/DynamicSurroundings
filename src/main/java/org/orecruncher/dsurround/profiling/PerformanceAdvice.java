@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/PerformanceAdvice.java @ efe046dabc
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/PerformanceAdvice.java @ c5c3773e2e
 // 26.x not taken: efe046da 26.x's GPU dust step (CPU_DROPS) and the scene depth's readers; this line has no dust or depth timer, and its GPU drops weren't measured on a slow card
 
 package org.orecruncher.dsurround.profiling;

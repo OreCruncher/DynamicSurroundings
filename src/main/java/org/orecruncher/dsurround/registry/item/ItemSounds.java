@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/config/libraries/impl/ItemLibrary.java @ 592a40e649
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/config/libraries/impl/ItemLibrary.java @ c5c3773e2e
 // 26.x package: not followed (the item data's package, beside ItemClass and the registry it serves)
 // 26.x not taken: 1da8d6eccf the equippable component 1.12.2 hasn't; armor's sound is its material's
 // 26.x not taken: a409e08eae the mod survey's tag hints; /dsdump items (CommandDSDump) writes a file

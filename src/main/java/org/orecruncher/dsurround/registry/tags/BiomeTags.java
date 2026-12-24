@@ -21,7 +21,7 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/tags/BiomeTags.java @ 6dab5682bf
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/tags/BiomeTags.java @ c5c3773e2e
 // 26.x not taken: 6dab5682bf its finer tags (mountain peak, slope, jungle and savanna trees): here a biome's types are Forge's, and these have none
 
 package org.orecruncher.dsurround.registry.tags;

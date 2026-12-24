@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-# 26.x source: scripts/bench-chain.py @ 592a40e649
+# 26.x source: scripts/bench-chain.py @ 59f10dc477
+# 26.x not taken: 59f10dc477 the bench loads no seasons mod here (Serene Seasons is only compiled against)
 
 """
 Runs bench scenarios (scripts/bench/README.md) one after another, unattended: a chain, as BENCHMARKS.md's baselines

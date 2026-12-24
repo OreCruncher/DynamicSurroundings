@@ -21,7 +21,7 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/RainSurface.java @ 5dcd48874d
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/RainSurface.java @ c5c3773e2e
 // 26.x not taken: d7ca43d0fa newer Minecraft's blocks and sound types; RainSurface sorts 1.12.2's by tag and sound type (its filters are taken)
 
 package org.orecruncher.dsurround.client.weather;

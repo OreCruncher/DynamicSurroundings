@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/halo/HaloRenderer.java @ 17e92bf684
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/halo/HaloRenderer.java @ c5c3773e2e
 // 26.x not taken: 17e92bf684 newer Minecraft's pipelines and uniform buffer, drawn in the sky pass: OpenGL 2.1 here, on the far plane after the world (SkyPass), as the rainbow
 // 26.x not taken: d506a1703e its pipelines, uniform block and buffers: OpenGL 2.1 uniforms and SkyPass's quad here
 

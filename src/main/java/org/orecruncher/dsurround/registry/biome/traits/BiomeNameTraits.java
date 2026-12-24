@@ -21,7 +21,7 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/config/biome/biometraits/BiomeNameFallbackAnalyzer.java @ 4924dfd187
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/config/biome/biometraits/BiomeNameFallbackAnalyzer.java @ c5c3773e2e
 
 package org.orecruncher.dsurround.registry.biome.traits;
 

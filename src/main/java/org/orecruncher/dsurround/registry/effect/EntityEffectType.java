@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/config/EntityEffectType.java @ 1dcc8b13d5
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/config/EntityEffectType.java @ c5c3773e2e
 // 26.x not taken: 6b279e0c91 water bob rings go to every entity here through their own filter, not by type
 // 26.x not taken: 47af0a0588 water splash rings the same
 
