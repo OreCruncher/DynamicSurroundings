@@ -35,6 +35,7 @@ way as the 26.x line's `BENCHMARKS.md`. Kept as a baseline: after a change to an
   - [What a slower card pays for each effect](#what-a-slower-card-pays-for-each-effect)
 - [Results, 2026-12-17: frost breath drawn plain](#results-2026-12-17-frost-breath-drawn-plain)
 - [Results, 2026-12-20: OreLib's shader uniforms cached](#results-2026-12-20-orelibs-shader-uniforms-cached)
+- [Results, 2026-12-23: one sound thread, the bench's screenshot and the box's warm-up](#results-2026-12-23-one-sound-thread-the-benchs-screenshot-and-the-boxs-warm-up)
 - [Rerunning](#rerunning)
 
 ## Method
@@ -1216,6 +1217,51 @@ read against their sheets:
   (0.284 ms a start at 9.1 starts a second in `crowd`: the lock held 0.26% of the time, no wait of 10 ms or more
   recorded), and replaying the enhanced sounds' bounces as the player walks (worker threads, under 1 ms a second
   standing; a replay saves only the bounce rays).
+
+## Results, 2026-12-23: one sound thread, the bench's screenshot and the box's warm-up
+
+All `sound.json`, `bench-chain.py --only sound`, two repeats, sound playing in every run (each manifest's
+`enhancedSounds: true`, 28 sources at 20 starts a second, 150 in `burst`).
+
+**One enhanced sound thread by default** (`d872ee29e`: Background Thread Workers 0 now means 1, not 2). Two threads
+(`sound-20261223-162339`) against one (`-163945`), back to back:
+
+| Run | Update ms/s, 2 | 1 | Pass ms, 2 | 1 | Deferred starts/s, 2 | 1 |
+|---|---:|---:|---:|---:|---:|---:|
+| open | 0.18 | 0.14 | 0.051 | 0.041 | 0 | 0 |
+| enclosed | 0.17 | 0.11 | 0.052 | 0.040 | 0 | 0 |
+| occluded | 0.26 | 0.14 | 0.051 | 0.042 | 0 | 0 |
+| burst | 1.23 | 1.30 | 0.100 | 0.119 | 1.9 | 3.8 |
+
+- The workers' busiest scene asks 1.3 ms a second of them; a pass takes 0.12 ms of its 50. One thread is plenty
+  (26.3 the same day: 17.3 ms a second in `burst`, a pass 0.92 ms).
+- Frames were 1-4% slower on the run with one, the open scene included, where the workers have next to nothing to
+  do, and GPU time with them: the drift between launches, not the threads.
+
+**The screenshot is written off the client thread** (`2c64cea53`). The bench took it with vanilla's
+`ScreenShotHelper.saveScreenshot`, on the client thread as recording starts: the pixels copied one by one into an
+image and the PNG encoded there. Each recording's longest frame was that shot, in its first second, 140-220 ms in
+the open (sky compresses quickly) and 307-320 ms in the box; the 2026-12-17 run had the same. Now the pixels are read
+back there and the rest left to a thread of its own, as 26.3's `Screenshot.grab` does: the first second's longest
+frame is 5-9 ms (one 37), in `sound-20261223-180320` against `-163945`, and the shots are the same images (the box's
+byte for byte). **The longest frames of 1.12.2 recordings before 2026-12-23 are the screenshot**, not the scene: compare
+them with 26.3's only from here on. The means barely moved (one 300 ms frame in 45 seconds at 1000 fps is 0.007 ms).
+
+**The box's own warm-up** (`35926e6a4`: a scene's `"warmup"`, 30 s for `sound-enclosed`). With the shot gone, the
+first enclosed recording of a launch still had a 100 ms frame 12 seconds in, every time (101.8, 105.1 and on
+2026-12-17 105.4 ms), and no other did: vanilla's slow light checks (`WorldClient.updateBlocks` ->
+`playMoodSoundAndCheckLight` -> `checkLightFor`, sections marked for rebuild) reaching the box built new over what the
+open scene cleared, some 22 seconds after the warm-up starts. With 30 seconds it falls in the warm-up: that
+recording's longest frame is 11.3 ms (`sound-20261223-183228`), and the scenario takes about 80 seconds longer.
+
+- What is left of the long frames is the graphics driver's: in `-180320` two of 129 and 213 ms are the client thread
+  in `Display.swapBuffers` (`nSwapBuffers`, native) for the whole frame, with no safepoint over 0.25 ms and no handler
+  tick over 5 ms; they don't come back at the same moment, and `-183228` had none (longest 36 ms). 26.3, on GLFW, has
+  none over about 30 ms.
+- The recordings show `ChunkProviderServer.loadChunk` on the client thread, called from the client world's own
+  lookups: Java 8's recorder naming the frames wrongly, seen all through ordinary seconds, not chunks loaded there.
+- `-183228`'s frames ran 15-35% faster than `-180320`'s in every scene, the open one (whose warm-up didn't change)
+  included: another launch's drift. Don't compare the three runs' frames with each other.
 
 ## Rerunning
 
