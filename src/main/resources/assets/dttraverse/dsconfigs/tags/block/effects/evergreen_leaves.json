@@ -1,0 +1,7 @@
+// Dynamic Trees Traverse (2.1) puts one kind of leaves in each block: leaves0 fir; leaves1 to leaves4 the yellow,
+// orange, red and brown autumnal leaves (tree=0 in each)
+{
+	"values": [
+		"dttraverse:leaves0[tree=0]"
+	]
+}

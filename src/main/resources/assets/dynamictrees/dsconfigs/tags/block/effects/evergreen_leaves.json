@@ -1,0 +1,9 @@
+// Dynamic Trees puts four kinds of leaves in a block: the n-th of a mod is leaves<n/4>[tree=<n%4>], in the order of
+// its leaves/common.json (0.9.29): leaves0 oak, spruce, birch, jungle; leaves1 acacia, dark oak
+{
+	"values": [
+		"dynamictrees:leaves0[tree=1]",
+		"dynamictrees:leaves0[tree=3]",
+		"dynamictrees:leaves1[tree=0]"
+	]
+}
