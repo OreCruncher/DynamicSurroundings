@@ -277,7 +277,7 @@ public final class ModOptions {
 		@DefaultValue("0")
 		@LangKey(LANG_ENHANCED_SOUNDS + ".Threads")
 		@RangeInt(min = 0, max = 8)
-		@Comment("Number of background threads to use for enhanced sound processing (0 means use internal default)")
+		@Comment("Number of background threads to use for enhanced sound processing (0 means use internal default, 1)")
 		@RestartRequired(server = true)
 		@Slider
 		public static int backgroundThreadWorkers = 0;

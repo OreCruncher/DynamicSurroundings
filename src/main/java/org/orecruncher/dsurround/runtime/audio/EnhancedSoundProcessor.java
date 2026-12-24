@@ -142,8 +142,10 @@ public final class EnhancedSoundProcessor {
     private static synchronized ExecutorService pool() {
         if (threadPool == null) {
             int threads = ModOptions.enhancedSounds.backgroundThreadWorkers;
+            // One is plenty: the heaviest bench scene (sound.json's burst) handed the workers 1.85 ms a second on
+            // 2026-12-17, and a pass's updates done one after another take well under 1 ms of its 50
             if (threads == 0)
-                threads = 2;
+                threads = 1;
             ModBase.log().info("Threads allocated to enhanced sound processor: %d", threads);
             // Named daemon threads: identifiable in thread dumps and profilers, and they can't keep the game's
             // process alive after it exits. The pool lives as long as the game.
