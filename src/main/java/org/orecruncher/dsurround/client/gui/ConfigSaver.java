@@ -62,6 +62,13 @@ public final class ConfigSaver {
 	 */
 	public static void saveAndNotify(@Nonnull final Configuration config) {
 		save(config);
+		notifyChanged();
+	}
+
+	/**
+	 * Posts Forge's config changed events, as its config screen does after saving: the registries load again
+	 */
+	public static void notifyChanged() {
 		final boolean worldRunning = Minecraft.getMinecraft().world != null;
 		final ConfigChangedEvent event = new ConfigChangedEvent.OnConfigChangedEvent(ModInfo.MOD_ID, null, worldRunning,
 				false);

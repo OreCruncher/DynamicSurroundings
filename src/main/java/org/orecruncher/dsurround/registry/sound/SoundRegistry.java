@@ -31,6 +31,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import javax.annotation.Nonnull;
@@ -61,7 +62,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import it.unimi.dsi.fastutil.objects.Object2FloatMap;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
@@ -103,9 +106,6 @@ public final class SoundRegistry extends Registry {
 
 	@Override
 	protected void preInit() {
-		this.soundCull.clear();
-		this.blockedSounds.clear();
-		this.volumeControl.clear();
 		this.soundMetadata.clear();
 		this.myRegistry.clear();
 		this.soundMappings.clear();
@@ -113,20 +113,46 @@ public final class SoundRegistry extends Registry {
 
 		bakeSoundRegistry();
 
-		for (final String line : ModOptions.soundOptions.soundSettings) {
-			final IndividualSoundConfigEntry entry = IndividualSoundConfigEntry.parse(line,
-					problem -> ModBase.log().warn("%s", problem));
+		applySoundSettings();
+	}
+
+	/**
+	 * Reads the individual sound settings ({@code soundOptions.soundSettings}) into the tables of sounds culled,
+	 * blocked and turned up or down, in place of what they held: as the registry loads, and from the sound settings
+	 * screen's Done (posting the config changed events there reloaded every registry, 2-3 s on the client thread in
+	 * RLCraft, most of it the tags). Client thread.
+	 *
+	 * @return whether the sounds blocked changed: the biome, block and music rules leave a blocked sound out as they
+	 *         load (the mod's own sounds skip the check as they play), so the registries must load again for them
+	 */
+	public boolean applySoundSettings() {
+		final Set<ResourceLocation> before = new ObjectOpenHashSet<>(this.blockedSounds);
+		applySoundSettings(ModOptions.soundOptions.soundSettings, ModOptions.soundSystem.cullInterval, this.blockedSounds,
+				this.soundCull, this.volumeControl, problem -> ModBase.log().warn("%s", problem));
+		return !before.equals(this.blockedSounds);
+	}
+
+	/**
+	 * The settings' lines read into the tables, each cleared first (for tests)
+	 */
+	static void applySoundSettings(@Nonnull final String[] lines, final int cullInterval,
+			@Nonnull final Set<ResourceLocation> blocked, @Nonnull final Object2IntMap<ResourceLocation> cull,
+			@Nonnull final Object2FloatMap<ResourceLocation> volume, @Nonnull final Consumer<String> problems) {
+		blocked.clear();
+		cull.clear();
+		volume.clear();
+		for (final String line : lines) {
+			final IndividualSoundConfigEntry entry = IndividualSoundConfigEntry.parse(line, problems);
 			if (entry == null)
 				continue;
 			final ResourceLocation res = entry.soundEventId;
 			if (entry.action == SoundAction.CULL)
-				this.soundCull.put(res, -ModOptions.soundSystem.cullInterval);
+				cull.put(res, -cullInterval);
 			else if (entry.action == SoundAction.BLOCK)
-				this.blockedSounds.add(res);
+				blocked.add(res);
 			if (entry.volumeScale != IndividualSoundConfigEntry.DEFAULT_VOLUME)
-				this.volumeControl.put(res, entry.volumeScale / 100F);
+				volume.put(res, entry.volumeScale / 100F);
 		}
-
 	}
 
 	@Override

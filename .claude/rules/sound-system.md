@@ -144,8 +144,11 @@ paths:
   `IndividualSoundConfigEntry`, tested; `SoundRegistry` reads it with the same parser). A sound set to both cull and
   block reads as blocked, as it played (26.x reads its old files' both as cull). Settings of sounds not registered
   now (a mod taken out) are kept on saving. The mod's defaults (`SoundConfigDefaults`, Ctrl+Reset, the Changed
-  filter) are `soundSettings`' `@DefaultValue`, 1.12.2's own list, not 26.3's. Done saves the config and posts
-  Forge's config changed events itself (the registries reload on them), as the config screen's Done does.
+  filter) are `soundSettings`' `@DefaultValue`, 1.12.2's own list, not 26.3's. Done saves the config and has
+  `SoundRegistry.applySoundSettings` read it into the cull, block and volume tables; Forge's config changed events
+  (every registry reloads: 2-3 s on the client thread in RLCraft, most of it the tags) only when the sounds blocked
+  changed, as the biome, block and music rules leave a blocked sound out as they load, and the mod's own sounds skip
+  the play-time check.
 - Play goes through `MusicFader` (other sounds stopped, then held low while it plays, the mod's loops that start
   again included, and faded back in after; the music faded) with a `ConfigSoundInstance`, which plays in
   the sound's category (metadata's, else `SoundRegistry.estimateCategory`'s guess from its id, as 26.x's), never

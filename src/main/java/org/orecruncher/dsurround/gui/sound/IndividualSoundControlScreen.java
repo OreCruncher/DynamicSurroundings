@@ -15,6 +15,7 @@ import org.lwjgl.input.Keyboard;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.gui.ConfigSaver;
+import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.lib.gui.config.ConfigTooltip;
 import org.orecruncher.dsurround.lib.gui.ColorPalette;
 import org.orecruncher.dsurround.lib.gui.TooltipDelay;
@@ -33,8 +34,9 @@ import java.util.List;
  * 1.12.2's screens have no layouts: the header's controls are placed by hand in {@link #initGui}, which runs again
  * on every resize (and on coming back from the mod picker). The list and the search text are kept across it.
  * <p>
- * Done writes {@code soundOptions.soundSettings} and reloads the configuration as Forge's config screen does, by
- * posting its config changed events (the sound registry reads the settings again on them).
+ * Done writes {@code soundOptions.soundSettings} and has the sound registry read the settings again
+ * ({@link org.orecruncher.dsurround.registry.sound.SoundRegistry#applySoundSettings}); Forge's config changed events,
+ * which reload every registry, are posted only when the sounds blocked changed.
  */
 public class IndividualSoundControlScreen extends GuiScreen {
 
@@ -330,8 +332,12 @@ public class IndividualSoundControlScreen extends GuiScreen {
     private void save() {
         final Configuration config = ModBase.config();
         config.getCategory(ModOptions.CATEGORY_SOUND).get(ModOptions.CONFIG_SOUND_SETTINGS).set(this.soundConfigList.getSettings());
-        // As Forge's config screen tells the mod its configuration changed: the registries load again on it
-        ConfigSaver.saveAndNotify(config);
+        // Written out and read back into ModOptions, then the sound registry's tables read again. The config changed
+        // events reload every registry (2-3 s on the client thread in a large pack): only when the sounds blocked
+        // changed, which the biome, block and music rules apply as they load
+        ConfigSaver.save(config);
+        if (RegistryManager.SOUND.applySoundSettings())
+            ConfigSaver.notifyChanged();
 
         this.onClose();
     }
