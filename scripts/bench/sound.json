@@ -50,6 +50,10 @@
     "sound-enclosed": {
       "biome": "minecraft:savanna",
       "pitch": 0,
+      // The box's first build, over what the open scene cleared, is relit by vanilla's slow light checks about 22
+      // seconds after the warm-up starts: a 100 ms frame 12 seconds into the first enclosed recording (2026-12-17,
+      // 2026-12-23). Waited out here
+      "warmup": 30,
       "commands": [
         "time set 6000",
         "weather clear 999999",

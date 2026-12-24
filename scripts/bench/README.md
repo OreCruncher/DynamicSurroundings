@@ -87,6 +87,9 @@ Every measuring scenario, one after another, unattended (as `BENCHMARKS.md`'s ba
   (`tp @s ~ 245 ~`): a scene found where another built stands on what that one left.
 - **Shot commands**: a scene's `"shotCommands"` run just before its screenshot, and `"shotDelay"` is how many ticks
   the shot then waits for what they start to show (2 at least).
+- **Warm-up**: a scene's `"warmup"` (seconds) takes the place of the scenario's, for a scene that needs longer to
+  settle (this line's own): `sound.json`'s box, whose first build is relit by vanilla's slow light checks some 20
+  seconds on, a 100 ms frame in the recording.
 - **Offset**: a scene's `"offset": [x, z]` has the player arrive that many blocks east and south of its place, on the
   ground there: a stage built up in the air stands to one side of the place, roofing no scene on the ground there.
 - **Flying**: a scene's `"flySpeed"` flies the player east in blocks a tick at height 230, from the warm-up on, for

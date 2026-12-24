@@ -644,7 +644,8 @@ public final class ScenarioRunner {
 				Minecraft.getMinecraft().player.sendMessage(said);
 				Minecraft.getMinecraft().ingameGUI.setOverlayMessage(said, false);
 			}
-			return this.stepTicks >= this.scenario.warmup * TICKS_PER_SECOND;
+			final int warmup = scene.warmup != null ? scene.warmup : this.scenario.warmup;
+			return this.stepTicks >= warmup * TICKS_PER_SECOND;
 		}, 0);
 		step(tag + ": record", () -> {
 			final Minecraft mc = Minecraft.getMinecraft();

@@ -70,6 +70,9 @@ final class Scenario {
 		final String profile;
 		final List<String> shotCommands;
 		final int shotDelay;
+		// The scene's own warm-up in seconds, in place of the scenario's (this line's own, not 26.x's)
+		@Nullable
+		final Integer warmup;
 		final double flySpeed;
 		final int offsetX;
 		final int offsetZ;
@@ -87,6 +90,7 @@ final class Scenario {
 			this.profile = s.has("profile") ? s.get("profile").getAsString() : "general";
 			this.shotCommands = strings(s, "shotCommands");
 			this.shotDelay = s.has("shotDelay") ? Math.max(0, s.get("shotDelay").getAsInt()) : 0;
+			this.warmup = s.has("warmup") ? Math.max(0, s.get("warmup").getAsInt()) : null;
 			this.flySpeed = s.has("flySpeed") ? s.get("flySpeed").getAsDouble() : 0D;
 			this.offsetX = s.has("offset") ? s.getAsJsonArray("offset").get(0).getAsInt() : 0;
 			this.offsetZ = s.has("offset") ? s.getAsJsonArray("offset").get(1).getAsInt() : 0;
