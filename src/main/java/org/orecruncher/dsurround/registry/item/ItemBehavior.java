@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/config/libraries/impl/ItemBehavior.java @ 592a40e649
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/config/libraries/impl/ItemBehavior.java @ 9ddadca1da
 // 26.x package: not followed (the item data's package, beside ItemClass and the registry it serves)
 // 26.x not taken: 02dd908016 its tag and crossbow checks; 1.12.2 has neither (the why is here, ItemRegistry.explain)
 // 26.x not taken: 34d7cf4f47 its components and mining tags; 1.12.2 asks the use action, tool classes and attack damage

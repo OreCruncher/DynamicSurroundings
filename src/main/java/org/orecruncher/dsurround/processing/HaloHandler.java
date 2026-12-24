@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/HaloHandler.java @ 17e92bf684
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/HaloHandler.java @ 637c87bdd9
 // 26.x not taken: 17e92bf684 its weather simulation, seasons, level oracle and sky render event: this line's storm intensity, season capability and world, drawn at RenderWorldLastEvent on the far plane
 // 26.x not taken: d506a1703e its client handler base, configuration, fog handler, level oracle and dimension types: this line's handlers, ModOptions, world and SkyEffects
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/CloudHandler.java @ 96a8eb47b4
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/CloudHandler.java @ 5397ba24b7
 // 26.x not taken: a67fcb1f85 newer Minecraft's cloud mixin and world render hook, its storm simulation and its biome library: drawn through Forge's cloud renderer, the storm's intensity this line's own, a biome's rainfall from 1.12.2's biomes
 // 26.x not taken: 6f9c6e1c96 its optional world effects hook: Forge's cloud renderer needs no mixin
 // 26.x not taken: de723b88da its world render event and the mixin's prepare: the game calls Forge's cloud renderer with its own camera, fog and projection

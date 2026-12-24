@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/gui/sound/SoundToast.java @ 903e76848c
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/gui/sound/SoundToast.java @ 04bef7d6b1
 // 26.x not taken: d9f7ba31 its WarmToast, on newer Minecraft's sprites: drawn here on 1.12.2's toast texture, its frame sliced as the sprite is, grown leftward and down
 
 package org.orecruncher.dsurround.gui.sound;

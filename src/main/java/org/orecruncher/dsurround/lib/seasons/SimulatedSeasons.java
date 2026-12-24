@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/seasons/compat/SimulatedSeasons.java @ 0656894b4f
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/seasons/compat/SimulatedSeasons.java @ e08be17b6a
 // 26.x package: not followed (its provider is a season capability here, capabilities/season/SeasonInfoSimulated; this is the calendar's state the capabilities of every world share)
 // 26.x not taken: 85f211a3b9 its ClientLevel precipitation hook: 1.12.2's rain and snow are drawn by the mod's own weather renderer, which asks the season capability
 

@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/sound/FootstepSounds.java @ c5c3773e2e
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/sound/FootstepSounds.java @ bba78b5dcc
 // 26.x not taken: c5c3773e its accents' weak set: an accent here is marked on its own instance (SoundInstance.setVolumeCategory), nothing kept
 package org.orecruncher.dsurround.client.sound;
 

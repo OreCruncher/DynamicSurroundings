@@ -22,7 +22,8 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/WaterfallColumn.java @ 46ce45bf12
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/WaterfallColumn.java @ d9b1951df8
+// 26.x not taken: d9b1951d only water with the splash block effect reaches isStep here, so there is no fluid-less block to settle early
 
 package org.orecruncher.dsurround.client.fx;
 

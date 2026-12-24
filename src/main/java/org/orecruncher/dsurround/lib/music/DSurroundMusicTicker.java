@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/music/DSurroundMusicManager.java @ 592a40e649
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/music/DSurroundMusicManager.java @ 04bef7d6b1
+// 26.x not taken: 04bef7d6 the game's toastShown: this line's own fix, which 26.x's follows, asks the game's playing list once the song has started (showToast)
 
 package org.orecruncher.dsurround.lib.music;
 

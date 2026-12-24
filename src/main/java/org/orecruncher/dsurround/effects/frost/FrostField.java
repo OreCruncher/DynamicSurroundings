@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/frost/FrostField.java @ 4924dfd187
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/frost/FrostField.java @ f6cf127207
+// 26.x not taken: f6cf1272 SectionWindow: the frost field is its only user here (the light level overlay is Dynamic Surroundings: HUDs'), so it keeps its own map of sections
 
 package org.orecruncher.dsurround.effects.frost;
 

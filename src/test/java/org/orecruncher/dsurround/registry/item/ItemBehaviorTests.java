@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/config/libraries/impl/ItemBehaviorTests.java @ 592a40e649
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/config/libraries/impl/ItemBehaviorTests.java @ 9ddadca1da
 // 26.x not taken: 34d7cf4f47 components, crossbows, spears and mining tags aren't in 1.12.2: a mod's tool by its harvest levels
+// 26.x not taken: 9ddadca1 newer Minecraft's item components: here a bow is an item that draws a pull (onlyAnItemThatDrawsAPullIsABow), this line's own bf1f18d30
 
 package org.orecruncher.dsurround.registry.item;
 

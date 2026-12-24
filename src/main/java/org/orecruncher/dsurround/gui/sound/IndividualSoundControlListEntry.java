@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/gui/sound/IndividualSoundControlListEntry.java @ d3c3c351
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/gui/sound/IndividualSoundControlListEntry.java @ c5c3773e2e
 // 26.x not taken: b7451e7d97 newer Minecraft's widgets and config; the category volumes are VolumeCategories here
+// 26.x not taken: b88e607d its slider's setValue overriding the game's: ours sets a volume through its own setVolume (VolumeSliderControl), Forge's setValue left alone
 
 package org.orecruncher.dsurround.gui.sound;
 

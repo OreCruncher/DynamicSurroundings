@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/scanner/ColumnRing.java @ f6cf127207
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/scanner/ColumnRing.java @ 193a7e41c9
 
 package org.orecruncher.dsurround.lib.scanner;
 
