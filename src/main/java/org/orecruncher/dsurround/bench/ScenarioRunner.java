@@ -29,7 +29,9 @@
 
 package org.orecruncher.dsurround.bench;
 
+import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.nio.IntBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -45,10 +47,18 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import javax.imageio.ImageIO;
+
+import org.lwjgl.BufferUtils;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL12;
 
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.commands.CommandDSSeason;
@@ -73,8 +83,11 @@ import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.client.renderer.texture.TextureUtil;
+import net.minecraft.client.shader.Framebuffer;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.ScreenShotHelper;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -124,6 +137,14 @@ public final class ScenarioRunner {
 	private static final int OTHER_SCREEN_SECONDS = 5;
 	// Frames drawn with the HUD hidden before the screenshot is taken
 	private static final int SHOT_FRAMES = 3;
+	// Writes the screenshots, off the client thread
+	private static final ExecutorService SHOTS = Executors.newSingleThreadExecutor(task -> {
+		final Thread thread = new Thread(task, "dsurround-bench-screenshots");
+		thread.setDaemon(true);
+		return thread;
+	});
+	// How long the end of a run waits for screenshots still being written
+	private static final int SHOTS_GRACE_SECONDS = 30;
 	// Frames the game has drawn, counted on the render thread (the client thread)
 	private static long frames;
 	// How long the game may take to exit once a run is over, before it is ended
@@ -139,6 +160,9 @@ public final class ScenarioRunner {
 
 	private final Scenario scenario;
 	private final Path results;
+	// The screenshot's pixels as read back, kept for the next one (client thread only)
+	@Nullable
+	private IntBuffer shotPixels;
 	private final Deque<Step> steps = new ArrayDeque<>();
 	private final JsonObject manifest = new JsonObject();
 	private final JsonArray runResults = new JsonArray();
@@ -814,10 +838,53 @@ public final class ScenarioRunner {
 			ModBase.log().info("Bench: %s is showing as the screenshot is taken", mc.currentScreen.getClass().getName());
 			result.addProperty("screenOverShot", mc.currentScreen.getClass().getName());
 		}
+		// Only the pixels are read here, as vanilla's ScreenShotHelper.createScreenshot reads them. Turning them into an
+		// image and writing the PNG is left to a thread of its own, as 26.x's Screenshot.grab does: done here, it was
+		// the recording's longest frame, 140 to 320 ms (sound.json, 2026-12-23)
+		final Framebuffer framebuffer = mc.getFramebuffer();
+		final boolean fbo = OpenGlHelper.isFramebufferEnabled();
+		final int width = fbo ? framebuffer.framebufferTextureWidth : mc.displayWidth;
+		final int height = fbo ? framebuffer.framebufferTextureHeight : mc.displayHeight;
+		final int size = width * height;
+		if (this.shotPixels == null || this.shotPixels.capacity() < size)
+			this.shotPixels = BufferUtils.createIntBuffer(size);
+		final IntBuffer pixels = this.shotPixels;
+		pixels.clear();
+		GlStateManager.glPixelStorei(GL11.GL_PACK_ALIGNMENT, 1);
+		GlStateManager.glPixelStorei(GL11.GL_UNPACK_ALIGNMENT, 1);
+		if (fbo) {
+			GlStateManager.bindTexture(framebuffer.framebufferTexture);
+			GlStateManager.glGetTexImage(GL11.GL_TEXTURE_2D, 0, GL12.GL_BGRA, GL12.GL_UNSIGNED_INT_8_8_8_8_REV, pixels);
+		} else {
+			GlStateManager.glReadPixels(0, 0, width, height, GL12.GL_BGRA, GL12.GL_UNSIGNED_INT_8_8_8_8_REV, pixels);
+		}
+		final int[] values = new int[size];
+		pixels.get(values);
 		// Written to <results>/screenshots
-		ScreenShotHelper.saveScreenshot(this.results.toFile(), name, mc.displayWidth, mc.displayHeight,
-				mc.getFramebuffer());
+		final Path file = this.results.resolve("screenshots").resolve(name);
+		SHOTS.execute(() -> {
+			try {
+				TextureUtil.processPixelValues(values, width, height);
+				final BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+				image.setRGB(0, 0, width, height, values, 0, width);
+				Files.createDirectories(file.getParent());
+				ImageIO.write(image, "png", file.toFile());
+			} catch (final Exception e) {
+				ModBase.log().warn("Bench: unable to write the screenshot %s: %s", file, e);
+			}
+		});
 		result.addProperty("screenshot", "screenshots/" + name);
+	}
+
+	// Waits for the screenshots still being written: the game exits with System.exit, which doesn't wait for them
+	private static void awaitShots() {
+		SHOTS.shutdown();
+		try {
+			if (!SHOTS.awaitTermination(SHOTS_GRACE_SECONDS, TimeUnit.SECONDS))
+				ModBase.log().warn("Bench: screenshots still being written after %d seconds", SHOTS_GRACE_SECONDS);
+		} catch (final InterruptedException e) {
+			Thread.currentThread().interrupt();
+		}
 	}
 
 	@Nonnull
@@ -1056,6 +1123,7 @@ public final class ScenarioRunner {
 		this.manifest.addProperty("finished", failure == null);
 		this.manifest.addProperty("ended", LocalDateTime.now().toString());
 		writeManifest();
+		awaitShots();
 		ModBase.log().info("Bench: %s; results in %s", failure == null ? "done" : "failed", this.results);
 		Minecraft.getMinecraft().shutdown();
 		// The game closes its window, but other mods' threads can hold the JVM open after, and an unattended run would
