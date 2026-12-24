@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PrecipitationRenderer.java @ 532bff1f0f
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PrecipitationRenderer.java @ fca3d872e7
 // 26.x not taken: b8cc8697bf the GPU drops are uploaded whole, as 26.3's are; its view culling is for the quads built on the CPU (DropRenderer, ViewSides)
 // 26.x not taken: 532bff1f0f motes on the GPU: 16 grains from one record need OpenGL 3, so they are GpuMotes' own, where the card has it
+// 26.x not taken: fca3d872 the CPU-built quads in shares and the motes' near fade are DropRenderer's and DustQuads' here
 
 package org.orecruncher.dsurround.effects.precipitation;
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/mixinutils/OptionalHook.java @ 592a40e649
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/mixinutils/OptionalHook.java @ 9c8a959433
 // 26.x not taken: 1b54bacf31 a hook of 26.x's own (newer Minecraft's renderers); this list is 1.12.2's optional injections
 // 26.x not taken: c8d78b59ec a hook of 26.x's own (newer Minecraft's renderers); this list is 1.12.2's optional injections
 // 26.x not taken: bc471c30c7 a hook of 26.x's own (newer Minecraft's renderers); this list is 1.12.2's optional injections
@@ -10,6 +10,7 @@
 // 26.x not taken: de723b88da a hook of 26.x's own (newer Minecraft's renderers); this list is 1.12.2's optional injections
 // 26.x not taken: 24018247b0 a hook of 26.x's own (newer Minecraft's renderers); this list is 1.12.2's optional injections
 // 26.x not taken: d4a4db3073 a hook of 26.x's own (newer Minecraft's renderers); this list is 1.12.2's optional injections
+// 26.x not taken: 14607c60 1.12.2's leaves are this line's own motes (MoteFallingLeaf hands over to WindDebris): no settling hook on the game's particles
 
 package org.orecruncher.dsurround.mixinutils;
 

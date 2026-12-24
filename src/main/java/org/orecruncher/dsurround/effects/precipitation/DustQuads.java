@@ -191,6 +191,20 @@ public final class DustQuads {
     }
 
     /**
+     * Lets go of the room each part's buffers grew to, once the builds under way are done: grown again by the next
+     * build that needs it
+     */
+    public void release() {
+        this.awaitQuietly();
+        for (final Part part : this.parts) {
+            part.dust.release();
+            part.motes.release();
+            part.dustHere.release();
+            part.motesHere.release();
+        }
+    }
+
+    /**
      * Makes this frame's quads ready to draw: each part from its thread where that was built for this field, camera
      * and partial tick and is done within {@link #WAIT_NANOS} of the first wait, otherwise built here. Then
      * {@link #dust} and {@link #motes} hold them, until the next call.

@@ -21,12 +21,13 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinParticleEngine.java @ 2c52567582
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinParticleEngine.java @ 9c8a959433
 // 26.x not taken: bc471c30c7 firefly bushes and the game's firefly dot are newer Minecraft's; ours stay the end rod's sparkle, unseen while dark
 // 26.x not taken: b0cf66b9db a guard for newer Minecraft's particle batches
 // 26.x not taken: 6fe94f7bdb its guards are WindFailSafe here (IWindBlown.blow, MixinParticle)
 // 26.x not taken: 47c0556cf7 wind blown particles are marked by id here: 1.12.2 has no particle tags
 
+// 26.x not taken: 14607c60 1.12.2's leaves are this line's own motes (MoteFallingLeaf hands over to WindDebris): no settling hook on the game's particles; its conflict's mods are newer Minecraft's
 package org.orecruncher.dsurround.mixins;
 
 import org.orecruncher.dsurround.client.weather.wind.IWindBlown;

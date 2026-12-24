@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/WaterFoam.java @ 46ce45bf12
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/particles/WaterFoam.java @ 14607c6007
+// 26.x not taken: 63878dc5 came from this line; the drawn corners are WaterSurface's here, as 26.x's since 14607c60
+// 26.x not taken: b0cf66b9 the surfaces kept for a few ticks are WaterSurface's here
 
 package org.orecruncher.dsurround.effects.particles;
 

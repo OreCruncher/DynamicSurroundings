@@ -21,7 +21,9 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinParticle.java @ 592a40e649
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinParticle.java @ 9d8a16b25a
+// 26.x not taken: 9c8a9594 1.12.2's leaves are this line's own motes (MoteFallingLeaf hands over to WindDebris): no settling hook on the game's particles
+// 26.x not taken: 9d8a16b2 its lifetime check is for the settling hook, not here (above)
 
 package org.orecruncher.dsurround.mixins;
 

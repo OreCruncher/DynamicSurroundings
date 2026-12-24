@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/PrecipitationHandler.java @ 532bff1f0f
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/PrecipitationHandler.java @ 14cc018a28
+// 26.x not taken: 14cc018a its MeshDraws are newer Minecraft's: the Quads' grown buffers are let go through IdleRelease here (releaseQuads)
+// 26.x not taken: fca3d872 rain and snow are built on the render thread (2ba736fe38); the dust's quads in shares on DustQuads' threads
 
 
 // 26.x not taken: 2ba736fe38 building the rain and snow's quads off the render thread ahead of the frame: with the GPU drops (the default) they are 0.04-0.08 ms a frame on the render thread, not worth the threading (2026-12-04); the dust's are (DustQuads, from beforeFrame)
@@ -37,6 +39,7 @@ import org.lwjgl.opengl.GL11;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.config.DustStyle;
+import org.orecruncher.dsurround.effects.IdleRelease;
 import org.orecruncher.dsurround.client.fx.ParticleCollections;
 import org.orecruncher.dsurround.client.fx.particle.MistPuffs;
 import org.orecruncher.dsurround.client.shader.Shaders;
@@ -164,6 +167,9 @@ public final class ParticleWeather {
     private final DropRenderer.Quads snow = new DropRenderer.Quads();
     // The dust's quads built on a thread of their own, from early in the frame
     private final DustQuads dustQuads = new DustQuads();
+    // The CPU-built quads' buffers, grown to the heaviest storm seen: let go once nothing has been drawn from them for
+    // a while (the weather clear, particle weather off, the player gone) and as the session ends
+    private final IdleRelease.Use quadsUse = IdleRelease.register(this::releaseQuads);
     private final GpuDrops gpu = new GpuDrops();
     private final GpuMotes gpuMotes = new GpuMotes();
     // The drops changed since the motes were last uploaded for the GPU
@@ -226,6 +232,8 @@ public final class ParticleWeather {
             @Nonnull final Object frame) {
         try {
             INSTANCE.tickIfDue(world, camera, tick, rainLevel);
+            if (INSTANCE.field.count() > 0 || INSTANCE.flecks.count() > 0 || INSTANCE.dampSpots.count() > 0)
+                INSTANCE.quadsUse.used();
             // Under the drops: the ground they darken
             if (INSTANCE.dampSpots.count() > 0)
                 RenderWeather.DAMP_SPOTS_TIMER.time(() -> INSTANCE.drawSpots(partialTicks), INSTANCE.dampSpots::count);
@@ -254,6 +262,17 @@ public final class ParticleWeather {
         } catch (final Throwable t) {
             SAFE.failed(t, () -> INSTANCE.tidyAfterFailure(renderer));
         }
+    }
+
+    /**
+     * Lets go of the room the CPU-built quads grew to, the dust's builds waited out first
+     */
+    private void releaseQuads() {
+        this.dustQuads.release();
+        this.fleckQuads.release();
+        this.spotQuads.release();
+        this.rain.release();
+        this.snow.release();
     }
 
     /**

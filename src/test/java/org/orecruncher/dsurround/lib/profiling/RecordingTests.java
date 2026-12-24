@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/profiling/ProfilingTests.java @ 5dcd48874d
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/profiling/ProfilingTests.java @ fca3d872e7
 // 26.x not taken: faaeabb880 the cinematic shader's loop is capped by MAX_RIBBONS, its arrays' size, in the made shader; the block query lookups are tested in ProfilingSamplesTests
 // 26.x not taken: 7deba129a6 lookups are timed through BlockQuerySamples.Lookup here (ProfilingSamplesTests)
 // 26.x not taken: 23d6611341 the sources' table is ProfileSources.sources() here (ProfilingSamplesTests holds every event to a row)
@@ -20,6 +20,7 @@
 // 26.x not taken: d60f61c04d handler ticks are recorded by EffectManager here; no optional hook table (26.x's OptionalHook): whether an optional injector applied isn't checked
 // 26.x not taken: 2e383ee09e 26.x's platform API; the environment is read from 1.12.2's
 // 26.x not taken: 1aab600b5e 26.x's platform API; the environment is read from 1.12.2's
+// 26.x not taken: fca3d872 the particles' counts between seconds are checked within a tick's in ProfilingSamplesTests here
 // 26.x package: not followed (lib/profiling holds the generic part of the profiling, nothing from the mod in it)
 // 26.x not taken: df1d939951 the section build event (SectionBuilds): 1.12.2's chunk builds aren't instrumented; its seasons were benched by frame times
 // 26.x not taken: ae6efac036 a part named for its effect whatever order they were read: here the timers keep the order they were added (ProfileSummary)

@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PrecipitationRenderer.java @ 592a40e649
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/PrecipitationRenderer.java @ fca3d872e7
 // 26.x not taken: b8cc8697bf only its view culling is this file; the drops' packing and building are DropRenderer's
 // 26.x not taken: 2ba736fe38 the renderer's building off thread, which is ParticleWeather's and DropRenderer's
+// 26.x not taken: fca3d872 the quads built in shares are DropRenderer's and DustQuads' here; this file is the view's culling
+// 26.x not taken: 532bff1f the motes' building is DropRenderer's and DustMotes' here
 // 26.x package: not followed (26.x's Sides is nested in PrecipitationRenderer; here other effects use it as well)
 
 package org.orecruncher.dsurround.effects;

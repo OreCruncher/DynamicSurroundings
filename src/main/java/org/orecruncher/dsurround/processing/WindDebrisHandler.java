@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/WindDebrisHandler.java @ 9c8a959433
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/WindDebrisHandler.java @ 04fa5f90b4
+// 26.x not taken: 84be7ede the tumbleweeds' conflict is for Wilder Wild and Particular Reforged, newer Minecraft's
 
 package org.orecruncher.dsurround.processing;
 

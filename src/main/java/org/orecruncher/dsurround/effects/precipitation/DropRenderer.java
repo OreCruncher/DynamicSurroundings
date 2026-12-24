@@ -111,11 +111,26 @@ public final class DropRenderer {
      * tundra with the drops built on the CPU), though the QuadWriter's writing alone measured as fast or faster
      */
     public static final class Quads {
-        private ByteBuffer bytes = GLAllocation.createDirectByteBuffer(QUAD_INTS * 4 * 1024);
+        private static final int FIRST_BYTES = QUAD_INTS * 4 * 1024;
+
+        private ByteBuffer bytes = GLAllocation.createDirectByteBuffer(FIRST_BYTES);
         private IntBuffer ints = this.bytes.asIntBuffer();
         private int at;
         // Grains left out of the last build of motes (diagnostics)
         private int skipped;
+
+        /**
+         * Lets go of the room grown for the heaviest storm seen, and of what was written: grown again by the next
+         * build that needs it
+         */
+        public void release() {
+            if (this.bytes.capacity() > FIRST_BYTES) {
+                this.bytes = GLAllocation.createDirectByteBuffer(FIRST_BYTES);
+                this.ints = this.bytes.asIntBuffer();
+            }
+            this.at = 0;
+            this.skipped = 0;
+        }
 
         void begin(final int most) {
             final int needed = most * QUAD_INTS * 4;

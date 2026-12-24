@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/profiling/ProfilingTests.java @ 5dcd48874d
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/profiling/ProfilingTests.java @ fca3d872e7
 // 26.x not taken: 955eb4df56 the writes run one at a time is tested in RecordingTests (FlightRecording's)
+// 26.x not taken: fca3d872 its counts between seconds were already checked within a tick's particles here
 
 // 26.x not taken: 8d13bb4f8b only allowed events are kept: FlightRecording.ALLOWED here
 // 26.x not taken: 5205b1f63e the JFR warm-up is ProfileSources.warmUp here; the drops' copy an array at a time is PrecipitationField's

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/PrecipitationHandler.java @ a67fcb1f85
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/PrecipitationHandler.java @ 14cc018a28
 // 26.x not taken: 2ba736fe38 building the quads off the render thread ahead of the frame: with the GPU drops (the default) the weather is 0.04-0.08 ms a frame on the render thread, not worth the threading (2026-12-04)
 // 26.x not taken: 238543d7e1 the quads' own thread (above); the drops' step has its own
 // 26.x not taken: 2874e3ddf1 the camera for the quads' thread (above)
@@ -14,6 +14,9 @@
 // 26.x not taken: 06f925dd43 Fabulous graphics' weather target is newer Minecraft's
 // 26.x not taken: 701d35d678 GpuDrops is ParticleWeather's here
 // 26.x not taken: 9b75fb4bca the drops' step on a thread of its own is ParticleWeather's here
+// 26.x not taken: 14cc018a the streaks' QuadWriter is kept (at most 384 streaks, some 43 KB); the drops' and dust's buffers are let go by ParticleWeather
+// 26.x not taken: fca3d872 the quads' threads are DustQuads' here; rain and snow are built on the render thread (2ba736fe38)
+// 26.x not taken: 532bff1f the dust storms are ParticleWeather's here
 // 26.x package: not followed (draws from WindowStreaks' package-private arrays, which 26.x's renderer reads in this package)
 
 package org.orecruncher.dsurround.effects.precipitation;

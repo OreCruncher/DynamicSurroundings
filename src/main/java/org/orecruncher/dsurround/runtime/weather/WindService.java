@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/WindService.java @ 9c8a959433
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/WindService.java @ 8cc853ec3d
 
 package org.orecruncher.dsurround.runtime.weather;
 
