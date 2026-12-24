@@ -40,7 +40,8 @@ paths:
   leaves). A block a tag or ore name takes whole is one generic rule for the block, as if named (a variant's rule
   still wins); one taken in part, a rule a state. A tag a block rule names is read beside `BlockTags.ALL`
   (`TagRegistry.named`), so a pack's own works; the tag registry loads first. `dsurround:leaves` (the game's leaves,
-  `ore:treeLeaves`) is what our files name for leaves. `BlockListEntriesTests`.
+  `ore:treeLeaves`) is what our files name for leaves. `ore:` reaches only blocks that have an item: Dynamic Trees'
+  leaves have none, so they are named in its and its addons' own `tags/block/leaves.json` (2026-12-24). `BlockListEntriesTests`.
 - Entity tags (2026-12-19, as 26.x's `EntityEffectTags`): `tags/entity_type/<path>.json` the same way (`EntityTags`,
   `TagRegistry.is(tag, Class)`, a config's `entityTags` section), entries entity ids (no namespace is `minecraft:`;
   `minecraft:player` is `EntityPlayer`, every player) and `#tags`; members are exact classes. Groups are ours (1.12.2

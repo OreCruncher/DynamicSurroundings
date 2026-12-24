@@ -171,7 +171,9 @@ paths:
   Biomes get it from `groundFog` in the biome configs (`registry/biome/GroundFogDensity`: none, light 0.3, normal 0.47,
   medium 0.64, heavy 0.8; swamps medium, spooky biomes heavy, in `mcp.json`), dimensions from `groundFog` in theirs
   (guessed true for a surface world with sky light). The ground is the precipitation height, down through the
-  `fog_canopy` tag (leaves, `ore:treeLeaves`, huge mushrooms), so mist lies under trees. `GroundFogConditions`' sun
+  `fog_canopy` tag (leaves, `ore:treeLeaves`, huge mushrooms; Dynamic Trees' leaves and branches, in the mods' own
+  namespaces: its leaves have no item, so `ore:treeLeaves` never reached them, and stopped at a branch running out
+  through a crown, the mist under it lay in the crown; seen in RLCraft 2026-12-24), so mist lies under trees. `GroundFogConditions`' sun
   angles are 1.12.2's (its day curve differs slightly from 26.x's). `/dsweather groundfog 0-100|clear` holds it.
 - Drawn by `GroundFogVolume` at `RenderWorldLastEvent` (LOW priority, after the other effects drawn then, so foam and
   rings are in the mist): three GLSL 1.20 passes (`shaders/ground_fog_volume.frag`, `_smooth`, `_composite`, sharing a

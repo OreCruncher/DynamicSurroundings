@@ -1,0 +1,17 @@
+// Dynamic Trees' branches run out through the leaves: the ground fog looks for the ground down through the canopy, and
+// stopped at a branch, so the mist of each column under one lay up in the crown and the ground below it was clear. The
+// thick trunks' extra columns (<name>branchx) too. Branches grow only in trees: nothing built is taken for a canopy.
+{
+	"values": [
+		"dynamictrees:oakbranch",
+		"dynamictrees:sprucebranch",
+		"dynamictrees:birchbranch",
+		"dynamictrees:junglebranch",
+		"dynamictrees:acaciabranch",
+		"dynamictrees:darkoakbranch",
+		"dynamictrees:oakbranchx",
+		"dynamictrees:sprucebranchx",
+		"dynamictrees:junglebranchx",
+		"dynamictrees:darkoakbranchx"
+	]
+}

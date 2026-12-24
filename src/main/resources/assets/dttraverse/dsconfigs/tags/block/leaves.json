@@ -1,0 +1,11 @@
+// Dynamic Trees Traverse's leaves (fir, and the yellow, orange, red and brown autumnal), as Dynamic Trees' own
+// (dynamictrees' leaves.json says why)
+{
+	"values": [
+		"dttraverse:leaves0",
+		"dttraverse:leaves1",
+		"dttraverse:leaves2",
+		"dttraverse:leaves3",
+		"dttraverse:leaves4"
+	]
+}

@@ -1,0 +1,9 @@
+// Dynamic Trees' leaves are blocks of its own with no item, so ore:treeLeaves (the ore dictionary's items, to their
+// blocks) never reached them: named here, they are leaves for everything that asks the leaves tag (the ground fog's
+// canopy, rain on leaves, damp spots, falling leaves). Each block holds four kinds (tree=0 to 3; evergreen_leaves.json).
+{
+	"values": [
+		"dynamictrees:leaves0",
+		"dynamictrees:leaves1"
+	]
+}
