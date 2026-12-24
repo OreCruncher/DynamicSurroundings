@@ -21,7 +21,7 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/tags/BlockEffectTags.java @ f6aa0e045b
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/tags/BlockEffectTags.java @ c5c3773e2e
 // 26.x not taken: 6574562852 tracked footprints aren't in this line
 // 26.x not taken: 1380ff216b skull flames aren't in this line
 // 26.x not taken: 2fec8c8404 frogs are newer Minecraft's
