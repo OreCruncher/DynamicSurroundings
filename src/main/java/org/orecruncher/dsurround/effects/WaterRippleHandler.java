@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/WaterRippleHandler.java @ d3c3c35165
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/WaterRippleHandler.java @ 9b47be8543
 // 26.x not taken: f510ca6e56 Particle Rain is newer Minecraft's
 // 26.x not taken: 47af0a0588 the spray's ripples are MoteWaterSpray's here, this line's own spray
 

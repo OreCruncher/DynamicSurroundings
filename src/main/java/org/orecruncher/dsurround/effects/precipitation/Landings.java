@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/Landings.java @ eb1c0a3480
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/Landings.java @ a969cee9c1
 // 26.x not taken: ab54749d00 newer Minecraft's particles and fluid states: the splashes go through Landings.Splashes to this line's motes
 // 26.x not taken: ba1ae7c5e6 its tag library and fluid states are newer Minecraft's: 1.12.2's tag registry is handed in, and water is the block's material
+// 26.x not taken: a969cee9 ImmersiveVFX (damp spots) is newer Minecraft's
+// 26.x not taken: 4a379497 Weather Glass has no 1.12.2 version: window streaks stand aside for nothing here
 
 package org.orecruncher.dsurround.effects.precipitation;
 

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/LightningHandler.java @ d3c3c35165
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/LightningHandler.java @ a1bbb746e9
+// 26.x not taken: a1bbb746 bolts are picked up only in the handler's tick, after onWorldEnd: the new world's first bolt is never cleared
+// 26.x not taken: 4a379497 Cirrus has no 1.12.2 version
 
 // 26.x not taken: 6f9c6e1c96 no optional hook table (26.x's OptionalHook): whether an optional injector applied isn't checked
 // 26.x not taken: de723b88da newer Minecraft's rendering API; drawn at RenderWorldLastEvent

@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/Landings.java @ 592a40e649
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/precipitation/Landings.java @ a969cee9c1
 // 26.x not taken: ba1ae7c5e6 Landings' other parts, followed in Landings.java
 // 26.x not taken: ab54749d00 Landings' other parts, followed in Landings.java
+// 26.x not taken: a969cee9 ImmersiveVFX (damp spots) is newer Minecraft's
+// 26.x not taken: 4a379497 Weather Glass has no 1.12.2 version: window streaks stand aside for nothing here
 
 package org.orecruncher.dsurround.effects.precipitation;
 

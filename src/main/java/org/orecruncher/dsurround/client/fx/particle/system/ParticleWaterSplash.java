@@ -22,7 +22,8 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/WaterfallEffect.java @ 592a40e649
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/WaterfallEffect.java @ a969cee9c1
+// 26.x not taken: a969cee9 ImmersiveVFX (water froth) is newer Minecraft's
 
 // 26.x not taken: a3d402e9e5 the splashes thinned by distance are here under this line's names (WaterfallSplashes.byDistance)
 

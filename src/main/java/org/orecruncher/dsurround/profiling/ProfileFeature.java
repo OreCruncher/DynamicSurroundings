@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/ProfileFeature.java @ d3c3c35165
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/ProfileFeature.java @ 9b47be8543
 // 26.x not taken: d60f61c04d handler ticks are recorded by EffectManager here; no optional hook table (26.x's OptionalHook): whether an optional injector applied isn't checked
+// 26.x not taken: 9b47be85 its StringListValue: compatibility.useOursAnyway is a String[] here, left out with the text options
 
 package org.orecruncher.dsurround.profiling;
 

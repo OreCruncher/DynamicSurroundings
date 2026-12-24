@@ -21,7 +21,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/WaterStepEffectSystem.java @ d3c3c35165
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/WaterStepEffectSystem.java @ d9b1951df8
+// 26.x not taken: d9b1951d only water with the splash block effect reaches WaterfallColumn.isStep here, so there is no fluid-less block to settle early
+// 26.x not taken: a969cee9 ImmersiveVFX (water froth) is newer Minecraft's
 
 package org.orecruncher.dsurround.client.fx.particle.system;
 

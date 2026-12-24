@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/BoatRingHandler.java @ d3c3c35165
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/BoatRingHandler.java @ 4a37949722
 
 package org.orecruncher.dsurround.processing;
 

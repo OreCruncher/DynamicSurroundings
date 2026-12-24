@@ -21,7 +21,12 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/lib/platform/FeatureConflictTests.java @ 4924dfd187
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/lib/platform/FeatureConflictTests.java @ 8b57409ee1
+// 26.x not taken: e440fa5e the biome tracks' conflict is tested in AmbientSoundsCompatTests here
+// 26.x not taken: 8b57409e the biome tracks' conflict is tested in AmbientSoundsCompatTests here
+// 26.x not taken: 0597691e no RESTART conflicts here: nothing waits for a restart
+// 26.x not taken: a969cee9 ImmersiveVFX is newer Minecraft's
+// 26.x not taken: 9b47be85 Simple Weather, soft particles and client commands are newer Minecraft's; the overrides are tested by aListedFeatureUsesItsOwnSettingWithItsModInstalled here
 
 package org.orecruncher.dsurround.lib.compat;
 

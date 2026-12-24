@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/config/ConfigPreset.java @ 3c9b48ca1b
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/config/ConfigPreset.java @ 9b47be8543
 // 26.x not taken: 3c9b48ca1b its own config framework's properties and moved-property pairing: Forge's config properties here, named by their ModOptions paths (OptionPaths); no moved paths are followed yet
 // 26.x package: not followed (it works on the mod's own options, ModOptions paths through OptionPaths, beside it)
 

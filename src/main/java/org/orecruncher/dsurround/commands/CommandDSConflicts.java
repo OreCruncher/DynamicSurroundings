@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/commands/handlers/ConflictsCommandHandler.java @ 592a40e649
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/commands/ConflictsCommand.java @ 592a40e649
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/commands/handlers/ConflictsCommandHandler.java @ 9b47be8543
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/commands/ConflictsCommand.java @ 9b47be8543
+// 26.x not taken: 9b47be85 Brigadier is newer Minecraft's: /dsconflicts override is parsed by this class (override)
 
 package org.orecruncher.dsurround.commands;
 

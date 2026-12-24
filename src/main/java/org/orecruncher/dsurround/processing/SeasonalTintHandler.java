@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/SeasonalTintHandler.java @ 0656894b4f
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/SeasonalTintHandler.java @ 4e73b1112e
 // 26.x not taken: df1d9399a2 its sections marked dirty through the level; 1.12.2's RenderGlobal marks a column of chunks for building again, never at once
+// 26.x not taken: 4a379497 Rustling Leaves has no 1.12.2 version
 
 package org.orecruncher.dsurround.processing;
 

@@ -21,11 +21,14 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/platform/FeatureConflict.java @ bffa5ee8b7
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/platform/FeatureConflict.java @ c5c3773e2e
 // 26.x not taken: ba1ae7c5e6 async particles, soft particles and Sound Physics Perfected are newer Minecraft's mods
 // 26.x not taken: 1ff1dc3929 Iris and Distant Horizons are newer Minecraft's
 // 26.x not taken: a969cee9 ImmersiveVFX is newer Minecraft's
 // 26.x not taken: bffa5ee8 Falling Leaves (Plus), SuperFancyClouds, Fog and Wavify have no 1.12.2 version
+// 26.x not taken: 84be7ede Wilder Wild and Particular Reforged are newer Minecraft's (the Biomes O' Plenty debris tags are here)
+// 26.x not taken: 14607c60 Subtle Effects and Falling Leaves 3.x are newer Minecraft's
+// 26.x not taken: c5c3773e no overrides kept from the start (RESTART): every conflict is asked each time here
 
 package org.orecruncher.dsurround.lib.compat;
 

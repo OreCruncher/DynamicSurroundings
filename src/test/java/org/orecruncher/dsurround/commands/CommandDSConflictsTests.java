@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/commands/handlers/ConflictsCommandHandlerTests.java @ 592a40e649
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/commands/handlers/ConflictsCommandHandlerTests.java @ 9b47be8543
 // 26.x not taken: f8271f30fc its shader pack test reads 26.x's Configuration; ours checks the en_us keys and the message order
+// 26.x not taken: 955eb4df came from this line: 26.x's copy reads newer Minecraft's chat components
+// 26.x not taken: 9b47be85 its overrides go through 26.x's Configuration: ours are tested by the button and list tests here
 
 package org.orecruncher.dsurround.commands;
 

@@ -22,9 +22,11 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/WaterfallEffect.java @ 592a40e649
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/WaterfallEffect.java @ a969cee9c1
 // 26.x not taken: 47af0a0588 the waterfall rings are WaterfallSpray.addRings, called from ParticleWaterSplash
 // 26.x not taken: a3d402e9e5 the splashes thinned by distance are here under this line's names (byDistance, PARTICLE_RANGE_SQ)
+// 26.x not taken: a969cee9 ImmersiveVFX (water froth) is newer Minecraft's
+// 26.x not taken: 4a379497 the mist and its conflict (mistOn, WATERFALL_MIST) are ParticleWaterSplash's here
 
 package org.orecruncher.dsurround.client.fx.particle.system;
 
