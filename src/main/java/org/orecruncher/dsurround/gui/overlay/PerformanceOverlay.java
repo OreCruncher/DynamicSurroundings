@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/gui/overlay/PerformanceOverlay.java @ efe046dabc
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/gui/overlay/PerformanceOverlay.java @ c5c3773e2e
 // 26.x not taken: efe046da newer Minecraft's frame rate throttling (idle, minimized, in a menu) and its note: 1.12.2 holds frames back only at the title screen
 
 package org.orecruncher.dsurround.gui.overlay;

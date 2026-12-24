@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/profiling/PerformanceWindowTests.java @ efe046dabc
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/profiling/PerformanceWindowTests.java @ 9d8a16b25a
 
 package org.orecruncher.dsurround.profiling;
 
@@ -187,5 +187,18 @@ public class PerformanceWindowTests {
         var haze = assessment.effects().get(0);
         assertEquals(0D, haze.gpu());
         assertEquals(5D, haze.cost(), 1e-9);
+    }
+
+    @Test
+    void aSecondWithoutGpuTimesLeavesTheOthersGpuCost() {
+        // As a world is joined, the render timer has measured nothing yet in the first second
+        var window = new PerformanceWindow();
+        window.add(new PerformanceWindow.Sample(64.6D, BUDGET, 8D, false, ImmutableMap.of("Heat Haze", new double[]{Double.NaN, 0.3D})));
+        for (int i = 1; i < PerformanceWindow.SECONDS; i++)
+            window.add(second(64.6D, ImmutableMap.of("Heat Haze", new double[]{18D, 0.3D})));
+        var assessment = window.assess();
+        assertTrue(assessment.gpuTimed());
+        assertEquals(18D, assessment.effects().get(0).gpu(), 1e-9);
+        assertEquals("Heat Haze", assessment.hinted().get(0).name());
     }
 }

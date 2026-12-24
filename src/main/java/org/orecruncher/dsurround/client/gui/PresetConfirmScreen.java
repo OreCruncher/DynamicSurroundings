@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/config/compat/PresetConfirmScreen.java @ 3c9b48ca1b
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/config/compat/PresetConfirmScreen.java @ 2b3aa860e1
 // 26.x not taken: 3c9b48ca1b newer Minecraft's layouts and scrolling text widget: 1.12.2's screen, its list scrolled by hand
 // 26.x not taken: 545a80e35f newer Minecraft's layouts, components and text widgets: 1.12.2's screen and buttons
+// 26.x not taken: 1bc45d95 its config framework and components are 26.x's: advice asks through ask() here, over Forge's config properties
 // 26.x package: not followed (the config screen's, beside DynSurroundConfigGui, which it opens again)
 
 package org.orecruncher.dsurround.client.gui;

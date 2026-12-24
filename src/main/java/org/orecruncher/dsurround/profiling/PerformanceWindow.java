@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/PerformanceWindow.java @ efe046dabc
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/PerformanceWindow.java @ 9d8a16b25a
 
 package org.orecruncher.dsurround.profiling;
 
@@ -370,17 +370,21 @@ public final class PerformanceWindow {
 
         var frames = new double[n];
         double cpu = 0D;
-        boolean gpuTimed = true;
+        // The GPU's times are averaged over the seconds they were measured in: a second without them (the render timer
+        // has measured nothing yet as a world is joined) left every effect's GPU cost at 0 for the whole window
+        int timed = 0;
         var sums = new HashMap<String, double[]>();
         var tickSums = new HashMap<String, Double>();
         int i = 0;
         for (var sample : this.samples) {
             frames[i++] = sample.frameMs();
             cpu += sample.frameCpu();
-            gpuTimed &= sample.gpuTimed();
+            if (sample.gpuTimed())
+                timed++;
             for (var effect : sample.effects().entrySet()) {
                 var sum = sums.computeIfAbsent(effect.getKey(), k -> new double[2]);
-                sum[0] += effect.getValue()[0];
+                if (sample.gpuTimed())
+                    sum[0] += effect.getValue()[0];
                 sum[1] += effect.getValue()[1];
             }
             for (var tick : sample.ticks().entrySet())
@@ -388,11 +392,12 @@ public final class PerformanceWindow {
         }
         Arrays.sort(frames);
         double frameMs = frames[n / 2];
+        boolean gpuTimed = timed > 0;
 
         var parts = new HashMap<String, EffectCost>();
         var effects = new ArrayList<EffectCost>();
         for (var entry : sums.entrySet()) {
-            double gpu = gpuTimed ? entry.getValue()[0] / n : 0D;
+            double gpu = gpuTimed ? entry.getValue()[0] / timed : 0D;
             double effectCpu = entry.getValue()[1] / n;
             double share = frameMs > 0D ? Math.max(gpu, effectCpu) / frameMs : 0D;
             var cost = new EffectCost(entry.getKey(), gpu, effectCpu, share);

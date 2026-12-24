@@ -21,10 +21,13 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/Handlers.java @ 592a40e649
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/Handlers.java @ c5c3773e2e
 // 26.x not taken: d60f61c04d handler ticks are recorded by EffectManager here; no optional hook table (26.x's OptionalHook): whether an optional injector applied isn't checked
 // 26.x not taken: ce1dd05237 footprints are 1.12.2's own, registered elsewhere
 
+// 26.x not taken: 4d448fdd the world's end is EffectManager.worldEnded here, each handler through ClientLifetimes.check
+// 26.x not taken: efe046da the handlers' tick costs are EffectManager.forEachTickTime here
+// 26.x not taken: 14607c60 WindDebrisHandler is registered in EffectManager here
 package org.orecruncher.dsurround.client.handlers;
 
 import java.util.function.BiConsumer;

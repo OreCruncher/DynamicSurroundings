@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/PerformanceAdvisor.java @ efe046dabc
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/PerformanceAdvisor.java @ 54fb96f70f
 
 package org.orecruncher.dsurround.profiling;
 

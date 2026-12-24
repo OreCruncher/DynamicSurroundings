@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/FrameTimes.java @ efe046dabc
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/profiling/FrameTimes.java @ 9d8a16b25a
 
 package org.orecruncher.dsurround.profiling;
 
@@ -102,10 +102,8 @@ public final class FrameTimes {
 
     static void start() {
         RECORDED.clear();
-        // Best effort, from the recording's thread: while the advisor watches, the render thread is writing lastBegin
-        // too, and either this reset or that frame's start lands. Either way the first frame measured is a real frame's
-        // length, or none
-        lastBegin = 0;
+        // lastBegin is left alone: with nothing timing frames, begin() keeps it at 0, so the first frame after starts
+        // afresh; with the advisor watching, it is the frame under way, which a reset lost from the advisor's second
         recording = true;
     }
 
