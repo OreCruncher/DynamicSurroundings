@@ -18,7 +18,7 @@ Most of what is new comes from the 26.x line and behaves as it does there; its [
 * Biome sounds: day and night ambience cross at dusk and dawn (#174), animal calls follow the time of day, savannas have jackals and fish eagles, and the 26.x line's biome fixes
 * Config: options grouped as in the 26.x line (settings carried over), one folding list with sliders, presets, and options another mod turns off marked; config files in the 26.x line's `dsconfigs` layout (old-style files still work) and its script engine
 * Commands and tools: `/dsperf` performance advice, `/dsconflicts`, the diagnostics overlay (in place of the F3 lines), `/dsseason`, `/dsactor`
-* Compatibility: features stand aside for Living Horizons and Wakes Reforged, and can be set to use their own setting anyway; other mods' sounds played off the client thread are discarded
+* Compatibility: features stand aside for Living Horizons and Wakes Reforged, and can be set to use their own setting anyway; other mods' sounds played off the client thread are discarded; with Better Foliage, its extra leaves hide the seasonal leaf thinning (turn its leaves off to see the trees go bare), and its falling leaves fall beside ours (turn one off)
 * Scary Content also quiets the scary sounds and turns off branched lightning and apparitions
 
 **This line's own**

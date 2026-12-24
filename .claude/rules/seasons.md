@@ -95,6 +95,11 @@ paths:
   (the seasonal tint included), sinks fluttering and turning, is carried by the wind out in the weather, lies on
   what it lands on or floats on water for a second, and lives 15 seconds. Bench: forest at four points of the year and
   in a held wind (collection tick 0.003 ms in winter, 0.025 in late autumn, 0.098 in a 150% wind).
+- Better Foliage (RLCraft has 2.3.3): no stand-aside, documented in the two options' tooltips and the changelog (the
+  user's call, 2026-12-24). Its leaves (`leaves.enabled`, on) draw the leaf cube through the game's
+  `BlockRendererDispatcher.renderBlock`, so the thinned model swap applies, then tufts of its own around it, bigger
+  than the block, from textures it makes itself: they stay full and hide the thinning (seen in game: with its leaves
+  off the trees went bare). Its falling leaves (`fallingLeaves.enabled`, on) drop all year beside ours.
 - Windstorms (`seasonOptions.enableWindstorms`, on), 26.3's `runtime/weather/Windstorms` (tested): 30% of autumn
   days, 35/15/3% of early/mid/late spring's, 3 to 8 game hours, 0.6 to 1.2 of a full storm's wind with no rain, from
   the world clock alone (the same for every player), from any seasons' `yearPlace()`, and on 8% of any days with none (`NO_SEASONS_CHANCE`, 26.3's 5.4.0: players with no seasons had none). `Wind.tick` takes it (target at

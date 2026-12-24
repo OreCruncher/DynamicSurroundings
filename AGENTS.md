@@ -391,6 +391,8 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
 - Fog of other mods' own (SRParasites' parasite biomes): `FogHandler` notes the fog range as `RenderFogEvent` starts
   (vanilla's) and, setting ours last, only brings a range another mod changed closer, never back (nor touches a fog
   mode it changed from linear). Where none did, ours replaces vanilla's as before. It replaced theirs every frame.
+- Better Foliage: its extra leaves hide the seasonal leaf thinning, and its falling leaves fall beside ours; documented
+  for players, not stood aside for (`.claude/rules/seasons.md`).
 
 ## Known noise in a dev run's log
 - FML's missing signature data and Maven library folder errors, fernflower's "Unable to simplify switch" (the mixin
