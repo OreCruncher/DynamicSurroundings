@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/audio/WorldContext.java @ 93d7acad10
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/audio/WorldContext.java @ 34ea81002c
+// 26.x not taken: 34ea8100 the weather was already read here once a tick on the client thread (Weather), for the whole way
 
 package org.orecruncher.dsurround.runtime.audio;
 

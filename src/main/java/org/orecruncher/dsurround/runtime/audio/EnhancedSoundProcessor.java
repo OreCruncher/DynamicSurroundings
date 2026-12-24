@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/audio/EnhancedSoundProcessor.java @ 93d7acad10
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/audio/EnhancedSoundProcessor.java @ 2c054c484e
 // 26.x not taken: 6806441407 updateReverbShape through its Configuration: the options are ModOptions here, passed to the one Efx in upload()
 
 package org.orecruncher.dsurround.runtime.audio;
@@ -165,6 +165,8 @@ public final class EnhancedSoundProcessor {
         efx = Efx.create(auxSends, legacy, tailScale(), levelScale());
 
         sources = new AtomicReferenceArray<>(AudioUtilities.getMaxSounds());
+        // Here rather than as the first sound starts and waits for it
+        ModBase.log().debug("Enhanced sounds: the first calculation's classes loaded (%d named)", SourceAcoustics.preload());
 
         if (soundProcessor == null) {
             soundProcessor = new Worker(

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/audio/SourceContext.java @ 5dcd48874d
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/audio/SourceContext.java @ 0a37c4076c
+// 26.x not taken: 0a37c407 the description is built only on a calculation's failure, and samples nothing (InstanceEmitter.describe)
 
 package org.orecruncher.dsurround.runtime.audio;
 

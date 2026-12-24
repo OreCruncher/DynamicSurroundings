@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/audio/SourceAcoustics.java @ 5dcd48874d
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/audio/SourceAcoustics.java @ 3ed39dce7c
 
 package org.orecruncher.dsurround.runtime.audio;
 
@@ -19,6 +19,7 @@ import net.minecraft.util.math.Vec3d;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.capabilities.season.PrecipitationType;
 import org.orecruncher.dsurround.lib.block.ChunkCachingView;
+import org.orecruncher.dsurround.lib.block.RayWalk;
 import org.orecruncher.dsurround.profiling.BlockQuerySamples;
 import org.orecruncher.dsurround.profiling.SoundSamples;
 import org.orecruncher.dsurround.runtime.audio.effects.SourcePropertyFloat;
@@ -119,6 +120,22 @@ public final class SourceAcoustics {
      * paulscode's command thread, so each thread keeps its own rather than creating them for every trace.
      */
     private static final ThreadLocal<TraceContexts> TRACE_CONTEXTS = ThreadLocal.withInitial(TraceContexts::new);
+
+    /**
+     * Loads what a sound's first calculation would, and makes the calling thread's trace contexts: called as the sound
+     * system starts, on paulscode's command thread, where a sound's start waits for its calculation. The first sound
+     * of a session otherwise loaded these classes there, each passed through every class transformer as it loads (in a
+     * player's game too, under LaunchWrapper). A class literal loads its class without running its static setup.
+     *
+     * @return how many classes were named
+     */
+    static int preload() {
+        TRACE_CONTEXTS.get();
+        final Class<?>[] used = {SoundGeometry.class, AcousticFilters.class, AcousticFilters.Result.class,
+                TraceResult.class, TraceCache.class, Submersion.class, WorldChangeTracker.class, RayWalk.class,
+                RayWalk.Counts.class};
+        return used.length;
+    }
 
     /**
      * A thread's trace contexts: its own view of the blocks, which keeps the chunk its last read was in. Attached to

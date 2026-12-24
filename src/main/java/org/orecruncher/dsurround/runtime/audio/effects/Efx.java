@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/audio/effects/Efx.java @ 9c13f29c0b
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/audio/effects/Efx.java @ 17da8f23ef
+// 26.x not taken: 17da8f23 every upload is made holding paulscode's THREAD_SYNC, and there is no voice chat's context here
 
 package org.orecruncher.dsurround.runtime.audio.effects;
 

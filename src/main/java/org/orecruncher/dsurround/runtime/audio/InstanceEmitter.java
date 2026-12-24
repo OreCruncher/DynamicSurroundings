@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/audio/InstanceEmitter.java @ e103e95e2c
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/audio/InstanceEmitter.java @ 0a37c4076c
+// 26.x not taken: 0a37c407 describe() samples nothing here (the sound's id and category), and 1.12.2 has no threading detector to trip
 
 package org.orecruncher.dsurround.runtime.audio;
 
