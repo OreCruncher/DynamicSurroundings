@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/CloudHandler.java @ 32a16ca34f
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/CloudHandler.java @ 96a8eb47b4
 // 26.x not taken: a67fcb1f85 newer Minecraft's cloud mixin and world render hook, its storm simulation and its biome library: drawn through Forge's cloud renderer, the storm's intensity this line's own, a biome's rainfall from 1.12.2's biomes
 // 26.x not taken: 6f9c6e1c96 its optional world effects hook: Forge's cloud renderer needs no mixin
 // 26.x not taken: de723b88da its world render event and the mixin's prepare: the game calls Forge's cloud renderer with its own camera, fog and projection
@@ -187,10 +187,7 @@ public class CloudHandler extends EffectHandlerBase {
             this.uninstall(level);
             return;
         }
-        if (level != this.level) {
-            this.reset();
-            this.level = level;
-        }
+        this.level = level;
         // Not until the player's own chunk is there, as on arriving: the clouds anywhere not yet loaded are estimated
         // from the player's biome
         final BlockPos at = new BlockPos(player);
@@ -428,6 +425,12 @@ public class CloudHandler extends EffectHandlerBase {
         this.level = null;
         // Or the last world, its chunks and the biomes' wetness stay held through the menus until the next one
         this.covers.clear();
+    }
+
+    // Another dimension starts them over: let go here, the last world was held until the first tick in the next
+    @Override
+    public void onWorldEnd() {
+        this.reset();
     }
 
     @Override

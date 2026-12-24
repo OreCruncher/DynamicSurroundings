@@ -37,6 +37,7 @@ import org.orecruncher.dsurround.effects.frost.IFrostWorld;
 import org.orecruncher.dsurround.event.BlockUpdateEvent;
 import org.orecruncher.dsurround.event.SectionLightEvent;
 import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
+import org.orecruncher.dsurround.lib.Lifetimes;
 import org.orecruncher.dsurround.lib.TickFailSafe;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
@@ -77,6 +78,11 @@ public final class WindowFrost {
     private static int drawn;
     // Drawn this frame before the weather, so not again at the end of it
     private static boolean drawnThisFrame;
+
+    static {
+        // Another dimension, or leaving: nothing found in the last world applies, and it isn't held to the next tick
+        Lifetimes.onWorldEnd(WindowFrost::clear);
+    }
 
     private WindowFrost() {
     }

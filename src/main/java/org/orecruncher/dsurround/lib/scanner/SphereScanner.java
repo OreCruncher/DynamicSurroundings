@@ -21,7 +21,8 @@
  * THE SOFTWARE.
  */
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/scanner/SphereScanner.java @ 592a40e649
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/lib/scanner/SphereScanner.java @ 89cca610f8
+// 26.x not taken: 89cca610 forgetWorld: reset() here lets go of the world and its jobs, called by AreaBlockEffectsHandler.onWorldEnd
 
 package org.orecruncher.dsurround.lib.scanner;
 

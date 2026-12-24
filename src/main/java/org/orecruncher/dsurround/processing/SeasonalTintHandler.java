@@ -84,7 +84,7 @@ public class SeasonalTintHandler extends EffectHandlerBase {
     private double eyeX;
     private double eyeY;
     private double eyeZ;
-    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "drained a few a tick; emptied on a world change")
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "drained a few a tick; emptied in onWorldEnd and on a world change")
     private final LongArrayFIFOQueue nearSections = new LongArrayFIFOQueue();
     // Whether this rebuild marks only the sections recorded as seasonal, and what it marked and passed over so far
     private boolean selective;
@@ -186,6 +186,20 @@ public class SeasonalTintHandler extends EffectHandlerBase {
         this.prunedX = x;
         this.prunedZ = z;
         SeasonalSections.keepNear(x, z, mc.gameSettings.renderDistanceChunks + 2);
+    }
+
+    /**
+     * The world is going: the rebuild under way in it, the sections waiting and the worlds held go. The published look
+     * keeps its world until the first tick in the new one publishes another: the sections built meanwhile are colored
+     * by it, and an empty look would build them plain, then again. The record of seasonal sections is cleared then too,
+     * as the new world is met (recordLevel)
+     */
+    @Override
+    public void onWorldEnd() {
+        this.rebuild = null;
+        this.rebuildLevel = null;
+        this.nearSections.clear();
+        this.recordLevel = null;
     }
 
     @Override

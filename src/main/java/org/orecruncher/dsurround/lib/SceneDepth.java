@@ -33,6 +33,8 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL14;
 
+import org.orecruncher.dsurround.effects.IdleRelease;
+
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -51,6 +53,8 @@ public final class SceneDepth {
 	// What the copy was made for: the frame's RenderWorldLastEvent, a new one each frame
 	@Nullable
 	private static Object copiedFor;
+	// Let go once unused for a while (the mist and the lights gone from view, or off): made again at the next bind
+	private static final IdleRelease.Use USE = IdleRelease.register(SceneDepth::release);
 
 	private SceneDepth() {
 	}
@@ -64,6 +68,7 @@ public final class SceneDepth {
 	public static void bind(@Nonnull final Object frame, final int frameWidth, final int frameHeight) {
 		if (texture < 0)
 			texture = GlStateManager.generateTexture();
+		USE.used();
 		GlStateManager.bindTexture(texture);
 		if (frame == copiedFor && frameWidth == width && frameHeight == height)
 			return;
@@ -80,5 +85,14 @@ public final class SceneDepth {
 		}
 		GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, frameWidth, frameHeight);
 		copiedFor = frame;
+	}
+
+	private static void release() {
+		if (texture >= 0) {
+			GlStateManager.deleteTexture(texture);
+			texture = -1;
+			width = height = 0;
+			copiedFor = null;
+		}
 	}
 }

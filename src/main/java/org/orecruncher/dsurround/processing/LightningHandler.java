@@ -90,10 +90,10 @@ public class LightningHandler extends EffectHandlerBase {
     @Nullable
     private static LightningHandler instance;
 
-    @Lifetime(value = Lifetime.Scope.WORLD, note = "capped (MAX_STRIKES); emptied as the world changes (inLevel) and on disconnect")
+    @Lifetime(value = Lifetime.Scope.WORLD, note = "capped (MAX_STRIKES); emptied in onWorldEnd, as the world changes (inLevel) and on disconnect")
     private final List<Active> strikes = new ArrayList<>();
     // The game's bolts drawn as strikes, by entity id, until they are gone
-    @Lifetime(value = Lifetime.Scope.WORLD, note = "emptied as the world changes (inLevel) and on disconnect; gone bolts dropped each tick")
+    @Lifetime(value = Lifetime.Scope.WORLD, note = "emptied in onWorldEnd, as the world changes (inLevel) and on disconnect; gone bolts dropped each tick")
     private final IntSet bolts = new IntOpenHashSet();
     // The world the strikes are in, held weakly so a world left isn't kept in memory
     private WeakReference<World> level = new WeakReference<>(null);
@@ -101,7 +101,7 @@ public class LightningHandler extends EffectHandlerBase {
     private String status = "none";
     private int drawn;
     // Handed to the renderer each frame
-    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "filled anew each frame")
+    @Lifetime(value = Lifetime.Scope.BOUNDED, note = "filled anew each frame; cleared with the strikes")
     private final List<Strike> toDraw = new ArrayList<>();
 
     private static final class Active {
@@ -375,7 +375,8 @@ public class LightningHandler extends EffectHandlerBase {
             return;
         final Minecraft mc = Minecraft.getMinecraft();
         final World level = mc.world;
-        if (level == null || mc.getRenderManager() == null)
+        // Not the last world's strikes in the new one's sky, in the frames before the first tick there
+        if (level == null || level != this.level.get() || mc.getRenderManager() == null)
             return;
         this.toDraw.clear();
         for (final Active active : this.strikes)
@@ -395,7 +396,7 @@ public class LightningHandler extends EffectHandlerBase {
         if (this.strikes.isEmpty() || !isActive())
             return;
         final World level = Minecraft.getMinecraft().world;
-        if (level == null)
+        if (level == null || level != this.level.get())
             return;
         final double now = level.getTotalWorldTime() + partialTick;
         // Seen through the fog as the glow drawn without the mod's clouds is: the clouds add it whatever their fog
@@ -439,6 +440,16 @@ public class LightningHandler extends EffectHandlerBase {
         return true;
     }
 
+    /**
+     * Drops the world's strikes as it ends (a dimension change, leaving): they were in its sky, and its bolts' ids are
+     * its own. The game's bolts are picked up in this handler's tick only, after this, so none of the new world's is
+     * lost (26.x's came as they spawned, and kept a new level's first)
+     */
+    @Override
+    public void onWorldEnd() {
+        this.clear();
+    }
+
     @Override
     public void onDisconnect() {
         this.clear();
@@ -458,6 +469,7 @@ public class LightningHandler extends EffectHandlerBase {
     private void clear() {
         this.strikes.clear();
         this.bolts.clear();
+        this.toDraw.clear();
         this.drawn = 0;
     }
 

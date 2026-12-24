@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/entity/BurningEntities.java @ 4924dfd187
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/entity/BurningEntities.java @ 2c6c7d8244
+// 26.x not taken: 2c6c7d82 the entity info cache cleared as the level ends: entity effects are a capability of each entity here, with no cache by id
 
 package org.orecruncher.dsurround.effects.entity;
 

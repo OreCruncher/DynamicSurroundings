@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/seasons/SeasonalTints.java @ 0656894b4f
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/seasons/SeasonalTints.java @ 341a7ae5c2
 // 26.x not taken: 6dab5682bf its tint source wrapper, color resolvers and leaf litter: 1.12.2's BlockColors.colorMultiplier is hooked (MixinBlockColors), BiomeColorHelper says which biome color a block asked for (MixinBiomeColorHelper), and 1.12.2 has no dry foliage
 // 26.x not taken: 6dab5682bf its leaves known by tag: 1.12.2 has no leaves tag, so by material (Material.LEAVES)
 // 26.x not taken: df1d939951 its section build samples for /dsprofile: 1.12.2's recordings have no section build events

@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/actors/ApparitionRenderer.java @ 6f9c6e1c
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/actors/ApparitionRenderer.java @ ceef98f5d4
 // 26.x not taken: abc49fff87 the biome's clothes, the profession's over them and the hat drawn apart: 1.12.2's villager is one skin
 // 26.x not taken: 17e35a5747 newer Minecraft's render pipelines: OpenGL 2.1 programs, the model walked by ApparitionModel
+// 26.x not taken: ceef98f5 the model set held weakly: this line builds its villager model once and keeps no model set
 
 package org.orecruncher.dsurround.effects.actors;
 

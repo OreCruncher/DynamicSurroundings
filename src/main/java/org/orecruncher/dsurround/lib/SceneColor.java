@@ -6,6 +6,7 @@ package org.orecruncher.dsurround.lib;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import org.orecruncher.dsurround.effects.IdleRelease;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
@@ -22,6 +23,8 @@ public final class SceneColor {
     private static int texture = -1;
     private static int width;
     private static int height;
+    // Let go once unused for a while (no heat haze about, or off): made again at the next copy
+    private static final IdleRelease.Use USE = IdleRelease.register(SceneColor::release);
 
     private SceneColor() {
     }
@@ -32,6 +35,7 @@ public final class SceneColor {
     public static void copyAndBind(int frameWidth, int frameHeight) {
         if (texture < 0)
             texture = GlStateManager.generateTexture();
+        USE.used();
         GlStateManager.bindTexture(texture);
         if (frameWidth != width || frameHeight != height) {
             GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
@@ -44,5 +48,13 @@ public final class SceneColor {
             height = frameHeight;
         }
         GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, frameWidth, frameHeight);
+    }
+
+    private static void release() {
+        if (texture >= 0) {
+            GlStateManager.deleteTexture(texture);
+            texture = -1;
+            width = height = 0;
+        }
     }
 }

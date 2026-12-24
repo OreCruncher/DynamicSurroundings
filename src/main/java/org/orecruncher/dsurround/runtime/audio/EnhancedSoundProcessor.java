@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/audio/EnhancedSoundProcessor.java @ 9c13f29c0b
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/audio/EnhancedSoundProcessor.java @ 93d7acad10
 // 26.x not taken: 6806441407 updateReverbShape through its Configuration: the options are ModOptions here, passed to the one Efx in upload()
 
 package org.orecruncher.dsurround.runtime.audio;

@@ -20,6 +20,7 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.vector.Matrix4f;
 import org.orecruncher.dsurround.client.handlers.AuroraEffectHandler;
 import org.orecruncher.dsurround.client.shader.Shaders;
+import org.orecruncher.dsurround.effects.IdleRelease;
 import org.orecruncher.dsurround.effects.SkyPass;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
 import org.orecruncher.dsurround.lib.SceneDepth;
@@ -61,8 +62,10 @@ public final class CinematicAuroraRenderer {
      */
     public static final float COARSE_RAY = 4F;
 
-    // Where Fast draws it, made on first use
+    // Where Fast draws it, made on first use; let go once unused for a while (the night over, the aurora off or at
+    // another quality), made again at the next use
     private static Framebuffer reduced;
+    private static final IdleRelease.Use REDUCED_USE = IdleRelease.register(CinematicAuroraRenderer::releaseReduced);
     // The unit the frame's depth is bound to at Fast (the noise is on the first, the lightmap the second)
     private static final int DEPTH_UNIT = 2;
     // The frame being drawn, for the depth copy shared with other effects
@@ -243,6 +246,14 @@ public final class CinematicAuroraRenderer {
             reduced.createBindFramebuffer(width, height);
             reduced.setFramebufferFilter(GL11.GL_LINEAR);
         }
+        REDUCED_USE.used();
         return reduced;
+    }
+
+    private static void releaseReduced() {
+        if (reduced != null) {
+            reduced.deleteFramebuffer();
+            reduced = null;
+        }
     }
 }

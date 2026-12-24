@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/groundfog/GroundFogVolume.java @ d3c3c35165
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/groundfog/GroundFogVolume.java @ 3818170494
 // 26.x not taken: b8f560f175 ScreenPasses is 26.x's render passes (a screen triangle from the vertex index); the passes here are GL 2.1 quads, which a triangle would save next to nothing over
 // 26.x not taken: de723b88da newer Minecraft's rendering API
 // 26.x not taken: d4a4db3073 26.x's matrices for Vulkan; here gl_ProjectionMatrixInverse, moved to the eye
@@ -22,6 +22,7 @@ import org.lwjgl.opengl.GL12;
 import org.orecruncher.dsurround.client.handlers.fog.GlFogState;
 import org.orecruncher.dsurround.client.shader.Shaders;
 import org.orecruncher.dsurround.config.GroundFogQuality;
+import org.orecruncher.dsurround.effects.IdleRelease;
 import org.orecruncher.dsurround.effects.NoiseTexture;
 import org.orecruncher.dsurround.effects.SkyPass;
 import org.orecruncher.dsurround.lib.RenderFailSafe;
@@ -137,6 +138,9 @@ public final class GroundFogVolume {
     private static Framebuffer marched;
     @Nullable
     private static Framebuffer smoothed;
+    // Let go once the mist hasn't been drawn reduced for a while (none about, or off, or at full size): made again at
+    // the next use
+    private static final IdleRelease.Use TARGETS_USE = IdleRelease.register(GroundFogVolume::releaseTargets);
 
     private GroundFogVolume() {
     }
@@ -208,6 +212,7 @@ public final class GroundFogVolume {
         if (reduced) {
             marched = target(marched, mistWidth, mistHeight);
             smoothed = target(smoothed, mistWidth, mistHeight);
+            TARGETS_USE.used();
             // Making or sizing one leaves none bound, and the depth is copied from what is bound
             main.bindFramebuffer(true);
         }
@@ -328,6 +333,17 @@ public final class GroundFogVolume {
             return new float[]{0F, (mode == GL11.GL_EXP ? 3F : 1.7F) / density};
         }
         return new float[]{GlFogState.start(), GlFogState.end()};
+    }
+
+    private static void releaseTargets() {
+        if (marched != null) {
+            marched.deleteFramebuffer();
+            marched = null;
+        }
+        if (smoothed != null) {
+            smoothed.deleteFramebuffer();
+            smoothed = null;
+        }
     }
 
     /**
