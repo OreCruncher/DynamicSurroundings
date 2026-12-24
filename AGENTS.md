@@ -28,10 +28,10 @@ build moved off ForgeGradle 3, and Mixin comes from whichever mod the player has
   `curseforge` slugs (newest Forge 1.12.2 file, through api.cfwidget.com: no hash, size checked, no dependencies) into
   `build/test-packs/<pack>`, and prints the run: `./gradlew runObfClient -PmixinProvider=none
   -PobfMods=build/test-packs/<pack>` (the pack brings MixinBooter). `perf` is the common performance mods, OptiFine
-  left out on purpose (a compat nightmare): VintageFix, Nothirium, Alfheim, Universal Tweaks,
-  Clumps. Its `_left_out` says why FoamFix (VintageFix refuses it), AI Improvements (Universal Tweaks warns
-  of it at start), Valkyrie (crashes beside Nothirium) and Meldexun's Entity Culling (crashes as a world opens on
-  this machine's AMD card, with or without DS) aren't in it; its `manual` lists mods Modrinth doesn't have (CensoredASM, Celeritas...), to drop
+  left out on purpose (a compat nightmare): VintageFix, Nothirium, Entity Culling (tr7zw's), Alfheim,
+  Universal Tweaks, Clumps. Its `_left_out` says why FoamFix (VintageFix refuses it), AI Improvements (Universal Tweaks warns
+  of it at start), Valkyrie (crashes beside Nothirium) and Meldexun's Entity Culling (its GPU culling crashes as a
+  world opens on this machine's AMD card, with or without DS) aren't in it; its `manual` lists mods Modrinth doesn't have (CensoredASM, Celeritas...), to drop
   in by hand. `living-horizons` is Living Horizons (CurseForge), to see which effects overlap ours. Meldexun's mods name MixinBootstrap as required on Modrinth but run on MixinBooter, hence `exclude`.
 - Tests: `./gradlew test` (JUnit 5, `src/test`), plain unit tests with no game running (`ScanJobTests` checks the
   sphere scanner's jobs visit each block once). Minecraft's classes are on the class path, but nothing is bootstrapped;
