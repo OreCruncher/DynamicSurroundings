@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/seasons/ThinnedLeaves.java @ 0656894b4f
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/seasons/ThinnedLeaves.java @ bfd6bb0f08
 // 26.x not taken: 6dab5682bf its sprite loader and section compiler hooks: 1.12.2 registers the copies as the block atlas is loaded (MixinTextureMap, Forge's custom sprite loaders) and swaps the model as BlockRendererDispatcher draws a block (MixinBlockRendererDispatcher); quads have no layer, so the block's layer (cutout) decides
 // 26.x not taken: df1d939951 its section build samples for /dsprofile: 1.12.2's recordings have no section build events
+// 26.x not taken: 0455e50f its copies are newer Minecraft's NativeImages and section layers: here TextureAtlasSprites made as the block atlas stitches (ThinnedSprite)
+// 26.x not taken: bfd6bb0f the lists were capped here already (MOST_LISTS), a build's blocks let go as the next starts (meshing), and the copies are made at the stitch, not per thinning
+// 26.x not taken: 6c95c9ea the layer is read from the build itself (MinecraftForgeClient.getRenderLayer): Fast leaves are built solid and never thin
 
 package org.orecruncher.dsurround.effects.seasons;
 

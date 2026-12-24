@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/mixinutils/OptionalHookTests.java @ 592a40e649
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/mixinutils/OptionalHookTests.java @ bfd6bb0f08
 // 26.x not taken: 5bc466472d its MixinExtras bridge and @WrapMethod cases: this line's mixins use neither
+// 26.x not taken: f188744e NeoForge's additional section geometry is newer Minecraft's
+// 26.x not taken: b7990fca every optional injection is held to the list here by reading the mixins' sources (everyOptionalInjectionIsAHook), not the mixin config's classes
 
 package org.orecruncher.dsurround.mixinutils;
 

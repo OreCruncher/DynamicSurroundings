@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinFallingParticlesLeavesBlock.java @ 0656894b4f
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinFallingParticlesLeavesBlock.java @ 1dcc8b13d5
 // 26.x not taken: 97f23cc04f its hook on the game's falling leaves and its fail-safe: 1.12.2's leaves drop none, so a block effect drops ours, under the area block effects handler's guard
 // 26.x package: not followed (a block effect of this line's, beside the others; 26.x changes the game's own falling leaves, which 1.12.2 hasn't)
 

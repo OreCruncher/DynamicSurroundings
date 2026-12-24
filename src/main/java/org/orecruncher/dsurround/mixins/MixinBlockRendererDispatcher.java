@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinSectionCompiler.java @ 0656894b4f
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinSimpleModelWrapper.java @ 0656894b4f
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinSectionCompiler.java @ bfd6bb0f08
+// 26.x not taken: f188744e NeoForge's additional section geometry is newer Minecraft's
+// 26.x not taken: 6c95c9ea the layer is read from the build itself (ThinnedLeaves.model)
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/mixins/core/MixinSimpleModelWrapper.java @ 1dcc8b13d5
 // 26.x not taken: 0455e50f7e its section compiler and model wrapper hooks: 1.12.2's BlockRendererDispatcher.renderBlock is where a chunk's block gets its model
 // 26.x not taken: df1d939951 its section build timing for /dsprofile: 1.12.2's recordings have no section build events
 
