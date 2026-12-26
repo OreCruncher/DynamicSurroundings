@@ -897,10 +897,10 @@ public final class ModOptions {
 		public static boolean enableWindowFrost = true;
 
 		@Option("Window Frost Style")
-		@DefaultValue("overall")
+		@DefaultValue("frame")
 		@LangKey(LANG_RAIN + ".WindowFrostStyle")
-		@Comment("How frost covers a window: overall, in from the edges until the whole pane is frosted, or frame, thick along the window's edges and deepest in its corners, the middle staying clear, with snow banked on the sill")
-		public static WindowFrostStyle windowFrostStyle = WindowFrostStyle.OVERALL;
+		@Comment("How frost covers a window: frame, thick along the window's edges and deepest in its corners, the middle staying clear, with snow banked on the sill, or overall, in from the edges until the whole pane is frosted")
+		public static WindowFrostStyle windowFrostStyle = WindowFrostStyle.FRAME;
 
 		@Option("Wind-Blown Debris")
 		@DefaultValue("true")

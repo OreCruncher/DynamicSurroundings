@@ -157,7 +157,7 @@ paths:
   frosted). Glass under a roof gets no sun melt (`FrostFace.roofed`); in the bitter cold
   (`FrostConditions.bitterness`) the sun melts a third as much and cover takes off 20%, not half.
 - Two styles (`weatherOptions.windowFrostStyle`, from 26.x c09f9a08): Overall, grown in from the edges over the whole
-  pane (`FrostRenderer.grown`), and Frame (`FrameFrost`, pure, tested): a band along the window's edges from a soft
+  pane (`FrostRenderer.grown`), and Frame (the default; `FrameFrost`, pure, tested): a band along the window's edges from a soft
   minimum of their distances (rounded corners), the middle never frosting, and snow on the sill, whose line
   `frost.frag` works out from the vertex color's channels (sides, height over the bottom, packing); its snow numbers
   are FrameFrost's (`FrameFrostTests` checks), where 26.x passes them as defines.
