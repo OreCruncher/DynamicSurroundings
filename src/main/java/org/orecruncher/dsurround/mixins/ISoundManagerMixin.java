@@ -43,4 +43,8 @@ public interface ISoundManagerMixin {
 	@Accessor("delayedSounds")
 	Map<ISound, Integer> getDelayedSounds();
 
+	// Whether the sound system has loaded (on its own thread, at the end of the loading screen)
+	@Accessor("loaded")
+	boolean isLoaded();
+
 }

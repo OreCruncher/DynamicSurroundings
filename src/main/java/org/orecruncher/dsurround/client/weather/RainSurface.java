@@ -21,6 +21,9 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/RainSurface.java @ c5c3773e2e
+// 26.x not taken: d7ca43d0fa newer Minecraft's blocks and sound types; RainSurface sorts 1.12.2's by tag and sound type (its filters are taken)
+
 package org.orecruncher.dsurround.client.weather;
 
 import java.lang.reflect.Field;
@@ -40,6 +43,8 @@ import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.tags.BlockTags;
+import org.orecruncher.dsurround.runtime.audio.FixedFilter;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -61,53 +66,74 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  * does, so leaves are by tag ({@code rain_on_leaves}, with the ore dictionary's {@code treeLeaves}), and plants are
  * otherwise soft.
  * <p>
- * Each surface has the rain sound's volume and pitch on it, as shares of what they would be: 26.x's numbers without
- * enhanced sound processing (set by ear on its rain-surfaces bench, 2026-11-21), which are all 1.12.2 can use, having
- * no sound filters. A volume over 1 still makes the rain louder, as the rain plays well under the sound engine's limit
- * of 1. Leaves, metal, glass and water also have rain of their own ({@link #layer}), recordings played in place of most
- * of the rain there (see {@link RainMix}), as pitch can't add a ring, a tick or a patter. The inspection overlay gives a
- * block's surface and what sorted it ({@link #describe}), and the diagnostics overlay what the last rain sounds fell on
+ * Two ways to sound like the surface, as 26.x's. With enhanced sound processing, each sound gets a filter of the
+ * surface's ({@link FixedFilter}: soft ground takes the treble away, metal and glass the bass) and a little volume and
+ * pitch; filters change the tone, where pitch changes the sound itself (rain sped up), and a filter can still dull a
+ * roof's sound, whose pitch, 0.5, is already the lowest the game plays. Without it (Enhanced Sounds off, an OpenAL
+ * without EFX, or one without the surface's kind of filter: the game's own OpenAL Soft 1.15.1 has only the low-pass,
+ * so only soft ground and water are filtered on it), volume and pitch alone, 26.x's numbers set by ear on its rain-surfaces bench (2026-11-21). A volume
+ * over 1 still makes the rain louder, as the rain plays well under the sound engine's limit of 1. Leaves, metal, glass
+ * and water also have rain of their own ({@link #layer}), recordings played in place of most of the rain there (see
+ * {@link RainMix}), as neither a filter nor pitch can add a ring, a tick or a patter. The filters' numbers are 26.x's
+ * first guesses. The diagnostics overlay gives
+ * a block's surface and what sorted it ({@link #describe}) in its block view, and what the last rain sounds fell on
  * ({@link RainSurfaceTally}).
  */
 @SideOnly(Side.CLIENT)
 public enum RainSurface {
 	// Stone, brick, concrete: the rain sounds as it always has
-	HARD(1F, 1F),
+	HARD(1F, 1F, null, 1F, 1F),
 	// Grass, dirt, sand, snow, wool: duller and quieter, the ground takes the drops in
-	SOFT(0.4F, 0.75F),
+	SOFT(0.4F, 0.75F, FixedFilter.lowPass(0.25F), 0.6F, 0.9F),
 	// A canopy or leaf litter: a busier, lighter patter
-	LEAVES(1.6F, 1.3F),
+	LEAVES(1.6F, 1.3F, FixedFilter.highPass(0.5F), 1.5F, 1.15F),
 	// Planks, logs, a wooden roof: boxy, a little lower
-	WOOD(1F, 0.8F),
+	WOOD(1F, 0.8F, FixedFilter.bandPass(0.6F, 0.5F), 1.1F, 0.9F),
 	// Iron, an anvil: thin and ringing, louder
-	METAL(1.6F, 1.5F),
+	METAL(1.6F, 1.5F, FixedFilter.highPass(0.3F), 1.6F, 1.25F),
 	// Glass, ice: bright ticks
-	GLASS(1.3F, 1.6F),
+	GLASS(1.3F, 1.6F, FixedFilter.highPass(0.15F), 1.5F, 1.3F),
 	// Open water: a softer hiss
-	WATER(0.7F, 1.3F),
+	WATER(0.7F, 1.3F, FixedFilter.lowPass(0.6F), 0.8F, 1.1F),
 	// Lava, magma: a thin sizzle
-	HOT(0.6F, 1.7F);
+	HOT(0.6F, 1.7F, FixedFilter.highPass(0.3F), 0.8F, 1.4F);
 
 	private final float volume;
 	private final float pitch;
+	@Nullable
+	private final FixedFilter filter;
+	private final float filteredVolume;
+	private final float filteredPitch;
 
-	RainSurface(final float volume, final float pitch) {
+	RainSurface(final float volume, final float pitch, @Nullable final FixedFilter filter, final float filteredVolume,
+			final float filteredPitch) {
 		this.volume = volume;
 		this.pitch = pitch;
+		this.filter = filter;
+		this.filteredVolume = filteredVolume;
+		this.filteredPitch = filteredPitch;
 	}
 
 	/**
-	 * The rain sound's volume on this surface, as a share of what it would be
+	 * The rain sound's volume on this surface, as a share of what it would be, given its filter or not
 	 */
-	public float volume() {
-		return this.volume;
+	public float volume(final boolean filtered) {
+		return filtered ? this.filteredVolume : this.volume;
 	}
 
 	/**
-	 * The rain sound's pitch on this surface, as a share of what it would be
+	 * The rain sound's pitch on this surface, as a share of what it would be, given its filter or not
 	 */
-	public float pitch() {
-		return this.pitch;
+	public float pitch(final boolean filtered) {
+		return filtered ? this.filteredPitch : this.pitch;
+	}
+
+	/**
+	 * The filter the rain sounds through on this surface, or null for none
+	 */
+	@Nullable
+	public FixedFilter filter() {
+		return this.filter;
 	}
 
 	/**
@@ -144,7 +170,7 @@ public enum RainSurface {
 	}
 
 	/**
-	 * What the block at a place is to the rain and why, for the inspection overlay: "metal (sound type METAL)",
+	 * What the block at a place is to the rain and why, for the diagnostics overlay: "metal (sound type METAL)",
 	 * "leaves (tag dsurround:effects/rain_on_leaves)"
 	 */
 	@Nonnull
@@ -199,13 +225,18 @@ public enum RainSurface {
 	// Apart from the enum and made on first use, so that the enum can be used where the game's sounds aren't (tests)
 	private static final class Sorting {
 
+		@Lifetime(Lifetime.Scope.GAME)
 		private static final Set<SoundType> METAL_SOUNDS = set(SoundType.METAL, SoundType.ANVIL);
+		@Lifetime(Lifetime.Scope.GAME)
 		private static final Set<SoundType> GLASS_SOUNDS = set(SoundType.GLASS);
+		@Lifetime(Lifetime.Scope.GAME)
 		private static final Set<SoundType> WOOD_SOUNDS = set(SoundType.WOOD, SoundType.LADDER);
+		@Lifetime(Lifetime.Scope.GAME)
 		private static final Set<SoundType> SOFT_SOUNDS = set(SoundType.GROUND, SoundType.PLANT, SoundType.CLOTH,
 				SoundType.SAND, SoundType.SNOW, SoundType.SLIME);
 
 		// In the order they are looked up: a tag wins over the sound type
+		@Lifetime(Lifetime.Scope.GAME)
 		private static final List<Sorted> TAGS = Arrays.asList(new Sorted(METAL, BlockTags.RAIN_ON_METAL),
 				new Sorted(GLASS, BlockTags.RAIN_ON_GLASS), new Sorted(LEAVES, BlockTags.RAIN_ON_LEAVES),
 				new Sorted(WOOD, BlockTags.RAIN_ON_WOOD), new Sorted(SOFT, BlockTags.RAIN_ABSORBING));
@@ -217,7 +248,9 @@ public enum RainSurface {
 
 		// The game's sound types: each one's field name, and what each step sound is to the rain where every game
 		// sound type stepping with it agrees
+		@Lifetime(Lifetime.Scope.GAME)
 		private static final Map<SoundType, String> NAMES = new IdentityHashMap<>();
+		@Lifetime(value = Lifetime.Scope.GAME, note = "one a step sound")
 		private static final Map<ResourceLocation, Sorted> BY_STEP = new HashMap<>();
 
 		static {

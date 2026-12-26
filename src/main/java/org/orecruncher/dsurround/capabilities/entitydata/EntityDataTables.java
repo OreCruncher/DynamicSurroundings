@@ -25,7 +25,6 @@
 package org.orecruncher.dsurround.capabilities.entitydata;
 
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Set;
 
 import javax.annotation.Nonnull;
@@ -66,6 +65,7 @@ import net.minecraft.entity.monster.EntityVex;
 import net.minecraft.entity.monster.EntityVindicator;
 import net.minecraft.entity.passive.EntityRabbit;
 import net.minecraft.entity.passive.EntityWolf;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 public final class EntityDataTables {
 
@@ -87,11 +87,13 @@ public final class EntityDataTables {
 	}
 
 	// Class types mapped to a TaskType
+	@Lifetime(value = Lifetime.Scope.GAME, note = "one an AI task class")
 	private final static Map<Class<?>, TaskType> AI_TASKS = new Reference2ObjectOpenHashMap<>(128);
 
 	// Name mappings to types. Need this because some of the AI task classes are not
 	// accessible
 	// to Dynamic Surroundings. I'm looking at you Eclipse Open J9...
+	@Lifetime(Lifetime.Scope.GAME)
 	private final static Map<String, TaskType> MAPPINGS = new Object2ObjectOpenHashMap<>();
 
 	private static void add(@Nonnull final Class<?> clazz, @Nonnull TaskType ct) {
@@ -119,13 +121,10 @@ public final class EntityDataTables {
 		final Class<?> clazz = aiTask.getClass();
 		TaskType ct = AI_TASKS.get(clazz);
 		if (ct == null) {
-			// Find a match by inheritance
-			for (final Entry<Class<?>, TaskType> kvp : AI_TASKS.entrySet()) {
-				if (kvp.getKey().isInstance(aiTask)) {
-					ct = kvp.getValue();
-					break;
-				}
-			}
+			// The nearest class it comes from that has a type: the first the map gave in hash order before, so a
+			// task of two listed classes could take the farther one's
+			for (Class<?> c = clazz.getSuperclass(); c != null && ct == null; c = c.getSuperclass())
+				ct = AI_TASKS.get(c);
 
 			// If we can't find by inheritance look in name mappings
 			if (ct == null) {
@@ -155,11 +154,13 @@ public final class EntityDataTables {
 		add(EntityAIOwnerHurtByTarget.class, TaskType.Attack);
 		add(EntityAIZombieAttack.class, TaskType.Attack);
 		add(EntityAINearestAttackableTarget.class, TaskType.Attack);
+		// Turning on what hurt it (wolves, zombie pigmen, iron golems): it was counted as fleeing
+		add(EntityAIHurtByTarget.class, TaskType.Attack);
 		add(EntitySpellcasterIllager.AICastingApell.class, TaskType.Attack);
 		add(EntitySpellcasterIllager.AIUseSpell.class, TaskType.Attack);
 		add(EntityAIAvoidEntity.class, TaskType.Flee);
 		add(EntityAIFleeSun.class, TaskType.Flee);
-		add(EntityAIHurtByTarget.class, TaskType.Flee);
+
 		add(EntityAIPanic.class, TaskType.Flee);
 		add(EntityAIRunAroundLikeCrazy.class, TaskType.Flee);
 

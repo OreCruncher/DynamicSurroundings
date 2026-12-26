@@ -1,0 +1,28 @@
+{
+  "_comment": "Performance and tweak mods common in 1.12.2 packs, for checking Dynamic Surroundings beside them. OptiFine left out on purpose. Modrinth slugs; a pinned version is \"slug@version_number\". Required dependencies are fetched too.",
+  "modrinth": [
+    "mixinbooter",
+    "vintagefix",
+    "nothirium",
+    "entityculling",
+    "alfheim-lighting-engine",
+    "universal-tweaks",
+    "clumps"
+  ],
+  "_exclude": "Dependencies not fetched: Meldexun's mods (Nothirium, Entity Culling, RenderLib) name MixinBootstrap as required on Modrinth, but run on MixinBooter, and two Mixin providers clash",
+  "exclude": ["mixinbootstrap"],
+  "_left_out": {
+    "foamfix": "VintageFix 0.7.2 declares it incompatible (FML stops at start)",
+    "ai-improvements": "Universal Tweaks says it is incompatible (a warning screen at start) and covers its AI changes",
+    "valkyrie": "its RenderGlobal.setupTerrain mixin fails beside Nothirium (no matching local), crashing as the world renderer loads",
+    "entity-culling": "Meldexun's (https://github.com/Meldexun/EntityCulling; tr7zw's, of the same name, is another mod) 6.5.0 crashed the game in native code (0xC0000005, no crash report) a second after a world opened, with only Forge, MixinBooter, ConfigAnytime and RenderLib beside it: Dynamic Surroundings not loaded, on an AMD Radeon RX 7600 (driver 26.12.1), 2026-12-24; its GPU culling (openglBasedCulling, on by default) does it: with it off the game ran. tr7zw's Entity Culling (entityculling, culling on the CPU) is in its place"
+  },
+  "manual": {
+    "_comment": "Not on Modrinth for 1.12.2: download from CurseForge (or the author's site) into the pack folder by hand if wanted",
+    "CensoredASM": "https://www.curseforge.com/minecraft/mc-mods/censored-asm",
+    "Celeritas (replaces Nothirium: use one)": "https://git.taumc.org/embeddedt/celeritas",
+    "FastWorkbench": "https://www.curseforge.com/minecraft/mc-mods/fastworkbench",
+    "FastFurnace": "https://www.curseforge.com/minecraft/mc-mods/fastfurnace",
+    "RandomPatches": "https://www.curseforge.com/minecraft/mc-mods/randompatches"
+  }
+}

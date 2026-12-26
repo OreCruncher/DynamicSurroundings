@@ -1,0 +1,10 @@
+{
+  "values": [
+    "minecraft:yellow_flower",
+    "minecraft:red_flower",
+    "minecraft:double_plant[variant=sunflower]",
+    "minecraft:double_plant[variant=syringa]",
+    "minecraft:double_plant[variant=double_rose]",
+    "minecraft:double_plant[variant=paeonia]"
+  ]
+}

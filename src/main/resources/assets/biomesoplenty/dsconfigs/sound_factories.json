@@ -1,0 +1,8 @@
+// Converted from data/biomesoplenty.json by scripts/convert-configs.py
+[
+	{
+		"location": "dsurround:frog.variable_pitch",
+		"soundEvent": "dsurround:frog",
+		"variable": true
+	}
+]

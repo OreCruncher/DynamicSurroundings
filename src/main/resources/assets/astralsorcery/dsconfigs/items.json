@@ -1,0 +1,20 @@
+// Converted from data/astralsorcery.json by scripts/convert-configs.py
+{
+	"LEATHER": [
+		"astralsorcery:itemcape"
+	],
+	"AXE": [
+		"hellfirepvp.astralsorcery.common.item.tool.ItemChargedCrystalAxe",
+		"hellfirepvp.astralsorcery.common.item.tool.ItemChargedCrystalPickaxe",
+		"hellfirepvp.astralsorcery.common.item.tool.ItemCrystalAxe",
+		"hellfirepvp.astralsorcery.common.item.tool.ItemCrystalPickaxe"
+	],
+	"SWORD": [
+		"hellfirepvp.astralsorcery.common.item.tool.ItemChargedCrystalSword",
+		"hellfirepvp.astralsorcery.common.item.tool.ItemCrystalSword"
+	],
+	"TOOL": [
+		"hellfirepvp.astralsorcery.common.item.tool.ItemChargedCrystalShovel",
+		"hellfirepvp.astralsorcery.common.item.tool.ItemCrystalShovel"
+	]
+}

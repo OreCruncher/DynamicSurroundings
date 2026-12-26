@@ -26,7 +26,9 @@ package org.orecruncher.dsurround.client.fx.particle.mote;
 import java.util.Random;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
+import org.orecruncher.dsurround.effects.ViewSides;
 import org.orecruncher.lib.chunk.ClientChunkCache;
 import org.orecruncher.lib.random.XorShiftRandom;
 
@@ -47,6 +49,8 @@ public abstract class MoteParticle implements IParticleMote {
 
 	protected static final Random RANDOM = XorShiftRandom.current();
 	protected static final RenderManager RENDERER = Minecraft.getMinecraft().getRenderManager();
+	// Further than any mote's quad reaches from its position, in blocks
+	private static final float REACH = 2F;
 
 	protected final World world;
 
@@ -82,7 +86,7 @@ public abstract class MoteParticle implements IParticleMote {
 	}
 
 	@Override
-	public boolean isAlive() {
+	public boolean isDead() {
 		return !this.isAlive;
 	}
 
@@ -93,13 +97,13 @@ public abstract class MoteParticle implements IParticleMote {
 
 	@Override
 	public void onUpdate() {
-		if (isAlive())
+		if (isDead())
 			return;
 
 		update();
 
 		// The update() may have killed the mote
-		if (!isAlive()) {
+		if (!isDead()) {
 			setPosition(this.posX, this.posY, this.posZ);
 			updateBrightness();
 		}
@@ -125,6 +129,17 @@ public abstract class MoteParticle implements IParticleMote {
 
 	protected final double interpZ() {
 		return RENDERER.viewerPosZ;
+	}
+
+	/**
+	 * Whether the mote can be seen: inside the edges of the view, by more than any mote's quad reaches (a footprint's,
+	 * a splash's spray, a leaf's). 1.12.2 draws every particle
+	 *
+	 * @param sides the edges of the view; null to draw everything
+	 */
+	@Override
+	public boolean inView(@Nullable final ViewSides sides, final float partialTicks) {
+		return sides == null || sides.contain(renderX(partialTicks), renderY(partialTicks), renderZ(partialTicks), REACH);
 	}
 
 	protected float renderX(final float partialTicks) {

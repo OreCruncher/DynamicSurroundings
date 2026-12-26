@@ -1,0 +1,15 @@
+// Converted from data/magicbees.json by scripts/convert-configs.py
+[
+	{
+		"blocks": [
+			"magicbees:hiveblock"
+		],
+		"chance": 5,
+		"acoustics": [
+			{
+				"factory": "dsurround:bees.variable_pitch",
+				"conditions": "diurnal.isDay && weather.isNotRaining"
+			}
+		]
+	}
+]

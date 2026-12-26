@@ -29,6 +29,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.FailSafes;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.registry.RegistryDataEvent;
 import org.orecruncher.dsurround.registry.RegistryManager;
@@ -37,10 +38,10 @@ import org.orecruncher.dsurround.registry.acoustics.IAcoustic;
 import org.orecruncher.dsurround.registry.item.IItemData;
 import org.orecruncher.dsurround.registry.item.ItemClass;
 import org.orecruncher.dsurround.registry.item.SimpleItemData;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.item.Item;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
@@ -48,7 +49,9 @@ import net.minecraftforge.fml.relauncher.Side;
 @EventBusSubscriber(modid = ModInfo.MOD_ID, value = Side.CLIENT)
 public class ConstructArmoryProducer implements IItemDataProducer {
 
+	@Lifetime(Lifetime.Scope.GAME)
 	static final Map<String, IAcoustic> ARMOR = new Object2ObjectOpenHashMap<>();
+	@Lifetime(Lifetime.Scope.GAME)
 	static final Map<String, IAcoustic> FOOT = new Object2ObjectOpenHashMap<>();
 
 	private Class<?> helmet;
@@ -78,14 +81,14 @@ public class ConstructArmoryProducer implements IItemDataProducer {
 			this.leggings = Class.forName("c4.conarm.common.items.armor.Leggings");
 			this.boots = Class.forName("c4.conarm.common.items.armor.Boots");
 		} catch (@Nonnull final Throwable t) {
-			ModBase.log().error("Unable to initialize Construct Armory producer!", t);
+			final String message = "Unable to reach Construct's Armory's armor classes; its armor sounds as plain items";
+			ModBase.log().error(message, t);
+			FailSafes.turnedOff(message + ": " + t);
 			this.helmet = null;
 			this.chestplate = null;
 			this.leggings = null;
 			this.boots = null;
 		}
-		MinecraftForge.EVENT_BUS.register(ConstructArmoryProducer.class);
-
 	}
 
 	protected boolean isValid() {

@@ -4,8 +4,8 @@
   "setup": ["gamerule doDaylightCycle false", "time set 6000", "gamerule doWeatherCycle false",
             "gamerule doMobSpawning false", "weather clear 999999"],
   "warmup": 10,
-  "record": 10,
-  "repeats": 1,
+  "record": 30,
+  "repeats": 2,
   "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},
   "scenes": {
     "vent-still": {"biome": "minecraft:plains", "yaw": -90, "pitch": 10,

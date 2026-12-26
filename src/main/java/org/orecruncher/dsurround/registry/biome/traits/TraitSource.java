@@ -21,6 +21,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/config/biome/biometraits/TraitSource.java @ 592a40e649
+
 package org.orecruncher.dsurround.registry.biome.traits;
 
 import javax.annotation.Nonnull;
@@ -36,6 +38,10 @@ public enum TraitSource {
 	 * guessed from its climate)
 	 */
 	DICTIONARY("biome dictionary", false),
+	/**
+	 * The biome's tags (is_forest gives FOREST: tags/worldgen/biome files), given as the dictionary's are
+	 */
+	TAG("tag", false),
 	/**
 	 * Follows from types taken as given (snowy is cold)
 	 */

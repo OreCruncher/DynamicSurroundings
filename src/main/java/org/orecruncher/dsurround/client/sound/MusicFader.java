@@ -30,6 +30,7 @@ import javax.annotation.Nullable;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
+import org.orecruncher.dsurround.processing.RecordDuckingHandler;
 import org.orecruncher.lib.math.MathStuff;
 
 import net.minecraft.client.Minecraft;
@@ -53,11 +54,25 @@ public final class MusicFader {
 	private static final float FADE_AMOUNT = 0.02F;
 
 	private static float currentScale = 1.0F;
+	// Every other sound's while a sound plays from the config screens, then easing back: the mod's loops started
+	// again on the next tick, so stopping them as the preview began held them off for one tick only
+	private static float previewScale = 1.0F;
 
 	private static ConfigSoundInstance playingConfigSound;
+	// Ticks since it was played: the SoundManager gives a new sound's source 20 to start before taking it as done
+	private static int configSoundTicks;
+	private static final int SOURCE_START_TICKS = 20;
 
 	public static float getMusicScaling() {
 		return currentScale;
+	}
+
+	/**
+	 * The scale of every sound but the music and the one played from the config screens: low while that one
+	 * plays, fading back in after it
+	 */
+	public static float getPreviewScaling() {
+		return previewScale;
 	}
 
 	@SubscribeEvent
@@ -67,11 +82,19 @@ public final class MusicFader {
 			return;
 
 		final float oldScale = currentScale;
+		final float oldPreview = previewScale;
 
 		if (playingConfigSound != null) {
-			if (playingConfigSound.isDonePlaying())
+			// Asked of the sound system too: while the game is paused under the screen, the SoundManager never
+			// notices the sound has finished, and the Play button stayed on Stop
+			configSoundTicks++;
+			if (playingConfigSound.isDonePlaying() || (configSoundTicks > SOURCE_START_TICKS
+					&& SoundEngine.instance().hasFinished(playingConfigSound)))
 				stopConfigSound(playingConfigSound);
 		}
+
+		previewScale = playingConfigSound != null ? MIN_VOLUME_SCALE
+				: Math.min(1.0F, previewScale + FADE_AMOUNT * 2);
 
 		if (playingConfigSound == null) {
 			// Adjust volume scale based on battle state
@@ -85,8 +108,12 @@ public final class MusicFader {
 		// Make sure it is properly bounded
 		currentScale = MathStuff.clamp(currentScale, MIN_VOLUME_SCALE, 1.0F);
 
-		// If there is a change in scale tell the SoundManager
-		if (Float.compare(oldScale, currentScale) != 0) {
+		// The game works a playing sound's volume out again only as its category's volume is set (or for ticking
+		// sounds): every category's (the records were stopped), as the record ducking does, while the other sounds' scale moves
+		if (Float.compare(oldPreview, previewScale) != 0) {
+			RecordDuckingHandler.refreshVolumes();
+		} else if (Float.compare(oldScale, currentScale) != 0) {
+			// If there is a change in scale tell the SoundManager
 			// Have to tickle the sound engine because the scaling changed. Just set it to
 			// the current value which causes the SoundManager to reevaluate the volume
 			// settings. Since we hooked the volume routine with ASM we can apply the
@@ -108,7 +135,9 @@ public final class MusicFader {
 		if (sound != null) {
 			SoundEngine.instance().stopAllSounds();
 			currentScale = MIN_VOLUME_SCALE;
+			previewScale = MIN_VOLUME_SCALE;
 			playingConfigSound = sound;
+			configSoundTicks = 0;
 			SoundEngine.instance().playSound(sound);
 		}
 	}

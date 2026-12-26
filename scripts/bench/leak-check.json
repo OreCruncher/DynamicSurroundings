@@ -1,0 +1,32 @@
+{
+  // The leak check (./gradlew clientLeakCheck, scripts/bench/README.md): a short run in a rainy, windy forest in late
+  // autumn with simulated seasons on (no seasons mod in the bench), so the effects have something kept (debris,
+  // falling leaves, the block scan, the seasonal colors' and thinning's caches and sections), then to the Nether and
+  // the End and back twice, a while in each, the seasons still on; every world left behind but the player's should
+  // then be collectable, and after leaving to the title screen every world. Fancy graphics, the bench's default:
+  // thinning needs them
+  "world": "bench",
+  "seed": 20261126,
+  "setup": ["gamerule doDaylightCycle false", "gamerule doWeatherCycle false"],
+  "warmup": 5,
+  "terrainWait": 60,
+  "record": 10,
+  "repeats": 1,
+  "screenshots": false,
+  "scenes": {
+    "forest": {
+      "biome": "minecraft:forest",
+      "commands": ["time set 6000", "weather rain 999999", "dsweather wind speed 80", "dsseason late_autumn"],
+      "profile": "general"
+    }
+  },
+  "runs": [
+    {"label": "rainy-forest", "scene": "forest", "settings": {"seasonOptions.simulated.enableSimulatedSeasons": true}}
+  ],
+  "leakCheck": {
+    "dimensions": [-1, 1],
+    "cycles": 2,
+    "stay": 10,
+    "heapDump": true
+  }
+}

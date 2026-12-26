@@ -24,6 +24,8 @@
 
 package org.orecruncher.dsurround.client.fx.particle;
 
+import org.orecruncher.dsurround.client.fx.particle.mote.ParticleQuad;
+import org.orecruncher.dsurround.effects.QuadWriter;
 import org.orecruncher.lib.WorldUtils;
 import org.orecruncher.lib.random.XorShiftRandom;
 
@@ -99,26 +101,18 @@ public class ParticleDust extends ParticleBlockDust {
 		final float f5 = (float) (this.prevPosX + (this.posX - this.prevPosX) * partialTicks - interpPosX);
 		final float f6 = (float) (this.prevPosY + (this.posY - this.prevPosY) * partialTicks - interpPosY);
 		final float f7 = (float) (this.prevPosZ + (this.posZ - this.prevPosZ) * partialTicks - interpPosZ);
-		worldRendererIn
-				.pos(f5 - rotationX * this.f4 - rotationXY * this.f4, f6 - rotationZ * this.f4,
-						f7 - rotationYZ * this.f4 - rotationXZ * this.f4)
-				.tex(this.f, this.f3).color(this.particleRed, this.particleGreen, this.particleBlue, 1.0F)
-				.lightmap(this.slX16, this.blX16).endVertex();
-		worldRendererIn
-				.pos(f5 - rotationX * this.f4 + rotationXY * this.f4, f6 + rotationZ * this.f4,
-						f7 - rotationYZ * this.f4 + rotationXZ * this.f4)
-				.tex(this.f, this.f2).color(this.particleRed, this.particleGreen, this.particleBlue, 1.0F)
-				.lightmap(this.slX16, this.blX16).endVertex();
-		worldRendererIn
-				.pos(f5 + rotationX * this.f4 + rotationXY * this.f4, f6 + rotationZ * this.f4,
-						f7 + rotationYZ * this.f4 + rotationXZ * this.f4)
-				.tex(this.f1, this.f2).color(this.particleRed, this.particleGreen, this.particleBlue, 1.0F)
-				.lightmap(this.slX16, this.blX16).endVertex();
-		worldRendererIn
-				.pos(f5 + rotationX * this.f4 - rotationXY * this.f4, f6 - rotationZ * this.f4,
-						f7 + rotationYZ * this.f4 - rotationXZ * this.f4)
-				.tex(this.f1, this.f3).color(this.particleRed, this.particleGreen, this.particleBlue, 1.0F)
-				.lightmap(this.slX16, this.blX16).endVertex();
+		// Written a quad at a time (ParticleQuad), into the game's particle buffer
+		final int color = QuadWriter.color(this.particleRed, this.particleGreen, this.particleBlue, 1.0F);
+		final int light = ParticleQuad.light(this.slX16, this.blX16);
+		ParticleQuad.vertex(0, f5 - rotationX * this.f4 - rotationXY * this.f4, f6 - rotationZ * this.f4,
+				f7 - rotationYZ * this.f4 - rotationXZ * this.f4, this.f, this.f3, color, light);
+		ParticleQuad.vertex(1, f5 - rotationX * this.f4 + rotationXY * this.f4, f6 + rotationZ * this.f4,
+				f7 - rotationYZ * this.f4 + rotationXZ * this.f4, this.f, this.f2, color, light);
+		ParticleQuad.vertex(2, f5 + rotationX * this.f4 + rotationXY * this.f4, f6 + rotationZ * this.f4,
+				f7 + rotationYZ * this.f4 + rotationXZ * this.f4, this.f1, this.f2, color, light);
+		ParticleQuad.vertex(3, f5 + rotationX * this.f4 - rotationXY * this.f4, f6 - rotationZ * this.f4,
+				f7 + rotationYZ * this.f4 - rotationXZ * this.f4, this.f1, this.f3, color, light);
+		ParticleQuad.draw(worldRendererIn);
 	}
 
 	@Override

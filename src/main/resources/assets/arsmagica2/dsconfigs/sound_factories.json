@@ -1,0 +1,8 @@
+// Converted from data/arsmagica2.json by scripts/convert-configs.py
+[
+	{
+		"location": "dsurround:ice.novariable",
+		"soundEvent": "dsurround:ice",
+		"variable": false
+	}
+]

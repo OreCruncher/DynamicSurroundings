@@ -1,0 +1,16 @@
+// Converted from data/bewitchment.json by scripts/convert-configs.py
+[
+	{
+		"blocks": [
+			"bewitchment:apiary",
+			"bewitchment:beehive"
+		],
+		"chance": 5,
+		"acoustics": [
+			{
+				"factory": "dsurround:bees.variable_pitch",
+				"conditions": "diurnal.isDay && weather.isNotRaining"
+			}
+		]
+	}
+]

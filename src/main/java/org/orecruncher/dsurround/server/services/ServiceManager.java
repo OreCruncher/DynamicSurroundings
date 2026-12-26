@@ -32,69 +32,40 @@ import javax.annotation.Nonnull;
 import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.network.Network;
 import org.orecruncher.dsurround.network.PacketServerData;
-import org.orecruncher.dsurround.registry.RegistryManager;
 
 import it.unimi.dsi.fastutil.ints.Int2DoubleOpenHashMap;
 import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.FMLCommonHandler;
-import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent.Phase;
 
-public final class ServiceManager extends Service {
+/**
+ * The server's services, on Forge's event bus while the server runs: the weather, speech bubbles, the environment
+ * (village detection), and the server's stats (this class's own tick)
+ */
+public final class ServiceManager {
 
 	private static final ServiceManager INSTANCE = new ServiceManager();
 
-	private final List<Service> services = new ArrayList<>();
+	private final List<Object> services = new ArrayList<>();
 
 	private ServiceManager() {
-		super("ServiceManager");
-	}
-
-	private void addService(final Service service) {
-		this.services.add(service);
-	}
-
-	private void clearServices() {
-		this.services.clear();
-	}
-
-	private void init0() {
-		for (final Service s : this.services) {
-			s.init();
-			MinecraftForge.EVENT_BUS.register(s);
-		}
-	}
-
-	private void fini0() {
-		for (final Service s : this.services) {
-			s.fini();
-			MinecraftForge.EVENT_BUS.unregister(s);
-		}
 	}
 
 	public static void initialize() {
-		INSTANCE.addService(INSTANCE);
-		INSTANCE.addService(new AtmosphereService());
-		INSTANCE.addService(new SpeechBubbleService());
-		INSTANCE.addService(new EnvironmentService());
-		INSTANCE.init0();
+		INSTANCE.services.add(INSTANCE);
+		INSTANCE.services.add(new AtmosphereService());
+		INSTANCE.services.add(new SpeechBubbleService());
+		INSTANCE.services.add(new EnvironmentService());
+		INSTANCE.services.forEach(MinecraftForge.EVENT_BUS::register);
 	}
 
 	public static void deinitialize() {
-		INSTANCE.fini0();
-		INSTANCE.clearServices();
-	}
-
-	@SubscribeEvent(priority = EventPriority.LOWEST)
-	public void onWorldLoad(final WorldEvent.Load e) {
-		// Tickle the Dimension Initialize so it has the
-		// latest info.
-		RegistryManager.DIMENSION.loading(e.getWorld());
+		INSTANCE.services.forEach(MinecraftForge.EVENT_BUS::unregister);
+		INSTANCE.services.clear();
 	}
 
 	private long tpsCount = 0;
@@ -114,7 +85,7 @@ public final class ServiceManager extends Service {
 	 */
 	@SubscribeEvent
 	public void tickEvent(@Nonnull final TickEvent.ServerTickEvent event) {
-		if (!ModOptions.logging.reportServerStats || event.phase != Phase.END)
+		if (!ModOptions.diagnostics.reportServerStats || event.phase != Phase.END)
 			return;
 
 		// Spam once a second

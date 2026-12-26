@@ -1,0 +1,13 @@
+// Converted from data/toroquest.json by scripts/convert-configs.py
+{
+	"variators": {
+		"tq_bas": {
+			"volumeScale": 1.5,
+			"footprintScale": 1.5
+		},
+		"tq_rainbow_king": {
+			"volumeScale": 2,
+			"footprintScale": 2
+		}
+	}
+}

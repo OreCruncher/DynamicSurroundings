@@ -61,6 +61,11 @@ public final class TagResolver {
 	// The folder within each namespace's assets that holds the mod's configuration, as in the 26.x line
 	public static final String CONFIG_FOLDER = "dsconfigs";
 
+	// What a tag's members are, the folder its files are in (tags/block, tags/entity_type), as the game's tags
+	public static final String BLOCK = "block";
+	public static final String ENTITY_TYPE = "entity_type";
+	public static final String BIOME = "worldgen/biome";
+
 	private TagResolver() {
 	}
 
@@ -74,14 +79,23 @@ public final class TagResolver {
 	}
 
 	/**
-	 * Where a tag's files are within a namespace's assets: {@code dsurround:effects/floor_squeaks} is
-	 * {@code dsconfigs/tags/block/effects/floor_squeaks.json}. As in the 26.x line, the tag's namespace doesn't
-	 * choose the folder: every namespace's file at that path adds to the tag.
+	 * Where a block tag's files are within a namespace's assets ({@link #filePath(String, String)})
 	 */
 	@Nonnull
 	public static String filePath(@Nonnull final String tag) {
+		return filePath(BLOCK, tag);
+	}
+
+	/**
+	 * Where a tag's files are within a namespace's assets: block tag {@code dsurround:effects/floor_squeaks} is
+	 * {@code dsconfigs/tags/block/effects/floor_squeaks.json}, entity tag {@code dsurround:zombies}
+	 * {@code dsconfigs/tags/entity_type/zombies.json}. As in the 26.x line, the tag's namespace doesn't choose the
+	 * folder: every namespace's file at that path adds to the tag.
+	 */
+	@Nonnull
+	public static String filePath(@Nonnull final String kind, @Nonnull final String tag) {
 		final String name = normalize(tag);
-		return CONFIG_FOLDER + "/tags/block/" + name.substring(name.indexOf(':') + 1) + ".json";
+		return CONFIG_FOLDER + "/tags/" + kind + "/" + name.substring(name.indexOf(':') + 1) + ".json";
 	}
 
 	/**

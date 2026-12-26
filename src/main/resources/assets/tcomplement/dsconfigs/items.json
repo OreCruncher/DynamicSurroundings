@@ -1,0 +1,12 @@
+// Converted from data/tcomplement.json by scripts/convert-configs.py
+{
+	"PLATE": [
+		"tcomplement:manyullyn_helmet",
+		"tcomplement:manyullyn_chestplate",
+		"tcomplement:manyullyn_leggings",
+		"tcomplement:manyullyn_boots"
+	],
+	"AXE": [
+		"knightminer.tcomplement.plugin.exnihilo.items.ItemSledgeHammer"
+	]
+}

@@ -31,7 +31,6 @@ import java.util.Set;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModBase;
-import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.effects.EntityEffect;
 import org.orecruncher.dsurround.client.effects.IEntityEffectFactory;
 import org.orecruncher.dsurround.client.effects.IEntityEffectFactoryFilter;
@@ -39,13 +38,14 @@ import org.orecruncher.dsurround.client.effects.IEntityEffectHandlerState;
 import org.orecruncher.dsurround.client.footsteps.Generator;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.effect.EntityEffectInfo;
+import org.orecruncher.dsurround.registry.effect.EntityEffectType;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.random.XorShiftRandom;
 
 import com.google.common.collect.ImmutableList;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -55,6 +55,7 @@ public class EntityFootprintEffect extends EntityEffect {
 	protected static final Random RANDOM = XorShiftRandom.current();
 
 	// The entity types whose footsteps failed, so each is logged once
+	@Lifetime(value = Lifetime.Scope.BOUNDED, note = "one an entity class, each logged once")
 	private static final Set<Class<?>> FAILED = new HashSet<>();
 
 	protected Generator generator;
@@ -99,44 +100,15 @@ public class EntityFootprintEffect extends EntityEffect {
 	}
 
 	public static final IEntityEffectFactoryFilter DEFAULT_FILTER = (@Nonnull final Entity e,
-			@Nonnull final EntityEffectInfo eei) -> eei.effects.contains("footprint");
+			@Nonnull final EntityEffectInfo eei) -> eei.has(EntityEffectType.FOOTPRINTS);
 
 	public static class Factory implements IEntityEffectFactory {
 
 		@Nonnull
 		@Override
 		public List<EntityEffect> create(@Nonnull final Entity entity) {
-			return ImmutableList
-					.of(entity instanceof EntityPlayer ? new PlayerFootprintEffect() : new EntityFootprintEffect());
+			return ImmutableList.of(new EntityFootprintEffect());
 		}
-	}
-
-	@SideOnly(Side.CLIENT)
-	private static class PlayerFootprintEffect extends EntityFootprintEffect {
-
-		protected int lastStyle;
-
-		@Nonnull
-		@Override
-		public String name() {
-			return "Player Footstep/Prints";
-		}
-
-		@Override
-		public void initialize(@Nonnull final IEntityEffectHandlerState state) {
-			super.initialize(state);
-			this.lastStyle = ModOptions.effects.footprintStyle;
-		}
-
-		@Override
-		public void update(@Nonnull final Entity subject) {
-			if (!this.failed && this.lastStyle != ModOptions.effects.footprintStyle) {
-				this.generator = RegistryManager.FOOTSTEPS.createGenerator((EntityLivingBase) subject);
-				this.lastStyle = ModOptions.effects.footprintStyle;
-			}
-			super.update(subject);
-		}
-
 	}
 
 }

@@ -21,6 +21,8 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/config/biome/biometraits/BiomeNameFallbackAnalyzer.java @ c5c3773e2e
+
 package org.orecruncher.dsurround.registry.biome.traits;
 
 import java.util.Arrays;
@@ -31,6 +33,7 @@ import java.util.Locale;
 import java.util.Set;
 
 import javax.annotation.Nonnull;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 /**
  * Types suggested by the words of a biome's id and name, from the 26.x line's name fallback with Forge's types: the
@@ -43,6 +46,7 @@ import javax.annotation.Nonnull;
 public final class BiomeNameTraits {
 
 	// Endings a word may have past the one looked for: plurals, -y (snowy), -ed (forested), -lands (shrublands)...
+	@Lifetime(Lifetime.Scope.GAME)
 	static final List<String> ENDINGS = Arrays.asList("", "s", "es", "y", "ies", "ed", "ing", "ous", "land", "lands",
 			"wood", "woods");
 

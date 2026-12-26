@@ -26,16 +26,21 @@ package org.orecruncher.dsurround.client.handlers;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.effects.aurora.Aurora;
+import org.orecruncher.dsurround.effects.aurora.CinematicAuroraRenderer;
+import org.orecruncher.dsurround.profiling.ProfileScene;
+import org.orecruncher.dsurround.profiling.Profiler;
+import org.orecruncher.dsurround.lib.compat.FeatureConflict;
 import org.orecruncher.dsurround.profiling.RenderTimers;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.client.aurora.AuroraCinematic;
 import org.orecruncher.dsurround.client.aurora.AuroraFactory;
 import org.orecruncher.dsurround.client.aurora.AuroraUtils;
 import org.orecruncher.dsurround.client.aurora.IAurora;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
-import org.orecruncher.dsurround.lib.OutOfBandTimerEMA;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.lib.DiurnalUtils.DayCycle;
 import org.orecruncher.lib.math.TimerEMA;
 
@@ -52,7 +57,7 @@ public final class AuroraEffectHandler extends EffectHandlerBase {
 	private IAurora current;
 	private int dimensionId;
 
-	private final TimerEMA timer = new OutOfBandTimerEMA("Aurora Render");
+	private final TimerEMA timer = new TimerEMA("Aurora Render");
 	private long nanos;
 
 	public AuroraEffectHandler() {
@@ -62,7 +67,7 @@ public final class AuroraEffectHandler extends EffectHandlerBase {
 	@Override
 	public void onConnect() {
 		this.current = null;
-		((DiagnosticHandler) EffectManager.instance().lookupService(DiagnosticHandler.class)).addTimer(this.timer);
+		EffectManager.instance().addTimer(this.timer);
 	}
 
 	@Override
@@ -75,15 +80,31 @@ public final class AuroraEffectHandler extends EffectHandlerBase {
 		return dc == DayCycle.SUNSET || dc == DayCycle.NIGHTTIME;
 	}
 
+	// On in the options, and no other mod drawing its own
+	private static boolean auroras() {
+		return ModOptions.auroraOptions.enableAuroras && !FeatureConflict.AURORA.isBlocked();
+	}
+
+	/**
+	 * Whether tonight has an aurora, as the 26.x line decides: the night's number (AuroraUtils.night: the same all
+	 * night, and for every player in the world) against the chance. While /dsprofile aurora runs, every night does,
+	 * as 26.x's scene holds one with /dsaurora, which this line hasn't
+	 */
+	private static boolean tonight() {
+		return Aurora.appears(AuroraUtils.night(), ModOptions.auroraOptions.chance)
+				|| Profiler.scene() == ProfileScene.AURORA;
+	}
+
 	private boolean canSpawnAurora() {
 		return this.current == null && canAuroraStay();
 	}
 
 	private boolean canAuroraStay() {
-		if (!ModOptions.aurora.auroraEnable)
+		if (!auroras())
 			return false;
 
 		return isAuroraTimeOfDay()
+				&& tonight()
 				&& AuroraUtils.getChunkRenderDistance() >= 6
 				&& AuroraUtils.dimensionHasAuroras()
 				&& EnvironState.getTruePlayerBiome().getHasAurora();
@@ -97,7 +118,7 @@ public final class AuroraEffectHandler extends EffectHandlerBase {
 			// If completed or the player changed dimensions we want to kill
 			// outright
 			if (this.current.isComplete() || this.dimensionId != EnvironState.getDimensionId()
-					|| !ModOptions.aurora.auroraEnable) {
+					|| !auroras()) {
 				this.current = null;
 			} else {
 				// The style changed in the options: the same night's aurora in the other style, where it is
@@ -128,25 +149,37 @@ public final class AuroraEffectHandler extends EffectHandlerBase {
 		this.nanos = 0;
 	}
 
+	// Each style timed apart, as the 26.x line's are: the cinematic one is a pass over the screen
 	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Aurora"));
+	private static final RenderTimer CINEMATIC_TIMER = RenderTimers.add(new RenderTimer("Aurora (cinematic)"));
+	// Its parts (CinematicAuroraRenderer): the ribbons marched (at Fast, the half size target cleared first), and at
+	// Fast that laid over the screen. Added here, right after the timer they are parts of
+	public static final RenderTimer CINEMATIC_RIBBONS_TIMER = RenderTimers.add(new RenderTimer("- Ribbons"));
+	public static final RenderTimer CINEMATIC_LAID_OVER_TIMER = RenderTimers.add(new RenderTimer("- Laid over"));
 
-	@SubscribeEvent(priority = EventPriority.HIGH)
+	// HIGHEST: first of the effects drawn at the end of the world's drawing, behind the particle weather (HIGH), which
+	// writes no depth and would otherwise be drawn over where the sky is behind it
+	@SubscribeEvent(priority = EventPriority.HIGHEST)
 	public void doRender(@Nonnull final RenderWorldLastEvent event) {
 		if (this.current != null) {
 			final long start = System.nanoTime();
-			RENDER_TIMER.begin();
+			final RenderTimer timer = this.current instanceof AuroraCinematic ? CINEMATIC_TIMER : RENDER_TIMER;
+			// The frame, for the depth copy the cinematic one's Fast quality shares (SceneDepth)
+			CinematicAuroraRenderer.frame(event);
+			timer.begin();
 			try {
 				this.current.render(event.getPartialTicks());
 			} finally {
-				RENDER_TIMER.end();
+				CinematicAuroraRenderer.frame(null);
+				timer.end();
 			}
 			this.nanos += System.nanoTime() - start;
 		}
 	}
 
 	@SubscribeEvent
-	public void diagnostic(@Nonnull final DiagnosticEvent.Gather event) {
-		event.output.add("Aurora: " + (this.current == null ? "NONE" : this.current.toString()));
+	public void diagnostic(@Nonnull final CollectDiagnosticsEvent event) {
+		event.add(CollectDiagnosticsEvent.Section.Systems, "Aurora: " + (this.current == null ? "NONE" : this.current.toString()));
 	}
 
 }

@@ -48,6 +48,11 @@ uniform vec4 RibbonLight[MAX_RIBBONS];
 // Each ribbon's curl: xy its middle on the ground; z how far out its twist reaches; w how far it turns the layer at
 // its middle now, in radians (0: no curl)
 uniform vec4 RibbonCurl[MAX_RIBBONS];
+// At Fast (drawn at half size each way), pixels where the world hides the sky are left out (1.12.2's own: the 26.x line
+// draws the aurora before the world): the frame's depth (SceneDepth), a full size texel of it, and whether to look
+uniform sampler2D DepthSampler;
+uniform vec2 DepthTexel;
+uniform float DepthCull;
 
 // A random value a texel, read smoothly between texels and repeating (NoiseTexture)
 uniform sampler2D NoiseSampler;
@@ -339,6 +344,17 @@ vec3 ribbon_light(int i, vec3 view, float mu, float t, float path, float halo) {
 }
 
 void main() {
+    if (DepthCull > 0.0) {
+        vec2 own = (gl_FragCoord.xy * 2.0 - 0.5) * DepthTexel;
+        vec2 ring = DepthTexel * 2.0;
+        float sky = max(max(texture2D(DepthSampler, own).r, texture2D(DepthSampler, own + vec2(DepthTexel.x, 0.0)).r),
+                        max(texture2D(DepthSampler, own + vec2(0.0, DepthTexel.y)).r, texture2D(DepthSampler, own + DepthTexel).r));
+        sky = max(sky, max(max(texture2D(DepthSampler, own - ring).r, texture2D(DepthSampler, own + vec2(DepthTexel.x * 3.0, -ring.y)).r),
+                           max(texture2D(DepthSampler, own + vec2(-ring.x, DepthTexel.y * 3.0)).r, texture2D(DepthSampler, own + DepthTexel * 3.0).r)));
+        if (sky < 1.0) {
+            discard;
+        }
+    }
     // The pixel's direction: from one point along its line of sight (the near plane, z -1 here) to another further
     // along it, not from the camera,
     // which view bobbing moves (see aurora_realistic.fsh)

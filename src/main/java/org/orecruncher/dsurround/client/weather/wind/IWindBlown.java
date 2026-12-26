@@ -26,6 +26,7 @@ package org.orecruncher.dsurround.client.weather.wind;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.runtime.weather.Shelter;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
@@ -48,14 +49,19 @@ public interface IWindBlown {
 	/**
 	 * Marks a particle as one the wind carries, as open to the weather as it is where it starts: indoors or in a cave
 	 * it stays as it is. Nothing is marked with the option off, or off the client thread (Shelter's scratch state is
-	 * the client thread's).
+	 * the client thread's), or once the wind has failed ({@link WindFailSafe}).
 	 */
 	static void blow(@Nonnull final Particle particle, @Nonnull final World world, final double x, final double y,
 			final double z) {
-		if (!ModOptions.effects.windBlowsParticles || !Minecraft.getMinecraft().isCallingFromMinecraftThread())
+		if (!ModOptions.particleTweaks.windBlowsParticles || !WindFailSafe.carries()
+				|| !Minecraft.getMinecraft().isCallingFromMinecraftThread())
 			return;
-		final float exposure = Shelter.exposure(world, new BlockPos(x, y, z));
-		if (exposure > 0F)
-			((IWindBlown) particle).dsurround$blowInWind(exposure);
+		try {
+			final float exposure = Shelter.exposure(world, new BlockPos(x, y, z));
+			if (exposure > 0F)
+				((IWindBlown) particle).dsurround$blowInWind(exposure);
+		} catch (final Throwable t) {
+			WindFailSafe.failed(t);
+		}
 	}
 }

@@ -24,8 +24,12 @@
 
 package org.orecruncher.dsurround.capabilities.season;
 
+import java.util.Optional;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+
+import org.orecruncher.dsurround.lib.seasons.SeasonCalendar;
 
 import org.orecruncher.dsurround.registry.biome.BiomeInfo;
 
@@ -69,4 +73,32 @@ public interface ISeasonInfo {
 
 	@Nonnull
 	PrecipitationType getPrecipitationType(@Nonnull final BlockPos pos, @Nullable BiomeInfo biome);
+
+	/**
+	 * How far into its wet season a biome with a wet and a dry season instead of warm and cold ones (Serene Seasons'
+	 * tropical biomes) is: 1 in the middle of it, 0.5 as it comes and goes, 0 through the dry season, and 0 for any
+	 * other biome or without seasons
+	 */
+	default float getWetSeason(@Nonnull final Biome biome) {
+		return 0F;
+	}
+
+	/**
+	 * Where the seasons come from, as the 26.x line's providers name themselves: "Serene Seasons", "Simulated", or
+	 * "Vanilla" where there are none
+	 */
+	@Nonnull
+	default String getProviderName() {
+		return "Vanilla";
+	}
+
+	/**
+	 * Where in the year it is, in sub-seasons from the start of early spring (0 up to 12), at a day's resolution so
+	 * that what follows it (leaf thinning, falling leaves, windstorms) changes once a day: empty where there are no
+	 * seasons, or the provider can't say. The 26.x line's {@code ISeasonalInformation.yearPlace}.
+	 */
+	@Nonnull
+	default Optional<SeasonCalendar.Place> yearPlace() {
+		return Optional.empty();
+	}
 }

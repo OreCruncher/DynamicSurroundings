@@ -44,7 +44,7 @@ public class PositionedEmitter extends Emitter {
 
 	@Override
 	protected SoundInstance createSound() {
-		// TODO: The setRepeat() is a hack - should make more formal
+		// An emitter's sound loops for as long as the emitter keeps it
 		return this.effect.createSoundAt(this.position).setRepeat(true);
 	}
 

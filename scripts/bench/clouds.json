@@ -1,0 +1,50 @@
+// Dynamic clouds against vanilla's (the 26.x line's clouds.json): fair weather in the afternoon, a held thunderstorm's
+// deck, and a storm with the sky half covered by tall, broken clouds (26.x's /dsprofile clouds scene, made here with
+// /dsweather clouds: the most sides to draw and cells to rebuild). Lightning is off, so strikes lighting the clouds
+// don't fall unevenly on the runs. Vanilla's clouds have no timer, so the frame's difference is ours less theirs.
+// See README.md.
+{
+  "world": "bench",
+  "seed": 20261206,
+  "setup": ["gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false"],
+  // What the GPU draws scales with the pixels: the same size for every run to compare
+  "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},
+  "warmup": 15,
+  "record": 60,
+  "repeats": 2,
+  "settingSets": {
+    "base": {"weatherOptions.storms.enableLightning": false, "weatherOptions.sky.enableDynamicClouds": true},
+    "vanilla": {"weatherOptions.sky.enableDynamicClouds": false}
+  },
+  // A beach: open, flat, and it rains there; scene names of their own, as the bench remembers where each was
+  "scenes": {
+    "clouds-fair": {
+      "biome": "minecraft:beaches",
+      "pitch": -15,
+      // Afternoon, when fair weather's puffs have built up
+      "commands": ["time set 9000", "weather clear 999999"],
+      "profile": "general"
+    },
+    "clouds-overcast": {
+      "biome": "minecraft:beaches",
+      "pitch": -15,
+      "commands": ["time set 6000"],
+      // Holds a full storm, its clouds as the weather makes them: the lowered, thickened deck
+      "profile": "weather"
+    },
+    "clouds-towers": {
+      "biome": "minecraft:beaches",
+      "pitch": -15,
+      "commands": ["time set 6000", "dsweather clouds 50 60"],
+      "profile": "weather"
+    }
+  },
+  "runs": [
+    {"label": "fair-dynamic", "scene": "clouds-fair", "use": "base"},
+    {"label": "fair-vanilla", "scene": "clouds-fair", "use": ["base", "vanilla"]},
+    {"label": "overcast-dynamic", "scene": "clouds-overcast", "use": "base"},
+    {"label": "overcast-vanilla", "scene": "clouds-overcast", "use": ["base", "vanilla"]},
+    {"label": "towers-dynamic", "scene": "clouds-towers", "use": "base"},
+    {"label": "towers-vanilla", "scene": "clouds-towers", "use": ["base", "vanilla"]}
+  ]
+}

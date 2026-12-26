@@ -21,6 +21,10 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/config/biome/biometraits/BiomeTraits.java @ c5c3773e2e
+// 26.x not taken: c18f8fe18b 26.x's biome definitions; traits here are Forge's biome dictionary types (BiomeTraits)
+// 26.x not taken: 88e8fe8fb2 26.x's biome definition files: 1.12.2 reads the decorator; an unregistered biome is resolved late in BiomeUtil
+
 package org.orecruncher.dsurround.registry.biome.traits;
 
 import java.util.ArrayList;
@@ -37,6 +41,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import javax.annotation.Nonnull;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 /**
  * A biome's Forge biome dictionary types, the ones its mod gave and those worked out for it, and where each came
@@ -49,9 +54,13 @@ import javax.annotation.Nonnull;
  * added (snowy is cold). A biome with neither is worked out from its climate (unless left at the defaults), then its
  * name, then its top block, each filling only the groups ({@link TraitGroup}) nothing before it filled, then what
  * follows from those; last, conflicting guesses are cleaned up.
+ * <p>
+ * A biome's tags ({@code dsurround:is_forest}, tag files a pack maker writes for a mod's biomes) give types as its
+ * mod's are given: a tagged kind keeps the guesses out as a dictionary kind does.
  */
 public final class BiomeTraits {
 
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final Set<String> WET_KINDS = new HashSet<>(Arrays.asList("BEACH", "OCEAN", "RIVER", "SWAMP"));
 
 	// In the order added
@@ -67,6 +76,9 @@ public final class BiomeTraits {
 		final BiomeTraits result = new BiomeTraits();
 		for (final String t : biome.types)
 			result.types.put(t, TraitSource.DICTIONARY);
+		// The 26.x line takes its tags first, as the most trusted; here the dictionary's types come first and a tag
+		// adds beside them, both given: a tag settles a group before any guess, and can't take a type away
+		result.add(biome.tagged, TraitSource.TAG);
 		result.add(derive(result.names()), TraitSource.DERIVED);
 
 		if (result.hasAny(TraitGroup.KIND) || result.hasAny(TraitGroup.DIMENSION))
@@ -94,7 +106,7 @@ public final class BiomeTraits {
 	}
 
 	/**
-	 * The types worked out, not given
+	 * The types the biome dictionary didn't give: worked out, or from tags
 	 */
 	@Nonnull
 	public Set<String> added() {

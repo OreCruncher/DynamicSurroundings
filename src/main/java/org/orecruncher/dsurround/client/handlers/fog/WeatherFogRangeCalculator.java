@@ -33,7 +33,8 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 /**
  * Calculates the fog ranges based on current weather. The stronger the
- * intensity of the storm the foggier it gets.
+ * intensity of the storm the foggier it gets, as far as the player is out in it
+ * ({@link WeatherExposure}): caves and buildings keep it out.
  */
 @SideOnly(Side.CLIENT)
 public class WeatherFogRangeCalculator extends VanillaFogRangeCalculator {
@@ -42,6 +43,11 @@ public class WeatherFogRangeCalculator extends VanillaFogRangeCalculator {
 	protected static final float END_IMPACT = 0.4F;
 
 	protected final FogResult cache = new FogResult();
+	protected final WeatherExposure exposure;
+
+	public WeatherFogRangeCalculator(@Nonnull final WeatherExposure exposure) {
+		this.exposure = exposure;
+	}
 
 	@Override
 	@Nonnull
@@ -54,7 +60,7 @@ public class WeatherFogRangeCalculator extends VanillaFogRangeCalculator {
 	public FogResult calculate(@Nonnull final EntityViewRenderEvent.RenderFogEvent event) {
 		// Start with what vanilla thinks
 		this.cache.set(event);
-		final float rainStr = Weather.getIntensityLevel();
+		final float rainStr = Weather.getIntensityLevel() * this.exposure.get((float) event.getRenderPartialTicks());
 		if (rainStr > 0) {
 			// Calculate our scaling factor
 			final float startScale = 1F - (START_IMPACT * rainStr);

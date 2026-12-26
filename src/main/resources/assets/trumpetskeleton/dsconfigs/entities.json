@@ -1,0 +1,6 @@
+// The footstep variators of trumpetskeleton's mobs
+{
+	"trumpetskeleton:trumpet_skeleton": {
+		"variator": "skeleton"
+	}
+}

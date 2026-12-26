@@ -47,7 +47,7 @@ public abstract class MixinInventoryEffectRenderer extends GuiContainer {
 	@Inject(method = "updateActivePotionEffects()V", at = @At("HEAD"), cancellable = true)
 	private void handleUpdate(CallbackInfo ci)
 	{
-		if (ModOptions.asm.disablePotionIconsInInventory) {
+		if (ModOptions.generalOptions.disablePotionIconsInInventory) {
 			this.hasActivePotionEffects = false;
 			ci.cancel();
 		}

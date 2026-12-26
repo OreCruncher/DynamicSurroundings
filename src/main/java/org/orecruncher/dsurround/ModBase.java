@@ -31,12 +31,14 @@ import javax.annotation.Nonnull;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
+import org.orecruncher.dsurround.config.LegacySoundLevels;
+import org.orecruncher.dsurround.launch.ModLoaded;
+import org.orecruncher.dsurround.network.Network;
 import org.orecruncher.dsurround.proxy.IProxy;
 import org.orecruncher.lib.VersionChecker;
 import org.orecruncher.lib.VersionHelper;
 import org.orecruncher.lib.logging.ModLog;
 
-import net.minecraft.client.Minecraft;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.fml.common.Mod;
@@ -58,7 +60,6 @@ import net.minecraftforge.fml.common.network.FMLNetworkEvent.ClientConnectedToSe
 import net.minecraftforge.fml.common.network.FMLNetworkEvent.ClientDisconnectionFromServerEvent;
 import net.minecraftforge.fml.common.network.NetworkCheckHandler;
 import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
 
 //@formatter:off
 @Mod(
@@ -125,12 +126,8 @@ public class ModBase {
 		return isInitialized;
 	}
 
-	@SideOnly(Side.CLIENT)
-	public static boolean routePacketToServer() {
-		return ModBase.isInstalledOnServer() && !Minecraft.getMinecraft().isIntegratedServerRunning();
-	}
-
 	public ModBase() {
+		ModLoaded.set();
 		logger = ModLog.setLogger(ModInfo.MOD_ID, LogManager.getLogger(ModInfo.MOD_ID));
 
 		final String cmdText = System.getProperty("dsurround.devMode");
@@ -151,11 +148,16 @@ public class ModBase {
 		config = new Configuration(new File(dataDirectory, ModInfo.MOD_ID + ".cfg"), ModInfo.VERSION);
 
 		config.load();
+		// Before 4.1.0 the Footsteps and Biomes volumes were the game's sliders, in its options.txt
+		final boolean volumesSaved = config.hasCategory(ModOptions.CATEGORY_SOUND_VOLUMES);
 		ModOptions.load(config);
+		if (!volumesSaved && LegacySoundLevels.migrate(config,
+				new File(event.getModConfigurationDirectory().getParentFile(), "options.txt")))
+			ModOptions.load(config);
 		config.save();
 
-		logger.setDebug(ModOptions.logging.enableDebugLogging);
-		logger.setTraceMask(ModOptions.logging.debugFlagMask);
+		logger.setDebug(ModOptions.diagnostics.enableDebugLogging);
+		logger.setTraceMask(ModOptions.diagnostics.traceMask);
 
 		proxy.preInit(event);
 	}
@@ -187,13 +189,19 @@ public class ModBase {
 	public boolean checkModLists(@Nonnull final Map<String, String> modList, @Nonnull final Side side) {
 		final String modVersion = modList.get(ModInfo.MOD_ID);
 
-		if (side == Side.SERVER) {
+		// The multiplayer screen's pings ask too, for each server listed, from Netty threads of their own: one answered
+		// after the joined server's handshake set what that server has. Only the handshake's answer is kept
+		if (side == Side.SERVER && !fromServerList()) {
 			installedOnServer = !StringUtils.isEmpty(modVersion);
+			Network.dropServerPackets(false);
 			if (installedOnServer) {
 				log().info("%s version %s is installed on the server", ModInfo.MOD_NAME, modVersion);
 				if (VersionHelper.compareVersions(modVersion, SERVER_VERSION) < 0) {
-					log().info("For the best experience the server should be running at least version %s",
-							SERVER_VERSION);
+					// Its messages are numbered differently: taken as a server without the mod, its packets dropped
+					installedOnServer = false;
+					Network.dropServerPackets(true);
+					log().warn("The server's %s is older than %s, whose messages this version can't read; it is "
+							+ "played as a server without the mod", ModInfo.MOD_NAME, SERVER_VERSION);
 				}
 			}
 		}
@@ -204,11 +212,23 @@ public class ModBase {
 		return true;
 	}
 
+	/**
+	 * Whether the mod list check comes from a server list ping (FMLClientHandler.bindServerListData), not a connection's
+	 * handshake (FMLHandshakeClientState). Forge passes nothing that tells them apart; this runs once a ping or a
+	 * connection.
+	 */
+	private static boolean fromServerList() {
+		for (final StackTraceElement frame : Thread.currentThread().getStackTrace())
+			if ("bindServerListData".equals(frame.getMethodName())
+					&& "net.minecraftforge.fml.client.FMLClientHandler".equals(frame.getClassName()))
+				return true;
+		return false;
+	}
+
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public void clientConnect(@Nonnull final ClientConnectedToServerEvent event) {
-		// The check handler also runs for every server the multiplayer screen pings,
-		// and a vanilla server sends no mod list, so the last ping's answer would
-		// stand. A modded server's handshake runs the check before this event.
+		// A vanilla server sends no mod list, so no handshake check ran for it. A
+		// modded server's handshake runs the check before this event.
 		if ("VANILLA".equals(event.getConnectionType()))
 			installedOnServer = false;
 		proxy.clientConnect(event);
@@ -218,23 +238,14 @@ public class ModBase {
 	public void clientDisconnect(@Nonnull final ClientDisconnectionFromServerEvent event) {
 		proxy.clientDisconnect(event);
 		installedOnServer = false;
+		Network.dropServerPackets(false);
 	}
 
 	@SubscribeEvent
 	public void playerLogin(final PlayerLoggedInEvent event) {
-		// Only to whoever can act on it: the host in single player or LAN, operators on a server. Every player joining
-		// was told the server's mod had an update
-		if (ModOptions.logging.enableVersionChecking && runsTheServer(event.player))
+		// OreLib tells only whoever can act on it: the host in single player or LAN, operators on a server
+		if (ModOptions.generalOptions.enableModUpdateChatMessage)
 			VersionChecker.doCheck(event, ModInfo.MOD_ID);
-	}
-
-	private static boolean runsTheServer(@Nonnull final net.minecraft.entity.player.EntityPlayer player) {
-		final net.minecraft.server.MinecraftServer server = player.getServer();
-		if (server == null)
-			return false;
-		if (!server.isDedicatedServer())
-			return player.getName().equals(server.getServerOwner());
-		return server.getPlayerList().canSendCommands(player.getGameProfile());
 	}
 
 	////////////////////////
@@ -250,6 +261,8 @@ public class ModBase {
 	@EventHandler
 	public void serverStarting(@Nonnull final FMLServerStartingEvent event) {
 		proxy.serverStarting(event);
+		// Gradle's serverSmokeTest only (development; nothing in a published jar)
+		org.orecruncher.dsurround.profiling.ServerSmokeHook.start(event.getServer());
 	}
 
 	@EventHandler

@@ -23,18 +23,17 @@
 package org.orecruncher.dsurround.expression;
 
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
-import org.orecruncher.lib.expression.Dynamic;
-import org.orecruncher.lib.expression.DynamicVariantList;
 
-public class BiomeVariables extends DynamicVariantList {
+public class BiomeVariables extends Variables {
 
 	public BiomeVariables() {
-		add(new Dynamic.DynamicString("biome.name", () -> EnvironState.getBiomeName()));
-		add(new Dynamic.DynamicString("biome.id", () -> EnvironState.getPlayerBiome().getKey().toString()));
-		add(new Dynamic.DynamicString("biome.modid", () -> EnvironState.getPlayerBiome().getKey().getResourceDomain()));
-		add(new Dynamic.DynamicString("biome.temperature", () -> EnvironState.getBiomeTemperature().getValue()));
-		add(new Dynamic.DynamicNumber("biome.rainfall", () -> EnvironState.getPlayerBiome().getRainfall()));
-		add(new Dynamic.DynamicNumber("biome.temperatureValue", () -> EnvironState.getPlayerBiome().getTemperature()));
-		add(new Dynamic.DynamicString("biome.traits", () -> EnvironState.getPlayerBiome().getBiomeTraits()));
+		super("biome");
+		string("biome.name", () -> EnvironState.getBiomeName());
+		string("biome.id", () -> EnvironState.getPlayerBiome().getKey().toString());
+		string("biome.modid", () -> EnvironState.getPlayerBiome().getKey().getResourceDomain());
+		string("biome.temperature", () -> EnvironState.getBiomeTemperature().getValue());
+		number("biome.rainfall", () -> EnvironState.getPlayerBiome().getRainfall());
+		number("biome.temperatureValue", () -> EnvironState.getPlayerBiome().getTemperature());
+		string("biome.traits", () -> EnvironState.getPlayerBiome().getBiomeTraits());
 	}
 }

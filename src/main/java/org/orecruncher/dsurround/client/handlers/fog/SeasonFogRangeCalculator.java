@@ -32,6 +32,7 @@ import org.orecruncher.dsurround.capabilities.season.ISeasonInfo;
 import org.orecruncher.dsurround.capabilities.season.SeasonType;
 import org.orecruncher.dsurround.capabilities.season.SeasonType.SubType;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 import it.unimi.dsi.fastutil.objects.Object2ReferenceOpenHashMap;
 import net.minecraft.world.World;
@@ -41,6 +42,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public class SeasonFogRangeCalculator extends MorningFogRangeCalculator {
 
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final Map<SeasonKey, FogType> MAPPING = new Object2ReferenceOpenHashMap<>();
 	static {
 		MAPPING.put(new SeasonKey(SeasonType.AUTUMN, SubType.EARLY), FogType.NORMAL);
@@ -70,14 +72,8 @@ public class SeasonFogRangeCalculator extends MorningFogRangeCalculator {
 	public FogType getFogType() {
 		final World world = EnvironState.getWorld();
 		final ISeasonInfo cap = CapabilitySeasonInfo.getCapability(world);
-		if (cap != null) {
-			final SeasonType t = cap.getSeasonType();
-			final SeasonType.SubType st = cap.getSeasonSubType();
-			final FogType type = MAPPING.get(new SeasonKey(t, st));
-			if (type != null)
-				return type;
-		}
-		return super.getFogType();
+		final FogType type = MAPPING.get(new SeasonKey(cap.getSeasonType(), cap.getSeasonSubType()));
+		return type != null ? type : super.getFogType();
 	}
 
 	private static class SeasonKey implements Map.Entry<SeasonType, SubType> {

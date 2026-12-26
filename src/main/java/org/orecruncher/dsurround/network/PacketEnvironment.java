@@ -49,6 +49,10 @@ public class PacketEnvironment implements IMessage {
 
 	@Override
 	public void fromBytes(@Nonnull final ByteBuf buf) {
+		if (Network.dropsServerPackets()) {
+			buf.skipBytes(buf.readableBytes());
+			return;
+		}
 		this.inVillage = buf.readBoolean();
 	}
 
@@ -61,6 +65,8 @@ public class PacketEnvironment implements IMessage {
 		@Override
 		@Nullable
 		public IMessage onMessage(@Nonnull final PacketEnvironment message, @Nullable final MessageContext ctx) {
+			if (Network.dropsServerPackets())
+				return null;
 			if (ctx != null) {
 				ModBase.proxy().getThreadListener(ctx)
 						.addScheduledTask(() -> EnvironState.setInVillage(message.inVillage));

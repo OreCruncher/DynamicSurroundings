@@ -22,20 +22,26 @@
  */
 
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/RainMix.java @ 5dcd48874d
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/runtime/weather/StormSounds.java @ d7ca43d0fa
+
 package org.orecruncher.dsurround.client.weather;
 
 import javax.annotation.Nullable;
 
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.MathHelper;
+
+import org.orecruncher.dsurround.lib.mc.Mth;
+import org.orecruncher.dsurround.runtime.audio.FixedFilter;
 
 /**
  * How one rain sound is played, from the 26.x line's (its RainMix and StormSounds): the mod's calm rain, louder as the
  * storm strengthens, a medium rain through middling storms and vanilla's heavier rain from a moderate storm up, each
  * at vanilla's volume and pitch for where it plays, scaled, so a drizzle patters, a steady rain hisses and a downpour
  * roars (vanilla's recordings are some 19 dB louder than the calm and medium rain, which make the bed under it). With
- * rain on surfaces it sounds like what it lands on: at the surface's volume and pitch (see {@link RainSurface}), with
- * the surface's own rain in place of part of all three. A single sound (vanilla's rain by option, or dust) is played
+ * rain on surfaces it sounds like what it lands on (see {@link RainSurface}): through the surface's filter where one
+ * can be set (enhanced sound processing on), at the surface's volume and pitch, with the surface's own rain in place of
+ * part of all three. A single sound (vanilla's rain by option, or dust) is played
  * as it is handed in, the surface's rain in place of part of it.
  */
 public final class RainMix {
@@ -76,6 +82,11 @@ public final class RainMix {
 	public final float heavyVolume;
 	public final float pitch;
 	/**
+	 * The filter the rains play through (not the surface's own rain), or null for none
+	 */
+	@Nullable
+	public final FixedFilter filter;
+	/**
 	 * The surface's own rain, or null for none, and its volume; it is played as recorded, not pitched (a roof's lower
 	 * pitch included)
 	 */
@@ -84,11 +95,12 @@ public final class RainMix {
 	public final float layerVolume;
 
 	private RainMix(final float volume, final float mediumVolume, final float heavyVolume, final float pitch,
-			@Nullable final ResourceLocation layer, final float layerVolume) {
+			@Nullable final FixedFilter filter, @Nullable final ResourceLocation layer, final float layerVolume) {
 		this.volume = volume;
 		this.mediumVolume = mediumVolume;
 		this.heavyVolume = heavyVolume;
 		this.pitch = pitch;
+		this.filter = filter;
 		this.layer = layer;
 		this.layerVolume = layerVolume;
 	}
@@ -100,13 +112,17 @@ public final class RainMix {
 	 * @param volume    vanilla's volume where it plays ({@link #VANILLA_VOLUME}, {@link #VANILLA_VOLUME_ABOVE})
 	 * @param pitch     its pitch (lower on a roof above the player)
 	 * @param rainLevel the storm's strength, 0 to 1
+	 * @param filtersAvailable whether the surface's filter can be set (enhanced sound processing is on, and its
+	 *                         OpenAL has that kind: see EnhancedSoundProcessor.canSetFilter)
 	 */
-	public static RainMix of(@Nullable final RainSurface surface, float volume, float pitch, final float rainLevel) {
+	public static RainMix of(@Nullable final RainSurface surface, float volume, float pitch, final float rainLevel,
+			final boolean filtersAvailable) {
+		final FixedFilter filter = filterOf(surface, filtersAvailable);
 		ResourceLocation layer = null;
 		float layerVolume = 0F;
 		if (surface != null) {
-			volume *= surface.volume();
-			pitch *= surface.pitch();
+			volume *= surface.volume(filter != null);
+			pitch *= surface.pitch(filter != null);
 			layer = surface.layer();
 			if (layer != null) {
 				// Its share of all three, so it rises with the storm as they do
@@ -115,28 +131,38 @@ public final class RainMix {
 			}
 		}
 		return new RainMix(volume * calmShare(rainLevel), volume * mediumShare(rainLevel),
-				volume * heavyShare(rainLevel), pitch, layer, layerVolume);
+				volume * heavyShare(rainLevel), pitch, filter, layer, layerVolume);
 	}
 
 	/**
 	 * A single sound, played as it is handed in
 	 */
-	public static RainMix single(@Nullable final RainSurface surface, float volume, float pitch) {
+	public static RainMix single(@Nullable final RainSurface surface, float volume, float pitch,
+			final boolean filtersAvailable) {
 		if (surface == null)
-			return new RainMix(volume, 0F, 0F, pitch, null, 0F);
-		volume *= surface.volume();
-		pitch *= surface.pitch();
+			return new RainMix(volume, 0F, 0F, pitch, null, null, 0F);
+		final FixedFilter filter = filterOf(surface, filtersAvailable);
+		volume *= surface.volume(filter != null);
+		pitch *= surface.pitch(filter != null);
 		final ResourceLocation layer = surface.layer();
 		if (layer == null)
-			return new RainMix(volume, 0F, 0F, pitch, null, 0F);
-		return new RainMix(volume * (1F - LAYER_SHARE), 0F, 0F, pitch, layer, volume * LAYER_SHARE);
+			return new RainMix(volume, 0F, 0F, pitch, filter, null, 0F);
+		return new RainMix(volume * (1F - LAYER_SHARE), 0F, 0F, pitch, filter, layer, volume * LAYER_SHARE);
+	}
+
+	/**
+	 * The surface's filter, if it has one and a filter can be set
+	 */
+	@Nullable
+	private static FixedFilter filterOf(@Nullable final RainSurface surface, final boolean filtersAvailable) {
+		return surface != null && filtersAvailable ? surface.filter() : null;
 	}
 
 	/**
 	 * The calm rain's volume at a storm's strength, as a share of vanilla's
 	 */
 	static float calmShare(final float rainLevel) {
-		final float t = MathHelper.clamp(rainLevel, 0F, 1F);
+		final float t = Mth.clamp(rainLevel, 0F, 1F);
 		return QUIETEST + (1F - QUIETEST) * t;
 	}
 
@@ -163,7 +189,7 @@ public final class RainMix {
 	}
 
 	private static float smoothStep(final float from, final float to, final float x) {
-		final float t = MathHelper.clamp((x - from) / (to - from), 0F, 1F);
+		final float t = Mth.clamp((x - from) / (to - from), 0F, 1F);
 		return t * t * (3F - 2F * t);
 	}
 }

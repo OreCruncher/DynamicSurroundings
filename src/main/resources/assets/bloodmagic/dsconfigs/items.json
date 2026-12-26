@@ -1,0 +1,28 @@
+// Converted from data/bloodmagic.json by scripts/convert-configs.py
+{
+	"LEATHER": [
+		"bloodmagic:pack_sacrifice",
+		"bloodmagic:pack_self_sacrifice"
+	],
+	"PLATE": [
+		"bloodmagic:living_armour_helmet",
+		"bloodmagic:living_armour_chest",
+		"bloodmagic:living_armour_leggings",
+		"bloodmagic:living_armour_boots",
+		"bloodmagic:sentient_armour_helmet",
+		"bloodmagic:sentient_armour_chest",
+		"bloodmagic:sentient_armour_leggings",
+		"bloodmagic:sentient_armour_boots"
+	],
+	"AXE": [
+		"WayofTime.bloodmagic.item.ItemBoundAxe",
+		"WayofTime.bloodmagic.item.ItemBoundPickaxe"
+	],
+	"SWORD": [
+		"WayofTime.bloodmagic.item.ItemBoundSword",
+		"WayofTime.bloodmagic.item.ItemDaggerOfSacrifice"
+	],
+	"TOOL": [
+		"WayofTime.bloodmagic.item.ItemBoundShovel"
+	]
+}

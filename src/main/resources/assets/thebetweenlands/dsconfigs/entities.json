@@ -1,0 +1,12 @@
+// Converted from data/thebetweenlands.json by scripts/convert-configs.py
+{
+	"thebetweenlands:dark_druid": {
+		"effects": "footprint"
+	},
+	"thebetweenlands:tar_beast": {
+		"effects": "footprint"
+	},
+	"thebetweenlands:swamp_hag": {
+		"effects": "footprint"
+	}
+}

@@ -32,6 +32,7 @@ import javax.annotation.Nullable;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import org.orecruncher.dsurround.lib.Lifetime;
 
 @SideOnly(Side.CLIENT)
 public enum Substrate {
@@ -42,6 +43,7 @@ public enum Substrate {
 	FENCE("bigger");
 	//@formatter:on
 
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final Map<String, Substrate> lookup = new Object2ObjectOpenHashMap<>();
 	static {
 		for (final Substrate s : Substrate.values())

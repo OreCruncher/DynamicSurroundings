@@ -1,0 +1,17 @@
+// Converted from data/aether_legacy.json by scripts/convert-configs.py
+[
+	{
+		"biomeSelector": "biome.id == 'aether_legacy:aether_highlands'",
+		"_comment": "The Aether's one biome: islands of grass and skyroot trees, with the temperate forest's sounds",
+		"acoustics": [
+			{
+				"factory": "dsurround:forest",
+				"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isDay"
+			},
+			{
+				"factory": "dsurround:crickets",
+				"conditions": "weather.isNotRaining && !weather.canWaterFreeze && diurnal.isNight"
+			}
+		]
+	}
+]

@@ -31,7 +31,8 @@ import javax.annotation.Nonnull;
 
 /**
  * What is known of a biome to work out its types from, with nothing of the game in it (so tests need no game): its
- * id's path and name, its biome dictionary types by name, its climate and its top block's id.
+ * id's path and name, its biome dictionary types by name, the types its biome tags give it (is_forest gives FOREST),
+ * its climate and its top block's id.
  */
 public final class BiomeEvidence {
 
@@ -42,6 +43,7 @@ public final class BiomeEvidence {
 	public final String path;
 	public final String name;
 	public final Set<String> types;
+	public final Set<String> tagged;
 	public final float temperature;
 	public final float rainfall;
 	public final boolean canRain;
@@ -52,9 +54,16 @@ public final class BiomeEvidence {
 	public BiomeEvidence(@Nonnull final String path, @Nonnull final String name, @Nonnull final Set<String> types,
 			final float temperature, final float rainfall, final boolean canRain, final boolean snows,
 			final boolean highHumidity, @Nonnull final String topBlock) {
+		this(path, name, types, Collections.emptySet(), temperature, rainfall, canRain, snows, highHumidity, topBlock);
+	}
+
+	public BiomeEvidence(@Nonnull final String path, @Nonnull final String name, @Nonnull final Set<String> types,
+			@Nonnull final Set<String> tagged, final float temperature, final float rainfall, final boolean canRain,
+			final boolean snows, final boolean highHumidity, @Nonnull final String topBlock) {
 		this.path = path;
 		this.name = name;
 		this.types = Collections.unmodifiableSet(new LinkedHashSet<>(types));
+		this.tagged = Collections.unmodifiableSet(new LinkedHashSet<>(tagged));
 		this.temperature = temperature;
 		this.rainfall = rainfall;
 		this.canRain = canRain;

@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModOptions;
@@ -36,6 +37,7 @@ import org.orecruncher.dsurround.client.effects.EntityEffect;
 import org.orecruncher.dsurround.client.effects.IEntityEffectFactory;
 import org.orecruncher.dsurround.client.effects.IEntityEffectFactoryFilter;
 import org.orecruncher.dsurround.client.effects.IEntityEffectHandlerState;
+import org.orecruncher.dsurround.registry.effect.EntityChat;
 import org.orecruncher.dsurround.registry.effect.EntityEffectInfo;
 
 import com.google.common.collect.ImmutableList;
@@ -46,6 +48,7 @@ import net.minecraft.entity.monster.EntityVex;
 import net.minecraft.entity.monster.EntityVindicator;
 import net.minecraft.entity.monster.EntityZombie;
 import net.minecraft.entity.passive.EntityVillager;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.EntitySelectors;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -53,24 +56,21 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public class VillagerChatEffect extends EntityEffect {
 
-	static {
-		// Setup the flee timers for villagers
-		EntityChatEffect.setTimers("villager.flee", 250, 200);
-	}
-
 	protected final Predicate<Entity> pred;
 	protected final EntityChatEffect normalChat;
+	// Null when the villager has nothing to say running away (entity_chat.json's flee)
+	@Nullable
 	protected final EntityChatEffect fleeChat;
 	protected boolean runningScared = false;
 
-	public VillagerChatEffect(@Nonnull final Entity entity) {
+	public VillagerChatEffect(@Nonnull final Entity entity, @Nonnull final EntityChat.Chatter chatter) {
 		final EntityVillager villager = (EntityVillager) entity;
 		// Not getEntitySenses(): its cache is only cleared by the AI, which doesn't run on
 		// the client, so its first answer would stand
 		this.pred = EntitySelectors.CAN_AI_TARGET
 				.and(input -> input.isEntityAlive() && villager.canEntityBeSeen(input));
-		this.normalChat = new EntityChatEffect(entity);
-		this.fleeChat = new EntityChatEffect(entity, "villager.flee");
+		this.normalChat = new EntityChatEffect(entity, chatter);
+		this.fleeChat = chatter.flee() == null ? null : new EntityChatEffect(entity, chatter.flee());
 	}
 
 	@Nonnull
@@ -83,12 +83,13 @@ public class VillagerChatEffect extends EntityEffect {
 	public void initialize(@Nonnull final IEntityEffectHandlerState state) {
 		super.initialize(state);
 		this.normalChat.initialize(state);
-		this.fleeChat.initialize(state);
+		if (this.fleeChat != null)
+			this.fleeChat.initialize(state);
 	}
 
 	@Override
 	public void update(@Nonnull final Entity subject) {
-		if (!ModOptions.speechbubbles.enableEntityChat)
+		if (!ModOptions.speechBubbles.enableEntityChat)
 			return;
 
 		// Children don't speak - makes them suspicious...
@@ -98,7 +99,8 @@ public class VillagerChatEffect extends EntityEffect {
 
 		if (villagerThreatened(entity)) {
 			this.runningScared = true;
-			this.fleeChat.update(subject);
+			if (this.fleeChat != null)
+				this.fleeChat.update(subject);
 		} else {
 			if (this.runningScared) {
 				this.runningScared = false;
@@ -119,31 +121,27 @@ public class VillagerChatEffect extends EntityEffect {
 				return data.isFleeing();
 		}
 
-		for (final Entity e : entity.getEntityWorld().loadedEntityList) {
-			if (e.getDistanceSq(entity) <= 64.0) {
+		// Those within 8 blocks, from the chunks around: it walked every loaded entity, for each villager, every tick
+		final AxisAlignedBB around = entity.getEntityBoundingBox().grow(8.0D);
+		return !entity.getEntityWorld().getEntitiesInAABBexcluding(entity, around, e -> e != null
+				&& e.getDistanceSq(entity) <= 64.0
 				// From EntityVillager's AvoidEntity AI
-				if (e instanceof EntityZombie || e instanceof EntityEvoker || e instanceof EntityVex
-						|| e instanceof EntityVindicator) {
-					if (this.pred.test(e)) {
-						return true;
-					}
-				}
-			}
-		}
-
-		return false;
+				&& (e instanceof EntityZombie || e instanceof EntityEvoker || e instanceof EntityVex
+						|| e instanceof EntityVindicator)
+				&& this.pred.test(e)).isEmpty();
 	}
 
 	public static final IEntityEffectFactoryFilter DEFAULT_FILTER = (@Nonnull final Entity e,
-			@Nonnull final EntityEffectInfo eei) -> eei.effects.contains("chat") && e instanceof EntityVillager
-					&& EntityChatEffect.hasMessages(e);
+			@Nonnull final EntityEffectInfo eei) -> e instanceof EntityVillager
+					&& EntityChatEffect.chatterFor(e) != null;
 
 	public static class Factory implements IEntityEffectFactory {
 
 		@Nonnull
 		@Override
 		public List<EntityEffect> create(@Nonnull final Entity entity) {
-			return ImmutableList.of(new VillagerChatEffect(entity));
+			final EntityChat.Chatter chatter = EntityChatEffect.chatterFor(entity);
+			return chatter == null ? ImmutableList.of() : ImmutableList.of(new VillagerChatEffect(entity, chatter));
 		}
 	}
 

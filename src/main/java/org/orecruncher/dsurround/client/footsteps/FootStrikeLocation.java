@@ -103,14 +103,6 @@ public final class FootStrikeLocation {
 		return offset(EnumFacing.WEST, 1);
 	}
 
-	public Vec3d up() {
-		return offset(EnumFacing.UP, 1);
-	}
-
-	public Vec3d down() {
-		return offset(EnumFacing.DOWN, 1);
-	}
-
 	/**
 	 * Offsets this strike position n blocks in the given direction
 	 */
@@ -122,16 +114,9 @@ public final class FootStrikeLocation {
 	}
 
 	/**
-	 * Determines the actual footprint location based on the BlockPos provided. The
-	 * print is to ride on top of the bounding box. If the block does not have a
-	 * print a null is returned.
+	 * Where the footprint goes: on top of the bounding box of the block stepped on, at the strike
 	 *
-	 * @param entity The Entity generating the print
-	 * @param pos    The block position where the footprint is to be placed on top
-	 * @param xx     Calculated foot position for X
-	 * @param zz     Calculated foot position for Z
-	 * @return Vector containing footprint coordinates or null if no footprint is to
-	 *         be generated
+	 * @return the footprint's position, or null if the block takes no print
 	 */
 	@Nullable
 	protected Vec3d footprintPosition() {

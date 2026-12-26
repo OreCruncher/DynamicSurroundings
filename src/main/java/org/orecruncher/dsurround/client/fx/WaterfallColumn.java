@@ -22,6 +22,9 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/WaterfallColumn.java @ d9b1951df8
+// 26.x not taken: d9b1951d only water with the splash block effect reaches isStep here, so there is no fluid-less block to settle early
+
 package org.orecruncher.dsurround.client.fx;
 
 import javax.annotation.Nonnull;
@@ -71,7 +74,7 @@ public final class WaterfallColumn {
 	/**
 	 * Whether a liquid block is a source (a still pool)
 	 */
-	static boolean isSource(@Nonnull final IBlockState state) {
+	public static boolean isSource(@Nonnull final IBlockState state) {
 		if (state.getBlock() instanceof BlockLiquid)
 			return state.getValue(BlockLiquid.LEVEL) == 0;
 		if (state.getPropertyKeys().contains(BlockFluidBase.LEVEL))
@@ -125,6 +128,22 @@ public final class WaterfallColumn {
 			return false;
 		final BlockPos above = pos.up();
 		return isFalling(world, above, world.getBlockState(above)) && canSpread(world, pos) && landsOn(world, pos);
+	}
+
+	/**
+	 * Whether liquid at {@code pos} is a step: where flowing liquid drops a single block. It is falling, the liquid
+	 * above it (that it spilled from) isn't, it lands on something, and it can spread sideways from there (see
+	 * {@link #canSpread}): flowing water under still water in a walled shaft (a village well) is all of the rest, deep
+	 * under the surface, and made foam there. A drop of two or more blocks is a waterfall instead, which needs falling
+	 * liquid above where it lands; so the two never overlap. A run of steps down a slope is a step at each one.
+	 */
+	public static boolean isStep(@Nonnull final IBlockAccess world, @Nonnull final BlockPos pos) {
+		if (!isFalling(world, pos, world.getBlockState(pos)))
+			return false;
+		final BlockPos above = pos.up();
+		final IBlockState up = world.getBlockState(above);
+		return up.getMaterial().isLiquid() && !isFalling(world, above, up) && landsOn(world, pos)
+				&& canSpread(world, pos);
 	}
 
 	/**

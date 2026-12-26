@@ -28,16 +28,19 @@ import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import org.orecruncher.dsurround.effects.ViewSides;
+
+import javax.annotation.Nullable;
 
 @SideOnly(Side.CLIENT)
 public interface IParticleMote {
 
 	/**
-	 * Indicates if a mote is active or is considered dead.
+	 * Indicates if a mote is dead: killed, or done (the collection then lets it go).
 	 *
-	 * @return true if the mote is active; false otherwise
+	 * @return true if the mote is dead; false while it is active
 	 */
-	boolean isAlive();
+	boolean isDead();
 
 	/**
 	 * Kills a mote. It will stop displaying and be released from collections.
@@ -56,5 +59,14 @@ public interface IParticleMote {
 	 */
 	void renderParticle(final BufferBuilder buffer, final Entity entityIn, final float partialTicks, final float rotX,
 			final float rotZ, final float rotYZ, final float rotXY, final float rotXZ);
+
+	/**
+	 * Whether the mote can be seen: inside the edges of the view
+	 *
+	 * @param sides the edges of the view; null to draw everything
+	 */
+	default boolean inView(@Nullable final ViewSides sides, final float partialTicks) {
+		return true;
+	}
 
 }

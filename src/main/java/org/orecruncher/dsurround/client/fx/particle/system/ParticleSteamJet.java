@@ -22,11 +22,17 @@
  * THE SOFTWARE.
  */
 
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/systems/SteamEffectSystem.java @ 592a40e649
+// 26.x not taken: 1b26136831 the steam style option: 1.12.2's steam is vanilla's smoke texture, its one style
+
 package org.orecruncher.dsurround.client.fx.particle.system;
+
+import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.client.fx.SteamJetEffect;
 import org.orecruncher.dsurround.client.fx.particle.ParticleSteamCloud;
 import org.orecruncher.dsurround.client.fx.particle.SteamClouds;
+import org.orecruncher.dsurround.lib.gui.ColorPalette;
 import org.orecruncher.lib.WorldUtils;
 
 import net.minecraft.world.World;
@@ -40,8 +46,13 @@ public class ParticleSteamJet extends ParticleJet {
 	// most near the middle. All from the center, a jet was an even column (#737).
 	private static final double JITTER = 0.4D;
 
-	public ParticleSteamJet(final int strength, final World world, final double x, final double y, final double z) {
+	// A small source (a cauldron): smaller, slower puffs than open water
+	private final boolean small;
+
+	public ParticleSteamJet(final int strength, final World world, final double x, final double y, final double z,
+			final boolean small) {
 		super(strength, world, x, y, z);
+		this.small = small;
 	}
 
 	@Override
@@ -57,7 +68,18 @@ public class ParticleSteamJet extends ParticleJet {
 			return;
 		final double x = this.posX + JITTER * (RANDOM.nextDouble() - RANDOM.nextDouble());
 		final double z = this.posZ + JITTER * (RANDOM.nextDouble() - RANDOM.nextDouble());
-		SteamClouds.add(new ParticleSteamCloud(this.world, x, this.posY, z, false));
+		SteamClouds.add(new ParticleSteamCloud(this.world, x, this.posY, z, this.small));
+	}
+
+	@Override
+	@Nonnull
+	public String getDiagnosticName() {
+		return "Steam jet";
+	}
+
+	@Override
+	public int getDiagnosticColor() {
+		return ColorPalette.SEASHELL;
 	}
 
 }

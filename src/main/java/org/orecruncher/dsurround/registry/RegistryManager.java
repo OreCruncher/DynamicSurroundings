@@ -27,6 +27,7 @@ package org.orecruncher.dsurround.registry;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.config.ScriptDefinitionLoader;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.registry.acoustics.AcousticRegistry;
 import org.orecruncher.dsurround.registry.biome.BiomeRegistry;
@@ -38,6 +39,7 @@ import org.orecruncher.dsurround.registry.footstep.FootstepsRegistry;
 import org.orecruncher.dsurround.registry.item.ItemRegistry;
 import org.orecruncher.dsurround.registry.sound.SoundRegistry;
 import org.orecruncher.dsurround.registry.tags.TagRegistry;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.Singleton;
 import org.orecruncher.lib.collections.ObjectArray;
 import org.orecruncher.lib.task.Scheduler;
@@ -83,6 +85,7 @@ public final class RegistryManager {
 		}
 	};
 
+	@Lifetime(Lifetime.Scope.GAME)
 	final static ObjectArray<Registry> REGISTRIES = new ObjectArray<>(8);
 
 	/**
@@ -105,9 +108,10 @@ public final class RegistryManager {
 			// Sound is first because other registries depend on it
 			SOUND = new SoundRegistry();
 			ACOUSTICS = new AcousticRegistry();
+			// The tags before the biomes: a biome in a biome tag has its type (BiomeHandler)
+			TAGS = new TagRegistry();
 			BIOME = new BiomeRegistry();
 			BLOCK = new BlockStateRegistry();
-			TAGS = new TagRegistry();
 			FOOTSTEPS = new FootstepsRegistry();
 			ITEMS = new ItemRegistry();
 			EFFECTS = new EffectRegistry();
@@ -143,8 +147,23 @@ public final class RegistryManager {
 	}
 
 	private static void load() {
+		// The config files' script definitions first: the biome rules and conditions the registries compile use them
+		ScriptDefinitionLoader.reload();
 		DATA.clear();
-		REGISTRIES.forEach(r -> r.initialize(DATA.get()));
-		REGISTRIES.forEach(Registry::complete);
+		// One registry failing doesn't keep the others from loading
+		REGISTRIES.forEach(r -> {
+			try {
+				r.initialize(DATA.get());
+			} catch (final Throwable t) {
+				r.failed("its configs", t);
+			}
+		});
+		REGISTRIES.forEach(r -> {
+			try {
+				r.complete();
+			} catch (final Throwable t) {
+				r.failed("its completion", t);
+			}
+		});
 	}
 }

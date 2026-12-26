@@ -1,0 +1,40 @@
+{
+  "values": [
+    "minecraft:glass_pane",
+    "minecraft:stained_glass_pane",
+    {
+      "id": "ore:paneGlass",
+      "required": false
+    },
+    "minecraft:water",
+    "minecraft:flowing_water",
+    "minecraft:planks",
+    "minecraft:wooden_slab",
+    "minecraft:double_wooden_slab",
+    "minecraft:oak_stairs",
+    "minecraft:spruce_stairs",
+    "minecraft:birch_stairs",
+    "minecraft:jungle_stairs",
+    "minecraft:acacia_stairs",
+    "minecraft:dark_oak_stairs",
+    "minecraft:wooden_door",
+    "minecraft:spruce_door",
+    "minecraft:birch_door",
+    "minecraft:jungle_door",
+    "minecraft:acacia_door",
+    "minecraft:dark_oak_door",
+    {
+      "id": "ore:plankWood",
+      "required": false
+    },
+    {
+      "id": "ore:slabWood",
+      "required": false
+    },
+    {
+      "id": "ore:stairWood",
+      "required": false
+    },
+    "minecraft:netherrack"
+  ]
+}

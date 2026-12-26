@@ -1,0 +1,162 @@
+{
+	"music.wintersong": {
+		"ds_title": "Wintersong",
+		"ds_credits": [
+			{
+				"name": "Wintersong",
+				"author": "Alexander Nakarada",
+				"website": "https://creatorchords.com",
+				"license": "Creative Commons CC BY 4.0"
+			}
+		],
+		"sounds": [
+			{
+				"name": "dsurround_ex:music/wintersong",
+				"stream": true,
+				"volume": 0.5
+			}
+		]
+	},
+	"music.vopna": {
+		"ds_title": "Vopna",
+		"ds_credits": [
+			{
+				"name": "Vopna",
+				"author": "Alexander Nakarada",
+				"website": "https://creatorchords.com",
+				"license": "Creative Commons CC BY 4.0"
+			}
+		],
+		"sounds": [
+			{
+				"name": "dsurround_ex:music/vopna",
+				"stream": true,
+				"volume": 0.5
+			}
+		]
+	},
+	"music.wonderful_fairytail": {
+		"ds_title": "Wonderful Fairytail",
+		"ds_credits": [
+			{
+				"name": "Wonderful Fairytail",
+				"author": "AudioCoffee",
+				"website": "https://www.audiocoffee.net",
+				"license": "Creative Commons CC BY-SA 3.0"
+			}
+		],
+		"sounds": [
+			{
+				"name": "dsurround_ex:music/wonderful_fairytail",
+				"stream": true,
+				"volume": 0.4
+			}
+		]
+	},
+	"music.enchanted": {
+		"ds_title": "Enchanted",
+		"ds_credits": [
+			{
+				"name": "Enchanted",
+				"author": "Keys of Moon",
+				"website": "https://soundcloud.com/keysofmoon",
+				"license": "Creative Commons CC BY 4.0"
+			}
+		],
+		"sounds": [
+			{
+				"name": "dsurround_ex:music/enchanted",
+				"stream": true,
+				"volume": 0.5
+			}
+		]
+	},
+	"music.gjallar": {
+		"ds_title": "Gjallar",
+		"ds_credits": [
+			{
+				"name": "Gjallar",
+				"author": "Alexander Nakarada",
+				"website": "https://creatorchords.com",
+				"license": "Creative Commons CC BY 4.0"
+			}
+		],
+		"sounds": [
+			{
+				"name": "dsurround_ex:music/gjallar",
+				"stream": true,
+				"volume": 0.5
+			}
+		]
+	},
+	"music.annas_theme": {
+		"ds_title": "Anna's Theme",
+		"ds_credits": [
+			{
+				"name": "Anna's Theme",
+				"author": "Scott Buckley",
+				"website": "https://www.scottbuckley.com.au",
+				"license": "Attribution 4.0 International (CC BY 4.0)"
+			}
+		],
+		"sounds": [
+			{
+				"name": "dsurround_ex:music/annas_theme",
+				"stream": true,
+				"volume": 0.5
+			}
+		]
+	},
+	"music.moonlight_sonata": {
+		"ds_title": "Moonlight Sonata",
+		"ds_credits": [
+			{
+				"name": "Moonlight Sonata (Piano Sonata No. 14, Op. 27 No. 2: I. Adagio sostenuto)",
+				"author": "Ludwig van Beethoven, performed by Paul Pitman for Musopen",
+				"website": "https://commons.wikimedia.org/wiki/File:Ludwig_van_Beethoven_-_sonata_no._14_in_c_sharp_minor_%27moonlight%27,_op._27_no._2_-_i._adagio_sostenuto.ogg",
+				"license": "Public domain"
+			}
+		],
+		"sounds": [
+			{
+				"name": "dsurround_ex:music/moonlight_sonata",
+				"stream": true
+			}
+		]
+	},
+	"music.canon_in_dmajor": {
+		"ds_title": "Canon in D Major",
+		"ds_credits": [
+			{
+				"name": "Canon in D Major",
+				"author": "Johann Pachelbel, arranged by Frank Hudson, performed by the Strolling Strings of the United States Air Force Band",
+				"website": "https://commons.wikimedia.org/wiki/File:Canon_(2004)_-_Strolling_Strings_-_United_States_Air_Force_Band.mp3",
+				"license": "Public domain"
+			}
+		],
+		"sounds": [
+			{
+				"name": "dsurround_ex:music/canon_in_dmajor",
+				"stream": true
+			}
+		]
+	},
+	"music.the_britons": {
+		"ds_title": "The Britons",
+		"ds_credits": [
+			{
+				"name": "The Britons",
+				"author": "kmacleod",
+				"website": "https://pixabay.com/users/kmacleod-3979860",
+				"license": "Pixabay Content License"
+			}
+		],
+		"sounds": [
+			{
+				"name": "dsurround_ex:music/the_britons",
+				"stream": true,
+				"volume": 0.5
+			}
+		]
+	}
+}

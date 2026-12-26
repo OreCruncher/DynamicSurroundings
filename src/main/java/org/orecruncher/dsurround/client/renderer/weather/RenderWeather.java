@@ -26,13 +26,13 @@ package org.orecruncher.dsurround.client.renderer.weather;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.effects.precipitation.WindowRain;
+import org.orecruncher.dsurround.processing.ParticleWeather;
+import org.orecruncher.dsurround.processing.WindowFrost;
 import org.orecruncher.dsurround.profiling.RenderTimers;
 import org.orecruncher.dsurround.capabilities.CapabilityDimensionInfo;
 import org.orecruncher.dsurround.capabilities.dimension.IDimensionInfo;
 import org.orecruncher.dsurround.client.weather.Weather;
-import org.orecruncher.dsurround.client.weather.frost.WindowFrost;
-import org.orecruncher.dsurround.client.weather.particle.ParticleWeather;
-import org.orecruncher.dsurround.client.weather.streaks.WindowRain;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
@@ -45,9 +45,11 @@ import org.orecruncher.lib.ReflectedField.IntegerField;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.client.renderer.EntityRenderer;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProvider;
 import net.minecraftforge.client.IRenderHandler;
+import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -69,10 +71,26 @@ public final class RenderWeather extends IRenderHandler {
 	}
 		
 	private static final RenderTimer RENDER_TIMER = RenderTimers.add(new RenderTimer("Weather"));
+	// Its parts, as the 26.x line's precipitation's: right after it, which a recording's summary reads them as. The
+	// particle weather's field and landings, worked out on the first frame of each tick; its drops (and snow flecks)
+	// built and drawn on the CPU, or uploaded and drawn on the GPU; its damp spots, built and drawn on the CPU; its
+	// dust, puffs or motes, built and drawn on the CPU; the sheets, all of the weather without particle weather
+	public static final RenderTimer FIELD_TIMER = RenderTimers.add(new RenderTimer("- Field", true, false));
+	public static final RenderTimer DROPS_TIMER = RenderTimers.add(new RenderTimer("- Drops"));
+	public static final RenderTimer GPU_DROPS_TIMER = RenderTimers.add(new RenderTimer("- Drops on the GPU"));
+	public static final RenderTimer DAMP_SPOTS_TIMER = RenderTimers.add(new RenderTimer("- Damp Spots"));
+	public static final RenderTimer DUST_TIMER = RenderTimers.add(new RenderTimer("- Dust"));
+	// The dust's quads built on their own thread (DustQuads), when the frame takes them: not the render thread's time,
+	// so a part (the advisor doesn't count parts as the frame's cost)
+	public static final RenderTimer DUST_QUADS_TIMER = RenderTimers.add(new RenderTimer("- Dust Quads (own thread)", false, false));
+	private static final RenderTimer SHEETS_TIMER = RenderTimers.add(new RenderTimer("- Sheets"));
 	// Rain splashes and their sounds are made on the tick, and only fill the particle manager
 	private static final RenderTimer SPLASH_TIMER = RenderTimers.add(new RenderTimer("Rain Splashes", true, false));
 
 	private final StormRenderer stormRenderer;
+	// Whether this frame's particle weather was left by the game's weather pass for the end of the world's drawing
+	// (onRenderWorldLast)
+	private static boolean drawLate;
 
 	protected RenderWeather() {
 		this.stormRenderer = new StormRenderer();
@@ -96,26 +114,88 @@ public final class RenderWeather extends IRenderHandler {
 		return false;
 	}
 
+	/**
+	 * Early in the world pass, once the frame's camera is set (from MixinEntityRenderer): where this draws the weather,
+	 * particle weather ticks and starts building its dust for the frame on a thread of its own
+	 */
+	public static void beforeWorldPass(final float partialTicks) {
+		final Minecraft mc = Minecraft.getMinecraft();
+		final WorldClient world = mc.world;
+		if (world == null || !(world.provider.getWeatherRenderer() instanceof RenderWeather) || !ParticleWeather.isActive())
+			return;
+		final Entity camera = mc.getRenderViewEntity();
+		final IDimensionInfo info = CapabilityDimensionInfo.getCapability(world);
+		if (camera != null && (info == null || info.hasWeather()))
+			ParticleWeather.beforeFrame(mc.entityRenderer, world, camera, getRendererUpdateCount(),
+					MathHelper.clamp(Weather.getIntensityLevel(), 0F, 1F), partialTicks);
+	}
+
+	/**
+	 * The game's weather pass, which 1.12.2 draws before the translucent blocks: the sheets are drawn here as vanilla's
+	 * are, but particle weather is left for {@link #onRenderWorldLast}, as the water drawn after it would cover every
+	 * drop and flake in front of it and tint them blue (writing no depth, they can't keep it off)
+	 */
 	@Override
 	public void render(final float partialTicks, @Nonnull final WorldClient world, @Nonnull final Minecraft mc) {
+		if (ParticleWeather.isActive()) {
+			drawLate = true;
+			return;
+		}
 		// Behind the rain: the rain beyond a window is seen through its frost
 		WindowFrost.renderBeforeWeather();
 		WindowRain.renderBeforeWeather(partialTicks);
 		RENDER_TIMER.begin();
 		try {
-			if (ParticleWeather.isActive()) {
-				// The rain and snow as drops; the dust still as sheets
+			renderSheets(mc, partialTicks);
+		} finally {
+			RENDER_TIMER.end();
+		}
+	}
+
+	/**
+	 * Particle weather, after the translucent blocks, where the 26.x line draws it: the window frost and streaks first,
+	 * so the rain beyond a window is seen through them, then the rain, snow and dust. HIGH, before the effects drawn
+	 * then at the usual priority (foam, rings, mist, lightning) and the ground fog (LOW) that lies over it, after the
+	 * aurora (HIGHEST) behind it. The game has turned the fog off by now, leaving its range and color set: turned back
+	 * on for the weather, which fades into it.
+	 */
+	@SubscribeEvent(priority = EventPriority.HIGH)
+	public static void onRenderWorldLast(@Nonnull final RenderWorldLastEvent event) {
+		if (!drawLate)
+			return;
+		drawLate = false;
+		final Minecraft mc = Minecraft.getMinecraft();
+		final WorldClient world = mc.world;
+		if (world == null)
+			return;
+		final float partialTicks = event.getPartialTicks();
+		GlStateManager.enableFog();
+		try {
+			WindowFrost.renderBeforeWeather();
+			WindowRain.renderBeforeWeather(partialTicks);
+			RENDER_TIMER.begin();
+			try {
 				final Entity camera = mc.getRenderViewEntity();
 				final IDimensionInfo info = CapabilityDimensionInfo.getCapability(world);
 				if (camera != null && (info == null || info.hasWeather()))
 					ParticleWeather.render(mc.entityRenderer, world, camera, getRendererUpdateCount(),
-							MathHelper.clamp(Weather.getIntensityLevel(), 0F, 1F), partialTicks);
-				this.stormRenderer.render(mc.entityRenderer, partialTicks, true);
-			} else {
-				this.stormRenderer.render(mc.entityRenderer, partialTicks, false);
+							MathHelper.clamp(Weather.getIntensityLevel(), 0F, 1F), partialTicks, event);
+				// The drops and flakes in the field, as 26.x's weather timer counts
+				RENDER_TIMER.count(ParticleWeather.drops());
+			} finally {
+				RENDER_TIMER.end();
 			}
 		} finally {
-			RENDER_TIMER.end();
+			GlStateManager.disableFog();
+		}
+	}
+
+	private void renderSheets(@Nonnull final Minecraft mc, final float partialTicks) {
+		SHEETS_TIMER.begin();
+		try {
+			this.stormRenderer.render(mc.entityRenderer, partialTicks);
+		} finally {
+			SHEETS_TIMER.end();
 		}
 	}
 
@@ -125,7 +205,7 @@ public final class RenderWeather extends IRenderHandler {
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public static void onWorldLoad(@Nonnull final WorldEvent.Load e) {
 
-		if (!ModOptions.asm.enableWeatherASM || !e.getWorld().isRemote)
+		if (!ModOptions.weatherOptions.enableWeatherASM || !e.getWorld().isRemote)
 			return;
 
 		// Off for a mod with weather of its own (logged at startup)

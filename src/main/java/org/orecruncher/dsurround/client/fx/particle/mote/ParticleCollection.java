@@ -35,7 +35,9 @@ import org.orecruncher.dsurround.profiling.RenderTimers;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.client.fx.particle.ParticleBase;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
-import org.orecruncher.dsurround.lib.compat.ModEnvironment;
+import org.orecruncher.dsurround.effects.ViewSides;
+import org.orecruncher.dsurround.lib.RenderFailSafe;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.collections.ObjectArray;
 import org.orecruncher.lib.gfx.OpenGlState;
 
@@ -58,7 +60,7 @@ public class ParticleCollection extends ParticleBase {
 	 */
 	private static final Predicate<IParticleMote> UPDATE_REMOVE = mote -> {
 		mote.onUpdate();
-		return mote.isAlive();
+		return mote.isDead();
 	};
 
 	protected static final int MAX_PARTICLES = 4000;
@@ -80,7 +82,7 @@ public class ParticleCollection extends ParticleBase {
 	}
 
 	public boolean canFit() {
-		return this.myParticles.size() < MAX_PARTICLES;
+		return this.myParticles.size() < MAX_PARTICLES && !SAFE.isFailed();
 	}
 
 	public void addParticle(@Nonnull final IParticleMote mote) {
@@ -89,17 +91,21 @@ public class ParticleCollection extends ParticleBase {
 		}
 	}
 
-	public ObjectArray<IParticleMote> getParticles() {
-		return this.myParticles;
-	}
-
 	public int size() {
 		return this.myParticles.size();
 	}
 
 	public boolean shouldDie() {
+		return isStale() || size() == 0;
+	}
+
+	/**
+	 * Whether the game no longer updates it (dropped from its particle manager) or it is another world's: not to be
+	 * added to. Unlike {@link #shouldDie}, an empty one isn't, so a collection just made can be filled.
+	 */
+	public boolean isStale() {
 		final boolean timeout = (EnvironState.getTickCounter() - this.lastTickUpdate) > TICK_GRACE;
-		return timeout || size() == 0 || this.world != EnvironState.getWorld();
+		return timeout || this.world != EnvironState.getWorld();
 	}
 
 	@Override
@@ -126,7 +132,7 @@ public class ParticleCollection extends ParticleBase {
 	public void renderParticle(@Nonnull final BufferBuilder buffer, @Nonnull final Entity entityIn, final float partialTicks,
 							   final float rotX, final float rotZ, final float rotYZ, final float rotXY, final float rotXZ) {
 
-		if (this.myParticles.size() == 0)
+		if (this.myParticles.size() == 0 || SAFE.isFailed())
 			return;
 
 		final RenderTimer timer = timerFor(this.texture);
@@ -135,12 +141,20 @@ public class ParticleCollection extends ParticleBase {
 			bindTexture(this.texture);
 			preRender();
 
+			// 1.12.2 draws every particle: the motes outside the view's edges are passed over (0.2 ms a frame of
+			// footprints in a crowd, about half of them out of view)
+			final ViewSides sides = ViewSides.ofDrawing();
 			buffer.begin(GL11.GL_QUADS, getVertexFormat());
-			for (int i = 0; i < this.myParticles.size(); i++)
-				this.myParticles.get(i).renderParticle(buffer, entityIn, partialTicks, rotX, rotZ, rotYZ, rotXY, rotXZ);
+			for (int i = 0; i < this.myParticles.size(); i++) {
+				final IParticleMote mote = this.myParticles.get(i);
+				if (mote.inView(sides, partialTicks))
+					mote.renderParticle(buffer, entityIn, partialTicks, rotX, rotZ, rotYZ, rotXY, rotXZ);
+			}
 			Tessellator.getInstance().draw();
 
 			postRender();
+		} catch (final Throwable t) {
+			failed(t);
 		} finally {
 			timer.end();
 		}
@@ -148,6 +162,7 @@ public class ParticleCollection extends ParticleBase {
 
 	// A render timer for each kind of collection (by its texture: rain splashes, ripples, footprints...), for
 	// /dsprofile recordings. The render thread only
+	@Lifetime(value = Lifetime.Scope.GAME, note = "one a kind of collection")
 	private static final Map<ResourceLocation, RenderTimer> TIMERS = new HashMap<>();
 
 	@Nonnull
@@ -159,16 +174,25 @@ public class ParticleCollection extends ParticleBase {
 		});
 	}
 
-	protected boolean enableLighting() {
-		return ModEnvironment.Albedo.isLoaded();
-	}
-
 	protected void preRender() {
 		this.glState = OpenGlState.push();
-		if (enableLighting())
-			GlStateManager.enableLighting();
-		else
-			GlStateManager.disableLighting();
+		GlStateManager.disableLighting();
+	}
+
+	/**
+	 * Drawn in the game's particle pass, where a throw ended the game ("Rendering Particle"): the motes are turned
+	 * off until a restart instead, logged once
+	 */
+	protected static final RenderFailSafe SAFE = new RenderFailSafe(
+			"Unable to draw the mote particles (splashes, ripples, footprints, fireflies); they are off until a restart");
+
+	protected void failed(@Nonnull final Throwable t) {
+		SAFE.failed(t, () -> {
+			if (this.glState != null)
+				postRender();
+			this.myParticles.clear();
+			setExpired();
+		});
 	}
 
 	protected void postRender() {

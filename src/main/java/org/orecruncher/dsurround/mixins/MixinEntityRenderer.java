@@ -38,9 +38,19 @@ import net.minecraft.client.renderer.EntityRenderer;
 public abstract class MixinEntityRenderer {
 	@Inject(method = "addRainParticles()V", at = @At("HEAD"), cancellable = true)
 	public void myRainParticles(CallbackInfo ci) {
-		if (ModOptions.asm.enableWeatherASM) {
+		if (ModOptions.weatherOptions.enableWeatherASM) {
 			if (RenderWeather.addRainParticles(Minecraft.getMinecraft().entityRenderer))
 				ci.cancel();
 		}
+	}
+
+	/**
+	 * Once the frame's camera is set: particle weather starts building its dust on a thread of its own, to be drawn
+	 * with the weather later in the pass. Optional: without it the dust is built when it is drawn. The call is to Forge's
+	 * overload of updateRenderInfo, which has no SRG name to map to.
+	 */
+	@Inject(method = "renderWorldPass(IFJ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ActiveRenderInfo;updateRenderInfo(Lnet/minecraft/entity/Entity;Z)V", shift = At.Shift.AFTER, remap = false), require = 0)
+	public void dsurround$beforeWorldPass(final int pass, final float partialTicks, final long finishTimeNano, final CallbackInfo ci) {
+		RenderWeather.beforeWorldPass(partialTicks);
 	}
 }

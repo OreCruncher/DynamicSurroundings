@@ -71,8 +71,8 @@ public abstract class Emitter {
 				if (!StringUtils.isEmpty(data.getTitle())) {
 					final StringBuilder builder = new StringBuilder();
 					builder.append(data.getTitle());
-					if (data.getCredits().size() > 0)
-						builder.append(" by ").append(data.getCredits().get(0));
+					if (data.getCredits().size() > 0 && !data.getCredits().get(0).getAuthor().isEmpty())
+						builder.append(" by ").append(data.getCredits().get(0).getAuthor());
 					this.titleEmitter = new RecordTitleEmitter(builder.toString(), timer);
 				} else {
 					this.titleEmitter = null;
@@ -135,7 +135,9 @@ public abstract class Emitter {
 
 	public void fade() {
 		if (this.activeSound != null) {
-			ModBase.log().debug("FADE: %s", this.activeSound.toString());
+			// Built only while debugging: a toString for every fade, logged or not
+			if (ModBase.log().isDebugging())
+				ModBase.log().debug("FADE: %s", this.activeSound);
 			this.activeSound.fade();
 		}
 	}
@@ -149,7 +151,9 @@ public abstract class Emitter {
 
 	public void unfade() {
 		if (this.activeSound != null) {
-			ModBase.log().debug("UNFADE: %s", this.activeSound.toString());
+			// Built only while debugging: a toString for every fade, logged or not
+			if (ModBase.log().isDebugging())
+				ModBase.log().debug("UNFADE: %s", this.activeSound);
 			this.activeSound.unfade();
 		}
 	}
@@ -169,7 +173,9 @@ public abstract class Emitter {
 
 	@Override
 	public String toString() {
-		return this.activeSound.toString();
+		// No sound until the first tick makes one: said so, rather than throwing from a log line or the diagnostics
+		return this.activeSound != null ? this.activeSound.toString()
+				: getClass().getSimpleName() + "[no sound yet: " + this.effect.getSound() + "]";
 	}
 
 }

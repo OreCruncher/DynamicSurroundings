@@ -114,7 +114,7 @@ public class BadgeRenderLayer implements LayerRenderer<EntityLivingBase> {
 			return;
 
 		// Only render if in range
-		final double rangeSq = ModOptions.effects.entityEffectRange * ModOptions.effects.entityEffectRange;
+		final double rangeSq = ModOptions.entityEffects.entityEffectRange * ModOptions.entityEffects.entityEffectRange;
 		final double distSq = entity.getDistanceSq(EnvironState.getPlayer());
 		if (distSq > rangeSq)
 			return;

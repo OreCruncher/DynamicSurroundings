@@ -1,0 +1,8 @@
+// Converted from data/traverse.json by scripts/convert-configs.py
+[
+	{
+		"location": "dsurround:desert.wind.vol0_15",
+		"soundEvent": "dsurround:desert.wind",
+		"volume": 0.15
+	}
+]

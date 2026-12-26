@@ -34,7 +34,7 @@ import net.minecraft.nbt.NBTTagCompound;
 
 public final class EntityData implements IEntityDataSettable {
 
-	public static final int NO_ENTITY = -1;
+	private static final int NO_ENTITY = -1;
 
 	private final EntityLiving entity;
 	private boolean isAttacking;
@@ -81,7 +81,7 @@ public final class EntityData implements IEntityDataSettable {
 		this.isFleeing = flag;
 	}
 
-	public boolean needsSync() {
+	private boolean needsSync() {
 		return this.sync;
 	}
 

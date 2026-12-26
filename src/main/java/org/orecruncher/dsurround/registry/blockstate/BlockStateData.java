@@ -45,38 +45,13 @@ public class BlockStateData {
 
 	protected static final BlockStateData DEFAULT = new BlockStateData();
 
-	@Nonnull
-	public BlockStateData setChance(final int chance) {
-		return this;
-	}
-
 	public int getChance() {
 		return 0;
 	}
 
 	@Nonnull
-	public BlockStateData addSound(@Nonnull final SoundEffect sound) {
-		return this;
-	}
-
-	@Nonnull
-	public BlockStateData clearSounds() {
-		return this;
-	}
-
-	@Nonnull
 	public SoundEffect[] getSounds() {
 		return NO_SOUNDS;
-	}
-
-	@Nonnull
-	public BlockStateData addEffect(@Nonnull final BlockEffect effect) {
-		return this;
-	}
-
-	@Nonnull
-	public BlockStateData clearEffects() {
-		return this;
 	}
 
 	@Nonnull

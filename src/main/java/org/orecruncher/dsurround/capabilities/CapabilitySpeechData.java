@@ -30,7 +30,8 @@ import javax.annotation.Nullable;
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.capabilities.speech.ISpeechData;
 import org.orecruncher.dsurround.capabilities.speech.SpeechData;
-import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
+import org.orecruncher.dsurround.capabilities.speech.SpeechDuration;
+import org.orecruncher.dsurround.client.renderer.SpeechDataRenderer;
 import org.orecruncher.lib.capability.CapabilityProviderSerializable;
 import org.orecruncher.lib.capability.CapabilityUtils;
 import org.orecruncher.lib.capability.NullStorage;
@@ -45,7 +46,6 @@ import net.minecraftforge.common.capabilities.CapabilityInject;
 import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
-import net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
@@ -68,6 +68,19 @@ public final class CapabilitySpeechData {
 		return CapabilityUtils.getCapability(entity, SPEECH_DATA, null);
 	}
 
+	/**
+	 * Adds a line to what the entity is saying, shown for as long as it takes to read; the speech data is ticked and
+	 * drawn from {@link SpeechDataRenderer}'s speakers, which this puts it among
+	 */
+	@SideOnly(Side.CLIENT)
+	public static void addMessage(@Nonnull final Entity entity, @Nonnull final String message) {
+		final ISpeechData data = getCapability(entity);
+		if (data != null) {
+			data.addMessage(message, SpeechDuration.ticksFor(message));
+			SpeechDataRenderer.speaking(entity);
+		}
+	}
+
 	@SideOnly(Side.CLIENT)
 	@Nonnull
 	public static ICapabilityProvider createProvider(final ISpeechData data) {
@@ -77,12 +90,6 @@ public final class CapabilitySpeechData {
 	@SideOnly(Side.CLIENT)
 	public static boolean isCandidate(@Nonnull final Entity entity) {
 		return entity instanceof EntityPlayer || entity instanceof EntityLiving;
-	}
-
-	@SideOnly(Side.CLIENT)
-	public static boolean isCandidate(@Nullable final Class<? extends Entity> clazz) {
-		return clazz != null
-				&& (EntityPlayer.class.isAssignableFrom(clazz) || EntityLiving.class.isAssignableFrom(clazz));
 	}
 
 	@EventBusSubscriber(modid = ModInfo.MOD_ID, value = Side.CLIENT)
@@ -99,24 +106,6 @@ public final class CapabilitySpeechData {
 			if (world != null && world.isRemote && isCandidate(event.getObject())) {
 				final SpeechData speechData = new SpeechData();
 				event.addCapability(CAPABILITY_ID, createProvider(speechData));
-			}
-		}
-
-		/*
-		 * Called when an entity is being updated. Need to update the state of the
-		 * speech data.
-		 */
-		@SubscribeEvent()
-		public static void livingUpdate(@Nonnull final LivingUpdateEvent event) {
-			final Entity entity = event.getEntity();
-			final World world = entity.getEntityWorld();
-			// Don't tick if this is the client thread. We only check 4 times a
-			// second as if that is enough :)
-			if (!world.isRemote || (entity.ticksExisted % 5) != 0)
-				return;
-			final ISpeechData data = getCapability(event.getEntity());
-			if (data != null) {
-				data.onUpdate(EnvironState.getTickCounter());
 			}
 		}
 	}

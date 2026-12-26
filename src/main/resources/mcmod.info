@@ -5,7 +5,7 @@
 		"description": "${mod_description}",
 		"version": "${version}",
 		"mcversion": "${mcversion}",
-		"url": "https://dynamicsurroundings.readthedocs.io",
+		"url": "https://dynamic-surroundings.readthedocs.io/en/latest/",
 		"updateUrl": "${update_url}",
 		"updateJSON": "${update_url}",
 		"authorList": ["${mod_author}"],

@@ -1,0 +1,31 @@
+// A dust storm with particle weather, as puffs and as motes (weatherOptions.precipitation.dustStyle), against this
+// line's dust sheets (particle weather off): a desert at noon in a full storm. The motes twice: their grains written on
+// the CPU, on threads of their own (DustQuads), and made on the GPU (GpuMotes, with gpuDrops, where the card can). The
+// puffs are built on the CPU either way. From the 26.x line's dust-motes.json. See README.md for the format.
+{
+  "world": "bench",
+  "seed": 20261126,
+  "setup": ["gamerule doDaylightCycle false", "time set 6000", "gamerule doWeatherCycle false",
+            "gamerule doMobSpawning false"],
+  "warmup": 20,
+  "record": 45,
+  "repeats": 2,
+  "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},
+  "scenes": {
+    // Facing south with the wind held across the view, so every repeat sees the same storm: a wind left to wander
+    // once put twice the motes in view in one repeat as in the other (the 26.x line's, before dust blown out came
+    // back in upwind)
+    "desert": {"biome": "minecraft:desert", "yaw": 0, "pitch": 5,
+               "commands": ["weather rain 999999", "ds setstr rain 100", "dsweather wind direction E",
+                            "dsweather wind speed 100"], "profile": "weather"}
+  },
+  "runs": [
+    {"label": "sheets", "scene": "desert", "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": false}},
+    {"label": "puffs", "scene": "desert", "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": true,
+      "weatherOptions.precipitation.dustStyle": "puffs"}},
+    {"label": "motes-cpu", "scene": "desert", "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": true,
+      "weatherOptions.precipitation.dustStyle": "motes", "weatherOptions.precipitation.gpuDrops": false}},
+    {"label": "motes-gpu", "scene": "desert", "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": true,
+      "weatherOptions.precipitation.dustStyle": "motes", "weatherOptions.precipitation.gpuDrops": true}}
+  ]
+}

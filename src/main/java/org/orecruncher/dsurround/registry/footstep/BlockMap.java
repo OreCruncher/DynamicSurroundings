@@ -40,6 +40,7 @@ import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.acoustics.AcousticRegistry;
 import org.orecruncher.dsurround.registry.acoustics.IAcoustic;
 import org.orecruncher.dsurround.registry.blockstate.BlockStateMatcher;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.BlockNameUtil;
 import org.orecruncher.lib.BlockNameUtil.NameResult;
 
@@ -94,6 +95,7 @@ public class BlockMap {
 		}
 	}
 
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final Map<String, List<MacroEntry>> macros = new Object2ObjectOpenHashMap<>();
 
 	static {

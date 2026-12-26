@@ -99,7 +99,7 @@ public final class BlockAcousticMap {
 		// the end of the array.
 		for (int i = entries.size() - 1; i >= 0; i--) {
 			final BlockMapEntry e = entries.get(i);
-			if (matcher.equals(e.matcher))
+			if (matcher.covers(e.matcher))
 				return e.acoustics;
 		}
 		return null;

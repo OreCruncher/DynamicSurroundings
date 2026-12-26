@@ -27,12 +27,14 @@ import java.util.List;
 
 import javax.annotation.Nonnull;
 
+import org.orecruncher.dsurround.ModOptions;
 import org.orecruncher.dsurround.client.effects.EntityEffect;
 import org.orecruncher.dsurround.client.effects.IEntityEffectFactory;
 import org.orecruncher.dsurround.client.effects.IEntityEffectFactoryFilter;
 import org.orecruncher.dsurround.client.sound.ISoundInstance;
 import org.orecruncher.dsurround.client.sound.SoundEffect;
 import org.orecruncher.dsurround.registry.effect.EntityEffectInfo;
+import org.orecruncher.dsurround.registry.effect.EntityEffectType;
 import org.orecruncher.dsurround.registry.item.IItemData;
 import org.orecruncher.dsurround.registry.item.ItemClass;
 import org.orecruncher.dsurround.registry.item.ItemUtils;
@@ -65,7 +67,8 @@ public class EntityBowSoundEffect extends EntityEffect {
 			if (!ItemStack.areItemStacksEqual(currentStack, this.lastActiveStack)) {
 				final IItemData data = ItemUtils.getItemData(currentStack.getItem());
 				final ItemClass itemClass = data.getItemClass();
-				if (itemClass == ItemClass.BOW || itemClass == ItemClass.SHIELD) {
+				if ((itemClass == ItemClass.BOW && ModOptions.entityEffects.enableBowPull)
+						|| itemClass == ItemClass.SHIELD) {
 					final SoundEffect soundEffect = data.getUseSound(currentStack);
 					if (soundEffect != null) {
 						final ISoundInstance fx = getState().createSound(soundEffect, entity);
@@ -82,7 +85,7 @@ public class EntityBowSoundEffect extends EntityEffect {
 	}
 
 	public static final IEntityEffectFactoryFilter DEFAULT_FILTER = (@Nonnull final Entity e,
-			@Nonnull final EntityEffectInfo eei) -> eei.effects.contains("bow");
+			@Nonnull final EntityEffectInfo eei) -> eei.has(EntityEffectType.BOW_PULL);
 
 	public static class Factory implements IEntityEffectFactory {
 

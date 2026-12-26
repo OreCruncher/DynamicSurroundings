@@ -1,0 +1,9 @@
+// Converted from data/ceramics.json by scripts/convert-configs.py
+{
+	"CRYSTAL": [
+		"ceramics:clay_boots",
+		"ceramics:clay_chestplate",
+		"ceramics:clay_leggings",
+		"ceramics:clay_helmet"
+	]
+}

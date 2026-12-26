@@ -91,7 +91,7 @@ public class EntityHealthPopoffEffect extends EntityEffect {
 
 	@Override
 	public void update(@Nonnull final Entity subject) {
-		if (!ModOptions.effects.enableDamagePopoffs)
+		if (!ModOptions.entityEffects.enableDamagePopoffs)
 			return;
 
 		final EntityLivingBase entity = (EntityLivingBase) subject;
@@ -119,7 +119,7 @@ public class EntityHealthPopoffEffect extends EntityEffect {
 				final World world = EnvironState.getWorld();
 
 				ParticleTextPopOff particle;
-				if (ModOptions.effects.showCritWords && adjustment < 0 && delta >= criticalAmount) {
+				if (ModOptions.entityEffects.showCritWords && adjustment < 0 && delta >= criticalAmount) {
 					particle = new ParticleTextPopOff(world, getPowerWord(), CRITICAL_TEXT_COLOR, posX, posY + 0.5D,
 							posZ);
 					getState().addParticle(particle);

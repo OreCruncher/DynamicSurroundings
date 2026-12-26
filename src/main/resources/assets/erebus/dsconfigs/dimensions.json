@@ -1,0 +1,12 @@
+// Converted from data/erebus.json by scripts/convert-configs.py
+[
+	{
+		"name": "EREBUS",
+		"seaLevel": 20,
+		"weather": false,
+		"fog": false,
+		"haze": false,
+		"aurora": false,
+		"alwaysOutside": true
+	}
+]

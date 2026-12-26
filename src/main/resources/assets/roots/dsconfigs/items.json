@@ -1,0 +1,6 @@
+// Converted from data/roots.json by scripts/convert-configs.py
+{
+	"SWORD": [
+		"epicsquid.mysticallib.item.ItemKnifeBase"
+	]
+}

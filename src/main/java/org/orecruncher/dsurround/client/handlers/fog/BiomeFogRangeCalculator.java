@@ -26,47 +26,44 @@ package org.orecruncher.dsurround.client.handlers.fog;
 import javax.annotation.Nonnull;
 
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
+import org.orecruncher.dsurround.client.handlers.scanners.BiomeSurvey;
 import org.orecruncher.dsurround.client.weather.Weather;
 import org.orecruncher.dsurround.registry.biome.BiomeInfo;
-import org.orecruncher.dsurround.registry.biome.BiomeUtil;
-import org.orecruncher.lib.chunk.ClientChunkCache;
-import org.orecruncher.lib.chunk.IBlockAccessEx;
 import org.orecruncher.lib.math.MathStuff;
 
+import it.unimi.dsi.fastutil.objects.Reference2IntMap;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 /**
- * Scans the biome area around the player to determine the fog parameters.
+ * Fog from the biomes around the player: their fog densities averaged over the 41 by 41 columns of the shared biome
+ * survey, and a dust storm's in dusty biomes. The survey moves a block at a time, a row of columns coming in and one
+ * going out, so its averages are eased ({@link EasedValue}) toward where it says, rather than taken as they come: taken
+ * at once, each block walked near a biome's edge moved the fog's end by a few blocks in one frame.
  */
 @SideOnly(Side.CLIENT)
 public class BiomeFogRangeCalculator extends VanillaFogRangeCalculator {
 
-	protected static final int DISTANCE = 20;
 	protected static final float DUST_FOG_IMPACT = 0.9F;
 
-	private static class Context {
-		public int posX;
-		public int posZ;
-		public float rain;
-		public float lastFarPlane;
-		public boolean doScan = true;
-		public final FogResult cached = new FogResult();
+	// The share of the way it goes each tick: a step of the survey (a block walked, every 4 or 5 ticks at a walk) is
+	// spread over a second or so, so a walk glides; a whole biome's change settles in about 3 seconds
+	static final float EASE_PER_TICK = 0.05F;
 
-		public boolean returnCached(final int pX, final int pZ, final float r,
-				@Nonnull final EntityViewRenderEvent.RenderFogEvent event) {
-			return !this.doScan && pX == this.posX && pZ == this.posZ && r == this.rain
-					&& this.lastFarPlane == event.getFarPlaneDistance() && this.cached.isValid(event);
-		}
-	}
+	// The survey's average part (1 where a biome has no fog of its own) without rain, and in rain: the parts of the
+	// biomes without dust, and the share of the columns with it, whose part follows the storm as it is drawn
+	private final EasedValue dry = new EasedValue(EASE_PER_TICK);
+	private final EasedValue wetBase = new EasedValue(EASE_PER_TICK);
+	private final EasedValue dustShare = new EasedValue(EASE_PER_TICK);
+	private final TeleportCheck moves = new TeleportCheck();
 
-	protected final Context[] context = { new Context(), new Context() };
+	protected final FogResult cached = new FogResult();
+	protected final WeatherExposure exposure;
 
-	public BiomeFogRangeCalculator() {
-
+	public BiomeFogRangeCalculator(@Nonnull final WeatherExposure exposure) {
+		this.exposure = exposure;
 	}
 
 	@Override
@@ -78,69 +75,58 @@ public class BiomeFogRangeCalculator extends VanillaFogRangeCalculator {
 	@Override
 	@Nonnull
 	public FogResult calculate(@Nonnull final EntityViewRenderEvent.RenderFogEvent event) {
+		this.cached.set(event);
+		if (!this.dry.started())
+			return this.cached;
 
-		final EntityLivingBase player = EnvironState.getPlayer();
-		final IBlockAccessEx provider = ClientChunkCache.instance();
-		final int playerX = MathStuff.floor(player.posX);
-		final int playerZ = MathStuff.floor(player.posZ);
-		final float rainStr = Weather.getIntensityLevel();
-
-		final Context ctx = this.context[event.getFogMode() == -1 ? 0 : 1];
-
-		if (ctx.returnCached(playerX, playerZ, rainStr, event))
-			return ctx.cached;
-
-		final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(0, 0, 0);
-
-		float fpDistanceBiomeFog = 0F;
-		float weightBiomeFog = 0;
-
-		final boolean isRaining = Weather.isRaining();
-		ctx.rain = rainStr;
-		ctx.doScan = false;
-
-		for (int x = -DISTANCE; x <= DISTANCE; ++x) {
-			for (int z = -DISTANCE; z <= DISTANCE; ++z) {
-				pos.setPos(playerX + x, 0, playerZ + z);
-
-				// If the chunk is not available doScan will be set true. This will force
-				// another scan on the next tick.
-				ctx.doScan = ctx.doScan | !provider.isAvailable(pos);
-				final BiomeInfo biome = BiomeUtil.getBiomeData(provider.getBiome(pos));
-
-				float distancePart = 1F;
-				final float weightPart = 1;
-
-				if (isRaining && biome.getHasDust()) {
-					distancePart = 1F - DUST_FOG_IMPACT * rainStr;
-				} else if (biome.getHasFog()) {
-					distancePart = biome.getFogDensity();
-				}
-
-				fpDistanceBiomeFog += distancePart;
-				weightBiomeFog += weightPart;
-			}
+		final float partialTicks = (float) event.getRenderPartialTicks();
+		final float average;
+		if (Weather.isRaining()) {
+			// The dust storm's part as far as the player is out in it: caves and buildings keep the dust out
+			final float rainStr = Weather.getIntensityLevel() * this.exposure.get(partialTicks);
+			average = this.wetBase.get(partialTicks)
+					+ this.dustShare.get(partialTicks) * (1F - DUST_FOG_IMPACT * rainStr);
+		} else {
+			average = this.dry.get(partialTicks);
 		}
 
-		final float weightMixed = (DISTANCE * 2 + 1) * (DISTANCE * 2 + 1);
-		final float weightDefault = weightMixed - weightBiomeFog;
-
-		final float fpDistanceBiomeFogAvg = (weightBiomeFog == 0) ? 0 : fpDistanceBiomeFog / weightBiomeFog;
-
 		final float rangeConst = Math.max(240, event.getFarPlaneDistance() - 16);
-		float farPlaneDistance = (fpDistanceBiomeFog * rangeConst + event.getFarPlaneDistance() * weightDefault)
-				/ weightMixed;
-		final float farPlaneDistanceScaleBiome = (0.1f * (1 - fpDistanceBiomeFogAvg) + 0.75f * fpDistanceBiomeFogAvg);
-		final float farPlaneDistanceScale = (farPlaneDistanceScaleBiome * weightBiomeFog + 0.75f * weightDefault)
-				/ weightMixed;
+		final float farPlaneDistance = Math.min(average * rangeConst, event.getFarPlaneDistance());
+		final float farPlaneDistanceScale = 0.1F * (1F - average) + 0.75F * average;
+		this.cached.set(event.getFogMode(), farPlaneDistance, farPlaneDistanceScale);
+		return this.cached;
+	}
 
-		ctx.posX = playerX;
-		ctx.posZ = playerZ;
-		ctx.lastFarPlane = event.getFarPlaneDistance();
-		farPlaneDistance = Math.min(farPlaneDistance, event.getFarPlaneDistance());
+	@Override
+	public void tick() {
+		final EntityLivingBase player = EnvironState.getPlayer();
+		final int playerX = MathStuff.floor(player.posX);
+		final int playerZ = MathStuff.floor(player.posZ);
 
-		ctx.cached.set(event.getFogMode(), farPlaneDistance, farPlaneDistanceScale);
+		// The biomes of the 41 by 41 columns around the player, counted (shared with the biome scanner, kept as the
+		// player moves)
+		final BiomeSurvey survey = BiomeSurvey.near();
+		survey.update(EnvironState.getWorld(), playerX, playerZ);
 
-		return ctx.cached;
+		float dryParts = 0F;
+		float wetParts = 0F;
+		int dusty = 0;
+		for (final Reference2IntMap.Entry<BiomeInfo> e : survey.counts().reference2IntEntrySet()) {
+			final BiomeInfo biome = e.getKey();
+			final int count = e.getIntValue();
+			final float part = biome.getHasFog() ? biome.getFogDensity() : 1F;
+			dryParts += part * count;
+			if (biome.getHasDust())
+				dusty += count;
+			else
+				wetParts += part * count;
+		}
+
+		// Every column has a part
+		final float area = survey.area();
+		final boolean teleported = this.moves.teleported(playerX, playerZ);
+		this.dry.step(dryParts / area, teleported);
+		this.wetBase.step(wetParts / area, teleported);
+		this.dustShare.step(dusty / area, teleported);
 	}
 }

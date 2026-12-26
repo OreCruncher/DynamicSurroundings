@@ -25,7 +25,9 @@
 package org.orecruncher.dsurround.mixins;
 
 import org.orecruncher.dsurround.ModOptions;
+import org.orecruncher.dsurround.effects.entity.DeathPuffs;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
@@ -51,9 +53,30 @@ public abstract class MixinEntityLivingBase extends Entity {
 			target = "Lnet/minecraft/world/World;spawnParticle(Lnet/minecraft/util/EnumParticleTypes;DDDDDD[I)V"))
 	private void dsurround$potionParticle(final World world, final EnumParticleTypes type, final double x,
 			final double y, final double z, final double dx, final double dy, final double dz, final int[] parameters) {
-		if (ModOptions.player.suppressPotionParticles && world.isRemote
+		if (ModOptions.particleTweaks.suppressPotionParticles && world.isRemote
 				&& (Object) this == Minecraft.getMinecraft().player)
 			return;
 		world.spawnParticle(type, x, y, z, dx, dy, dz, parameters);
+	}
+
+	// Whether this body's death leaves the mod's mist rather than vanilla's poof: decided at the first of the poof's
+	// particles, as its body vanishes (DeathPuffs)
+	@Unique
+	private Boolean dsurround$deathPuffs;
+
+	/**
+	 * Replaces vanilla's white poof where a mob's body vanishes with dark mist (see {@link DeathPuffs}), from the 26.x
+	 * line's {@code MixinLivingEntity}: 1.12.2 makes the poof in {@code onDeathUpdate}, not a method of its own.
+	 * Optional: without it, vanilla's poof stays.
+	 */
+	@Redirect(method = "onDeathUpdate()V", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/World;spawnParticle(Lnet/minecraft/util/EnumParticleTypes;DDDDDD[I)V"),
+			require = 0)
+	private void dsurround$deathPoof(final World world, final EnumParticleTypes type, final double x, final double y,
+			final double z, final double dx, final double dy, final double dz, final int[] parameters) {
+		if (this.dsurround$deathPuffs == null)
+			this.dsurround$deathPuffs = world.isRemote && DeathPuffs.replace((EntityLivingBase) (Object) this);
+		if (!this.dsurround$deathPuffs)
+			world.spawnParticle(type, x, y, z, dx, dy, dz, parameters);
 	}
 }

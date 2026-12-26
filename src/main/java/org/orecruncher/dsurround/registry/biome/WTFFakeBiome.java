@@ -27,7 +27,6 @@ package org.orecruncher.dsurround.registry.biome;
 import javax.annotation.Nonnull;
 
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.biome.Biome.TempCategory;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -60,11 +59,6 @@ public class WTFFakeBiome extends FakeBiome {
 	@Override
 	public float getTemperature() {
 		return 0F;
-	}
-
-	@Override
-	public TempCategory getTempCategory() {
-		return TempCategory.COLD;
 	}
 
 	@Override

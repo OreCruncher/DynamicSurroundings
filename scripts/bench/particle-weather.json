@@ -1,6 +1,6 @@
-// Particle weather (rain.particleWeather) against the sheets of rain and snow: plains in a thunderstorm and snowy
+// Particle weather (weatherOptions.precipitation.enableParticlePrecipitation) against the sheets of rain and snow: plains in a thunderstorm and snowy
 // tundra in a full storm, each with the sheets, the drops built on the CPU each frame, and the drops made on the GPU
-// (rain.particleWeatherOnGpu)
+// (weatherOptions.precipitation.gpuDrops)
 {
   "world": "bench",
   "seed": 20261126,
@@ -17,15 +17,15 @@
                "commands": ["weather rain 999999", "ds setstr rain 100"], "profile": "weather"}
   },
   "runs": [
-    {"label": "plains-sheets", "scene": "plains", "settings": {"rain.particleWeather": false}},
+    {"label": "plains-sheets", "scene": "plains", "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": false}},
     {"label": "plains-cpu", "scene": "plains",
-     "settings": {"rain.particleWeather": true, "rain.particleWeatherOnGpu": false}},
+     "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": true, "weatherOptions.precipitation.gpuDrops": false}},
     {"label": "plains-gpu", "scene": "plains",
-     "settings": {"rain.particleWeather": true, "rain.particleWeatherOnGpu": true}},
-    {"label": "tundra-sheets", "scene": "tundra", "settings": {"rain.particleWeather": false}},
+     "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": true, "weatherOptions.precipitation.gpuDrops": true}},
+    {"label": "tundra-sheets", "scene": "tundra", "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": false}},
     {"label": "tundra-cpu", "scene": "tundra",
-     "settings": {"rain.particleWeather": true, "rain.particleWeatherOnGpu": false}},
+     "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": true, "weatherOptions.precipitation.gpuDrops": false}},
     {"label": "tundra-gpu", "scene": "tundra",
-     "settings": {"rain.particleWeather": true, "rain.particleWeatherOnGpu": true}}
+     "settings": {"weatherOptions.precipitation.enableParticlePrecipitation": true, "weatherOptions.precipitation.gpuDrops": true}}
   ]
 }

@@ -1,0 +1,19 @@
+{
+  "values": [
+    "minecraft:rail",
+    "minecraft:golden_rail",
+    "minecraft:detector_rail",
+    "minecraft:activator_rail",
+    "minecraft:stone_pressure_plate",
+    "minecraft:wooden_pressure_plate",
+    "minecraft:light_weighted_pressure_plate",
+    "minecraft:heavy_weighted_pressure_plate",
+    "minecraft:barrier",
+    "minecraft:end_stone",
+    "minecraft:tallgrass",
+    "minecraft:double_plant[variant=double_grass]",
+    "minecraft:torch",
+    "minecraft:web",
+    "minecraft:cocoa"
+  ]
+}

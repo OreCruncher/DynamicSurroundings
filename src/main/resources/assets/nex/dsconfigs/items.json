@@ -1,0 +1,24 @@
+// Converted from data/nex.json by scripts/convert-configs.py
+{
+	"LEATHER": [
+		"nex:wither_bone_helmet",
+		"nex:wither_bone_chestplate",
+		"nex:wither_bone_leggings",
+		"nex:wither_bone_boots",
+		"nex:salamander_hide_helmet",
+		"nex:salamander_hide_chestplate",
+		"nex:salamander_hide_leggings",
+		"nex:salamander_hide_boots"
+	],
+	"AXE": [
+		"nex.item.ItemGoldenWitherBoneAxe",
+		"nex.item.ItemGoldenWitherBonePickaxe"
+	],
+	"SWORD": [
+		"nex.item.ItemGoldenWitherBoneSword"
+	],
+	"TOOL": [
+		"nex.item.ItemGoldenWitherBoneHoe",
+		"nex.item.ItemGoldenWitherBoneShovel"
+	]
+}

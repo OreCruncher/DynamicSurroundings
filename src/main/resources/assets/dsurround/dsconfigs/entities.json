@@ -1,0 +1,16 @@
+// The footstep variators of the game's entities. Their effects are in tags/entity_type (effects/*), and what mobs
+// say in entity_chat.json; an "effects" list here ("bow,swing,footprint,breath,toolbar") still adds to the tags.
+{
+	"minecraft:wither_skeleton": {
+		"variator": "skeleton"
+	},
+	"minecraft:skeleton": {
+		"variator": "skeleton"
+	},
+	"minecraft:stray": {
+		"variator": "skeleton"
+	},
+	"minecraft:player": {
+		"variator": "player"
+	}
+}

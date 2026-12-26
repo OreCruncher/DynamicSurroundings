@@ -1,0 +1,13 @@
+// Converted from data/erebus.json by scripts/convert-configs.py
+[
+	{
+		"location": "dsurround:insectbuzz.variable_pitch",
+		"soundEvent": "dsurround:insectbuzz",
+		"variable": true
+	},
+	{
+		"location": "dsurround:insectcrawl.variable_pitch",
+		"soundEvent": "dsurround:insectcrawl",
+		"variable": true
+	}
+]

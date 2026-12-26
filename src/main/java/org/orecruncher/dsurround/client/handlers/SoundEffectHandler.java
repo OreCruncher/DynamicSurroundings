@@ -29,9 +29,10 @@ import javax.annotation.Nonnull;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.client.handlers.EnvironStateHandler.EnvironState;
 import org.orecruncher.dsurround.client.sound.*;
-import org.orecruncher.dsurround.event.DiagnosticEvent;
+import org.orecruncher.dsurround.eventing.CollectDiagnosticsEvent;
 import org.orecruncher.dsurround.registry.RegistryDataEvent;
 import org.orecruncher.dsurround.registry.sound.SoundRegistry;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.ReflectedField.IntegerField;
 import org.orecruncher.lib.collections.ObjectArray;
 
@@ -82,7 +83,9 @@ public class SoundEffectHandler extends EffectHandlerBase {
 		}
 	}
 
+	@Lifetime(value = Lifetime.Scope.BOUNDED, note = "at most one a sound effect the configs name; emptied on disconnect")
 	private final Object2ObjectOpenHashMap<SoundEffect, Emitter> emitters = new Object2ObjectOpenHashMap<>();
+	@Lifetime(value = Lifetime.Scope.BOUNDED, note = "each dropped as it plays")
 	private final ObjectArray<PendingSound> pending = new ObjectArray<>();
 
 	private SoundEffectHandler() {
@@ -121,6 +124,9 @@ public class SoundEffectHandler extends EffectHandlerBase {
 	}
 
 	public void queueAmbientSounds(@Nonnull final Object2FloatOpenHashMap<SoundEffect> sounds) {
+		// A sound in a category volume turned off isn't played at all; one playing fades out
+		sounds.keySet().removeIf(fx -> VolumeCategories.isSilenced(fx.getSound().getSoundName()));
+
 		// Iterate through the existing emitters:
 		// * If done, remove
 		// * If not in the incoming list, fade
@@ -157,6 +163,9 @@ public class SoundEffectHandler extends EffectHandlerBase {
 	}
 
 	public boolean playSound(@Nonnull final ISoundInstance sound) {
+		// Nor is one in a category volume turned off
+		if (VolumeCategories.isSilenced(sound))
+			return false;
 		return sound.canSoundBeHeard() && SoundEngine.instance().playSound(sound);
 	}
 
@@ -179,6 +188,12 @@ public class SoundEffectHandler extends EffectHandlerBase {
 		if (tickDelay <= 0)
 			return playSound(sound);
 
+		// One that would play out of hearing range isn't kept waiting to (SoundRange)
+		if (SoundRange.pruneBeforeWaiting(sound, tickDelay)) {
+			sound.setState(SoundState.DONE);
+			return false;
+		}
+
 		sound.setState(SoundState.DELAYED);
 		this.pending.add(new PendingSound(sound, tickDelay));
 		return false;
@@ -193,7 +208,7 @@ public class SoundEffectHandler extends EffectHandlerBase {
 
 	@SubscribeEvent
 	public void playerJoinWorldEvent(@Nonnull final EntityJoinWorldEvent event) {
-		if (getPlayer() != null && event.getEntity().getEntityWorld().isRemote && EnvironState.isPlayer(event.getEntity())
+		if (EnvironState.getPlayer() != null && event.getEntity().getEntityWorld().isRemote && EnvironState.isPlayer(event.getEntity())
 				&& !event.getEntity().isDead)
 			clearSounds();
 	}
@@ -239,13 +254,13 @@ public class SoundEffectHandler extends EffectHandlerBase {
 	}
 
 	@SubscribeEvent
-	public void diagnostics(@Nonnull final DiagnosticEvent.Gather event) {
+	public void diagnostics(@Nonnull final CollectDiagnosticsEvent event) {
 		if (EnvironState.getWorld() instanceof WorldClient) {
-			event.output.add(String.format("Ambiance Timer: %d", ambienceTicks.get(EnvironState.getWorld())));
+			event.add(CollectDiagnosticsEvent.Section.Sounds, String.format("Ambiance Timer: %d", ambienceTicks.get(EnvironState.getWorld())));
 		}
-		this.emitters.values().forEach(emitter -> event.output.add("EMITTER: " + emitter.toString()));
-		this.pending.forEach(effect -> event.output
-				.add((effect.getTickAge() < 0 ? "DELAYED: " : "PENDING: ") + effect.getSound().toString()));
+		this.emitters.values().forEach(emitter -> event.add(CollectDiagnosticsEvent.Section.Emitters, emitter.toString()));
+		this.pending.forEach(effect -> event.add(CollectDiagnosticsEvent.Section.Sounds,
+				(effect.getTickAge() < 0 ? "DELAYED: " : "PENDING: ") + effect.getSound().toString()));
 	}
 
 }

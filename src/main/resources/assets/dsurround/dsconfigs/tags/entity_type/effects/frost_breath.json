@@ -1,0 +1,8 @@
+{
+	"values": [
+		"minecraft:player",
+		"#dsurround:villagers",
+		"#dsurround:illagers",
+		"minecraft:witch"
+	]
+}

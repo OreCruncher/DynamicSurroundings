@@ -24,6 +24,10 @@
 
 package org.orecruncher.dsurround.client.fx.particle.system;
 
+import javax.annotation.Nonnull;
+
+import org.orecruncher.dsurround.lib.gui.ColorPalette;
+
 import net.minecraft.client.particle.IParticleFactory;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleBubble;
@@ -49,6 +53,17 @@ public class ParticleBubbleJet extends ParticleJet {
 				this.world, this.posX, this.posY, this.posZ, 0D, 0.5D + this.jetStrength / 10.0D, 0D);
 		if (particle != null)
 			addParticle(particle);
+	}
+
+	@Override
+	@Nonnull
+	public String getDiagnosticName() {
+		return "Bubble jet";
+	}
+
+	@Override
+	public int getDiagnosticColor() {
+		return ColorPalette.AQUAMARINE;
 	}
 
 }

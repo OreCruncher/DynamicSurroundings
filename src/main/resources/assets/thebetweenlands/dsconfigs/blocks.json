@@ -1,0 +1,23 @@
+// Converted from data/thebetweenlands.json by scripts/convert-configs.py
+[
+	{
+		"blocks": [
+			"thebetweenlands:stagnant_water",
+			"thebetweenlands:swamp_water"
+		],
+		"effects": [
+			{
+				"effect": "bubble",
+				"chance": 1800
+			},
+			{
+				"effect": "steam",
+				"chance": 0
+			},
+			{
+				"effect": "splash",
+				"chance": 0
+			}
+		]
+	}
+]

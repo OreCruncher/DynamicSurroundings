@@ -1,0 +1,6 @@
+// Dynamic Trees Traverse's fir branches, as Dynamic Trees' own (dynamictrees' fog_canopy.json says why)
+{
+	"values": [
+		"dttraverse:firbranch"
+	]
+}

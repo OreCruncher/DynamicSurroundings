@@ -66,7 +66,10 @@ public class CollectionHelper {
 	@Nonnull
 	public ParticleCollection get() {
 		ParticleCollection pc = this.collection != null ? this.collection.get() : null;
-		if (pc == null || !pc.isAlive() || pc.shouldDie()) {
+		// Not shouldDie: that is true while it is empty, so each call made another while one was (canFit, then
+		// addParticle, made two for a first particle, the first left empty in the game's particle manager). An empty
+		// one expires at its own next update.
+		if (pc == null || !pc.isAlive() || pc.isStale()) {
 			pc = this.factory.create(EnvironState.getWorld(), this.texture);
 			this.collection = new WeakReference<>(pc);
 			ParticleHelper.addParticle(pc);

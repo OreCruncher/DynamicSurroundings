@@ -30,7 +30,10 @@ import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import net.minecraftforge.fml.client.FMLClientHandler;
+
 import org.orecruncher.dsurround.ModBase;
+import org.orecruncher.dsurround.lib.FailSafes;
 
 /**
  * Whether an OptiFine shader pack is in use. A pack replaces the game's rendering, so the effects in
@@ -68,13 +71,22 @@ public final class ShaderPacks {
 			shaderPackLoaded = shadersField("net.optifine.shaders.Shaders");
 			if (shaderPackLoaded == null)
 				shaderPackLoaded = shadersField("shadersmod.client.Shaders");
+			if (shaderPackLoaded == null && FMLClientHandler.instance().hasOptifine()) {
+				final String message = "OptiFine is installed but its shader pack state couldn't be found; the effects "
+						+ "a shader pack keeps off stay on while one is in use";
+				ModBase.log().warn("%s", message);
+				FailSafes.logged(message);
+			}
 		}
 		if (shaderPackLoaded == null)
 			return shadersUnknown;
 		try {
 			return shaderPackLoaded.getBoolean(null);
 		} catch (final Exception e) {
-			ModBase.log().error("Unable to tell whether a shader pack is in use; taking it that one is", e);
+			final String message = "Unable to tell whether a shader pack is in use; taking it that one is, so the "
+					+ "effects a shader pack keeps off are off";
+			ModBase.log().error(message, e);
+			FailSafes.turnedOff(message + ": " + e);
 			shadersUnknown = true;
 			shaderPackLoaded = null;
 			return true;

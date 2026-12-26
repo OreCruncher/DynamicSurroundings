@@ -1,0 +1,26 @@
+// The parasites' biome: land they have taken over, where nothing natural lives, but typed only SPOOKY, so the rules
+// gave it coyotes, raptors and insects. Its sounds start over here, keeping a light wind, crows and owls; the fog,
+// ground fog, apparitions, storm wind and music come from the other rules as before.
+[
+	{
+		"biomeSelector": "biome.modid == 'srparasites'",
+		"_comment": "SRParasites: land the parasites have taken, no wildlife",
+		"clearSounds": true,
+		"moodSoundChance": "def.callChance()",
+		"acoustics": [
+			{
+				"factory": "dsurround:wind.vol0_2.pitch1_5.follows_wind"
+			},
+			{
+				"factory": "dsurround:crow",
+				"conditions": "def.isFairDaylight()",
+				"type": "mood"
+			},
+			{
+				"factory": "dsurround:owl",
+				"conditions": "def.isFairNightOrTwilight()",
+				"type": "mood"
+			}
+		]
+	}
+]

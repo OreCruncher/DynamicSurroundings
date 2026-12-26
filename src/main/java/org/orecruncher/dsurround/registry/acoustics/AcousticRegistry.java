@@ -37,10 +37,10 @@ import javax.annotation.Nullable;
 import org.apache.commons.lang3.StringUtils;
 import org.orecruncher.dsurround.ModBase;
 import org.orecruncher.dsurround.ModInfo;
-import org.orecruncher.dsurround.client.footsteps.DelayedAcoustic;
 import org.orecruncher.dsurround.registry.Registry;
 import org.orecruncher.dsurround.registry.RegistryManager;
 import org.orecruncher.dsurround.registry.config.ModConfiguration;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.MCHelper;
 
 import com.google.common.base.MoreObjects;
@@ -72,6 +72,7 @@ public class AcousticRegistry extends Registry {
 
 	private static final float DIVIDE = 100f;
 
+	@Lifetime(Lifetime.Scope.GAME)
 	private static final Map<Material, String> materialProfiles = new Reference2ObjectOpenHashMap<>();
 
 	static {

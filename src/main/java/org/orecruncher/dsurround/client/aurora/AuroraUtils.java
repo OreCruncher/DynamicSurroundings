@@ -38,9 +38,6 @@ public class AuroraUtils {
 
 	}
 
-	public static final int PLAYER_FIXED_Y_OFFSET = 64;
-	public static final int PLAYER_FIXED_Z_OFFSET = 150;
-
 	public static final int AURORA_PEAK_AGE = 512;
 	public static final int AURORA_AGE_RATE = 1;
 
@@ -72,7 +69,16 @@ public class AuroraUtils {
 	 * Generate a seed for an aurora
 	 */
 	public static long getSeed() {
-		return TimeUtils.getGMTDaySeedBase() + EnvironState.getClock().getDay();
+		return TimeUtils.getGMTDaySeedBase() + night();
+	}
+
+	/**
+	 * The night's number, as the 26.x line counts it (the world's time over a day's ticks): the same from dusk to dawn.
+	 * Not the clock's day, which turns at midnight (MinecraftClock counts from 6 in the morning), so an aurora's
+	 * chance and look were drawn again halfway through the night
+	 */
+	public static long night() {
+		return EnvironState.getWorld().getWorldTime() / 24000L;
 	}
 
 }

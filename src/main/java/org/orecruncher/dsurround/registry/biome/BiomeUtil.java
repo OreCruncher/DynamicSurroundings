@@ -32,8 +32,10 @@ import javax.annotation.Nullable;
 
 import org.apache.commons.lang3.StringUtils;
 import org.orecruncher.dsurround.ModBase;
-import org.orecruncher.dsurround.registry.IDataAccessor;
+import org.orecruncher.dsurround.lib.Lifetimes;
+import org.orecruncher.dsurround.profiling.BlockQuerySamples;
 import org.orecruncher.dsurround.registry.RegistryManager;
+import org.orecruncher.dsurround.lib.Lifetime;
 import org.orecruncher.lib.Color;
 import org.orecruncher.lib.ReflectedField;
 import org.orecruncher.lib.ReflectedField.FloatField;
@@ -41,11 +43,13 @@ import org.orecruncher.lib.ReflectedField.IntegerField;
 import org.orecruncher.lib.ReflectedField.ObjectField;
 import org.orecruncher.lib.WorldUtils;
 
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeColorHelper;
@@ -90,29 +94,78 @@ public final class BiomeUtil {
 
 	private static final Class<?> bopBiome = ReflectedField.resolveClass("biomesoplenty.common.biome.BOPBiome");
 
-	@SuppressWarnings("unchecked")
-	@Nonnull
-	public static BiomeInfo getBiomeData(@Nonnull final Biome biome) {
-		final IDataAccessor<BiomeInfo> accessor = (IDataAccessor<BiomeInfo>) biome;
-		BiomeInfo result;
-		result = accessor.getData();
-		if (result == null) {
-			RegistryManager.BIOME.reload();
-			result = accessor.getData();
-		}
+	/**
+	 * Each biome's BiomeInfo, kept by identity in a map the biome registry fills as it loads, as 26.3 caches in maps. It
+	 * was a field mixed into Biome, reached by casting the biome, and a miss reloaded the whole registry; a biome the
+	 * registry didn't load (one a mod made without registering it, as OTG can) is now worked out from the rules as it
+	 * is first met. Read and written on the client thread only.
+	 */
+	@Lifetime(value = Lifetime.Scope.GAME, note = "the registered biomes; those met unregistered are let go as the connection ends (LATE)")
+	private static final Reference2ObjectOpenHashMap<Biome, BiomeInfo> DATA = new Reference2ObjectOpenHashMap<>(256);
+	// The biomes worked out as they were met, not loaded with the registry: a mod making its biomes for each world it
+	// joins (OTG) made new ones each time, and the old stayed
+	@Lifetime(value = Lifetime.Scope.SESSION, note = "forgetLateBiomes, as the connection ends")
+	private static final ReferenceOpenHashSet<Biome> LATE = new ReferenceOpenHashSet<>();
 
-		if (result == null) {
-			ModBase.log().warn("Unable to find configuration for biome [%s] (hc=%d)", biome.getRegistryName(),
-					System.identityHashCode(biome));
-			result = RegistryManager.BIOME.WTF_INFO;
-			accessor.setData(result);
-		}
-		return result;
+	static {
+		Lifetimes.onSessionEnd(BiomeUtil::forgetLateBiomes);
+		Lifetimes.watch("Biome data", DATA::size);
 	}
 
-	@SuppressWarnings("unchecked")
+	private static int generation;
+
+	/**
+	 * The biome at a place, the lookup counted for /dsprofile (BlockQuerySamples.BIOME)
+	 */
+	@Nonnull
+	public static Biome biomeAt(@Nonnull final IBlockAccess access, @Nonnull final BlockPos pos) {
+		final long began = BlockQuerySamples.BIOME.begin();
+		final Biome biome = access.getBiome(pos);
+		BlockQuerySamples.BIOME.end(began);
+		return biome;
+	}
+
+	@Nonnull
+	public static BiomeInfo getBiomeData(@Nonnull final Biome biome) {
+		final BiomeInfo info = DATA.get(biome);
+		return info != null ? info : RegistryManager.BIOME.resolve(biome);
+	}
+
 	public static void setBiomeData(@Nonnull final Biome biome, @Nullable final BiomeInfo data) {
-		((IDataAccessor<BiomeInfo>) biome).setData(data);
+		if (data == null)
+			DATA.remove(biome);
+		else
+			DATA.put(biome, data);
+	}
+
+	/**
+	 * Changes each time the biome data is loaded again: what was looked up before may be stale
+	 */
+	public static int dataGeneration() {
+		return generation;
+	}
+
+	/**
+	 * A biome's BiomeInfo worked out as it was first met ({@link BiomeRegistry#resolve}), let go as the connection ends
+	 */
+	static void setLateBiomeData(@Nonnull final Biome biome, @Nonnull final BiomeInfo data) {
+		DATA.put(biome, data);
+		LATE.add(biome);
+	}
+
+	/**
+	 * Lets go of the biomes worked out as they were met, as the connection ends: met again, they are worked out again
+	 */
+	public static void forgetLateBiomes() {
+		for (final Biome biome : LATE)
+			DATA.remove(biome);
+		LATE.clear();
+	}
+
+	static void clearBiomeData() {
+		DATA.clear();
+		LATE.clear();
+		generation++;
 	}
 
 	@Nonnull

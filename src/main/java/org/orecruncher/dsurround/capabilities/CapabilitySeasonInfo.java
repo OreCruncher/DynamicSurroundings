@@ -24,15 +24,13 @@
 
 package org.orecruncher.dsurround.capabilities;
 
-import java.util.Map;
-import java.util.WeakHashMap;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.orecruncher.dsurround.ModInfo;
 import org.orecruncher.dsurround.capabilities.season.ISeasonInfo;
 import org.orecruncher.dsurround.capabilities.season.SeasonInfo;
+import org.orecruncher.dsurround.lib.Lifetimes;
 import org.orecruncher.lib.capability.CapabilityProviderSerializable;
 import org.orecruncher.lib.capability.CapabilityUtils;
 import org.orecruncher.lib.capability.NullStorage;
@@ -44,6 +42,7 @@ import net.minecraftforge.common.capabilities.CapabilityInject;
 import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
@@ -60,8 +59,16 @@ public class CapabilitySeasonInfo {
 		CapabilityManager.INSTANCE.register(ISeasonInfo.class, new NullStorage<>(), SeasonInfo::new);
 	}
 
-	// For worlds without the capability, made as it would have been, one each, kept only while the world is
-	private static final Map<World, ISeasonInfo> FALLBACKS = new WeakHashMap<>();
+	// For a world without the capability, made as it would have been: the last one asked for, let go as it unloads.
+	// It was a weak map by world, but each season info holds its world, so none was ever let go
+	@Nullable
+	private static World fallbackWorld;
+	@Nullable
+	private static ISeasonInfo fallback;
+
+	static {
+		Lifetimes.onSessionEnd(() -> forgetFallback(null));
+	}
 
 	/**
 	 * The world's season info. Never null: a world the capability wasn't attached to (another mod's, or one made
@@ -74,8 +81,22 @@ public class CapabilitySeasonInfo {
 		final ISeasonInfo info = CapabilityUtils.getCapability(world, SEASON_INFO, null);
 		if (info != null)
 			return info;
-		synchronized (FALLBACKS) {
-			return FALLBACKS.computeIfAbsent(world, SeasonInfo::factory);
+		synchronized (CapabilitySeasonInfo.class) {
+			if (fallbackWorld != world || fallback == null) {
+				fallback = SeasonInfo.factory(world);
+				fallbackWorld = world;
+			}
+			return fallback;
+		}
+	}
+
+	/**
+	 * Lets go of the fallback's world, as it unloads or the connection ends
+	 */
+	static synchronized void forgetFallback(@Nullable final World world) {
+		if (world == null || world == fallbackWorld) {
+			fallbackWorld = null;
+			fallback = null;
 		}
 	}
 
@@ -95,5 +116,11 @@ public class CapabilitySeasonInfo {
 				event.addCapability(CAPABILITY_ID, createProvider(info));
 			}
 		}
+
+		@SubscribeEvent
+		public static void worldUnload(@Nonnull final WorldEvent.Unload event) {
+			forgetFallback(event.getWorld());
+		}
+
 	}
 }

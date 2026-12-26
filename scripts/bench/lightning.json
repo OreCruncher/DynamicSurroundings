@@ -1,0 +1,31 @@
+// Branched lightning through a held thunderstorm at night, on and off (the 26.x line's lightning.json; 1.12.2 has no
+// dynamic clouds to run without). See README.md.
+{
+  "world": "bench",
+  "seed": 20261126,
+  "setup": ["gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false"],
+  // What the GPU draws scales with the pixels: the same size for every run to compare
+  "video": {"width": 1920, "height": 1080, "vsync": false, "maxFps": 260},
+  "warmup": 15,
+  // Sky strikes come by chance, about 0.3 a second in a full storm: a longer recording evens out how many each run gets
+  "record": 90,
+  "repeats": 2,
+  // A beach: open, flat, it rains there, and no other scenario builds on it
+  "scenes": {
+    "thunderstorm": {
+      "biome": "minecraft:beaches",
+      "pitch": 10,
+      // Night, as the flashes are seen against a dark sky
+      "commands": ["time set 18000"],
+      // A strike of our own to catch in the screenshot
+      "shotCommands": ["dsweather lightning ground"],
+      "shotDelay": 8,
+      // Holds a full storm (weather thunder, rain at 100)
+      "profile": "weather"
+    }
+  },
+  "runs": [
+    {"label": "lightning-on", "scene": "thunderstorm", "settings": {"weatherOptions.storms.enableLightning": true}},
+    {"label": "lightning-off", "scene": "thunderstorm", "settings": {"weatherOptions.storms.enableLightning": false}}
+  ]
+}

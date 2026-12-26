@@ -1,0 +1,11 @@
+// Converted from data/thebetweenlands.json by scripts/convert-configs.py
+[
+	{
+		"name": "betweenlands",
+		"seaLevel": 121,
+		"weather": true,
+		"fog": false,
+		"haze": false,
+		"aurora": false
+	}
+]

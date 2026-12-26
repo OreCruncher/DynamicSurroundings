@@ -26,31 +26,14 @@ package org.orecruncher.dsurround.registry;
 
 import javax.annotation.Nonnull;
 
-import net.minecraft.client.resources.IResourceManager;
 import net.minecraftforge.fml.common.eventhandler.Event;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class RegistryDataEvent extends Event {
 
 	/**
-	 * Event fired when resource packs have changed.
-	 *
-	 * (Used by Light Level HUD to reload textures)
-	 */
-	@SideOnly(Side.CLIENT)
-	public static class Resources extends RegistryDataEvent {
-
-		public final IResourceManager manager;
-
-		public Resources(final IResourceManager manager) {
-			this.manager = manager;
-		}
-	}
-
-	/**
 	 * Event fired when a registry has reloaded and any dependents should update
-	 * it's references or take appropriate action.
+	 * its references or take appropriate action. Posted on both sides: a dedicated server loads the registries too
+	 * (a @SideOnly(CLIENT) left here crashed it at startup).
 	 */
 	public static class Reload extends RegistryDataEvent {
 
