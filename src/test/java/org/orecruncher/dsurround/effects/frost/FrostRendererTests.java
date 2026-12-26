@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/frost/FrostRendererTests.java @ c09f9a08b1
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/frost/FrostRendererTests.java @ 4fc4036bf3
 
 package org.orecruncher.dsurround.effects.frost;
 
@@ -22,7 +22,7 @@ public class FrostRendererTests {
      */
     private static FrostFace middleOfAWindow(float shown) {
         float reach = FrostFaces.EDGE_REACH;
-        final FrostFace face = new FrostFace(0, 65, 0, EnumFacing.NORTH, 0F, 0F, 1F, 65F, 66F, -reach, 1F + reach, 65F - reach, 66F + reach, 0, 1F, 0F);
+        final FrostFace face = new FrostFace(0, 65, 0, EnumFacing.NORTH, 0F, 0F, 1F, 65F, 66F, -reach, 1F + reach, 65F - reach, 66F + reach, 0, 1F, 0F, false);
         face.show(shown);
         return face;
     }
@@ -31,7 +31,7 @@ public class FrostRendererTests {
      * A window of a single block
      */
     private static FrostFace smallWindow(float shown) {
-        final FrostFace face = new FrostFace(0, 65, 0, EnumFacing.NORTH, 0F, 0F, 1F, 65F, 66F, 0F, 1F, 65F, 66F, 0, 1F, 0F);
+        final FrostFace face = new FrostFace(0, 65, 0, EnumFacing.NORTH, 0F, 0F, 1F, 65F, 66F, 0F, 1F, 65F, 66F, 0, 1F, 0F, false);
         face.show(shown);
         return face;
     }

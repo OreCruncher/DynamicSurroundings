@@ -150,6 +150,12 @@ paths:
   bars), 1.12.2 having no tags. Pane shapes are worked out from their connections (`FrostFaces.shapeOf`): a pane that
   reaches nothing is only a post in 1.12.2, too thin to frost. A one-layer snow has a collision box of no height, taken
   as open.
+- "Outside" (from 26.x 4fc4036b): open in front with no roof over it (`Shelter.hasRoof`: the precipitation height
+  holds leaves, which aren't a roof); under a roof, the side the open sky is nearer straight out from, within
+  `FrostFaces.SKY_REACH` (4) through open blocks; only then sky light on either side, which glass doesn't dim, so a
+  hut lit through its other windows reads as bright as its eaves (a village window under a log overhang never
+  frosted). Glass under a roof gets no sun melt (`FrostFace.roofed`); in the bitter cold
+  (`FrostConditions.bitterness`) the sun melts a third as much and cover takes off 20%, not half.
 - Two styles (`weatherOptions.windowFrostStyle`, from 26.x c09f9a08): Overall, grown in from the edges over the whole
   pane (`FrostRenderer.grown`), and Frame (`FrameFrost`, pure, tested): a band along the window's edges from a soft
   minimum of their distances (rounded corners), the middle never frosting, and snow on the sill, whose line

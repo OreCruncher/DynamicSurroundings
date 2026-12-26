@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/frost/FrostFacesTests.java @ 592a40e649
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/frost/FrostFacesTests.java @ 4fc4036bf3
 
 package org.orecruncher.dsurround.effects.frost;
 
+import net.minecraft.block.BlockLeaves;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Biomes;
 import net.minecraft.init.Blocks;
@@ -86,8 +87,10 @@ public class FrostFacesTests {
         public boolean seesSky(@Nonnull final BlockPos pos) {
             for (var entry : this.blocks.entrySet()) {
                 var at = entry.getKey();
+                // Leaves aren't a roof, as Shelter.hasRoof says in the game
                 if (at.getX() == pos.getX() && at.getZ() == pos.getZ() && at.getY() > pos.getY()
-                        && entry.getValue().getBlock() != Blocks.AIR)
+                        && entry.getValue().getBlock() != Blocks.AIR
+                        && !(entry.getValue().getBlock() instanceof BlockLeaves))
                     return false;
             }
             return true;
@@ -193,6 +196,42 @@ public class FrostFacesTests {
         var faces = world.faces(0, 65, 0);
         assertEquals(1, faces.size());
         assertEquals(EnumFacing.EAST, faces.get(0).side);
+    }
+
+    /**
+     * A village hut's window, as found in game on the 26.x line (2026-12-26): a pane in the east wall of a room three
+     * blocks deep, walled at its west end, under a log roof that runs on two blocks past the window, with a tree's
+     * leaves beyond. Glass doesn't dim sky light, and the hut's other windows lit the room as brightly as the eaves: 10
+     * either side.
+     */
+    private static World villageHut() {
+        final World world = new World().set(0, 64, 0, STONE).set(0, 66, 0, STONE).set(0, 65, -1, STONE)
+                .set(0, 65, 1, STONE).set(0, 65, 0, GLASS).set(-4, 65, 0, STONE)
+                .set(3, 66, 0, Blocks.LEAVES.getDefaultState()).sky(1, 65, 0, 10).sky(-1, 65, 0, 10);
+        for (int x = -3; x <= 2; x++)
+            world.set(x, 67, 0, Blocks.LOG.getDefaultState());
+        return world;
+    }
+
+    @Test
+    public void underAnOverhangTheSideNearerTheSkyFrostsWhateverTheLight() {
+        var faces = villageHut().faces(0, 65, 0);
+        assertEquals(1, faces.size());
+        assertEquals(EnumFacing.EAST, faces.get(0).side);
+        assertTrue(faces.get(0).roofed, "shaded from the sun");
+        assertFalse(houseWall().faces(0, 65, 0).get(0).roofed);
+    }
+
+    @Test
+    public void theSkyIsLookedForOnlyAPorchDeepAndNotThroughAWall() {
+        final World hut = villageHut();
+        assertEquals(3, FrostFaces.skyReach(hut, new BlockPos(0, 65, 0), EnumFacing.EAST));
+        assertEquals(0, FrostFaces.skyReach(hut, new BlockPos(0, 65, 0), EnumFacing.WEST), "the hut's west wall");
+        // A deeper porch: the sky is past the reach, so the light decides, and it is even
+        final World deep = villageHut().set(3, 67, 0, Blocks.LOG.getDefaultState())
+                .set(4, 67, 0, Blocks.LOG.getDefaultState());
+        assertEquals(0, FrostFaces.skyReach(deep, new BlockPos(0, 65, 0), EnumFacing.EAST));
+        assertTrue(deep.faces(0, 65, 0).isEmpty());
     }
 
     @Test

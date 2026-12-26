@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/frost/FrameFrostTests.java @ c09f9a08b1
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/frost/FrameFrostTests.java @ 4fc4036bf3
 
 package org.orecruncher.dsurround.effects.frost;
 
@@ -25,7 +25,7 @@ public class FrameFrostTests {
      */
     private static FrostFace face(float left, float right, float below, float above, float shown) {
         var face = new FrostFace(0, 65, 0, EnumFacing.NORTH, 0D, 0D, 1D, 65F, 66F,
-                -left, 1D + right, 65F - below, 66F + above, 0, 1F, 0F);
+                -left, 1D + right, 65F - below, 66F + above, 0, 1F, 0F, false);
         face.show(shown);
         return face;
     }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/frost/FrostConditions.java @ 4924dfd187
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/frost/FrostConditions.java @ 4fc4036bf3
 
 package org.orecruncher.dsurround.effects.frost;
 
@@ -16,8 +16,9 @@ import javax.annotation.Nonnull;
  * snowy plain). It is thickest just before sunrise and thinnest in the afternoon; in the bitter cold it lasts all day,
  * in a cool biome only the night. The sun melts it where it shines on the glass: in Minecraft the sun crosses the sky
  * from east to west, so windows facing east clear in the morning and those facing west in the evening, while north and
- * south windows keep theirs. Glass under cover, out of the open sky, frosts less. What is shown eases toward that over
- * minutes, as frost creeps in and melts away.
+ * south windows keep theirs; glass under a roof (eaves, a porch) is in the shade, and the sun doesn't melt it. Glass
+ * under cover, out of the open sky, frosts less. The bitter cold holds on: there the sun melts a third as much, and
+ * cover takes less off. What is shown eases toward that over minutes, as frost creeps in and melts away.
  */
 public final class FrostConditions {
 
@@ -34,8 +35,12 @@ public final class FrostConditions {
     static final float COLDEST = 0.72F;
     // How much the sun shining straight onto the glass takes off, in clear weather
     static final float SUN_MELT = 0.9F;
-    // Glass with no sky light in front of it frosts this share as much as glass in the open
+    // In the bitter cold, the sun melts this share as much as at DAY_COLDNESS
+    static final float BITTER_SUN_SHARE = 1F / 3F;
+    // Glass with no sky light in front of it frosts this share as much as glass in the open, rising to
+    // BITTER_SHELTERED_SHARE in the bitter cold
     static final float SHELTERED_SHARE = 0.5F;
+    static final float BITTER_SHELTERED_SHARE = 0.8F;
     // How fast what is shown moves toward what it should be, per tick: frost creeps in over a couple of minutes, and
     // melts in about one
     static final float GROW_PER_TICK = 1F / 2400F;
@@ -94,7 +99,22 @@ public final class FrostConditions {
      * @param clearSky  how clear the sky is, 0 to 1
      */
     public static float target(@Nonnull final FrostFace face, final float timeOfDay, final float clearSky) {
-        return target(face.temperature, face.side, face.skyShare, timeOfDay, clearSky);
+        return target(face.temperature, face.side, face.skyShare, face.roofed, timeOfDay, clearSky);
+    }
+
+    /**
+     * How much frost a window with nothing over the space in front of it should have, 0 to 1
+     */
+    static float target(final float temperature, @Nonnull final EnumFacing face, final float skyShare,
+            final float timeOfDay, final float clearSky) {
+        return target(temperature, face, skyShare, false, timeOfDay, clearSky);
+    }
+
+    /**
+     * How bitter the cold is, 0 to 1: 0 up to {@link #DAY_COLDNESS}, 1 from {@link #BITTER_COLD}
+     */
+    static float bitterness(final float coldness) {
+        return Mth.clamp((coldness - DAY_COLDNESS) / (BITTER_COLD - DAY_COLDNESS), 0F, 1F);
     }
 
     /**
@@ -104,20 +124,25 @@ public final class FrostConditions {
      * @param face        the side of the glass, which way it looks
      * @param skyShare    the sky light in front of it, 0 to 1: glass under cover frosts less, and the sun doesn't reach
      *                    it
+     * @param roofed      whether a roof is over the space in front of it, which shades it from the sun
      * @param timeOfDay   the game's celestial angle, 0 to 1, with 0 at noon
      * @param clearSky    how clear the sky is, 0 to 1: the sun melts less through cloud
      */
     static float target(final float temperature, @Nonnull final EnumFacing face, final float skyShare,
-            final float timeOfDay, final float clearSky) {
+            final boolean roofed, final float timeOfDay, final float clearSky) {
         float coldness = coldness(temperature);
         if (coldness <= 0F)
             return 0F;
-        // The colder, the more of the night's frost lasts through the day
-        final float dayShare = Mth.clamp((coldness - DAY_COLDNESS) / (BITTER_COLD - DAY_COLDNESS), 0F, 1F)
-                * AFTERNOON_SHARE;
-        float time = Mth.lerp(night(timeOfDay), dayShare, 1F);
-        float frost = Math.min(coldness, 1F) * time * Mth.lerp(skyShare, SHELTERED_SHARE, 1F);
-        frost *= 1F - SUN_MELT * sunOn(face, timeOfDay) * clearSky * skyShare;
+        // The colder, the more of the night's frost lasts through the day, the less the sun melts and the less cover
+        // takes off
+        final float bitter = bitterness(coldness);
+        float time = Mth.lerp(night(timeOfDay), bitter * AFTERNOON_SHARE, 1F);
+        final float sheltered = Mth.lerp(bitter, SHELTERED_SHARE, BITTER_SHELTERED_SHARE);
+        float frost = Math.min(coldness, 1F) * time * Mth.lerp(skyShare, sheltered, 1F);
+        if (!roofed) {
+            final float melt = SUN_MELT * Mth.lerp(bitter, 1F, BITTER_SUN_SHARE);
+            frost *= 1F - melt * sunOn(face, timeOfDay) * clearSky * skyShare;
+        }
         return Mth.clamp(frost, 0F, 1F);
     }
 

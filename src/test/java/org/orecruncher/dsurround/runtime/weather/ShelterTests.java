@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/runtime/weather/ShelterTests.java @ 592a40e649
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/runtime/weather/ShelterTests.java @ 4fc4036bf3
 
 package org.orecruncher.dsurround.runtime.weather;
 
@@ -71,6 +71,16 @@ public class ShelterTests {
             for (int z = -2; z <= 2; z++)
                 world.put(x, 3, z, Blocks.PLANKS);
         assertEquals(0F, Shelter.roofShare(world, new BlockPos(0, 1, 0)), "a roof under the trees");
+    }
+
+    @Test
+    public void aWindowUnderATreeHasNoRoof() {
+        // What the window frost asks of the space in front of the glass: the column holds the leaves, a roof doesn't
+        var world = new World();
+        world.put(0, 4, 0, Blocks.LEAVES);
+        assertFalse(Shelter.isRoofed(world, new BlockPos(0, 1, 0)));
+        world.put(0, 3, 0, Blocks.GLASS);
+        assertTrue(Shelter.isRoofed(world, new BlockPos(0, 1, 0)), "a glass roof under the tree");
     }
 
     @Test

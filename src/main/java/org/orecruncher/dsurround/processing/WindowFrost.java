@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/WindowFrostHandler.java @ c09f9a08b1
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/WindowFrostHandler.java @ 4fc4036bf3
 // 26.x not taken: 4a379497 Weather Glass has no 1.12.2 version
 
 // 26.x not taken: de723b88da newer Minecraft's rendering API; drawn from RenderWeather
@@ -43,6 +43,7 @@ import org.orecruncher.dsurround.lib.TickFailSafe;
 import org.orecruncher.dsurround.lib.compat.ShaderPacks;
 import org.orecruncher.dsurround.lib.profiling.RenderTimer;
 import org.orecruncher.dsurround.profiling.RenderTimers;
+import org.orecruncher.dsurround.runtime.weather.Shelter;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -299,8 +300,9 @@ public final class WindowFrost {
 
         @Override
         public boolean seesSky(@Nonnull final BlockPos pos) {
-            // The precipitation height: glass blocks movement, so a greenhouse roof is a roof
-            return pos.getY() >= this.world.getPrecipitationHeight(pos).getY();
+            // A roof as the weather sees one: glass counts, so a greenhouse roof is a roof, but not the leaves of a
+            // tree over the window (the precipitation height alone holds them, and a window under a tree never frosted)
+            return !Shelter.hasRoof(this.world, pos);
         }
 
         @Override

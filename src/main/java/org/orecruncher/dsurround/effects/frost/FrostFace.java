@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/frost/FrostFace.java @ de723b88da
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/effects/frost/FrostFace.java @ 4fc4036bf3
 
 package org.orecruncher.dsurround.effects.frost;
 
@@ -31,13 +31,16 @@ public final class FrostFace {
     final int light;
     final float skyShare;
     final float temperature;
+    // Whether a roof is over the space in front of it, shading it from the sun
+    final boolean roofed;
     // How much frost it should have, and how much it has, 0 to 1
     float target;
     float shown;
 
     FrostFace(final int x, final int y, final int z, @Nonnull final EnumFacing side, final double plane,
             final double u0, final double u1, final float v0, final float v1, final double edgeU0, final double edgeU1,
-            final float edgeV0, final float edgeV1, final int light, final float skyShare, final float temperature) {
+            final float edgeV0, final float edgeV1, final int light, final float skyShare, final float temperature,
+            final boolean roofed) {
         this.x = x;
         this.y = y;
         this.z = z;
@@ -54,6 +57,7 @@ public final class FrostFace {
         this.light = light;
         this.skyShare = skyShare;
         this.temperature = temperature;
+        this.roofed = roofed;
     }
 
     /**

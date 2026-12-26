@@ -35,6 +35,7 @@ Most of what is new comes from the 26.x line and behaves as it does there; its [
 
 **Fixes**
 * An effect or config rule that fails is logged and turned off, rather than ending the game or emptying the configs
+* Windows under eaves or a tree often didn't frost: leaves counted as a roof, and a house lit through its other windows looked as bright as the outside. Window frost also holds on in the bitter cold: the sun melts less of it, none under eaves, and glass under cover frosts nearly as much as in the open
 * A water drip's splash crashing with OptiFine (#710); rain splashes snapped to a grid far from spawn (#618)
 * The first person hand turning see-through near flames; music toasts for songs muted at volume 0
 * `/ds` from the server console; `/ds settime` in minutes and in dimensions sharing the overworld's weather

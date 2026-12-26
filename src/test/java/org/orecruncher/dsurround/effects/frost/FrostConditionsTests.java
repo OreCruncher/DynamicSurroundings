@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/frost/FrostConditionsTests.java @ 4924dfd187
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/frost/FrostConditionsTests.java @ 4fc4036bf3
 
 package org.orecruncher.dsurround.effects.frost;
 
@@ -76,10 +76,37 @@ public class FrostConditionsTests {
     }
 
     @Test
-    public void glassUnderCoverFrostsLess() {
-        float open = FrostConditions.target(SNOWY_PLAINS, EnumFacing.NORTH, 1F, BEFORE_SUNRISE, 1F);
-        float covered = FrostConditions.target(SNOWY_PLAINS, EnumFacing.NORTH, 0F, BEFORE_SUNRISE, 1F);
+    public void theSunDoesNotMeltGlassUnderARoof() {
+        // Eaves or a porch shade the glass; it frosts as a north window does
+        float roofed = FrostConditions.target(SNOWY_TAIGA, EnumFacing.EAST, 0.6F, true, MORNING, 1F);
+        float north = FrostConditions.target(SNOWY_TAIGA, EnumFacing.NORTH, 0.6F, true, MORNING, 1F);
+        assertEquals(north, roofed, 1.0E-5F);
+        assertTrue(roofed > FrostConditions.target(SNOWY_TAIGA, EnumFacing.EAST, 0.6F, false, MORNING, 1F));
+    }
+
+    @Test
+    public void theSunMeltsLessInTheBitterCold() {
+        float sun = FrostConditions.sunOn(EnumFacing.EAST, MORNING);
+        float north = FrostConditions.target(SNOWY_TAIGA, EnumFacing.NORTH, 1F, MORNING, 1F);
+        float east = FrostConditions.target(SNOWY_TAIGA, EnumFacing.EAST, 1F, MORNING, 1F);
+        assertEquals(north * (1F - FrostConditions.SUN_MELT * FrostConditions.BITTER_SUN_SHARE * sun), east, 1.0E-5F);
+        // Where it is only just cold enough for frost by day, all of it
+        float cold = FrostConditions.FULL_FROST_TEMPERATURE + FrostConditions.DAY_COLDNESS
+                * (FrostConditions.NO_FROST_TEMPERATURE - FrostConditions.FULL_FROST_TEMPERATURE);
+        float coldNorth = FrostConditions.target(cold, EnumFacing.NORTH, 1F, MORNING, 1F);
+        float coldEast = FrostConditions.target(cold, EnumFacing.EAST, 1F, MORNING, 1F);
+        assertEquals(coldNorth * (1F - FrostConditions.SUN_MELT * sun), coldEast, 1.0E-5F);
+    }
+
+    @Test
+    public void glassUnderCoverFrostsLessAndLessSoInTheBitterCold() {
+        // 0.15 is a coldness of DAY_COLDNESS, where cover takes the most off
+        float open = FrostConditions.target(0.15F, EnumFacing.NORTH, 1F, BEFORE_SUNRISE, 1F);
+        float covered = FrostConditions.target(0.15F, EnumFacing.NORTH, 0F, BEFORE_SUNRISE, 1F);
         assertEquals(open * FrostConditions.SHELTERED_SHARE, covered, 1.0E-5F);
+        float bitterOpen = FrostConditions.target(SNOWY_TAIGA, EnumFacing.NORTH, 1F, BEFORE_SUNRISE, 1F);
+        float bitterCovered = FrostConditions.target(SNOWY_TAIGA, EnumFacing.NORTH, 0F, BEFORE_SUNRISE, 1F);
+        assertEquals(bitterOpen * FrostConditions.BITTER_SHELTERED_SHARE, bitterCovered, 1.0E-5F);
     }
 
     @Test
