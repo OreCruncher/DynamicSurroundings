@@ -35,6 +35,7 @@ import org.orecruncher.dsurround.config.AuroraStyle;
 import org.orecruncher.dsurround.config.GroundFogQuality;
 import org.orecruncher.dsurround.config.SkyStyle;
 import org.orecruncher.dsurround.config.DustStyle;
+import org.orecruncher.dsurround.config.WindowFrostStyle;
 import org.orecruncher.dsurround.config.PuffStyle;
 import org.orecruncher.dsurround.registry.config.Profiles;
 import org.orecruncher.dsurround.registry.footstep.FootprintStyle;
@@ -894,6 +895,12 @@ public final class ModOptions {
 		@Comment("Frost on the outside of windows in the cold, thickest before sunrise (needs shaders; off under a shader pack)")
 		@MovedFrom(category = "rain")
 		public static boolean enableWindowFrost = true;
+
+		@Option("Window Frost Style")
+		@DefaultValue("overall")
+		@LangKey(LANG_RAIN + ".WindowFrostStyle")
+		@Comment("How frost covers a window: overall, in from the edges until the whole pane is frosted, or frame, thick along the window's edges and deepest in its corners, the middle staying clear, with snow banked on the sill")
+		public static WindowFrostStyle windowFrostStyle = WindowFrostStyle.OVERALL;
 
 		@Option("Wind-Blown Debris")
 		@DefaultValue("true")

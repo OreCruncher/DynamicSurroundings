@@ -13,6 +13,7 @@ Most of what is new comes from the 26.x line and behaves as it does there; its [
 * Simulated seasons (off; the World preset turns them on): seasonal temperature, leaf and grass colors, bare trees, falling leaves and windstorms (on a few days without seasons too)
 * Wind blown debris: a strong wind lifts petals, grass and twigs from the plants around you, dead bushes roll off as tumbleweeds, and falling leaves settle where they land (Leaves Settle)
 * Dust storms with particle weather: dust blown along the ground in faint puffs, or as fine grains filling the air (Dust Style, grains by default), in place of the dust sheets
+* Window Frost Style: frost can grow along the frame instead, thick at the edges and deepest in the corners, the middle clear, with snow banked on the sill (Overall stays the default)
 * Snow in a strong wind looks as thick facing into the wind as with it, and flying down through it no longer leaves a sheet of flakes overhead
 * Sound: enhanced sounds (reverb, occlusion, rain filtered by what it lands on), with Reverb Tail Length and Reverb Level; the music manager and its resource packs; toolbar and item sounds; sound remapping; record ducking; sound pruning; Footsteps, Biomes, Animals and Block Ambience volume sliders; the individual sound settings screen; Attributions on the Music & Sounds screen
 * Biome sounds: day and night ambience cross at dusk and dawn (#174), animal calls follow the time of day, savannas have jackals and fish eagles, and the 26.x line's biome fixes

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/frost/FrostRendererTests.java @ de723b88da
+// 26.x source: common/src/test/java/org/orecruncher/dsurround/effects/frost/FrostRendererTests.java @ c09f9a08b1
 
 package org.orecruncher.dsurround.effects.frost;
 
@@ -87,21 +87,38 @@ public class FrostRendererTests {
     @Test
     public void aFaceFrostingIsAGridAndAFrostedOneAQuad() {
         var partly = new QuadWriter(QuadWriter.Format.PARTICLE);
-        FrostRenderer.drawFace(partly, smallWindow(0.5F), 0, 64, 0);
+        FrostRenderer.drawFace(partly, smallWindow(0.5F), false, 0, 64, 0);
         // A block's face in cells of a quarter block each way
         assertEquals(16, partly.quadCount());
 
         var frosted = new QuadWriter(QuadWriter.Format.PARTICLE);
-        FrostRenderer.drawFace(frosted, smallWindow(1F), 0, 64, 0);
+        FrostRenderer.drawFace(frosted, smallWindow(1F), false, 0, 64, 0);
         assertEquals(1, frosted.quadCount());
+    }
+
+    @Test
+    public void alongTheFrameTheGridIsFinerAndNeverOneQuad() {
+        // An eighth of a block each way, as the band along the frame is narrow; frosted through, the middle still differs
+        var partly = new QuadWriter(QuadWriter.Format.PARTICLE);
+        FrostRenderer.drawFace(partly, smallWindow(0.5F), true, 0, 64, 0);
+        assertEquals(64, partly.quadCount());
+        var frosted = new QuadWriter(QuadWriter.Format.PARTICLE);
+        FrostRenderer.drawFace(frosted, smallWindow(1F), true, 0, 64, 0);
+        assertEquals(64, frosted.quadCount());
+    }
+
+    @Test
+    public void theOverallStyleHasNoSnowAndNothingPacked() {
+        // What the shader reads as far from the sides, above any snow, and not packed: the frost as it always was
+        assertEquals(QuadWriter.color(1F, 1F, 0F, 1F), FrostRenderer.overallColor(smallWindow(1F), 0F, 65F));
     }
 
     @Test
     public void quadsAreBuiltFromTheOrigin() {
         var near = new QuadWriter(QuadWriter.Format.PARTICLE);
-        FrostRenderer.drawFace(near, smallWindow(1F), 0, 64, 0);
+        FrostRenderer.drawFace(near, smallWindow(1F), false, 0, 64, 0);
         var far = new QuadWriter(QuadWriter.Format.PARTICLE);
-        FrostRenderer.drawFace(far, smallWindow(1F), -10, 60, 5);
+        FrostRenderer.drawFace(far, smallWindow(1F), false, -10, 60, 5);
         for (int corner = 0; corner < 4; corner++) {
             assertEquals(floatAt(near, corner, 0) + 10F, floatAt(far, corner, 0), 1.0E-5F);
             assertEquals(floatAt(near, corner, 1) + 4F, floatAt(far, corner, 1), 1.0E-5F);

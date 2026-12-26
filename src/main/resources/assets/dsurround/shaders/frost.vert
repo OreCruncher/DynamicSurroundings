@@ -2,8 +2,8 @@
 // This file is part of Dynamic Surroundings, licensed under the MIT License (MIT). Copyright (c) OreCruncher
 //
 // Frost on windows (FrostRenderer): quads in vanilla's particle vertex format, positions relative to the camera. The
-// color's alpha is not an alpha but how far the frost has grown there, so the light is applied to the color alone, in
-// frost.frag.
+// color is not a color: its alpha is how far the frost has grown there, and the rest says where the frame's packed
+// frost and the sill's snow are (see FrameFrost), so the light is applied in frost.frag, apart from it.
 
 varying vec2 texCoord;
 varying vec2 lightCoord;

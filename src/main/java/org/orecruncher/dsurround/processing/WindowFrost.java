@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) OreCruncher - https://github.com/OreCruncher/DynamicSurroundings
 
-// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/WindowFrostHandler.java @ 4d448fddc5
+// 26.x source: common/src/main/java/org/orecruncher/dsurround/processing/WindowFrostHandler.java @ c09f9a08b1
 // 26.x not taken: 4a379497 Weather Glass has no 1.12.2 version
 
 // 26.x not taken: de723b88da newer Minecraft's rendering API; drawn from RenderWeather
@@ -139,7 +139,8 @@ public final class WindowFrost {
             FIELD.forEachFace(face -> face.show(held));
         // The frost changes once a tick: its quads are built for the frames until the next
         final Entity viewer = mc.getRenderViewEntity() == null ? player : mc.getRenderViewEntity();
-        RENDERER.prepare(FIELD, viewer.posX, viewer.posY + viewer.getEyeHeight(), viewer.posZ);
+        RENDERER.prepare(FIELD, viewer.posX, viewer.posY + viewer.getEyeHeight(), viewer.posZ,
+                ModOptions.weatherOptions.windowFrostStyle);
     }
 
     /**

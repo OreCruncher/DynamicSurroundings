@@ -150,6 +150,11 @@ paths:
   bars), 1.12.2 having no tags. Pane shapes are worked out from their connections (`FrostFaces.shapeOf`): a pane that
   reaches nothing is only a post in 1.12.2, too thin to frost. A one-layer snow has a collision box of no height, taken
   as open.
+- Two styles (`weatherOptions.windowFrostStyle`, from 26.x c09f9a08): Overall, grown in from the edges over the whole
+  pane (`FrostRenderer.grown`), and Frame (`FrameFrost`, pure, tested): a band along the window's edges from a soft
+  minimum of their distances (rounded corners), the middle never frosting, and snow on the sill, whose line
+  `frost.frag` works out from the vertex color's channels (sides, height over the bottom, packing); its snow numbers
+  are FrameFrost's (`FrameFrostTests` checks), where 26.x passes them as defines.
 - `/dsweather frost 0-100 | clear` holds it for testing. Bench: `scripts/bench/window-frost.json` (a glass and pane wall
   in Ice Plains at noon: as it comes, held at 100% and at 40%).
 
